@@ -1,0 +1,2871 @@
+{
+  "schemaVersion": 1,
+  "stories": [
+    {
+      "id": "border_pressure",
+      "title": "Border Crisis",
+      "kind": "crisis",
+      "role": "any",
+      "categories": [
+        "nat_glob"
+      ],
+      "variables": [
+        "region",
+        "city",
+        "foreign_country",
+        "minority_group",
+        "organisation",
+        "activist_group"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Record 1,240 arrivals at {region} crossing in a single week",
+            "Interior Ministry confirms {region} border post is operating beyond capacity",
+            "Arrivals at the frontier in {region} hit the highest level on record"
+          ],
+          "leftHeadlines": [
+            "Refugee groups warn {region} reception centres are 'at breaking point'",
+            "Volunteers in {region} say they are handing out blankets to people sleeping outside"
+          ],
+          "rightHeadlines": [
+            "Border force 'overwhelmed' as 1,240 cross into {region} in one week",
+            "'We cannot cope': {region} border officers demand emergency powers"
+          ],
+          "details": [
+            "1,240 registered arrivals in {region} this week, against 860 in the same week last year.",
+            "Three reception centres in {region} are at 140% of their stated capacity."
+          ]
+        },
+        {
+          "headlines": [
+            "Government unveils emergency quota plan for {region}",
+            "Ministers propose a hard annual cap after {region} arrivals surge",
+            "Quota plan tabled as {region} crossings stay at record levels"
+          ],
+          "leftHeadlines": [
+            "Quota plan condemned as 'performative cruelty' by {organisation}",
+            "Legal challenge prepared against the new {region} quota"
+          ],
+          "rightHeadlines": [
+            "Finally: ministers act on {region} border chaos",
+            "Quota plan wins backing from {city} voters, poll finds"
+          ],
+          "details": [
+            "The plan caps arrivals at 40% below the current rate and is opposed by {activist_group}.",
+            "The plan is tabled in parliament{approval_clause}."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Protests over {region} quotas spread to {city} and beyond",
+            "Thousands march in {city} against the new immigration quota",
+            "Quota protests enter a second week; counter-demonstrations in {city}"
+          ],
+          "leftHeadlines": [
+            "Marchers in {city} say the quota 'turns people into numbers'",
+            "Faith leaders in {city} condemn the quota plan"
+          ],
+          "rightHeadlines": [
+            "'Enough is enough': {city} rally backs the quota",
+            "Counter-protesters in {city} demand the quota be tightened, not softened"
+          ],
+          "details": [
+            "Two rival demonstrations in {city} drew 9,000 and 6,500 people respectively.",
+            "Polling in {region} shows the quota splitting the electorate almost evenly."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Quota vote reaches parliament as {region} pressure mounts",
+            "The immigration quota comes to a vote this week",
+            "Ministers whip the quota through as protests continue in {city}"
+          ],
+          "details": [
+            "The measure needs a simple majority{approval_clause}.",
+            "Arrivals in {region} are still running at more than 1,100 a week."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "New immigration quotas spark protests in {city}",
+          "description": "The quota plan is on the floor and {city} is on the streets. A legal challenge to the cap is being prepared by {activist_group}; {newspaper} reports that three ministers want it softened. The {region} crossing is still taking more than a thousand people a week. How will you respond?",
+          "categories": [
+            "nat_glob"
+          ],
+          "choices": [
+            {
+              "text": "Back the hard annual cap and take the fight to court.",
+              "governmentText": "Enforce the hard annual cap and defend it in court.",
+              "oppositionText": "Demand the cap be enforced, not watered down.",
+              "effect": {
+                "nat_glob": -6,
+                "auth_ana": -4
+              },
+              "boost": 18,
+              "approval": -1
+            },
+            {
+              "text": "Soften the quota and fund reception centres in {region}.",
+              "governmentText": "Amend the cap and fund reception centres in {region}.",
+              "oppositionText": "Call for a softer cap and proper funding for {region}.",
+              "effect": {
+                "nat_glob": 5,
+                "soc_cap": -3
+              },
+              "boost": 12,
+              "approval": 2
+            },
+            {
+              "text": "Send the plan to a cross-party committee and wait.",
+              "governmentText": "Refer your own plan to a committee and wait.",
+              "oppositionText": "Demand a cross-party committee before any vote.",
+              "effect": {
+                "auth_ana": 3
+              },
+              "boost": 5,
+              "approval": -2
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Government survives quota vote as {city} protests fade",
+              "Quota clears parliament after ministers hold firm",
+              "Court challenge to the quota dismissed; {region} cap stands"
+            ],
+            "details": [
+              "The vote carried by 19; the legal challenge from {organisation} was rejected on Tuesday."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Arrivals at {region} fall for the first time in eleven weeks",
+              "Quota in force: {region} crossings down 22% on last month",
+              "Reception centres in {region} begin closing two overflow sites"
+            ],
+            "details": [
+              "Registered arrivals fell to 940 a week, the first fall since the crisis began."
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Quota passes with a reduced majority as {city} marches again",
+              "Ministers scrap the hardest part of the cap after talks",
+              "The cap passes only after two amendments"
+            ],
+            "details": [
+              "The government's majority fell to 7 on the amended plan."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Neither side claims victory as the cap in {region} takes effect",
+              "Electorate split as quota enters force",
+              "Court challenge against the quota is allowed to proceed"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Quota plan shelved after ministers fail to agree",
+              "Government retreats on the cap in {region} as protests continue",
+              "No vote on immigration quotas this session"
+            ],
+            "details": [
+              "Arrivals in {region} remain above 1,100 a week with no cap in force."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Opposition calls the retreat a humiliation",
+              "Vote on the cap in {region} shelved until the autumn",
+              "Ministers promise a 'new approach' to {region} in the autumn"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "betting_scandal",
+      "title": "Betting Scandal",
+      "kind": "sport",
+      "role": "any",
+      "categories": [
+        "auth_ana",
+        "prog_cons"
+      ],
+      "variables": [
+        "city",
+        "foreign_country",
+        "company",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Two {city} players questioned over betting syndicate payments",
+            "Betting probe widens: {city} club confirms players were interviewed",
+            "'Fixed fixtures' claim rocks the top flight after {city} raid"
+          ],
+          "leftHeadlines": [
+            "Players' union demands protection for whistleblowers after {city} raid",
+            "Who protects the players? Union speaks out on the betting probe"
+          ],
+          "rightHeadlines": [
+            "Six players, one syndicate: the betting scandal engulfing {city}",
+            "Fans demand answers as {city} fixtures are investigated"
+          ],
+          "details": [
+            "Four players were interviewed in {city}; two fixtures are under investigation.",
+            "The allegations concern payments from betting rings based in {foreign_country}."
+          ]
+        },
+        {
+          "headlines": [
+            "Sponsor {company} denies knowledge of betting payments",
+            "{company} faces questions over its role in the betting scandal",
+            "League sponsor {company} 'co-operating fully' with betting inquiry"
+          ],
+          "details": [
+            "{company} pays the league an estimated 240 million a year and sits on its board.",
+            "Two board members have stepped aside pending the inquiry."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Prosecutors open criminal file on the betting syndicate",
+            "{city} prosecutor confirms six players are under investigation",
+            "League suspends two officials as betting inquiry escalates"
+          ],
+          "leftHeadlines": [
+            "Regulator accused of 'sleeping at the wheel' over the betting syndicate",
+            "Fans' groups demand an independent regulator after {city} revelations"
+          ],
+          "rightHeadlines": [
+            "Prosecutors move in: syndicate figures face charges",
+            "Six players, three officials, one sponsor: the betting scandal grows"
+          ],
+          "details": [
+            "The file covers payments made across 14 months, according to the prosecutor.",
+            "The scandal reaches {city} with the league's regulator under fire{approval_clause}."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Parliament demands answers on the betting scandal",
+            "Ministers called before the committee on gambling oversight in {city}",
+            "League's regulator to be questioned publicly over betting probe",
+            "Pressure grows for a statutory inquiry into the betting syndicate"
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "FIXED FIXTURES: THE FOOTBALL BETTING SCANDAL",
+          "description": "Stars in the top league are accused of taking bribes from {foreign_country} gambling rings. {newspaper} reports on the death of the 'beautiful game' in {city}, and {company} — the league's biggest sponsor — has admitted two board members stepped aside. The public wants somebody to act. How will you respond?",
+          "categories": [
+            "auth_ana",
+            "prog_cons"
+          ],
+          "choices": [
+            {
+              "text": "Government takeover of the league's oversight.",
+              "governmentText": "Put the league's oversight under direct government control.",
+              "oppositionText": "Demand a government takeover of the league's oversight.",
+              "effect": {
+                "auth_ana": -6,
+                "prog_cons": 3
+              },
+              "boost": 18,
+              "approval": 1
+            },
+            {
+              "text": "Ban sports betting entirely.",
+              "governmentText": "Ban sports betting outright.",
+              "oppositionText": "Call for sports betting to be banned outright.",
+              "effect": {
+                "auth_ana": -4,
+                "rel_sec": -3
+              },
+              "boost": 20,
+              "approval": -1
+            },
+            {
+              "text": "Let the league handle it internally.",
+              "governmentText": "Leave the league to police itself.",
+              "oppositionText": "Say the league should be left to police itself.",
+              "effect": {
+                "auth_ana": 5,
+                "soc_cap": 3
+              },
+              "boost": 6,
+              "approval": -2
+            },
+            {
+              "text": "Legalize and tax the gambling to regulate it.",
+              "governmentText": "Legalise, license and tax the betting market.",
+              "oppositionText": "Call for licensed, taxed betting instead of a ban.",
+              "effect": {
+                "soc_cap": 5,
+                "auth_ana": 2
+              },
+              "boost": 14,
+              "approval": 0
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "{decision} — parliament backs the betting crackdown",
+              "League oversight overhaul passes with cross-party support",
+              "Regulator resigns as the betting crackdown takes effect"
+            ],
+            "details": [
+              "The measure passed by 34 votes after the sponsor dropped its objection."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Two fixtures voided as the new betting regime begins",
+              "{city} club fined; three players banned for five years",
+              "Betting volumes fall 31% in the first week under new rules"
+            ],
+            "details": [
+              "Betting volumes fell 31% week-on-week after the new rules took effect."
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Betting reform passes with a narrow majority after two amendments",
+              "Ministers water down the league takeover after sponsor lobbying",
+              "Regulator survives confidence vote by 11"
+            ],
+            "details": [
+              "The final measure was amended twice before passing."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Inquiry continues; no verdict on the fixtures in {city}",
+              "Fans' groups call the reform 'half a loaf'"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Betting crackdown stalls after ministers decline to act",
+              "Ministers decline to act on the league's oversight",
+              "Regulator keeps his job as the betting inquiry loses momentum"
+            ],
+            "details": [
+              "The inquiry reports next year. No fixtures have been voided."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Campaigners accuse the government of protecting its sponsor",
+              "{company} share price recovers as the scandal fades"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "plant_closure",
+      "title": "Factory Closures",
+      "kind": "economy",
+      "role": "any",
+      "categories": [
+        "soc_cap",
+        "env_eco"
+      ],
+      "variables": [
+        "company",
+        "region",
+        "city",
+        "industry"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "{company} to close two plants in {region}, cutting 2,400 jobs",
+            "Redundancy notices issued at {company} sites across {region}",
+            "{company} blames energy costs as {region} plants shut"
+          ],
+          "leftHeadlines": [
+            "Union calls for emergency talks as {company} axes {region} jobs",
+            "'They knew for months': workers in {region} react to {company} closure"
+          ],
+          "rightHeadlines": [
+            "{company} bosses: 'the numbers no longer work in {region}'",
+            "Another blow for {region} as {company} pulls out"
+          ],
+          "details": [
+            "{company} employs 2,400 people across the two {region} sites.",
+            "The plants supply components to the {industry} sector."
+          ]
+        },
+        {
+          "headlines": [
+            "Redundancy notices issued to 2,400 {company} staff",
+            "Union ballots members at the sites at {company} in {region}",
+            "Workers in {city} protest outside the plant at {company}"
+          ],
+          "leftHeadlines": [
+            "Occupations begin at a second {company} site in {region}",
+            "'We built these plants': workers occupy the site in {city}"
+          ],
+          "rightHeadlines": [
+            "Union militancy risks the rescue of {company}, ministers warn",
+            "Two buyers express interest in the sites at {company}"
+          ],
+          "details": [
+            "Notices were issued to 2,400 staff across both {region} sites on Tuesday."
+          ]
+        },
+        {
+          "headlines": [
+            "Ministers under pressure to intervene in {region} plant closures",
+            "Calls grow in {city} for a rescue package for {company}",
+            "Local leaders demand an emergency plan for {region}"
+          ],
+          "details": [
+            "Two rival rescue plans are circulating: a state loan and a worker buyout.",
+            "2,400 redundancies follow if no rescue is agreed{approval_clause}."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "{company} sets a deadline for the shutdown in {region}",
+            "Redundancy consultation begins at {company} plants",
+            "Union ballots members at {company} over industrial action"
+          ],
+          "leftHeadlines": [
+            "Ballot opens: {region} workers vote on strike action at {company}",
+            "Occupations begin at one {company} site in {city}"
+          ],
+          "rightHeadlines": [
+            "{company} offers enhanced redundancy to {region} staff",
+            "Buyers circle the sites at {company} as the deadline nears"
+          ],
+          "details": [
+            "The consultation closes in nine days; 2,400 jobs depend on it."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "{company} sets a deadline for the shutdown in {region}",
+          "description": "{newspaper} confirms {company} will close both {region} plants unless a rescue is agreed within nine days. Workers in {city} have voted for industrial action. Two plans are on the table: a state-backed loan, or a worker buyout. How will you respond?",
+          "categories": [
+            "soc_cap",
+            "env_eco"
+          ],
+          "choices": [
+            {
+              "text": "Back a state-backed loan to keep the plants open.",
+              "governmentText": "Sign off a state-backed loan to keep {region} open.",
+              "oppositionText": "Demand a state-backed loan to save {region} jobs.",
+              "effect": {
+                "soc_cap": -6
+              },
+              "boost": 17,
+              "approval": -1
+            },
+            {
+              "text": "Fund a worker buyout of the sites at {company}.",
+              "governmentText": "Fund the worker buyout of both {company} sites.",
+              "oppositionText": "Call for public money to back a worker buyout.",
+              "effect": {
+                "soc_cap": -4,
+                "auth_ana": 3
+              },
+              "boost": 15,
+              "approval": 1
+            },
+            {
+              "text": "Let the market take its course.",
+              "governmentText": "Let the market take its course in {region}.",
+              "oppositionText": "Say the state should not prop up {company}.",
+              "effect": {
+                "soc_cap": 6,
+                "env_eco": 2
+              },
+              "boost": 6,
+              "approval": -2
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Deal struck: {company} plants in {region} stay open",
+              "{decision} — and 2,400 jobs survive the deadline",
+              "Unions claim victory as {region} plants are saved"
+            ],
+            "details": [
+              "The agreement covers both sites for five years and 2,400 jobs."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "First shift back at {company} since the crisis began",
+              "State cost of the rescue of {company}: 640 million",
+              "{region} unemployment falls as the plants restart"
+            ],
+            "details": [
+              "The rescue costs an estimated 640 million over five years."
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Half a deal: one {company} plant is saved, one closes",
+              "Rescue agreed for {company} after last-minute talks",
+              "Workers accept a pay cut to save the plants in {region}"
+            ],
+            "details": [
+              "1,100 of the 2,400 jobs are protected."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Bitter feelings in {region} as one plant closes anyway",
+              "Company and union blame each other for the gap in the deal"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "{company} plants close as the rescue in {region} fails",
+              "2,400 jobs lost in {region} as ministers back away",
+              "Demolition teams move in at the sites at {company}"
+            ],
+            "details": [
+              "Both sites closed on schedule; 2,400 redundancies confirmed."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Protests in {city} over the closures in {region}",
+              "Recriminations begin over who lost {region} its plants"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "budget_crunch",
+      "title": "Budget Crunch",
+      "kind": "policy",
+      "role": "government",
+      "categories": [
+        "soc_cap",
+        "auth_ana"
+      ],
+      "variables": [
+        "region",
+        "city",
+        "industry",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Forecast leak: deficit 14 billion higher than promised",
+            "Spending watchdog challenges the government's budget sums",
+            "Borrowing costs rise as the deficit forecast worsens"
+          ],
+          "details": [
+            "The leaked forecast puts the deficit 14 billion above the budget-day figure.",
+            "Bond yields rose 0.4 points after the leak."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Cabinet split over where the budget axe falls",
+            "Ministers leak rival budget plans to {newspaper}",
+            "Warning from {organisation} over borrowing"
+          ],
+          "leftHeadlines": [
+            "Unions demand the budget protects {region} services",
+            "Backbenchers warn against cuts to {city} hospitals"
+          ],
+          "rightHeadlines": [
+            "Business groups demand the budget cuts tax, not spending",
+            "Call for a spending review from {organisation}"
+          ],
+          "details": [
+            "Two cabinet ministers have publicly opposed the cuts option."
+          ]
+        },
+        {
+          "headlines": [
+            "Budget day set as ministers argue over cuts",
+            "Treasury officials draw up three versions of the budget",
+            "The budget will be the hardest of this parliament, ministers admit"
+          ],
+          "details": [
+            "Three options are circulating: tax rises, departmental cuts, or delayed investment.",
+            "The budget is two weeks away{approval_clause}."
+          ]
+        },
+        {
+          "headlines": [
+            "{city} council warns of service cuts after budget settlement",
+            "Education and health budgets face real-terms reductions",
+            "Backbenchers threaten to vote down the budget over cuts"
+          ],
+          "leftHeadlines": [
+            "Unions: the budget will 'pay for the deficit out of schools in {region}'",
+            "Charities warn of a winter crisis in {city} after the budget"
+          ],
+          "rightHeadlines": [
+            "Ministers must cut harder, says {organisation}",
+            "Business groups demand the budget cuts tax, not spending"
+          ],
+          "details": [
+            "Local authorities in {region} face an 8% reduction in real terms."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "BUDGET DAY: THE BOOKS DO NOT BALANCE",
+          "description": "The deficit is 14 billion wider than promised and the bond market has noticed. Ministers are under pressure from {organisation} over the budget, while the unions want tax rises. Government backbenchers in {region} are already briefing against whichever option is chosen. How will you respond?",
+          "categories": [
+            "soc_cap",
+            "auth_ana"
+          ],
+          "choices": [
+            {
+              "text": "Raise taxes on {industry} and protect services.",
+              "governmentText": "Raise tax on {industry} and protect frontline budgets.",
+              "effect": {
+                "soc_cap": -5,
+                "env_eco": -2
+              },
+              "boost": 16,
+              "approval": 2
+            },
+            {
+              "text": "Cut departmental spending to close the gap.",
+              "governmentText": "Cut departmental spending and close the gap.",
+              "effect": {
+                "soc_cap": 6,
+                "auth_ana": -2
+              },
+              "boost": 13,
+              "approval": -2
+            },
+            {
+              "text": "Delay the difficult decisions for a year.",
+              "governmentText": "Delay the hard choices by a year and hope for growth.",
+              "effect": {
+                "auth_ana": 4
+              },
+              "boost": 6,
+              "approval": -3
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Budget passes as the House backs new tax on {industry}",
+              "Bond market calms as the budget clears the Commons",
+              "Backbenchers fall in line as the budget passes by 41"
+            ],
+            "details": [
+              "The budget passed by 41; ten-year yields fell 0.3 points."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "First quarterly figures beat forecasts after the budget",
+              "Deficit narrows by 6 billion in the first quarter",
+              "'Better than feared': budget wins a cautious welcome"
+            ],
+            "details": [
+              "The deficit narrowed by 6.1 billion against the same quarter last year."
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Budget scrapes through after 2 billion of concessions",
+              "Ministers buy off rebels with 2 billion of concessions",
+              "Budget passes by nine; one minister resigns"
+            ],
+            "details": [
+              "Eleven rebels were bought off with 2 billion in concessions."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Rating agency keeps the country on negative watch",
+              "The numbers are no better than the forecast, economists say"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Budget in disarray after the House rejects the finance bill",
+              "Government loses the budget vote; crisis talks begin",
+              "Markets punish the failure to pass a budget"
+            ],
+            "details": [
+              "The budget was defeated by 12 votes; borrowing costs jumped."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Confidence vote looms after the budget defeat",
+              "Ministers insist they will not resign despite the vote"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "minister_scandal",
+      "title": "Minister in the Firing Line",
+      "kind": "scandal",
+      "role": "government",
+      "categories": [
+        "auth_ana",
+        "rel_sec"
+      ],
+      "variables": [
+        "city",
+        "organisation",
+        "industry",
+        "company"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Minister's expenses claim referred to the standards commissioner",
+            "Hot mic catches minister mocking voters in {city}",
+            "Cabinet minister denies conflict of interest over {company} contract"
+          ],
+          "details": [
+            "The commissioner has 14 days to decide whether to open a formal inquiry.",
+            "The claim concerns a 38,000 bill for a family flat in {city}."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Minister apologises 'unreservedly' for the remarks in {city}",
+            "Second minister drawn into the expenses row",
+            "Standards commissioner requests further documents"
+          ],
+          "details": [
+            "A second minister has been asked to explain a similar claim."
+          ]
+        },
+        {
+          "headlines": [
+            "Prime minister stands by minister despite calls to resign",
+            "Opposition demands the minister's resignation",
+            "Senior officials distance themselves from the minister"
+          ],
+          "leftHeadlines": [
+            "Housing charities call the expenses claim 'obscene'",
+            "Families in {city} react to the minister's flat"
+          ],
+          "rightHeadlines": [
+            "Disloyalty: officials briefing against the minister",
+            "Minister deserves due process, ministers insist"
+          ],
+          "details": [
+            "Three of the minister's own backbenchers have called for resignation."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Standards commissioner opens formal inquiry",
+            "Committee summons the minister to appear",
+            "A new report from {organisation} adds to pressure on the minister"
+          ],
+          "details": [
+            "The minister appears before the committee on Thursday."
+          ]
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "THE MINISTER, THE COMMISSIONER, AND THE VOTE",
+          "description": "The standards commissioner has opened a formal inquiry. The minister denies everything and refuses to go quietly; {newspaper} says three of her own backbenchers have already called for her to stand down. How will you respond?",
+          "categories": [
+            "auth_ana",
+            "rel_sec"
+          ],
+          "choices": [
+            {
+              "text": "Fire the minister before the inquiry reports.",
+              "governmentText": "Remove her from cabinet before the inquiry reports.",
+              "effect": {
+                "auth_ana": -4,
+                "prog_cons": 2
+              },
+              "boost": 15,
+              "approval": 1
+            },
+            {
+              "text": "Stand by the minister and let the inquiry run.",
+              "governmentText": "Back her and let the inquiry run its course.",
+              "effect": {
+                "auth_ana": 5
+              },
+              "boost": 10,
+              "approval": -2
+            },
+            {
+              "text": "Demand the minister appear before the committee immediately.",
+              "governmentText": "Send her to the committee this week.",
+              "effect": {
+                "auth_ana": -3,
+                "rel_sec": 2
+              },
+              "boost": 8,
+              "approval": 0
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Minister resigns as the standards inquiry concludes",
+              "Inquiry clears the rules but not the minister",
+              "Reshuffle follows the minister's resignation"
+            ],
+            "details": [
+              "The commissioner found a breach of the expenses code; she resigned within hours."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Approval rebounds after the resignation",
+              "New minister promises 'a higher standard'",
+              "Backbenchers praise the handling of the inquiry"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Inquiry finds 'lapses of judgement' but no breach",
+              "Minister keeps her job after an apology to the House",
+              "Committee report splits along party lines"
+            ],
+            "details": [
+              "The committee split 5-4 along party lines."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Appetite for the story fades after the apology",
+              "Opposition claims the inquiry was 'rigged'"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Standards inquiry delayed until after the recess",
+              "Minister digs in as the inquiry is pushed back",
+              "Committee hearing postponed indefinitely"
+            ],
+            "details": [
+              "No date has been set for the inquiry to report."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "The story will not go away, say opposition strategists",
+              "Minister's position remains precarious"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "coalition_fracture",
+      "title": "Coalition on the Brink",
+      "kind": "policy",
+      "role": "government",
+      "categories": [
+        "prog_cons",
+        "auth_ana"
+      ],
+      "variables": [
+        "region",
+        "city",
+        "industry",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Junior coalition partner threatens to walk over the {industry} bill",
+            "Coalition on the rocks: partner demands changes to the reform",
+            "Deputy prime minister publicly contradicts the government"
+          ],
+          "details": [
+            "The partner has 28 seats — enough to collapse the government's majority.",
+            "The bill is due back for its final reading in two weeks."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Partner's members vote against the coalition's {industry} bill",
+            "Coalition council meets in an emergency session",
+            "Ministers deny the government is about to fall"
+          ],
+          "details": [
+            "The partner's membership voted 61-39 against the current text."
+          ]
+        },
+        {
+          "headlines": [
+            "Coalition talks enter a third day over the {industry} reform",
+            "Partner sets three conditions for staying in government",
+            "Ministers brief that the coalition 'cannot continue like this'"
+          ],
+          "leftHeadlines": [
+            "Party members demand the coalition hold firm on the {industry} reform",
+            "Partner's grassroots reject any compromise on the bill"
+          ],
+          "rightHeadlines": [
+            "Business leaders urge both sides to end the uncertainty",
+            "Partner accused of 'holding the country to ransom'"
+          ],
+          "details": [
+            "Two of the three demands are procedural; one is about the bill's scope."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Final reading of the {industry} bill set for next week",
+            "Coalition whips unsure they have the votes",
+            "Partners exchange ultimatums before the vote"
+          ],
+          "details": [
+            "The government is four votes short on the current text."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "THE COALITION PARTNER'S ULTIMATUM",
+          "description": "The junior partner has 28 seats and three conditions. Two are procedural; the third would gut the {industry} reform that was in the manifesto. {newspaper} reports that the whip count is four short. How will you respond?",
+          "categories": [
+            "prog_cons",
+            "auth_ana"
+          ],
+          "choices": [
+            {
+              "text": "Concede on scope to keep the coalition together.",
+              "governmentText": "Accept the partner's conditions and protect the government.",
+              "effect": {
+                "prog_cons": 3,
+                "auth_ana": 2
+              },
+              "boost": 12,
+              "approval": 1
+            },
+            {
+              "text": "Hold firm and dare the partner to walk.",
+              "governmentText": "Hold the original text and dare them to walk.",
+              "effect": {
+                "auth_ana": -5,
+                "prog_cons": -2
+              },
+              "boost": 16,
+              "approval": -2
+            },
+            {
+              "text": "Leak the partner's demands to the press.",
+              "governmentText": "Brief the partner's demands to friendly press.",
+              "effect": {
+                "auth_ana": 4,
+                "rel_sec": 2
+              },
+              "boost": 9,
+              "approval": -3
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Coalition holds after concessions on the {industry} bill",
+              "Bill passes after a marathon session",
+              "The partners appear together at a factory in {city} to bury the feud"
+            ],
+            "details": [
+              "The bill passed by 23 after two amendments were accepted."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Cabinet reshuffle rewards the loyal partner",
+              "Government approval edges up after the coalition truce{approval_clause}",
+              "Reform takes effect in {region} next month"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Coalition survives with the {industry} bill gutted",
+              "Partner claims victory as the {industry} reform is watered down",
+              "Government limps on with a compromise"
+            ],
+            "details": [
+              "The final text dropped the binding targets."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Ministers deny the reform has been abandoned",
+              "Backbenchers warn the compromise will cost votes"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Coalition collapses as the partner quits",
+              "Junior partner withdraws from government",
+              "Minority government after the coalition breakup"
+            ],
+            "details": [
+              "The partner's 28 seats have left the government benches."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Crunch votes loom for the minority government",
+              "Opposition calls for an early election"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaked_dossier",
+      "title": "The Leaked Dossier",
+      "kind": "scandal",
+      "role": "opposition",
+      "categories": [
+        "auth_ana",
+        "soc_cap"
+      ],
+      "variables": [
+        "organisation",
+        "company",
+        "city",
+        "industry"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Leaked dossier: minister met {company} lobbyists nine times",
+            "Dossier lands in {city}: meetings 'not disclosed'",
+            "Confidential file names three ministers and {organisation}"
+          ],
+          "details": [
+            "The dossier records nine meetings over six months; four were disclosed.",
+            "The file came from inside the department, according to its courier."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Second leak adds two more names to the dossier",
+            "Ministers asked to publish their meetings register",
+            "Police asked to examine how the dossier left the department"
+          ],
+          "details": [
+            "The second leak adds two ministers and one {company} executive."
+          ]
+        },
+        {
+          "headlines": [
+            "Department refuses to confirm or deny the dossier",
+            "Ministers decline to answer questions on the meetings",
+            "Civil servants warned not to speak about the leak"
+          ],
+          "leftHeadlines": [
+            "Transparency groups demand the dossier be published in full",
+            "Whistleblowers' charity offers the source legal support"
+          ],
+          "rightHeadlines": [
+            "Who leaked the dossier? Department opens an investigation",
+            "'Selective' leak is a political hit, say allies of the minister"
+          ],
+          "details": [
+            "The department has opened a leak investigation; no findings yet."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Regulator asks to see the dossier",
+            "Committee chair threatens to subpoena the file",
+            "Media consortium publishes the dossier's first pages"
+          ],
+          "details": [
+            "The first 11 pages were published; 40 pages remain unreleased."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "THE LEAKED DOSSIER: PUBLISH OR PROTECT?",
+          "description": "The file has surfaced. {newspaper} has the first eleven pages; the other forty name {company} and {organisation}. The regulator has asked to see it, the department is hunting the source, and the minister is refusing to answer questions. How will you respond?",
+          "categories": [
+            "auth_ana",
+            "soc_cap"
+          ],
+          "choices": [
+            {
+              "text": "Publish the dossier in full and name the ministers.",
+              "effect": {
+                "auth_ana": -5,
+                "rel_sec": 3
+              },
+              "boost": 20,
+              "approval": -3
+            },
+            {
+              "text": "Hand the dossier to the regulator and demand an inquiry.",
+              "effect": {
+                "auth_ana": -3,
+                "soc_cap": 2
+              },
+              "boost": 14,
+              "approval": -2
+            },
+            {
+              "text": "Sit on the file until the source is protected.",
+              "effect": {
+                "auth_ana": 3
+              },
+              "boost": 5,
+              "approval": 0
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Minister resigns after the dossier is published in full",
+              "Inquiry into {company} lobbying opens after the dossier is published in full",
+              "Three ministers referred to the standards commissioner"
+            ],
+            "details": [
+              "The minister resigned the morning after publication; an inquiry opened the same week."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Poll: government falls three points after the dossier",
+              "Lobbying register to be rewritten after the scandal",
+              "Approval tracker: the government is under pressure{approval_clause}"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Regulator opens review into the dossier's meetings",
+              "Minister survives, but the meetings register is published",
+              "Inquiry ordered into {company} lobbying"
+            ],
+            "details": [
+              "The review will report within six months."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Opposition claims a partial victory",
+              "Two of the nine meetings remain unexplained"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Dossier loses momentum as the source is identified",
+              "Leak investigation turns on the opposition",
+              "Minister refuses all questions for a third week"
+            ],
+            "details": [
+              "The department's leak inquiry has identified the source."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Fears of a political hit job dominate the coverage",
+              "Ministers demand an apology for the dossier"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "by_election_shock",
+      "title": "By-election Shock",
+      "kind": "policy",
+      "role": "opposition",
+      "categories": [
+        "nat_glob",
+        "prog_cons"
+      ],
+      "variables": [
+        "city",
+        "region",
+        "industry",
+        "organisation",
+        "activist_group"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "By-election called in {city} after the sitting member resigns",
+            "Vacancy in {city}: voters go to the polls in five weeks",
+            "{city} by-election: the seat that will be read as a verdict"
+          ],
+          "details": [
+            "The seat was held on a 7,900 majority. Turnout last time was 64%.",
+            "The by-election is set for the fifth Thursday from now."
+          ]
+        },
+        {
+          "headlines": [
+            "Selection rows delay the by-election campaigns in {city}",
+            "Local party members reject the national shortlist in {city}",
+            "Three candidates confirmed; hustings begin in {city}"
+          ],
+          "details": [
+            "The national party overruled local members in the selection in {city}."
+          ]
+        },
+        {
+          "headlines": [
+            "Local campaign in {city} turns on the {industry} closures",
+            "Candidates clash over {region} investment at hustings in {city}",
+            "Residents in {city} say they are 'being taken for granted'"
+          ],
+          "details": [
+            "The {industry} sector employs 6% of the electorate in {city}."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Poll puts the by-election on a knife edge",
+            "Voters in {city} turn to the local campaign backed by {organisation}",
+            "Final week: three visits in two days to {city}"
+          ],
+          "details": [
+            "The latest poll has the race inside the margin of error."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "By-election count night in {city}",
+          "description": "The polls close in {city} in seventy-two hours and the race is inside the margin of error. A strong local campaign is being run by {activist_group}; {newspaper} reports the national parties are already briefing on what the result will mean. How will you respond?",
+          "categories": [
+            "nat_glob",
+            "prog_cons"
+          ],
+          "choices": [
+            {
+              "text": "Throw national resources at {city} and campaign daily.",
+              "effect": {
+                "prog_cons": -3,
+                "nat_glob": 3
+              },
+              "boost": 17,
+              "approval": -2
+            },
+            {
+              "text": "Keep it local: talk about {industry} jobs.",
+              "effect": {
+                "soc_cap": -3
+              },
+              "boost": 13,
+              "approval": -1
+            },
+            {
+              "text": "Claim a national mandate before the result is in.",
+              "effect": {
+                "auth_ana": -3,
+                "nat_glob": -3
+              },
+              "boost": 8,
+              "approval": -1
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "By-election won in {city} on a 4,200 swing",
+              "Government loses {city} on a 4,200 swing",
+              "Aftershocks: backbenchers demand a change of course"
+            ],
+            "details": [
+              "A swing of 4,200 made it the second-worst by-election defeat in a decade."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Government approval falls after the by-election",
+              "Leadership speculation grows after the result in {city}",
+              "Opposition promises to fight every seat in {region}"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Narrow result in {city} after a bitter final week",
+              "Government holds {city} but its majority falls by half",
+              "Both sides claim momentum from {city}"
+            ],
+            "details": [
+              "The majority was halved to 3,900; turnout fell three points."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Close result leaves both campaigns bruised",
+              "Local organisers point to the {industry} closures"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Government holds {city} comfortably as the opposition campaign stalls",
+              "By-election flop for the opposition in {city}",
+              "National campaign 'backfired' in {city}"
+            ],
+            "details": [
+              "The government retained the seat with an increased majority."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Questions for the opposition leadership after {city}",
+              "Local anger at the parachuted campaign"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "energy_squeeze",
+      "title": "Energy Squeeze",
+      "kind": "economy",
+      "role": "any",
+      "categories": [
+        "env_eco",
+        "soc_cap"
+      ],
+      "variables": [
+        "region",
+        "city",
+        "industry"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Energy bills to rise 34% in January, regulator confirms",
+            "Cold snap pushes wholesale gas prices to a two-year high",
+            "Households in {region} face a 34% jump in winter bills"
+          ],
+          "leftHeadlines": [
+            "Pensioners in {city} face a choice between heating and eating, charities warn",
+            "Fuel poverty in {region} rises 40% in a single year"
+          ],
+          "rightHeadlines": [
+            "Price cap 'punishes suppliers' as two more energy firms exit the market",
+            "Ministers urged to cut green levies to bring bills down"
+          ],
+          "details": [
+            "The regulator set the January cap 34% higher; about 3.1 million households are in fuel poverty."
+          ]
+        },
+        {
+          "headlines": [
+            "Government under pressure to announce a winter support package",
+            "Opposition demands an emergency budget on energy bills",
+            "Energy suppliers summoned to {city} for crisis talks"
+          ],
+          "leftHeadlines": [
+            "Campaigners in {city} call for a windfall tax on energy profits"
+          ],
+          "rightHeadlines": [
+            "{industry} leaders warn a support package 'will not be enough'"
+          ],
+          "details": [
+            "Two of the four remaining suppliers have asked for state support; a support package would cost 6 billion."
+          ]
+        },
+        {
+          "headlines": [
+            "The last independent supplier in {region} quits, leaving 180,000 customers",
+            "Third supplier in six weeks hands back its licence",
+            "Regulator triggers a supplier of last resort for 180,000 homes"
+          ],
+          "details": [
+            "180,000 customers must be moved to a supplier of last resort; three backbenchers have publicly opposed the package."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Energy support package vote due this week",
+            "Regulator warns the cap cannot hold without a state guarantee",
+            "Households in {region} have already cut spending, survey finds"
+          ],
+          "details": [
+            "The package costs 6 billion, funded by a levy on {industry} profits; the regulator wants a guarantee attached."
+          ]
+        },
+        {
+          "headlines": [
+            "Package clears committee as the cold snap deepens",
+            "Backbench revolt grows on the eve of the energy vote",
+            "Protests in {city} demand a freeze on bills"
+          ],
+          "details": [
+            "Three government backbenchers say they will vote against; the margin is 11."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 4,
+        "event": {
+          "title": "Bills up 34%: the energy support vote",
+          "description": "The regulator has set January bills 34% higher, a third supplier has handed back its licence, and 180,000 households are in limbo. A 6 billion package is on the table, funded by a levy on {industry} profits. {newspaper} reports that three backbenchers are already offside. How will you respond?",
+          "categories": [
+            "env_eco",
+            "soc_cap"
+          ],
+          "choices": [
+            {
+              "text": "Fund the 6 billion package from a windfall levy.",
+              "governmentText": "Fund the 6 billion package from a levy on {industry} profits.",
+              "oppositionText": "Demand a windfall levy to fund the energy package.",
+              "effect": {
+                "soc_cap": -5,
+                "env_eco": -2
+              },
+              "boost": 18,
+              "approval": 1
+            },
+            {
+              "text": "Freeze the price cap and underwrite the regulator.",
+              "governmentText": "Freeze the cap and underwrite the regulator directly.",
+              "oppositionText": "Demand an emergency freeze on the price cap.",
+              "effect": {
+                "soc_cap": -4,
+                "auth_ana": -3
+              },
+              "boost": 20,
+              "approval": -1
+            },
+            {
+              "text": "Cut green levies from bills and let the market adjust.",
+              "governmentText": "Cut green levies from bills and let the market adjust.",
+              "oppositionText": "Call for green levies to be cut from household bills.",
+              "effect": {
+                "env_eco": 5,
+                "soc_cap": 3
+              },
+              "boost": 8,
+              "approval": -2
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Levy passes and bills are frozen: {decision}",
+              "Energy package clears the House by 24",
+              "Regulator signs the guarantee; January bills capped"
+            ],
+            "details": [
+              "The levy is expected to raise 6.4 billion against a 6 billion package."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Wholesale prices fall for a fourth week as the cap holds",
+              "Fuel poverty forecast revised down for the first time in a year",
+              "Two suppliers withdraw their licence requests"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Package passes with a smaller levy than planned",
+              "Ministers buy off rebels with a one-off payment",
+              "Energy vote won by nine after concessions"
+            ],
+            "details": [
+              "The levy was reduced to 4.2 billion; the guarantee runs for six months."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Bills rise anyway for 900,000 households",
+              "Charities warn the support package leaves pensioners short"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Energy package shelved as the vote is lost",
+              "No support before January: {decision} goes nowhere",
+              "Government withdraws the levy after backbench revolt"
+            ],
+            "details": [
+              "The package was defeated by seven; January bills rise as planned."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Suppliers warn of further exits without a guarantee",
+              "Fuel poverty forecasts revised up for the third time"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "flood_response",
+      "title": "{region} Floods",
+      "kind": "disaster",
+      "role": "any",
+      "categories": [
+        "env_eco"
+      ],
+      "variables": [
+        "region",
+        "city",
+        "infrastructure",
+        "company"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Flood defences fail along the {region} river after 72 hours of rain",
+            "Six hundred homes evacuated in {region} as the river peaks",
+            "Army deployed as flooding spreads towards {city}"
+          ],
+          "leftHeadlines": [
+            "Volunteers in {region} say the warnings came too late"
+          ],
+          "rightHeadlines": [
+            "Insurers expect the {region} clean-up to run into next year"
+          ],
+          "details": [
+            "1,400 properties are under water; the river peaked 1.1 metres above the defence."
+          ]
+        },
+        {
+          "headlines": [
+            "Ministers accused of ignoring warnings on {region} flood defences",
+            "Agency says it flagged the {region} defence in March",
+            "Mayor of {city} declares a local state of emergency"
+          ],
+          "details": [
+            "A March review rated the defence as 'likely to fail' within five years."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Insurers stop writing new policies in {region}",
+            "Cost of the flood passes 800 million",
+            "Volunteers fill sandbags as {company} donates equipment"
+          ],
+          "details": [
+            "The insured cost is put at 800 million and rising; 900 claims are already disputed."
+          ]
+        },
+        {
+          "headlines": [
+            "Reconstruction bill for {region} put at 1.9 billion",
+            "Inquiry demanded into the {region} defence failure",
+            "Council leaders in {city} demand a national flood agency"
+          ],
+          "details": [
+            "The reconstruction estimate covers 1,400 properties and the {infrastructure} network."
+          ]
+        },
+        {
+          "headlines": [
+            "Water levels fall, but 400 households remain out of their homes",
+            "Second rain front forecast for the weekend",
+            "Agency chief called before the committee over the March warning"
+          ],
+          "details": [
+            "The second front is expected to bring 40mm in 24 hours; the defences are at 60% capacity."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 4,
+        "event": {
+          "title": "The {region} flood: who pays?",
+          "description": "1,400 properties are under water, insurers have stopped writing policies in {region}, and the reconstruction bill is 1.9 billion. {newspaper} reports that the defence was rated 'likely to fail' in March, and a second rain front is two days away. How will you respond?",
+          "categories": [
+            "env_eco"
+          ],
+          "choices": [
+            {
+              "text": "Fund a 1.9 billion flood resilience programme.",
+              "governmentText": "Commit 1.9 billion to rebuilding the {region} defences.",
+              "oppositionText": "Demand a 1.9 billion flood resilience programme.",
+              "effect": {
+                "env_eco": -5,
+                "soc_cap": -3
+              },
+              "boost": 17,
+              "approval": 2
+            },
+            {
+              "text": "Compensate households and let insurers reprice the risk.",
+              "governmentText": "Compensate households directly and let insurers reprice.",
+              "oppositionText": "Call for direct compensation for flooded households.",
+              "effect": {
+                "soc_cap": -2,
+                "env_eco": 2
+              },
+              "boost": 12,
+              "approval": 1
+            },
+            {
+              "text": "Rebuild as before and review the agency later.",
+              "governmentText": "Rebuild as before and review the agency afterwards.",
+              "oppositionText": "Say the agency, not the taxpayer, should carry the cost.",
+              "effect": {
+                "env_eco": 4,
+                "soc_cap": 4
+              },
+              "boost": 7,
+              "approval": -2
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Resilience programme passes: {decision}",
+              "First 1.9 billion released for {region} defences",
+              "Agency board resigns as the inquiry opens"
+            ],
+            "details": [
+              "Work starts on the {region} defence in the spring; the inquiry reports in nine months."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Insurers return to {region} after the guarantee",
+              "400 households move back home before Christmas"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Compensation scheme agreed; defences deferred",
+              "Households paid out, but the {region} defence stays as it was",
+              "Committee criticises the March warning response"
+            ],
+            "details": [
+              "The scheme covers 1,400 properties; the defence rebuild is deferred two years."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Insurers cap cover in {region} rather than withdraw",
+              "Second rain front brings fresh flooding to 60 homes"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "No new money for {region} defences: {decision} rejected",
+              "Reconstruction left to insurers as the vote fails",
+              "Agency chief survives after a five-hour hearing"
+            ],
+            "details": [
+              "The programme was defeated by 19; insurers have withdrawn from 11 postcodes."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Flooded households face a second winter out of their homes",
+              "Charities call the response 'a failure of the state'"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "health_collapse",
+      "title": "Hospital Winter",
+      "kind": "crisis",
+      "role": "government",
+      "categories": [
+        "soc_cap"
+      ],
+      "variables": [
+        "city",
+        "region",
+        "industry",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Fourteen-hour waits in {city} emergency departments",
+            "Hospitals declare internal critical incidents as winter bites",
+            "Ambulance handover delays hit a record in {region}"
+          ],
+          "details": [
+            "The average wait was 14 hours; 32 patients waited more than 24 hours in {city} last week."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Doctors' union demands an emergency funding settlement",
+            "Ministers blame flu season as hospitals cancel operations",
+            "Front-line staff: a system at breaking point"
+          ],
+          "leftHeadlines": [
+            "Nurses in {city} describe 'corridor care' as normal practice",
+            "Front-line staff: the winter plan is 'a work of fiction'"
+          ],
+          "rightHeadlines": [
+            "Managers say the money is there but the staff are not",
+            "Health chiefs want the funding without the targets"
+          ],
+          "details": [
+            "1,900 operations were cancelled; the union is asking for 3 billion."
+          ]
+        },
+        {
+          "headlines": [
+            "A patient dies in a corridor; the family demands answers",
+            "Nursing vacancies in {region} reach 9,100",
+            "Trust chairs write to ministers asking for help"
+          ],
+          "details": [
+            "Nine per cent of nursing posts in {region} are unfilled."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Emergency funding decision due as the winter peak approaches",
+            "Three hospitals ask to close their doors to new ambulances",
+            "One in three doctors considering quitting, poll finds"
+          ],
+          "details": [
+            "The funding decision is worth 3 billion; the peak is forecast for five weeks' time."
+          ]
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "The hospital winter: emergency funding or reform?",
+          "description": "Fourteen-hour waits in {city}, 9,100 unfilled nursing posts in {region}, and a patient who died in a corridor. The doctors' union wants 3 billion by Friday; {newspaper} reports that three hospitals may close to ambulances. How will you respond?",
+          "categories": [
+            "soc_cap"
+          ],
+          "choices": [
+            {
+              "text": "Release 3 billion of emergency funding.",
+              "governmentText": "Release 3 billion to hospitals this week.",
+              "effect": {
+                "soc_cap": -4
+              },
+              "boost": 16,
+              "approval": 2
+            },
+            {
+              "text": "Reform shift patterns and cap agency staffing.",
+              "governmentText": "Reform shifts and cap agency spending instead of new money.",
+              "effect": {
+                "auth_ana": -3,
+                "soc_cap": 2
+              },
+              "boost": 10,
+              "approval": -1
+            },
+            {
+              "text": "Tell trusts to live within their budgets.",
+              "governmentText": "Tell trusts to find the money within existing budgets.",
+              "effect": {
+                "soc_cap": 5
+              },
+              "boost": 6,
+              "approval": -3
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "3 billion released: {decision}",
+              "Waiting lists fall for the first month in two years",
+              "Hospitals stand down critical incident alerts"
+            ],
+            "details": [
+              "The funding covers 1,900 extra beds and 4,000 agency shifts a week."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Emergency waits fall to nine hours in {city}",
+              "Union calls off planned strike action after talks"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Reform passes; emergency funding halved",
+              "Agency cap comes in as waits stay near record",
+              "Trusts warn the winter peak will still bite"
+            ],
+            "details": [
+              "The cap saves 900 million against a 3 billion request."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Waiting lists plateau but vacancy rates improve",
+              "Opposition calls the reform 'a sticking plaster'"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "No new money: trusts told to absorb the pressure",
+              "Three hospitals close to ambulances: {decision} rejected",
+              "Doctors' union announces a ballot for strike action"
+            ],
+            "details": [
+              "The request was refused; the union ballot closes in three weeks."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Corridor deaths reported at two more trusts",
+              "Winter peak arrives with waits above 20 hours"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "security_scare",
+      "title": "Airspace Incursion",
+      "kind": "foreign",
+      "role": "any",
+      "categories": [
+        "pac_mil",
+        "nat_glob"
+      ],
+      "variables": [
+        "foreign_country",
+        "region",
+        "city",
+        "historical_figure"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Two unidentified aircraft shadow {region} airspace, interceptors scrambled",
+            "Drone breaches airspace over {city}; airport shut for an hour",
+            "Defence ministry confirms a {foreign_country} exercise near the border"
+          ],
+          "details": [
+            "Air traffic was suspended for 40 minutes; it is the third incursion this year."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Ministers demand an explanation from {foreign_country}",
+            "Allies offer additional air defences for {region}",
+            "Opposition calls for a defence spending increase"
+          ],
+          "details": [
+            "The government has not published the intercepted communications."
+          ]
+        },
+        {
+          "headlines": [
+            "Second incursion in ten days as talks with {foreign_country} stall",
+            "Defence committee demands a statement to parliament",
+            "Rumours of a leaders' summit with {foreign_country}"
+          ],
+          "details": [
+            "Talks in {city} ended without agreement; the next round is in three weeks."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Air defence units moved to {region} as a precaution",
+            "Head of state warns of 'a dangerous moment'",
+            "Parliament to vote on the defence review next week"
+          ],
+          "details": [
+            "Two batteries have been moved; the review would add 4 billion over five years."
+          ]
+        },
+        {
+          "headlines": [
+            "Summit on {foreign_country} enters a third day without a deal",
+            "Aircraft carriers of two allies arrive in the region",
+            "Civil aviation authority reroutes flights around {region}"
+          ],
+          "details": [
+            "Nine airlines have rerouted; the detour adds 40 minutes to most routes."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 4,
+        "event": {
+          "title": "Airspace incursion: talks or defences?",
+          "description": "Two incursions in ten days, an exercise by {foreign_country} still running, a summit in {city} deadlocked, and nine airlines routing around {region}. {newspaper} reports that the air defences covering {region} are decades old. How will you respond?",
+          "categories": [
+            "pac_mil",
+            "nat_glob"
+          ],
+          "choices": [
+            {
+              "text": "Buy new air defences and deploy them to {region}.",
+              "governmentText": "Order new air defences and deploy them to {region}.",
+              "oppositionText": "Demand new air defences for {region} immediately.",
+              "effect": {
+                "pac_mil": 6,
+                "nat_glob": -4
+              },
+              "boost": 16,
+              "approval": 1
+            },
+            {
+              "text": "Push for a diplomatic settlement at the summit.",
+              "governmentText": "Keep the summit alive and settle this at the table.",
+              "oppositionText": "Call for a negotiated settlement with {foreign_country}.",
+              "effect": {
+                "pac_mil": -5,
+                "nat_glob": 4
+              },
+              "boost": 13,
+              "approval": 0
+            },
+            {
+              "text": "Announce a defence review and raise spending.",
+              "governmentText": "Announce a defence review with 4 billion of new spending.",
+              "oppositionText": "Call for a defence review and higher spending.",
+              "effect": {
+                "pac_mil": 4,
+                "auth_ana": -2
+              },
+              "boost": 9,
+              "approval": -1
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Air defence order signed: {decision}",
+              "First battery operational in {region} within a month",
+              "{foreign_country} ends its exercise early"
+            ],
+            "details": [
+              "The order covers four batteries; the first is operational within four weeks."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Incursions stop for a third week",
+              "Allies welcome the deployment in {region}"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Defence review announced with 4 billion over five years",
+              "Summit ends with a hotline but no agreement",
+              "Committee says the review is 'too slow'"
+            ],
+            "details": [
+              "The review reports in eight months; no new batteries are funded before then."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Third incursion recorded while the review is written",
+              "Airlines keep the {region} detour in place"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Summit collapses and no defences are ordered: {decision} ignored",
+              "Government accused of leaving {region} uncovered",
+              "{foreign_country} announces a second exercise"
+            ],
+            "details": [
+              "The summit ended without a communique; the exercise runs for another month."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Defence committee calls the response 'incoherent'",
+              "Second airline suspends routes over {region}"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faith_row",
+      "title": "Faith Schools Row",
+      "kind": "culture",
+      "role": "any",
+      "categories": [
+        "rel_sec",
+        "prog_cons"
+      ],
+      "variables": [
+        "city",
+        "region",
+        "religious_group",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Court rules faith schools must teach the national curriculum",
+            "Collective worship ruling forces changes at 1,200 religious schools",
+            "{city} council votes to end prayers at its meetings"
+          ],
+          "details": [
+            "1,200 schools are affected; the ruling takes effect next term."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Leaders from {religious_group} call the ruling an attack on faith",
+            "Ministers urged to legislate to protect collective worship",
+            "Teachers' union welcomes the ruling"
+          ],
+          "leftHeadlines": [
+            "Secular campaigners: the ruling protects children from indoctrination",
+            "Parents in {city} split over the ruling, survey finds"
+          ],
+          "rightHeadlines": [
+            "{religious_group} leaders warn of a 'secular assault' on tradition",
+            "Forty thousand sign a petition to protect faith schools"
+          ],
+          "details": [
+            "The ruling was 4-3; three religious bodies will seek leave to appeal."
+          ]
+        },
+        {
+          "headlines": [
+            "Thousands rally in {city} in defence of faith schools",
+            "Counter-protesters gather outside the {city} assembly",
+            "Parliamentary committee to examine the ruling"
+          ],
+          "details": [
+            "Police put the crowds at 12,000 and 4,000; both were peaceful."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Faith school ruling returns to parliament this week",
+            "Parents in {region} split over the ruling",
+            "Leaders from {religious_group} meet the head of state"
+          ],
+          "details": [
+            "Any legislation must pass before the summer recess."
+          ]
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "Faith schools: legislate, appeal, or let it stand?",
+          "description": "The court has told 1,200 schools to teach the national curriculum, {religious_group} leaders are appealing, and {city} has seen the largest demonstrations of the year. {newspaper} reports that three bodies are seeking leave to appeal. How will you respond?",
+          "categories": [
+            "rel_sec",
+            "prog_cons"
+          ],
+          "choices": [
+            {
+              "text": "Legislate to put the ruling on a statutory footing.",
+              "governmentText": "Legislate to put the court's ruling on a statutory footing.",
+              "oppositionText": "Demand the ruling be written into statute.",
+              "effect": {
+                "rel_sec": 5,
+                "prog_cons": -3
+              },
+              "boost": 15,
+              "approval": -1
+            },
+            {
+              "text": "Legislate an exemption for faith schools.",
+              "governmentText": "Legislate an exemption for faith schools.",
+              "oppositionText": "Call for an exemption for faith schools.",
+              "effect": {
+                "rel_sec": -6,
+                "prog_cons": 4
+              },
+              "boost": 16,
+              "approval": 1
+            },
+            {
+              "text": "Convene a national consultation and delay.",
+              "governmentText": "Convene a national consultation and delay the change.",
+              "oppositionText": "Demand a national consultation before any change.",
+              "effect": {
+                "auth_ana": 3
+              },
+              "boost": 6,
+              "approval": -2
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Faith schools ruling written into law: {decision}",
+              "Bill passes after a seven-hour debate",
+              "Appeal by {religious_group} dismissed"
+            ],
+            "details": [
+              "The law takes effect in September; the appeal was dismissed 5-2."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "First 400 schools adopt the national curriculum",
+              "Counter-protesters in {city} call it a victory for secularism"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Exemption passes after concessions on inspections",
+              "Faith schools to keep collective worship with new safeguards",
+              "Committee warns of a 'two-tier' curriculum"
+            ],
+            "details": [
+              "The exemption covers worship but not the curriculum."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Parents in {region} still split as the term begins",
+              "A legal challenge to the exemption is being prepared by {organisation}"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Consultation announced; ruling stays in legal limbo: {decision} deferred",
+              "Schools told to wait until the review reports",
+              "Both sides condemn the delay"
+            ],
+            "details": [
+              "The consultation runs for six months; the ruling is suspended in the meantime."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Faith schools keep current arrangements for another year",
+              "Demonstrations resume outside the {city} assembly"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "data_breach",
+      "title": "Systems Down",
+      "kind": "crisis",
+      "role": "government",
+      "categories": [
+        "auth_ana",
+        "pac_mil"
+      ],
+      "variables": [
+        "foreign_country",
+        "region",
+        "infrastructure",
+        "city",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Cyberattack takes down {infrastructure} systems across {region}",
+            "Digital ID and benefit systems offline after a breach",
+            "Stolen records from {infrastructure} posted on a criminal forum"
+          ],
+          "details": [
+            "4.8 million records are involved; the systems have been down for 31 hours."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Ministers refuse to name the attacker as officials point to {foreign_country}",
+            "Cyber-security researchers: stolen records are being traded on criminal forums",
+            "Hospitals revert to paper as the outage spreads"
+          ],
+          "details": [
+            "The attack used credentials bought on a criminal marketplace, according to the incident report."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Ransom demand published as the outage enters a fifth day",
+            "Opposition demands a statement on {foreign_country}'s role",
+            "Backup systems 'were never tested', leaked memo says"
+          ],
+          "leftHeadlines": [
+            "Civil liberties groups warn against an emergency surveillance bill",
+            "Benefits claimants in {city} queue for paper forms"
+          ],
+          "rightHeadlines": [
+            "Security services want emergency powers to strike back",
+            "Ministers under pressure to name {foreign_country} publicly"
+          ],
+          "details": [
+            "The ransom demand is 40 million; the memo is dated two years ago."
+          ]
+        },
+        {
+          "headlines": [
+            "Recovery cost put at 900 million",
+            "Resignation calls grow over the breach",
+            "Committee summons the cybersecurity agency"
+          ],
+          "details": [
+            "The recovery estimate covers {infrastructure} and 140 local systems."
+          ]
+        },
+        {
+          "headlines": [
+            "Systems partially restored after nine days",
+            "Two agencies blame each other for the missing backups",
+            "Allies offer incident response teams as attribution firms up"
+          ],
+          "details": [
+            "Three of the nine affected systems are back; 1.2 million records are still unaccounted for."
+          ],
+          "priority": "high"
+        }
+      ],
+      "climax": {
+        "beat": 4,
+        "event": {
+          "title": "Systems down: who answers for the breach?",
+          "description": "4.8 million records, nine days of outage, a 40 million ransom, and a two-year-old memo saying the backups were never tested. {newspaper} reports that officials are pointing at {foreign_country}. How will you respond?",
+          "categories": [
+            "auth_ana",
+            "pac_mil"
+          ],
+          "choices": [
+            {
+              "text": "Refuse to pay and fund a new cyber command.",
+              "governmentText": "Refuse the ransom and fund a new cyber command.",
+              "effect": {
+                "auth_ana": -4,
+                "soc_cap": -3
+              },
+              "boost": 15,
+              "approval": 1
+            },
+            {
+              "text": "Attribute the attack publicly to {foreign_country} and sanction it.",
+              "governmentText": "Name {foreign_country} and impose sanctions.",
+              "effect": {
+                "auth_ana": -3,
+                "nat_glob": -4,
+                "pac_mil": 3
+              },
+              "boost": 17,
+              "approval": 0
+            },
+            {
+              "text": "Accept responsibility and replace the agency's leadership.",
+              "governmentText": "Accept responsibility and replace the agency's leadership.",
+              "effect": {
+                "auth_ana": -2
+              },
+              "boost": 10,
+              "approval": -1
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Cyber command funded as the ransom is refused: {decision}",
+              "All nine systems restored; agency overhaul begins",
+              "Sanctions on {foreign_country} agreed with allies"
+            ],
+            "details": [
+              "The command is funded at 700 million over four years; restoration finished on day twelve."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Record trading drops after the crackdown",
+              "Backup testing made mandatory across government"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Agency leadership replaced; no new command funded",
+              "Systems restored but the ransom demand stands",
+              "Attribution confirmed in a written statement"
+            ],
+            "details": [
+              "The agency's chief stood down; its budget is frozen for a year."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Stolen records resurface on a second forum",
+              "Committee says the response was 'too slow by days'"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "Ransom paid through an intermediary: {decision} abandoned",
+              "Outage ends with a payment and no attribution",
+              "Allies privately criticise the decision to pay"
+            ],
+            "details": [
+              "The payment is reported at 40 million; no attribution was made."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Second breach hits a smaller department within a month",
+              "Opposition demands a public inquiry into the payment"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "corruption_probe",
+      "title": "Corruption Probe",
+      "kind": "scandal",
+      "role": "opposition",
+      "categories": [
+        "auth_ana",
+        "soc_cap"
+      ],
+      "variables": [
+        "company",
+        "city",
+        "region",
+        "organisation"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Prosecutors charge two sitting MPs over {company} contracts",
+            "Anti-corruption unit raids offices in {city}",
+            "Three MPs referred to the standards commissioner over {company} deals"
+          ],
+          "details": [
+            "Two MPs were charged; 14 million in contracts is under investigation."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Governing party suspends the charged MPs but keeps their donations",
+            "Ministers refuse to return {company} donations",
+            "Prosecutors confirm a wider inquiry into procurement"
+          ],
+          "details": [
+            "The party has received 1.4 million from {company} since the election."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Second {company} executive arrested; procurement files seized",
+            "Whistleblower says they warned about the contracts last year",
+            "Opposition demands a public inquiry into procurement"
+          ],
+          "leftHeadlines": [
+            "{organisation}: the procurement system is 'a licence to print money'",
+            "Public sector unions demand a review of every {company} contract"
+          ],
+          "rightHeadlines": [
+            "Ministers say the inquiry must be allowed to finish",
+            "{company} denies wrongdoing and promises to co-operate"
+          ],
+          "details": [
+            "The whistleblower's email is dated 14 months ago and went unanswered."
+          ]
+        },
+        {
+          "headlines": [
+            "Committee publishes the procurement files",
+            "Donations from {company} returned after a week of pressure",
+            "Poll: two-thirds want a public inquiry"
+          ],
+          "details": [
+            "The files show 11 contracts awarded without competitive tender."
+          ]
+        },
+        {
+          "headlines": [
+            "Prime minister agrees to appear before the committee",
+            "Third {company} executive arrested in {region}",
+            "Whistleblower gives evidence in public"
+          ],
+          "details": [
+            "The whistleblower told the committee that two warnings were ignored."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Trust vote on the government's transparency record tabled",
+            "Prosecutors extend the inquiry to two more departments",
+            "Standards commissioner finds 'significant failures' in declarations"
+          ],
+          "details": [
+            "The commissioner's report names four declarations that were incomplete."
+          ]
+        }
+      ],
+      "climax": {
+        "beat": 5,
+        "event": {
+          "title": "The corruption probe: pressure or inquiry?",
+          "description": "Two MPs charged, a third {company} executive arrested, 11 contracts awarded without tender, and a whistleblower whose email went unanswered for 14 months. {newspaper} reports that two-thirds of voters want a public inquiry. How will you respond?",
+          "categories": [
+            "auth_ana",
+            "soc_cap"
+          ],
+          "choices": [
+            {
+              "text": "Demand a public inquiry and name every donor.",
+              "effect": {
+                "auth_ana": -5,
+                "soc_cap": -3
+              },
+              "boost": 20,
+              "approval": -3
+            },
+            {
+              "text": "Force a trust vote on transparency.",
+              "effect": {
+                "auth_ana": -3
+              },
+              "boost": 14,
+              "approval": -2
+            },
+            {
+              "text": "Let the prosecutors finish before commenting further.",
+              "effect": {
+                "auth_ana": 3
+              },
+              "boost": 5,
+              "approval": 0
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Public inquiry ordered: {decision}",
+              "Two ministers resign before the inquiry opens",
+              "Trust vote lost by the government"
+            ],
+            "details": [
+              "The inquiry opens in six weeks and will report before the election."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Poll: government approval falls after the inquiry opens",
+              "Procurement rules rewritten for every department"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Trust vote won by six after concessions",
+              "Committee inquiry agreed instead of a public one",
+              "Two more declarations corrected"
+            ],
+            "details": [
+              "The committee hearings will run for four months; no ministers have resigned."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Whistleblower calls the committee inquiry 'a shield'",
+              "Third arrest adds pressure before the recess"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "No inquiry and no trust vote: {decision} loses the House",
+              "Government closes ranks as the story fades",
+              "Prosecutors continue without a public process"
+            ],
+            "details": [
+              "The motion failed by 22; the inquiry was refused."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Standards commissioner criticises the decision",
+              "Voters' trust in parliament hits a record low in polling"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "housing_crunch",
+      "title": "Housing Crunch",
+      "kind": "economy",
+      "role": "opposition",
+      "categories": [
+        "soc_cap",
+        "prog_cons"
+      ],
+      "variables": [
+        "city",
+        "region",
+        "industry",
+        "company",
+        "organisation",
+        "activist_group"
+      ],
+      "beats": [
+        {
+          "headlines": [
+            "Rents in {city} up 18% in a year, figures show",
+            "Homelessness in {region} rises for a ninth consecutive quarter",
+            "Families in {city} moved 90 minutes from their schools"
+          ],
+          "details": [
+            "Average rent in {city} rose 18% to 1,410; 6,800 households are in temporary accommodation."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "{company} pulls funding from a 2,000-home development",
+            "Council in {city} warns it will miss its housing target",
+            "Builders warn of a collapse in housing starts"
+          ],
+          "details": [
+            "Housing starts in {region} fell 31% year-on-year against a target of 4,100 homes."
+          ],
+          "priority": "high"
+        },
+        {
+          "headlines": [
+            "Tent camps return to {city} centre as shelters fill",
+            "Landlords' association blames rent caps and tax",
+            "Tenants' union calls a rent strike in three {city} blocks"
+          ],
+          "leftHeadlines": [
+            "Tenants in {city} describe mould and 40% rent rises",
+            "{activist_group}: the housing market is 'broken by design'"
+          ],
+          "rightHeadlines": [
+            "Landlords warn rent caps will shrink supply further",
+            "Small builders blame planning delays for the collapse in starts"
+          ],
+          "details": [
+            "Three buildings covering 240 households have voted for a rent strike."
+          ]
+        },
+        {
+          "headlines": [
+            "Rent cap proposal divides the cabinet and the city",
+            "Eviction notices in {city} up 44%",
+            "Councils in {region} demand emergency building powers"
+          ],
+          "details": [
+            "The cap would cover new tenancies only; evictions rose 44% in a year."
+          ]
+        }
+      ],
+      "climax": {
+        "beat": 3,
+        "event": {
+          "title": "The housing crunch: cap, build, or nothing?",
+          "description": "Rents up 18% in {city}, 6,800 households in temporary accommodation, evictions up 44%, and {company} has pulled funding from 2,000 homes. {newspaper} reports that three buildings are on rent strike. How will you respond?",
+          "categories": [
+            "soc_cap",
+            "prog_cons"
+          ],
+          "choices": [
+            {
+              "text": "Demand a rent freeze and an emergency building programme.",
+              "effect": {
+                "soc_cap": -5,
+                "prog_cons": -2
+              },
+              "boost": 18,
+              "approval": -2
+            },
+            {
+              "text": "Demand planning reform and binding housing targets.",
+              "effect": {
+                "soc_cap": 2,
+                "auth_ana": 2
+              },
+              "boost": 13,
+              "approval": -1
+            },
+            {
+              "text": "Back the builders and oppose a rent cap.",
+              "effect": {
+                "soc_cap": 4
+              },
+              "boost": 8,
+              "approval": -1
+            }
+          ]
+        }
+      },
+      "aftermath": {
+        "strong": [
+          {
+            "headlines": [
+              "Rent freeze adopted as the strike spreads: {decision}",
+              "Emergency building fund announced for {region}",
+              "Evictions fall for the first month in a year"
+            ],
+            "details": [
+              "The freeze runs for twelve months; the fund is worth 2.2 billion."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Housing starts recover as {company} returns to the site",
+              "Tent camps in {city} cleared into hostel places"
+            ]
+          }
+        ],
+        "moderate": [
+          {
+            "headlines": [
+              "Planning reform agreed; no rent measures",
+              "Targets restored with a two-year timetable",
+              "Tenants end the strike without a deal"
+            ],
+            "details": [
+              "The targets cover 4,100 homes a year; no cap was introduced."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Evictions keep rising while starts recover slowly",
+              "Tenants' union promises a second strike in the spring"
+            ]
+          }
+        ],
+        "soft": [
+          {
+            "headlines": [
+              "No rent measures and no new money: {decision} rejected",
+              "Government says the market will correct itself",
+              "Strike enters a fifth week in {city}"
+            ],
+            "details": [
+              "The demand was rejected; the strike continues and two more blocks join."
+            ],
+            "priority": "high"
+          },
+          {
+            "headlines": [
+              "Homelessness in {region} rises for a tenth quarter",
+              "Builders shelve a further 1,400 homes"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

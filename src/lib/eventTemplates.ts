@@ -16,7 +16,7 @@ function pickRandom<T>(arr: T[]): T {
  * Resolves a single variable key to a concrete value
  * Prefers country-specific variables (60% chance) if available, otherwise uses generic
  */
-function resolveVariable(
+export function resolveVariable(
   key: string,
   variables: EventVariables,
   country: string
@@ -40,6 +40,29 @@ function resolveVariable(
   }
 
   // If neither exists, return placeholder
+  return `{${key}}`;
+}
+
+/**
+ * Resolves a variable with a strict preference for the country-specific list.
+ *
+ * Stories freeze their cast once (one city, one company) and then refer to it for
+ * weeks, so a generic "Industrial Towns" landing in a Czech story reads as a bug.
+ * Story variables therefore take the country list whenever it exists.
+ */
+export function resolveCountryVariable(
+  key: string,
+  variables: EventVariables,
+  country: string
+): string {
+  const countryVars = variables.countrySpecific?.[country]?.[key];
+  if (countryVars && countryVars.length > 0) {
+    return pickRandom(countryVars);
+  }
+  const generic = variables.generic?.[key];
+  if (generic && generic.length > 0) {
+    return pickRandom(generic);
+  }
   return `{${key}}`;
 }
 

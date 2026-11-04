@@ -6,6 +6,44 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.5.0',
+    date: '2026-11-06',
+    changes: [
+      "Party splits are now about an issue: the two halves divide on one named axis (the leader's recent move, a split in the party's own voters, or its defining position), and the headline says what the fight is over.",
+      "Splinter and breakaway names are composed from a per-country vocabulary (54 lexicons), so splits produce names like 'Moravian Civic Alliance', 'Union for Berlin' or 'Mumbai Secular Alliance' instead of 'New Real Alliance'.",
+      "Fixed duplicate splinter names: a full split no longer produces the same name twice with a '(2)' suffix.",
+      "Breakaway factions take the wing that opposed the leader's course, and both halves keep distinct ideologies rather than random noise on every axis.",
+      "New parties now actually form: the old trigger (bloc turnout under 40%) almost never fired, so the feature was dead. Blocs can also spawn a movement when the leading party is weak, new parties reflect their bloc's values, get distinct colours, and are named from the country lexicon.",
+      "Fixed party mergers, which never fired: ideology similarity compared fields live candidates do not have. Merged parties now get a generated name (or keep the larger party's name) instead of always inheriting the first party's name.",
+      "Party-life-cycle headlines move to the shared template pools, gain the issue they are about, and no longer adapt the player's role.",
+    ],
+  },
+  {
+    version: '4.4.0',
+    date: '2026-11-05',
+    changes: [
+      "Decisions now move the vote. Standing (the party's popularity offset) is calibrated so a strong answer is worth roughly +1.5% and a bad one about the same, and it fades over a quarter instead of vanishing before polls are counted.",
+      "Scandals and momentum now bite: party-trend effects, incumbency fatigue, bandwagon and per-poll variation all use the same standing scale.",
+      "The public mood compounds: trends remember their direction, agree with themselves more often than they contradict, and hit 20% harder, so a campaign produces a real one-way shift instead of oscillating back.",
+      "Parties adapt: how far a party sits from the public mood now drives how quickly it shifts its platform, so campaigns produce genuinely different ideological positions and more than one viable government.",
+      "The campaign screen shows your standing and the biggest shift in public mood since launch, and the ideology map plots the public mood against the parties.",
+      "Removed the role narration from event cards (role strips, ENACT/DEMAND/PLEDGE tags and second-person explanations). Decisions are presented as news.",
+    ],
+  },
+  {
+    version: '4.3.0',
+    date: '2026-11-04',
+    changes: [
+      "Developing stories: 16 named news arcs (Border Crisis, Betting Scandal, Energy Squeeze, Hospital Winter, Corruption Probe, …) run for six to eight weeks across different papers, escalate through beats, and end with the decision that resolves them.",
+      "Every event now belongs to a story: the modal shows the story so far and the outlet that ran it, and the aftermath coverage quotes the decision you made.",
+      "Headlines carry their basis: polling headlines show national and bloc figures, platform shifts show the axis movement, and outcome cards state what was decided.",
+      "Governing vs opposition: role-gated story pools, a government approval dial, and role consequences on the polls.",
+      "News feed rebuilt: a developing-stories rail, stable mastheads, no repeats within a week, and fewer, sharper headlines. Removed the vague trend, economic-anxiety and polarisation filler.",
+      "Events now fire from story climaxes (roughly one every three to four weeks) instead of a random deck roll every few weeks.",
+      "Save format 3.0 with migration for older saves.",
+    ],
+  },
+  {
     version: '4.2.0',
     date: '2026-11-03',
     changes: [

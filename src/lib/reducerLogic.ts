@@ -1,9 +1,11 @@
-import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem } from '@/types/game';
+import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { EventVariables } from '@/lib/eventTemplates';
+import { instantiateEvent } from '@/lib/eventTemplates';
 import {
   applyTrendStep,
   conductPoll,
+  decayTrendMomentum,
+  bumpTrendMomentum,
   cloneCandidate,
   createTrend,
   formatTrendStartHeadline,
@@ -18,11 +20,6 @@ import {
   checkForPartyMerger
 } from '@/lib/gameEngine';
 import {
-  SURGE_MESSAGES,
-  LOSE_MESSAGES,
-  STEADY_MESSAGES,
-  MIXED_MESSAGES,
-  OVERTAKE_TEMPLATES,
   ONGOING_SCANDAL_TEMPLATES,
   ONGOING_BOOST_TEMPLATES,
   GAFFE_TEMPLATES,
@@ -30,60 +27,72 @@ import {
   POSITION_SHIFT_TEMPLATES,
   IDEOLOGY_DRIFT_ONGOING_TEMPLATES,
   IDEOLOGY_DRIFT_COMPLETE_TEMPLATES,
-  GOVERNMENT_SURGE_TEMPLATES,
-  GOVERNMENT_LOSE_TEMPLATES,
-  OPPOSITION_SURGE_TEMPLATES,
-  OPPOSITION_LOSE_TEMPLATES
+  APPROVAL_TEMPLATES
 } from '@/lib/newsTemplates';
+import {
+  substituteNewsVariables,
+  newsItem,
+  signed,
+  buildPartyPollingItems,
+  buildOvertakeItems,
+  buildEventCoverage,
+  buildWeeklyFeed,
+  pollingDetail,
+} from '@/lib/newsroom';
+import {
+  getPlayerRole,
+  getGovernmentParties,
+  evolveApproval,
+  eventEligibleForRole,
+} from '@/lib/roleEngine';
+import {
+  getStoryDeck,
+  tickStories,
+  startStory,
+  pickStoryDefinition,
+  type StoryContext,
+} from '@/lib/storyEngine';
+import { getEventDeck } from '@/lib/eventDeck';
+
+export { substituteNewsVariables };
 
 const AXIS_KEYS: (keyof PoliticalValues)[] = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
 
-// Helper function to substitute variables in news templates
-export function substituteNewsVariables(
-  template: string,
-  vars: Record<string, string>,
-  eventVars: EventVariables | null,
-  country: string
-): string {
-  // Apply explicit vars first (they have priority)
-  let text = template;
-  Object.keys(vars).forEach(k => {
-    if (!vars[k]) return;
-    const re = new RegExp(`\\{${k}\\}`, 'g');
-    text = text.replace(re, vars[k]);
-  });
+/** Human-readable axis label for detail lines. */
+const AXIS_LABELS: Record<keyof PoliticalValues, string> = {
+  prog_cons: 'social values',
+  nat_glob: 'national/global outlook',
+  env_eco: 'economy',
+  soc_cap: 'economic model',
+  pac_mil: 'security policy',
+  auth_ana: 'state authority',
+  rel_sec: 'religion in public life',
+};
 
-  // Replace {country}
-  if (text.includes('{country}')) {
-    text = text.replace(/\{country\}/g, country);
+/** Minimum axis movement before a party is said to have "adopted a platform". */
+const POSITION_SHIFT_MIN_AXIS_DELTA = 4;
+
+// SUBSTITUTION MOVED to newsroom.ts; re-exported above for existing callers.
+
+/** Uniformly random gap between story spawns. */
+function storyGap(): number {
+  return STORY_INTERVAL_MIN + Math.floor(Math.random() * (STORY_INTERVAL_MAX - STORY_INTERVAL_MIN + 1));
+}
+
+/** Decade bucket of an approval value — a band change is worth a headline. */
+function approvalBand(value: number): number {
+  return Math.floor(value / 10);
+}
+
+function pickWeighted<T>(items: T[], weights: number[]): T | null {
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (items.length === 0 || total <= 0) return null;
+  let pick = Math.random() * total;
+  for (let i = 0; i < items.length; i++) {
+    pick -= weights[i];
+    if (pick <= 0) return items[i];
   }
-
-  // If we have event variables, resolve the remaining placeholders
-  if (eventVars) {
-    text = text.replace(/\{(\w+)\}/g, (match, key) => {
-      // It might be an explicit var that was missed, or already replaced but matched again if the replacement had braces (unlikely)
-      if (vars[key] !== undefined) return vars[key];
-      if (key === 'country') return country;
-
-      const countryVars = eventVars.countrySpecific?.[country];
-      const hasCountry = countryVars && countryVars[key] && countryVars[key].length > 0;
-      const hasGeneric = eventVars.generic?.[key] && eventVars.generic[key].length > 0;
-
-      // Use country-specific if available
-      if (hasCountry) {
-        return countryVars[key][Math.floor(Math.random() * countryVars[key].length)];
-      }
-      // Use generic if available
-      else if (hasGeneric) {
-        return eventVars.generic[key][Math.floor(Math.random() * eventVars.generic[key].length)];
-      }
-
-      // If neither exists, leave the placeholder intact
-      return match;
-    });
-  }
-
-  return text;
+  return items[items.length - 1];
 }
 
 // Calculate post-election statistics
@@ -245,6 +254,9 @@ export function calculateNextPollState(state: GameState): GameState {
   let nextTrendPoll = state.nextTrendPoll;
   let updatedCountryValues = state.countryData.vals;
   let updatedBlocs = state.countryData.blocs;
+  // The public mood's established direction decays slowly, so a campaign's
+  // drift compounds instead of oscillating back to where it began.
+  let trendMomentum = decayTrendMomentum(state.trendMomentum);
   // Work on copies: the engine mutates candidates and voter data in place.
   const candidates = state.candidates.map(cloneCandidate);
   const votingDataRef = state.votingData.map(row => [...row]);
@@ -260,6 +272,11 @@ export function calculateNextPollState(state: GameState): GameState {
     if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
     if (stepResult.completedTrend) {
       trendHistory = [...trendHistory, stepResult.completedTrend];
+      trendMomentum = bumpTrendMomentum(
+        trendMomentum,
+        stepResult.completedTrend.valueKey,
+        Math.sign(stepResult.completedTrend.totalShift)
+      );
     } else if (stepResult.trend) {
       stillActiveTrends.push(stepResult.trend);
     }
@@ -269,9 +286,15 @@ export function calculateNextPollState(state: GameState): GameState {
   // Maybe spawn a new trend (if the poll timer has triggered and cap not reached)
   if (nextTrendPoll !== null && nextPollNum >= nextTrendPoll && nextPollNum < state.totalPolls) {
     if (activeTrends.length < MAX_ACTIVE_TRENDS) {
-      // Exclude axes already covered by active trends
-      const activeKeys = activeTrends.map(t => t.valueKey);
-      const newTrend = createTrend(nextPollNum, activeKeys.length > 0 ? activeKeys : undefined);
+      // Compounding is allowed only in the established direction (see createTrend).
+      const newTrend = createTrend(nextPollNum, undefined, {
+        momentum: trendMomentum,
+        activeTrends: activeTrends.map(t => ({
+          valueKey: t.valueKey,
+          direction: Math.sign(t.totalShift) as 1 | -1,
+        })),
+      });
+      trendMomentum = bumpTrendMomentum(trendMomentum, newTrend.valueKey, Math.sign(newTrend.totalShift));
       globalTrendNews.push(formatTrendStartHeadline(newTrend));
       const stepResult = applyTrendStep(newTrend, updatedCountryValues, votingDataRef, updatedBlocs);
       updatedCountryValues = stepResult.values;
@@ -280,6 +303,11 @@ export function calculateNextPollState(state: GameState): GameState {
       if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
       if (stepResult.completedTrend) {
         trendHistory = [...trendHistory, stepResult.completedTrend];
+        trendMomentum = bumpTrendMomentum(
+          trendMomentum,
+          stepResult.completedTrend.valueKey,
+          Math.sign(stepResult.completedTrend.totalShift)
+        );
       } else if (stepResult.trend) {
         activeTrends = [...activeTrends, stepResult.trend];
       }
@@ -294,7 +322,10 @@ export function calculateNextPollState(state: GameState): GameState {
     blocs: updatedBlocs
   };
 
-  const { results: newResults, newsEvents, blocStats: newBlocStats } = conductPoll(votingDataRef, candidates, nextPollNum, countryDataAfterTrend);
+  const { results: newResults, blocStats: newBlocStats, signals } = conductPoll(votingDataRef, candidates, nextPollNum, countryDataAfterTrend);
+  // Ambient mood signals steer which stories are likely to break (replacing the
+  // old practice of printing vague "economic anxiety" flavour headlines).
+  const ambientSignals = signals ?? { economicAnxiety: 1, polarization: false };
 
 
   // --- BEGIN: Apply bloc targeting ideology shift ---
@@ -383,7 +414,9 @@ export function calculateNextPollState(state: GameState): GameState {
         state.pollingHistory,
         newPreviousResults,
         state.eventVariables,
-        state.country
+        state.country,
+        newBlocStats,
+        countryDataAfterTrend
       );
       activeCandidates = splitResult.candidates;
       if (splitResult.splitInfo) {
@@ -482,107 +515,28 @@ export function calculateNextPollState(state: GameState): GameState {
   }));
   const resultsByCandidateId = new Map(resultsWithChange.map(result => [result.candidate.id, result]));
 
-  // --- BEGIN: Add news for all parties with polling surges/drops ---
-  const partyPollingNews: string[] = [];
+  // --- BEGIN: Polling coverage (newsroom) ---
   const incumbentParties = state.incumbentGovernment ?? [];
-  resultsWithChange.forEach(result => {
-
-    const newsTitle = (Math.random() < 0.7 ? result.candidate.party : result.candidate.name);
-    const isGovParty = incumbentParties.length > 0 && incumbentParties.includes(result.candidate.party);
-    const isOppParty = incumbentParties.length > 0 && !isGovParty;
-    // 60% chance to pull from gov/opp-flavoured pool; rest falls back to generic
-    const useFlavouredPool = Math.random() < 0.6;
-
-    let newsProbability = 0.05;
-    newsProbability += (result.percentage / 100) * 1.5;
-    if (Math.abs(result.change) > 1.5) {
-      newsProbability += 0.8;
-    } else if (Math.abs(result.change) > 1.0) {
-      newsProbability += 0.3;
-    }
-
-    if (Math.random() < newsProbability || result.candidate.is_player) {
-      if (Math.abs(result.change) > 1.0) {
-        if (result.change > 0) {
-          // Surge headline: prefer gov/opp flavour when available
-          let pool = SURGE_MESSAGES;
-          if (useFlavouredPool && isGovParty) pool = GOVERNMENT_SURGE_TEMPLATES;
-          else if (useFlavouredPool && isOppParty) pool = OPPOSITION_SURGE_TEMPLATES;
-          const template = pool[Math.floor(Math.random() * pool.length)];
-          partyPollingNews.push(substituteNewsVariables(
-            template,
-            { newsTitle, leaderTitle },
-            state.eventVariables,
-            state.country
-          ));
-        } else {
-          // Drop headline: prefer gov/opp flavour when available
-          let pool = LOSE_MESSAGES;
-          if (useFlavouredPool && isGovParty) pool = GOVERNMENT_LOSE_TEMPLATES;
-          else if (useFlavouredPool && isOppParty) pool = OPPOSITION_LOSE_TEMPLATES;
-          const template = pool[Math.floor(Math.random() * pool.length)];
-          partyPollingNews.push(substituteNewsVariables(
-            template,
-            { newsTitle, leaderTitle },
-            state.eventVariables,
-            state.country
-          ));
-        }
-      } else if (Math.abs(result.change) > 0.5) {
-        if (result.change > 0) {
-          const template = STEADY_MESSAGES[Math.floor(Math.random() * STEADY_MESSAGES.length)];
-          partyPollingNews.push(substituteNewsVariables(
-            template,
-            { newsTitle, leaderTitle },
-            state.eventVariables,
-            state.country
-          ));
-        } else {
-          const template = MIXED_MESSAGES[Math.floor(Math.random() * MIXED_MESSAGES.length)];
-          newsEvents.push(substituteNewsVariables(
-            template,
-            { newsTitle, leaderTitle },
-            state.eventVariables,
-            state.country
-          ));
-        }
-      }
-    }
-  });
-  // --- END: Add news for all parties with polling surges/drops ---
-
-  // --- BEGIN: Add Overtake News ---
-  const sortedCurrentResults = [...newResults].sort((a, b) => b.percentage - a.percentage);
-  for (let i = 0; i < sortedCurrentResults.length - 1; i++) {
-    const partyA = sortedCurrentResults[i];
-    const partyB = sortedCurrentResults[i + 1];
-
-    // If both parties are > 8%
-    if (partyA.percentage >= 8 && partyB.percentage >= 8) {
-      const prevPctA = state.previousPollResults[partyA.candidate.party] || 0;
-      const prevPctB = state.previousPollResults[partyB.candidate.party] || 0;
-
-      // partyA is current above partyB. Did partyA overtake partyB?
-      // Meaning previously, prevPctA was less than prevPctB.
-      if (prevPctA < prevPctB) {
-        // High chance to generate news
-        if (Math.random() < 0.6) {
-          const template = OVERTAKE_TEMPLATES[Math.floor(Math.random() * OVERTAKE_TEMPLATES.length)];
-          let headline = substituteNewsVariables(
-            template,
-            { partyA: partyA.candidate.party, partyB: partyB.candidate.party },
-            state.eventVariables,
-            state.country
-          );
-          partyPollingNews.push(headline);
-        }
-      }
-    }
-  }
-  // --- END: Add Overtake News ---
+  const pollingItems: NewsItem[] = [
+    ...buildPartyPollingItems({
+      results: resultsWithChange,
+      incumbentParties,
+      eventVariables: state.eventVariables,
+      country: state.country,
+      leaderTitle,
+      blocStats: newBlocStats,
+    }),
+    ...buildOvertakeItems(
+      [...newResults].sort((a, b) => b.percentage - a.percentage),
+      state.previousPollResults,
+      state.eventVariables,
+      state.country
+    ),
+  ];
+  // --- END: Polling coverage ---
 
   // --- BEGIN: Party Polling Trends (Gaffes / Positive Events) ---
-  const trendNews: string[] = [];
+  const partyTrendItems: NewsItem[] = [];
 
   // We process ALL candidates (including player)
   activeCandidates.forEach(candidate => {
@@ -609,7 +563,14 @@ export function calculateNextPollState(state: GameState): GameState {
           state.eventVariables,
           state.country
         );
-        trendNews.push(newsText);
+        const result = resultsByCandidateId.get(candidate.id);
+        partyTrendItems.push(newsItem(newsText, {
+          priority: 'medium',
+          category: candidate.trend.type === 'scandal' ? 'gaffe' : 'boost',
+          detail: result
+            ? `${candidate.party} ${result.percentage.toFixed(1)}% (${signed(result.change)} this week, ${candidate.trend.weeksRemaining}w of coverage left)`
+            : undefined,
+        }));
       }
 
       // Clear if finished
@@ -647,7 +608,11 @@ export function calculateNextPollState(state: GameState): GameState {
         );
 
         // Announce the outbreak of the trend
-        trendNews.push(`BREAKING: ${rawHeadline}`);
+        partyTrendItems.push(newsItem(`BREAKING: ${rawHeadline}`, {
+          priority: 'high',
+          category: isGaffe ? 'gaffe' : 'boost',
+          detail: `${candidate.party} ${currentPolling.toFixed(1)}% (${signed(currentSwing)} this week) — the story is now running`,
+        }));
 
         // Derive a "topic" from the headline (first 5 words) to reference later.
         const topic = rawHeadline.split(' ').slice(0, 5).join(' ') + '...';
@@ -656,13 +621,15 @@ export function calculateNextPollState(state: GameState): GameState {
           type: isGaffe ? 'scandal' : 'boost',
           duration: 2 + Math.floor(Math.random() * 3), // 2 to 4 weeks
           weeksRemaining: 2 + Math.floor(Math.random() * 3),
-          weeklyEffect: isGaffe ? -(1 + Math.random() * 1.5) : (0.5 + Math.random() * 1.0),
+          // Scaled into standing units: a scandal is worth roughly half a point
+          // of vote share over its run; a boost a little less.
+          weeklyEffect: (isGaffe ? -(1 + Math.random() * 1.5) : (0.5 + Math.random() * 1.0)) * TREND_UTILITY_SCALE,
           topic: topic
         };
 
         // Apply first week's effect immediately
         candidate.trend.weeksRemaining -= 1;
-        candidate.base_utility_modifier = Math.max(-500, Math.min(500, (candidate.base_utility_modifier || 0) + candidate.trend.weeklyEffect));
+        candidate.base_utility_modifier = Math.max(-STANDING_CLAMP, Math.min(STANDING_CLAMP, (candidate.base_utility_modifier || 0) + candidate.trend.weeklyEffect));
       }
     }
   });
@@ -670,7 +637,7 @@ export function calculateNextPollState(state: GameState): GameState {
   const DRIFT_WEEKS = 5;          // polls over which total shift is applied
   const DRIFT_TOTAL_MIN = 8;      // minimum total shift (points on axis) — reduced to be less dramatic
   const DRIFT_TOTAL_MAX = 18;     // maximum total shift — reduced to be less dramatic
-  const positionShiftNews: string[] = [];
+  const positionShiftItems: NewsItem[] = [];
 
   /**
    * Picks a drift axis and direction for a non-player candidate.
@@ -761,31 +728,41 @@ export function calculateNextPollState(state: GameState): GameState {
       const isPositiveDrift = drift.weeklyShift > 0;
       const useLeaderName = Math.random() < 0.5;
 
+      const driftTotal = drift.weeklyShift * drift.totalWeeks;
+      const driftDetail = `${candidate.party}: ${AXIS_LABELS[drift.axisKey]} now ${Math.round(targetCandidate.vals[drift.axisIndex])} (${signed(driftTotal)} over ${drift.totalWeeks}w)`;
+
       // Clear drift once complete
       if (drift.weeksRemaining <= 0) {
         targetCandidate.ideologyDrift = undefined;
 
-        // Always fire a completion headline — announces the newly adopted position
-        const completionTemplates = IDEOLOGY_DRIFT_COMPLETE_TEMPLATES[drift.axisKey];
-        const completionArray = isPositiveDrift ? completionTemplates.positive : completionTemplates.negative;
-        const completionTemplate = completionArray[Math.floor(Math.random() * completionArray.length)];
-        positionShiftNews.push(substituteNewsVariables(
-          completionTemplate,
-          {
-            candidate_name: candidate.name,
-            party: candidate.party,
-            leader_name: useLeaderName ? candidate.name : candidate.party
-          },
-          state.eventVariables,
-          state.country
-        ));
+        // A platform change is only reported as one when the party actually moved
+        // a meaningful distance. Small adjustments stay quiet.
+        if (Math.abs(driftTotal) >= POSITION_SHIFT_MIN_AXIS_DELTA) {
+          const completionTemplates = IDEOLOGY_DRIFT_COMPLETE_TEMPLATES[drift.axisKey];
+          const completionArray = isPositiveDrift ? completionTemplates.positive : completionTemplates.negative;
+          const completionTemplate = completionArray[Math.floor(Math.random() * completionArray.length)];
+          positionShiftItems.push(newsItem(substituteNewsVariables(
+            completionTemplate,
+            {
+              candidate_name: candidate.name,
+              party: candidate.party,
+              leader_name: useLeaderName ? candidate.name : candidate.party
+            },
+            state.eventVariables,
+            state.country
+          ), {
+            priority: 'high',
+            category: 'drift',
+            detail: driftDetail,
+          }));
+        }
       } else {
         // ~40% chance each mid-drift week to generate a follow-up "still shifting" story
         if (Math.random() < 0.4) {
           const ongoingTemplates = IDEOLOGY_DRIFT_ONGOING_TEMPLATES[drift.axisKey];
           const ongoingArray = isPositiveDrift ? ongoingTemplates.positive : ongoingTemplates.negative;
           const ongoingTemplate = ongoingArray[Math.floor(Math.random() * ongoingArray.length)];
-          positionShiftNews.push(substituteNewsVariables(
+          positionShiftItems.push(newsItem(substituteNewsVariables(
             ongoingTemplate,
             {
               candidate_name: candidate.name,
@@ -794,7 +771,11 @@ export function calculateNextPollState(state: GameState): GameState {
             },
             state.eventVariables,
             state.country
-          ));
+          ), {
+            priority: 'medium',
+            category: 'drift',
+            detail: driftDetail,
+          }));
         }
       }
 
@@ -811,6 +792,15 @@ export function calculateNextPollState(state: GameState): GameState {
     let driftProbability = 0.02;
     driftProbability += (currentPolling / 100) * 0.06;
     if (Math.abs(currentSwing) > 2.0) driftProbability += 0.04;
+
+    // Parties genuinely have to adapt: the further a party sits from the public
+    // mood, the more likely it is to shift its platform toward it.
+    const mood = countryDataAfterTrend.vals;
+    const mismatch = AXIS_KEYS.reduce(
+      (sum, key, i) => sum + Math.abs(targetCandidate.vals[i] - mood[key]),
+      0
+    ) / AXIS_KEYS.length;
+    driftProbability += Math.min(0.10, mismatch / ADAPTATION_MISMATCH_DIVISOR);
 
     if (Math.random() < driftProbability) {
       // Build a map of per-bloc support for this candidate (from current blocStats)
@@ -871,7 +861,11 @@ export function calculateNextPollState(state: GameState): GameState {
         state.eventVariables,
         state.country
       );
-      positionShiftNews.push(newsText);
+      positionShiftItems.push(newsItem(newsText, {
+        priority: 'high',
+        category: 'drift',
+        detail: `${candidate.party}: ${AXIS_LABELS[axisToShift]} ${Math.round(currentVal)} → ${Math.round(currentVal + totalShift)} over ${DRIFT_WEEKS}w`,
+      }));
     }
   });
   // --- END: Gradual ideology drift for non-player parties ---
@@ -880,7 +874,7 @@ export function calculateNextPollState(state: GameState): GameState {
   // Event drifts are multi-axis IdeologyDrift[] on each candidate, applied over
   // EVENT_DRIFT_WEEKS. This is the same tick-down pattern as the AI ideologyDrift
   // but supports multiple concurrent axes from a single event.
-  const eventDriftNews: string[] = [];
+  const eventDriftItems: NewsItem[] = [];
   activeCandidates.forEach(candidate => {
     if (!candidate.eventDrifts || candidate.eventDrifts.length === 0) return;
 
@@ -906,7 +900,7 @@ export function calculateNextPollState(state: GameState): GameState {
           const completionArray = isPositive ? completionTemplates.positive : completionTemplates.negative;
           if (completionArray && completionArray.length > 0 && !candidate.is_player && Math.random() < 0.3) {
             const completionTemplate = completionArray[Math.floor(Math.random() * completionArray.length)];
-            eventDriftNews.push(substituteNewsVariables(
+            eventDriftItems.push(newsItem(substituteNewsVariables(
               completionTemplate,
               {
                 candidate_name: candidate.name,
@@ -915,7 +909,11 @@ export function calculateNextPollState(state: GameState): GameState {
               },
               state.eventVariables,
               state.country
-            ));
+            ), {
+              priority: 'low',
+              category: 'drift',
+              detail: `${candidate.party}: ${AXIS_LABELS[drift.axisKey]} ${Math.round(candidate.vals[drift.axisIndex])} (${signed(drift.weeklyShift * drift.totalWeeks)} over ${drift.totalWeeks}w)`,
+            }));
           }
         }
       }
@@ -924,30 +922,6 @@ export function calculateNextPollState(state: GameState): GameState {
     candidate.eventDrifts = stillActive.length > 0 ? stillActive : undefined;
   });
   // --- END: Process event-driven ideology drifts ---
-
-  // Combine all news sources into a priority-tagged feed
-  const substitutedNewsEvents = newsEvents.map((news: string) =>
-    substituteNewsVariables(news, {}, state.eventVariables, state.country)
-  );
-
-  const newsItems: NewsItem[] = [
-    ...leadershipNews.map(text => ({ text, priority: 'critical' as const, category: 'leadership' as const })),
-    ...partyDissolutionNews.map(text => ({ text, priority: 'critical' as const, category: 'dissolution' as const })),
-    ...activeTrends.map(trend => ({ text: `${trend.title} · ${trend.remainingWeeks}w remaining`, priority: 'high' as const, category: 'trend' as const })),
-    ...globalTrendNews.map(text => ({ text, priority: 'high' as const, category: 'trend' as const })),
-    ...state.playerEventNews.map(text => ({ text, priority: 'high' as const, category: 'event' as const })),
-    ...trendNews.map(text => ({ text, priority: 'medium' as const, category: 'trend' as const })),
-    ...positionShiftNews.map(text => ({ text, priority: 'low' as const, category: 'drift' as const })),
-    ...eventDriftNews.map(text => ({ text, priority: 'low' as const, category: 'drift' as const })),
-    ...partyPollingNews.map(text => ({ text, priority: 'medium' as const, category: 'polling' as const })),
-    ...substitutedNewsEvents.map(text => ({ text, priority: 'low' as const, category: 'flavor' as const })),
-  ];
-
-  // Sort by priority (stable within a tier) and enforce the 8-item cap.
-  const priorityOrder: Record<NewsItem['priority'], number> = { critical: 0, high: 1, medium: 2, low: 3 };
-  const sortedPoliticalNews = [...newsItems]
-    .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority])
-    .slice(0, 8);
 
   // Calculate post-election stats if this is the final poll
   let postElectionStats: PostElectionStats | undefined = undefined;
@@ -994,6 +968,226 @@ export function calculateNextPollState(state: GameState): GameState {
     finalIncumbentGovernment = [sortedByPolls[0].candidate.party];
   }
 
+  // ─── Role and government approval ─────────────────────────────────────────
+  const govPartiesLive = getGovernmentParties({
+    incumbentGovernment: finalIncumbentGovernment,
+    candidates: freshCandidates,
+  });
+  const hasGovernment = govPartiesLive.length > 0;
+  const playerRole = getPlayerRole({
+    incumbentGovernment: finalIncumbentGovernment,
+    candidates: freshCandidates,
+    playerCandidate: syncedPlayerCandidate,
+  });
+
+  const previousApproval = state.governmentApproval ?? APPROVAL_START;
+  let governmentApproval = previousApproval;
+  let weeksInGovernment = hasGovernment ? (state.weeksInGovernment ?? 0) + 1 : 0;
+  const roleItems: NewsItem[] = [];
+
+  if (hasGovernment) {
+    const evolved = evolveApproval(previousApproval, weeksInGovernment, activeTrends.length);
+    governmentApproval = evolved.approval;
+
+    // Only report approval on a band change (30 / 40 / 50 / …) — no weekly spam.
+    if (approvalBand(previousApproval) !== approvalBand(governmentApproval)) {
+      const rising = governmentApproval > previousApproval;
+      const pool = rising ? APPROVAL_TEMPLATES.rising : APPROVAL_TEMPLATES.falling;
+      const template = pool[Math.floor(Math.random() * pool.length)];
+      const headline = substituteNewsVariables(template, {
+        gov_party: govPartiesLive[0],
+        approval: `${Math.round(governmentApproval)}%`,
+        deltaAbs: Math.abs(evolved.delta).toFixed(1),
+      }, state.eventVariables, state.country);
+      roleItems.push(newsItem(headline, {
+        priority: 'medium',
+        category: 'government',
+        role: playerRole,
+        detail: `Approval ${Math.round(previousApproval)}% → ${Math.round(governmentApproval)}% (${signed(evolved.delta)}) · ${weeksInGovernment}w in office`,
+      }));
+    }
+  }
+
+  // ─── Developing stories ───────────────────────────────────────────────────
+  const storyDefinitions = getStoryDeck();
+  const storyContext: StoryContext = {
+    week: nextPollNum,
+    country: state.country,
+    eventVariables: state.eventVariables,
+    playerParty: syncedPlayerCandidate?.party ?? '',
+    playerName: syncedPlayerCandidate?.name ?? '',
+    leadParty: govPartiesLive[0] ?? null,
+    govParties: govPartiesLive,
+    leadTitle: leaderTitle,
+    approval: hasGovernment ? governmentApproval : undefined,
+    allowClimax: !playerCrisisEvent,
+  };
+
+  const canAdvanceStories = nextPollNum < state.totalPolls;
+  const storyTick = storyDefinitions.length > 0 && canAdvanceStories
+    ? tickStories(state.activeStories ?? [], storyDefinitions, storyContext)
+    : { stories: [...(state.activeStories ?? [])], items: [] as NewsItem[], climax: null as { story: RunningStory; event: Event } | null };
+
+  let activeStories = storyTick.stories;
+  let storyItems = storyTick.items;
+  const storyClimax = storyTick.climax;
+
+  let nextStoryPoll = state.nextStoryPoll ?? null;
+  let recentStoryIds = state.recentStoryIds ?? [];
+  if (
+    storyDefinitions.length > 0 &&
+    canAdvanceStories &&
+    nextStoryPoll !== null &&
+    nextPollNum >= nextStoryPoll &&
+    nextPollNum <= state.totalPolls - 3 &&
+    activeStories.length < MAX_ACTIVE_STORIES
+  ) {
+    const definition = pickStoryDefinition(storyDefinitions, {
+      role: playerRole,
+      recentIds: recentStoryIds,
+      trendAxes: activeTrends.map(trend => trend.valueKey),
+      targetedAxis: state.targetedAxis ?? null,
+      ambientSignals,
+    });
+    if (definition) {
+      const started = startStory(definition, storyContext);
+      activeStories = [...activeStories, started.story];
+      storyItems = [...storyItems, ...started.items];
+      recentStoryIds = [definition.id, ...recentStoryIds].slice(0, 8);
+      nextStoryPoll = nextPollNum + storyGap();
+    } else {
+      // Nothing eligible — try again next week rather than stalling for a full interval.
+      nextStoryPoll = nextPollNum + 1;
+    }
+  }
+
+  // ─── This week's decision ─────────────────────────────────────────────────
+  let pendingPlayerEvent: Event | null = playerCrisisEvent ?? null;
+  let pendingEventContext: PendingEventContext | null = null;
+  const eventItems: NewsItem[] = [];
+
+  if (pendingPlayerEvent) {
+    pendingEventContext = {
+      source: nextPollNum === 2 && !(state.incumbentGovernment?.length) ? 'formation' : 'crisis',
+    };
+  } else if (storyClimax) {
+    pendingPlayerEvent = storyClimax.event;
+    const climaxItems = storyItems.filter(item => item.storyId === storyClimax.story.id);
+    pendingEventContext = {
+      source: 'story',
+      storyId: storyClimax.story.id,
+      storyTitle: storyClimax.story.title,
+      storyWeek: nextPollNum - storyClimax.story.startWeek + 1,
+      storyTotalWeeks: Math.max(storyClimax.story.endWeek - storyClimax.story.startWeek + 1, 1),
+      paperName: climaxItems[0]?.paperName,
+      // The story so far, excluding the beat printed this week (the cards above
+      // already show it).
+      headlines: (() => {
+        const coverage = storyClimax.story.coverage ?? [];
+        const prior = coverage.slice(0, -2);
+        return (prior.length >= 2 ? prior : coverage).slice(-4);
+      })(),
+    };
+  } else {
+    const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
+    if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
+      const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole));
+      const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
+      const weights = deck.map(event =>
+        event.categories?.some(category => activeTrendAxes.has(category)) ? 8 : 1
+      );
+      let chosen = pickWeighted(deck, weights);
+      if (chosen && state.targetedAxis) {
+        const axis = state.targetedAxis;
+        for (let retry = 0; retry < 7; retry++) {
+          if (chosen.choices.some(choice => choice.effect[axis] !== undefined && choice.effect[axis] !== 0)) break;
+          chosen = pickWeighted(deck, weights) ?? chosen;
+        }
+      }
+      if (chosen) {
+        const instantiated = state.eventVariables
+          ? instantiateEvent(chosen, state.eventVariables, state.country)
+          : chosen;
+        pendingPlayerEvent = instantiated;
+        const coverage = buildEventCoverage(instantiated, {
+          eventVariables: state.eventVariables,
+          country: state.country,
+          role: playerRole,
+          seed: instantiated.title,
+          detail: playerRole === 'government'
+            ? 'A decision that lands on the government this week.'
+            : playerRole === 'opposition'
+              ? 'A decision the opposition can turn into pressure this week.'
+              : 'A decision on the campaign trail this week.',
+        });
+        eventItems.push(...coverage);
+        pendingEventContext = {
+          source: 'random',
+          paperName: coverage[0]?.paperName,
+        };
+      }
+    }
+  }
+
+  // ─── The week's feed ──────────────────────────────────────────────────────
+  // Standings lines are a last resort: the newsroom only uses them to top the
+  // feed up to a readable length, so a quiet week still reads as a briefing.
+  const byShare = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
+  const moved = byShare.filter(result => Math.abs(result.change) >= 0.4);
+  // Prefer parties that actually moved, but never leave the fallback empty.
+  const standings = (moved.length > 0 ? moved : byShare).slice(0, 2);
+  const standingsItems: NewsItem[] = standings.map((result, index) => newsItem(
+    index === 0
+      ? `${result.candidate.party} leads the national poll on ${result.percentage.toFixed(1)}%`
+      : `${result.candidate.party} closes on the lead with ${result.percentage.toFixed(1)}%`,
+    {
+      priority: 'low',
+      category: 'polling',
+      detail: pollingDetail(result, newBlocStats),
+    }
+  ));
+
+  // Trend coverage is deliberately capped: progress lines for the active trends
+  // plus at most one start/completion story. Previously every active trend
+  // printed every week and crowded everything else out of the feed. The progress
+  // line itself is thinned out so a 15-week trend does not print 15 times.
+  const trendStartNews = globalTrendNews.slice(0, 1).map(text =>
+    newsItem(text, { priority: 'high', category: 'trend' })
+  );
+  const trendProgress = activeTrends
+    .filter(trend => trend.remainingWeeks <= 4 || trend.remainingWeeks >= trend.duration || Math.random() < 0.5)
+    .map(trend => newsItem(`${trend.title} · ${trend.remainingWeeks}w remaining`, {
+      priority: 'medium',
+      category: 'trend',
+      detail: `${trend.axisLabel}: ${signed(trend.appliedShift)} so far of ${signed(trend.totalShift)} over ${trend.duration}w`,
+    }));
+  // At most two trend items a week: a start/completion story plus one progress line.
+  const trendItems: NewsItem[] = [...trendStartNews, ...trendProgress].slice(0, 2);
+
+  const outcomeItems = storyItems.filter(item => item.category === 'outcome');
+  const storyHeadlineItems = storyItems.filter(item => item.category !== 'outcome');
+
+  const sortedPoliticalNews = buildWeeklyFeed({
+    country: state.country,
+    eventVariables: state.eventVariables,
+    week: nextPollNum,
+    priority: [
+      ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
+      ...partyDissolutionNews.map(text => newsItem(text, { priority: 'critical', category: 'dissolution' })),
+    ],
+    event: eventItems,
+    outcome: [
+      ...outcomeItems,
+      ...state.playerEventNews.map(text => newsItem(text, { priority: 'high', category: 'event' })),
+    ],
+    story: storyHeadlineItems,
+    role: roleItems,
+    polling: pollingItems,
+    trend: trendItems,
+    ambient: [],
+    fallback: standingsItems,
+  });
+
   return {
     ...state,
     candidates: freshCandidates,
@@ -1021,6 +1215,15 @@ export function calculateNextPollState(state: GameState): GameState {
     phase: nextPollNum >= state.totalPolls ? 'results' : 'campaign',
     incumbentGovernment: finalIncumbentGovernment,
     targetingWeeksActive: updatedTargetingWeeksActive,
-    pendingPlayerEvent: playerCrisisEvent || null
+    pendingPlayerEvent,
+    pendingEventContext,
+    governmentApproval,
+    previousApproval,
+    weeksInGovernment,
+    activeStories,
+    nextStoryPoll,
+    recentStoryIds,
+    trendMomentum,
+    lastEventWeek: pendingPlayerEvent ? nextPollNum : (state.lastEventWeek ?? 0)
   };
 }

@@ -1,138 +1,53 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { Event, EventChoice, VALUES, PoliticalValueKey } from '@/types/game';
-import { getPaperAssignment, getPriorityBadge, type PaperAssignment } from '@/lib/newsPaperStyles';
+import { EventChoice, VALUES, PoliticalValueKey, STANDING_PER_POINT } from '@/types/game';
 import PollResults from './PollResults';
 import EventModal from './EventModal';
 import PollingGraphModal from './PollingGraphModal';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
-import { instantiateEvent, loadEventVariables, EventVariables } from '@/lib/eventTemplates';
+import NewsFeed from './NewsFeed';
+import { getEventDeckStatus } from '@/lib/eventDeck';
 import { exportSaveGame } from '@/lib/saveManager';
 import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { ROLE_META, getPlayerRole } from '@/lib/roleEngine';
 
 
 export default function CampaignView() {
   const { state, actions } = useGame();
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
-  const [currentEvent, setCurrentEvent] = useState<Event | null>(null);
-  const [events, setEvents] = useState<Event[]>([]);
-  const [eventVariables, setEventVariables] = useState<EventVariables | null>(null);
-  const [lastEventPoll, setLastEventPoll] = useState(0);
   const [showPollingGraph, setShowPollingGraph] = useState(false);
-  const [newsSource, setNewsSource] = useState<string>('');
-  const [eventsError, setEventsError] = useState<string | null>(null);
 
-  // Function to get random newspaper name
-  const getRandomNewspaper = () => {
-    if (!eventVariables) return 'The Daily News';
+  // Events are chosen by the reducer (`calculateNextPollState`) so they survive
+  // save/load and stay linked to the story that caused them. The component only
+  // renders the queued decision.
+  const currentEvent = state.pendingPlayerEvent ?? null;
+  const eventContext = state.pendingEventContext ?? null;
+  const playerRole = getPlayerRole(state);
+  const roleMeta = ROLE_META[playerRole];
+  const eventsError = getEventDeckStatus() === 'error'
+    ? 'Could not load the event deck. Story decisions still work; filler events are paused.'
+    : null;
+  const hasGovernment = (state.incumbentGovernment ?? []).length > 0;
+  const approval = state.governmentApproval;
+  const approvalDelta = approval !== undefined && state.previousApproval !== undefined
+    ? approval - state.previousApproval
+    : 0;
 
-    const countryNewspapers = eventVariables.countrySpecific?.[state.country]?.newspaper;
-    const genericNewspapers = eventVariables.generic?.newspaper;
-
-    const newspapers = countryNewspapers && countryNewspapers.length > 0
-      ? countryNewspapers
-      : genericNewspapers || ['The Daily News'];
-
-    return newspapers[Math.floor(Math.random() * newspapers.length)];
-  };
-
-  useEffect(() => {
-    fetch('/data/events.json')
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        setEvents(data);
-        setEventsError(null);
-      })
-      .catch(err => {
-        console.error('Failed to load events:', err);
-        setEventsError('Could not load the event deck. The campaign can continue, but no events will fire.');
-      });
-
-    // Load event variables for template substitution
-    loadEventVariables()
-      .then(vars => setEventVariables(vars))
-      .catch(err => console.error('Failed to load event variables:', err));
-  }, []);
-
-  // Helper: check if an event affects the targeted axis
-  const eventMatchesAxis = (ev: Event, axis: string): boolean => {
-    // Check if any choice affects the target axis
-    return ev.choices.some(choice => {
-      const effectKeys = Object.keys(choice.effect) as Array<keyof typeof choice.effect>;
-      return effectKeys.some(k => k === axis && (choice.effect[k] ?? 0) !== 0);
-    });
-  };
-
-  useEffect(() => {
-    // Check if we should show an event
-    if (state.currentPoll < state.totalPolls - 2 && events.length > 0 && eventVariables && !currentEvent) {
-      const pollsSinceEvent = state.currentPoll - lastEventPoll;
-
-      // Present event every 3-4 polls
-      if (pollsSinceEvent >= 3 && Math.random() < 0.6) {
-        const TREND_WEIGHT_MULTIPLIER = 8;
-        const activeTrendAxes = new Set(state.activeTrend.map(t => t.valueKey));
-
-        const weights = events.map(ev => {
-          if (ev.categories && ev.categories.some(cat => activeTrendAxes.has(cat))) {
-            return TREND_WEIGHT_MULTIPLIER;
-          }
-          return 1;
-        });
-
-        const pickWeightedEvent = (): Event => {
-          const totalWeight = weights.reduce((sum, w) => sum + w, 0);
-          let pick = Math.random() * totalWeight;
-          let eventIndex = 0;
-          for (let i = 0; i < weights.length; i++) {
-            pick -= weights[i];
-            if (pick <= 0) { eventIndex = i; break; }
-          }
-          return events[eventIndex];
-        };
-
-        let pickedEvent = pickWeightedEvent();
-
-        // Axis targeting: re-roll up to 3 more times if the picked event
-        // doesn't affect the player's targeted axis
-        if (state.targetedAxis) {
-          for (let retry = 0; retry < 7; retry++) {
-            if (eventMatchesAxis(pickedEvent, state.targetedAxis)) break;
-            pickedEvent = pickWeightedEvent();
-          }
-        }
-
-        const instantiatedEvent = instantiateEvent(pickedEvent, eventVariables, state.country);
-
-        setNewsSource(getRandomNewspaper());
-        setCurrentEvent(instantiatedEvent);
-        setLastEventPoll(state.currentPoll);
-      }
-    }
-  }, [state.currentPoll, events, eventVariables, lastEventPoll, state.country, state.targetedAxis, state.totalPolls]);
-
-  // Handle specially queued player events like post-election leadership crises
-  useEffect(() => {
-    if (state.pendingPlayerEvent && !currentEvent) {
-      setNewsSource('The Daily News'); // Generic source for internal party crises
-      setCurrentEvent(state.pendingPlayerEvent);
-    }
-  }, [state.pendingPlayerEvent, currentEvent]);
+  // Standing as an estimated vote-share effect (see STANDING_PER_POINT), plus the
+  // single biggest shift in the public mood since launch.
+  const standingPoints = (state.playerCandidate?.base_utility_modifier ?? 0) / STANDING_PER_POINT;
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0 });
   };
 
-  const handleEventChoice = (event: Event, choice: EventChoice) => {
-    actions.handleEvent(event, choice);
+  const handleEventChoice = (choice: EventChoice) => {
+    if (!currentEvent) return;
+    actions.handleEvent(currentEvent, choice);
 
     // If the choice initiates a game phase change, don't tick the week forward
     if (choice.internalAction?.type === 'START_COALITION' || choice.internalAction?.type === 'AUTO_FORM_GOVERNMENT') {
-      setCurrentEvent(null);
       scrollToTop();
       return;
     }
@@ -142,7 +57,6 @@ export default function CampaignView() {
     } else {
       actions.nextPoll();
     }
-    setCurrentEvent(null);
     scrollToTop();
   };
 
@@ -160,6 +74,22 @@ export default function CampaignView() {
     auth_ana: { label: 'Auth ↔ Ana', low: 'Authoritarian', high: 'Anarchist' },
     rel_sec: { label: 'Rel ↔ Sec', low: 'Religious', high: 'Secular' },
   };
+
+  // The single biggest shift in the public mood since launch, as a short label.
+  const getMoodShift = (): string | null => {
+    const start = state.initialMoodValues;
+    if (!start) return null;
+    let bestKey: PoliticalValueKey | null = null;
+    let bestDelta = 0;
+    for (const key of VALUES) {
+      const delta = (state.countryData.vals[key] ?? 0) - (start[key] ?? 0);
+      if (Math.abs(delta) > Math.abs(bestDelta)) { bestKey = key; bestDelta = delta; }
+    }
+    if (!bestKey || Math.abs(bestDelta) < 3) return null;
+    const axis = AXIS_LABELS[bestKey];
+    return `${bestDelta > 0 ? axis.high : axis.low} ${bestDelta > 0 ? '+' : ''}${bestDelta.toFixed(0)}`;
+  };
+  const moodShift = getMoodShift();
 
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)' }}>
@@ -198,9 +128,6 @@ export default function CampaignView() {
                 {state.country.toUpperCase()} • {state.playerCandidate?.party.toUpperCase()} • {state.playerCandidate?.name.toUpperCase()}
               </div>
             </div>
-            {/* Campaign Progress - Status Board Style */}
-
-
           </div>
         </div>
       </div>
@@ -216,110 +143,7 @@ export default function CampaignView() {
               </div>
             )}
 
-
-
-
-
-            {/* Political News - Masonry Card Grid */}
-            {state.politicalNews.length > 0 && (
-              <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 relative">
-                <div className="absolute -top-2 -left-2 bg-red-600 border border-red-500 text-white px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase rounded shadow-lg transform -rotate-2 z-10">
-                  NEWS FEED
-                </div>
-
-                {/* CSS Columns masonry — responsive: 3 cols desktop, 2 tablet, 1 mobile */}
-                <div className="mt-3 news-masonry">
-                  {state.politicalNews.map((item, idx) => {
-                    const paper: PaperAssignment = getPaperAssignment(eventVariables, state.country, `${idx}:${item.text}`);
-                    const style = paper.style;
-                    const isCritical = item.priority === 'critical';
-                    const badge = getPriorityBadge(item.priority);
-
-                    return (
-                      <div
-                        key={idx}
-                        className="overflow-hidden border"
-                        style={{
-                          backgroundColor: style.cardBg,
-                          color: style.cardFg,
-                          borderColor: style.accent,
-                          fontFamily: style.bodyFont,
-                        }}
-                      >
-                        {/* Top Bar Header */}
-                        {style.headerLayout === 'topBar' && (
-                          <div className="flex items-center justify-between px-3 py-1.5 border-b" style={{
-                            backgroundColor: style.headerBg,
-                            color: style.headerFg,
-                            borderColor: style.accent,
-                            fontFamily: style.headerFont,
-                          }}>
-                            <span className="text-[10px] sm:text-xs font-bold tracking-wider" style={{ color: style.headerFg }}>
-                              {style.uppercase ? paper.name.toUpperCase() : paper.name}
-                            </span>
-                            {badge && (
-                              <span className="text-[8px] font-black text-white uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ backgroundColor: badge.bg }}>
-                                {badge.label}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Full Header */}
-                        {style.headerLayout === 'fullHeader' && (
-                          <div className="px-3 py-2" style={{ backgroundColor: style.headerBg, color: style.headerFg, fontFamily: style.headerFont }}>
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] sm:text-xs font-bold tracking-wider">
-                                {style.uppercase ? paper.name.toUpperCase() : paper.name}
-                              </span>
-                              {badge && (
-                                <span className="text-[8px] font-black text-white uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ backgroundColor: badge.bg }}>
-                                  {badge.label}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Body */}
-                        <div className="px-3 py-2.5" style={{ fontFamily: style.headlineFont }}>
-                          {(style.headerLayout !== 'topBar' && style.headerLayout !== 'fullHeader') && (
-                            <div className="flex items-center gap-2 mb-1.5">
-                              <span className="text-[9px] font-bold tracking-wide opacity-70" style={{ fontFamily: style.headerFont, color: style.accent }}>
-                                {style.uppercase ? paper.name.toUpperCase() : paper.name}
-                              </span>
-                              {badge && (
-                                <span className="text-[8px] font-black text-white uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ backgroundColor: badge.bg }}>
-                                  {badge.label}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          <p className={`leading-snug ${isCritical ? 'text-sm sm:text-base font-black' : 'text-xs sm:text-sm font-bold'}`}
-                            style={{ textTransform: style.uppercase ? 'uppercase' : 'none', letterSpacing: style.uppercase ? '0.02em' : 'normal' }}>
-                            {item.text}
-                          </p>
-                        </div>
-
-                        {/* Bottom Bar */}
-                        {style.headerLayout === 'bottomBar' && (
-                          <div className="flex items-center justify-end px-3 py-1 border-t" style={{
-                            backgroundColor: style.headerBg,
-                            color: style.headerFg,
-                            borderColor: style.accent,
-                            fontFamily: style.headerFont,
-                          }}>
-                            <span className="text-[9px] font-bold tracking-wider" style={{ color: style.headerFg }}>
-                              {style.uppercase ? paper.name.toUpperCase() : paper.name}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <NewsFeed />
 
             {/* Next Poll Button - Campaign HQ Style */}
             {!currentEvent && (
@@ -350,15 +174,13 @@ export default function CampaignView() {
                 </div>
               </div>)}
 
-
-            {/* Event Modal - positioned below Next Poll button */}
+            {/* Event Modal - the week's decision, printed as the paper that ran it */}
             {currentEvent && (
               <EventModal
                 event={currentEvent}
-                onChoice={(choice) => handleEventChoice(currentEvent, choice)}
-                newsSource={newsSource}
-                eventVariables={eventVariables}
-                country={state.country}
+                context={eventContext}
+                role={playerRole}
+                onChoice={handleEventChoice}
               />
             )}
           </div>
@@ -378,6 +200,60 @@ export default function CampaignView() {
                   <span className="text-slate-400 uppercase tracking-widest">Campaign Status</span>
                 )}
               </div>
+              {/* Who you are, and how the government of the day is doing */}
+              <div className="mb-2 rounded border border-slate-600 bg-slate-800/50 px-2 py-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-[10px] font-black uppercase tracking-widest ${
+                      playerRole === 'government'
+                        ? 'text-green-400'
+                        : playerRole === 'opposition'
+                          ? 'text-orange-400'
+                          : 'text-slate-300'
+                    }`}
+                  >
+                    {roleMeta.label}
+                  </span>
+                  {hasGovernment && approval !== undefined ? (
+                    <span className="font-mono text-[11px] text-slate-200">
+                      APPROVAL {Math.round(approval)}%
+                      {Math.abs(approvalDelta) >= 0.05 && (
+                        <span className={approvalDelta > 0 ? 'text-green-400 ml-1' : 'text-red-400 ml-1'}>
+                          {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[10px] text-slate-400">CARETAKER</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Standing: what this campaign's decisions have earned (or cost) */}
+              <div className="mb-2 rounded border border-slate-600 bg-slate-800/50 px-2 py-1.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">
+                    STANDING
+                  </span>
+                  <span
+                    className={`font-mono text-[11px] ${
+                      standingPoints > 0.15 ? 'text-green-400' : standingPoints < -0.15 ? 'text-red-400' : 'text-slate-300'
+                    }`}
+                    title="Estimated vote share effect of your campaign's decisions, decaying by about 7% a week"
+                  >
+                    {standingPoints > 0 ? '+' : ''}{standingPoints.toFixed(1)}
+                  </span>
+                </div>
+                {moodShift && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      PUBLIC MOOD
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-300">{moodShift}</span>
+                  </div>
+                )}
+              </div>
+
               <PollResults
                 onViewGraph={() => setShowPollingGraph(true)}
                 canViewGraph={canViewPollingGraph}
@@ -428,7 +304,11 @@ export default function CampaignView() {
 
         <div className="mt-6">
           <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-            <IdeologyScatterPlot candidates={state.candidates} title="Party Ideology Map" />
+            <IdeologyScatterPlot
+              candidates={state.candidates}
+              title="Party Ideology Map"
+              publicMood={VALUES.map((key) => state.countryData.vals[key])}
+            />
           </div>
         </div>
 

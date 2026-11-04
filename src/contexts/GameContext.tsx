@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
-import { GameState, Candidate, PollResult, Event, EventChoice, CoalitionState, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD } from '@/types/game';
+import { GameState, Candidate, PollResult, Event, EventChoice, CoalitionState, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
 import {
   generateVotingData,
   conductPoll,
@@ -12,9 +12,22 @@ import {
   checkPostElectionLeadershipChanges
 } from '@/lib/gameEngine';
 import { calculatePartyCompatibility, autoAllocateUnfilledCabinetPositions } from '@/lib/coalitionEngine';
-import { instantiateEvent, loadEventVariables, EventVariables } from '@/lib/eventTemplates';
+import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
+import { newsItem } from '@/lib/newsroom';
+import { loadEventDeck } from '@/lib/eventDeck';
+import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
+import { loadPartyNameDeck } from '@/lib/partyNames';
+import {
+  getGovernmentParties,
+  getPlayerRole,
+  displayChoiceText,
+  approvalFromChoice,
+  approvalFromResolution,
+  applyApprovalDelta,
+  stanceFromBoost,
+} from '@/lib/roleEngine';
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -99,7 +112,13 @@ const initialState: GameState = {
   targetingWeeksActive: 0,
   initialBlocStats: undefined,
   blocStatsHistory: [],
-  postElectionStats: undefined
+  postElectionStats: undefined,
+  activeStories: [],
+  nextStoryPoll: null,
+  recentStoryIds: [],
+  lastEventWeek: 0,
+  pendingEventContext: null,
+  weeksInGovernment: 0
 };
 
 function gameReducer(state: GameState, action: GameAction): GameState {
@@ -192,11 +211,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         percentages: { ...initialResults }
       };
 
-      const seasonNews: NewsItem = {
-        text: "ELECTION SEASON OFFICIALLY BEGINS.",
-        priority: "medium",
-        category: "government"
-      };
+      const seasonNews: NewsItem = newsItem('ELECTION SEASON OFFICIALLY BEGINS.', {
+        priority: 'medium',
+        category: 'government',
+        id: 'season:start',
+        detail: state.incumbentGovernment?.length
+          ? `Incumbent: ${state.incumbentGovernment[0]}. ${state.totalPolls} weeks to election day.`
+          : `No government seated. ${state.totalPolls} weeks to election day.`,
+      });
 
       const nextState: GameState = {
         ...state,
@@ -218,7 +240,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         blocStats,
         previousBlocStats: blocStats,
         initialBlocStats: blocStats,
-        blocStatsHistory: blocStats ? [blocStats] : []
+        blocStatsHistory: blocStats ? [blocStats] : [],
+        // A fresh campaign opens with a story already running (first spawn eligible
+        // from STORY_FIRST_WEEK) so the feed is never empty of narrative.
+        activeStories: [],
+        nextStoryPoll: STORY_FIRST_WEEK,
+        recentStoryIds: state.recentStoryIds ?? [],
+        lastEventWeek: 0,
+        pendingEventContext: null,
+        // A new campaign opens with no established mood and a fresh baseline
+        // for the "public mood has moved" readout.
+        trendMomentum: {},
+        initialMoodValues: { ...state.countryData.vals }
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices();
@@ -239,11 +272,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Create a deep-enough copy of the player candidate to modify
       const updatedPlayerCandidate = cloneCandidate(state.playerCandidate);
 
+      const actorRole = getPlayerRole(state);
+      const govParties = getGovernmentParties(state);
+      const choiceText = displayChoiceText(action.payload.choice, actorRole);
+      const choiceApprovalDelta = approvalFromChoice(actorRole, action.payload.choice);
+      const eventContext = state.pendingEventContext ?? null;
+
+      const bestBoost = action.payload.event.choices.reduce((best, c) => Math.max(best, c.boost), -Infinity);
       const { newsEvents: eventNews } = applyEventEffect(
         updatedPlayerCandidate,
         action.payload.choice.effect,
         action.payload.choice.boost,
-        state.countryData
+        state.countryData,
+        bestBoost
       );
 
       const eventNewsToPass = [...eventNews];
@@ -252,7 +293,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         updatedPlayerCandidate.leaderCooldown = 15; // Long cooldown after change
 
         // Reset the utility penalty slightly to give them a fighting chance (matches AI behavior)
-        updatedPlayerCandidate.base_utility_modifier = Math.max(0, (updatedPlayerCandidate.base_utility_modifier || 0) + 1.5);
+        updatedPlayerCandidate.base_utility_modifier = Math.max(0, (updatedPlayerCandidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
 
         // Post-election baseline is the exact result; mid-campaign has a bit of a buffer
         updatedPlayerCandidate.leadershipBaseline = state.currentPoll === 0
@@ -305,6 +346,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             candidate.id === updatedPlayerCandidate.id ? updatedPlayerCandidate : candidate
           ),
           pendingPlayerEvent: null,
+          pendingEventContext: null,
           votingData: state.votingData,
           phase: 'coalition',
           coalitionState: {
@@ -329,16 +371,73 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             candidate.id === updatedPlayerCandidate.id ? updatedPlayerCandidate : candidate
           ),
           pendingPlayerEvent: null,
+          pendingEventContext: null,
           votingData: state.votingData,
-          incumbentGovernment: [leadingParty.party]
+          incumbentGovernment: [leadingParty.party],
+          governmentApproval: APPROVAL_START,
+          previousApproval: APPROVAL_START,
+          weeksInGovernment: 0
         };
       }
 
       // applyEventEffect has already applied the polling change to the candidate.
       // Update the candidates array with the modified player candidate
-      const candidatesAfterEvent = state.candidates.map(candidate =>
+      let candidatesAfterEvent = state.candidates.map(candidate =>
         candidate.id === state.playerCandidate?.id ? updatedPlayerCandidate : candidate
       );
+
+      // Role consequences, in standing units: an opposition answer that lands
+      // costs the government parties about 0.5 pp each; a governing answer
+      // shares a little credit with coalition partners.
+      const boost = action.payload.choice.boost;
+      if (boost >= 10 && govParties.length > 0) {
+        const shift = actorRole === 'opposition'
+          ? -boost * ROLE_PRESSURE_UTILITY
+          : actorRole === 'government'
+            ? boost * ROLE_CREDIT_UTILITY
+            : 0;
+        if (shift !== 0) {
+          candidatesAfterEvent = candidatesAfterEvent.map(candidate => {
+            if (!govParties.includes(candidate.party)) return candidate;
+            if (candidate.is_player) return candidate;
+            const current = candidate.base_utility_modifier || 0;
+            return {
+              ...candidate,
+              base_utility_modifier: Math.max(-STANDING_CLAMP, Math.min(STANDING_CLAMP, current + shift)),
+            };
+          });
+          const affectedPartner = govParties.find(party => party !== updatedPlayerCandidate.party);
+          if (affectedPartner) {
+            eventNewsToPass.push(
+              actorRole === 'opposition'
+                ? `${affectedPartner} under pressure over "${choiceText}"`
+                : `${updatedPlayerCandidate.party} and ${affectedPartner} hold the line over "${choiceText}"`
+            );
+          }
+        }
+      }
+
+      // Approval + developing-story resolution. The choice delta and the story
+      // resolution delta are applied exactly once, here.
+      let approvalTotalDelta = choiceApprovalDelta;
+      let storiesAfterEvent = state.activeStories ?? [];
+      if (eventContext?.source === 'story' && eventContext.storyId) {
+        const stance = stanceFromBoost(boost);
+        const resolutionDelta = approvalFromResolution(actorRole, stance);
+        approvalTotalDelta += resolutionDelta;
+        storiesAfterEvent = resolveStory(storiesAfterEvent, eventContext.storyId, {
+          choiceText,
+          boost,
+          week: state.currentPoll,
+          approvalDelta: resolutionDelta,
+          stance,
+        });
+        // The aftermath beats already report the decision, so no extra
+        // role-narrated line is queued here.
+      }
+      const approvalAfterChoice = state.governmentApproval !== undefined
+        ? applyApprovalDelta(state.governmentApproval, approvalTotalDelta)
+        : undefined;
 
       return {
         ...state,
@@ -346,9 +445,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         candidates: candidatesAfterEvent,
         playerEventNews: eventNewsToPass,
         politicalNews: action.payload.choice.internalAction?.type === 'CHANGE_LEADER'
-          ? [...state.politicalNews, { text: eventNewsToPass[eventNewsToPass.length - 1], priority: 'critical' as const, category: 'leadership' as const }]
+          ? [...state.politicalNews, newsItem(eventNewsToPass[eventNewsToPass.length - 1], {
+              priority: 'critical',
+              category: 'leadership',
+              id: `leadership:${state.currentPoll}`,
+            })]
           : state.politicalNews,
         pendingPlayerEvent: null,
+        pendingEventContext: null,
+        activeStories: storiesAfterEvent,
+        governmentApproval: approvalAfterChoice,
         targetedAxis: null,
         targetingCooldown: 3
       };
@@ -453,6 +559,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         phase: 'campaign',
         incumbentGovernment: state.coalitionState?.coalitionPartners.map(p => p.party) || [],
+        governmentApproval: APPROVAL_START,
+        previousApproval: APPROVAL_START,
+        weeksInGovernment: 0,
+        pendingEventContext: null,
         coalitionState: undefined // Clear miniscreen state
       };
 
@@ -552,9 +662,26 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       );
 
       const allGovNews: import('@/types/game').NewsItem[] = [
-        ...govNews.map(text => ({ text, priority: 'high' as const, category: 'government' as const })),
-        ...postElecChanges.news.map(text => ({ text, priority: 'critical' as const, category: 'leadership' as const }))
+        ...govNews.map((text, index) => newsItem(text, {
+          priority: 'high',
+          category: 'government',
+          id: `gov-formation:${governmentParties[0] ?? 'none'}:${index}`,
+        })),
+        ...postElecChanges.news.map((text, index) => newsItem(text, {
+          priority: 'critical',
+          category: 'leadership',
+          id: `post-election:${governmentParties[0] ?? 'none'}:${index}`,
+        }))
       ];
+
+      // A returning government carries a little of its old standing; a change of
+      // lead party starts from a clean slate.
+      const previousLead = (state.incumbentGovernment ?? [])[0];
+      const newLead = governmentParties[0];
+      const continuingGovernment = !!previousLead && previousLead === newLead;
+      const seededApproval = continuingGovernment
+        ? Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, 50 + 0.3 * ((state.governmentApproval ?? APPROVAL_START) - 50)))
+        : 52;
 
       return {
         ...state,
@@ -586,14 +713,33 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         targetingCooldown: state.targetingCooldown ?? 0,
         targetingStartWeek: state.targetingStartWeek != null ? state.targetingStartWeek - state.totalPolls : null,
         targetingWeeksActive: state.targetingWeeksActive ?? 0,
+        // A new term starts a new news cycle: old stories belong to the last one.
+        activeStories: [],
+        nextStoryPoll: STORY_FIRST_WEEK,
+        lastEventWeek: 0,
+        pendingEventContext: null,
+        trendMomentum: {},
+        initialMoodValues: { ...state.countryData.vals },
+        governmentApproval: seededApproval,
+        previousApproval: seededApproval,
+        weeksInGovernment: 0,
       };
     }
 
     case 'LOAD_STATE': {
+      const loaded = action.payload.savedState as GameState;
       return {
-        ...action.payload.savedState,
+        ...loaded,
         // Saves made before event variables were persisted still get working news.
-        eventVariables: action.payload.savedState.eventVariables ?? state.eventVariables
+        eventVariables: loaded.eventVariables ?? state.eventVariables,
+        activeStories: loaded.activeStories ?? [],
+        nextStoryPoll: loaded.nextStoryPoll ?? STORY_FIRST_WEEK,
+        trendMomentum: loaded.trendMomentum ?? {},
+        initialMoodValues: loaded.initialMoodValues ?? { ...loaded.countryData.vals },
+        recentStoryIds: loaded.recentStoryIds ?? [],
+        lastEventWeek: loaded.lastEventWeek ?? loaded.currentPoll ?? 0,
+        pendingEventContext: loaded.pendingEventContext ?? null,
+        weeksInGovernment: loaded.weeksInGovernment ?? 0,
       };
     }
 
@@ -822,13 +968,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setState(next);
   }, []);
 
-  // Load event variables on mount
+  // Load event variables, the generic event deck and the story deck on mount.
+  // Event/story decks are module-level caches (never part of GameState or saves).
   useEffect(() => {
     loadEventVariables().then(vars => {
       apply({ type: 'SET_EVENT_VARIABLES', payload: { eventVariables: vars } });
     }).catch(err => {
       console.error('Failed to load event variables:', err);
     });
+    loadEventDeck().catch(err => console.error('Failed to load the event deck:', err));
+    loadStoryDeck().catch(err => console.error('Failed to load the story deck:', err));
+    loadPartyNameDeck().catch(err => console.error('Failed to load the party-name deck:', err));
   }, [apply]);
 
   const actions = {

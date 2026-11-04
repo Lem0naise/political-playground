@@ -1,9 +1,9 @@
-import { GameState, NewsItem } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 
-export const SAVE_VERSION = '2.0';
+export const SAVE_VERSION = '3.0';
 
 export interface SaveGame {
     version: string;
@@ -24,20 +24,36 @@ function isPriority(value: unknown): value is NewsItem['priority'] {
 function normalizeNews(raw: unknown): NewsItem[] {
     if (!Array.isArray(raw)) return [];
     const items: NewsItem[] = [];
-    for (const entry of raw) {
-        // v3.x saves stored plain strings; v4 stores NewsItem objects.
+    for (const [index, entry] of raw.entries()) {
+        // v3.x saves stored plain strings; v4 stores NewsItem objects; 4.3 adds
+        // the id/detail/paper/story fields.
         if (typeof entry === 'string') {
-            items.push({ text: entry, priority: 'medium' });
+            items.push({ id: `legacy:${index}`, text: entry, priority: 'medium' });
         } else if (entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string') {
             const item = entry as Partial<NewsItem>;
             items.push({
+                id: typeof item.id === 'string' && item.id ? item.id : `legacy:${index}`,
                 text: item.text as string,
                 priority: isPriority(item.priority) ? item.priority : 'medium',
-                category: item.category
+                category: item.category,
+                detail: typeof item.detail === 'string' ? item.detail : undefined,
+                dateline: typeof item.dateline === 'string' ? item.dateline : undefined,
+                paperName: typeof item.paperName === 'string' ? item.paperName : undefined,
+                paperKey: typeof item.paperKey === 'string' ? item.paperKey : undefined,
+                storyId: typeof item.storyId === 'string' ? item.storyId : undefined,
+                storyTitle: typeof item.storyTitle === 'string' ? item.storyTitle : undefined,
+                storyWeek: typeof item.storyWeek === 'number' ? item.storyWeek : undefined,
+                storyTotalWeeks: typeof item.storyTotalWeeks === 'number' ? item.storyTotalWeeks : undefined,
+                role: item.role,
             });
         }
     }
     return items;
+}
+
+function normalizeApproval(value: unknown, fallback: number | undefined): number | undefined {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+    return Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, value));
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -120,7 +136,43 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetingWeeksActive: typeof base.targetingWeeksActive === 'number' ? base.targetingWeeksActive : 0,
         targetedAxis: typeof base.targetedAxis === 'string' ? base.targetedAxis as GameState['targetedAxis'] : null,
         targetingCooldown: typeof base.targetingCooldown === 'number' ? base.targetingCooldown : 0,
-        pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null
+        pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null,
+        pendingEventContext: (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
+        lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
+        trendMomentum: (() => {
+            const raw = base.trendMomentum;
+            if (!isRecord(raw)) return {};
+            const out: Record<string, number> = {};
+            for (const [axis, value] of Object.entries(raw)) {
+                if (typeof value === 'number' && Number.isFinite(value)) {
+                    out[axis] = Math.max(-TREND_MOMENTUM_MAX, Math.min(TREND_MOMENTUM_MAX, value));
+                }
+            }
+            return out;
+        })(),
+        initialMoodValues: isRecord(base.initialMoodValues)
+            ? (base.initialMoodValues as unknown as GameState['initialMoodValues'])
+            : undefined,
+        activeStories: Array.isArray(base.activeStories)
+            ? (base.activeStories as unknown[]).filter((story): story is NonNullable<GameState['activeStories']>[number] => {
+                if (!story || typeof story !== 'object') return false;
+                const candidate = story as Record<string, unknown>;
+                return typeof candidate.id === 'string'
+                    && typeof candidate.definitionId === 'string'
+                    && Array.isArray(candidate.variables);
+            }).map(story => ({
+                ...story,
+                papersUsed: Array.isArray(story.papersUsed) ? story.papersUsed : [],
+                coverage: Array.isArray(story.coverage) ? story.coverage : [],
+            }))
+            : [],
+        nextStoryPoll: typeof base.nextStoryPoll === 'number' ? base.nextStoryPoll : STORY_FIRST_WEEK,
+        recentStoryIds: Array.isArray(base.recentStoryIds)
+            ? (base.recentStoryIds as unknown[]).filter((id): id is string => typeof id === 'string')
+            : [],
+        governmentApproval: normalizeApproval(base.governmentApproval, undefined),
+        previousApproval: normalizeApproval(base.previousApproval, undefined),
+        weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0
     };
 }
 

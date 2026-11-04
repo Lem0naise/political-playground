@@ -10,6 +10,7 @@ import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { getPlayerRole } from '@/lib/roleEngine';
 
 export default function ResultsView() {
   const { state, actions } = useGame();
@@ -176,23 +177,44 @@ export default function ResultsView() {
         </div>
 
         {/* Player Performance */}
-        {playerResult && (
+        {playerResult && (() => {
+          // Was the player governing, and did they keep it?
+          const wasInGovernment = (state.incumbentGovernment ?? []).includes(playerResult.candidate.party);
+          const role = getPlayerRole(state);
+          const verdict = playerWon
+            ? (wasInGovernment ? 'GOVERNMENT RETURNED' : 'YOU TAKE OFFICE')
+            : (wasInGovernment ? 'GOVERNMENT DEFEATED' : 'OPPOSITION HOLDS');
+          const verdictColour = playerWon
+            ? 'text-green-400'
+            : wasInGovernment
+              ? 'text-red-400'
+              : playerPosition <= 3
+                ? 'text-blue-400'
+                : 'text-slate-400';
+          return (
           <div className={`bg-slate-800 border rounded-lg p-3 ${playerWon
             ? 'border-green-500'
-            : playerPosition <= 3
-              ? 'border-blue-500'
-              : 'border-slate-600'
+            : wasInGovernment
+              ? 'border-red-500'
+              : playerPosition <= 3
+                ? 'border-blue-500'
+                : 'border-slate-600'
             }`}>
-            <h3 className={`campaign-status text-lg font-bold mb-2 ${playerWon ? 'text-green-400' : playerPosition <= 3 ? 'text-blue-400' : 'text-slate-400'
-              }`}>
-              {playerWon ? 'VICTORY!' : playerPosition <= 3 ? 'STRONG CAMPAIGN' : 'CAMPAIGN COMPLETE'}
+            <h3 className={`campaign-status text-lg font-bold mb-2 ${verdictColour}`}>
+              {verdict}
             </h3>
             <div className="text-sm text-slate-300">
               {playerWon
                 ? `You won as ${playerResult.candidate.party}!`
                 : `You finished ${playerPosition}${getOrdinalSuffix(playerPosition)} as ${playerResult.candidate.party}`
               }
+              {wasInGovernment ? ' — you were the government.' : ' — you were in opposition.'}
             </div>
+            {state.governmentApproval !== undefined && (
+              <div className="mt-1 text-xs font-mono text-slate-400">
+                GOVERNMENT APPROVAL AT THE DISSOLUTION: {Math.round(state.governmentApproval)}%
+              </div>
+            )}
             {canViewPollingGraph && (
               <button
                 onClick={() => setShowPollingGraph(true)}
@@ -202,7 +224,8 @@ export default function ResultsView() {
               </button>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* Main Results Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">

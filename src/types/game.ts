@@ -107,12 +107,19 @@ export interface Event {
   choices: EventChoice[];
   /** Ideology axes this event relates to — used for trend-based weighting */
   categories?: PoliticalValueKey[];
+  /** Restrict this event to a player role. Absent or 'any' = always eligible. */
+  role?: PlayerRole | 'any';
 }
 
 export interface EventChoice {
   text: string;
+  /** Role-specific rewording, shown instead of `text` when present. */
+  governmentText?: string;
+  oppositionText?: string;
   effect: Partial<PoliticalValues>;
   boost: number;
+  /** One-off adjustment to the government's approval (no-op without a government). */
+  approval?: number;
   internalAction?: {
     type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT';
     newName?: string;
@@ -198,10 +205,126 @@ export interface PostElectionStats {
   };
 }
 
+export type NewsItemCategory =
+  | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
+  | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
+  | 'flavor' | 'story' | 'outcome';
+
 export interface NewsItem {
+  /** Stable identity for React keys and paper assignment. */
+  id: string;
   text: string;
   priority: 'critical' | 'high' | 'medium' | 'low';
-  category?: 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition' | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift' | 'flavor';
+  category?: NewsItemCategory;
+  /** The factual basis for the headline — rendered small under it. */
+  detail?: string;
+  /** Place dateline, e.g. 'PLZEŇ'. */
+  dateline?: string;
+  /** Outlet assigned when the feed is assembled, so it never reshuffles. */
+  paperName?: string;
+  paperKey?: string;
+  storyId?: string;
+  storyTitle?: string;
+  storyWeek?: number;
+  storyTotalWeeks?: number;
+  /** Which player role this item is framed for, when it matters. */
+  role?: PlayerRole;
+}
+
+// ─── Roles (government / opposition) ─────────────────────────────────────────
+
+export type PlayerRole = 'government' | 'opposition' | 'challenger';
+
+// ─── Developing stories ──────────────────────────────────────────────────────
+
+export type StoryKind =
+  | 'crisis' | 'scandal' | 'economy' | 'sport' | 'culture' | 'foreign' | 'disaster' | 'policy';
+
+export interface StoryBeat {
+  /** Headline variants. Always present, at least one. */
+  headlines: string[];
+  /** Preferred by left-leaning outlets (falls back to `headlines`). */
+  leftHeadlines?: string[];
+  /** Preferred by right-leaning outlets (falls back to `headlines`). */
+  rightHeadlines?: string[];
+  /** Factual captions rendered under the headline ("the basis"). */
+  details?: string[];
+  priority?: NewsItem['priority'];
+}
+
+export interface StoryChoice extends EventChoice {
+  governmentText?: string;
+  oppositionText?: string;
+  approval?: number;
+}
+
+export interface StoryClimax {
+  /** Beat index that carries the decision. */
+  beat: number;
+  event: Event;
+}
+
+export interface NewsStoryDefinition {
+  id: string;
+  /** Short display name used in the feed rail, e.g. 'Border Crisis'. */
+  title: string;
+  kind: StoryKind;
+  role: PlayerRole | 'any';
+  categories: PoliticalValueKey[];
+  /** Variable keys frozen at spawn ({city}, {region}, {company}, …). */
+  variables: string[];
+  beats: StoryBeat[];
+  climax: StoryClimax;
+  aftermath: {
+    /** Response boost >= 15 */
+    strong: StoryBeat[];
+    /** Response boost 5..14 */
+    moderate: StoryBeat[];
+    /** Response boost < 5, or negative */
+    soft: StoryBeat[];
+  };
+}
+
+export interface StoryResolution {
+  choiceText: string;
+  boost: number;
+  week: number;
+  approvalDelta: number;
+  stance: 'strong' | 'moderate' | 'soft';
+}
+
+export interface RunningStory {
+  /** `${definitionId}#${startWeek}` */
+  id: string;
+  definitionId: string;
+  title: string;
+  variables: Record<string, string>;
+  startWeek: number;
+  endWeek: number;
+  beatIndex: number;
+  resolved: boolean;
+  resolution?: StoryResolution;
+  /** Outlets used so far (most recent last), to avoid repeating a masthead. */
+  papersUsed: string[];
+  /** Every headline this story has published, for the "story so far" panel. */
+  coverage: string[];
+}
+
+/** Mood signals from the voter simulation, used to weight story spawns. */
+export interface AmbientSignals {
+  economicAnxiety: number;
+  polarization: boolean;
+}
+
+export interface PendingEventContext {
+  source: 'story' | 'crisis' | 'formation' | 'random';
+  storyId?: string;
+  storyTitle?: string;
+  storyWeek?: number;
+  storyTotalWeeks?: number;
+  paperName?: string;
+  /** Previous coverage of this story, newest last. */
+  headlines?: string[];
 }
 
 export interface GameState {
@@ -226,6 +349,14 @@ export interface GameState {
   activeTrend: ActiveTrend[];
   trendHistory: ActiveTrend[];
   nextTrendPoll: number | null;
+  /**
+   * Accumulated direction of the public mood, per axis. Trends that agree with
+   * the established direction are much more likely to spawn; this turns the
+   * mood from a mean-zero random walk into a one-way shift parties must chase.
+   */
+  trendMomentum?: Partial<Record<PoliticalValueKey, number>>;
+  /** National axis values at campaign launch, for the "public mood has moved" readout. */
+  initialMoodValues?: PoliticalValues;
   blocStats?: BlocStatistics[];
   previousBlocStats?: BlocStatistics[];
   initialBlocStats?: BlocStatistics[];
@@ -242,6 +373,24 @@ export interface GameState {
   targetingCooldown?: number;
   /** Optional custom event queued for the player, e.g. a leadership crisis */
   pendingPlayerEvent?: Event | null;
+  /** Where the queued event came from, plus its developing-story context. */
+  pendingEventContext?: PendingEventContext | null;
+  /** Week the last event was answered — drives the event cadence across save/load. */
+  lastEventWeek?: number;
+  /** Rich news items (event outcomes) to publish in the next weekly feed. */
+  pendingNews?: NewsItem[];
+  /** Developing stories currently running. */
+  activeStories?: RunningStory[];
+  /** Week the next story should spawn. */
+  nextStoryPoll?: number | null;
+  /** Recently run story definition ids, most recent first. */
+  recentStoryIds?: string[];
+  /** Approval of the government of the day, 0–100. */
+  governmentApproval?: number;
+  /** Previous week's approval, for the ▲▼ delta. */
+  previousApproval?: number;
+  /** Polls since the current government took office. */
+  weeksInGovernment?: number;
 }
 
 export interface CoalitionState {
@@ -308,6 +457,94 @@ export const PROBABILISTIC_VOTING = true;
 export const SOFTMAX_BETA = 0.0008;
 // Loyalty bonus added to utility when voter sticks with previous choice
 export const LOYALTY_UTILITY = 1200; // 800 is roughly equivalent to a candidate being 11 units closer on all 7 ideologies than they actually are
+
+// ── Standing (popularity) ────────────────────────────────────────────────────
+// `Candidate.base_utility_modifier` is the party's standing: a signed utility
+// offset earned by decisions, scandals and governing record. It used to be fed
+// in units so small (boost / 12, ~1 point) that a decision moved the vote share
+// by 0.1 pp — inside the weekly noise. Calibration on the live model (25 polls
+// averaged) is roughly 350 utility per percentage point of vote share:
+//   +300 → +1.1 pp, +400 → +1.5 pp, +600 → +2.2 pp, +900 → +3.2 pp,
+//   −300 → −1.1 pp, −600 → −2.0 pp.
+// So one strong decision is worth about a point and a half, and fades over a
+// quarter rather than vanishing before the vote is counted.
+/** Utility per point of choice `boost` (boost 18 → ~400 utility ≈ +1.4 pp). */
+export const EVENT_BOOST_TO_UTILITY = 22;
+/** Hard ceiling on standing, in utility (±1200 ≈ ±4 pp). */
+export const STANDING_CLAMP = 1200;
+/** Standing decays geometrically each poll (half-life ≈ 9.5 weeks). */
+export const STANDING_DECAY = 0.93;
+/** Below this, standing snaps to zero. */
+export const STANDING_FLOOR = 8;
+/** Multiplier applied to per-poll political dynamics (fatigue, momentum, noise). */
+export const POLITICAL_DYNAMICS_UTILITY_SCALE = 20;
+/** Utility per point of a party-trend scandal/boost per week. */
+export const TREND_UTILITY_SCALE = 18;
+/** Opposition pressure applied to each government party, per point of boost. */
+export const ROLE_PRESSURE_UTILITY = 10;
+/** Credit a governing party shares with its coalition partners, per point of boost. */
+export const ROLE_CREDIT_UTILITY = 6;
+/** Standing granted to a new leader after a change. */
+export const LEADER_RESET_UTILITY = 80;
+/** Utility per percentage point, for displaying standing as an estimated vote effect. */
+export const STANDING_PER_POINT = 350;
+
+// ── Public mood (trend momentum) ─────────────────────────────────────────────
+/** Shift ranges are multiplied by this (a modest increase in trend strength). */
+export const TREND_MAGNITUDE_SCALE = 1.2;
+/** Per-poll decay of the accumulated mood direction. */
+export const TREND_MOMENTUM_DECAY = 0.94;
+/** Spawn weight for a trend that agrees with the established mood. */
+export const TREND_MOMENTUM_ALIGN_WEIGHT = 3;
+/** Spawn weight for a trend that pushes against it. */
+export const TREND_MOMENTUM_OPPOSE_WEIGHT = 0.35;
+/** Cap on accumulated momentum per axis. */
+export const TREND_MOMENTUM_MAX = 8;
+/** Divider converting a party's distance from the public mood into drift probability. */
+export const ADAPTATION_MISMATCH_DIVISOR = 400;
+
+// ── Party life cycle ─────────────────────────────────────────────────────────
+/** Value noise applied to a newly formed party around its bloc centre (was ±50, i.e. meaningless). */
+export const NEW_PARTY_VALUE_NOISE = 12;
+/** A bloc is "under-represented" below this leading-party share, which can spawn a new party. */
+export const NEW_PARTY_MAX_LEADING_SHARE = 24;
+/** A bloc with turnout below this can also spawn a new party (kept low; turnout is usually 0.6–0.9). */
+export const NEW_PARTY_MIN_TURNOUT = 0.55;
+/** Wing displacement on the fracture axis when a party splits. */
+export const SPLIT_WING_OFFSET_MIN = 12;
+export const SPLIT_WING_OFFSET_MAX = 24;
+/** Noise on the non-fracture axes, so the two wings differ on one issue only. */
+export const SPLIT_OTHER_AXIS_NOISE = 5;
+/** Weeks of polling history used to judge whether a party is in decline. */
+export const SPLIT_TREND_WINDOW = 4;
+/** Chance an AI merger keeps the surviving party's name instead of a generated one. */
+export const MERGER_KEEP_NAME_CHANCE = 0.4;
+/** Longest generated party name (existing names run 3–40 characters, averaging 16). */
+export const PARTY_NAME_MAX_LENGTH = 36;
+
+// ── Developing stories ───────────────────────────────────────────────────────
+/** How many stories may run at the same time. */
+export const MAX_ACTIVE_STORIES = 2;
+/** Gap (in weeks) between story spawns: breathing room between plot lines. */
+export const STORY_INTERVAL_MIN = 3;
+export const STORY_INTERVAL_MAX = 6;
+/** First story spawns this early so a campaign opens with a running story. */
+export const STORY_FIRST_WEEK = 2;
+/** Headlines per story per week. */
+export const MAX_STORY_ITEMS_PER_WEEK = 2;
+/** Total feed length. */
+export const MAX_FEED_ITEMS = 8;
+
+// ── Event cadence ────────────────────────────────────────────────────────────
+/** Minimum weeks between events that are *not* a story climax. */
+export const STANDALONE_EVENT_INTERVAL = 4;
+/** Chance a standalone deck event fires once the interval has elapsed. */
+export const STANDALONE_EVENT_CHANCE = 0.35;
+
+// ── Government approval ──────────────────────────────────────────────────────
+export const APPROVAL_START = 55;
+export const APPROVAL_MIN = 5;
+export const APPROVAL_MAX = 95;
 
 // Optional persistent electorate structure for generating once at game start
 export interface Electorate {

@@ -1,0 +1,1384 @@
+{
+  "schemaVersion": 1,
+  "generic": {
+    "modifiers": [
+      "Civic",
+      "National",
+      "Social",
+      "Liberal",
+      "Democratic",
+      "Independent",
+      "People's"
+    ],
+    "nouns": [
+      "Party",
+      "Movement",
+      "Alliance",
+      "Union",
+      "Initiative",
+      "Forum"
+    ],
+    "themes": [
+      "Justice",
+      "Freedom",
+      "Reform",
+      "Progress"
+    ],
+    "legacy": []
+  },
+  "countries": {
+    "UK": {
+      "modifiers": [
+        "Civic",
+        "National",
+        "Liberal",
+        "Social",
+        "Green",
+        "Northern",
+        "Welsh",
+        "Scottish"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Democracy",
+        "Freedom",
+        "Community",
+        "Country"
+      ],
+      "legacy": []
+    },
+    "USA": {
+      "modifiers": [
+        "Republican",
+        "Democratic",
+        "Libertarian",
+        "Progressive",
+        "Federalist",
+        "States'",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Coalition"
+      ],
+      "themes": [
+        "Liberty",
+        "Opportunity",
+        "Security",
+        "Union"
+      ],
+      "legacy": [
+        "Bull Moose"
+      ]
+    },
+    "CANADA": {
+      "modifiers": [
+        "Liberal",
+        "Conservative",
+        "Progressive",
+        "New Democratic",
+        "Prairie",
+        "Quebec",
+        "Northern"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Federation",
+        "Union"
+      ],
+      "themes": [
+        "Confederation",
+        "Fairness",
+        "Opportunity",
+        "Unity"
+      ],
+      "legacy": [
+        "Social Credit"
+      ]
+    },
+    "AUSTRALIA": {
+      "modifiers": [
+        "Liberal",
+        "Labor",
+        "National",
+        "Greens",
+        "Country",
+        "Democratic",
+        "Western Australian"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Fairness",
+        "Mateship",
+        "Opportunity",
+        "Environment"
+      ],
+      "legacy": [
+        "Australian Democrats"
+      ]
+    },
+    "BRAZIL": {
+      "modifiers": [
+        "Workers'",
+        "Liberal",
+        "Social Christian",
+        "Agrarian",
+        "Amazonian",
+        "Federal",
+        "Democratic"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Work",
+        "Justice",
+        "Freedom",
+        "Dignity"
+      ],
+      "legacy": []
+    },
+    "ARGENTINA": {
+      "modifiers": [
+        "Federal",
+        "Justicialist",
+        "Radical",
+        "Peronist",
+        "Workers'",
+        "Patagonian"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Union",
+        "Alliance"
+      ],
+      "themes": [
+        "Justice",
+        "Dignity",
+        "Work",
+        "Nation"
+      ],
+      "legacy": [
+        "Radical Civic Union"
+      ]
+    },
+    "CHILE": {
+      "modifiers": [
+        "Socialist",
+        "Christian Democratic",
+        "Radical",
+        "Liberal",
+        "Andean",
+        "Workers'"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Democracy",
+        "Justice",
+        "Work",
+        "Dignity"
+      ],
+      "legacy": []
+    },
+    "GERMANY": {
+      "modifiers": [
+        "Christian Social",
+        "Social Democratic",
+        "Free",
+        "Green",
+        "Bavarian",
+        "Saxon",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Union",
+        "Party",
+        "Alliance",
+        "Movement",
+        "Forum"
+      ],
+      "themes": [
+        "Order",
+        "Solidarity",
+        "Freedom",
+        "Unity"
+      ],
+      "legacy": [
+        "Centre Party"
+      ]
+    },
+    "FRANCE": {
+      "modifiers": [
+        "Republican",
+        "Socialist",
+        "Democratic",
+        "Gaullist",
+        "Liberal",
+        "Breton",
+        "Corsican"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Rally",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Nation",
+        "Solidarity",
+        "Liberty",
+        "Republic"
+      ],
+      "legacy": [
+        "Radical Party"
+      ]
+    },
+    "ITALY": {
+      "modifiers": [
+        "Christian Democratic",
+        "Socialist",
+        "Liberal",
+        "Federalist",
+        "Southern",
+        "Lombard",
+        "Venetian"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Family",
+        "Liberty",
+        "Nation",
+        "Progress"
+      ],
+      "legacy": [
+        "Italian Popular Party"
+      ]
+    },
+    "SPAIN": {
+      "modifiers": [
+        "Socialist",
+        "Popular",
+        "United",
+        "Catalan",
+        "Andalusian",
+        "Federal",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Democracy",
+        "Nation",
+        "Justice",
+        "Freedom"
+      ],
+      "legacy": [
+        "Popular Alliance"
+      ]
+    },
+    "POLAND": {
+      "modifiers": [
+        "Civic",
+        "Social",
+        "Christian",
+        "Agrarian",
+        "Solidarity",
+        "Silesian",
+        "Confederation"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "League"
+      ],
+      "themes": [
+        "Solidarity",
+        "Family",
+        "Justice",
+        "Sovereignty"
+      ],
+      "legacy": [
+        "Solidarity"
+      ]
+    },
+    "SWEDEN": {
+      "modifiers": [
+        "Social Democratic",
+        "Moderate",
+        "Liberal",
+        "Green",
+        "Centre",
+        "Christian"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Solidarity",
+        "Equality",
+        "Freedom",
+        "Security"
+      ],
+      "legacy": []
+    },
+    "SORDLAND": {
+      "modifiers": [
+        "National",
+        "Liberal",
+        "Conservative",
+        "Social",
+        "Reform",
+        "Sordish"
+      ],
+      "nouns": [
+        "Party",
+        "League",
+        "Front",
+        "Alliance",
+        "Movement"
+      ],
+      "themes": [
+        "Prosperity",
+        "Stability",
+        "Pride",
+        "Renewal"
+      ],
+      "legacy": []
+    },
+    "NORWAY": {
+      "modifiers": [
+        "Labour",
+        "Conservative",
+        "Liberal",
+        "Green",
+        "Centre",
+        "Christian"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Equality",
+        "Sovereignty",
+        "Freedom",
+        "Community"
+      ],
+      "legacy": []
+    },
+    "MEXICO": {
+      "modifiers": [
+        "National",
+        "Democratic",
+        "Workers'",
+        "Citizens'",
+        "Agrarian",
+        "Northern"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Justice",
+        "Democracy",
+        "Progress",
+        "Nation"
+      ],
+      "legacy": [
+        "Institutional Revolutionary"
+      ]
+    },
+    "FINLAND": {
+      "modifiers": [
+        "Social Democratic",
+        "Centre",
+        "National",
+        "Green",
+        "Christian",
+        "Finnish"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Equality",
+        "Independence",
+        "Safety",
+        "Nature"
+      ],
+      "legacy": []
+    },
+    "DENMARK": {
+      "modifiers": [
+        "Social Democratic",
+        "Liberal",
+        "Conservative",
+        "Socialist",
+        "Christian",
+        "Danish"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Welfare",
+        "Freedom",
+        "Community",
+        "Sovereignty"
+      ],
+      "legacy": []
+    },
+    "BELGIUM": {
+      "modifiers": [
+        "Flemish",
+        "Walloon",
+        "Christian Democratic",
+        "Socialist",
+        "Liberal",
+        "Green"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Unity",
+        "Community",
+        "Democracy",
+        "Prosperity"
+      ],
+      "legacy": []
+    },
+    "NETHERLANDS": {
+      "modifiers": [
+        "Christian Democratic",
+        "Liberal",
+        "Labour",
+        "Green",
+        "Citizens'",
+        "Dutch"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Forum"
+      ],
+      "themes": [
+        "Freedom",
+        "Equality",
+        "Community",
+        "Enterprise"
+      ],
+      "legacy": []
+    },
+    "SWITZERLAND": {
+      "modifiers": [
+        "Social Democratic",
+        "Liberal",
+        "Christian",
+        "Green",
+        "Cantonal",
+        "Swiss"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Sovereignty",
+        "Neutrality",
+        "Community",
+        "Freedom"
+      ],
+      "legacy": []
+    },
+    "IRELAND": {
+      "modifiers": [
+        "Republican",
+        "Social Democratic",
+        "Labour",
+        "Green",
+        "Progressive",
+        "Cork",
+        "Connacht"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "League"
+      ],
+      "themes": [
+        "Community",
+        "Fairness",
+        "Freedom",
+        "Republic"
+      ],
+      "legacy": [
+        "Progressive Democrats"
+      ]
+    },
+    "AUSTRIA": {
+      "modifiers": [
+        "Social Democratic",
+        "People's",
+        "Freedom",
+        "Green",
+        "Federal",
+        "Austrian"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Forum"
+      ],
+      "themes": [
+        "Freedom",
+        "Federalism",
+        "Neutrality",
+        "Prosperity"
+      ],
+      "legacy": []
+    },
+    "GREECE": {
+      "modifiers": [
+        "Socialist",
+        "Democratic",
+        "Communist",
+        "Liberal",
+        "National",
+        "Hellenic"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Front",
+        "Union"
+      ],
+      "themes": [
+        "Democracy",
+        "Sovereignty",
+        "Justice",
+        "Solidarity"
+      ],
+      "legacy": []
+    },
+    "PORTUGAL": {
+      "modifiers": [
+        "Socialist",
+        "Social Democratic",
+        "Liberal",
+        "Communist",
+        "Democratic",
+        "Atlantic"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Freedom",
+        "Democracy",
+        "Solidarity",
+        "Nation"
+      ],
+      "legacy": []
+    },
+    "EU": {
+      "modifiers": [
+        "Union-wide",
+        "Federalist",
+        "Social",
+        "Liberal",
+        "Green",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Forum"
+      ],
+      "themes": [
+        "Unity",
+        "Democracy",
+        "Solidarity",
+        "Freedom"
+      ],
+      "legacy": []
+    },
+    "RUSSIA": {
+      "modifiers": [
+        "United",
+        "Communist",
+        "Liberal Democratic",
+        "Social",
+        "People's",
+        "Federal"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Sovereignty",
+        "Order",
+        "Justice",
+        "Nation"
+      ],
+      "legacy": []
+    },
+    "UKRAINE": {
+      "modifiers": [
+        "People's",
+        "European",
+        "Solidarity",
+        "National",
+        "Democratic",
+        "Volunteer"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Freedom",
+        "Sovereignty",
+        "Dignity",
+        "Unity"
+      ],
+      "legacy": [
+        "People's Movement"
+      ]
+    },
+    "CHINA": {
+      "modifiers": [
+        "Communist",
+        "People's",
+        "Democratic",
+        "National",
+        "United",
+        "Workers'"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Alliance",
+        "Congress",
+        "League"
+      ],
+      "themes": [
+        "Prosperity",
+        "Unity",
+        "Harmony",
+        "Development"
+      ],
+      "legacy": []
+    },
+    "INDIA": {
+      "modifiers": [
+        "Bharatiya",
+        "National",
+        "Social",
+        "Development",
+        "Farmers'",
+        "Citizens'",
+        "Regional"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Congress",
+        "Morcha",
+        "Alliance"
+      ],
+      "themes": [
+        "Development",
+        "Dignity",
+        "Justice",
+        "Progress"
+      ],
+      "legacy": [
+        "Janata"
+      ]
+    },
+    "JAPAN": {
+      "modifiers": [
+        "Liberal Democratic",
+        "Constitutional Democratic",
+        "People's",
+        "Restoration",
+        "Clean",
+        "Regional"
+      ],
+      "nouns": [
+        "Party",
+        "Association",
+        "Alliance",
+        "Movement",
+        "League"
+      ],
+      "themes": [
+        "Recovery",
+        "Security",
+        "Harmony",
+        "Reform"
+      ],
+      "legacy": []
+    },
+    "SOUTH KOREA": {
+      "modifiers": [
+        "People's",
+        "Democratic",
+        "Justice",
+        "National",
+        "United",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Fairness",
+        "Growth",
+        "Security",
+        "Unity"
+      ],
+      "legacy": []
+    },
+    "INDONESIA": {
+      "modifiers": [
+        "People's",
+        "Democratic",
+        "National",
+        "Green",
+        "Island",
+        "Workers'"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Front",
+        "Union"
+      ],
+      "themes": [
+        "Unity",
+        "Development",
+        "Justice",
+        "Harmony"
+      ],
+      "legacy": []
+    },
+    "TURKEY": {
+      "modifiers": [
+        "Justice",
+        "Republican",
+        "Nationalist",
+        "Democratic",
+        "People's",
+        "Anatolian"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Development",
+        "Security",
+        "Justice",
+        "Sovereignty"
+      ],
+      "legacy": []
+    },
+    "IRAN": {
+      "modifiers": [
+        "Islamic",
+        "National",
+        "Reform",
+        "Justice",
+        "Workers'",
+        "Persian"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Council"
+      ],
+      "themes": [
+        "Justice",
+        "Independence",
+        "Development",
+        "Dignity"
+      ],
+      "legacy": []
+    },
+    "SAUDI ARABIA": {
+      "modifiers": [
+        "National",
+        "Islamic",
+        "Reform",
+        "Citizens'",
+        "Arabian"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Council",
+        "Alliance",
+        "Front"
+      ],
+      "themes": [
+        "Reform",
+        "Development",
+        "Unity",
+        "Justice"
+      ],
+      "legacy": []
+    },
+    "ISRAEL": {
+      "modifiers": [
+        "National",
+        "Zionist",
+        "Religious",
+        "Social",
+        "Democratic",
+        "Citizens'"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Camp",
+        "Union"
+      ],
+      "themes": [
+        "Security",
+        "Identity",
+        "Justice",
+        "Peace"
+      ],
+      "legacy": [
+        "Alignment"
+      ]
+    },
+    "EGYPT": {
+      "modifiers": [
+        "National",
+        "Democratic",
+        "Social",
+        "Workers'",
+        "Egyptian",
+        "Reform"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Dignity",
+        "Justice",
+        "Development",
+        "Stability"
+      ],
+      "legacy": []
+    },
+    "SOUTH AFRICA": {
+      "modifiers": [
+        "African",
+        "National",
+        "Democratic",
+        "Freedom",
+        "Economic",
+        "Patriotic"
+      ],
+      "nouns": [
+        "Party",
+        "Congress",
+        "Alliance",
+        "Movement",
+        "Front"
+      ],
+      "themes": [
+        "Freedom",
+        "Equality",
+        "Justice",
+        "Unity"
+      ],
+      "legacy": [
+        "United Party"
+      ]
+    },
+    "NIGERIA": {
+      "modifiers": [
+        "Progressive",
+        "Democratic",
+        "Labour",
+        "People's",
+        "Farmers'",
+        "Federal"
+      ],
+      "nouns": [
+        "Party",
+        "Congress",
+        "Alliance",
+        "Movement",
+        "Front"
+      ],
+      "themes": [
+        "Progress",
+        "Unity",
+        "Justice",
+        "Development"
+      ],
+      "legacy": []
+    },
+    "KENYA": {
+      "modifiers": [
+        "National",
+        "Democratic",
+        "Orange",
+        "Jubilee",
+        "Workers'",
+        "Regional"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front"
+      ],
+      "themes": [
+        "Unity",
+        "Development",
+        "Justice",
+        "Prosperity"
+      ],
+      "legacy": []
+    },
+    "SOMALIA": {
+      "modifiers": [
+        "National",
+        "Federal",
+        "Peace",
+        "Democratic",
+        "Coastal",
+        "Clan"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Council",
+        "Front"
+      ],
+      "themes": [
+        "Peace",
+        "Unity",
+        "Reconstruction",
+        "Justice"
+      ],
+      "legacy": []
+    },
+    "NORTH KOREA": {
+      "modifiers": [
+        "Workers'",
+        "People's",
+        "National",
+        "Revolutionary",
+        "Socialist"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Alliance",
+        "Congress",
+        "Movement"
+      ],
+      "themes": [
+        "Unity",
+        "Self-Reliance",
+        "Harmony",
+        "Progress"
+      ],
+      "legacy": []
+    },
+    "SOVIET UNION 1925": {
+      "modifiers": [
+        "Bolshevik",
+        "Communist",
+        "Workers'",
+        "Peasant",
+        "Red",
+        "Revolutionary"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Congress",
+        "League",
+        "Union"
+      ],
+      "themes": [
+        "Revolution",
+        "Unity",
+        "Industry",
+        "Equality"
+      ],
+      "legacy": [
+        "Left Opposition"
+      ]
+    },
+    "SOVIET UNION 1991": {
+      "modifiers": [
+        "Communist",
+        "Democratic",
+        "Reform",
+        "People's",
+        "Russian",
+        "Liberal"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Union",
+        "Congress"
+      ],
+      "themes": [
+        "Reform",
+        "Democracy",
+        "Sovereignty",
+        "Prosperity"
+      ],
+      "legacy": [
+        "Democratic Platform"
+      ]
+    },
+    "ROMAN EMPIRE 117 AD": {
+      "modifiers": [
+        "Senatorial",
+        "Imperial",
+        "Legionary",
+        "Equestrian",
+        "Provincial",
+        "Popular"
+      ],
+      "nouns": [
+        "Faction",
+        "Party",
+        "Assembly",
+        "League",
+        "Order"
+      ],
+      "themes": [
+        "Order",
+        "Glory",
+        "Grain",
+        "Citizenship"
+      ],
+      "legacy": [
+        "Populares",
+        "Optimates"
+      ]
+    },
+    "AIRSTRIP ONE": {
+      "modifiers": [
+        "Civic",
+        "Frontier",
+        "Free",
+        "Independent",
+        "Airstrip"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Union",
+        "Association"
+      ],
+      "themes": [
+        "Freedom",
+        "Order",
+        "Community",
+        "Enterprise"
+      ],
+      "legacy": []
+    },
+    "KRESIMIRIA, REPUBLIC OF": {
+      "modifiers": [
+        "National",
+        "Royalist",
+        "Republican",
+        "People's",
+        "Kresimirian"
+      ],
+      "nouns": [
+        "Party",
+        "League",
+        "Alliance",
+        "Movement",
+        "Front"
+      ],
+      "themes": [
+        "Sovereignty",
+        "Order",
+        "Prosperity",
+        "Unity"
+      ],
+      "legacy": []
+    },
+    "YUGOSLAVIA 1990": {
+      "modifiers": [
+        "Socialist",
+        "National",
+        "Democratic",
+        "Workers'",
+        "Federal",
+        "Serbian",
+        "Croatian"
+      ],
+      "nouns": [
+        "Party",
+        "League",
+        "Front",
+        "Alliance",
+        "Movement"
+      ],
+      "themes": [
+        "Brotherhood",
+        "Unity",
+        "Reform",
+        "Sovereignty"
+      ],
+      "legacy": [
+        "League of Communists"
+      ]
+    },
+    "ESTONIA": {
+      "modifiers": [
+        "Reform",
+        "Centre",
+        "People's",
+        "Social Democratic",
+        "Conservative",
+        "Estonian"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "League"
+      ],
+      "themes": [
+        "Freedom",
+        "Sovereignty",
+        "Digital",
+        "Community"
+      ],
+      "legacy": [
+        "Popular Front"
+      ]
+    },
+    "CZECHIA": {
+      "modifiers": [
+        "Civic",
+        "Social Democratic",
+        "Christian Democratic",
+        "Agrarian",
+        "Hussite",
+        "Moravian",
+        "Silesian",
+        "Freedom"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Union",
+        "Initiative",
+        "Forum"
+      ],
+      "themes": [
+        "Justice",
+        "Freedom",
+        "Family",
+        "Order"
+      ],
+      "legacy": [
+        "Civic Forum",
+        "National Social"
+      ]
+    },
+    "URUGUAY": {
+      "modifiers": [
+        "Broad Front",
+        "National",
+        "Colorado",
+        "Workers'",
+        "Progressive",
+        "Federal"
+      ],
+      "nouns": [
+        "Party",
+        "Front",
+        "Movement",
+        "Alliance",
+        "Union"
+      ],
+      "themes": [
+        "Democracy",
+        "Justice",
+        "Work",
+        "Nation"
+      ],
+      "legacy": []
+    },
+    "TAIWAN": {
+      "modifiers": [
+        "Democratic Progressive",
+        "Nationalist",
+        "People's",
+        "Taiwan",
+        "Green",
+        "Social"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Front",
+        "Movement",
+        "Union"
+      ],
+      "themes": [
+        "Democracy",
+        "Sovereignty",
+        "Prosperity",
+        "Identity"
+      ],
+      "legacy": []
+    },
+    "SINGAPORE": {
+      "modifiers": [
+        "People's",
+        "Workers'",
+        "National",
+        "Reform",
+        "Citizens'",
+        "Progressive"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Front",
+        "Union"
+      ],
+      "themes": [
+        "Progress",
+        "Harmony",
+        "Security",
+        "Prosperity"
+      ],
+      "legacy": []
+    }
+  }
+}

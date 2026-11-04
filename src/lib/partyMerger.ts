@@ -30,20 +30,32 @@ export function ensureUniquePartyNames<T extends { party: string }>(parties: T[]
   });
 }
 
-export function calculateIdeologySimilarity(party1: Party, party2: Party): number {
-  const ideologyKeys = VALUES;
-  let totalSimilarity = 0;
-  let validComparisons = 0;
-
-  for (const key of ideologyKeys) {
-    if (party1[key] !== undefined && party2[key] !== undefined) {
-      const diff = Math.abs(party1[key] - party2[key]);
-      totalSimilarity += (100 - diff) / 100;
-      validComparisons++;
-    }
+/**
+ * Reads a party's seven axes whether it carries them as named fields (raw
+ * `parties.json` entries, the merge UI) or as a `vals` tuple (live `Candidate`s).
+ *
+ * This used to read only the named fields. `createCandidate` stores values in
+ * `vals` and never sets the named ones, so every live party pair scored 0 %
+ * similarity and `checkForPartyMerger` could never fire — mergers were dead code.
+ */
+function axisValues(party: Party): number[] {
+  const named = VALUES.map(key => party[key]);
+  if (named.every(value => typeof value === 'number')) return named as number[];
+  const vals = party.vals;
+  if (Array.isArray(vals) && vals.length === VALUES.length) {
+    return vals.map(value => (typeof value === 'number' ? value : 0));
   }
+  return named.map(value => (typeof value === 'number' ? value : 0));
+}
 
-  return validComparisons > 0 ? totalSimilarity / validComparisons : 0;
+export function calculateIdeologySimilarity(party1: Party, party2: Party): number {
+  const a = axisValues(party1);
+  const b = axisValues(party2);
+  let totalSimilarity = 0;
+  for (let i = 0; i < VALUES.length; i++) {
+    totalSimilarity += (100 - Math.abs(a[i] - b[i])) / 100;
+  }
+  return totalSimilarity / VALUES.length;
 }
 
 export function findMergeCandidates(parties: Party[], threshold: number = 0.7): MergeCandidate[] {
@@ -273,7 +285,8 @@ function longestWord(words: string[]): string | null {
  * Produces up to 10 varied, realistic names seeded from averaged political values
  * and actual word combinations from both party names.
  */
-export function generateMergedPartyNames(party1: Party, party2: Party): string[] {
+export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[]): string[] {
+  const structuralNouns = nouns && nouns.length > 0 ? nouns : STRUCTURAL_SUFFIXES;
   const avgVals: Record<string, number> = {};
   for (const key of VALUES) {
     const v1 = party1[key] ?? 0;
@@ -318,7 +331,7 @@ export function generateMergedPartyNames(party1: Party, party2: Party): string[]
   const core2 = extractCoreWords(party2.party);
   const lw1 = longestWord(core1);
   const lw2 = longestWord(core2);
-  const suffix = pick(STRUCTURAL_SUFFIXES);
+  const suffix = pick(structuralNouns);
 
   if (lw1 && lw2 && lw1.toLowerCase() !== lw2.toLowerCase()) {
     // Direct combination: "Liberal Democrats"
