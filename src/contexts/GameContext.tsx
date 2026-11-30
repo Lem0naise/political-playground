@@ -215,9 +215,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         priority: 'medium',
         category: 'government',
         id: 'season:start',
-        detail: state.incumbentGovernment?.length
-          ? `Incumbent: ${state.incumbentGovernment[0]}. ${state.totalPolls} weeks to election day.`
-          : `No government seated. ${state.totalPolls} weeks to election day.`,
       });
 
       const nextState: GameState = {

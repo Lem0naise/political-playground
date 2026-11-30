@@ -292,7 +292,7 @@ export default function CampaignView() {
                     </div>
                     {state.targetedAxis && (
                       <div className="text-[9px] text-yellow-400/70 text-center mt-1.5 italic">
-                        Events favouring {AXIS_LABELS[state.targetedAxis].low}↔{AXIS_LABELS[state.targetedAxis].high} are more likely
+                        Events about {AXIS_LABELS[state.targetedAxis].label} are more likely
                       </div>
                     )}
                   </>

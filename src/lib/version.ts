@@ -6,6 +6,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.6.0',
+    date: '2026-11-06',
+    changes: [
+      'Simplified the news feed by removing story progress labels, decision tags and polling captions.',
+      'Government references in events can name the lead party, and campaign coverage no longer announces the election countdown as a news detail.',
+      'Standalone decisions run on their own schedule alongside developing stories.',
+      'Quiet weeks can feature a headline and short caption from the event deck.',
+      'All 299 standalone events are tagged by subject. Campaign Focus and public mood trends use those tags to surface relevant decisions.',
+      'Trends make the news when they start or conclude. The campaign no longer publishes weekly trend trackers or predicts how long a new trend will last.',
+      'Event copy gives preference to local cities, regions and newspapers and uses their names more naturally.',
+    ],
+  },
+  {
     version: '4.5.0',
     date: '2026-11-06',
     changes: [

@@ -315,6 +315,33 @@ export function buildEventCoverage(
   return [item];
 }
 
+/** First sentence of a long description, cut at a word boundary. */
+function firstSentence(text: string, limit = 150): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim();
+  const stop = cleaned.search(/[.!?](\s|$)/);
+  const sentence = stop >= 0 ? cleaned.slice(0, stop + 1) : cleaned;
+  if (sentence.length <= limit) return sentence;
+  const cut = sentence.slice(0, limit);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 80 ? cut.slice(0, space) : cut).replace(/[,;:]$/, '')}…`;
+}
+
+/**
+ * A deck event reported as coverage only — no decision attached. Used on quiet
+ * weeks so the generic deck still appears between story arcs; the headline often
+ * reads as a preview of a decision the player gets later.
+ */
+export function buildAmbientEventCoverage(event: Event): NewsItem | null {
+  const title = event.title.trim();
+  if (!title) return null;
+  return newsItem(title, {
+    priority: 'medium',
+    category: 'ambient',
+    detail: firstSentence(event.description),
+    id: `ambient-${title}`,
+  });
+}
+
 // ─── Assembly ───────────────────────────────────────────────────────────────
 
 export interface WeeklyFeedInput {
@@ -347,8 +374,8 @@ export function buildWeeklyFeed(input: WeeklyFeedInput): NewsItem[] {
     [input.story, 3],
     [input.role, 4],
     [input.trend, 5],
-    [input.polling, 6],
-    [input.ambient, 7],
+    [input.ambient, 6],
+    [input.polling, 7],
     [input.fallback ?? [], 8],
   ];
 

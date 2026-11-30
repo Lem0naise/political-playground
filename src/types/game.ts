@@ -20,7 +20,6 @@ export interface TrendDefinition {
   shiftRange: [number, number];
   durationRange: [number, number];
   startTemplates: string[];
-  ongoingTemplates: string[];
   completionTemplates: string[];
 }
 
@@ -105,7 +104,7 @@ export interface Event {
   title: string;
   description: string;
   choices: EventChoice[];
-  /** Ideology axes this event relates to — used for trend-based weighting */
+  /** Subject axes used for trend weighting and campaign focus. */
   categories?: PoliticalValueKey[];
   /** Restrict this event to a player role. Absent or 'any' = always eligible. */
   role?: PlayerRole | 'any';
@@ -208,7 +207,7 @@ export interface PostElectionStats {
 export type NewsItemCategory =
   | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
   | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
-  | 'flavor' | 'story' | 'outcome';
+  | 'flavor' | 'story' | 'outcome' | 'ambient';
 
 export interface NewsItem {
   /** Stable identity for React keys and paper assignment. */
@@ -375,8 +374,13 @@ export interface GameState {
   pendingPlayerEvent?: Event | null;
   /** Where the queued event came from, plus its developing-story context. */
   pendingEventContext?: PendingEventContext | null;
-  /** Week the last event was answered — drives the event cadence across save/load. */
+  /**
+   * Week the last standalone deck decision was offered. Story climaxes do not
+   * touch this, so the generic deck keeps its own cadence underneath the arcs.
+   */
   lastEventWeek?: number;
+  /** Titles of deck events used recently (decisions and quiet-week coverage). */
+  recentEventTitles?: string[];
   /** Rich news items (event outcomes) to publish in the next weekly feed. */
   pendingNews?: NewsItem[];
   /** Developing stories currently running. */
@@ -536,10 +540,22 @@ export const MAX_STORY_ITEMS_PER_WEEK = 2;
 export const MAX_FEED_ITEMS = 8;
 
 // ── Event cadence ────────────────────────────────────────────────────────────
-/** Minimum weeks between events that are *not* a story climax. */
-export const STANDALONE_EVENT_INTERVAL = 4;
+/**
+ * Minimum weeks between standalone deck events. Only a standalone event resets
+ * this timer — a story climax does not push it back — so the 299-event deck runs
+ * on its own rhythm underneath the developing stories instead of being squeezed
+ * out by them.
+ */
+export const STANDALONE_EVENT_INTERVAL = 3;
 /** Chance a standalone deck event fires once the interval has elapsed. */
-export const STANDALONE_EVENT_CHANCE = 0.35;
+export const STANDALONE_EVENT_CHANCE = 0.45;
+/**
+ * Chance a week with no decision still runs a deck event as coverage only. Keeps
+ * the 299-event deck visible between story arcs without adding another modal.
+ */
+export const AMBIENT_EVENT_CHANCE = 0.7;
+/** How many recently used event titles are remembered to avoid repeats. */
+export const EVENT_TITLE_MEMORY = 30;
 
 // ── Government approval ──────────────────────────────────────────────────────
 export const APPROVAL_START = 55;

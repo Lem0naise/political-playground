@@ -1,4 +1,4 @@
-import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
+import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
@@ -36,6 +36,7 @@ import {
   buildPartyPollingItems,
   buildOvertakeItems,
   buildEventCoverage,
+  buildAmbientEventCoverage,
   buildWeeklyFeed,
   pollingDetail,
 } from '@/lib/newsroom';
@@ -268,7 +269,6 @@ export function calculateNextPollState(state: GameState): GameState {
     const stepResult = applyTrendStep(trend, updatedCountryValues, votingDataRef, updatedBlocs);
     updatedCountryValues = stepResult.values;
     if (stepResult.blocs) updatedBlocs = stepResult.blocs;
-    if (stepResult.ongoingNews) globalTrendNews.push(stepResult.ongoingNews);
     if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
     if (stepResult.completedTrend) {
       trendHistory = [...trendHistory, stepResult.completedTrend];
@@ -299,7 +299,6 @@ export function calculateNextPollState(state: GameState): GameState {
       const stepResult = applyTrendStep(newTrend, updatedCountryValues, votingDataRef, updatedBlocs);
       updatedCountryValues = stepResult.values;
       if (stepResult.blocs) updatedBlocs = stepResult.blocs;
-      if (stepResult.ongoingNews) globalTrendNews.push(stepResult.ongoingNews);
       if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
       if (stepResult.completedTrend) {
         trendHistory = [...trendHistory, stepResult.completedTrend];
@@ -1023,8 +1022,8 @@ export function calculateNextPollState(state: GameState): GameState {
     allowClimax: !playerCrisisEvent,
   };
 
-  const canAdvanceStories = nextPollNum < state.totalPolls;
-  const storyTick = storyDefinitions.length > 0 && canAdvanceStories
+  const isCampaignWeek = nextPollNum < state.totalPolls;
+  const storyTick = storyDefinitions.length > 0 && isCampaignWeek
     ? tickStories(state.activeStories ?? [], storyDefinitions, storyContext)
     : { stories: [...(state.activeStories ?? [])], items: [] as NewsItem[], climax: null as { story: RunningStory; event: Event } | null };
 
@@ -1036,7 +1035,7 @@ export function calculateNextPollState(state: GameState): GameState {
   let recentStoryIds = state.recentStoryIds ?? [];
   if (
     storyDefinitions.length > 0 &&
-    canAdvanceStories &&
+    isCampaignWeek &&
     nextStoryPoll !== null &&
     nextPollNum >= nextStoryPoll &&
     nextPollNum <= state.totalPolls - 3 &&
@@ -1062,9 +1061,29 @@ export function calculateNextPollState(state: GameState): GameState {
   }
 
   // ─── This week's decision ─────────────────────────────────────────────────
-  let pendingPlayerEvent: Event | null = playerCrisisEvent ?? null;
+  let pendingPlayerEvent: Event | null = isCampaignWeek ? playerCrisisEvent ?? null : null;
   let pendingEventContext: PendingEventContext | null = null;
   const eventItems: NewsItem[] = [];
+  const recentEventTitles = [...(state.recentEventTitles ?? [])];
+  const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
+  const pickDeckEvent = (trendWeight: number, targetedAxis?: GameState['targetedAxis']) => {
+    const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole));
+    const unused = deck.filter(event => !recentEventTitles.includes(event.title));
+    const pool = unused.length > 0 ? unused : deck;
+    const weights = pool.map(event =>
+      event.categories?.some(category => activeTrendAxes.has(category)) ? trendWeight : 1
+    );
+    let event = pickWeighted(pool, weights);
+    if (targetedAxis) {
+      for (let retry = 0; event && retry < 7 && !event.categories?.includes(targetedAxis); retry++) {
+        event = pickWeighted(pool, weights);
+      }
+    }
+    return event;
+  };
+  const renderDeckEvent = (event: Event) => instantiateEvent(event, state.eventVariables, state.country, {
+    gov_party: govPartiesLive[0] ?? 'the government',
+  });
 
   if (pendingPlayerEvent) {
     pendingEventContext = {
@@ -1088,26 +1107,13 @@ export function calculateNextPollState(state: GameState): GameState {
         return (prior.length >= 2 ? prior : coverage).slice(-4);
       })(),
     };
-  } else {
+  } else if (isCampaignWeek) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
-      const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole));
-      const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
-      const weights = deck.map(event =>
-        event.categories?.some(category => activeTrendAxes.has(category)) ? 8 : 1
-      );
-      let chosen = pickWeighted(deck, weights);
-      if (chosen && state.targetedAxis) {
-        const axis = state.targetedAxis;
-        for (let retry = 0; retry < 7; retry++) {
-          if (chosen.choices.some(choice => choice.effect[axis] !== undefined && choice.effect[axis] !== 0)) break;
-          chosen = pickWeighted(deck, weights) ?? chosen;
-        }
-      }
+      const chosen = pickDeckEvent(8, state.targetedAxis);
       if (chosen) {
-        const instantiated = state.eventVariables
-          ? instantiateEvent(chosen, state.eventVariables, state.country)
-          : chosen;
+        recentEventTitles.push(chosen.title);
+        const instantiated = renderDeckEvent(chosen);
         pendingPlayerEvent = instantiated;
         const coverage = buildEventCoverage(instantiated, {
           eventVariables: state.eventVariables,
@@ -1129,6 +1135,12 @@ export function calculateNextPollState(state: GameState): GameState {
     }
   }
 
+  // ─── Quiet-week coverage ──────────────────────────────────────────────────
+  const ambientEvent = isCampaignWeek && !pendingPlayerEvent && Math.random() < AMBIENT_EVENT_CHANCE
+    ? pickDeckEvent(4)
+    : null;
+  const ambientItem = ambientEvent ? buildAmbientEventCoverage(renderDeckEvent(ambientEvent)) : null;
+
   // ─── The week's feed ──────────────────────────────────────────────────────
   // Standings lines are a last resort: the newsroom only uses them to top the
   // feed up to a readable length, so a quiet week still reads as a briefing.
@@ -1147,22 +1159,9 @@ export function calculateNextPollState(state: GameState): GameState {
     }
   ));
 
-  // Trend coverage is deliberately capped: progress lines for the active trends
-  // plus at most one start/completion story. Previously every active trend
-  // printed every week and crowded everything else out of the feed. The progress
-  // line itself is thinned out so a 15-week trend does not print 15 times.
-  const trendStartNews = globalTrendNews.slice(0, 1).map(text =>
+  const trendItems = globalTrendNews.slice(0, 1).map(text =>
     newsItem(text, { priority: 'high', category: 'trend' })
   );
-  const trendProgress = activeTrends
-    .filter(trend => trend.remainingWeeks <= 4 || trend.remainingWeeks >= trend.duration || Math.random() < 0.5)
-    .map(trend => newsItem(`${trend.title} · ${trend.remainingWeeks}w remaining`, {
-      priority: 'medium',
-      category: 'trend',
-      detail: `${trend.axisLabel}: ${signed(trend.appliedShift)} so far of ${signed(trend.totalShift)} over ${trend.duration}w`,
-    }));
-  // At most two trend items a week: a start/completion story plus one progress line.
-  const trendItems: NewsItem[] = [...trendStartNews, ...trendProgress].slice(0, 2);
 
   const outcomeItems = storyItems.filter(item => item.category === 'outcome');
   const storyHeadlineItems = storyItems.filter(item => item.category !== 'outcome');
@@ -1184,9 +1183,12 @@ export function calculateNextPollState(state: GameState): GameState {
     role: roleItems,
     polling: pollingItems,
     trend: trendItems,
-    ambient: [],
+    ambient: ambientItem ? [ambientItem] : [],
     fallback: standingsItems,
   });
+  if (ambientEvent && ambientItem && sortedPoliticalNews.includes(ambientItem)) {
+    recentEventTitles.push(ambientEvent.title);
+  }
 
   return {
     ...state,
@@ -1212,7 +1214,7 @@ export function calculateNextPollState(state: GameState): GameState {
         percentages: { ...newPreviousResults }
       }
     ],
-    phase: nextPollNum >= state.totalPolls ? 'results' : 'campaign',
+    phase: isCampaignWeek ? 'campaign' : 'results',
     incumbentGovernment: finalIncumbentGovernment,
     targetingWeeksActive: updatedTargetingWeeksActive,
     pendingPlayerEvent,
@@ -1224,6 +1226,9 @@ export function calculateNextPollState(state: GameState): GameState {
     nextStoryPoll,
     recentStoryIds,
     trendMomentum,
-    lastEventWeek: pendingPlayerEvent ? nextPollNum : (state.lastEventWeek ?? 0)
+    // Only a standalone deck event resets the generic-event clock: a story climax
+    // must not push the deck out of its own cadence.
+    lastEventWeek: pendingEventContext?.source === 'random' ? nextPollNum : (state.lastEventWeek ?? 0),
+    recentEventTitles: recentEventTitles.slice(-EVENT_TITLE_MEMORY)
   };
 }

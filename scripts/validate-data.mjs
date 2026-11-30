@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const errors = [];
+const AXES = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
 
 function readJson(relativePath) {
   const filePath = path.join(root, relativePath);
@@ -52,8 +53,7 @@ if (parties) {
       if (typeof party?.colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(party.colour)) {
         errors.push(`parties.json: ${listName}[${index}] has invalid colour`);
       }
-      const axes = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
-      const hasAxes = axes.every((axis) => typeof party?.[axis] === 'number');
+      const hasAxes = AXES.every((axis) => typeof party?.[axis] === 'number');
       const hasValuesArray = Array.isArray(party?.vals) && party.vals.length === 7;
       if (!hasAxes && !hasValuesArray) {
         errors.push(`parties.json: ${listName}[${index}] has invalid values`);
@@ -64,7 +64,16 @@ if (parties) {
 
 const VALID_ROLES = new Set(['government', 'opposition', 'challenger', 'any']);
 
-if (events) {
+// Event categories drive trend weighting and axis targeting in event selection.
+// If almost every event matches almost every axis the weighting is a no-op, so
+// the spread across the deck is treated as a data invariant.
+const EVENT_AXIS_MIN_EVENTS = 10;
+const EVENT_AXIS_MAX_SHARE = 0.65;
+const eventAxisCounts = Object.fromEntries(AXES.map((axis) => [axis, 0]));
+
+if (!Array.isArray(events)) {
+  errors.push('events.json: expected an array of events');
+} else {
   for (const [index, event] of events.entries()) {
     if (!event || !Array.isArray(event.choices) || event.choices.length === 0) {
       errors.push(`events.json: event ${index} has no choices`);
@@ -72,16 +81,51 @@ if (events) {
     if (event?.role !== undefined && !VALID_ROLES.has(event.role)) {
       errors.push(`events.json: event ${index} has invalid role ${event.role}`);
     }
-    for (const [choiceIndex, choice] of (event?.choices ?? []).entries()) {
+    const categories = event?.categories;
+    if (!Array.isArray(categories) || categories.length === 0) {
+      errors.push(`events.json: event ${index} has no categories`);
+    } else {
+      if (categories.length > 3) {
+        errors.push(`events.json: event ${index} has ${categories.length} categories (max 3)`);
+      }
+      const uniqueCategories = new Set(categories);
+      if (uniqueCategories.size !== categories.length) {
+        errors.push(`events.json: event ${index} repeats a category`);
+      }
+      for (const category of uniqueCategories) {
+        if (!AXES.includes(category)) {
+          errors.push(`events.json: event ${index} has unknown category ${category}`);
+        } else {
+          eventAxisCounts[category] += 1;
+        }
+      }
+    }
+    const choices = Array.isArray(event?.choices) ? event.choices : [];
+    for (const [choiceIndex, choice] of choices.entries()) {
       if (choice?.approval !== undefined && typeof choice.approval !== 'number') {
         errors.push(`events.json: event ${index} choice ${choiceIndex} has a non-numeric approval`);
       }
     }
   }
+
+  for (const axis of AXES) {
+    const count = eventAxisCounts[axis];
+    if (count < EVENT_AXIS_MIN_EVENTS) {
+      errors.push(
+        `events.json: only ${count} events are tagged ${axis} ` +
+        `(need at least ${EVENT_AXIS_MIN_EVENTS})`
+      );
+    }
+    if (events.length > 0 && count / events.length > EVENT_AXIS_MAX_SHARE) {
+      errors.push(
+        `events.json: ${axis} is on ${Math.round((count / events.length) * 100)}% of events ` +
+        `(max ${Math.round(EVENT_AXIS_MAX_SHARE * 100)}%) — trend weighting stops discriminating`
+      );
+    }
+  }
 }
 
 // ── stories.json ────────────────────────────────────────────────────────────
-const AXES = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
 const STORY_KINDS = new Set(['crisis', 'scandal', 'economy', 'sport', 'culture', 'foreign', 'disaster', 'policy']);
 /** Tokens the story engine supplies at render time (see storyEngine.RUNTIME_TOKENS). */
 const RUNTIME_TOKENS = new Set([
@@ -283,6 +327,9 @@ if (errors.length > 0) {
     `${(stories?.stories ?? []).length} story arcs, ` +
     `${Object.keys(eventVariables?.countrySpecific ?? {}).length} country variable sets, ` +
     `${Object.keys(partyNames?.countries ?? {}).length} party-name lexicons.`
+  );
+  console.log(
+    `Event categories: ${AXES.map((axis) => `${axis} ${eventAxisCounts[axis]}`).join(', ')}`
   );
 
   // `--names` prints the raw vocabulary per country so reviewers can eyeball the

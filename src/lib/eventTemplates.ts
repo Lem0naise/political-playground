@@ -67,72 +67,35 @@ export function resolveCountryVariable(
 }
 
 /**
- * Substitutes all {variable} placeholders in a string with resolved values
- */
-function substituteVariables(
-  text: string,
-  resolvedVars: Record<string, string>
-): string {
-  return text.replace(/\{(\w+)\}/g, (match, key) => {
-    return resolvedVars[key] || match;
-  });
-}
-
-/**
- * Finds all unique variable keys used in an event (title, description, choice texts)
- */
-function extractVariableKeys(event: Event): string[] {
-  const keys = new Set<string>();
-  const regex = /\{(\w+)\}/g;
-
-  // Extract from title
-  let match;
-  while ((match = regex.exec(event.title)) !== null) {
-    keys.add(match[1]);
-  }
-
-  // Extract from description
-  regex.lastIndex = 0;
-  while ((match = regex.exec(event.description)) !== null) {
-    keys.add(match[1]);
-  }
-
-  // Extract from choice texts
-  event.choices.forEach(choice => {
-    regex.lastIndex = 0;
-    while ((match = regex.exec(choice.text)) !== null) {
-      keys.add(match[1]);
-    }
-  });
-
-  return Array.from(keys);
-}
-
-/**
- * Instantiates an event template by resolving all variables
- * Keeps the same event structure, just substitutes variable placeholders
+ * Resolves each variable once so the same place, outlet or party is used throughout an event.
  */
 export function instantiateEvent(
   event: Event,
-  variables: EventVariables,
-  country: string
+  variables: EventVariables | null,
+  country: string,
+  runtimeVariables: Record<string, string> = {}
 ): Event {
-  // Find all variables used in this event
-  const variableKeys = extractVariableKeys(event);
-
-  // Resolve each variable once (consistent values throughout the event)
-  const resolvedVars: Record<string, string> = {};
-  variableKeys.forEach(key => {
-    resolvedVars[key] = resolveVariable(key, variables, country);
+  const resolved = new Map(Object.entries(runtimeVariables));
+  const substitute = (text: string) => text.replace(/\{(\w+)\}/g, (match, key: string) => {
+    const existing = resolved.get(key);
+    if (existing !== undefined) return existing;
+    if (!variables) return match;
+    const value = key === 'city' || key === 'region' || key === 'newspaper'
+      ? resolveCountryVariable(key, variables, country)
+      : resolveVariable(key, variables, country);
+    resolved.set(key, value);
+    return value;
   });
 
-  // Substitute variables in all text fields
   return {
-    title: substituteVariables(event.title, resolvedVars),
-    description: substituteVariables(event.description, resolvedVars),
+    ...event,
+    title: substitute(event.title),
+    description: substitute(event.description),
     choices: event.choices.map(choice => ({
       ...choice,
-      text: substituteVariables(choice.text, resolvedVars)
+      text: substitute(choice.text),
+      governmentText: choice.governmentText ? substitute(choice.governmentText) : undefined,
+      oppositionText: choice.oppositionText ? substitute(choice.oppositionText) : undefined,
     }))
   };
 }

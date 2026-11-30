@@ -423,8 +423,6 @@ const TREND_INTERVAL_MIN = 2;
 const TREND_INTERVAL_MAX = 4;
 const TREND_VOTER_NOISE = 0.35;
 export const MAX_ACTIVE_TRENDS = 2;
-/** Chance that an active trend prints an ongoing headline in a given week. */
-const TREND_ONGOING_CHANCE = 0.3;
 
 const TREND_DEFINITIONS: TrendDefinition[] = [
   {
@@ -452,13 +450,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'National Debate: {title} dominates headlines; analysts expect {duration}-week turbulence.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'National Debate: {title} — the story dominating the week.'
     ],
     completionTemplates: [
       'Analysis: After {duration} weeks, {title} leaves a lasting shift {directionLabel}.',
@@ -491,13 +483,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Economic Shift: {title} lifts optimism {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Economic Shift: {title} lifts optimism {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} wraps after {duration} weeks, anchoring a significant shift {directionLabel}.',
@@ -530,13 +516,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'National Crisis: {title} shifts public focus {directionLabel} for at least {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'National Crisis: {title} shifts public focus {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} ends after {duration} weeks having driven a lasting realignment {directionLabel}.',
@@ -569,13 +549,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Economic Shift: {title} pulls the debate {directionLabel} through the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Economic Shift: {title} pulls the debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} completes its run, leaving a footprint {directionLabel}.',
@@ -608,13 +582,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Labour Shift: {title} nudges public debate {directionLabel} for roughly {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Labour Shift: {title} nudges public debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} winds down, but a significant shift {directionLabel} has been locked in.',
@@ -647,13 +615,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Market Shift: {title} drifts sentiment {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Market Shift: {title} drifts sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: The boom sparked by {title} settles after {duration} weeks, banking a shift {directionLabel}.',
@@ -686,13 +648,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Security Crisis: {title} drives discourse {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Security Crisis: {title} drives discourse {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} concludes with a significant and lasting tilt {directionLabel}.',
@@ -725,13 +681,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Peace Shift: {title} reorients the security debate {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Peace Shift: {title} reorients the security debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: The movement sparked by {title} leaves a significant imprint {directionLabel}.',
@@ -764,13 +714,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Public Safety Crisis: {title} drags sentiment {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Public Safety Crisis: {title} drags sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} settles after {duration} weeks with a significant move {directionLabel}.',
@@ -803,13 +747,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Rights Shift: {title} turns the spotlight {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Rights Shift: {title} turns the spotlight {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} leaves the electorate significantly {directionLabel} after {duration} weeks.',
@@ -842,13 +780,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} swings public discourse {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Cultural Shift: {title} swings public discourse {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} settles with a significant and lasting imprint {directionLabel}.',
@@ -881,13 +813,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} edges public sentiment {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Cultural Shift: {title} edges public sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} winds down after {duration} weeks, cementing a move {directionLabel}.',
@@ -920,13 +846,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} steers debate {directionLabel} through {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Cultural Shift: {title} steers debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} caps a significant pivot {directionLabel} after {duration} weeks.',
@@ -959,13 +879,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} nudges public conversation {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      '{axisLabel} at {currentValue} on our index — {shiftAbs} points {directionLabel} this week as the {shortTitle} runs',
-      'Poll of polls: {totalShiftAbs} points {directionLabel} since week {startWeek}, with {weeksRemaining} weeks of the {shortTitle} left',
-      'Voters move {shiftAbs} points {directionLabel} this week; {axisLabel} now {currentValue} since the {shortTitle} began',
-      'Tracker: {axisLabel} at {currentValue} — {shiftAbs} points this week, {totalShiftAbs} since week {startWeek}'
+      'Cultural Shift: {title} nudges public conversation {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} concludes after {duration} weeks, preserving a shift {directionLabel}.',
@@ -1149,7 +1063,6 @@ export interface TrendStepResult {
   trend: ActiveTrend | null;
   values: PoliticalValues;
   blocs?: VoterBloc[];
-  ongoingNews?: string;
   completionNews?: string;
   completedTrend?: ActiveTrend;
 }
@@ -1200,17 +1113,6 @@ export function applyTrendStep(
   const appliedShift = trend.appliedShift + actualShift;
   const remainingWeeks = trend.remainingWeeks - 1;
 
-  const context = buildTrendContext(trend, clampedValue, actualShift, remainingWeeks);
-  // Ongoing coverage used to fire every single week of every trend, which
-  // flooded the feed with vague lines. It now only publishes when the axis
-  // actually moved and only on a fraction of weeks.
-  const shouldReportOngoing = Math.abs(actualShift) >= 0.5 && Math.random() < TREND_ONGOING_CHANCE;
-  const ongoingTemplate = pickTemplate(
-    trend.ongoingTemplates,
-    `{axisLabel} at {currentValue} ({shiftAbs} points {directionLabel} this week)`
-  );
-  const ongoingNews = shouldReportOngoing ? formatTrendTemplate(ongoingTemplate, context) : undefined;
-
   if (remainingWeeks > 0) {
     const updatedTrend: ActiveTrend = {
       ...trend,
@@ -1220,8 +1122,7 @@ export function applyTrendStep(
     return {
       trend: updatedTrend,
       values: newValues,
-      blocs: newBlocs,
-      ongoingNews
+      blocs: newBlocs
     };
   }
 
@@ -1229,6 +1130,7 @@ export function applyTrendStep(
     trend.completionTemplates,
     `Trend Cools: ${trend.title} leaves a ${Math.abs(appliedShift).toFixed(1)}-point mark ${trend.directionLabel}.`
   );
+  const context = buildTrendContext(trend, clampedValue, actualShift, remainingWeeks);
   const completionNews = formatTrendTemplate(completionTemplate, context);
   const completedTrend: ActiveTrend = {
     ...trend,
@@ -1240,7 +1142,6 @@ export function applyTrendStep(
     trend: null,
     values: newValues,
     blocs: newBlocs,
-    ongoingNews,
     completionNews,
     completedTrend
   };

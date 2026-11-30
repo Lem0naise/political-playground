@@ -1,74 +1,23 @@
 import { useGame } from '@/contexts/GameContext';
-import { NewsItem, RunningStory } from '@/types/game';
+import { NewsItem } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
 
 /**
  * The weekly feed.
  *
- * Renders the running stories rail and the newspaper cards. Paper assignment,
+ * Renders the newspaper cards. Paper assignment,
  * ordering and caps happen in `newsroom.buildWeeklyFeed`, so this component only
  * paints what the reducer decided — mastheads therefore never reshuffle between
  * weeks or re-renders.
  */
-
-function storyProgress(story: RunningStory, currentPoll: number): { week: number; total: number } {
-  const total = Math.max(
-    story.resolved && story.resolution
-      ? story.resolution.week - story.startWeek + 3
-      : story.endWeek - story.startWeek + 1,
-    1
-  );
-  const week = Math.max(1, Math.min(currentPoll - story.startWeek + 1, total));
-  return { week, total };
-}
-
-function StoryRail({ stories }: { stories: RunningStory[] }) {
-  const { state } = useGame();
-  if (stories.length === 0) return null;
-
-  return (
-    <div className="mt-1 border-b border-slate-600 pb-2" aria-label="Developing stories">
-      <div className="text-[9px] font-bold tracking-[0.2em] text-red-400 uppercase mb-1">Developing</div>
-      <ul className="space-y-1">
-        {stories.map(story => {
-          const { week, total } = storyProgress(story, state.currentPoll);
-          const latest = state.politicalNews.find(item => item.storyId === story.id);
-          const papers = state.politicalNews
-            .filter(item => item.storyId === story.id && item.paperName)
-            .map(item => item.paperName as string);
-          return (
-            <li key={story.id} className="flex items-baseline gap-2 text-[10px] sm:text-xs">
-              <span
-                className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${story.resolved ? 'bg-slate-500' : 'bg-red-500'}`}
-                aria-hidden="true"
-              />
-              <span className="font-bold text-slate-100 truncate">{story.title}</span>
-              <span className="text-slate-400 font-mono flex-shrink-0">
-                {story.resolved ? 'resolved' : `week ${week}/${total}`}
-              </span>
-              {latest && (
-                <span className="text-slate-400 truncate hidden sm:inline">· {latest.text}</span>
-              )}
-              {papers.length > 0 && (
-                <span className="text-[9px] text-slate-500 font-mono flex-shrink-0 ml-auto hidden md:inline">
-                  {new Set(papers).size} {new Set(papers).size === 1 ? 'outlet' : 'outlets'}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
 
 function NewsCard({ item }: { item: NewsItem }) {
   const style: NewsPaperStyle = getPaperStyle(item.paperKey, item.paperName);
   const paperName = item.paperName ?? 'The Daily News';
   const isCritical = item.priority === 'critical';
   const badge = getPriorityBadge(item.priority);
-  const isStory = item.category === 'story' || item.category === 'outcome';
   const isOutcome = item.category === 'outcome';
+  const showDetail = item.category === 'ambient' || item.category === 'story' || isOutcome;
 
   return (
     <article
@@ -144,21 +93,6 @@ function NewsCard({ item }: { item: NewsItem }) {
           </div>
         )}
 
-        {isStory && item.storyTitle && (
-          <div className="flex items-center gap-1.5 mb-1">
-            <span
-              className="text-[8px] font-black uppercase tracking-widest px-1 py-0.5 border"
-              style={{ color: style.accent, borderColor: style.accent }}
-            >
-              {isOutcome ? 'Your decision' : 'Developing story'}
-            </span>
-            <span className="text-[9px] font-bold uppercase tracking-wide opacity-70" style={{ color: style.accent }}>
-              {item.storyTitle}
-              {item.storyWeek && item.storyTotalWeeks ? ` · ${item.storyWeek}/${item.storyTotalWeeks}` : ''}
-            </span>
-          </div>
-        )}
-
         <p
           className={`leading-snug ${isCritical ? 'text-sm sm:text-base font-black' : 'text-xs sm:text-sm font-bold'}`}
           style={{ textTransform: style.uppercase ? 'uppercase' : 'none', letterSpacing: style.uppercase ? '0.02em' : 'normal' }}
@@ -166,16 +100,10 @@ function NewsCard({ item }: { item: NewsItem }) {
           {item.text}
         </p>
 
-        {item.detail && (
+        {showDetail && item.detail && (
           <p className="mt-1.5 text-[10px] sm:text-[11px] leading-snug opacity-70" style={{ fontFamily: style.bodyFont }}>
             {item.detail}
           </p>
-        )}
-
-        {item.dateline && (
-          <div className="mt-1.5 text-[8px] font-mono uppercase tracking-wider opacity-50">
-            {item.dateline}
-          </div>
         )}
       </div>
 
@@ -200,9 +128,7 @@ function NewsCard({ item }: { item: NewsItem }) {
 
 export default function NewsFeed() {
   const { state } = useGame();
-  const stories = state.activeStories ?? [];
-
-  if (state.politicalNews.length === 0 && stories.length === 0) return null;
+  if (state.politicalNews.length === 0) return null;
 
   return (
     <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 relative">
@@ -210,9 +136,7 @@ export default function NewsFeed() {
         NEWS FEED
       </div>
 
-      <StoryRail stories={stories} />
-
-      <div className="mt-3 news-masonry">
+      <div className="news-masonry">
         {state.politicalNews.map(item => (
           <NewsCard key={item.id} item={item} />
         ))}

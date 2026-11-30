@@ -88,18 +88,8 @@ export default function EventModal({ event, onChoice, context, role }: EventModa
       )}
 
       {/* Story so far */}
-      <div className="px-3 sm:px-5 pt-2 space-y-1.5">
-        {context?.source === 'story' && context.storyTitle && (
-          <div
-            className="text-[9px] font-black uppercase tracking-widest"
-            style={{ color: style.accent }}
-          >
-            {context.storyTitle}
-            {context.storyWeek && context.storyTotalWeeks ? ` · week ${context.storyWeek}/${context.storyTotalWeeks}` : ''}
-          </div>
-        )}
-
-        {storySoFar.length > 0 && (
+      {storySoFar.length > 0 && (
+        <div className="px-3 sm:px-5 pt-2">
           <div
             className="border-l-2 pl-2 text-[10px] leading-snug space-y-0.5"
             style={{ borderLeftColor: style.accent, opacity: 0.75 }}
@@ -111,8 +101,8 @@ export default function EventModal({ event, onChoice, context, role }: EventModa
               <p key={index}>— {headline}</p>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="px-3 sm:px-5 py-3 sm:py-4">
