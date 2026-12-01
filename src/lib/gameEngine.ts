@@ -2277,6 +2277,8 @@ export function checkForPartySplit(
       colour: firstColour, is_player: false, vals: mantleVals,
       poll_percentage: currentPct * splitShare,
       swing: candidate.swing || 0,
+      approvalVoteEffect: candidate.approvalVoteEffect,
+      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
       nascent_penalty: 1500
     };
@@ -2285,6 +2287,8 @@ export function checkForPartySplit(
       colour: secondColour, is_player: false, vals: rebelVals,
       poll_percentage: currentPct * (1 - splitShare),
       swing: candidate.swing || 0,
+      approvalVoteEffect: candidate.approvalVoteEffect,
+      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
       nascent_penalty: 1500
     };
@@ -2404,6 +2408,8 @@ export function checkForPartyMerger(
     vals: mergedVals,
     poll_percentage: p1Poll + p2Poll,
     swing: survivingLeader.swing || 0,
+    approvalVoteEffect: ((p1.approvalVoteEffect ?? 0) * p1Poll + (p2.approvalVoteEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
+    approvalTurnoutEffect: ((p1.approvalTurnoutEffect ?? 0) * p1Poll + (p2.approvalTurnoutEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
     base_utility_modifier: ((p1.base_utility_modifier || 0) + (p2.base_utility_modifier || 0)) * 0.7,
     nascent_penalty: 0
   };

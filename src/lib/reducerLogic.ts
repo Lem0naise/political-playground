@@ -48,8 +48,7 @@ import {
 import {
   getPlayerRole,
   getGovernmentParties,
-  getGovernmentVoteAdjustments,
-  getGovernmentTurnoutPenalties,
+  advancePartyApproval,
   resignationShock,
   splitShock,
   applyGovernmentShock,
@@ -338,9 +337,10 @@ export function calculateNextPollState(state: GameState): GameState {
     blocs: updatedBlocs
   }, blocAnchors, nextPollNum);
 
+  const approvalEffects = advancePartyApproval(candidates, state);
   const { results: newResults, blocStats: newBlocStats, signals } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
-    getGovernmentVoteAdjustments(state), getGovernmentTurnoutPenalties(state)
+    approvalEffects.vote, approvalEffects.turnout
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
   // old practice of printing vague "economic anxiety" flavour headlines).

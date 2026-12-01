@@ -68,6 +68,8 @@ export interface Candidate {
   poll_percentage?: number;
   vals: number[];
   colour: string;
+  approvalVoteEffect?: number;
+  approvalTurnoutEffect?: number;
   swing?: number;
   is_player: boolean;
   momentum?: number;

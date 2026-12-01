@@ -1,4 +1,4 @@
-import { GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
+import { Candidate, GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
 
 const APPROVAL_UTILITY_PER_POINT = 45;
 const LOW_APPROVAL_THRESHOLD = 40;
@@ -19,31 +19,53 @@ export function getGovernmentParties(state: Pick<GameState, 'incumbentGovernment
   return [...new Set(listed.filter(party => live.has(party)))];
 }
 
-/** Approval influences choice among parties for this ballot only. */
-export function getGovernmentVoteAdjustments(
-  state: Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'candidates'>
-): ReadonlyMap<number, number> | undefined {
-  const approval = state.governmentApproval ?? 50;
-  const lowApprovalPenalty = Math.max(0, LOW_APPROVAL_THRESHOLD - approval) * LOW_APPROVAL_PENALTY_PER_POINT;
-  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT - lowApprovalPenalty;
-  const adjustment = Math.max(-MAX_APPROVAL_PENALTY, Math.min(MAX_APPROVAL_BONUS, utility));
-  if (!Number.isFinite(adjustment) || adjustment === 0 || !state.incumbentGovernment?.length) return undefined;
-  const government = new Set(getGovernmentParties(state));
-  const adjustments = new Map<number, number>();
-  for (const candidate of state.candidates) {
-    if (government.has(candidate.party)) adjustments.set(candidate.id, adjustment);
-  }
-  return adjustments.size > 0 ? adjustments : undefined;
+type ApprovalState = Pick<GameState, 'governmentApproval' | 'incumbentGovernment'>;
+
+function approvalTargets(approval: number) {
+  const shortfall = Math.max(0, LOW_APPROVAL_THRESHOLD - approval);
+  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT - shortfall * LOW_APPROVAL_PENALTY_PER_POINT;
+  return {
+    vote: Math.max(-MAX_APPROVAL_PENALTY, Math.min(MAX_APPROVAL_BONUS, utility)),
+    turnout: Math.min(MAX_INCUMBENT_ABSTENTION, shortfall * 0.005),
+  };
 }
 
-/** Additional abstention after a voter has picked an incumbent. */
-export function getGovernmentTurnoutPenalties(
-  state: Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'candidates'>
-): ReadonlyMap<number, number> | undefined {
-  const risk = Math.min(MAX_INCUMBENT_ABSTENTION, (LOW_APPROVAL_THRESHOLD - (state.governmentApproval ?? 50)) * 0.005);
-  if (!Number.isFinite(risk) || risk <= 0 || !state.incumbentGovernment?.length) return undefined;
-  const government = getGovernmentParties(state);
-  return new Map(state.candidates.filter(candidate => government.includes(candidate.party)).map(candidate => [candidate.id, risk]));
+function previousEffect(value: number | undefined, fallback: number, min: number, max: number) {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+}
+
+/** Advance party effects once, on the same candidate copies used for the ballot. */
+export function advancePartyApproval(candidates: Candidate[], state: ApprovalState) {
+  const government = new Set(state.incumbentGovernment ?? []);
+  const targets = approvalTargets(state.governmentApproval ?? 50);
+  const vote = new Map<number, number>();
+  const turnout = new Map<number, number>();
+
+  for (const party of candidates) {
+    const governing = government.has(party.party);
+    const targetVote = governing ? targets.vote : 0;
+    const targetTurnout = governing ? targets.turnout : 0;
+    const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
+    const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
+    const nextVote = oldVote + (targetVote - oldVote) * 0.2;
+    const nextTurnout = oldTurnout + (targetTurnout - oldTurnout) * 0.4;
+    party.approvalVoteEffect = Math.abs(nextVote) < 1 && targetVote === 0 ? 0 : nextVote;
+    party.approvalTurnoutEffect = nextTurnout < 0.0001 && targetTurnout === 0 ? 0 : nextTurnout;
+    if (party.approvalVoteEffect) vote.set(party.id, party.approvalVoteEffect);
+    if (party.approvalTurnoutEffect) turnout.set(party.id, party.approvalTurnoutEffect);
+  }
+  return { vote, turnout };
+}
+
+/** Older saves can reach a government change before running a poll with party effects. */
+export function seedMissingPartyApproval(candidates: Candidate[], state: ApprovalState): Candidate[] {
+  const government = new Set(state.incumbentGovernment ?? []);
+  const targets = approvalTargets(state.governmentApproval ?? 50);
+  return candidates.map(party => ({
+    ...party,
+    approvalVoteEffect: party.approvalVoteEffect ?? (government.has(party.party) ? targets.vote : 0),
+    approvalTurnoutEffect: party.approvalTurnoutEffect ?? (government.has(party.party) ? targets.turnout : 0),
+  }));
 }
 
 export function resignationShock(government: readonly string[], party: string, shares: Record<string, number>): number {

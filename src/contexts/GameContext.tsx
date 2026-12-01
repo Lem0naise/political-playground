@@ -24,8 +24,8 @@ import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
 import { loadPartyNameDeck } from '@/lib/partyNames';
 import {
   getGovernmentParties,
-  getGovernmentVoteAdjustments,
-  getGovernmentTurnoutPenalties,
+  advancePartyApproval,
+  seedMissingPartyApproval,
   resignationShock,
   applyGovernmentShock,
   getPlayerRole,
@@ -200,8 +200,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
       const countryData = refreshVoterBlocs(votingData, state.countryData, blocAnchors, 1);
+      const approvalEffects = advancePartyApproval(candidates, state);
       const { results, blocStats } = conductPoll(
-        votingData, candidates, 1, countryData, false, getGovernmentVoteAdjustments(state), getGovernmentTurnoutPenalties(state)
+        votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout
       );
 
       // Store initial poll results
@@ -498,6 +499,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         phase: 'campaign',
+        candidates: seedMissingPartyApproval(state.candidates, state),
         incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
@@ -601,7 +603,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
 
       const postElecChanges = checkPostElectionLeadershipChanges(
-        state.candidates,
+        seedMissingPartyApproval(state.candidates, state),
         state.initialPollResults,
         initialPolls,
         state.incumbentGovernment,

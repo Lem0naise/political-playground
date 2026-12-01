@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.0.0',
     date: '2026-12-01',
     changes: [
+      'The electoral effects of government approval stay with parties and fade gradually after they leave office.',
       'Polling graphs show all parties by default and can include up to five previous terms.',
       'Assigned distinct newspaper mastheads to post-election headlines when enough outlets are available.',
       'Moved the campaign save and export controls below the party ideology map, with a Discord link alongside them.',
