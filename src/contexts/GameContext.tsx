@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
-import { GameState, Candidate, PollResult, Event, EventChoice, CoalitionState, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
+import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
 import {
   generateVotingData,
   conductPoll,
@@ -11,7 +11,8 @@ import {
   scheduleNextTrendPoll,
   checkPostElectionLeadershipChanges
 } from '@/lib/gameEngine';
-import { calculatePartyCompatibility, autoAllocateUnfilledCabinetPositions } from '@/lib/coalitionEngine';
+import { formationApprovalPenalty } from '@/lib/coalitionEngine';
+import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
@@ -35,7 +36,7 @@ import {
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { callSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import type { Country, PartyPreset, PlayerCoalitionOffer } from '@/types/game';
+import type { Country, PartyPreset } from '@/types/game';
 import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
 import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManager';
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
@@ -55,15 +56,9 @@ interface GameContextType {
     resetGame: () => void;
     setGamePhase: (phase: GameState['phase']) => void;
     startCoalitionFormation: () => void;
-    setPlayerCoalitionOffer: (offer: PlayerCoalitionOffer) => void;
-    addCoalitionPartner: (partner: Candidate, positions?: string[]) => void;
-    removePotentialPartner: (partner: Candidate) => void;
-    allocateCabinetPosition: (position: string, party: string) => void;
-    completeCoalitionFormation: () => void;
+    negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
     setTargetedAxis: (axis: string | null) => void;
-    nextCoalitionAttempt: () => void;
-    logCoalitionEvent: (message: string) => void;
     resumeCampaign: () => void;
   };
 }
@@ -77,19 +72,13 @@ type GameAction =
   | { type: 'RESET_GAME' }
   | { type: 'SET_GAME_PHASE'; payload: { phase: GameState['phase'] } }
   | { type: 'START_COALITION_FORMATION' }
-  | { type: 'SET_PLAYER_COALITION_OFFER'; payload: PlayerCoalitionOffer }
-  | { type: 'ADD_COALITION_PARTNER'; payload: { partner: Candidate; positions?: string[] } }
-  | { type: 'REMOVE_POTENTIAL_PARTNER'; payload: { partner: Candidate } }
-  | { type: 'ALLOCATE_CABINET_POSITION'; payload: { position: string; party: string } }
-  | { type: 'COMPLETE_COALITION_FORMATION' }
+  | { type: 'NEGOTIATE'; payload: { command: CoalitionCommand; now: number } }
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
   | { type: 'SET_TARGETED_AXIS'; payload: { axis: string | null } }
-  | { type: 'NEXT_COALITION_ATTEMPT' }
   | { type: 'CONTINUE_CAMPAIGN' }
   | { type: 'RESUME_CAMPAIGN' }
-  | { type: 'LOAD_STATE'; payload: { savedState: GameState } }
-  | { type: 'LOG_COALITION_EVENT'; payload: { message: string } };
+  | { type: 'LOAD_STATE'; payload: { savedState: GameState } };
 
 const initialState: GameState = {
   country: '',
@@ -365,53 +354,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         eventNewsToPass.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
       } else if (action.payload.choice.internalAction?.type === 'STAY_LEADER') {
         updatedPlayerCandidate.leaderCooldown = 10; // Moderate reprieve after surviving a challenge
-      } else if (action.payload.choice.internalAction?.type === 'START_COALITION') {
-        // Kick off a coalition formation minigame mid-campaign based on current (week 2) polling
-        const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-        const leadingParty = sortedResults[0].candidate;
-
-        let initialCabinetAllocations: Record<string, string[]> = {};
-
-        return {
-          ...state,
-          playerCandidate: updatedPlayerCandidate,
-          candidates: state.candidates.map(candidate =>
-            candidate.id === updatedPlayerCandidate.id ? updatedPlayerCandidate : candidate
-          ),
-          pendingPlayerEvent: null,
-          pendingEventContext: null,
-          votingData: state.votingData,
-          phase: 'coalition',
-          coalitionState: {
-            coalitionPartners: [leadingParty],
-            currentCoalitionPercentage: sortedResults[0].percentage,
-            availablePartners: sortedResults.slice(1).map(r => r.candidate),
-            cabinetAllocations: initialCabinetAllocations,
-            isPlayerLead: leadingParty.is_player,
-            negotiationPhase: 'partner-selection',
-            attemptingPartyIndex: 0,
-            coalitionLog: ['Election concluded. Mandate given to largest party...']
-          }
-        };
-      } else if (action.payload.choice.internalAction?.type === 'AUTO_FORM_GOVERNMENT') {
-        // Automatically make the largest party the incumbent gov without a coalition
-        const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-        const leadingParty = sortedResults[0].candidate;
-        return {
-          ...state,
-          playerCandidate: updatedPlayerCandidate,
-          candidates: state.candidates.map(candidate =>
-            candidate.id === updatedPlayerCandidate.id ? updatedPlayerCandidate : candidate
-          ),
-          pendingPlayerEvent: null,
-          pendingEventContext: null,
-          votingData: state.votingData,
-          incumbentGovernment: [leadingParty.party],
-          governmentApproval: APPROVAL_START,
-          previousApproval: APPROVAL_START,
-          governmentShockThisWeek: 0,
-          weeksInGovernment: 0
-        };
       }
 
       // applyEventEffect has already applied the polling change to the candidate.
@@ -526,60 +468,29 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'START_COALITION_FORMATION':
-      const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-      const winningParty = sortedResults[0].candidate;
-      const winningPercentage = sortedResults[0].percentage;
+      return state.phase === 'results' && !state.coalitionState ? startGovernmentFormation(state) : state;
 
-      // Check if coalition is needed
-      if (winningPercentage > MAJORITY_THRESHOLD) {
-        return {
-          ...state,
-          phase: 'results' // Skip coalition if majority achieved
-        };
-      }
+    case 'NEGOTIATE':
+      return advanceCoalition(state, action.payload.command, action.payload.now);
 
-      // Determine available partners (excluding the winning party)
-      const availablePartners = sortedResults
-        .slice(1)
-        .map(result => result.candidate)
-        .filter(candidate => candidate.id !== winningParty.id);
-
-      // Sort by compatibility with winning party
-      const partnersWithCompatibility = availablePartners.map(partner => ({
-        ...partner,
-        compatibility: calculatePartyCompatibility(winningParty, partner)
-      })).sort((a, b) => b.compatibility - a.compatibility);
-
-      return {
-        ...state,
-        phase: 'coalition',
-        coalitionState: {
-          coalitionPartners: [winningParty],
-          currentCoalitionPercentage: winningPercentage,
-          availablePartners: partnersWithCompatibility,
-          cabinetAllocations: {},
-          isPlayerLead: winningParty.is_player,
-          negotiationPhase: 'partner-selection',
-          attemptingPartyIndex: 0,
-          coalitionLog: []
-        }
-      };
-
-    case 'RESUME_CAMPAIGN':
-      // Return to campaign from a mid-game coalition sequence with the newly formed government
+    case 'RESUME_CAMPAIGN': {
       if (state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete') return state;
+      const coalition = state.coalitionState;
+      const approval = APPROVAL_START - formationApprovalPenalty(coalition, state.pollResults);
+      const formationHeadline = coalition.headlines.at(-1);
       return {
         ...state,
         phase: 'campaign',
-        incumbentGovernment: state.coalitionState?.coalitionPartners.map(p => p.party) || [],
-        governmentApproval: APPROVAL_START,
-        previousApproval: APPROVAL_START,
+        incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
+        governmentApproval: approval,
+        previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
-        pendingEventContext: null,
-        coalitionState: undefined // Clear miniscreen state
+        politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, 12) : state.politicalNews,
+        coalitionState: undefined,
       };
+    }
 
     case 'CONTINUE_CAMPAIGN': {
       if (state.phase !== 'results' && (
@@ -629,7 +540,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
         const previousGov = state.incumbentGovernment;
         const newLeadParty = newGovCandidates[0].party;
-        const govType = isCoalition ? "coalition government" : "government";
+        const govType = governmentParties.length > 1 ? "coalition government"
+          : isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
+            ? "minority government" : "government";
         let headline = "";
         if (previousGov && previousGov.length > 0) {
           if (previousGov[0] !== newLeadParty) {
@@ -697,9 +610,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const previousLead = (state.incumbentGovernment ?? [])[0];
       const newLead = governmentParties[0];
       const continuingGovernment = !!previousLead && previousLead === newLead;
-      const seededApproval = continuingGovernment
+      const baseApproval = continuingGovernment
         ? Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, 50 + 0.3 * ((state.governmentApproval ?? APPROVAL_START) - 50)))
         : 52;
+      const formationPenalty = state.coalitionState && isCoalition
+        ? formationApprovalPenalty(state.coalitionState, currentPollResults) : 0;
+      const seededApproval = baseApproval - formationPenalty;
       const incomingShock = postElecChanges.resignations.reduce(
         (shock, resignation) => shock + resignationShock(governmentParties, resignation.party),
         0
@@ -754,7 +670,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'LOAD_STATE': {
       const loaded = action.payload.savedState;
-      return {
+      return restoreCoalitionState({
         ...loaded,
         // Saves made before event variables were persisted still get working news.
         eventVariables: loaded.eventVariables ?? state.eventVariables,
@@ -766,188 +682,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         lastEventWeek: loaded.lastEventWeek ?? loaded.currentPoll ?? 0,
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
-      };
+      });
     }
-
-    case 'NEXT_COALITION_ATTEMPT': {
-      if (!state.coalitionState) return state;
-      const sortedResultsForAttempt = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-      const nextAttemptIndex = state.coalitionState.attemptingPartyIndex + 1;
-      const prevLeaderName = state.coalitionState.coalitionPartners[0]?.party ?? 'First party';
-      // Only allow up to third-largest party (index 2), then pass back to first party (index 3)
-      if (nextAttemptIndex === 3) {
-        // Pass back to the first party, allowing them to try again. If they fail, they form a minority government.
-        const exhaustMsg = `${prevLeaderName} and all other parties failed to reach a majority. The mandate returns to ${sortedResultsForAttempt[0].candidate.party} for a final attempt.`;
-        const nextLeader = sortedResultsForAttempt[0].candidate;
-        const nextLeaderPercentage = sortedResultsForAttempt[0].percentage;
-        const nextAvailablePartners = sortedResultsForAttempt
-          .filter(r => r.candidate.id !== nextLeader.id)
-          .map(r => r.candidate);
-        const nextPartnersWithCompatibility = nextAvailablePartners.map(partner => ({
-          ...partner,
-          compatibility: calculatePartyCompatibility(nextLeader, partner)
-        })).sort((a, b) => b.compatibility - a.compatibility);
-
-        return {
-          ...state,
-          coalitionState: {
-            ...state.coalitionState,
-            coalitionPartners: [nextLeader],
-            currentCoalitionPercentage: nextLeaderPercentage,
-            availablePartners: nextPartnersWithCompatibility,
-            cabinetAllocations: {}, // Clear allocations for the retried attempt
-            isPlayerLead: nextLeader.is_player,
-            negotiationPhase: 'partner-selection',
-            attemptingPartyIndex: nextAttemptIndex,
-            coalitionLog: [...state.coalitionState.coalitionLog, exhaustMsg]
-          }
-        };
-      } else if (nextAttemptIndex > 3 || nextAttemptIndex >= sortedResultsForAttempt.length) {
-        // Fallback for safety
-        const exhaustMsg = `A minority government will be formed by ${sortedResultsForAttempt[0].candidate.party}.`;
-        return {
-          ...state,
-          coalitionState: {
-            ...state.coalitionState,
-            coalitionPartners: [sortedResultsForAttempt[0].candidate],
-            currentCoalitionPercentage: sortedResultsForAttempt[0].percentage,
-            negotiationPhase: 'complete',
-            coalitionLog: [...state.coalitionState.coalitionLog, exhaustMsg]
-          }
-        };
-      }
-      const nextLeader = sortedResultsForAttempt[nextAttemptIndex].candidate;
-      const nextLeaderPercentage = sortedResultsForAttempt[nextAttemptIndex].percentage;
-      const nextAvailablePartners = sortedResultsForAttempt
-        .filter((_, i) => i !== nextAttemptIndex)
-        .map(r => r.candidate)
-        .filter(c => c.id !== nextLeader.id);
-      const nextPartnersWithCompatibility = nextAvailablePartners.map(partner => ({
-        ...partner,
-        compatibility: calculatePartyCompatibility(nextLeader, partner)
-      })).sort((a, b) => b.compatibility - a.compatibility);
-      const mandateMsg = `${prevLeaderName} failed to secure a majority. The mandate now passes to ${nextLeader.party}.`;
-      return {
-        ...state,
-        coalitionState: {
-          coalitionPartners: [nextLeader],
-          currentCoalitionPercentage: nextLeaderPercentage,
-          availablePartners: nextPartnersWithCompatibility,
-          cabinetAllocations: {},
-          isPlayerLead: nextLeader.is_player,
-          negotiationPhase: 'partner-selection',
-          attemptingPartyIndex: nextAttemptIndex,
-          coalitionLog: [...state.coalitionState.coalitionLog, mandateMsg]
-        }
-      };
-    }
-
-    case 'SET_PLAYER_COALITION_OFFER':
-      if (!state.coalitionState || state.coalitionState.playerOffer) return state;
-      return { ...state, coalitionState: { ...state.coalitionState, playerOffer: action.payload } };
-
-    case 'ADD_COALITION_PARTNER': {
-      if (!state.coalitionState) return state;
-
-      const partnerResult = state.pollResults.find(r => r.candidate.id === action.payload.partner.id);
-      const partnerPercentage = partnerResult ? partnerResult.percentage : 0;
-      const newTotalPercentage = state.coalitionState.currentCoalitionPercentage + partnerPercentage;
-
-      const nextCabinetAllocations = { ...state.coalitionState.cabinetAllocations };
-
-      // Add offered positions if any
-      if (action.payload.positions) {
-        action.payload.positions.forEach(pos => {
-          if (!nextCabinetAllocations[pos]) {
-            nextCabinetAllocations[pos] = [];
-          }
-          nextCabinetAllocations[pos].push(action.payload.partner.party);
-        });
-      }
-
-      const isNowComplete = newTotalPercentage > MAJORITY_THRESHOLD;
-      if (isNowComplete) {
-        const leadPartyId = state.coalitionState.coalitionPartners[0]?.party;
-        if (leadPartyId) {
-          autoAllocateUnfilledCabinetPositions(nextCabinetAllocations, leadPartyId);
-        }
-      }
-
-      return {
-        ...state,
-        coalitionState: {
-          ...state.coalitionState,
-          playerOffer: action.payload.partner.is_player ? undefined : state.coalitionState.playerOffer,
-          coalitionPartners: [...state.coalitionState.coalitionPartners, action.payload.partner],
-          currentCoalitionPercentage: newTotalPercentage,
-          availablePartners: state.coalitionState.availablePartners.filter(p => p.id !== action.payload.partner.id),
-          cabinetAllocations: nextCabinetAllocations,
-          // If we reach 50%+, mark as complete instead of cabinet-negotiation
-          negotiationPhase: isNowComplete ? 'complete' : 'partner-selection'
-        }
-      };
-    }
-
-    case 'REMOVE_POTENTIAL_PARTNER':
-      if (!state.coalitionState) return state;
-      // Don't allow removing the lead party (first in coalitionPartners) from availablePartners
-      if (action.payload.partner.id === state.coalitionState.coalitionPartners[0].id) return state;
-      const updatedAvailablePartners = state.coalitionState.availablePartners.filter(
-        p => p.id !== action.payload.partner.id
-      );
-      return {
-        ...state,
-        coalitionState: {
-          ...state.coalitionState,
-          playerOffer: action.payload.partner.is_player ? undefined : state.coalitionState.playerOffer,
-          availablePartners: updatedAvailablePartners,
-          negotiationPhase: 'partner-selection'
-        }
-      };
-
-    case 'ALLOCATE_CABINET_POSITION':
-      if (!state.coalitionState) return state;
-
-      const currentAllocations = { ...state.coalitionState.cabinetAllocations };
-      if (!currentAllocations[action.payload.position]) {
-        currentAllocations[action.payload.position] = [];
-      }
-      currentAllocations[action.payload.position].push(action.payload.party);
-
-      return {
-        ...state,
-        coalitionState: {
-          ...state.coalitionState,
-          cabinetAllocations: currentAllocations
-        }
-      };
-
-    case 'COMPLETE_COALITION_FORMATION': {
-      if (!state.coalitionState) return state;
-      const currentAllocations = { ...state.coalitionState.cabinetAllocations };
-      const leadPartyId = state.coalitionState.coalitionPartners[0]?.party;
-      if (leadPartyId) {
-        autoAllocateUnfilledCabinetPositions(currentAllocations, leadPartyId);
-      }
-      return {
-        ...state,
-        coalitionState: {
-          ...state.coalitionState,
-          cabinetAllocations: currentAllocations,
-          negotiationPhase: 'complete'
-        }
-      };
-    }
-
-    case 'LOG_COALITION_EVENT':
-      if (!state.coalitionState) return state;
-      return {
-        ...state,
-        coalitionState: {
-          ...state.coalitionState,
-          coalitionLog: [...state.coalitionState.coalitionLog, action.payload.message]
-        }
-      };
 
     case 'SET_EVENT_VARIABLES':
       return {
@@ -1057,24 +793,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'START_COALITION_FORMATION' });
     }, [apply]),
 
-    setPlayerCoalitionOffer: useCallback((offer: PlayerCoalitionOffer) => {
-      apply({ type: 'SET_PLAYER_COALITION_OFFER', payload: offer });
-    }, [apply]),
-
-    addCoalitionPartner: useCallback((partner: Candidate, positions?: string[]) => {
-      apply({ type: 'ADD_COALITION_PARTNER', payload: { partner, positions } });
-    }, [apply]),
-
-    removePotentialPartner: useCallback((partner: Candidate) => {
-      apply({ type: 'REMOVE_POTENTIAL_PARTNER', payload: { partner } });
-    }, [apply]),
-
-    allocateCabinetPosition: useCallback((position: string, party: string) => {
-      apply({ type: 'ALLOCATE_CABINET_POSITION', payload: { position, party } });
-    }, [apply]),
-
-    completeCoalitionFormation: useCallback(() => {
-      apply({ type: 'COMPLETE_COALITION_FORMATION' });
+    negotiate: useCallback((command: CoalitionCommand) => {
+      apply({ type: 'NEGOTIATE', payload: { command, now: Date.now() } });
     }, [apply]),
 
     setTargetedBloc: useCallback((blocId: string | null) => {
@@ -1083,10 +803,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     setTargetedAxis: useCallback((axis: string | null) => {
       apply({ type: 'SET_TARGETED_AXIS', payload: { axis } });
-    }, [apply]),
-
-    nextCoalitionAttempt: useCallback(() => {
-      apply({ type: 'NEXT_COALITION_ATTEMPT' });
     }, [apply]),
 
     continueCampaign: useCallback(() => {
@@ -1117,10 +833,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
       return true;
     }, [apply, attach, flush]),
-
-    logCoalitionEvent: useCallback((message: string) => {
-      apply({ type: 'LOG_COALITION_EVENT', payload: { message } });
-    }, [apply])
   };
 
   return (

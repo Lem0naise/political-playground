@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.10.0',
+    date: '2026-12-01',
+    changes: [
+      'Hung opening polls go straight to coalition negotiations.',
+      'Coalitions negotiate complete cabinet packages with counteroffers and more selective invitations.',
+      'Coalition talks have a news feed, a live ideology profile, and a pause before the mandate passes to another party.',
+    ],
+  },
+  {
     version: '4.9.0',
     date: '2026-12-01',
     changes: [

@@ -50,12 +50,6 @@ export default function CampaignView() {
     if (!currentEvent) return;
     actions.handleEvent(currentEvent, choice);
 
-    // If the choice initiates a game phase change, don't tick the week forward
-    if (choice.internalAction?.type === 'START_COALITION' || choice.internalAction?.type === 'AUTO_FORM_GOVERNMENT') {
-      scrollToTop();
-      return;
-    }
-
     if (state.currentPoll === 0) {
       actions.startCampaign();
     } else {

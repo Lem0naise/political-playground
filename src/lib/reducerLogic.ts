@@ -1,3 +1,4 @@
+import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
@@ -470,43 +471,6 @@ export function calculateNextPollState(state: GameState): GameState {
     // --- END: Check for Party Mergers ---
   }
 
-  // -- BEGIN: WEEK 2 INITIAL GOVERNMENT FORMATION --
-  if (nextPollNum === 2 && (!state.incumbentGovernment || state.incumbentGovernment.length === 0)) {
-    const hasPlayer = candidates.some(c => c.is_player);
-    if (hasPlayer && !playerCrisisEvent) {
-      const playerName = candidates.find(c => c.is_player)?.name ?? 'your party leader';
-      playerCrisisEvent = {
-        title: "Initial Government Formation",
-        description: `Following the dramatic entry of ${playerName} into the campaign, the political landscape is fractured. Initial polls suggest no single party commands a clear majority. As a key player, do you wish to initiate backroom negotiations to form a coalition government now, or allow the largest polling party to assert a minority government?`,
-        choices: [
-          {
-            text: "Enter coalition negotiations.",
-            effect: {},
-            boost: 0,
-            internalAction: {
-              type: 'START_COALITION'
-            }
-          },
-          {
-            text: "Let the largest party form a minority government.",
-            effect: {},
-            boost: 0,
-            internalAction: {
-              type: 'AUTO_FORM_GOVERNMENT'
-            }
-          }
-        ]
-      };
-    } else if (!hasPlayer) {
-      // If AI only, just slap the largest party in as incumbent to simulate
-      // an initial government. Sort by new polls.
-      const sortedByPolls = [...newResults].sort((a, b) => b.percentage - a.percentage);
-      // NOTE: This will be overwritten by the state update at the end of the function.
-      // Easiest is to handle this down where we construct the return object.
-      // But we will actually do it below.
-    }
-  }
-  // -- END: WEEK 2 INITIAL GOVERNMENT FORMATION --
   // --- END: Check for AI Leadership Changes ---
 
   // Re-map results to point to the active candidates
@@ -970,11 +934,7 @@ export function calculateNextPollState(state: GameState): GameState {
 
   const syncedPlayerCandidate = freshCandidates.find(c => c.is_player) ?? candidates.find(c => c.is_player) ?? state.playerCandidate;
 
-  const hasPlayer = candidates.some(c => c.is_player);
-  if (nextPollNum === 2 && finalIncumbentGovernment.length === 0 && !hasPlayer) {
-    const sortedByPolls = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
-    finalIncumbentGovernment = [sortedByPolls[0].candidate.party];
-  }
+  const openingFormation = nextPollNum === 2 && finalIncumbentGovernment.length === 0;
 
   // ─── Role and government approval ─────────────────────────────────────────
   const govPartiesLive = getGovernmentParties({
@@ -1039,7 +999,7 @@ export function calculateNextPollState(state: GameState): GameState {
     govParties: govPartiesLive,
     leadTitle: leaderTitle,
     approval: hasGovernment ? governmentApproval : undefined,
-    allowClimax: !playerCrisisEvent,
+    allowClimax: !playerCrisisEvent && !openingFormation,
   };
 
   const isCampaignWeek = nextPollNum < finalPoll;
@@ -1120,9 +1080,7 @@ export function calculateNextPollState(state: GameState): GameState {
   });
 
   if (pendingPlayerEvent) {
-    pendingEventContext = {
-      source: nextPollNum === 2 && !(state.incumbentGovernment?.length) ? 'formation' : 'crisis',
-    };
+    pendingEventContext = { source: 'crisis' };
   } else if (storyClimax) {
     pendingPlayerEvent = storyClimax.event;
     const climaxItems = storyItems.filter(item => item.storyId === storyClimax.story.id);
@@ -1141,7 +1099,7 @@ export function calculateNextPollState(state: GameState): GameState {
         return (prior.length >= 2 ? prior : coverage).slice(-4);
       })(),
     };
-  } else if (isCampaignWeek) {
+  } else if (isCampaignWeek && !openingFormation) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
       const chosen = pickDeckEvent(8, state.targetedAxis);
@@ -1170,7 +1128,7 @@ export function calculateNextPollState(state: GameState): GameState {
   }
 
   // ─── Quiet-week coverage ──────────────────────────────────────────────────
-  const ambientEvent = isCampaignWeek && !pendingPlayerEvent && Math.random() < AMBIENT_EVENT_CHANCE
+  const ambientEvent = isCampaignWeek && !openingFormation && !pendingPlayerEvent && Math.random() < AMBIENT_EVENT_CHANCE
     ? pickDeckEvent(4)
     : null;
   const ambientItem = ambientEvent ? buildAmbientEventCoverage(renderDeckEvent(ambientEvent)) : null;
@@ -1228,7 +1186,7 @@ export function calculateNextPollState(state: GameState): GameState {
     recentEventTitles.push(ambientEvent.title);
   }
 
-  return {
+  const polledState: GameState = {
     ...state,
     candidates: freshCandidates,
     playerCandidate: syncedPlayerCandidate,
@@ -1272,4 +1230,5 @@ export function calculateNextPollState(state: GameState): GameState {
     lastEventWeek: pendingEventContext?.source === 'random' ? nextPollNum : (state.lastEventWeek ?? 0),
     recentEventTitles: recentEventTitles.slice(-EVENT_TITLE_MEMORY)
   };
+  return openingFormation && isCampaignWeek ? startGovernmentFormation(polledState) : polledState;
 }

@@ -418,19 +418,17 @@ export interface GameState {
   weeksInGovernment?: number;
 }
 
-export interface PlayerCoalitionOffer {
-  message: string;
-  offeredPositions: string[];
-  totalImportance: number;
-  questions: Array<{
-    topic: string;
-    question: string;
-    options: Array<{
-      text: string;
-      appeal: number;
-      ideologyShift: number;
-    }>;
-  }>;
+export interface CoalitionOffer {
+  partnerId: number;
+  positions: string[];
+  final: boolean;
+}
+
+export interface CoalitionReview {
+  offer: CoalitionOffer;
+  outcome: 'accepted' | 'declined' | 'offer';
+  detail: string;
+  revealAt: number;
 }
 
 export interface CoalitionState {
@@ -439,11 +437,12 @@ export interface CoalitionState {
   availablePartners: Candidate[];
   cabinetAllocations: Record<string, string[]>;
   isPlayerLead: boolean;
-  negotiationPhase: 'partner-selection' | 'cabinet-negotiation' | 'complete';
-  currentNegotiatingPartner?: Candidate;
-  attemptingPartyIndex: number; // 0 = largest party, 1 = second-largest, etc.
-  coalitionLog: string[]; // persisted negotiation history across party attempts
-  playerOffer?: PlayerCoalitionOffer;
+  negotiationPhase: 'partner-selection' | 'reviewing' | 'mandate-failed' | 'complete';
+  attemptingPartyIndex: number;
+  approaches: number;
+  headlines: NewsItem[];
+  offer?: CoalitionOffer;
+  review?: CoalitionReview;
 }
 
 export interface CabinetPosition {
