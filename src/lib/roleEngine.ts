@@ -1,7 +1,10 @@
 import { GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
 
-const APPROVAL_UTILITY_PER_POINT = 25;
-const MAX_APPROVAL_UTILITY = 500;
+const APPROVAL_UTILITY_PER_POINT = 60;
+const LOW_APPROVAL_THRESHOLD = 40;
+const LOW_APPROVAL_PENALTY_PER_POINT = 90;
+const MAX_APPROVAL_BONUS = 1800;
+const MAX_APPROVAL_PENALTY = 3600;
 export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 18;
 
 /**
@@ -19,8 +22,10 @@ export function getGovernmentParties(state: Pick<GameState, 'incumbentGovernment
 export function getGovernmentVoteAdjustments(
   state: Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'candidates'>
 ): ReadonlyMap<number, number> | undefined {
-  const utility = ((state.governmentApproval ?? 50) - 50) * APPROVAL_UTILITY_PER_POINT;
-  const adjustment = Math.max(-MAX_APPROVAL_UTILITY, Math.min(MAX_APPROVAL_UTILITY, utility));
+  const approval = state.governmentApproval ?? 50;
+  const lowApprovalPenalty = Math.max(0, LOW_APPROVAL_THRESHOLD - approval) * LOW_APPROVAL_PENALTY_PER_POINT;
+  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT - lowApprovalPenalty;
+  const adjustment = Math.max(-MAX_APPROVAL_PENALTY, Math.min(MAX_APPROVAL_BONUS, utility));
   if (!Number.isFinite(adjustment) || adjustment === 0 || !state.incumbentGovernment?.length) return undefined;
   const government = new Set(getGovernmentParties(state));
   const adjustments = new Map<number, number>();

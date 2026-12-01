@@ -1,0 +1,3 @@
+move the 'form coalition' button above all the stats on the final pag:
+
+for each country, add some synonyms so they can be found via search - eg USA + United States + America, or UK + United Kingdom + England etc

@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.8.1',
+    date: '2026-12-01',
+    changes: [
+      'Government approval has more influence on voting, with a steeper penalty below 40% approval.',
+      'The campaign sidebar shows public approval alongside the governing parties’ combined vote share.',
+    ],
+  },
+  {
     version: '4.8.0',
     date: '2026-12-01',
     changes: [

@@ -10,7 +10,7 @@ import { getEventDeckStatus } from '@/lib/eventDeck';
 import { exportSaveGame } from '@/lib/saveManager';
 import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { ROLE_META, getPlayerRole } from '@/lib/roleEngine';
+import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { getElectionWeek } from '@/lib/snapElection';
 
 
@@ -30,7 +30,10 @@ export default function CampaignView() {
   const eventsError = getEventDeckStatus() === 'error'
     ? 'Could not load the event deck. Story decisions still work; filler events are paused.'
     : null;
-  const hasGovernment = (state.incumbentGovernment ?? []).length > 0;
+  const governingParties = getGovernmentParties(state);
+  const hasGovernment = governingParties.length > 0;
+  const governingVoteShare = state.pollResults.reduce((total, result) =>
+    governingParties.includes(result.candidate.party) ? total + result.percentage : total, 0);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
@@ -223,8 +226,8 @@ export default function CampaignView() {
                     {roleMeta.label}
                   </span>
                   {hasGovernment && approval !== undefined ? (
-                    <span className="font-mono text-[11px] text-slate-200" title="Approval affects votes for governing parties at the next poll">
-                      APPROVAL {Math.round(approval)}%
+                    <span className="font-mono text-[11px] text-slate-200" title="Approval affects the next poll. At 50% it gives neither a boost nor a penalty.">
+                      PUBLIC APPROVAL {Math.round(approval)}%
                       {Math.abs(approvalDelta) >= 0.05 && (
                         <span className={approvalDelta > 0 ? 'text-green-400 ml-1' : 'text-red-400 ml-1'}>
                           {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
@@ -235,6 +238,12 @@ export default function CampaignView() {
                     <span className="font-mono text-[10px] text-slate-400">CARETAKER</span>
                   )}
                 </div>
+                {hasGovernment && state.pollResults.length > 0 && (
+                  <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-300">
+                    <span>GOVERNMENT VOTE SHARE</span>
+                    <span>{governingVoteShare.toFixed(1)}%</span>
+                  </div>
+                )}
                 {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
                   <p className="mt-1 text-[11px] text-slate-300">Government turmoil cost {state.governmentShockThisWeek} approval points this week.</p>
                 )}
