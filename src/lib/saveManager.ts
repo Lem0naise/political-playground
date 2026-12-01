@@ -192,6 +192,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : undefined,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
+        pastPollingTerms: Array.isArray(base.pastPollingTerms)
+            ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
+                && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5) as GameState['pastPollingTerms']
+            : [],
         activeTrend: Array.isArray(base.activeTrend) ? base.activeTrend as GameState['activeTrend'] : [],
         trendHistory: Array.isArray(base.trendHistory) ? base.trendHistory as GameState['trendHistory'] : [],
         nextTrendPoll: typeof base.nextTrendPoll === 'number' ? base.nextTrendPoll : null,

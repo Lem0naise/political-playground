@@ -389,6 +389,7 @@ export interface GameState {
   incumbentGovernment?: string[];
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
+  pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][] }[];
   activeTrend: ActiveTrend[];
   trendHistory: ActiveTrend[];
   nextTrendPoll: number | null;

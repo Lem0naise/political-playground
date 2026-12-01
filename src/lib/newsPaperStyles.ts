@@ -350,7 +350,8 @@ export function matchPaperStyle(name: string): NewsPaperStyle {
 export function getPaperAssignment(
   eventVariables: any,
   country: string | undefined,
-  seed: string
+  seed: string,
+  excludedNames?: ReadonlySet<string>
 ): PaperAssignment {
   const countryKey = country ?? '';
   let countryPapers: string[] = [];
@@ -382,7 +383,9 @@ export function getPaperAssignment(
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  const name = countryPapers[Math.abs(hash) % countryPapers.length];
+  const unused = excludedNames ? countryPapers.filter(name => !excludedNames.has(name)) : countryPapers;
+  const pool = unused.length ? unused : countryPapers;
+  const name = pool[Math.abs(hash) % pool.length];
   const style = matchPaperStyle(name);
   return { name, style, lean: matchPaperLean(name, style.key) };
 }

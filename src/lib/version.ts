@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.0.0',
+    date: '2026-12-01',
+    changes: [
+      'Polling graphs show all parties by default and can include up to five previous terms.',
+      'Assigned distinct newspaper mastheads to post-election headlines when enough outlets are available.',
+      'Moved the campaign save and export controls below the party ideology map, with a Discord link alongside them.',
+    ],
+  },
+  {
     version: '4.13.0',
     date: '2026-12-01',
     changes: [

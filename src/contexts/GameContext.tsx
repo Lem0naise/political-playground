@@ -44,6 +44,7 @@ import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
 import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManager';
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
+import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { recordGovernmentHistory } from '@/lib/pollingHistory';
 
 interface GameContextType {
@@ -623,6 +624,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         }))
       ];
 
+      const usedPapers = new Set<string>();
+      for (const item of allGovNews) {
+        const paper = getPaperAssignment(state.eventVariables, state.country, item.id, usedPapers);
+        item.paperName = paper.name;
+        item.paperKey = paper.style.key;
+        usedPapers.add(paper.name);
+      }
+
       // A returning government carries a little of its old standing; a change of
       // lead party starts from a clean slate.
       const previousLead = (state.incumbentGovernment ?? [])[0];
@@ -650,6 +659,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         currentPoll: 0,
         pollResults: [],
         pollingHistory: [],
+        pastPollingTerms: [...(state.pastPollingTerms ?? []), ...(state.pollingHistory.length
+          ? [{ polls: state.pollingHistory, blocs: state.blocStatsHistory }] : [])].slice(-5),
         initialPollResults: initialPolls,
         previousPollResults: initialPolls,
         politicalNews: allGovNews,

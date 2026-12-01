@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
+import { exportSaveGame } from '@/lib/saveManager';
 import { EventChoice, VALUES, PoliticalValueKey, STANDING_PER_POINT } from '@/types/game';
 import PollResults from './PollResults';
 import EventModal from './EventModal';
@@ -15,7 +16,14 @@ import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
 
 export default function CampaignView() {
-  const { state, actions } = useGame();
+  const { state, actions, autosaveStatus } = useGame();
+  const saveStatus: Record<typeof autosaveStatus, string> = {
+    idle: '',
+    saving: 'Saving campaign…',
+    saved: 'Saved on this device',
+    failed: 'Autosave could not write to browser storage. Export a save file to keep this progress.',
+    conflict: 'This campaign was saved in another tab. Export a save file to keep your progress in this tab.',
+  };
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
   const [showPollingGraph, setShowPollingGraph] = useState(false);
@@ -331,7 +339,17 @@ export default function CampaignView() {
           </div>
         </div>
 
-        <div className="text-center text-xs text-slate-400 space-y-1 mt-10">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-3 text-sm text-slate-300">
+          <span role="status">{saveStatus[autosaveStatus]}</span>
+          <button type="button" className="setup-secondary px-3 py-1 text-sm" onClick={() => exportSaveGame(state)}>
+            Export save file
+          </button>
+          <a href="https://discord.gg/Chjh4VhpEf" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
+            Join Discord
+          </a>
+        </div>
+
+        <div className="text-center text-xs text-slate-400 space-y-1 mt-6">
           <p>Political Playground © 2025-2026</p>
           <p>Fictional election simulator.</p>
           <p>Created by <a href="https://indigo.spot">Indigo Nolan</a></p>
