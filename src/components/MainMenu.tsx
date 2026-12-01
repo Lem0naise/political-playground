@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
 import { analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
+import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame } from '@/lib/saveManager';
 import { VERSION } from '@/lib/version';
@@ -33,10 +34,9 @@ export default function MainMenu({
   const fileInput = useRef<HTMLInputElement>(null);
 
   const filteredCountries = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return countryEntries.filter(([key, country]) =>
-      `${key} ${country.hos}`.toLowerCase().includes(query)
-    );
+    const query = normalizeCountrySearch(search);
+    if (!query) return countryEntries;
+    return countryEntries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
   }, [countryEntries, search]);
   const country = countries?.[selectedCountry];
 

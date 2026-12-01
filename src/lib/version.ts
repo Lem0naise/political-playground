@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.8.3',
+    date: '2026-12-01',
+    changes: [
+      'The option to form a coalition appears above the final election statistics.',
+      'Country search recognises alternate names, abbreviations, and local spellings.',
+    ],
+  },
+  {
     version: '4.8.2',
     date: '2026-12-01',
     changes: [

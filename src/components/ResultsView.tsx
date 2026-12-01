@@ -81,6 +81,14 @@ export default function ResultsView() {
           </h1>
           <h2 className="text-lg sm:text-xl text-white mb-1">{state.country.toUpperCase()}</h2>
           {state.snapElection && <p className="text-sm text-slate-300">Election held in week {state.currentPoll}.</p>}
+          {needsCoalition && !coalitionComplete && (
+            <button
+              onClick={actions.startCoalitionFormation}
+              className="my-2 px-6 py-3 bg-orange-600 hover:bg-orange-700 border border-orange-500 text-white font-bold rounded-lg transition-colors"
+            >
+              Form Coalition Government
+            </button>
+          )}
           <div className="flex items-center justify-center gap-4 text-sm text-slate-300 mt-2">
             <span>TURNOUT: <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span></span>
             <span>•</span>
@@ -594,14 +602,6 @@ export default function ResultsView() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 py-4">
-          {(needsCoalition && !coalitionComplete) && (
-            <button
-              onClick={actions.startCoalitionFormation}
-              className="px-6 py-3 bg-orange-600 hover:bg-orange-700 border border-orange-500 text-white font-bold rounded-lg transition-colors"
-            >
-              Form Coalition Government
-            </button>
-          )}
           {(!needsCoalition || coalitionComplete) && (
             <button
               onClick={handleContinueCampaign}
