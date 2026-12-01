@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import {
-  assessPartner, availableCabinetPositions, cabinetWeight, preferredMinistries, TOTAL_CABINET_WEIGHT,
+  assessPackage, assessPartner, availableCabinetPositions, cabinetWeight, preferredMinistries, TOTAL_CABINET_WEIGHT,
 } from '@/lib/coalitionEngine';
 import { nextMandateParty } from '@/lib/coalitionFlow';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
@@ -11,7 +11,7 @@ import { getElectionWeek } from '@/lib/snapElection';
 import { MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionState, type PollResult } from '@/types/game';
 import CabinetView from './CabinetView';
 
-const panel = 'rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5';
+const panel = 'campaign-board rounded-xl p-4 sm:p-5';
 const button = 'rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50';
 const primary = `${button} bg-yellow-400 text-slate-950 hover:bg-yellow-300`;
 const secondary = `${button} border border-slate-600 bg-slate-700 text-slate-100 hover:bg-slate-600`;
@@ -22,12 +22,13 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
   const current = coalition.currentCoalitionPercentage;
   return (
     <section className={panel}>
-      <h2 className="font-semibold text-slate-100">Current Coalition Strength</h2>
-      <p className="my-2 text-sm text-slate-300">
-        <strong className="text-white">{current.toFixed(1)}%</strong> combined vote share · {current > MAJORITY_THRESHOLD
-          ? 'Majority secured' : 'More than 50% needed'}
-      </p>
-      <div className="relative flex h-4 overflow-hidden rounded bg-slate-700" aria-hidden="true">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div><h2 className="text-sm font-medium text-slate-300">Current Coalition Strength</h2>
+          <strong className="text-3xl font-bold tabular-nums text-white">{current.toFixed(1)}%</strong>
+        </div>
+        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured' : 'More than 50% needed'}</p>
+      </div>
+      <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
           <div key={party.id} style={{ width: `${percentages[party.party] ?? 0}%`, backgroundColor: party.colour }} />
         ))}
@@ -65,12 +66,11 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   const [positions, setPositions] = useState(initial);
   const counter = !!offer;
   const lead = coalition.coalitionPartners[0];
-  const fit = assessPartner(coalition, partner, pollResults);
+  const fit = assessPackage(coalition, partner, pollResults, positions);
   const preferences = preferredMinistries(partner);
   const weight = cabinetWeight(positions);
   const initialWeight = cabinetWeight(initial);
   const hasChanges = [...positions].sort().join('|') !== [...initial].sort().join('|');
-  const remaining = TOTAL_CABINET_WEIGHT - fit.allocatedWeight - weight;
   const tooExpensive = weight > fit.budget;
   const expectedShare = Math.round(fit.targetWeight / TOTAL_CABINET_WEIGHT * 100);
   const offeredShare = Math.round(weight / TOTAL_CABINET_WEIGHT * 100);
@@ -95,20 +95,21 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
         <p className="mt-2 text-sm text-slate-300">
           {partner.party} prioritises {preferences.map(name => formatCabinetPosition(name, officeTitle)).join(', ')}.
         </p>
-        <div className="mt-4 rounded-lg bg-slate-900/70 p-3 text-sm text-slate-300">
-          <p><strong className="text-slate-100">{weight} of {TOTAL_CABINET_WEIGHT}</strong> cabinet weight in this package ({offeredShare}%)</p>
-          <p>{partner.party} would bring {expectedShare}% of the coalition’s votes. {remaining} cabinet weight remains unallocated.</p>
-          {counter && <p>Original offer was worth {initialWeight} cabinet weight.</p>}
+        <div className="mt-4 rounded-lg border border-slate-600 bg-slate-950/50 p-3 text-sm text-slate-300">
+          <p><strong className="text-slate-100">{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
+          <p>{partner.party} would bring {expectedShare}% of the coalition’s votes.</p>
+          {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
+          {!counter && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to ask for more influence.</p>}
           {tooExpensive && <p className="mt-1 text-amber-200">{counter
             ? 'This asks for more cabinet control than the lead party is likely to concede.'
             : 'Keep more cabinet control or save ministries for another partner.'}</p>}
         </div>
-        <ul className="mt-3 divide-y divide-slate-700">
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {available.map(office => {
             const count = positions.filter(position => position === office.name).length;
             const label = formatCabinetPosition(office.name, officeTitle);
             return (
-              <li key={office.name} className="flex items-center justify-between gap-3 py-2">
+              <li key={office.name} className={`flex items-center justify-between gap-2 rounded-lg border p-2 ${count ? 'border-amber-400/70 bg-amber-950/30' : 'border-slate-700 bg-slate-800/50'}`}>
                 <span className="text-sm text-slate-100">{label}
                   <span className="ml-2 text-xs text-slate-400">{office.importance} weight{preferences.includes(office.name) && ' · Priority'}</span>
                 </span>
@@ -198,21 +199,21 @@ export default function CoalitionFormation() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white sm:p-6">
       <div className="mx-auto max-w-6xl space-y-4">
-        <header className="text-center">
-          <h1 className="campaign-status text-2xl font-bold sm:text-4xl">Coalition Formation</h1>
+        <header className="border-b border-amber-300/35 pb-4">
+          <h1 className="newspaper-header text-3xl font-bold sm:text-5xl">Coalition Formation</h1>
           <p className="mt-1 text-sm text-slate-300">
             {handoff ? 'Negotiations have ended' : coalition.isPlayerLead ? 'You are leading negotiations' : `${lead.party} is leading negotiations`}
           </p>
         </header>
         <CoalitionStrength coalition={coalition} pollResults={state.pollResults} />
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className={panel} aria-labelledby="coalition-news-heading">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section className={`${panel} ${handoff ? '' : 'order-2'}`} aria-labelledby="coalition-news-heading">
             <h2 id="coalition-news-heading" className="font-semibold">Coalition News</h2>
             <div role="status" aria-atomic="true">
               {latest && (
-                <article className="mt-3 rounded-lg border border-amber-500/40 bg-slate-900 p-4">
+                <article className="mt-3 border-y border-amber-300/35 py-3">
                   <p className="text-xs uppercase tracking-wide text-amber-200">{latest.paperName}</p>
-                  <h3 className="mt-1 text-lg font-semibold">{latest.text}</h3>
+                  <h3 className="newspaper-header mt-1 text-xl leading-tight">{latest.text}</h3>
                   {latest.detail && <p className="mt-1 text-sm text-slate-300">{latest.detail}</p>}
                 </article>
               )}
@@ -233,16 +234,16 @@ export default function CoalitionFormation() {
               <>
                 <h2 className="font-semibold">{offer.final ? 'Final cabinet terms' : `Cabinet offer from ${lead.party}`}</h2>
                 <p className="mt-2 text-sm text-slate-300">
-                  {offeredPartner.party} would receive {cabinetWeight(offer.positions)} of {TOTAL_CABINET_WEIGHT} cabinet weight.
+                  {offeredPartner.party} would receive {Math.round(cabinetWeight(offer.positions) / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.
                 </p>
                 {offerFit && <p className="mt-1 text-sm text-slate-300">
                   {offerFit.compatibility.toFixed(0)}% policy fit · Biggest disagreement is over {offerFit.issue}.
                   {offerFit.pivotal && ' Accepting would secure a majority.'}
                 </p>}
-                <ul className="my-3 list-inside list-disc text-sm text-slate-100">
+                <ul className="my-3 flex flex-wrap gap-2 text-sm text-slate-100">
                   {[...new Set(offer.positions)].map(office => {
                     const count = offer.positions.filter(position => position === office).length;
-                    return <li key={office}>{formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}</li>;
+                    return <li key={office} className="rounded border border-slate-600 bg-slate-950/40 px-2 py-1">{formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}</li>;
                   })}
                 </ul>
                 <div className="flex flex-wrap gap-2">
@@ -256,7 +257,10 @@ export default function CoalitionFormation() {
             ) : !handoff ? (
               <>
                 <h2 className="font-semibold">{coalition.isPlayerLead ? 'Potential Partners' : 'Remaining Parties'}</h2>
-                <p className="mt-1 text-sm text-slate-300">{availableWeight} cabinet weight available</p>
+                <p className="mt-1 text-sm text-slate-300">{Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.</p>
+                {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && <p className="mt-1 text-xs text-slate-400">
+                  If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.
+                </p>}
                 {phase === 'reviewing' && <p className="mt-2 text-sm text-amber-200">The parties are reviewing the terms.</p>}
                 <ul className="mt-3 max-h-96 space-y-2 overflow-auto">
                   {coalition.availablePartners.map(partner => {
@@ -264,7 +268,7 @@ export default function CoalitionFormation() {
                     return (
                       <li key={partner.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/60 p-3">
                         <div>
-                          <span className="font-semibold">{partner.party}{partner.is_player && ' · You'}</span>
+                          <span className="font-semibold"><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partner.colour }} />{partner.party}{partner.is_player && ' · You'}</span>
                           <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% vote · {fit.compatibility.toFixed(0)}% policy fit
                             {fit.redLine ? ` · Won’t negotiate over ${fit.issue}` : fit.pivotal ? ' · Could secure a majority' : ''}
                           </p>

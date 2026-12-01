@@ -6,6 +6,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.12.1',
+    date: '2026-12-01',
+    changes: [
+      'Coalition partners bargain for cabinet influence that reflects their vote share. An unassigned deputy post goes to the largest substantial junior partner.',
+      'Party split headlines match the leaders of the successor and rebel wings.',
+    ],
+  },
+  {
+    version: '4.12.0',
+    date: '2026-12-01',
+    changes: ['Polling graphs can compare government approval and vote share, track voter blocs, and filter parties and weeks.'],
+  },
+  {
     version: '4.11.0',
     date: '2026-12-01',
     changes: [

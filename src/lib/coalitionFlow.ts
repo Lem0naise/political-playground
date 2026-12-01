@@ -1,5 +1,5 @@
 import {
-  assessPackage, assessPartner, buildCabinetOffer, fillCabinet, formationApprovalPenalty, isValidPackage,
+  allocateCoalitionCabinet, assessPackage, assessPartner, buildCabinetOffer, formationApprovalPenalty, isValidPackage,
 } from '@/lib/coalitionEngine';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
@@ -115,7 +115,9 @@ function finish(state: GameState, coalition: CoalitionState, minority: boolean):
     coalitionPartners: members,
     currentCoalitionPercentage: minority ? rankedResults(state)[0].percentage : coalition.currentCoalitionPercentage,
     availablePartners: [],
-    cabinetAllocations: fillCabinet(minority ? {} : coalition.cabinetAllocations, winner.party),
+    cabinetAllocations: allocateCoalitionCabinet({
+      ...coalition, coalitionPartners: members, cabinetAllocations: minority ? {} : coalition.cabinetAllocations,
+    }, state.pollResults),
     offer: undefined, review: undefined,
     negotiationPhase: 'complete',
   };
@@ -216,10 +218,11 @@ function proposePackage(state: GameState, coalition: CoalitionState, partner: Ca
   const counter = terms.appeal >= 66 ? buildCabinetOffer(coalition, partner, state.pollResults, positions) : undefined;
   if (counter && assessPackage(coalition, partner, state.pollResults, counter).acceptable) {
     return queueReview(state, coalition, { ...offer, positions: counter, final: true }, 'offer',
-      `${partner.party} wants a stronger cabinet package before it will join.`, now, headline);
+      `${partner.party} is asking for a share of the cabinet that reflects the votes it brings.`, now, headline);
   }
   return queueReview(state, coalition, offer, 'declined',
-    `${partner.party} judged the ministries on offer insufficient to bridge differences over ${terms.issue}.`, now, headline);
+    terms.fair ? `${partner.party} judged the ministries on offer insufficient to bridge differences over ${terms.issue}.`
+      : `${partner.party} said the package gave it too little influence for the votes it brings.`, now, headline);
 }
 
 function counterPackage(state: GameState, coalition: CoalitionState, partner: Candidate, offer: CoalitionOffer, positions: string[], now: number) {

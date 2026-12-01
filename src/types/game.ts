@@ -148,9 +148,13 @@ export interface PollResult {
 export interface PollingSnapshot {
   week: number;
   percentages: Record<string, number>;
+  approval?: number | null;
+  governmentVoteShare?: number | null;
+  governmentEvents?: string[];
 }
 
 export interface BlocStatistics {
+  week?: number;
   blocId: string;
   blocName: string;
   size: number;

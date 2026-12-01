@@ -1748,6 +1748,7 @@ export function conductPoll(
           .join(' ');
 
         blocStats.push({
+          week: pollIteration,
           blocId: bloc.id,
           blocName,
           size: actualVoters,
@@ -2167,7 +2168,11 @@ export function checkForPartySplit(
     if (Math.random() >= splitChance * SPLIT_CHANCE_MULTIPLIER) continue;
 
     const originalLeader = candidate.name;
-    const newLeader = generateLeaderName(eventVariables, country);
+    let newLeader = generateLeaderName(eventVariables, country);
+    for (let attempt = 0; attempt < 3 && newLeader === originalLeader; attempt++) {
+      newLeader = generateLeaderName(eventVariables, country);
+    }
+    if (newLeader === originalLeader) continue;
 
     // Prefer the semantic fracture (drift / voter split / defining axis), but skip
     // to the next-best axis if the party sits too close to a value wall to show a
@@ -2259,15 +2264,8 @@ export function checkForPartySplit(
     }
 
     // --- FULL SPLIT ---
-    // Parent dissolves; two wings form, split over one named issue.
+    // The mantle wing retains the old leader. The rebel founds the rival party.
     const { mantle, rebel, issue, wing } = generateSplitNames(nameContext, candidate.party, fracture);
-    const keepOriginalOnFirst = Math.random() < 0.5;
-    const leader1 = keepOriginalOnFirst ? originalLeader : newLeader;
-    const leader2 = keepOriginalOnFirst ? newLeader : originalLeader;
-
-    const mantleIsFirst = Math.random() < 0.5;
-    const firstWing = { name: mantleIsFirst ? mantle : rebel, vals: mantleIsFirst ? mantleVals : rebelVals };
-    const secondWing = { name: mantleIsFirst ? rebel : mantle, vals: mantleIsFirst ? rebelVals : mantleVals };
 
     const splitShare = 0.3 + Math.random() * 0.4;
     const newId1 = Math.max(...candidates.map(c => c.id), 0) + 1;
@@ -2275,16 +2273,16 @@ export function checkForPartySplit(
     const secondColour = generateDistinctColour([...usedColours, firstColour]);
 
     const splinter1: Candidate = {
-      id: newId1, name: leader1, party: firstWing.name,
-      colour: firstColour, is_player: false, vals: firstWing.vals,
+      id: newId1, name: originalLeader, party: mantle,
+      colour: firstColour, is_player: false, vals: mantleVals,
       poll_percentage: currentPct * splitShare,
       swing: candidate.swing || 0,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
       nascent_penalty: 1500
     };
     const splinter2: Candidate = {
-      id: newId1 + 1, name: leader2, party: secondWing.name,
-      colour: secondColour, is_player: false, vals: secondWing.vals,
+      id: newId1 + 1, name: newLeader, party: rebel,
+      colour: secondColour, is_player: false, vals: rebelVals,
       poll_percentage: currentPct * (1 - splitShare),
       swing: candidate.swing || 0,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
@@ -2298,8 +2296,8 @@ export function checkForPartySplit(
       oldParty: candidate.party,
       splinter1: splinter1.party,
       splinter2: splinter2.party,
-      leader1,
-      leader2,
+      leader1: splinter1.name,
+      leader2: splinter2.name,
       issue,
       wing,
     };

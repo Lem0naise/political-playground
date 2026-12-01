@@ -15,6 +15,8 @@ export function coalitionPolicyGap(first: Candidate, second: Candidate) {
 
 export const TOTAL_CABINET_WEIGHT = Object.values(CABINET_POSITIONS)
   .reduce((sum, position) => sum + position.importance * position.max_slots, 0);
+const DEPUTY = 'Deputy Prime Minister';
+const JUNIOR = 'Junior Ministers';
 
 export function cabinetWeight(positions: readonly string[]): number {
   return positions.reduce((sum, position) => sum + (CABINET_POSITIONS[position]?.importance ?? 0), 0);
@@ -57,6 +59,14 @@ export function preferredMinistries(party: Candidate) {
 const shareOf = (results: PollResult[], party: Candidate) =>
   results.find(result => result.candidate.id === party.id)?.percentage ?? 0;
 
+export function allocateCoalitionCabinet(coalition: CoalitionState, results: PollResult[]) {
+  const [leader, ...partners] = coalition.coalitionPartners;
+  const allocations = coalition.cabinetAllocations;
+  const largest = [...partners].sort((a, b) => shareOf(results, b) - shareOf(results, a))[0];
+  const deputy = largest && shareOf(results, largest) >= 10 && !allocations[DEPUTY]?.length ? largest : undefined;
+  return fillCabinet(deputy ? { ...allocations, [DEPUTY]: [deputy.party] } : allocations, leader.party);
+}
+
 const allocatedPositions = (coalition: CoalitionState) => Object.entries(coalition.cabinetAllocations)
   .flatMap(([office, holders]) => holders.map(() => office));
 
@@ -71,6 +81,9 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
   const leadShare = combinedShare > 0 ? shareOf(results, coalition.coalitionPartners[0]) / combinedShare : 0;
   const allocatedWeight = cabinetWeight(allocatedPositions(coalition));
   const targetWeight = TOTAL_CABINET_WEIGHT * mandateShare;
+  const proportionalWeight = TOTAL_CABINET_WEIGHT * partnerShare / Math.max(MAJORITY_THRESHOLD, combinedShare);
+  const minimumWeight = Math.ceil(proportionalWeight * 0.55);
+  const minimumMinistries = partnerShare >= 18 ? 3 : partnerShare >= 10 ? 2 : 0;
   // Leave room for the lead party and for future partners when a deal is short of a majority.
   const leadReserve = TOTAL_CABINET_WEIGHT * Math.max(0.25, leadShare - 0.18);
   const futureReserve = pivotal ? 0 : TOTAL_CABINET_WEIGHT * 0.12;
@@ -83,7 +96,7 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
 
   return {
     ...leadGap, redLine, combinedFit, partnerShare, combinedShare, pivotal,
-    targetWeight, budget, canApproach, allocatedWeight,
+    targetWeight, proportionalWeight, minimumWeight, minimumMinistries, budget, canApproach, allocatedWeight,
     rank: combinedFit + (pivotal ? 14 : 0) + Math.min(partnerShare, 30) * 0.45 - targetWeight * 0.13,
   };
 }
@@ -94,8 +107,10 @@ export function assessPackage(coalition: CoalitionState, partner: Candidate, res
   const preferred = preferredMinistries(partner).filter(office => positions.includes(office));
   const generosity = Math.min(35, weight / Math.max(20, partnerFit.targetWeight) * 24);
   const appeal = partnerFit.combinedFit + generosity + preferred.length * 4 + (partnerFit.pivotal ? 3 : 0);
+  const ministryCount = new Set(positions.filter(office => office !== JUNIOR && CABINET_POSITIONS[office])).size;
+  const fair = weight >= partnerFit.minimumWeight && ministryCount >= partnerFit.minimumMinistries;
   return { ...partnerFit, weight, appeal, affordable: weight <= partnerFit.budget,
-    acceptable: !partnerFit.redLine && appeal >= 86 };
+    fair, acceptable: fair && !partnerFit.redLine && appeal >= 86 };
 }
 
 /** Build a realistic package from available ministries, keeping any counteroffer focused on portfolios. */
@@ -106,6 +121,7 @@ export function buildCabinetOffer(
   if (fit.redLine) return undefined;
   const priorities = preferredMinistries(partner);
   const offices = availableCabinetPositions(coalition.cabinetAllocations)
+    .filter(office => office.name !== DEPUTY)
     .sort((a, b) => Number(priorities.includes(b.name)) - Number(priorities.includes(a.name)) || b.importance - a.importance);
   const positions = [...minimum];
   let weight = cabinetWeight(positions);
@@ -113,9 +129,10 @@ export function buildCabinetOffer(
     if (positions.includes(office.name) || weight + office.importance > fit.budget) continue;
     positions.push(office.name);
     weight += office.importance;
-    if (assessPackage(coalition, partner, results, positions).acceptable) return positions;
+    const terms = assessPackage(coalition, partner, results, positions);
+    if (terms.acceptable && (minimum.length > 0 || weight >= fit.proportionalWeight * 0.72)) return positions;
   }
-  return positions.length > minimum.length ? positions : undefined;
+  return positions.length > minimum.length && assessPackage(coalition, partner, results, positions).fair ? positions : undefined;
 }
 
 /** A modest formation effect for ideological divisions and disproportionate junior control. */

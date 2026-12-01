@@ -44,6 +44,7 @@ import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
 import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManager';
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
+import { recordGovernmentHistory } from '@/lib/pollingHistory';
 
 interface GameContextType {
   state: GameState;
@@ -122,7 +123,7 @@ const initialState: GameState = {
   weeksInGovernment: 0
 };
 
-function gameReducer(state: GameState, action: GameAction): GameState {
+function reduceGame(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SET_COUNTRY':
       if (state.country === action.payload.country) {
@@ -742,6 +743,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     default:
       return state;
   }
+}
+
+function gameReducer(state: GameState, action: GameAction): GameState {
+  const next = reduceGame(state, action);
+  return next === state || action.type === 'SET_EVENT_VARIABLES' ? next
+    : recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next);
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);

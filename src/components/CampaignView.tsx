@@ -339,14 +339,11 @@ export default function CampaignView() {
         </div>
 
       </div>
-      {showPollingGraph && (
-        <PollingGraphModal
+      <PollingGraphModal
           open={showPollingGraph}
           onClose={() => setShowPollingGraph(false)}
-          history={state.pollingHistory}
-          candidates={state.candidates}
+          state={state}
         />
-      )}
     </div>
   );
 }
