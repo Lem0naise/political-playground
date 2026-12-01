@@ -1,4 +1,4 @@
-import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, NEW_PARTY_VALUE_NOISE, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
+import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
 
 import {
   BLOC_REACTION_TEMPLATES,
@@ -26,6 +26,8 @@ import {
   resolvePartyNameLexicon,
   type PartyNameContext,
 } from '@/lib/partyNames';
+
+import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
 
 import countriesDataRaw from '../../public/data/countries.json';
 const countriesData = countriesDataRaw as Record<string, any>;
@@ -99,6 +101,18 @@ export function generateLeaderName(eventVariables: any, country: string): string
   return `${first} ${last}`;
 }
 
+interface LeadershipResignation {
+  party: string;
+  leader: string;
+}
+
+interface LeadershipChanges {
+  candidates: Candidate[];
+  news: string[];
+  resignations: LeadershipResignation[];
+  playerCrisisEvent: Event | null;
+}
+
 export function checkForLeadershipChanges(
   candidates: Candidate[],
   initialPollResults: Record<string, number>,
@@ -107,8 +121,9 @@ export function checkForLeadershipChanges(
   country: string,
   incumbentGovernment?: string[],
   leaderTitle: string = 'Prime Minister',
-): { candidates: Candidate[]; news: string[]; playerCrisisEvent?: Event | null } {
+): LeadershipChanges {
   const news: string[] = [];
+  const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
   const updatedCandidates = candidates.map(candidate => {
 
@@ -147,6 +162,7 @@ export function checkForLeadershipChanges(
       if (Math.random() < leadershipChangeProb) {
         const oldName = candidate.name;
         const newName = generateLeaderName(eventVariables, country);
+        if (newName === oldName) return candidate;
 
 
         // Slightly reset base utility modifier to give the new leader a chance
@@ -228,6 +244,7 @@ export function checkForLeadershipChanges(
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
 
 
+        resignations.push({ party: candidate.party, leader: oldName });
         return {
           ...candidate,
           name: newName,
@@ -257,7 +274,7 @@ export function checkForLeadershipChanges(
     return candidate;
   });
 
-  return { candidates: updatedCandidates, news, playerCrisisEvent };
+  return { candidates: updatedCandidates, news, resignations, playerCrisisEvent };
 }
 
 export function checkPostElectionLeadershipChanges(
@@ -269,8 +286,9 @@ export function checkPostElectionLeadershipChanges(
   eventVariables: any,
   country: string,
   leaderTitle: string = 'Prime Minister'
-): { candidates: Candidate[]; news: string[]; playerCrisisEvent?: Event | null } {
+): LeadershipChanges {
   const news: string[] = [];
+  const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
 
   const updatedCandidates = candidates.map(candidate => {
@@ -305,6 +323,7 @@ export function checkPostElectionLeadershipChanges(
       // Failed the leadership survival roll
       const oldName = candidate.name;
       const newName = generateLeaderName(eventVariables, country);
+      if (newName === oldName) return candidate;
 
       if (candidate.is_player) {
         const titles = [
@@ -367,7 +386,7 @@ export function checkPostElectionLeadershipChanges(
         if (isGovLeader) {
           newsOptions = [
             `ELECTION SHOCK: ${leaderTitle} ${oldName} resigns following defeat`,
-            `${leaderTitle} ${oldName} steps down; ${newName} to lead ${candidate.party} in opposition`,
+            `${leaderTitle} ${oldName} steps down; ${newName} to lead ${candidate.party}${isInGov ? '' : ' in opposition'}`,
             `END OF AN ERA: ${oldName} resigns as ${leaderTitle} following bruising election`,
             `${candidate.party} selects ${newName} as new leader to replace outgoing ${leaderTitle} ${oldName}`,
             `REVOLT: ${candidate.party} ousts ${leaderTitle} ${oldName} after election disaster; ${newName} in`
@@ -378,6 +397,7 @@ export function checkPostElectionLeadershipChanges(
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
 
+        resignations.push({ party: candidate.party, leader: oldName });
         return {
           ...candidate,
           name: newName,
@@ -416,7 +436,7 @@ export function checkPostElectionLeadershipChanges(
     return candidate;
   });
 
-  return { candidates: updatedCandidates, news, playerCrisisEvent };
+  return { candidates: updatedCandidates, news, resignations, playerCrisisEvent };
 }
 
 const TREND_INTERVAL_MIN = 2;
@@ -1257,34 +1277,9 @@ function softmaxPick(utilities: number[], beta: number): number {
   return exps.length - 1;
 }
 
-// Build normalized salience weights for a voter (sum to number of axes)
 function salienceWeightsForVoter(voterIndex: number, country?: Country): number[] {
-  const n = VALUES.length;
-  const w = new Array(n).fill(1);
-
-  if (!country?.blocs || !VOTER_BLOC_IDS) return w;
-  const bi = VOTER_BLOC_IDS[voterIndex] ?? -1;
-  if (bi < 0) return w;
-
-  const bloc = country.blocs[bi];
-  const s = bloc?.salience as Partial<PoliticalValues> | undefined;
-  if (!s) return w;
-
-  for (let i = 0; i < n; i++) {
-    const key = VALUES[i];
-    const sv = (s as any)[key];
-    if (typeof sv === 'number' && Number.isFinite(sv)) {
-      w[i] = Math.max(0, sv);
-    } else {
-      w[i] = 1;
-    }
-  }
-
-  const sum = w.reduce((a, b) => a + b, 0);
-  if (sum <= 0) return new Array(n).fill(1);
-  const scale = n / sum; // normalize so average weight is 1
-  for (let i = 0; i < n; i++) w[i] *= scale;
-  return w;
+  const blocIndex = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
+  return normalizedSalienceWeights(country?.blocs?.[blocIndex]?.salience);
 }
 
 export function generateVotingData(country: Country): number[][] {
@@ -1368,7 +1363,14 @@ export function generateVotingData(country: Country): number[][] {
   return data;
 }
 
-export function voteForCandidate(voterIndex: number, candidates: Candidate[], data: number[][], country?: Country, applyLoyalty: boolean = true): number | null {
+export function voteForCandidate(
+  voterIndex: number,
+  candidates: Candidate[],
+  data: number[][],
+  country?: Country,
+  applyLoyalty = true,
+  utilityAdjustments?: ReadonlyMap<number, number>
+): number | null {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
 
@@ -1394,6 +1396,7 @@ export function voteForCandidate(voterIndex: number, candidates: Candidate[], da
 
     // Utility: proximity (negative weighted loss) + gentle popularity + optional swing + loyalty + nascent penalty
     let u = -weightedLoss + (cand.base_utility_modifier || 0) - (cand.nascent_penalty || 0);
+    u += utilityAdjustments?.get(cand.id) ?? 0;
     if (cand.swing) {
       u += (cand.swing * 5) * Math.abs(cand.swing * 5);
     }
@@ -1600,7 +1603,8 @@ export function conductPoll(
   candidates: Candidate[],
   pollIteration: number = 0,
   country?: Country,
-  isMock: boolean = false
+  isMock = false,
+  utilityAdjustments?: ReadonlyMap<number, number>
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
@@ -1641,7 +1645,7 @@ export function conductPoll(
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0);
+    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments);
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
@@ -2107,6 +2111,11 @@ function pickDistinctTemplates(pool: string[], count: number): string[] {
   return shuffled.slice(0, count);
 }
 
+type PartySplitInfo = { oldParty: string; newParties: string[] } & (
+  | { isBreakaway: true }
+  | { isBreakaway: false; successorParty: string }
+);
+
 export function checkForPartySplit(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
@@ -2115,7 +2124,7 @@ export function checkForPartySplit(
   country: string,
   blocStats?: BlocStatistics[],
   countryData?: Country
-): { candidates: Candidate[]; news: string[]; splitInfo?: { oldParty: string; newParties: string[]; isBreakaway: boolean } } {
+): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
 
@@ -2145,7 +2154,7 @@ export function checkForPartySplit(
     }
     if (isCollapsing) splitChance *= 1.6;
 
-    if (Math.random() >= splitChance) continue;
+    if (Math.random() >= splitChance * SPLIT_CHANCE_MULTIPLIER) continue;
 
     const originalLeader = candidate.name;
     const newLeader = generateLeaderName(eventVariables, country);
@@ -2295,7 +2304,12 @@ export function checkForPartySplit(
     return {
       candidates: updatedCandidates,
       news,
-      splitInfo: { oldParty: candidate.party, newParties: [splinter1.party, splinter2.party], isBreakaway: false }
+      splitInfo: {
+        oldParty: candidate.party,
+        newParties: [splinter1.party, splinter2.party],
+        isBreakaway: false,
+        successorParty: mantle,
+      },
     };
   }
 
@@ -2444,20 +2458,13 @@ export function checkForNewPartyFormation(
       eventVariables,
       used: new Set(candidates.map(c => c.party.toLowerCase())),
     };
-    const centerVals = VALUES.map(key => voterBloc.center[key] ?? 0);
+    const newVals = buildEntrantPlatform(countryData, voterBloc, candidates);
     const newPartyName = pickUniqueName(
       nameContext,
-      () => generateNewPartyName(nameContext, centerVals)
+      () => generateNewPartyName(nameContext, newVals)
     );
 
     const newLeaderName = generateLeaderName(eventVariables, country);
-
-    // Noise is small enough that the party still represents the bloc it formed in.
-    const newVals = VALUES.map(key => {
-      const centerVal = voterBloc.center[key] ?? 0;
-      const noise = (Math.random() - 0.5) * 2 * NEW_PARTY_VALUE_NOISE;
-      return Math.max(-100, Math.min(100, Math.round(centerVal + noise)));
-    });
 
     const newId = candidates.length > 0 ? Math.max(...candidates.map(c => c.id)) + 1 : 1;
 

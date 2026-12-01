@@ -1,4 +1,8 @@
-import { GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN } from '@/types/game';
+import { GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
+
+const APPROVAL_UTILITY_PER_POINT = 25;
+const MAX_APPROVAL_UTILITY = 500;
+export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 18;
 
 /**
  * The parties that actually hold office right now. Intersected with the live
@@ -8,7 +12,35 @@ export function getGovernmentParties(state: Pick<GameState, 'incumbentGovernment
   const listed = state.incumbentGovernment ?? [];
   if (listed.length === 0) return [];
   const live = new Set(state.candidates.map(c => c.party));
-  return listed.filter(party => live.has(party));
+  return [...new Set(listed.filter(party => live.has(party)))];
+}
+
+/** Approval influences choice among parties for this ballot only. */
+export function getGovernmentVoteAdjustments(
+  state: Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'candidates'>
+): ReadonlyMap<number, number> | undefined {
+  const utility = ((state.governmentApproval ?? 50) - 50) * APPROVAL_UTILITY_PER_POINT;
+  const adjustment = Math.max(-MAX_APPROVAL_UTILITY, Math.min(MAX_APPROVAL_UTILITY, utility));
+  if (!Number.isFinite(adjustment) || adjustment === 0 || !state.incumbentGovernment?.length) return undefined;
+  const government = new Set(getGovernmentParties(state));
+  const adjustments = new Map<number, number>();
+  for (const candidate of state.candidates) {
+    if (government.has(candidate.party)) adjustments.set(candidate.id, adjustment);
+  }
+  return adjustments.size > 0 ? adjustments : undefined;
+}
+
+export function resignationShock(government: readonly string[], party: string): number {
+  if (government[0] === party) return 12;
+  return government.includes(party) ? 7 : 0;
+}
+
+export function applyGovernmentShock(approval: number, shock: number, charged = 0) {
+  const governmentShockThisWeek = Math.min(MAX_GOVERNMENT_SHOCK_PER_WEEK, charged + shock);
+  return {
+    approval: applyApprovalDelta(approval, charged - governmentShockThisWeek),
+    governmentShockThisWeek,
+  };
 }
 
 /** The party that leads the government (first entry of the incumbent list). */
@@ -128,6 +160,6 @@ export function clampApprovalDelta(delta: number): number {
 }
 
 export function applyApprovalDelta(current: number | undefined, delta: number): number {
-  const base = current ?? 55;
+  const base = current ?? APPROVAL_START;
   return Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, base + delta));
 }

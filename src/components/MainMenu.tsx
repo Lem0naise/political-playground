@@ -166,7 +166,7 @@ export default function MainMenu({
           <h2 className="font-bold text-indigo-100">Join the community</h2>
           <p className="mt-1 text-sm text-slate-300">Chat with players, suggest improvements, or help contribute to the game.</p>
         </div>
-        <a href="https://discord.gg/PQCqbMndRf" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
+        <a href="https://discord.gg/Chjh4VhpEf" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
           Join Discord
         </a>
       </aside>

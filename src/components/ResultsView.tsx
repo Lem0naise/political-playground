@@ -77,9 +77,10 @@ export default function ResultsView() {
         {/* Header */}
         <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 text-center">
           <h1 className="campaign-status text-2xl sm:text-3xl lg:text-4xl font-bold text-yellow-400 mb-2">
-            FINAL ELECTION RESULTS
+            {state.snapElection ? 'SNAP ELECTION RESULTS' : 'FINAL ELECTION RESULTS'}
           </h1>
           <h2 className="text-lg sm:text-xl text-white mb-1">{state.country.toUpperCase()}</h2>
+          {state.snapElection && <p className="text-sm text-slate-300">Election held in week {state.currentPoll}.</p>}
           <div className="flex items-center justify-center gap-4 text-sm text-slate-300 mt-2">
             <span>TURNOUT: <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span></span>
             <span>•</span>

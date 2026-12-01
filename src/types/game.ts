@@ -334,6 +334,14 @@ export interface PendingEventContext {
   headlines?: string[];
 }
 
+export interface SnapElection {
+  calledWeek: number;
+  electionWeek: number;
+  party: string;
+  /** The departing head of government cited in the announcement. */
+  leader: string;
+}
+
 export interface GameState {
   country: string;
   countryData: Country;
@@ -342,6 +350,8 @@ export interface GameState {
   playerCandidate: Candidate | null;
   currentPoll: number;
   totalPolls: number;
+  /** Earlier election deadline for this term, when called. */
+  snapElection?: SnapElection;
   pollResults: PollResult[];
   previousPollResults: Record<string, number>;
   initialPollResults: Record<string, number>;
@@ -401,6 +411,8 @@ export interface GameState {
   governmentApproval?: number;
   /** Previous week's approval, for the ▲▼ delta. */
   previousApproval?: number;
+  /** Approval points charged to political turmoil this poll, including player decisions. */
+  governmentShockThisWeek?: number;
   /** Polls since the current government took office. */
   weeksInGovernment?: number;
 }
@@ -516,8 +528,6 @@ export const TREND_MOMENTUM_MAX = 8;
 export const ADAPTATION_MISMATCH_DIVISOR = 400;
 
 // ── Party life cycle ─────────────────────────────────────────────────────────
-/** Value noise applied to a newly formed party around its bloc centre (was ±50, i.e. meaningless). */
-export const NEW_PARTY_VALUE_NOISE = 12;
 /** A bloc is "under-represented" below this leading-party share, which can spawn a new party. */
 export const NEW_PARTY_MAX_LEADING_SHARE = 24;
 /** A bloc with turnout below this can also spawn a new party (kept low; turnout is usually 0.6–0.9). */
@@ -529,6 +539,8 @@ export const SPLIT_WING_OFFSET_MAX = 24;
 export const SPLIT_OTHER_AXIS_NOISE = 5;
 /** Weeks of polling history used to judge whether a party is in decline. */
 export const SPLIT_TREND_WINDOW = 4;
+/** Applied to each split roll after its size, decline and collapse adjustments. */
+export const SPLIT_CHANCE_MULTIPLIER = 0.65;
 /** Chance an AI merger keeps the surviving party's name instead of a generated one. */
 export const MERGER_KEEP_NAME_CHANCE = 0.4;
 /** Longest generated party name (existing names run 3–40 characters, averaging 16). */

@@ -15,12 +15,15 @@ import { calculatePartyCompatibility, autoAllocateUnfilledCabinetPositions } fro
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
-import { newsItem } from '@/lib/newsroom';
+import { newsItem, snapElectionAnnouncement } from '@/lib/newsroom';
 import { loadEventDeck } from '@/lib/eventDeck';
 import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
 import { loadPartyNameDeck } from '@/lib/partyNames';
 import {
   getGovernmentParties,
+  getGovernmentVoteAdjustments,
+  resignationShock,
+  applyGovernmentShock,
   getPlayerRole,
   displayChoiceText,
   approvalFromChoice,
@@ -30,6 +33,7 @@ import {
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
+import { getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { Country, PartyPreset } from '@/types/game';
 
@@ -191,7 +195,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         is_player: candidate.id === playerId,
       }));
 
-      const { results, blocStats } = conductPoll(votingData, candidates, 1, state.countryData);
+      const { results, blocStats } = conductPoll(
+        votingData, candidates, 1, state.countryData, false, getGovernmentVoteAdjustments(state)
+      );
 
       // Store initial poll results
       const initialResults: Record<string, number> = {};
@@ -220,6 +226,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         initialPollResults: initialResults,
         previousPollResults: initialResults,
         currentPoll: 1,
+        governmentShockThisWeek: 0,
         // Keep any government-formation headlines queued by CONTINUE_CAMPAIGN.
         politicalNews: [seasonNews, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
@@ -249,7 +256,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return nextState;
 
     case 'NEXT_POLL':
-      if (state.currentPoll >= state.totalPolls) return state;
+      if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)) return state;
 
       const stateWithCooldown = state.targetingCooldown
         ? { ...state, targetingCooldown: Math.max(0, state.targetingCooldown - 1) }
@@ -259,6 +266,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'HANDLE_EVENT':
       if (!state.playerCandidate) return state;
+      const change = action.payload.choice.internalAction;
+      if (change?.type === 'CHANGE_LEADER' && state.pendingPlayerEvent !== action.payload.event) return state;
 
       // Create a deep-enough copy of the player candidate to modify
       const updatedPlayerCandidate = cloneCandidate(state.playerCandidate);
@@ -279,8 +288,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       );
 
       const eventNewsToPass = [...eventNews];
-      if (action.payload.choice.internalAction?.type === 'CHANGE_LEADER' && action.payload.choice.internalAction.newName) {
-        updatedPlayerCandidate.name = action.payload.choice.internalAction.newName;
+      const resigned = change?.type === 'CHANGE_LEADER'
+        && Boolean(change.newName) && change.newName !== state.playerCandidate.name;
+      if (resigned && change.newName) {
+        updatedPlayerCandidate.name = change.newName;
         updatedPlayerCandidate.leaderCooldown = 15; // Long cooldown after change
 
         // Reset the utility penalty slightly to give them a fighting chance (matches AI behavior)
@@ -291,7 +302,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           ? (state.previousPollResults[updatedPlayerCandidate.party] || 0)
           : (state.previousPollResults[updatedPlayerCandidate.party] || 0) * 1.2;
 
-        const oldName = action.payload.choice.internalAction.oldName || state.playerCandidate.name;
+        const oldName = change.oldName || state.playerCandidate.name;
         const newName = updatedPlayerCandidate.name;
         const isPostElection = state.currentPoll === 0;
 
@@ -367,6 +378,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           incumbentGovernment: [leadingParty.party],
           governmentApproval: APPROVAL_START,
           previousApproval: APPROVAL_START,
+          governmentShockThisWeek: 0,
           weeksInGovernment: 0
         };
       }
@@ -426,26 +438,44 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         // The aftermath beats already report the decision, so no extra
         // role-narrated line is queued here.
       }
-      const approvalAfterChoice = state.governmentApproval !== undefined
+      const shock = resigned ? resignationShock(govParties, updatedPlayerCandidate.party) : 0;
+      const approvalAfterChoice = state.governmentApproval !== undefined || shock > 0
         ? applyApprovalDelta(state.governmentApproval, approvalTotalDelta)
         : undefined;
+      const governmentShockThisWeek = state.governmentShockThisWeek ?? 0;
+      const turmoil = approvalAfterChoice === undefined
+        ? { approval: undefined, governmentShockThisWeek }
+        : applyGovernmentShock(approvalAfterChoice, shock, governmentShockThisWeek);
+      const snapElection = state.snapElection ?? (
+        resigned && govParties[0] === updatedPlayerCandidate.party && turmoil.approval !== undefined
+          ? scheduleSnapElection(state, {
+              party: updatedPlayerCandidate.party,
+              leader: state.playerCandidate.name,
+            }, turmoil.approval)
+          : undefined
+      );
+      const snapNews = snapElection && !state.snapElection
+        ? [snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData))]
+        : [];
+      const resignationNews = resigned ? [newsItem(eventNewsToPass[eventNewsToPass.length - 1], {
+        priority: 'critical',
+        category: 'leadership',
+        id: `leadership:${state.currentPoll}`,
+      })] : [];
 
       return {
         ...state,
         playerCandidate: updatedPlayerCandidate,
         candidates: candidatesAfterEvent,
         playerEventNews: eventNewsToPass,
-        politicalNews: action.payload.choice.internalAction?.type === 'CHANGE_LEADER'
-          ? [...state.politicalNews, newsItem(eventNewsToPass[eventNewsToPass.length - 1], {
-              priority: 'critical',
-              category: 'leadership',
-              id: `leadership:${state.currentPoll}`,
-            })]
-          : state.politicalNews,
+        politicalNews: [...snapNews, ...state.politicalNews, ...resignationNews],
+        pendingNews: [...(state.pendingNews ?? []), ...snapNews],
         pendingPlayerEvent: null,
         pendingEventContext: null,
         activeStories: storiesAfterEvent,
-        governmentApproval: approvalAfterChoice,
+        governmentApproval: turmoil.approval,
+        governmentShockThisWeek: turmoil.governmentShockThisWeek,
+        snapElection,
         targetedAxis: null,
         targetingCooldown: 3
       };
@@ -502,19 +532,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'RESUME_CAMPAIGN':
       // Return to campaign from a mid-game coalition sequence with the newly formed government
+      if (state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
+        || state.coalitionState?.negotiationPhase !== 'complete') return state;
       return {
         ...state,
         phase: 'campaign',
         incumbentGovernment: state.coalitionState?.coalitionPartners.map(p => p.party) || [],
         governmentApproval: APPROVAL_START,
         previousApproval: APPROVAL_START,
+        governmentShockThisWeek: 0,
         weeksInGovernment: 0,
         pendingEventContext: null,
         coalitionState: undefined // Clear miniscreen state
       };
 
     case 'CONTINUE_CAMPAIGN': {
-      // Move from campaign to results screen (post-election)
+      if (state.phase !== 'results' && (
+        state.phase !== 'coalition' || state.currentPoll < getElectionWeek(state)
+        || state.coalitionState?.negotiationPhase !== 'complete'
+      )) return state;
       // Determine the incumbent government: if coalition is complete, it's the coalition partners, otherwise the single winner
       let governmentParties: string[] = [];
       const isCoalition = state.coalitionState?.negotiationPhase === 'complete';
@@ -629,6 +665,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const seededApproval = continuingGovernment
         ? Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, 50 + 0.3 * ((state.governmentApproval ?? APPROVAL_START) - 50)))
         : 52;
+      const incomingShock = postElecChanges.resignations.reduce(
+        (shock, resignation) => shock + resignationShock(governmentParties, resignation.party),
+        0
+      );
+      const turmoil = applyGovernmentShock(seededApproval, incomingShock);
 
       return {
         ...state,
@@ -644,9 +685,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         previousPollResults: initialPolls,
         politicalNews: allGovNews,
         playerEventNews: [],
+        pendingNews: [],
         activeTrend: state.activeTrend,
         trendHistory: state.trendHistory,
-        nextTrendPoll: state.nextTrendPoll !== null ? Math.max(1, state.nextTrendPoll - state.totalPolls) : null,
+        nextTrendPoll: state.nextTrendPoll !== null ? Math.max(1, state.nextTrendPoll - state.currentPoll) : null,
         coalitionState: undefined,
         blocStatsHistory: [],
         postElectionStats: undefined,
@@ -658,7 +700,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         targetedBlocId: state.targetedBlocId,
         targetedAxis: state.targetedAxis,
         targetingCooldown: state.targetingCooldown ?? 0,
-        targetingStartWeek: state.targetingStartWeek != null ? state.targetingStartWeek - state.totalPolls : null,
+        targetingStartWeek: state.targetingStartWeek != null ? state.targetingStartWeek - state.currentPoll : null,
         targetingWeeksActive: state.targetingWeeksActive ?? 0,
         // A new term starts a new news cycle: old stories belong to the last one.
         activeStories: [],
@@ -667,8 +709,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         pendingEventContext: null,
         trendMomentum: {},
         initialMoodValues: { ...state.countryData.vals },
-        governmentApproval: seededApproval,
+        governmentApproval: turmoil.approval,
         previousApproval: seededApproval,
+        governmentShockThisWeek: turmoil.governmentShockThisWeek,
+        snapElection: undefined,
         weeksInGovernment: 0,
       };
     }

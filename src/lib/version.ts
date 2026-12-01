@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.8.0',
+    date: '2026-12-01',
+    changes: [
+      'New parties take up a few of their founding bloc’s priorities and build a broader platform around them.',
+      'Party splits and breakaways happen less often. The recognised successor of a split governing party takes its place in government.',
+      'Government approval affects how people vote for parties in office. Leadership resignations and fractures among governing parties damage approval.',
+      'A sitting head of government’s resignation can bring the next election forward. Saves preserve the early date for the current term.',
+    ],
+  },
+  {
     version: '4.7.0',
     date: '2026-12-01',
     changes: [

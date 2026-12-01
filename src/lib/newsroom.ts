@@ -6,6 +6,7 @@ import {
   NewsItemCategory,
   PlayerRole,
   PollResult,
+  SnapElection,
 } from '@/types/game';
 import type { BlocStatistics } from '@/lib/gameEngine';
 import type { EventVariables } from '@/lib/eventTemplates';
@@ -126,6 +127,13 @@ export function newsItem(
     storyWeek: options.storyWeek,
     storyTotalWeeks: options.storyTotalWeeks,
   };
+}
+
+export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {
+  return newsItem(
+    `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`,
+    { priority: 'critical', category: 'government', id: `snap-election:${election.calledWeek}` }
+  );
 }
 
 /** `+1.8` / `-0.4`, for detail lines. */

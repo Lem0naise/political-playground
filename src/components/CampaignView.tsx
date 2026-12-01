@@ -11,11 +11,13 @@ import { exportSaveGame } from '@/lib/saveManager';
 import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getPlayerRole } from '@/lib/roleEngine';
+import { getElectionWeek } from '@/lib/snapElection';
 
 
 export default function CampaignView() {
   const { state, actions } = useGame();
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
+  const electionWeek = getElectionWeek(state);
   const [showPollingGraph, setShowPollingGraph] = useState(false);
 
   // Events are chosen by the reducer (`calculateNextPollState`) so they survive
@@ -60,8 +62,8 @@ export default function CampaignView() {
     scrollToTop();
   };
 
-  const progressPercent = state.totalPolls > 1
-    ? Math.max(0, Math.min(100, ((state.currentPoll - 1) / (state.totalPolls - 1)) * 100))
+  const progressPercent = electionWeek > 1
+    ? Math.max(0, Math.min(100, ((state.currentPoll - 1) / (electionWeek - 1)) * 100))
     : 0;
   const canViewPollingGraph = state.pollingHistory.length > 0;
 
@@ -117,12 +119,12 @@ export default function CampaignView() {
                 <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
                   {state.currentPoll === 0 ? 'PRE-LAUNCH' : `WEEK ${state.currentPoll}`}
                 </span>
-                <span className="bg-red-600 px-1 py-0.5 rounded">ELECTION DAY</span>
+                <span className="bg-red-600 px-1 py-0.5 rounded">{state.snapElection ? 'SNAP ELECTION' : 'ELECTION DAY'}</span>
               </div>
             </div>
             <div className="campaign-board px-3 sm:px-4 py-2 rounded-lg text-center text-white w-full sm:w-auto">
               <div className="campaign-status text-base sm:text-lg font-bold text-green-400">
-                WEEK {state.currentPoll}/{state.totalPolls}
+                WEEK {state.currentPoll}/{electionWeek}
               </div>
               <div className="text-xs text-slate-300 campaign-status mt-1">
                 {state.country.toUpperCase()} • {state.playerCandidate?.party.toUpperCase()} • {state.playerCandidate?.name.toUpperCase()}
@@ -134,6 +136,12 @@ export default function CampaignView() {
 
 
       <div className="max-w-7xl mx-auto px-2 sm:px-4 py-3 sm:py-4">
+        {state.snapElection && (
+          <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
+            <strong>Snap election in week {electionWeek}.</strong>{' '}
+            The election was moved forward after {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}) stepped down.
+          </p>
+        )}
         <div className="grid lg:grid-cols-5 gap-3 sm:gap-4">
           {/* Main Content - Newspaper Style */}
           <div className="lg:col-span-3 space-y-3 sm:space-y-4">
@@ -168,7 +176,7 @@ export default function CampaignView() {
                       }}
                       className="px-6 sm:px-8 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-bold rounded-lg transition-all duration-300 transform hover:scale-105 campaign-status text-sm sm:text-base shadow-lg w-full sm:w-auto"
                     >
-                      {state.currentPoll === state.totalPolls - 1 ? 'FINAL POLLING' : 'CONTINUE >'}
+                      {state.currentPoll === electionWeek - 1 ? 'FINAL POLLING' : 'CONTINUE >'}
                     </button>
                   )}
                 </div>
@@ -215,7 +223,7 @@ export default function CampaignView() {
                     {roleMeta.label}
                   </span>
                   {hasGovernment && approval !== undefined ? (
-                    <span className="font-mono text-[11px] text-slate-200">
+                    <span className="font-mono text-[11px] text-slate-200" title="Approval affects votes for governing parties at the next poll">
                       APPROVAL {Math.round(approval)}%
                       {Math.abs(approvalDelta) >= 0.05 && (
                         <span className={approvalDelta > 0 ? 'text-green-400 ml-1' : 'text-red-400 ml-1'}>
@@ -227,6 +235,9 @@ export default function CampaignView() {
                     <span className="font-mono text-[10px] text-slate-400">CARETAKER</span>
                   )}
                 </div>
+                {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
+                  <p className="mt-1 text-[11px] text-slate-300">Government turmoil cost {state.governmentShockThisWeek} approval points this week.</p>
+                )}
               </div>
 
               {/* Standing: what this campaign's decisions have earned (or cost) */}
