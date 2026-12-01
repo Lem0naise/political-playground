@@ -7,7 +7,6 @@ import PollingGraphModal from './PollingGraphModal';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
 import NewsFeed from './NewsFeed';
 import { getEventDeckStatus } from '@/lib/eventDeck';
-import { exportSaveGame } from '@/lib/saveManager';
 import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
@@ -335,14 +334,6 @@ export default function CampaignView() {
           </div>
         </div>
 
-        <div className="mt-8 flex justify-center">
-          <button
-            onClick={() => exportSaveGame(state)}
-            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl transition-colors"
-          >
-            Save Progress
-          </button>
-        </div>
         <div className="text-center text-xs text-slate-400 space-y-1 mt-10">
           <p>Political Playground © 2025-2026</p>
           <p>Fictional election simulator.</p>

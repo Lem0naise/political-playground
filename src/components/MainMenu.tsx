@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
 import { analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { importSaveGame } from '@/lib/saveManager';
+import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
+import { CAMPAIGN_SAVED, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import { VERSION } from '@/lib/version';
-import type { Country, GameState } from '@/types/game';
+import type { Country } from '@/types/game';
 
 interface Props {
   countries: Record<string, Country> | null;
@@ -19,19 +20,42 @@ interface Props {
   totalPolls: number;
   onChangeLength: (length: number) => void;
   onContinue: () => void;
-  onLoad: (state: GameState) => void;
+  onLoad: (save: LoadedSave) => void;
+  onResume: (id: string) => Promise<boolean>;
   headingRef: Ref<HTMLHeadingElement>;
 }
 
 export default function MainMenu({
   countries, countryEntries, countriesError, retryCountries, partyCatalogReady, partyCatalogError, retryPartyCatalog,
-  selectedCountry, onSelectCountry, totalPolls, onChangeLength, onContinue, onLoad, headingRef,
+  selectedCountry, onSelectCountry, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef,
 }: Props) {
   const [search, setSearch] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [readingSave, setReadingSave] = useState(false);
+  const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
+  const [resuming, setResuming] = useState(false);
+  const loading = readingSave || resuming;
   const [analyticsOff, setAnalyticsOff] = useState(analyticsOptedOut);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    function refreshCampaigns() {
+      void listCampaigns().then(saves => {
+        if (active) setCampaigns(saves);
+      }).catch(() => {
+        // The file import remains available when this browser blocks storage.
+      });
+    }
+    refreshCampaigns();
+    window.addEventListener(CAMPAIGN_SAVED, refreshCampaigns);
+    window.addEventListener('focus', refreshCampaigns);
+    return () => {
+      active = false;
+      window.removeEventListener(CAMPAIGN_SAVED, refreshCampaigns);
+      window.removeEventListener('focus', refreshCampaigns);
+    };
+  }, []);
 
   const filteredCountries = useMemo(() => {
     const query = normalizeCountrySearch(search);
@@ -39,6 +63,26 @@ export default function MainMenu({
     return countryEntries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
   }, [countryEntries, search]);
   const country = countries?.[selectedCountry];
+  const [latest, ...olderCampaigns] = campaigns;
+
+  async function resumeCampaign(id: string) {
+    setResuming(true);
+    setLoadError(null);
+    try {
+      if (await onResume(id)) return;
+      setLoadError('This campaign could not be resumed. Try another saved campaign or import a save file.');
+    } catch {
+      setLoadError('Could not read this campaign from browser storage. You can still import a save file.');
+    } finally {
+      setResuming(false);
+    }
+  }
+
+  function campaignLabel(campaign: CampaignSummary) {
+    return [campaign.country, campaign.party, campaign.week ? `Week ${campaign.week}` : 'New term',
+      campaign.phase === 'results' ? 'Election results' : campaign.phase === 'coalition' ? 'Coalition talks' : null]
+      .filter(Boolean).join(' · ');
+  }
 
   async function loadSave(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -70,17 +114,44 @@ export default function MainMenu({
         </div>
         <div className="shrink-0">
           <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
-          <button type="button" className="setup-secondary w-full sm:w-auto" disabled={readingSave} onClick={() => fileInput.current?.click()}>
-            {readingSave ? 'Reading save…' : 'Load save'}
+          <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
+            {readingSave ? 'Reading save…' : 'Import save file'}
           </button>
         </div>
       </header>
+      {latest && (
+        <section aria-label="Saved campaigns" className="campaign-board mb-5 rounded-2xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-slate-200">{campaignLabel(latest)}</p>
+            <button type="button" className="setup-primary" disabled={loading} onClick={() => void resumeCampaign(latest.id)}>
+              {resuming ? 'Resuming…' : 'Continue campaign'}
+            </button>
+          </div>
+          {olderCampaigns.length > 0 && (
+            <details className="mt-3 text-sm text-slate-300">
+              <summary className="cursor-pointer py-2">Other saved campaigns</summary>
+              <ul className="mt-2 space-y-2">
+                {olderCampaigns.map(campaign => (
+                  <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{campaignLabel(campaign)}</span>
+                    <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
+                      Resume <span className="sr-only">{campaignLabel(campaign)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
       {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-500/50 bg-red-950/40 p-3 text-red-200">{loadError}</p>}
 
 
       <section aria-labelledby="country-heading" className="campaign-board rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="newspaper-header text-2xl text-slate-50 focus:outline-none">Choose a country</h2>
+          <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="newspaper-header text-2xl text-slate-50 focus:outline-none">
+            {latest ? 'New campaign' : 'Choose a country'}
+          </h2>
           <span className="text-sm text-slate-400">Step 1 of 2</span>
         </div>
         <p className="mt-1 text-sm text-slate-300">Your country determines who votes and the political issues in your campaign.</p>
@@ -133,7 +204,7 @@ export default function MainMenu({
             </p>
             <button
               type="button" className="setup-primary shrink-0 sm:min-w-40"
-              disabled={!country || !partyCatalogReady || readingSave} onClick={onContinue}
+              disabled={!country || !partyCatalogReady || loading} onClick={onContinue}
             >
               Choose a party
             </button>

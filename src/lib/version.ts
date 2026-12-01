@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.9.0',
+    date: '2026-12-01',
+    changes: [
+      'Campaigns autosave on this device and can be resumed from the main menu.',
+      'Saved campaigns retain pending decisions, coalition offers, and early election dates. Save files can still be imported and exported.',
+    ],
+  },
+  {
     version: '4.8.3',
     date: '2026-12-01',
     changes: [

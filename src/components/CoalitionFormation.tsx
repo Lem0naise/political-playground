@@ -648,12 +648,11 @@ export default function CoalitionFormation() {
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const [selectedPartner, setSelectedPartner] = useState<Candidate | null>(null);
   const [showNegotiationDetails, setShowNegotiationDetails] = useState(false);
-  const [playerApproachOffer, setPlayerApproachOffer] = useState<any>(null);
-  const [showPlayerApproach, setShowPlayerApproach] = useState(false);
   // Track which partner was last processed by AI so we don't re-process
   const lastProcessedPartner = useRef<number | null>(null);
 
   const coalitionState = state.coalitionState;
+  const playerApproachOffer = coalitionState?.playerOffer;
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
 
   // The party currently leading coalition formation
@@ -675,7 +674,7 @@ export default function CoalitionFormation() {
       coalitionState.negotiationPhase !== 'partner-selection' ||
       coalitionState.isPlayerLead ||
       coalitionState.currentCoalitionPercentage > MAJORITY_THRESHOLD ||
-      showPlayerApproach
+      playerApproachOffer
     ) return;
 
     if (coalitionState.availablePartners.length === 0) {
@@ -738,8 +737,7 @@ export default function CoalitionFormation() {
         nextPartner.percentage,
         coalitionState.cabinetAllocations
       );
-      setPlayerApproachOffer(offer);
-      setShowPlayerApproach(true);
+      actions.setPlayerCoalitionOffer(offer);
     } else {
       // It's AI. We manage the timeout inside this specific effect execution.
       lastProcessedPartner.current = nextPartner.candidate.id;
@@ -816,7 +814,7 @@ export default function CoalitionFormation() {
     coalitionState?.coalitionPartners.length,
     coalitionState?.currentCoalitionPercentage,
     coalitionState?.negotiationPhase,
-    showPlayerApproach,
+    playerApproachOffer,
     coalitionState?.attemptingPartyIndex,
   ]);
 
@@ -849,8 +847,6 @@ export default function CoalitionFormation() {
       actions.logCoalitionEvent(logMsg);
       if (playerResult) actions.removePotentialPartner(playerResult.candidate);
     }
-    setShowPlayerApproach(false);
-    setPlayerApproachOffer(null);
     lastProcessedPartner.current = null;
   };
 
@@ -1182,7 +1178,7 @@ export default function CoalitionFormation() {
           />
         )}
 
-        {showPlayerApproach && playerApproachOffer && playerResult && (
+        {playerApproachOffer && playerResult && (
           <PlayerApproachModal
             leadParty={attemptingParty}
             playerParty={playerResult.candidate}

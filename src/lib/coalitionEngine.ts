@@ -1,4 +1,4 @@
-import { Candidate, CABINET_POSITIONS, VALUES, DEBUG } from '@/types/game';
+import { Candidate, CABINET_POSITIONS, VALUES, DEBUG, type PlayerCoalitionOffer } from '@/types/game';
 
 export interface CoalitionCompatibility {
   candidate: Candidate;
@@ -512,20 +512,7 @@ export function generatePlayerApproachOffer(
   leadPercentage: number,
   playerPercentage: number,
   allocations: Record<string, string[]>
-): {
-  message: string;
-  offeredPositions: string[];
-  totalImportance: number;
-  questions: Array<{
-    topic: string;
-    question: string;
-    options: Array<{
-      text: string;
-      appeal: number;
-      ideologyShift: number;
-    }>;
-  }>;
-} {
+): PlayerCoalitionOffer {
   const priorityPositions = getPartyPriorityPositions(playerParty);
   const availablePositions = getAvailableCabinetPositions(allocations);
   const availableByName = new Map(availablePositions.map(pos => [pos.name, pos]));

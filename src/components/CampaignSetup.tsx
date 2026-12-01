@@ -9,6 +9,7 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/gameEngine';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
+import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
 import type { Country, GameState } from '@/types/game';
 
@@ -273,8 +274,9 @@ export default function CampaignSetup() {
     }
   }
 
-  function load(saved: GameState) {
-    actions.loadState(saved);
+  function load(save: LoadedSave) {
+    if (!actions.loadState(save)) return;
+    const saved = save.gameState;
     if (saved.phase === 'campaign' || saved.phase === 'results' || saved.phase === 'coalition') return;
     const restored = rosterFromSave(saved);
     setStep(saved.phase === 'setup' ? 'country' : 'party');
@@ -324,7 +326,7 @@ export default function CampaignSetup() {
           partyCatalogReady={Boolean(catalog.data)} partyCatalogError={catalog.error} retryPartyCatalog={catalog.retry}
           selectedCountry={country} onSelectCountry={setCountry}
           totalPolls={totalPolls} onChangeLength={setTotalPolls}
-          onContinue={goToPartyStep} onLoad={load} headingRef={heading}
+          onContinue={goToPartyStep} onLoad={load} onResume={actions.resumeSavedCampaign} headingRef={heading}
         />
       ) : (
         <PlayerSelection

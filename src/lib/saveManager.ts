@@ -12,6 +12,15 @@ export interface SaveGame {
     engineState: EngineState;
 }
 
+export type LoadedSave = {
+    gameState: GameState;
+    engineState: EngineState | null;
+};
+
+export function captureSave(gameState: GameState): SaveGame {
+    return { version: SAVE_VERSION, gameState, engineState: getEngineState() };
+}
+
 const VALID_PHASES: GameState['phase'][] = [
     'setup', 'party-selection', 'partyMerging', 'player-selection', 'campaign', 'results', 'coalition'
 ];
@@ -217,11 +226,7 @@ function isEngineState(value: unknown): value is EngineState {
 }
 
 export function exportSaveGame(gameState: GameState) {
-    const save: SaveGame = {
-        version: SAVE_VERSION,
-        gameState,
-        engineState: getEngineState()
-    };
+    const save = captureSave(gameState);
 
     track('save', {
         country: gameState.country,
@@ -250,44 +255,33 @@ export function exportSaveGame(gameState: GameState) {
     URL.revokeObjectURL(url);
 }
 
-export function importSaveGame(jsonString: string): GameState | null {
+export function decodeSave(raw: unknown): LoadedSave | null {
+    // Old files may contain a raw GameState without voter memory.
+    const wrapped = isRecord(raw) && isRecord(raw.gameState);
+    const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
+    if (!gameState) return null;
+    return { gameState, engineState: wrapped && isEngineState(raw.engineState) ? raw.engineState : null };
+}
+
+export function importSaveGame(jsonString: string): LoadedSave | null {
     try {
-        const data = JSON.parse(jsonString);
-
-        // New format: { version, gameState, engineState } (v1.0 / v2.0).
-        if (isRecord(data) && isRecord(data.gameState)) {
-            const gameState = normalizeGameState(data.gameState);
-            if (!gameState) return null;
-            if (isEngineState(data.engineState)) {
-                setEngineState(data.engineState);
-            } else {
-                // No usable voter memory: start clean rather than inherit another game's.
-                resetEngineState();
-            }
-            trackSaveLoad(gameState);
-            return gameState;
-        }
-
-        // Legacy fallback: a raw GameState was saved directly.
-        const gameState = normalizeGameState(data);
-        if (gameState) {
-            resetEngineState();
-            trackSaveLoad(gameState);
-            return gameState;
-        }
+        return decodeSave(JSON.parse(jsonString));
     } catch (e) {
         console.error("Failed to parse save file", e);
     }
     return null;
 }
 
-function trackSaveLoad(gameState: GameState) {
+export function restoreSaveMemory(save: LoadedSave) {
+    const { gameState, engineState } = save;
+    if (engineState) setEngineState(engineState);
+    else resetEngineState();
     track('save_load', {
         country: gameState.country,
         party: gameState.playerCandidate?.party,
         partyList: gameState.partyList,
         week: gameState.currentPoll,
         totalPolls: gameState.totalPolls,
-        phase: gameState.phase
+        phase: gameState.phase,
     });
 }

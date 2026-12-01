@@ -35,21 +35,27 @@ import {
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { callSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import type { Country, PartyPreset } from '@/types/game';
+import type { Country, PartyPreset, PlayerCoalitionOffer } from '@/types/game';
+import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
+import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManager';
+import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 
 interface GameContextType {
   state: GameState;
+  autosaveStatus: AutosaveStatus;
   actions: {
     setCountry: (country: string, countryData: Country, totalPolls: number) => void;
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
     startCampaign: (candidateId?: number) => boolean;
     nextPoll: () => void;
     continueCampaign: () => void;
-    loadState: (savedState: any) => void;
+    loadState: (save: LoadedSave) => boolean;
+    resumeSavedCampaign: (id: string) => Promise<boolean>;
     handleEvent: (event: Event, choice: EventChoice) => void;
     resetGame: () => void;
     setGamePhase: (phase: GameState['phase']) => void;
     startCoalitionFormation: () => void;
+    setPlayerCoalitionOffer: (offer: PlayerCoalitionOffer) => void;
     addCoalitionPartner: (partner: Candidate, positions?: string[]) => void;
     removePotentialPartner: (partner: Candidate) => void;
     allocateCabinetPosition: (position: string, party: string) => void;
@@ -71,6 +77,7 @@ type GameAction =
   | { type: 'RESET_GAME' }
   | { type: 'SET_GAME_PHASE'; payload: { phase: GameState['phase'] } }
   | { type: 'START_COALITION_FORMATION' }
+  | { type: 'SET_PLAYER_COALITION_OFFER'; payload: PlayerCoalitionOffer }
   | { type: 'ADD_COALITION_PARTNER'; payload: { partner: Candidate; positions?: string[] } }
   | { type: 'REMOVE_POTENTIAL_PARTNER'; payload: { partner: Candidate } }
   | { type: 'ALLOCATE_CABINET_POSITION'; payload: { position: string; party: string } }
@@ -81,7 +88,7 @@ type GameAction =
   | { type: 'NEXT_COALITION_ATTEMPT' }
   | { type: 'CONTINUE_CAMPAIGN' }
   | { type: 'RESUME_CAMPAIGN' }
-  | { type: 'LOAD_STATE'; payload: { savedState: any } }
+  | { type: 'LOAD_STATE'; payload: { savedState: GameState } }
   | { type: 'LOG_COALITION_EVENT'; payload: { message: string } };
 
 const initialState: GameState = {
@@ -746,7 +753,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'LOAD_STATE': {
-      const loaded = action.payload.savedState as GameState;
+      const loaded = action.payload.savedState;
       return {
         ...loaded,
         // Saves made before event variables were persisted still get working news.
@@ -835,6 +842,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
+    case 'SET_PLAYER_COALITION_OFFER':
+      if (!state.coalitionState || state.coalitionState.playerOffer) return state;
+      return { ...state, coalitionState: { ...state.coalitionState, playerOffer: action.payload } };
+
     case 'ADD_COALITION_PARTNER': {
       if (!state.coalitionState) return state;
 
@@ -866,6 +877,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         coalitionState: {
           ...state.coalitionState,
+          playerOffer: action.payload.partner.is_player ? undefined : state.coalitionState.playerOffer,
           coalitionPartners: [...state.coalitionState.coalitionPartners, action.payload.partner],
           currentCoalitionPercentage: newTotalPercentage,
           availablePartners: state.coalitionState.availablePartners.filter(p => p.id !== action.payload.partner.id),
@@ -887,6 +899,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         coalitionState: {
           ...state.coalitionState,
+          playerOffer: action.payload.partner.is_player ? undefined : state.coalitionState.playerOffer,
           availablePartners: updatedAvailablePartners,
           negotiationPhase: 'partner-selection'
         }
@@ -977,16 +990,22 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<GameState>(initialState);
   const stateRef = useRef(state);
+  const { status: autosaveStatus, attach, detach, checkpoint, flush } = useCampaignAutosave();
 
   // Run the reducer once per action, outside React's reducer path. The poll
   // pipeline calls impure engine functions (polling, trends, party lifecycle),
   // and React StrictMode double-invokes reducer functions in development.
   const apply = useCallback((action: GameAction) => {
-    const next = gameReducer(stateRef.current, action);
+    const previous = stateRef.current;
+    const next = gameReducer(previous, action);
     stateRef.current = next;
     setState(next);
+    if (next !== previous && isCampaignPhase(next.phase)
+      && action.type !== 'SET_EVENT_VARIABLES' && action.type !== 'LOAD_STATE') {
+      checkpoint(next);
+    }
     return next;
-  }, []);
+  }, [checkpoint]);
 
   // Load event variables, the generic event deck and the story deck on mount.
   // Event/story decks are module-level caches (never part of GameState or saves).
@@ -1025,9 +1044,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, [apply]),
 
     resetGame: useCallback(() => {
+      detach();
       resetEngineState();
       apply({ type: 'RESET_GAME' });
-    }, [apply]),
+    }, [apply, detach]),
 
     setGamePhase: useCallback((phase: GameState['phase']) => {
       apply({ type: 'SET_GAME_PHASE', payload: { phase } });
@@ -1035,6 +1055,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     startCoalitionFormation: useCallback(() => {
       apply({ type: 'START_COALITION_FORMATION' });
+    }, [apply]),
+
+    setPlayerCoalitionOffer: useCallback((offer: PlayerCoalitionOffer) => {
+      apply({ type: 'SET_PLAYER_COALITION_OFFER', payload: offer });
     }, [apply]),
 
     addCoalitionPartner: useCallback((partner: Candidate, positions?: string[]) => {
@@ -1073,9 +1097,26 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'RESUME_CAMPAIGN' });
     }, [apply]),
 
-    loadState: useCallback((savedState: any) => {
-      apply({ type: 'LOAD_STATE', payload: { savedState } });
-    }, [apply]),
+    loadState: useCallback((save: LoadedSave) => {
+      if (isCampaignPhase(stateRef.current.phase)) return false;
+      detach();
+      restoreSaveMemory(save);
+      const loaded = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
+      if (isCampaignPhase(loaded.phase)) checkpoint(loaded);
+      return true;
+    }, [apply, checkpoint, detach]),
+
+    resumeSavedCampaign: useCallback(async (id: string) => {
+      await flush();
+      const record = await readCampaign(id);
+      const save = record && decodeSave(record.save);
+      if (!record || !save || !save.engineState || !isCampaignPhase(save.gameState.phase)
+        || isCampaignPhase(stateRef.current.phase)) return false;
+      attach(id, record.summary.revision);
+      restoreSaveMemory(save);
+      apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
+      return true;
+    }, [apply, attach, flush]),
 
     logCoalitionEvent: useCallback((message: string) => {
       apply({ type: 'LOG_COALITION_EVENT', payload: { message } });
@@ -1083,7 +1124,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <GameContext.Provider value={{ state, actions }}>
+    <GameContext.Provider value={{ state, actions, autosaveStatus }}>
       {children}
     </GameContext.Provider>
   );

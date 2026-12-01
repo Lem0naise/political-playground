@@ -418,6 +418,21 @@ export interface GameState {
   weeksInGovernment?: number;
 }
 
+export interface PlayerCoalitionOffer {
+  message: string;
+  offeredPositions: string[];
+  totalImportance: number;
+  questions: Array<{
+    topic: string;
+    question: string;
+    options: Array<{
+      text: string;
+      appeal: number;
+      ideologyShift: number;
+    }>;
+  }>;
+}
+
 export interface CoalitionState {
   coalitionPartners: Candidate[];
   currentCoalitionPercentage: number;
@@ -428,6 +443,7 @@ export interface CoalitionState {
   currentNegotiatingPartner?: Candidate;
   attemptingPartyIndex: number; // 0 = largest party, 1 = second-largest, etc.
   coalitionLog: string[]; // persisted negotiation history across party attempts
+  playerOffer?: PlayerCoalitionOffer;
 }
 
 export interface CabinetPosition {
