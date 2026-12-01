@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.11.0',
+    date: '2026-12-01',
+    changes: [
+      'Governments can lose confidence and trigger a caretaker election. Parties in office are protected from dissolution.',
+      'Approval has a gentler effect on vote switching. Some supporters of deeply unpopular governments stay home.',
+      'Voter blocs can gain and lose members as voters’ views change. Polling shows electorate share separately from turnout.',
+    ],
+  },
+  {
     version: '4.10.0',
     date: '2026-12-01',
     changes: [

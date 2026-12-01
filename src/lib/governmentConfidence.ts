@@ -1,0 +1,68 @@
+import type { GameState, GovernmentCollapse, PollResult } from '@/types/game';
+import { getGovernmentParties } from '@/lib/roleEngine';
+import { getElectionWeek, scheduleCollapseElection } from '@/lib/snapElection';
+
+const CONFIDENCE_APPROVAL = 20;
+const EMERGENCY_APPROVAL = 30;
+const EMERGENCY_VOTE_SHARE = 5;
+const LOW_CONFIDENCE_WEEKS = 2;
+
+export function governmentShareAtPoll(results: PollResult[], government: readonly string[]) {
+  return results.reduce((share, result) => government.includes(result.candidate.party) ? share + result.percentage : share, 0);
+}
+
+export function recordedGovernmentVoteShare(
+  state: Pick<GameState, 'pollResults' | 'governmentVoteShare'>, government: readonly string[]
+) {
+  if (!government.length) return undefined;
+  return state.governmentVoteShare ?? (government.every(party => state.pollResults.some(result => result.candidate.party === party))
+    ? governmentShareAtPoll(state.pollResults, government) : undefined);
+}
+
+export function hasEmergencyLossOfConfidence(approval: number | undefined, voteShare: number | undefined) {
+  return approval !== undefined && approval < EMERGENCY_APPROVAL && voteShare !== undefined && voteShare < EMERGENCY_VOTE_SHARE;
+}
+
+export function checkGovernmentConfidence({
+  week, approval, voteShare, previousLowPolls, hasGovernment, governmentVacated,
+}: {
+  week: number; approval: number; voteShare: number; previousLowPolls: number;
+  hasGovernment: boolean; governmentVacated: boolean;
+}): { lowConfidencePolls: number; collapse?: GovernmentCollapse } {
+  if (governmentVacated) return { lowConfidencePolls: 0, collapse: { week, reason: 'government-collapse' } };
+  const lowConfidencePolls = hasGovernment && approval < CONFIDENCE_APPROVAL ? previousLowPolls + 1 : 0;
+  if (hasGovernment && (lowConfidencePolls >= LOW_CONFIDENCE_WEEKS || hasEmergencyLossOfConfidence(approval, voteShare))) {
+    return { lowConfidencePolls: 0, collapse: { week, reason: 'confidence-lost' } };
+  }
+  return { lowConfidencePolls };
+}
+
+export function enterCaretaker(state: GameState, collapse: GovernmentCollapse): GameState {
+  const party = state.incumbentGovernment?.[0];
+  const leader = state.candidates.find(candidate => candidate.party === party)
+    ?? state.pollResults.find(result => result.candidate.party === party)?.candidate;
+  const obsoleteChallenge = state.pendingPlayerEvent?.choices?.some(choice => choice.internalAction?.type === 'CALL_SNAP_ELECTION');
+  return {
+    ...state,
+    incumbentGovernment: [],
+    governmentVoteShare: undefined,
+    lowConfidencePolls: 0,
+    weeksInGovernment: 0,
+    governmentCollapse: collapse,
+    ...(obsoleteChallenge ? { pendingPlayerEvent: null, pendingEventContext: null } : {}),
+    snapElection: scheduleCollapseElection(state, collapse, party, leader?.name),
+  };
+}
+
+/** Repair pre-collapse saves that still have a cabinet on paper or have lost it mid-term. */
+export function recoverCaretaker(state: GameState): GameState {
+  if (state.phase !== 'campaign' || state.currentPoll < 2 || state.currentPoll >= getElectionWeek(state) || state.governmentCollapse) return state;
+  const government = getGovernmentParties(state);
+  const formerLead = state.incumbentGovernment?.[0];
+  const lostCabinet = formerLead ? !government.includes(formerLead)
+    : government.length === 0 && (state.currentPoll > 2 || !!state.weeksInGovernment);
+  if (lostCabinet || hasEmergencyLossOfConfidence(state.governmentApproval, recordedGovernmentVoteShare(state, government))) {
+    return enterCaretaker(state, { week: state.currentPoll, reason: lostCabinet ? 'government-collapse' : 'confidence-lost' });
+  }
+  return state;
+}

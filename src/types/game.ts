@@ -97,6 +97,10 @@ export interface VoterBloc {
   salience?: Partial<PoliticalValues>; // optional per-axis weights
 }
 
+export interface BlocAnchors {
+  national: PoliticalValues;
+  byBloc: Record<string, PoliticalValues>;
+}
 
 export interface Country {
   pop: number;
@@ -157,6 +161,7 @@ export interface BlocStatistics {
   turnout: number; // actual turnout rate for this bloc (0-1)
   expectedVoters: number; // expected voters based on weight
   actualVoters: number; // actual voters who participated
+  electorate?: number; // total members, including abstainers
 }
 
 export interface BlocSwingData {
@@ -334,18 +339,26 @@ export interface PendingEventContext {
   headlines?: string[];
 }
 
+export type GovernmentCollapseReason = 'confidence-lost' | 'government-collapse';
+
+export interface GovernmentCollapse {
+  week: number;
+  reason: GovernmentCollapseReason;
+}
+
 export interface SnapElection {
   calledWeek: number;
   electionWeek: number;
   party: string;
   /** The head of government cited in the announcement. */
   leader: string;
-  reason?: 'leadership-challenge';
+  reason?: 'leadership-challenge' | GovernmentCollapseReason;
 }
 
 export interface GameState {
   country: string;
   countryData: Country;
+  blocAnchors?: BlocAnchors;
   partyList: string;
   candidates: Candidate[];
   playerCandidate: Candidate | null;
@@ -414,6 +427,10 @@ export interface GameState {
   previousApproval?: number;
   /** Approval points charged to political turmoil this poll, including player decisions. */
   governmentShockThisWeek?: number;
+  /** Share of votes cast for the parties that held office at the latest poll. */
+  governmentVoteShare?: number;
+  lowConfidencePolls?: number;
+  governmentCollapse?: GovernmentCollapse;
   /** Polls since the current government took office. */
   weeksInGovernment?: number;
 }

@@ -11,6 +11,7 @@ import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { getElectionWeek } from '@/lib/snapElection';
+import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
 
 export default function CampaignView() {
@@ -31,8 +32,7 @@ export default function CampaignView() {
     : null;
   const governingParties = getGovernmentParties(state);
   const hasGovernment = governingParties.length > 0;
-  const governingVoteShare = state.pollResults.reduce((total, result) =>
-    governingParties.includes(result.candidate.party) ? total + result.percentage : total, 0);
+  const governingVoteShare = recordedGovernmentVoteShare(state, governingParties);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
@@ -132,7 +132,12 @@ export default function CampaignView() {
 
 
       <div className="max-w-7xl mx-auto px-2 sm:px-4 py-3 sm:py-4">
-        {state.snapElection && (
+        {state.governmentCollapse ? (
+          <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
+            <strong>{state.governmentCollapse.reason === 'confidence-lost' ? 'Government lost confidence.' : 'Government fell.'}</strong>{' '}
+            A caretaker administration is in place until the {state.snapElection ? 'snap election' : 'election'} in week {electionWeek}.
+          </p>
+        ) : state.snapElection && (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
             <strong>Snap election in week {electionWeek}.</strong>{' '}
             {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
@@ -196,12 +201,12 @@ export default function CampaignView() {
           <div className="lg:col-span-2">
             <div className="campaign-board p-2 sm:p-3 rounded-lg lg:sticky lg:top-4">
               <div className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 mb-2 text-center border-b border-slate-600 pb-1">
-                {state.incumbentGovernment && state.incumbentGovernment.length > 0 ? (
+                {hasGovernment ? (
                   <div>
                     <span className="font-bold text-xs truncate mr-2">
-                      {leaderTitle}: {state.candidates.find(c => c.party === state.incumbentGovernment![0])?.name || 'Unknown'}
+                      {leaderTitle}: {state.candidates.find(c => c.party === governingParties[0])?.name || 'Unknown'}
                     </span>
-                    <span className="text-slate-400 text-xs truncate">({state.incumbentGovernment[0]})</span>
+                    <span className="text-slate-400 text-xs truncate">({governingParties[0]})</span>
                   </div>
                 ) : (
                   <span className="text-slate-400 uppercase tracking-widest">Campaign Status</span>
@@ -222,7 +227,7 @@ export default function CampaignView() {
                     {roleMeta.label}
                   </span>
                   {hasGovernment && approval !== undefined ? (
-                    <span className="font-mono text-[11px] text-slate-200" title="Approval affects the next poll. At 50% it gives neither a boost nor a penalty.">
+                    <span className="font-mono text-[11px] text-slate-200" title="Approval affects the next poll. Low approval can also make some government supporters stay home.">
                       PUBLIC APPROVAL {Math.round(approval)}%
                       {Math.abs(approvalDelta) >= 0.05 && (
                         <span className={approvalDelta > 0 ? 'text-green-400 ml-1' : 'text-red-400 ml-1'}>
@@ -230,11 +235,9 @@ export default function CampaignView() {
                         </span>
                       )}
                     </span>
-                  ) : (
-                    <span className="font-mono text-[10px] text-slate-400">CARETAKER</span>
-                  )}
+                  ) : null}
                 </div>
-                {hasGovernment && state.pollResults.length > 0 && (
+                {governingVoteShare !== undefined && (
                   <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-300">
                     <span>GOVERNMENT VOTE SHARE</span>
                     <span>{governingVoteShare.toFixed(1)}%</span>

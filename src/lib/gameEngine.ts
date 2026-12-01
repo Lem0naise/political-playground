@@ -28,6 +28,8 @@ import {
 } from '@/lib/partyNames';
 
 import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
+import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
+import type { BlocAnchors, BlocStatistics } from '@/types/game';
 
 import countriesDataRaw from '../../public/data/countries.json';
 const countriesData = countriesDataRaw as Record<string, any>;
@@ -1173,18 +1175,21 @@ let LAST_CHOICES: number[] | null = null;
 let INITIAL_CHOICES: number[] | null = null;
 // Track each voter's bloc assignment (index into country.blocs), -1 for independents
 let VOTER_BLOC_IDS: number[] | null = null;
+let VOTER_BLOC_INTENTIONS: number[] | null = null;
 
 export interface EngineState {
   lastChoices: number[] | null;
   initialChoices: number[] | null;
   voterBlocIds: number[] | null;
+  voterBlocIntentions?: number[] | null;
 }
 
 export function getEngineState(): EngineState {
   return {
     lastChoices: LAST_CHOICES,
     initialChoices: INITIAL_CHOICES,
-    voterBlocIds: VOTER_BLOC_IDS
+    voterBlocIds: VOTER_BLOC_IDS,
+    voterBlocIntentions: VOTER_BLOC_INTENTIONS,
   };
 }
 
@@ -1192,6 +1197,7 @@ export function setEngineState(state: EngineState): void {
   LAST_CHOICES = state.lastChoices;
   INITIAL_CHOICES = state.initialChoices;
   VOTER_BLOC_IDS = state.voterBlocIds;
+  VOTER_BLOC_INTENTIONS = state.voterBlocIntentions ?? null;
 }
 
 /** Clear all voter memory. Call when starting a brand-new game so loyalty and
@@ -1200,6 +1206,15 @@ export function resetEngineState(): void {
   LAST_CHOICES = null;
   INITIAL_CHOICES = null;
   VOTER_BLOC_IDS = null;
+  VOTER_BLOC_INTENTIONS = null;
+}
+
+export function refreshVoterBlocs(data: number[][], country: Country, anchors: BlocAnchors | undefined, poll: number): Country {
+  if (!country.blocs?.length || !anchors) return country;
+  const update = reviewBlocMembership(data, country.blocs, anchors, VOTER_BLOC_IDS, VOTER_BLOC_INTENTIONS, poll % BLOC_REVIEW_INTERVAL === 0);
+  VOTER_BLOC_IDS = update.membership;
+  VOTER_BLOC_INTENTIONS = update.intentions;
+  return { ...country, blocs: update.blocs };
 }
 
 function ensureLastChoices(length: number): void {
@@ -1293,6 +1308,7 @@ export function generateVotingData(country: Country): number[][] {
   const data: number[][] = Array.from({ length: axisCount }, () => new Array<number>(pop));
   // Prepare bloc assignment memory
   VOTER_BLOC_IDS = new Array(pop).fill(-1);
+  VOTER_BLOC_INTENTIONS = null;
 
   const countryMeans = new Array(axisCount);
   for (let a = 0; a < axisCount; a++) {
@@ -1369,7 +1385,8 @@ export function voteForCandidate(
   data: number[][],
   country?: Country,
   applyLoyalty = true,
-  utilityAdjustments?: ReadonlyMap<number, number>
+  utilityAdjustments?: ReadonlyMap<number, number>,
+  turnoutPenalties?: ReadonlyMap<number, number>
 ): number | null {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
@@ -1430,11 +1447,15 @@ export function voteForCandidate(
     }
   }
 
-  // Choice: probabilistic softmax or deterministic max-utility
-  if (PROBABILISTIC_VOTING) {
-    return softmaxPick(utilities, SOFTMAX_BETA);
+  if (candidates.length === 0) return null;
+  const choice = PROBABILISTIC_VOTING ? softmaxPick(utilities, SOFTMAX_BETA) : maxIndex;
+  if (!VOTE_MANDATE && turnoutPenalties) {
+    const candidateId = candidates[choice].id;
+    const risk = turnoutPenalties.get(candidateId) ?? 0;
+    const loyaltyFactor = applyLoyalty && LAST_CHOICES?.[voterIndex] === candidateId ? 0.8 : 1;
+    if (risk > 0 && Math.random() < risk * loyaltyFactor) return null;
   }
-  return maxIndex;
+  return choice;
 }
 
 /**
@@ -1585,26 +1606,14 @@ export function applyVoterDynamics(
   return { signals: { economicAnxiety, polarization: polarizationEvent } };
 }
 
-export interface BlocStatistics {
-  blocId: string;
-  blocName: string;
-  size: number;
-  weight: number;
-  percentages: Record<string, number>; // party name -> percentage
-  leadingParty: string;
-  leadingPercentage: number;
-  turnout: number; // actual turnout rate for this bloc (0-1)
-  expectedVoters: number; // expected voters based on weight
-  actualVoters: number; // actual voters who participated
-}
-
 export function conductPoll(
   data: number[][],
   candidates: Candidate[],
   pollIteration: number = 0,
   country?: Country,
   isMock = false,
-  utilityAdjustments?: ReadonlyMap<number, number>
+  utilityAdjustments?: ReadonlyMap<number, number>,
+  turnoutPenalties?: ReadonlyMap<number, number>
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
@@ -1645,7 +1654,7 @@ export function conductPoll(
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments);
+    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties);
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
@@ -1713,7 +1722,7 @@ export function conductPoll(
     for (const bloc of country.blocs) {
       const tallies = blocTallies[bloc.id] || [];
       const actualVoters = blocSizes[bloc.id] || 0; // Voters who actually voted
-      const totalBlocVoters = blocTotalVoters[bloc.id] || 1; // Total voters in bloc (voted + abstained)
+      const totalBlocVoters = blocTotalVoters[bloc.id] ?? 0;
       const expectedVoters = Math.round(data[0].length * bloc.weight); // Expected based on weight
       const turnout = totalBlocVoters > 0 ? actualVoters / totalBlocVoters : 0;
 
@@ -1742,13 +1751,14 @@ export function conductPoll(
           blocId: bloc.id,
           blocName,
           size: actualVoters,
-          weight: bloc.weight,
+          weight: totalBlocVoters / voterCount,
           percentages,
           leadingParty,
           leadingPercentage: maxPct,
           turnout,
           expectedVoters,
-          actualVoters
+          actualVoters,
+          electorate: totalBlocVoters,
         });
       }
     }
@@ -1939,7 +1949,8 @@ export function applyEventEffect(
 export function checkForPartyDissolution(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
-  currentResults: Record<string, number>
+  currentResults: Record<string, number>,
+  governingParties: readonly string[] = []
 ): { candidates: Candidate[]; news: string[]; dissolvedParties: string[] } {
   let survivingCandidates = [...candidates];
   const news: string[] = [];
@@ -1953,19 +1964,18 @@ export function checkForPartyDissolution(
   const recentHistory = pollingHistory.slice(-14);
 
   for (const candidate of candidates) {
-    if (candidate.is_player) continue;
+    if (survivingCandidates.length <= 2) break;
+    if (candidate.is_player || governingParties.includes(candidate.party)) continue;
 
-    const currentPct = currentResults[candidate.party] || 0;
+    const currentPct = currentResults[candidate.party];
+    if (currentPct === undefined || currentPct >= 3) continue;
 
     // Count consecutive polls below 3%
-    let consecutiveLow = currentPct < 3.0 ? 1 : 0;
+    let consecutiveLow = 1;
     for (let i = recentHistory.length - 1; i >= 0; i--) {
-      const histPct = recentHistory[i].percentages[candidate.party] || 0;
-      if (histPct < 3.0) {
-        consecutiveLow++;
-      } else {
-        break;
-      }
+      const histPct = recentHistory[i].percentages[candidate.party];
+      if (histPct === undefined || histPct >= 3) break;
+      consecutiveLow++;
     }
 
     // Warning news after 10 consecutive low polls (struggling but still alive)
@@ -2324,6 +2334,7 @@ export function checkForPartyMerger(
 ): { candidates: Candidate[]; news: string[]; mergerInfo?: { oldParties: string[]; newParty: string } } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
+  if (updatedCandidates.length <= 2) return { candidates: updatedCandidates, news };
 
   // Only consider merging once per call — find the single most similar, non-player pair
   let bestPair: { i: number; j: number; score: number } | null = null;

@@ -443,7 +443,7 @@ export default function ResultsView() {
                 {[...(state.blocStats ?? [])]
                   .sort((a, b) => b.weight - a.weight)
                   .map((bloc) => {
-                    const blocPopulation = Math.round(state.countryData.pop * bloc.weight);
+                    const blocPopulation = bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight);
 
                     return (
                       <div key={bloc.blocId} className="bg-slate-700/30 border border-slate-600 rounded-lg p-2 sm:p-3">

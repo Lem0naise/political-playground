@@ -69,6 +69,7 @@ export function startGovernmentFormation(state: GameState): GameState {
     return {
       ...state, incumbentGovernment: [winner.candidate.party],
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
+      governmentVoteShare: winner.percentage, lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,
       politicalNews: [announcement, ...state.politicalNews].slice(0, 12),
     };

@@ -1,11 +1,12 @@
 import { GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
 
-const APPROVAL_UTILITY_PER_POINT = 60;
+const APPROVAL_UTILITY_PER_POINT = 45;
 const LOW_APPROVAL_THRESHOLD = 40;
-const LOW_APPROVAL_PENALTY_PER_POINT = 90;
-const MAX_APPROVAL_BONUS = 1800;
-const MAX_APPROVAL_PENALTY = 3600;
-export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 18;
+const LOW_APPROVAL_PENALTY_PER_POINT = 40;
+const MAX_APPROVAL_BONUS = 1350;
+const MAX_APPROVAL_PENALTY = 2250;
+const MAX_INCUMBENT_ABSTENTION = 0.12;
+export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 12;
 
 /**
  * The parties that actually hold office right now. Intersected with the live
@@ -35,9 +36,28 @@ export function getGovernmentVoteAdjustments(
   return adjustments.size > 0 ? adjustments : undefined;
 }
 
-export function resignationShock(government: readonly string[], party: string): number {
-  if (government[0] === party) return 12;
-  return government.includes(party) ? 7 : 0;
+/** Additional abstention after a voter has picked an incumbent. */
+export function getGovernmentTurnoutPenalties(
+  state: Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'candidates'>
+): ReadonlyMap<number, number> | undefined {
+  const risk = Math.min(MAX_INCUMBENT_ABSTENTION, (LOW_APPROVAL_THRESHOLD - (state.governmentApproval ?? 50)) * 0.005);
+  if (!Number.isFinite(risk) || risk <= 0 || !state.incumbentGovernment?.length) return undefined;
+  const government = getGovernmentParties(state);
+  return new Map(state.candidates.filter(candidate => government.includes(candidate.party)).map(candidate => [candidate.id, risk]));
+}
+
+export function resignationShock(government: readonly string[], party: string, shares: Record<string, number>): number {
+  if (government[0] === party) return 9;
+  if (!government.includes(party)) return 0;
+  const governmentShare = government.reduce((sum, member) => sum + (shares[member] ?? 0), 0);
+  const contribution = governmentShare > 0 ? (shares[party] ?? 0) / governmentShare : 1 / government.length;
+  return Math.min(5, 2 + Math.round(6 * contribution));
+}
+
+export function splitShock(government: readonly string[], party: string, shares: Record<string, number>, breakaway: boolean) {
+  if (government[0] === party) return breakaway ? 5 : 10;
+  const shock = resignationShock(government, party, shares);
+  return shock > 0 ? shock + (breakaway ? -1 : 1) : 0;
 }
 
 export function applyGovernmentShock(approval: number, shock: number, charged = 0) {

@@ -1,10 +1,12 @@
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
+import type { BlocStatistics } from '@/types/game';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
   applyTrendStep,
   conductPoll,
+  refreshVoterBlocs,
   decayTrendMomentum,
   bumpTrendMomentum,
   cloneCandidate,
@@ -13,7 +15,6 @@ import {
   scheduleNextTrendPoll,
   getVoterTransferMatrix,
   MAX_ACTIVE_TRENDS,
-  BlocStatistics,
   checkForLeadershipChanges,
   checkForPartyDissolution,
   checkForNewPartyFormation,
@@ -42,12 +43,15 @@ import {
   pollingDetail,
   snapElectionAnnouncement,
   governmentPressureNews,
+  governmentCollapseAnnouncement,
 } from '@/lib/newsroom';
 import {
   getPlayerRole,
   getGovernmentParties,
   getGovernmentVoteAdjustments,
+  getGovernmentTurnoutPenalties,
   resignationShock,
+  splitShock,
   applyGovernmentShock,
   evolveApproval,
   eventEligibleForRole,
@@ -61,6 +65,8 @@ import {
 } from '@/lib/storyEngine';
 import { getEventDeck } from '@/lib/eventDeck';
 import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
+import { checkGovernmentConfidence, enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
+import { captureBlocAnchors } from '@/lib/voterBlocs';
 
 export { substituteNewsVariables };
 
@@ -324,14 +330,16 @@ export function calculateNextPollState(state: GameState): GameState {
     nextTrendPoll = scheduleNextTrendPoll(nextPollNum);
   }
 
-  const countryDataAfterTrend = {
+  const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
+  const countryDataAfterTrend = refreshVoterBlocs(votingDataRef, {
     ...state.countryData,
     vals: updatedCountryValues,
     blocs: updatedBlocs
-  };
+  }, blocAnchors, nextPollNum);
 
   const { results: newResults, blocStats: newBlocStats, signals } = conductPoll(
-    votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false, getGovernmentVoteAdjustments(state)
+    votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
+    getGovernmentVoteAdjustments(state), getGovernmentTurnoutPenalties(state)
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
   // old practice of printing vague "economic anxiety" flavour headlines).
@@ -385,23 +393,16 @@ export function calculateNextPollState(state: GameState): GameState {
     leadershipNews = changes.news;
     playerCrisisEvent = changes.playerCrisisEvent || null;
     for (const resignation of changes.resignations) {
-      governmentShock += resignationShock(governmentAtPoll, resignation.party);
+      governmentShock += resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
       if (resignation.party === governmentAtPoll[0]) headResignation = resignation;
     }
 
     // --- BEGIN: Check for Party Dissolution ---
-    const dissolutionResult = checkForPartyDissolution(
-      activeCandidates,
-      state.pollingHistory,
-      newPreviousResults
-    );
-    activeCandidates = dissolutionResult.candidates;
-    if (dissolutionResult.dissolvedParties.length > 0) {
-      finalIncumbentGovernment = finalIncumbentGovernment.filter(
-        p => !dissolutionResult.dissolvedParties.includes(p)
+    if (!state.governmentCollapse) {
+      const dissolutionResult = checkForPartyDissolution(
+        activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll
       );
-    }
-    if (dissolutionResult.news.length > 0) {
+      activeCandidates = dissolutionResult.candidates;
       partyDissolutionNews.push(...dissolutionResult.news);
     }
     // --- END: Check for Party Dissolution ---
@@ -438,7 +439,7 @@ export function calculateNextPollState(state: GameState): GameState {
       activeCandidates = splitResult.candidates;
       const split = splitResult.splitInfo;
       if (split && finalIncumbentGovernment.includes(split.oldParty)) {
-        governmentShock += split.isBreakaway ? 7 : 12;
+        governmentShock += splitShock(governmentAtPoll, split.oldParty, state.previousPollResults, split.isBreakaway);
         if (!split.isBreakaway) {
           finalIncumbentGovernment = finalIncumbentGovernment.map(party =>
             party === split.oldParty ? split.successorParty : party
@@ -475,10 +476,10 @@ export function calculateNextPollState(state: GameState): GameState {
 
   // Re-map results to point to the active candidates
   const finalCandidatesMap = new Map(activeCandidates.map(c => [c.id, c]));
-  const finalNewResults = newResults.map(r => ({
-    ...r,
-    candidate: finalCandidatesMap.get(r.candidate.id) || r.candidate
-  }));
+  const finalNewResults = newResults.map(result => {
+    const live = finalCandidatesMap.get(result.candidate.id);
+    return { ...result, candidate: live?.party === result.candidate.party ? live : result.candidate };
+  });
 
   // Calculate changes from previous poll
   const resultsWithChange = finalNewResults.map(result => ({
@@ -924,25 +925,32 @@ export function calculateNextPollState(state: GameState): GameState {
   // Produce a new candidates array with fresh `vals` references so that React's
   // reference-equality check detects the per-poll ideology changes (drift, bloc
   // targeting, etc.) and re-renders components like IdeologyScatterPlot.
-  const freshCandidates = activeCandidates.map(c => ({
-    ...c,
-    vals: [...c.vals],
-    poll_percentage: newPreviousResults[c.party] || c.poll_percentage,
-    eventDrifts: c.eventDrifts ? c.eventDrifts.map(d => ({ ...d })) : undefined,
-    leaderCooldown: c.leaderCooldown ? Math.max(0, c.leaderCooldown - 1) : 0
-  }));
+  const freshCandidates = activeCandidates.map(c => {
+    const measured = resultsByCandidateId.get(c.id);
+    const measuredShare = measured?.candidate.party === c.party ? measured.percentage : undefined;
+    const baseline = c.leadershipBaseline ?? state.initialPollResults[c.party];
+    return {
+      ...c,
+      vals: [...c.vals],
+      poll_percentage: measuredShare ?? c.poll_percentage,
+      eventDrifts: c.eventDrifts ? c.eventDrifts.map(d => ({ ...d })) : undefined,
+      leaderCooldown: c.leaderCooldown ? Math.max(0, c.leaderCooldown - 1) : 0,
+      leadershipBaseline: baseline === undefined || (baseline < 1 && (measuredShare ?? 0) >= 1)
+        ? measuredShare : c.leadershipBaseline,
+    };
+  });
 
   const syncedPlayerCandidate = freshCandidates.find(c => c.is_player) ?? candidates.find(c => c.is_player) ?? state.playerCandidate;
 
-  const openingFormation = nextPollNum === 2 && finalIncumbentGovernment.length === 0;
+  const openingFormation = nextPollNum === 2 && !state.incumbentGovernment?.length && !state.governmentCollapse;
 
   // ─── Role and government approval ─────────────────────────────────────────
-  const govPartiesLive = getGovernmentParties({
+  let govPartiesLive = getGovernmentParties({
     incumbentGovernment: finalIncumbentGovernment,
     candidates: freshCandidates,
   });
   const hasGovernment = govPartiesLive.length > 0;
-  const playerRole = getPlayerRole({
+  let playerRole = getPlayerRole({
     incumbentGovernment: finalIncumbentGovernment,
     candidates: freshCandidates,
     playerCandidate: syncedPlayerCandidate,
@@ -951,7 +959,7 @@ export function calculateNextPollState(state: GameState): GameState {
   const previousApproval = state.governmentApproval ?? APPROVAL_START;
   let governmentApproval = previousApproval;
   let governmentShockThisWeek = 0;
-  const weeksInGovernment = hasGovernment ? (state.weeksInGovernment ?? 0) + 1 : 0;
+  let weeksInGovernment = hasGovernment ? (state.weeksInGovernment ?? 0) + 1 : 0;
   const roleItems: NewsItem[] = [];
 
   if (hasGovernment) {
@@ -982,7 +990,28 @@ export function calculateNextPollState(state: GameState): GameState {
     }
   }
 
-  const snapElection = state.snapElection ?? (headResignation && hasGovernment
+  const shareAtPoll = governmentShareAtPoll(newResults, governmentAtPoll);
+  const formerLead = state.incumbentGovernment?.[0];
+  const confidence = checkGovernmentConfidence({
+    week: nextPollNum,
+    approval: governmentApproval,
+    voteShare: shareAtPoll,
+    previousLowPolls: state.lowConfidencePolls ?? 0,
+    hasGovernment: hasGovernment && !state.governmentCollapse && nextPollNum < electionWeek,
+    governmentVacated: !state.governmentCollapse && nextPollNum < electionWeek
+      && (formerLead ? !governmentAtPoll.includes(formerLead) : !hasGovernment && nextPollNum > 2),
+  });
+  const caretaker = confidence.collapse ? enterCaretaker({
+    ...state, candidates: freshCandidates, pollResults: resultsWithChange,
+  }, confidence.collapse) : undefined;
+  if (caretaker) {
+    finalIncumbentGovernment = govPartiesLive = [];
+    playerRole = 'challenger';
+    weeksInGovernment = 0;
+    playerCrisisEvent = null;
+    roleItems.length = 0;
+  }
+  const snapElection = caretaker ? caretaker.snapElection : state.snapElection ?? (headResignation && hasGovernment
     ? scheduleSnapElection({ ...state, currentPoll: nextPollNum, weeksInGovernment }, headResignation, governmentApproval)
     : undefined);
   const finalPoll = getElectionWeek({ totalPolls: state.totalPolls, snapElection });
@@ -998,8 +1027,8 @@ export function calculateNextPollState(state: GameState): GameState {
     leadParty: govPartiesLive[0] ?? null,
     govParties: govPartiesLive,
     leadTitle: leaderTitle,
-    approval: hasGovernment ? governmentApproval : undefined,
-    allowClimax: !playerCrisisEvent && !openingFormation,
+    approval: govPartiesLive.length ? governmentApproval : undefined,
+    allowClimax: !playerCrisisEvent && !openingFormation && !caretaker,
   };
 
   const isCampaignWeek = nextPollNum < finalPoll;
@@ -1099,7 +1128,7 @@ export function calculateNextPollState(state: GameState): GameState {
         return (prior.length >= 2 ? prior : coverage).slice(-4);
       })(),
     };
-  } else if (isCampaignWeek && !openingFormation) {
+  } else if (isCampaignWeek && !openingFormation && !caretaker) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
       const chosen = pickDeckEvent(8, state.targetedAxis);
@@ -1128,7 +1157,7 @@ export function calculateNextPollState(state: GameState): GameState {
   }
 
   // ─── Quiet-week coverage ──────────────────────────────────────────────────
-  const ambientEvent = isCampaignWeek && !openingFormation && !pendingPlayerEvent && Math.random() < AMBIENT_EVENT_CHANCE
+  const ambientEvent = isCampaignWeek && !openingFormation && !caretaker && !pendingPlayerEvent && Math.random() < AMBIENT_EVENT_CHANCE
     ? pickDeckEvent(4)
     : null;
   const ambientItem = ambientEvent ? buildAmbientEventCoverage(renderDeckEvent(ambientEvent)) : null;
@@ -1155,16 +1184,15 @@ export function calculateNextPollState(state: GameState): GameState {
   const outcomeItems = storyItems.filter(item => item.category === 'outcome');
   const storyHeadlineItems = storyItems.filter(item => item.category !== 'outcome');
 
-  const snapNews = snapElection?.calledWeek === nextPollNum
-    ? [snapElectionAnnouncement(snapElection, leaderTitle)]
-    : [];
+  const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker)
+    : snapElection?.calledWeek === nextPollNum ? snapElectionAnnouncement(snapElection, leaderTitle) : undefined;
 
   const sortedPoliticalNews = buildWeeklyFeed({
     country: state.country,
     eventVariables: state.eventVariables,
     week: nextPollNum,
     priority: [
-      ...snapNews,
+      ...(electionNews ? [electionNews] : []),
       ...(state.pendingNews ?? []).map(item => ({ ...item })),
       ...splitNews.map(text => newsItem(text, { priority: 'critical', category: 'dissolution' })),
       ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
@@ -1197,6 +1225,7 @@ export function calculateNextPollState(state: GameState): GameState {
     pendingNews: [],
     playerEventNews: [],
     countryData: countryDataAfterTrend,
+    blocAnchors,
     activeTrend: activeTrends,
     trendHistory,
     nextTrendPoll,
@@ -1219,6 +1248,9 @@ export function calculateNextPollState(state: GameState): GameState {
     governmentApproval,
     previousApproval,
     governmentShockThisWeek,
+    governmentVoteShare: govPartiesLive.length && governmentAtPoll.length ? shareAtPoll : undefined,
+    governmentCollapse: caretaker?.governmentCollapse ?? state.governmentCollapse,
+    lowConfidencePolls: confidence.lowConfidencePolls,
     snapElection,
     weeksInGovernment,
     activeStories,

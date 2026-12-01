@@ -154,8 +154,9 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               return [...state.blocStats]
                 .sort((a, b) => (b.turnout * b.weight) - (a.turnout * a.weight))
                 .map((bloc) => {
-                  const blocPopulation = Math.round(state.countryData.pop * bloc.weight);
+                  const blocPopulation = bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight);
                   const previousBloc = state.previousBlocStats?.find(b => b.blocId === bloc.blocId);
+                  const sizeChange = previousBloc?.electorate !== undefined ? (bloc.weight - previousBloc.weight) * 100 : 0;
 
                   const turnoutPct = bloc.turnout * 100;
                   const previousTurnoutPct = previousBloc ? previousBloc.turnout * 100 : turnoutPct;
@@ -191,6 +192,11 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
                           </div>
                           <div className="text-xs text-slate-400 font-mono">
                             {(bloc.weight * 100).toFixed(1)}% of electorate • {formatVotes(blocPopulation, state.countryData.scale)} voters
+                            {Math.abs(sizeChange) >= 0.05 && (
+                              <span className="ml-1" title="Change in electorate share since last poll">
+                                ({sizeChange > 0 ? '+' : ''}{sizeChange.toFixed(1)} pp)
+                              </span>
+                            )}
                           </div>
 
                           <div className={`text-xs font-mono font-bold mt-0.5 flex items-center gap-1 ${turnoutColor}`}>

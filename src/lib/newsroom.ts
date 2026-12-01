@@ -7,8 +7,9 @@ import {
   PlayerRole,
   PollResult,
   SnapElection,
+  type GameState,
 } from '@/types/game';
-import type { BlocStatistics } from '@/lib/gameEngine';
+import type { BlocStatistics } from '@/types/game';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import {
@@ -127,6 +128,18 @@ export function newsItem(
     storyWeek: options.storyWeek,
     storyTotalWeeks: options.storyTotalWeeks,
   };
+}
+
+export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls'>): NewsItem | undefined {
+  const collapse = state.governmentCollapse;
+  if (!collapse) return undefined;
+  const electionWeek = state.snapElection?.electionWeek ?? state.totalPolls;
+  const election = state.snapElection ? 'snap election' : 'election';
+  return newsItem(collapse.reason === 'confidence-lost'
+    ? `Government loses confidence and enters caretaker status ahead of week ${electionWeek} ${election}`
+    : `Government falls as caretaker administration takes over ahead of week ${electionWeek} ${election}`, {
+    id: `caretaker:${collapse.week}`, category: 'government', priority: 'critical',
+  });
 }
 
 export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {

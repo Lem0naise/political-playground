@@ -1,4 +1,4 @@
-import type { GameState, SnapElection } from '@/types/game';
+import type { GameState, GovernmentCollapse, SnapElection } from '@/types/game';
 
 type ElectionSchedule = Pick<GameState, 'totalPolls' | 'snapElection'>;
 type SnapElectionContext = ElectionSchedule & Pick<GameState, 'currentPoll' | 'weeksInGovernment'>;
@@ -12,6 +12,15 @@ const LOW_APPROVAL_SNAP_CHANCE = 0.25;
 
 export function getElectionWeek(state: ElectionSchedule): number {
   return state.snapElection?.electionWeek ?? state.totalPolls;
+}
+
+export function scheduleCollapseElection(
+  state: ElectionSchedule, collapse: GovernmentCollapse, party = '', leader = ''
+): SnapElection | undefined {
+  if (state.snapElection) return state.snapElection;
+  const electionWeek = collapse.week + SNAP_ELECTION_DELAY;
+  if (electionWeek >= state.totalPolls) return undefined;
+  return { calledWeek: collapse.week, electionWeek, party, leader, reason: collapse.reason };
 }
 
 type SnapElectionCaller = ElectionSchedule & Pick<GameState, 'currentPoll' | 'phase'>;
