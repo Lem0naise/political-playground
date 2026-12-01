@@ -78,7 +78,10 @@ function normalizeSnapElection(
     if (phase === 'results' && currentPoll !== electionWeek) return undefined;
     if (phase !== 'campaign' && phase !== 'coalition' && phase !== 'results') return undefined;
 
-    return { calledWeek, electionWeek, party: party.trim(), leader: leader.trim() };
+    return {
+        calledWeek, electionWeek, party: party.trim(), leader: leader.trim(),
+        ...(raw.reason === 'leadership-challenge' ? { reason: raw.reason } : {}),
+    };
 }
 
 /** Accept v1 (raw GameState / v3.17 string news) and v2 saves, filling fields

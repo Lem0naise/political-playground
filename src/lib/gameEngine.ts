@@ -179,10 +179,10 @@ export function checkForLeadershipChanges(
             "Party Revolt!"
           ];
           const descriptions = [
-            `The latest polls are a disaster, and factions within ${candidate.party} are demanding your resignation. ${newName} has emerged as the prospective new leader. Do you step down, or fight to keep your position?`,
-            `Your polling performance has angered party insiders. A prominent backbencher, ${newName}, is aggressively courting officials to oust you from the leadership of ${candidate.party}. Do you bow out gracefully or dig in?`,
+            `The latest polls are a disaster, and factions within ${candidate.party} are demanding your resignation. ${newName} has emerged as the prospective new leader. How do you respond?`,
+            `Your polling performance has angered party insiders. A prominent backbencher, ${newName}, is courting officials to oust you from the leadership of ${candidate.party}. How do you respond?`,
             `The campaign is in freefall, and the ratings are ugly. Key figures in ${candidate.party} are officially calling for your head, throwing their support behind ${newName}. How do you respond?`,
-            `Sensing blood in the water after a bruising week in the polls, ${newName} has launched a formal leadership challenge against you. The mood in ${candidate.party} is mutinous. Will you surrender the reigns or wage a messy internal war?`
+            `Sensing blood in the water after a bruising week in the polls, ${newName} has launched a formal leadership challenge against you. The mood in ${candidate.party} is mutinous.`
           ];
 
           const titleSelection = titles[Math.floor(Math.random() * titles.length)];

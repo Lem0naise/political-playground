@@ -14,6 +14,27 @@ export function getElectionWeek(state: ElectionSchedule): number {
   return state.snapElection?.electionWeek ?? state.totalPolls;
 }
 
+type SnapElectionCaller = ElectionSchedule & Pick<GameState, 'currentPoll' | 'phase'>;
+
+export function canCallSnapElection(state: SnapElectionCaller): boolean {
+  return state.phase === 'campaign' && !state.snapElection
+    && Number.isSafeInteger(state.currentPoll) && state.currentPoll > 0
+    && state.currentPoll + SNAP_ELECTION_DELAY < state.totalPolls;
+}
+
+export function callSnapElection(
+  state: SnapElectionCaller,
+  caller: Pick<SnapElection, 'party' | 'leader'>
+): SnapElection | undefined {
+  if (!canCallSnapElection(state)) return undefined;
+  return {
+    ...caller,
+    reason: 'leadership-challenge',
+    calledWeek: state.currentPoll,
+    electionWeek: state.currentPoll + SNAP_ELECTION_DELAY,
+  };
+}
+
 /** Called once in response to an actual resignation by the head of government. */
 export function scheduleSnapElection(
   state: SnapElectionContext,

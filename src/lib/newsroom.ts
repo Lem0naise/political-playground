@@ -130,9 +130,30 @@ export function newsItem(
 }
 
 export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {
+  const headline = election.reason === 'leadership-challenge'
+    ? `${officeTitle} ${election.leader} calls snap election for week ${election.electionWeek} amid leadership challenge`
+    : `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`;
   return newsItem(
-    `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`,
+    headline,
     { priority: 'critical', category: 'government', id: `snap-election:${election.calledWeek}` }
+  );
+}
+
+export function governmentPressureNews(
+  previousApproval: number, approval: number, leadParty: string, week: number
+): NewsItem | undefined {
+  const severe = previousApproval >= 20 && approval < 20;
+  if (!severe && !(previousApproval >= 30 && approval < 30)) return undefined;
+  return newsItem(
+    severe
+      ? `Calls for a confidence vote mount as ${leadParty} government approval sinks below 20%`
+      : `Opposition calls on ${leadParty} government to resign as approval falls below 30%`,
+    {
+      priority: severe ? 'critical' : 'high',
+      category: 'government',
+      detail: `Government approval fell from ${previousApproval.toFixed(1)}% to ${approval.toFixed(1)}%.`,
+      id: `government-pressure:${week}:${severe ? 20 : 30}`,
+    }
   );
 }
 

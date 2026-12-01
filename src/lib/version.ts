@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.8.2',
+    date: '2026-12-01',
+    changes: [
+      'Falling below 30% or 20% approval draws headlines about pressure on the government.',
+      'A sitting head of government facing a leadership challenge can call a snap election for two weeks later.',
+    ],
+  },
+  {
     version: '4.8.1',
     date: '2026-12-01',
     changes: [

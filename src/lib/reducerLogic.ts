@@ -40,6 +40,7 @@ import {
   buildWeeklyFeed,
   pollingDetail,
   snapElectionAnnouncement,
+  governmentPressureNews,
 } from '@/lib/newsroom';
 import {
   getPlayerRole,
@@ -58,7 +59,7 @@ import {
   type StoryContext,
 } from '@/lib/storyEngine';
 import { getEventDeck } from '@/lib/eventDeck';
-import { getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
+import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 
 export { substituteNewsVariables };
 
@@ -999,8 +1000,10 @@ export function calculateNextPollState(state: GameState): GameState {
     governmentApproval = turmoil.approval;
     governmentShockThisWeek = turmoil.governmentShockThisWeek;
 
-    // Only report approval on a band change (30 / 40 / 50 / …) — no weekly spam.
-    if (approvalBand(previousApproval) !== approvalBand(governmentApproval)) {
+    const pressure = governmentPressureNews(previousApproval, governmentApproval, govPartiesLive[0], nextPollNum);
+    if (pressure) {
+      roleItems.push(pressure);
+    } else if (approvalBand(previousApproval) !== approvalBand(governmentApproval)) {
       const approvalDelta = governmentApproval - previousApproval;
       const rising = approvalDelta > 0;
       const pool = rising ? APPROVAL_TEMPLATES.rising : APPROVAL_TEMPLATES.falling;
@@ -1080,6 +1083,19 @@ export function calculateNextPollState(state: GameState): GameState {
 
   // ─── This week's decision ─────────────────────────────────────────────────
   let pendingPlayerEvent: Event | null = isCampaignWeek ? playerCrisisEvent ?? null : null;
+  if (pendingPlayerEvent?.choices.some(choice => choice.internalAction?.type === 'STAY_LEADER')
+    && syncedPlayerCandidate?.party === govPartiesLive[0]
+    && canCallSnapElection({ ...state, currentPoll: nextPollNum, snapElection })) {
+    pendingPlayerEvent = {
+      ...pendingPlayerEvent,
+      choices: [...pendingPlayerEvent.choices, {
+        text: 'Hold a snap election instead.',
+        effect: {},
+        boost: 0,
+        internalAction: { type: 'CALL_SNAP_ELECTION' },
+      }],
+    };
+  }
   let pendingEventContext: PendingEventContext | null = null;
   const eventItems: NewsItem[] = [];
   const recentEventTitles = [...(state.recentEventTitles ?? [])];

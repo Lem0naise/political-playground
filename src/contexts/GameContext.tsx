@@ -15,7 +15,7 @@ import { calculatePartyCompatibility, autoAllocateUnfilledCabinetPositions } fro
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
-import { newsItem, snapElectionAnnouncement } from '@/lib/newsroom';
+import { governmentPressureNews, newsItem, snapElectionAnnouncement } from '@/lib/newsroom';
 import { loadEventDeck } from '@/lib/eventDeck';
 import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
 import { loadPartyNameDeck } from '@/lib/partyNames';
@@ -33,7 +33,7 @@ import {
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
-import { getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
+import { callSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { Country, PartyPreset } from '@/types/game';
 
@@ -274,11 +274,35 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       const actorRole = getPlayerRole(state);
       const govParties = getGovernmentParties(state);
+      if (change?.type === 'CALL_SNAP_ELECTION') {
+        if (govParties[0] !== state.playerCandidate.party || state.pendingEventContext?.source !== 'crisis'
+          || state.pendingPlayerEvent !== action.payload.event
+          || !state.pendingPlayerEvent.choices.includes(action.payload.choice)) return state;
+        const snapElection = callSnapElection(state, {
+          party: state.playerCandidate.party,
+          leader: state.playerCandidate.name,
+        });
+        if (!snapElection) return state;
+
+        const announcement = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData));
+        const playerCandidate = { ...state.playerCandidate, leaderCooldown: 10 };
+        return {
+          ...state,
+          playerCandidate,
+          candidates: state.candidates.map(candidate => candidate.id === playerCandidate.id ? playerCandidate : candidate),
+          pendingPlayerEvent: null,
+          pendingEventContext: null,
+          snapElection,
+          politicalNews: [announcement, ...state.politicalNews],
+          pendingNews: [...(state.pendingNews ?? []), announcement],
+        };
+      }
       const choiceText = displayChoiceText(action.payload.choice, actorRole);
       const choiceApprovalDelta = approvalFromChoice(actorRole, action.payload.choice);
       const eventContext = state.pendingEventContext ?? null;
 
-      const bestBoost = action.payload.event.choices.reduce((best, c) => Math.max(best, c.boost), -Infinity);
+      const bestBoost = action.payload.event.choices.reduce((best, c) =>
+        c.internalAction?.type === 'CALL_SNAP_ELECTION' ? best : Math.max(best, c.boost), -Infinity);
       const { newsEvents: eventNews } = applyEventEffect(
         updatedPlayerCandidate,
         action.payload.choice.effect,
@@ -457,6 +481,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const snapNews = snapElection && !state.snapElection
         ? [snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData))]
         : [];
+      const pressure = govParties[0] && turmoil.approval !== undefined
+        ? governmentPressureNews(state.governmentApproval ?? APPROVAL_START, turmoil.approval, govParties[0], state.currentPoll)
+        : undefined;
+      const governmentNews = pressure ? [...snapNews, pressure] : snapNews;
       const resignationNews = resigned ? [newsItem(eventNewsToPass[eventNewsToPass.length - 1], {
         priority: 'critical',
         category: 'leadership',
@@ -468,8 +496,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         playerCandidate: updatedPlayerCandidate,
         candidates: candidatesAfterEvent,
         playerEventNews: eventNewsToPass,
-        politicalNews: [...snapNews, ...state.politicalNews, ...resignationNews],
-        pendingNews: [...(state.pendingNews ?? []), ...snapNews],
+        politicalNews: [...governmentNews, ...state.politicalNews, ...resignationNews],
+        pendingNews: [...(state.pendingNews ?? []), ...governmentNews],
         pendingPlayerEvent: null,
         pendingEventContext: null,
         activeStories: storiesAfterEvent,

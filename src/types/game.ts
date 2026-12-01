@@ -128,7 +128,7 @@ export interface EventChoice {
   /** One-off adjustment to the government's approval (no-op without a government). */
   approval?: number;
   internalAction?: {
-    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT';
+    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'CALL_SNAP_ELECTION' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT';
     newName?: string;
     oldName?: string;
   };
@@ -338,8 +338,9 @@ export interface SnapElection {
   calledWeek: number;
   electionWeek: number;
   party: string;
-  /** The departing head of government cited in the announcement. */
+  /** The head of government cited in the announcement. */
   leader: string;
+  reason?: 'leadership-challenge';
 }
 
 export interface GameState {

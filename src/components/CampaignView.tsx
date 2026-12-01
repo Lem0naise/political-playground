@@ -142,7 +142,10 @@ export default function CampaignView() {
         {state.snapElection && (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
             <strong>Snap election in week {electionWeek}.</strong>{' '}
-            The election was moved forward after {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}) stepped down.
+            {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
+            {state.snapElection.reason === 'leadership-challenge'
+              ? 'called an early election amid a leadership challenge.'
+              : 'stepped down, bringing the election forward.'}
           </p>
         )}
         <div className="grid lg:grid-cols-5 gap-3 sm:gap-4">
