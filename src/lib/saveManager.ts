@@ -70,6 +70,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+function normalizeRecentPartySplit(raw: unknown, currentPoll: number): GameState['recentPartySplit'] {
+    if (!isRecord(raw) || typeof raw.week !== 'number' || !Number.isSafeInteger(raw.week)
+        || raw.week < 1 || raw.week > currentPoll || currentPoll - raw.week > 4
+        || typeof raw.parent !== 'string' || !raw.parent.trim()
+        || !Array.isArray(raw.parties) || !raw.parties.length
+        || !raw.parties.every(party => typeof party === 'string' && party.trim())) return undefined;
+    return { week: raw.week, parent: raw.parent, parties: raw.parties };
+}
+
 function isCollapseReason(value: unknown): value is NonNullable<GameState['governmentCollapse']>['reason'] {
     return value === 'confidence-lost' || value === 'government-collapse';
 }
@@ -199,6 +208,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetingCooldown: typeof base.targetingCooldown === 'number' ? base.targetingCooldown : 0,
         pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null,
         pendingEventContext: (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
+        recentPartySplit: normalizeRecentPartySplit(base.recentPartySplit, currentPoll),
         lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
         recentEventTitles: Array.isArray(base.recentEventTitles)
             ? (base.recentEventTitles as unknown[]).filter((t): t is string => typeof t === 'string').slice(-EVENT_TITLE_MEMORY)

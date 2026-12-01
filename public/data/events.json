@@ -12826,5 +12826,1185 @@
             "auth_ana",
             "soc_cap"
         ]
+    },
+    {
+        "title": "School meals supplier asks for an advance",
+        "description": "The kitchen has enough stock through Wednesday. The supplier wants payment before placing a new order, and other bidders charge more for the same menu.",
+        "choices": [
+            {
+                "text": "Back an advance tied to deliveries and open invoices.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Call for a short replacement contract with serving sizes published.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Temporary staff ask who pays their travel",
+        "description": "Care workers assigned across several sites say travel between shifts is using up their pay. Managers say sites already struggle to cover weekend rotas.",
+        "choices": [
+            {
+                "text": "Push for paid travel between assigned sites.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Seek a single-site rota and temporary cover.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Co-operative offers to buy the closing bakery",
+        "description": "Workers can meet the sale price if the building stays rented. The owner’s other bidder wants the freehold and may redevelop it.",
+        "choices": [
+            {
+                "text": "Back a time-limited loan guarantee for the co-operative.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask the parties to separate the property sale from the operating business.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Emergency shelter faces a shorter lease",
+        "description": "The owner will extend the lease by one month, at a higher rate. A backup building has more beds but no evening bus connection.",
+        "choices": [
+            {
+                "text": "Support the extension while a longer lease is negotiated.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Back relocation if transport and accessibility are funded.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Repair vouchers run out before winter",
+        "description": "Demand for basic boiler repairs has used most of the budget. Installers say many remaining households will be priced out until spring.",
+        "choices": [
+            {
+                "text": "Prioritise households with no working heat.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask councils to consolidate their purchasing and guarantee prices.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Credit union seeks a guarantee for emergency loans",
+        "description": "Local advice workers say families are borrowing against wages due next week. The credit union wants protection against losses on small short-term loans.",
+        "choices": [
+            {
+                "text": "Support a limited guarantee with published default rates.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Put debt advice and emergency grants ahead of a new loan fund.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Street market traders face a larger deposit",
+        "description": "Stallholders must pay several months in advance to keep their places. The council says advance deposits deter bookings that go unused.",
+        "choices": [
+            {
+                "text": "Back weekly deposits backed by a waiting list.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Press for hardship waivers and stricter penalties for unused stalls.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Pay award due after the service contract changes hands",
+        "description": "Two contractors dispute which one owes staff the agreed pay increase. Workers could miss payment while the contract is reviewed.",
+        "choices": [
+            {
+                "text": "Back bridge payments with a plan to recover the cost.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Push for independent arbitration and a public payment date.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Small shops organise a joint energy purchase",
+        "description": "Shopkeepers can lock in a group price if enough businesses sign by Friday. Members disagree about how much risk the group should carry.",
+        "choices": [
+            {
+                "text": "Support a fixed contract and opt-in protections for small shops.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask for a shorter contract with independent price comparisons.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Housing repairs are being queued by phone",
+        "description": "Tenants say they lose their place if the line drops. Call handlers say urgent reports arrive through several channels and need triage.",
+        "choices": [
+            {
+                "text": "Back a written queue and emergency inspection targets.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask landlords to publish their fastest and slowest repair times by area.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A supplier asks for its bid score",
+        "description": "The scoring sheet shows different results for the same technical answer. The contracting office says it has until Monday to decide whether to pause the award.",
+        "choices": [
+            {
+                "text": "Demand a short pause and an independent audit of the scoring.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask for score sheets to be published while essential work continues.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A regulator loses its only archive copy",
+        "description": "A failed backup leaves several enforcement files unreadable. Staff have partial records and say reopening closed cases could delay current investigations.",
+        "choices": [
+            {
+                "text": "Call for an independent recovery team and a public incident report.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Seek a review of the files that matter to live cases first.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Police and ambulance dispatch disagree on response times",
+        "description": "One service starts its clock when a call arrives. The other starts it when a crew is assigned. Their published performance reports tell different stories.",
+        "choices": [
+            {
+                "text": "Push for a shared definition and republished figures.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask for both measures alongside a plain-language explanation.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Appeals desk runs out of translation slots",
+        "description": "Several applicants face deadlines before a translation appointment is available. Review staff say extending all deadlines would delay cases without a language barrier.",
+        "choices": [
+            {
+                "text": "Back automatic extensions when a translated notice is unavailable.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Press for more interpreters on the busiest hearings.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Auditors query the emergency purchasing waiver",
+        "description": "A waiver intended for interrupted deliveries is still active months later. Managers say ending it immediately could cancel orders already in transit.",
+        "choices": [
+            {
+                "text": "Seek a clear sunset date and a public register of waivers.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask auditors to examine new orders before touching deliveries in progress.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Draft parking fines show the wrong date",
+        "description": "A printing contractor used the dispatch date in place of the offence date. Drivers are left unsure when their appeals are due.",
+        "choices": [
+            {
+                "text": "Push to restart the appeal clock for affected notices.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask for penalties to be paused until every notice is checked.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Civil servants ask for a whistleblower contact outside their department",
+        "description": "Staff say complaints often end up with the same managers they were about. The oversight office says it has no staff for a dedicated channel.",
+        "choices": [
+            {
+                "text": "Support a funded reporting line overseen outside the department.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask existing audit teams to publish a route for confidential complaints.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Public meeting recording stops during a disputed vote",
+        "description": "The livestream failed just before the final tally. Written minutes record a result but omit who changed their vote.",
+        "choices": [
+            {
+                "text": "Ask for a fresh recorded vote with the same agenda.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Call for members to sign a corrected public tally.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Freedom-of-information request turns up a second diary",
+        "description": "Two official diaries give different times for a meeting with a bidder. Neither records who attended remotely.",
+        "choices": [
+            {
+                "text": "Seek a corrected chronology and a list of everyone present.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask auditors to examine whether the meeting affected the award.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Ferry office refuses to release its cancellation records",
+        "description": "The operator says the records include identifiable passenger complaints. Island residents want to see how often sailings were cancelled before notice went out.",
+        "choices": [
+            {
+                "text": "Seek anonymised cancellation data and a notice standard.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask an independent passenger body to review the original records.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "auth_ana"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A youth centre needs a new evening venue",
+        "description": "The current lease ends mid-term. A cheaper building has room for sports but lacks quiet space for tutoring.",
+        "choices": [
+            {
+                "text": "Back a venue shared with a local library.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask youth groups to rank activities before moving the service.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "School dress-code appeal reaches the board",
+        "description": "Families want clearer accommodations and affordable options. Teachers say inconsistent enforcement has become a distraction.",
+        "choices": [
+            {
+                "text": "Call for a simple rule with written accommodations.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Seek a temporary suspension while families and teachers draft a replacement.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Festival organisers split over Sunday hours",
+        "description": "One group wants a late programme. Nearby residents say cleanup and transport schedules leave them with the noise after visitors go home.",
+        "choices": [
+            {
+                "text": "Back a late programme with a funded cleanup and transport plan.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Propose a closing time agreed with residents and stallholders.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Public archive considers collecting online campaign material",
+        "description": "Archivists say material will vanish before historians can use it. Community groups want rules for private messages and deleted posts.",
+        "choices": [
+            {
+                "text": "Support an archive of publicly distributed materials with clear privacy rules.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Start with existing leaflets and ask archivists to publish a digital collection policy.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Residents ask to restore an older street name",
+        "description": "People disagree about which history the current name honours. Traders say another address change would disrupt deliveries.",
+        "choices": [
+            {
+                "text": "Support dual signage with a short explanation of the names.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask local historians and residents to hear both cases before changing records.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Care homes ask for evening visiting hours",
+        "description": "Relatives who work daytime shifts say current visits are too hard to arrange. Managers say unscheduled visits can disrupt medication routines.",
+        "choices": [
+            {
+                "text": "Back a phased trial of evening visits with staff input.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Seek booked evening appointments at the busiest homes first.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Playing fields are locked after school",
+        "description": "The grounds are needed for local teams. Staff say unauthorised evening use leaves them with repairs and no record of incidents.",
+        "choices": [
+            {
+                "text": "Support supervised community bookings after school.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask teams to share maintenance in exchange for dedicated hours.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A public museum puts its oral histories online",
+        "description": "Some interviewees agreed to use in a gallery decades ago and say the new release changes who can hear their accounts.",
+        "choices": [
+            {
+                "text": "Seek fresh consent for online publication.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask the museum to publish anonymous excerpts where permission is unclear.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Import inspection queues spill onto local roads",
+        "description": "A paperwork change has left lorries waiting overnight. Local businesses want a fast lane for goods that spoil while inspectors want time to check declarations.",
+        "choices": [
+            {
+                "text": "Back appointments for perishable shipments and publish wait times.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Call for a short manual processing period while the new system is repaired.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Exporters find the same label rejected in two markets",
+        "description": "Small producers cannot reprint labels before their next shipment. Trade officials say a temporary waiver depends on the receiving authorities.",
+        "choices": [
+            {
+                "text": "Ask negotiators for a short waiver while producers relabel.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Support shared technical help for businesses switching labels.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Local workers wait for professional records from overseas",
+        "description": "Employers have vacancies and graduates are stuck waiting on documents from abroad. Licensing authorities are unwilling to waive competency checks.",
+        "choices": [
+            {
+                "text": "Back supervised work while records are verified.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Seek reciprocal verification arrangements and publish processing times.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Customs office shuts its weekend counter",
+        "description": "Small exporters say weekday collection will make weekend orders pointless. Customs staff say the counter rarely handles enough loads to justify a full shift.",
+        "choices": [
+            {
+                "text": "Call for weekend appointments rather than a full walk-in counter.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask shippers and staff to trial a shared collection window.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Visiting orchestra cannot get its instruments released",
+        "description": "Freight officers are missing a form for instruments that must leave again after the concert. A replacement programme would cost the venue substantial ticket revenue.",
+        "choices": [
+            {
+                "text": "Call for temporary admission with a deposit and full inventory.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask the venue to publish its fallback programme and refund terms.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Local food standard complicates cross-region trade",
+        "description": "Small producers say different labels create waste. Inspection teams say a uniform label could hide information some communities rely on.",
+        "choices": [
+            {
+                "text": "Back a common baseline with space for local disclosures.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask buyers and producers to agree mutual recognition first.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A sister-city grant draws scrutiny",
+        "description": "Councillors want more exchanges for apprentices. Critics say a previous delegation’s costs were barely explained.",
+        "choices": [
+            {
+                "text": "Support apprenticeships with itemised costs and public applications.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask for existing visits to be evaluated before expanding the grant.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Workers find a blocked storm drain before heavy rain",
+        "description": "Repairs would close a busy street for a day. Nearby shops say another flood could leave them shut for weeks.",
+        "choices": [
+            {
+                "text": "Call for immediate repairs with access for deliveries.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Seek a night repair with a temporary pumping crew on standby.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A developer disputes the loss of mature trees",
+        "description": "The new buildings add homes, but the project’s replacement saplings will take years to offer shade. A redesign could save the two largest trees.",
+        "choices": [
+            {
+                "text": "Support a redesign focused on the oldest trees.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask for a shaded walking route and independent planting guarantees.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A recycling contract leaves broken equipment behind",
+        "description": "The contractor says repairs were never included. Workers say a spare line could keep half the plant operating if someone pays for it.",
+        "choices": [
+            {
+                "text": "Back emergency repairs with costs published.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Seek a temporary sorting arrangement while responsibility is settled.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Farmers dispute deposits on reusable crates",
+        "description": "Growers support reusing crates but say cash deposits tie up funds they need for seasonal work. Buyers worry that unsecured crates will disappear.",
+        "choices": [
+            {
+                "text": "Back a pooled deposit for small producers.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask buyers to accept tracked crate returns before charging deposits.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Heat survey finds the shadiest streets are the richest",
+        "description": "The mapping team found few shaded routes around older apartment blocks. Planting trees would take time, while covered stops could help this summer.",
+        "choices": [
+            {
+                "text": "Support shade at bus stops now and map long-term planting.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Press for immediate improvements near clinics and care homes.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A landfill permit is due before alternatives open",
+        "description": "The current site has space left but residents report repeated odour. A new sorting plant is months behind schedule.",
+        "choices": [
+            {
+                "text": "Seek a short extension with independent air monitoring.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Call for diversion targets and a fixed last date for accepting more waste.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Street lighting trial leaves two footpaths dark",
+        "description": "Changing lighting levels cut energy use, but night workers say a route near the depot no longer feels safe.",
+        "choices": [
+            {
+                "text": "Support targeted lighting on the affected paths.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask for motion-sensitive lights and a public safety review.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "An out-of-service pump leaves playing fields saturated",
+        "description": "Residents want repairs before the league starts. Engineers say changing the drainage could shift flood risk to the next street.",
+        "choices": [
+            {
+                "text": "Call for repairs and an independent drainage check.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Seek temporary pitches while engineers map the flow downstream.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Emergency drill reveals no shared radio channel",
+        "description": "Civil responders and reserve units arrived with different radios. They agreed on a backup process but had to send updates by messenger.",
+        "choices": [
+            {
+                "text": "Call for jointly tested communication kits across agencies.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask for a published review and a repeat of the drill before buying equipment.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Equipment repair backlog grows at a reserve depot",
+        "description": "The ministry can purchase replacements quickly or pay local technicians to repair what it has. Reservists say their next training weekend is already booked.",
+        "choices": [
+            {
+                "text": "Back repairs with a guarantee on delivery dates.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask for a short rental to keep training on schedule while repairs proceed.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Observers ask for a clearer end date to an overseas mission",
+        "description": "A rotation is about to leave. The mission’s stated objectives have changed since the last public update.",
+        "choices": [
+            {
+                "text": "Ask for a published mission timetable and review point.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Support the rotation with a public account of the objectives and costs.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Civil rescue service borrows equipment from reserve units",
+        "description": "The reserve commander says the loan is temporary. Rescue crews say the equipment is essential when roads are cut.",
+        "choices": [
+            {
+                "text": "Seek a shared stockpile with explicit civilian priority in emergencies.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask for dedicated rescue funds and a date to return the loaned equipment.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A defence training site faces a noise complaint",
+        "description": "Residents say announced practice times keep slipping into evenings. The training unit says one fewer slot would cancel qualification days.",
+        "choices": [
+            {
+                "text": "Call for a revised schedule with protected quiet hours.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Ask for an independent noise log before agreeing an extension.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Support centre for former service members moves out of town",
+        "description": "The new building has more room but no direct bus route. Volunteers say many clients already struggle to attend in person.",
+        "choices": [
+            {
+                "text": "Press for a shuttle and occasional town drop-in sessions.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask the centre to keep phone and home appointments during the move.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "pac_mil"
+        ],
+        "modern": true
+    },
+    {
+        "title": "The civic hall receives requests for the same evening",
+        "description": "A faith organisation and a secular association both booked annual gatherings. Staff say the allocation rules have never been published.",
+        "choices": [
+            {
+                "text": "Support public booking rules and a fair way to offer replacement dates.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask both groups to propose a shared schedule before the hall intervenes.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Hospital visitors ask for a quiet room for prayer or reflection",
+        "description": "Patients and relatives use a crowded family lounge for private moments. The only available room also serves night-shift staff.",
+        "choices": [
+            {
+                "text": "Back a shared quiet room with access rules for everyone.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Seek separate hours so patients and staff can each use the space.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "A workplace rota clashes with several observances",
+        "description": "Employees who need the same weekend off are competing for leave. Supervisors say advance notice would let them trade shifts.",
+        "choices": [
+            {
+                "text": "Push for early requests and a transparent shift-swap policy.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask staff representatives to agree a fair rotation for popular dates.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Public cemetery runs short of burial plots",
+        "description": "Several communities ask that a new section accommodate different burial practices. The old site has little room for alterations.",
+        "choices": [
+            {
+                "text": "Back consultation on shared grounds with adaptable sections.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask the cemetery authority to publish available plots and accommodation rules.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Volunteers dispute who can use the school hall at weekends",
+        "description": "The bookings officer applies different rules to groups that meet for worship and groups that offer public classes. Parents ask for a consistent policy.",
+        "choices": [
+            {
+                "text": "Call for one published access policy for all community bookings.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Seek an audit of how the hall allocates its hours and fees.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Heritage office asks who will maintain a former place of worship",
+        "description": "A trust wants to keep it open for ceremonies and occasional concerts. A local group proposes using the building as general community space.",
+        "choices": [
+            {
+                "text": "Back shared use with a maintenance plan and accessible hours.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Ask the trust to publish the costs of the different proposals.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "rel_sec"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Interpreter shortage delays a trade inspection",
+        "description": "Only one interpreter is on call for a scheduled visit. Producers say the delay risks a missed shipping window.",
+        "choices": [
+            {
+                "text": "Press for remote interpretation and a new deadline.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask officials to prioritise shipments already loaded for export.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "nat_glob"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Apartment tenants disagree about shared courtyard rules",
+        "description": "Families need somewhere for children to play. Night-shift workers say the current hours make it almost impossible to sleep after a shift.",
+        "choices": [
+            {
+                "text": "Propose agreed quiet hours and space for play at other times.",
+                "effect": {},
+                "boost": 11
+            },
+            {
+                "text": "Support a trial schedule and review complaints after one month.",
+                "effect": {},
+                "boost": 12
+            }
+        ],
+        "categories": [
+            "prog_cons"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Allotment plots are being watered with drinking water",
+        "description": "The site has older rain tanks that were taken out of service after an inspection. Gardeners say short restrictions could wipe out seedlings.",
+        "choices": [
+            {
+                "text": "Call for safe rain storage and published temporary limits.",
+                "effect": {},
+                "boost": 10
+            },
+            {
+                "text": "Seek shared watering hours while the tanks are inspected.",
+                "effect": {},
+                "boost": 13
+            }
+        ],
+        "categories": [
+            "env_eco"
+        ],
+        "modern": true
+    },
+    {
+        "title": "Street vendors ask to join a mobile payments trial",
+        "description": "Vendors without bank accounts have been unable to enrol. The trial contractor says cash sales would complicate its reporting.",
+        "choices": [
+            {
+                "text": "Press for a cash option and flexible enrolment.",
+                "effect": {},
+                "boost": 12
+            },
+            {
+                "text": "Ask traders to propose a separate pilot that includes smaller stalls.",
+                "effect": {},
+                "boost": 8
+            }
+        ],
+        "categories": [
+            "soc_cap"
+        ],
+        "modern": true
     }
 ]

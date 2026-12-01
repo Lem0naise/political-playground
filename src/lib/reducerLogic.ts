@@ -64,6 +64,7 @@ import {
   type StoryContext,
 } from '@/lib/storyEngine';
 import { getEventDeck } from '@/lib/eventDeck';
+import { matchesCampaignSetting } from '@/lib/campaignSetting';
 import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { checkGovernmentConfidence, enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
@@ -378,6 +379,8 @@ export function calculateNextPollState(state: GameState): GameState {
   let headResignation: { party: string; leader: string } | undefined;
   let partyDissolutionNews: string[] = [];
   let splitNews: string[] = [];
+  let recentPartySplit = state.recentPartySplit && nextPollNum - state.recentPartySplit.week <= 4
+    ? state.recentPartySplit : undefined;
 
   if (nextPollNum < electionWeek) {
     const changes = checkForLeadershipChanges(
@@ -438,6 +441,7 @@ export function calculateNextPollState(state: GameState): GameState {
       );
       activeCandidates = splitResult.candidates;
       const split = splitResult.splitInfo;
+      if (split) recentPartySplit = { week: nextPollNum, parent: split.oldParty, parties: split.newParties };
       if (split && finalIncumbentGovernment.includes(split.oldParty)) {
         governmentShock += splitShock(governmentAtPoll, split.oldParty, state.previousPollResults, split.isBreakaway);
         if (!split.isBreakaway) {
@@ -1018,7 +1022,24 @@ export function calculateNextPollState(state: GameState): GameState {
 
   // ─── Developing stories ───────────────────────────────────────────────────
   const storyDefinitions = getStoryDeck();
+  const previousTurnout = new Map(state.blocStats?.map(bloc => [bloc.blocId, bloc.turnout]));
+  const turnoutDrops = (newBlocStats ?? []).map(bloc => ({
+    name: bloc.blocName,
+    drop: (previousTurnout.get(bloc.blocId) ?? bloc.turnout) - bloc.turnout,
+    weight: bloc.weight,
+  })).filter(bloc => bloc.weight >= 0.03 && bloc.drop >= 0.025)
+    .sort((a, b) => b.drop - a.drop);
+  const turnout = turnoutDrops[0];
+  const governmentSupport = govPartiesLive.reduce((total, party) => total + (newPreviousResults[party] ?? 0), 0);
+  const pivotalPartner = governmentSupport > 50
+    ? govPartiesLive.slice(1).find(party => governmentSupport - (newPreviousResults[party] ?? 0) <= 50)
+    : undefined;
   const storyContext: StoryContext = {
+    facts: {
+      ...(recentPartySplit ? { split_parent: recentPartySplit.parent, split_parties: recentPartySplit.parties.join(' and ') } : {}),
+      pivotal_partner: pivotalPartner,
+      ...(turnout ? { turnout_bloc: turnout.name, turnout_drop: (turnout.drop * 100).toFixed(1) } : {}),
+    },
     week: nextPollNum,
     country: state.country,
     eventVariables: state.eventVariables,
@@ -1052,6 +1073,8 @@ export function calculateNextPollState(state: GameState): GameState {
   ) {
     const definition = pickStoryDefinition(storyDefinitions, {
       role: playerRole,
+      country: state.country,
+      facts: storyContext.facts,
       govParties: govPartiesLive,
       recentIds: recentStoryIds,
       trendAxes: activeTrends.map(trend => trend.valueKey),
@@ -1090,7 +1113,7 @@ export function calculateNextPollState(state: GameState): GameState {
   const recentEventTitles = [...(state.recentEventTitles ?? [])];
   const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
   const pickDeckEvent = (trendWeight: number, targetedAxis?: GameState['targetedAxis']) => {
-    const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole));
+    const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole) && matchesCampaignSetting(event, state.country));
     const unused = deck.filter(event => !recentEventTitles.includes(event.title));
     const pool = unused.length > 0 ? unused : deck;
     const weights = pool.map(event =>
@@ -1254,6 +1277,7 @@ export function calculateNextPollState(state: GameState): GameState {
     snapElection,
     weeksInGovernment,
     activeStories,
+    recentPartySplit,
     nextStoryPoll,
     recentStoryIds,
     trendMomentum,

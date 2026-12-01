@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.13.0',
+    date: '2026-12-01',
+    changes: [
+      'Added 28 developing stories and 59 standalone events, including fictional scenarios inspired by public inquiries and disputes.',
+      'New stories can respond to a decisive coalition partner, a real turnout drop, or a recent party split. Decisions have role-specific wording and their own follow-up coverage.',
+    ],
+  },
+  {
     version: '4.12.1',
     date: '2026-12-01',
     changes: [

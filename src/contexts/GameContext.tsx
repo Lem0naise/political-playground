@@ -414,6 +414,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         const resolutionDelta = approvalFromResolution(actorRole, stance);
         approvalTotalDelta += resolutionDelta;
         storiesAfterEvent = resolveStory(storiesAfterEvent, eventContext.storyId, {
+          choiceIndex: action.payload.event.choices.indexOf(action.payload.choice),
           choiceText,
           boost,
           week: state.currentPoll,
@@ -674,6 +675,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         activeStories: [],
         nextStoryPoll: STORY_FIRST_WEEK,
         lastEventWeek: 0,
+        recentPartySplit: undefined,
         pendingEventContext: null,
         trendMomentum: {},
         initialMoodValues: { ...state.countryData.vals },

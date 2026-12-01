@@ -14,6 +14,7 @@ import {
 } from '@/types/game';
 import { EventVariables, resolveCountryVariable } from '@/lib/eventTemplates';
 import { getPaperAssignment, PaperLean, PaperAssignment } from '@/lib/newsPaperStyles';
+import { matchesCampaignSetting } from '@/lib/campaignSetting';
 
 /**
  * Developing stories.
@@ -90,10 +91,14 @@ export function parseStoryDefinitions(raw: unknown): NewsStoryDefinition[] {
       title: def.title,
       kind: (def.kind ?? 'policy') as StoryKind,
       role: (def.role ?? 'any') as PlayerRole | 'any',
+      countries: Array.isArray(def.countries) ? def.countries : undefined,
+      modern: def.modern === true,
+      fixedVariables: def.fixedVariables,
+      requires: def.requires,
       categories: Array.isArray(def.categories) ? def.categories : [],
       variables: Array.isArray(def.variables) ? def.variables : [],
       beats: def.beats,
-      climax: { beat: climax.beat, event: climax.event },
+      climax: { beat: climax.beat, event: climax.event, choiceAftermath: def.climax?.choiceAftermath },
       aftermath: {
         strong: def.aftermath?.strong ?? [],
         moderate: def.aftermath?.moderate ?? [],
@@ -117,11 +122,20 @@ export interface StoryContext {
   govParties: string[];
   leadTitle: string;
   approval?: number;
+  facts?: StoryFacts;
   /** False when another event is already queued this week; the climax waits. */
   allowClimax: boolean;
 }
 
+type StoryFacts = Partial<Record<'turnout_bloc' | 'turnout_drop' | 'split_parent' | 'split_parties' | 'pivotal_partner', string>>;
+
+function requiresCoalition(def: NewsStoryDefinition) {
+  return def.id === 'coalition_fracture' || def.requires === 'coalition' || def.requires === 'pivotal-partner';
+}
+
 export interface StoryPickContext {
+  country: string;
+  facts?: StoryFacts;
   role: PlayerRole;
   recentIds: string[];
   govParties: string[];
@@ -146,6 +160,7 @@ export const RUNTIME_TOKENS = [
   'week',
   'approval',
   'approval_clause',
+  'turnout_bloc', 'turnout_drop', 'split_parent', 'split_parties', 'choice_text',
 ] as const;
 
 function buildVars(story: RunningStory, ctx: StoryContext): Record<string, string> {
@@ -156,6 +171,7 @@ function buildVars(story: RunningStory, ctx: StoryContext): Record<string, strin
     ...story.variables,
     player_party: ctx.playerParty,
     player_name: ctx.playerName,
+    choice_text: story.resolution?.choiceText ?? '',
     gov_party: ctx.leadParty ?? 'the government',
     gov_list: govList,
     lead_party: ctx.leadParty ?? 'the government',
@@ -296,7 +312,6 @@ function buildBeatItems(
 
 function roleEligible(defRole: PlayerRole | 'any', role: PlayerRole): boolean {
   if (defRole === 'any') return true;
-  if (role === 'challenger') return false;
   return defRole === role;
 }
 
@@ -305,7 +320,11 @@ export function pickStoryDefinition(
   ctx: StoryPickContext
 ): NewsStoryDefinition | null {
   const roleCandidates = defs.filter(def => roleEligible(def.role, ctx.role)
-    && (def.id !== 'coalition_fracture' || ctx.govParties.length > 1));
+    && matchesCampaignSetting(def, ctx.country)
+    && (!requiresCoalition(def) || ctx.govParties.length > 1)
+    && (def.requires !== 'pivotal-partner' || !!ctx.facts?.pivotal_partner)
+    && (def.requires !== 'turnout-drop' || !!ctx.facts?.turnout_bloc)
+    && (def.requires !== 'party-split' || !!ctx.facts?.split_parties));
   if (roleCandidates.length === 0) return null;
 
   // Prefer stories that haven't run recently; if every archetype has been used,
@@ -323,6 +342,7 @@ export function pickStoryDefinition(
     if (def.kind === 'economy' && ctx.ambientSignals.economicAnxiety > 1.4) weight *= 3;
     if (def.kind === 'culture' && ctx.ambientSignals.polarization) weight *= 2.5;
     if (def.role === ctx.role) weight *= 2;
+    if (def.requires) weight *= 2.5;
     return weight;
   });
 
@@ -340,15 +360,16 @@ export function startStory(
   def: NewsStoryDefinition,
   ctx: StoryContext
 ): { story: RunningStory; items: NewsItem[] } {
-  const variables: Record<string, string> = {};
+  const variables: Record<string, string> = { ...ctx.facts };
   if (ctx.eventVariables) {
     for (const key of def.variables) {
       variables[key] = resolveCountryVariable(key, ctx.eventVariables, ctx.country);
     }
   }
+  Object.assign(variables, def.fixedVariables);
 
-  if (def.id === 'coalition_fracture' && ctx.govParties[1]) {
-    variables.junior_partner = ctx.govParties[1];
+  if (requiresCoalition(def) && ctx.govParties[1]) {
+    variables.junior_partner = def.requires === 'pivotal-partner' ? ctx.facts?.pivotal_partner ?? ctx.govParties[1] : ctx.govParties[1];
     variables.lead_party = ctx.govParties[0];
   }
 
@@ -394,6 +415,7 @@ function instantiateEvent(
     text: fill(choice.text, vars),
     governmentText: choice.governmentText ? fill(choice.governmentText, vars) : undefined,
     oppositionText: choice.oppositionText ? fill(choice.oppositionText, vars) : undefined,
+    challengerText: choice.challengerText ? fill(choice.challengerText, vars) : undefined,
   }));
   return {
     ...base,
@@ -428,7 +450,7 @@ export function tickStories(
   for (const story of stories) {
     const def = byId.get(story.definitionId);
     if (!def) continue;
-    if (def.id === 'coalition_fracture') {
+    if (!story.resolved && requiresCoalition(def)) {
       const partner = story.variables.junior_partner ?? ctx.govParties[1];
       if (!partner || !ctx.govParties.slice(1).includes(partner)
         || (story.variables.lead_party && ctx.leadParty !== story.variables.lead_party)) continue;
@@ -436,7 +458,7 @@ export function tickStories(
 
     // ── Resolved: publish aftermath coverage, then retire the story.
     if (story.resolved && story.resolution) {
-      const beats = aftermathBeats(def, story.resolution);
+      const beats = def.climax.choiceAftermath?.[story.resolution.choiceIndex ?? -1] ?? aftermathBeats(def, story.resolution);
       const index = ctx.week - story.resolution.week - 1;
       if (index >= 0 && index < beats.length) {
         const published = buildBeatItems(story, beats[index], def.beats.length + index, ctx, 'outcome');
@@ -450,6 +472,8 @@ export function tickStories(
     }
 
     // ── Unresolved: advance one beat.
+    const role = !ctx.leadParty ? 'challenger' : ctx.govParties.includes(ctx.playerParty) ? 'government' : 'opposition';
+    if (!roleEligible(def.role, role)) continue;
     const expectedBeat = ctx.week - story.startWeek;
     const nextBeatIndex = story.beatIndex + 1;
 

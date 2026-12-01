@@ -81,6 +81,9 @@ if (!Array.isArray(events)) {
     if (event?.role !== undefined && !VALID_ROLES.has(event.role)) {
       errors.push(`events.json: event ${index} has invalid role ${event.role}`);
     }
+    if (event?.modern !== undefined && typeof event.modern !== 'boolean') {
+      errors.push(`events.json: event ${index} has an invalid modern setting flag`);
+    }
     const categories = event?.categories;
     if (!Array.isArray(categories) || categories.length === 0) {
       errors.push(`events.json: event ${index} has no categories`);
@@ -131,7 +134,7 @@ const STORY_KINDS = new Set(['crisis', 'scandal', 'economy', 'sport', 'culture',
 const RUNTIME_TOKENS = new Set([
   'player_party', 'player_name', 'gov_party', 'gov_list', 'lead_party', 'lead_title',
   'newspaper', 'role_word', 'junior_partner', 'week', 'approval',
-  'approval_clause', 'country',
+  'approval_clause', 'country', 'turnout_bloc', 'turnout_drop', 'split_parent', 'split_parties', 'choice_text',
 ]);
 const storyTokenPool = new Set([...RUNTIME_TOKENS, ...Object.keys(eventVariables?.generic ?? {})]);
 
@@ -187,12 +190,24 @@ if (stories) {
       if (typeof story.title !== 'string' || !story.title) errors.push(`stories.json: ${id} has no title`);
       if (!STORY_KINDS.has(story.kind)) errors.push(`stories.json: ${id} has invalid kind ${story.kind}`);
       if (!VALID_ROLES.has(story.role ?? 'any')) errors.push(`stories.json: ${id} has invalid role ${story.role}`);
+      if (story.countries !== undefined && (!Array.isArray(story.countries) || !story.countries.length
+        || story.countries.some(country => typeof country !== 'string' || (countries && !Object.hasOwn(countries, country))))) {
+        errors.push(`stories.json: ${id} lists an unknown or invalid country`);
+      }
+      if (story.requires !== undefined && !['coalition', 'pivotal-partner', 'turnout-drop', 'party-split'].includes(story.requires)) {
+        errors.push(`stories.json: ${id} has an unknown campaign requirement`);
+      }
       for (const axis of story.categories ?? []) {
         if (!AXES.includes(axis)) errors.push(`stories.json: ${id} has unknown category ${axis}`);
       }
       currentStoryVariables = new Set(Array.isArray(story.variables) ? story.variables : []);
       for (const variable of story.variables ?? []) {
         if (!storyTokenPool.has(variable)) errors.push(`stories.json: ${id} declares unknown variable {${variable}}`);
+      }
+      for (const [variable, value] of Object.entries(story.fixedVariables ?? {})) {
+        if (!currentStoryVariables.has(variable) || typeof value !== 'string' || !value.trim()) {
+          errors.push(`stories.json: ${id} has invalid fixed variable {${variable}}`);
+        }
       }
       if (!Array.isArray(story.beats) || story.beats.length < 4) {
         errors.push(`stories.json: ${id} needs at least 4 beats`);
@@ -218,10 +233,21 @@ if (stories) {
           checkStoryTokens(`${id}.climax.choices[${i}]`, choice.text);
           if (choice.governmentText) checkStoryTokens(`${id}.climax.choices[${i}].governmentText`, choice.governmentText);
           if (choice.oppositionText) checkStoryTokens(`${id}.climax.choices[${i}].oppositionText`, choice.oppositionText);
+          if (choice.challengerText) checkStoryTokens(`${id}.climax.choices[${i}].challengerText`, choice.challengerText);
           if (typeof choice.boost !== 'number') errors.push(`stories.json: ${id} choice ${i} has no numeric boost`);
           for (const key of Object.keys(choice.effect ?? {})) {
             if (!AXES.includes(key)) errors.push(`stories.json: ${id} choice ${i} has unknown effect axis ${key}`);
           }
+        }
+      }
+      if (climax?.choiceAftermath !== undefined) {
+        if (!Array.isArray(climax.choiceAftermath) || climax.choiceAftermath.length !== (event?.choices?.length ?? 0)) {
+          errors.push(`stories.json: ${id} needs one authored aftermath per decision`);
+        } else {
+          climax.choiceAftermath.forEach((beats, index) => {
+            if (!Array.isArray(beats) || !beats.length) errors.push(`stories.json: ${id}.choiceAftermath[${index}] is empty`);
+            else beats.forEach((beat, beatIndex) => checkBeat(`${id}.choiceAftermath[${index}][${beatIndex}]`, beat));
+          });
         }
       }
       for (const stance of ['strong', 'moderate', 'soft']) {

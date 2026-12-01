@@ -113,6 +113,7 @@ export interface Country {
 }
 
 export interface Event {
+  modern?: boolean;
   title: string;
   description: string;
   choices: EventChoice[];
@@ -127,6 +128,7 @@ export interface EventChoice {
   /** Role-specific rewording, shown instead of `text` when present. */
   governmentText?: string;
   oppositionText?: string;
+  challengerText?: string;
   effect: Partial<PoliticalValues>;
   boost: number;
   /** One-off adjustment to the government's approval (no-op without a government). */
@@ -278,6 +280,7 @@ export interface StoryClimax {
   /** Beat index that carries the decision. */
   beat: number;
   event: Event;
+  choiceAftermath?: StoryBeat[][];
 }
 
 export interface NewsStoryDefinition {
@@ -286,6 +289,10 @@ export interface NewsStoryDefinition {
   title: string;
   kind: StoryKind;
   role: PlayerRole | 'any';
+  countries?: string[];
+  modern?: boolean;
+  fixedVariables?: Record<string, string>;
+  requires?: 'coalition' | 'pivotal-partner' | 'turnout-drop' | 'party-split';
   categories: PoliticalValueKey[];
   /** Variable keys frozen at spawn ({city}, {region}, {company}, …). */
   variables: string[];
@@ -302,6 +309,7 @@ export interface NewsStoryDefinition {
 }
 
 export interface StoryResolution {
+  choiceIndex?: number;
   choiceText: string;
   boost: number;
   week: number;
@@ -421,6 +429,7 @@ export interface GameState {
   pendingNews?: NewsItem[];
   /** Developing stories currently running. */
   activeStories?: RunningStory[];
+  recentPartySplit?: { week: number; parent: string; parties: string[] };
   /** Week the next story should spawn. */
   nextStoryPoll?: number | null;
   /** Recently run story definition ids, most recent first. */

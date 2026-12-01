@@ -106,6 +106,7 @@ export const ROLE_META: Record<PlayerRole, { label: string }> = {
 export function displayChoiceText(choice: EventChoice, role: PlayerRole): string {
   if (role === 'government' && choice.governmentText) return choice.governmentText;
   if (role === 'opposition' && choice.oppositionText) return choice.oppositionText;
+  if (role === 'challenger' && choice.challengerText) return choice.challengerText;
   return choice.text;
 }
 

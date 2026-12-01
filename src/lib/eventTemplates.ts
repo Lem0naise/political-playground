@@ -96,6 +96,7 @@ export function instantiateEvent(
       text: substitute(choice.text),
       governmentText: choice.governmentText ? substitute(choice.governmentText) : undefined,
       oppositionText: choice.oppositionText ? substitute(choice.oppositionText) : undefined,
+      challengerText: choice.challengerText ? substitute(choice.challengerText) : undefined,
     }))
   };
 }
