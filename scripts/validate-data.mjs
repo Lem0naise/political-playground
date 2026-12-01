@@ -130,7 +130,7 @@ const STORY_KINDS = new Set(['crisis', 'scandal', 'economy', 'sport', 'culture',
 /** Tokens the story engine supplies at render time (see storyEngine.RUNTIME_TOKENS). */
 const RUNTIME_TOKENS = new Set([
   'player_party', 'player_name', 'gov_party', 'gov_list', 'lead_party', 'lead_title',
-  'newspaper', 'role_word', 'decision', 'measure', 'week', 'approval',
+  'newspaper', 'role_word', 'junior_partner', 'week', 'approval',
   'approval_clause', 'country',
 ]);
 const storyTokenPool = new Set([...RUNTIME_TOKENS, ...Object.keys(eventVariables?.generic ?? {})]);

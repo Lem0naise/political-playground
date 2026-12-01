@@ -75,6 +75,31 @@ html {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
+.setup-page {
+  background: radial-gradient(ellipse at top, #27384a 0%, transparent 65%), #0f172a;
+  color-scheme: dark;
+  font-family: 'Outfit', sans-serif;
+}
+
+html:has(.setup-page),
+body:has(.setup-page) {
+  overflow-x: clip;
+}
+
+@layer components {
+  .setup-primary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-red-700 px-4 py-2.5 text-center font-semibold text-white hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+  }
+
+  .setup-secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-600 bg-slate-900 px-4 py-2.5 text-center font-semibold text-slate-100 hover:border-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .setup-input {
+    @apply w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300;
+  }
+}
+
 /* Responsive masonry column layout */
 .news-masonry {
   column-count: 1;

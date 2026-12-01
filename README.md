@@ -2,13 +2,15 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **4.6.0**.
+Current game version: **4.7.0**.
 
 [**Play Now at polplay.indigo.spot**](https://polplay.indigo.spot)
 
 ---
 
 ## Project Overview
+
+Choose a country, pick the party you want to lead, then start your campaign. The game uses the country's preset parties where available. Select **Parties from other countries** to choose other rosters, or **Create your own party** to add a party and leader.
 
 The simulator models a complex political landscape using a 7-axis ideological model. 
 

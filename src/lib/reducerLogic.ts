@@ -1043,6 +1043,7 @@ export function calculateNextPollState(state: GameState): GameState {
   ) {
     const definition = pickStoryDefinition(storyDefinitions, {
       role: playerRole,
+      govParties: govPartiesLive,
       recentIds: recentStoryIds,
       trendAxes: activeTrends.map(trend => trend.valueKey),
       targetedAxis: state.targetedAxis ?? null,
@@ -1145,13 +1146,10 @@ export function calculateNextPollState(state: GameState): GameState {
   // Standings lines are a last resort: the newsroom only uses them to top the
   // feed up to a readable length, so a quiet week still reads as a briefing.
   const byShare = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
-  const moved = byShare.filter(result => Math.abs(result.change) >= 0.4);
-  // Prefer parties that actually moved, but never leave the fallback empty.
-  const standings = (moved.length > 0 ? moved : byShare).slice(0, 2);
-  const standingsItems: NewsItem[] = standings.map((result, index) => newsItem(
+  const standingsItems: NewsItem[] = byShare.slice(0, 2).map((result, index) => newsItem(
     index === 0
       ? `${result.candidate.party} leads the national poll on ${result.percentage.toFixed(1)}%`
-      : `${result.candidate.party} closes on the lead with ${result.percentage.toFixed(1)}%`,
+      : `${result.candidate.party} ranks second in the national poll on ${result.percentage.toFixed(1)}%`,
     {
       priority: 'low',
       category: 'polling',

@@ -8,9 +8,9 @@ export interface Party {
   [key: string]: any;
 }
 
-export interface MergeCandidate {
-  party1: Party;
-  party2: Party;
+export interface MergeCandidate<T extends Party = Party> {
+  party1: T;
+  party2: T;
   similarityScore: number;
 }
 
@@ -58,8 +58,8 @@ export function calculateIdeologySimilarity(party1: Party, party2: Party): numbe
   return totalSimilarity / VALUES.length;
 }
 
-export function findMergeCandidates(parties: Party[], threshold: number = 0.7): MergeCandidate[] {
-  const candidates: MergeCandidate[] = [];
+export function findMergeCandidates<T extends Party>(parties: T[], threshold: number = 0.7): MergeCandidate<T>[] {
+  const candidates: MergeCandidate<T>[] = [];
 
   for (let i = 0; i < parties.length; i++) {
     for (let j = i + 1; j < parties.length; j++) {

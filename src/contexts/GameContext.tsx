@@ -31,20 +31,19 @@ import {
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import type { Country, PartyPreset } from '@/types/game';
 
 interface GameContextType {
   state: GameState;
   actions: {
-    setCountry: (country: string, countryData: any) => void;
-    setPartyList: (partyList: string, parties: any[]) => void;
-    setPlayerCandidate: (candidateId: number) => void;
-    startCampaign: () => void;
+    setCountry: (country: string, countryData: Country, totalPolls: number) => void;
+    setPartyList: (partyList: string, parties: PartyPreset[]) => void;
+    startCampaign: (candidateId?: number) => boolean;
     nextPoll: () => void;
     continueCampaign: () => void;
     loadState: (savedState: any) => void;
     handleEvent: (event: Event, choice: EventChoice) => void;
     resetGame: () => void;
-    setPendingParties: (parties: any[]) => void;
     setGamePhase: (phase: GameState['phase']) => void;
     startCoalitionFormation: () => void;
     addCoalitionPartner: (partner: Candidate, positions?: string[]) => void;
@@ -60,14 +59,12 @@ interface GameContextType {
 }
 
 type GameAction =
-  | { type: 'SET_COUNTRY'; payload: { country: string; countryData: any } }
-  | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: any[] } }
-  | { type: 'SET_PLAYER_CANDIDATE'; payload: { candidateId: number } }
-  | { type: 'START_CAMPAIGN' }
+  | { type: 'SET_COUNTRY'; payload: { country: string; countryData: Country; totalPolls: number } }
+  | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: PartyPreset[] } }
+  | { type: 'START_CAMPAIGN'; candidateId?: number }
   | { type: 'NEXT_POLL' }
   | { type: 'HANDLE_EVENT'; payload: { event: Event; choice: EventChoice } }
   | { type: 'RESET_GAME' }
-  | { type: 'SET_PENDING_PARTIES'; payload: { parties: any[] } }
   | { type: 'SET_GAME_PHASE'; payload: { phase: GameState['phase'] } }
   | { type: 'START_COALITION_FORMATION' }
   | { type: 'ADD_COALITION_PARTNER'; payload: { partner: Candidate; positions?: string[] } }
@@ -124,18 +121,20 @@ const initialState: GameState = {
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'SET_COUNTRY':
+      if (state.country === action.payload.country) {
+        return { ...state, totalPolls: action.payload.totalPolls };
+      }
       return {
-        ...state,
+        ...initialState,
+        eventVariables: state.eventVariables,
         country: action.payload.country,
         countryData: action.payload.countryData,
-        totalPolls: action.payload.countryData.totalPolls || 52, // Use totalPolls if provided
+        totalPolls: action.payload.totalPolls,
         phase: 'party-selection',
-        activeTrend: [],
-        trendHistory: [],
-        nextTrendPoll: null
       };
 
     case 'SET_PARTY_LIST': {
+      if (!state.country || action.payload.parties.length === 0) return state;
       const parties = ensureUniquePartyNames(action.payload.parties);
       const candidates = parties.map((party, index) =>
         createCandidate(
@@ -173,30 +172,24 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         partyList: action.payload.partyList,
         votingData,
         candidates,
+        playerCandidate: null,
         phase: 'player-selection'
       };
     }
 
-    case 'SET_PLAYER_CANDIDATE':
-      const updatedCandidates = state.candidates.map(candidate => ({
-        ...candidate,
-        is_player: candidate.id === action.payload.candidateId
-      }));
-
-      const playerCandidate = updatedCandidates.find(c => c.is_player) || null;
-
-      return {
-        ...state,
-        candidates: updatedCandidates,
-        playerCandidate,
-        phase: 'campaign'
-      };
-
     case 'START_CAMPAIGN':
+      const phase = action.candidateId === undefined ? 'campaign' : 'player-selection';
+      if (state.phase !== phase || state.currentPoll !== 0) return state;
+      const playerId = action.candidateId ?? state.playerCandidate?.id;
+      if (!state.candidates.some(candidate => candidate.id === playerId)) return state;
+
       const votingData = state.votingData && state.votingData.length > 0
         ? state.votingData.map(row => [...row])
         : generateVotingData(state.countryData);
-      const candidates = state.candidates.map(cloneCandidate);
+      const candidates = state.candidates.map(candidate => ({
+        ...cloneCandidate(candidate),
+        is_player: candidate.id === playerId,
+      }));
 
       const { results, blocStats } = conductPoll(votingData, candidates, 1, state.countryData);
 
@@ -219,6 +212,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       const nextState: GameState = {
         ...state,
+        phase: 'campaign',
         votingData,
         candidates,
         playerCandidate: candidates.find(candidate => candidate.is_player) ?? state.playerCandidate,
@@ -404,7 +398,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             };
           });
           const affectedPartner = govParties.find(party => party !== updatedPlayerCandidate.party);
-          if (affectedPartner) {
+          if (affectedPartner && eventContext?.source !== 'story') {
             eventNewsToPass.push(
               actorRole === 'opposition'
                 ? `${affectedPartner} under pressure over "${choiceText}"`
@@ -459,50 +453,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESET_GAME':
       // Keep the loaded event variables so news templates keep resolving after "Play Again".
       return { ...initialState, eventVariables: state.eventVariables };
-
-    case 'SET_PENDING_PARTIES': {
-      // Run a "Week 0" mock poll to determine initial sizes for merging and selection screens
-      const parties = ensureUniquePartyNames(action.payload.parties);
-      const tempCandidates = parties.map((p, index) =>
-        createCandidate(
-          index,
-          p.name,
-          p.party,
-          p.prog_cons,
-          p.nat_glob,
-          p.env_eco,
-          p.soc_cap,
-          p.pac_mil,
-          p.auth_ana,
-          p.rel_sec,
-          p.colour,
-          p.swing,
-          p.nascent_penalty
-        )
-      );
-
-      const votingData = state.votingData && state.votingData.length > 0
-        ? state.votingData
-        : generateVotingData(state.countryData);
-
-      const { results } = conductPoll(votingData, tempCandidates, 0, state.countryData, true);
-
-      const partiesWithSizes = parties.map((p, index) => {
-        // createCandidate assigns the array index as the id, so match on index,
-        // not on party name (names can repeat across selected lists).
-        const res = results.find(r => r.candidate.id === index);
-        return {
-          ...p,
-          poll_percentage: res ? res.percentage : 0
-        };
-      });
-
-      return {
-        ...state,
-        votingData, // save voting data so it's not regenerated
-        pendingParties: partiesWithSizes
-      };
-    }
 
     case 'SET_GAME_PHASE':
       return {
@@ -963,6 +913,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const next = gameReducer(stateRef.current, action);
     stateRef.current = next;
     setState(next);
+    return next;
   }, []);
 
   // Load event variables, the generic event deck and the story deck on mount.
@@ -979,21 +930,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [apply]);
 
   const actions = {
-    setCountry: useCallback((country: string, countryData: any) => {
-      resetEngineState();
-      apply({ type: 'SET_COUNTRY', payload: { country, countryData } });
+    setCountry: useCallback((country: string, countryData: Country, totalPolls: number) => {
+      if (stateRef.current.country !== country) resetEngineState();
+      apply({ type: 'SET_COUNTRY', payload: { country, countryData, totalPolls } });
     }, [apply]),
 
-    setPartyList: useCallback((partyList: string, parties: any[]) => {
+    setPartyList: useCallback((partyList: string, parties: PartyPreset[]) => {
       apply({ type: 'SET_PARTY_LIST', payload: { partyList, parties } });
     }, [apply]),
 
-    setPlayerCandidate: useCallback((candidateId: number) => {
-      apply({ type: 'SET_PLAYER_CANDIDATE', payload: { candidateId } });
-    }, [apply]),
-
-    startCampaign: useCallback(() => {
-      apply({ type: 'START_CAMPAIGN' });
+    startCampaign: useCallback((candidateId?: number) => {
+      const before = stateRef.current;
+      return apply({ type: 'START_CAMPAIGN', candidateId }) !== before;
     }, [apply]),
 
     nextPoll: useCallback(() => {
@@ -1007,10 +955,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     resetGame: useCallback(() => {
       resetEngineState();
       apply({ type: 'RESET_GAME' });
-    }, [apply]),
-
-    setPendingParties: useCallback((parties: any[]) => {
-      apply({ type: 'SET_PENDING_PARTIES', payload: { parties } });
     }, [apply]),
 
     setGamePhase: useCallback((phase: GameState['phase']) => {

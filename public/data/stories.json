@@ -338,7 +338,7 @@
         "strong": [
           {
             "headlines": [
-              "{decision} — parliament backs the betting crackdown",
+              "Parliament backs the betting crackdown",
               "League oversight overhaul passes with cross-party support",
               "Regulator resigns as the betting crackdown takes effect"
             ],
@@ -533,7 +533,7 @@
           {
             "headlines": [
               "Deal struck: {company} plants in {region} stay open",
-              "{decision} — and 2,400 jobs survive the deadline",
+              "2,400 jobs survive the deadline",
               "Unions claim victory as {region} plants are saved"
             ],
             "details": [
@@ -964,39 +964,39 @@
       "beats": [
         {
           "headlines": [
-            "Junior coalition partner threatens to walk over the {industry} bill",
-            "Coalition on the rocks: partner demands changes to the reform",
-            "Deputy prime minister publicly contradicts the government"
+            "{junior_partner} threatens to leave the coalition over the {industry} bill",
+            "{junior_partner} demands changes to the coalition reform",
+            "{junior_partner} publicly challenges the government’s plans"
           ],
           "details": [
-            "The partner has 28 seats — enough to collapse the government's majority.",
+            "{junior_partner} says its support for the bill depends on changes.",
             "The bill is due back for its final reading in two weeks."
           ],
           "priority": "high"
         },
         {
           "headlines": [
-            "Partner's members vote against the coalition's {industry} bill",
+            "{junior_partner} members vote against the coalition's {industry} bill",
             "Coalition council meets in an emergency session",
             "Ministers deny the government is about to fall"
           ],
           "details": [
-            "The partner's membership voted 61-39 against the current text."
+            "{junior_partner} members rejected the current text at a party meeting."
           ]
         },
         {
           "headlines": [
             "Coalition talks enter a third day over the {industry} reform",
-            "Partner sets three conditions for staying in government",
+            "{junior_partner} sets three conditions for staying in government",
             "Ministers brief that the coalition 'cannot continue like this'"
           ],
           "leftHeadlines": [
             "Party members demand the coalition hold firm on the {industry} reform",
-            "Partner's grassroots reject any compromise on the bill"
+            "{junior_partner} activists reject any compromise on the bill"
           ],
           "rightHeadlines": [
             "Business leaders urge both sides to end the uncertainty",
-            "Partner accused of 'holding the country to ransom'"
+            "{junior_partner} accused of 'holding the country to ransom'"
           ],
           "details": [
             "Two of the three demands are procedural; one is about the bill's scope."
@@ -1010,7 +1010,7 @@
             "Partners exchange ultimatums before the vote"
           ],
           "details": [
-            "The government is four votes short on the current text."
+            "Coalition whips say support from {junior_partner} is still uncertain."
           ],
           "priority": "high"
         }
@@ -1019,7 +1019,7 @@
         "beat": 3,
         "event": {
           "title": "THE COALITION PARTNER'S ULTIMATUM",
-          "description": "The junior partner has 28 seats and three conditions. Two are procedural; the third would gut the {industry} reform that was in the manifesto. {newspaper} reports that the whip count is four short. How will you respond?",
+          "description": "{junior_partner} has set three conditions for backing the {industry} bill. Two are procedural and the third would narrow the reform’s scope. {newspaper} reports that coalition whips are still seeking support. How will you respond?",
           "categories": [
             "prog_cons",
             "auth_ana"
@@ -1062,18 +1062,18 @@
         "strong": [
           {
             "headlines": [
-              "Coalition holds after concessions on the {industry} bill",
+              "{junior_partner} stays in government after a vote on the {industry} bill",
               "Bill passes after a marathon session",
               "The partners appear together at a factory in {city} to bury the feud"
             ],
             "details": [
-              "The bill passed by 23 after two amendments were accepted."
+              "{junior_partner} agreed to let the bill proceed."
             ],
             "priority": "high"
           },
           {
             "headlines": [
-              "Cabinet reshuffle rewards the loyal partner",
+              "{junior_partner} ministers return to the cabinet table",
               "Government approval edges up after the coalition truce{approval_clause}",
               "Reform takes effect in {region} next month"
             ]
@@ -1083,7 +1083,7 @@
           {
             "headlines": [
               "Coalition survives with the {industry} bill gutted",
-              "Partner claims victory as the {industry} reform is watered down",
+              "{junior_partner} claims victory as the {industry} reform is watered down",
               "Government limps on with a compromise"
             ],
             "details": [
@@ -1101,18 +1101,18 @@
         "soft": [
           {
             "headlines": [
-              "Coalition collapses as the partner quits",
-              "Junior partner withdraws from government",
-              "Minority government after the coalition breakup"
+              "Coalition talks stall after demands are leaked",
+              "{junior_partner} threatens to boycott bill talks",
+              "Coalition tensions rise after press leak"
             ],
             "details": [
-              "The partner's 28 seats have left the government benches."
+              "{junior_partner} is demanding an explanation for the leak."
             ],
             "priority": "high"
           },
           {
             "headlines": [
-              "Crunch votes loom for the minority government",
+              "Coalition whips warn of trouble in upcoming votes",
               "Opposition calls for an early election"
             ]
           }
@@ -1581,7 +1581,7 @@
         "strong": [
           {
             "headlines": [
-              "Levy passes and bills are frozen: {decision}",
+              "Levy passes and bills are frozen",
               "Energy package clears the House by 24",
               "Regulator signs the guarantee; January bills capped"
             ],
@@ -1621,7 +1621,7 @@
           {
             "headlines": [
               "Energy package shelved as the vote is lost",
-              "No support before January: {decision} goes nowhere",
+              "No support before January",
               "Government withdraws the levy after backbench revolt"
             ],
             "details": [
@@ -1761,7 +1761,7 @@
         "strong": [
           {
             "headlines": [
-              "Resilience programme passes: {decision}",
+              "Resilience programme passes",
               "First 1.9 billion released for {region} defences",
               "Agency board resigns as the inquiry opens"
             ],
@@ -1799,7 +1799,7 @@
         "soft": [
           {
             "headlines": [
-              "No new money for {region} defences: {decision} rejected",
+              "No new money for {region} defences",
               "Reconstruction left to insurers as the vote fails",
               "Agency chief survives after a five-hour hearing"
             ],
@@ -1927,7 +1927,7 @@
         "strong": [
           {
             "headlines": [
-              "3 billion released: {decision}",
+              "3 billion released",
               "Waiting lists fall for the first month in two years",
               "Hospitals stand down critical incident alerts"
             ],
@@ -1966,7 +1966,7 @@
           {
             "headlines": [
               "No new money: trusts told to absorb the pressure",
-              "Three hospitals close to ambulances: {decision} rejected",
+              "Three hospitals close to ambulances",
               "Doctors' union announces a ballot for strike action"
             ],
             "details": [
@@ -2103,7 +2103,7 @@
         "strong": [
           {
             "headlines": [
-              "Air defence order signed: {decision}",
+              "Air defence order signed",
               "First battery operational in {region} within a month",
               "{foreign_country} ends its exercise early"
             ],
@@ -2141,7 +2141,7 @@
         "soft": [
           {
             "headlines": [
-              "Summit collapses and no defences are ordered: {decision} ignored",
+              "Summit collapses and no defences are ordered",
               "Government accused of leaving {region} uncovered",
               "{foreign_country} announces a second exercise"
             ],
@@ -2275,7 +2275,7 @@
         "strong": [
           {
             "headlines": [
-              "Faith schools ruling written into law: {decision}",
+              "Faith schools ruling written into law",
               "Bill passes after a seven-hour debate",
               "Appeal by {religious_group} dismissed"
             ],
@@ -2313,7 +2313,7 @@
         "soft": [
           {
             "headlines": [
-              "Consultation announced; ruling stays in legal limbo: {decision} deferred",
+              "Consultation announced; ruling stays in legal limbo",
               "Schools told to wait until the review reports",
               "Both sides condemn the delay"
             ],
@@ -2457,7 +2457,7 @@
         "strong": [
           {
             "headlines": [
-              "Cyber command funded as the ransom is refused: {decision}",
+              "Cyber command funded as the ransom is refused",
               "All nine systems restored; agency overhaul begins",
               "Sanctions on {foreign_country} agreed with allies"
             ],
@@ -2495,7 +2495,7 @@
         "soft": [
           {
             "headlines": [
-              "Ransom paid through an intermediary: {decision} abandoned",
+              "Ransom paid through an intermediary",
               "Outage ends with a payment and no attribution",
               "Allies privately criticise the decision to pay"
             ],
@@ -2643,7 +2643,7 @@
         "strong": [
           {
             "headlines": [
-              "Public inquiry ordered: {decision}",
+              "Public inquiry ordered",
               "Two ministers resign before the inquiry opens",
               "Trust vote lost by the government"
             ],
@@ -2681,7 +2681,7 @@
         "soft": [
           {
             "headlines": [
-              "No inquiry and no trust vote: {decision} loses the House",
+              "No inquiry and no trust vote",
               "Government closes ranks as the story fades",
               "Prosecutors continue without a public process"
             ],
@@ -2811,7 +2811,7 @@
         "strong": [
           {
             "headlines": [
-              "Rent freeze adopted as the strike spreads: {decision}",
+              "Rent freeze adopted as the strike spreads",
               "Emergency building fund announced for {region}",
               "Evictions fall for the first month in a year"
             ],
@@ -2849,7 +2849,7 @@
         "soft": [
           {
             "headlines": [
-              "No rent measures and no new money: {decision} rejected",
+              "No rent measures and no new money",
               "Government says the market will correct itself",
               "Strike enters a fifth week in {city}"
             ],

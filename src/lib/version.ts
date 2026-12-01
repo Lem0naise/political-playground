@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.7.0',
+    date: '2026-12-01',
+    changes: [
+      'Pick a country and choose which party to lead. The country roster is ready to play where a preset is available.',
+      'Mix rosters from different countries, create your own party, or review suggested mergers from the party screen.',
+      'Coalition stories name a sitting junior partner, fallback polling headlines use the actual rankings, and story follow-ups report the aftermath.',
+      'Review your choice before starting the campaign. Going back to the country picker keeps your setup draft.',
+    ],
+  },
+  {
     version: '4.6.0',
     date: '2026-11-06',
     changes: [

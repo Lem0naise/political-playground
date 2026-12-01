@@ -124,6 +124,7 @@ export interface StoryContext {
 export interface StoryPickContext {
   role: PlayerRole;
   recentIds: string[];
+  govParties: string[];
   trendAxes: PoliticalValueKey[];
   targetedAxis: PoliticalValueKey | null;
   ambientSignals: AmbientSignals;
@@ -141,14 +142,13 @@ export const RUNTIME_TOKENS = [
   'lead_title',
   'newspaper',
   'role_word',
-  'decision',
-  'measure',
+  'junior_partner',
   'week',
   'approval',
   'approval_clause',
 ] as const;
 
-function buildVars(story: RunningStory, ctx: StoryContext, extra: Record<string, string> = {}): Record<string, string> {
+function buildVars(story: RunningStory, ctx: StoryContext): Record<string, string> {
   const govList = ctx.govParties.length > 0
     ? ctx.govParties.join(' and ')
     : 'the government';
@@ -167,7 +167,7 @@ function buildVars(story: RunningStory, ctx: StoryContext, extra: Record<string,
     approval_clause: ctx.approval !== undefined
       ? `, with government approval at ${Math.round(ctx.approval)}%`
       : '',
-    ...extra,
+    junior_partner: story.variables.junior_partner ?? ctx.govParties[1] ?? '',
   };
 }
 
@@ -242,13 +242,7 @@ function buildBeatItems(
   const totalWeeks = story.resolution
     ? story.resolution.week - story.startWeek + 3
     : story.endWeek - story.startWeek + 1;
-  const quotedDecision = story.resolution
-    ? `\u201c${story.resolution.choiceText.trim().replace(/[.!]+$/, '')}\u201d`
-    : '';
-  const vars = buildVars(story, ctx, {
-    decision: quotedDecision,
-    measure: story.resolution ? decorateMeasure(story.resolution.choiceText) : '',
-  });
+  const vars = buildVars(story, ctx);
 
   const wantSecond = beat.headlines.length > 1
     || (beat.leftHeadlines?.length ?? 0) > 1
@@ -276,19 +270,9 @@ function buildBeatItems(
 
     // Only the lead card of a beat carries the basis line; a second card in the
     // same week would otherwise repeat it word for word.
-    const beatDetail = slot === 0 && beat.details?.length
+    const detail = slot === 0 && beat.details?.length
       ? fill(beat.details[(beatIndex + slot) % beat.details.length], { ...vars, newspaper: paper.name })
       : '';
-    // Every outcome card states the decision it is reporting on, so a follow-up
-    // headline can never float free of what the player actually chose. Skip the
-    // quote when the headline already carries it.
-    const decisionProbe = story.resolution
-      ? story.resolution.choiceText.trim().replace(/[.!]+$/, '')
-      : '';
-    const needsDecision = tag === 'outcome' && quotedDecision && decisionProbe && !text.includes(decisionProbe);
-    const detail = needsDecision
-      ? [quotedDecision, beatDetail].filter(Boolean).join(' · ')
-      : (beatDetail || undefined);
 
     items.push({
       id: storyItemId(story, ctx.week, beatIndex, slot),
@@ -308,13 +292,6 @@ function buildBeatItems(
   return items;
 }
 
-/** "Ban sports betting entirely." → "ban sports betting entirely" (inline use). */
-function decorateMeasure(choiceText: string): string {
-  const trimmed = (choiceText ?? '').trim().replace(/[.!]+$/, '');
-  if (!trimmed) return '';
-  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
-}
-
 // ─── Spawning ────────────────────────────────────────────────────────────────
 
 function roleEligible(defRole: PlayerRole | 'any', role: PlayerRole): boolean {
@@ -327,7 +304,8 @@ export function pickStoryDefinition(
   defs: NewsStoryDefinition[],
   ctx: StoryPickContext
 ): NewsStoryDefinition | null {
-  const roleCandidates = defs.filter(def => roleEligible(def.role, ctx.role));
+  const roleCandidates = defs.filter(def => roleEligible(def.role, ctx.role)
+    && (def.id !== 'coalition_fracture' || ctx.govParties.length > 1));
   if (roleCandidates.length === 0) return null;
 
   // Prefer stories that haven't run recently; if every archetype has been used,
@@ -367,6 +345,11 @@ export function startStory(
     for (const key of def.variables) {
       variables[key] = resolveCountryVariable(key, ctx.eventVariables, ctx.country);
     }
+  }
+
+  if (def.id === 'coalition_fracture' && ctx.govParties[1]) {
+    variables.junior_partner = ctx.govParties[1];
+    variables.lead_party = ctx.govParties[0];
   }
 
   const story: RunningStory = {
@@ -445,6 +428,11 @@ export function tickStories(
   for (const story of stories) {
     const def = byId.get(story.definitionId);
     if (!def) continue;
+    if (def.id === 'coalition_fracture') {
+      const partner = story.variables.junior_partner ?? ctx.govParties[1];
+      if (!partner || !ctx.govParties.slice(1).includes(partner)
+        || (story.variables.lead_party && ctx.leadParty !== story.variables.lead_party)) continue;
+    }
 
     // ── Resolved: publish aftermath coverage, then retire the story.
     if (story.resolved && story.resolution) {

@@ -81,6 +81,14 @@ export interface Candidate {
   nascent_penalty?: number;
 }
 
+export interface PartyPreset extends PoliticalValues {
+  party: string;
+  name: string;
+  colour: string;
+  swing?: number;
+  nascent_penalty?: number;
+}
+
 export interface VoterBloc {
   id: string;
   weight: number; // 0..1, sums to <= 1; remainder = independents
