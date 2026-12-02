@@ -92,7 +92,7 @@ export default function CampaignSetup() {
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
-    const entries = Object.entries(countries.data ?? {});
+    const entries = Object.entries(countries.data ?? {}).filter(([, data]) => !!data.blocs?.length);
     for (let i = entries.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [entries[i], entries[j]] = [entries[j], entries[i]];

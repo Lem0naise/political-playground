@@ -3,7 +3,7 @@ import { analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAna
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
-import { CAMPAIGN_SAVED, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
+import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import { VERSION } from '@/lib/version';
 import type { Country } from '@/types/game';
 
@@ -34,7 +34,8 @@ export default function MainMenu({
   const [readingSave, setReadingSave] = useState(false);
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [resuming, setResuming] = useState(false);
-  const loading = readingSave || resuming;
+  const [deleting, setDeleting] = useState(false);
+  const loading = readingSave || resuming || deleting;
   const [analyticsOff, setAnalyticsOff] = useState(analyticsOptedOut);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -82,6 +83,20 @@ export default function MainMenu({
     return [campaign.country, campaign.party, campaign.week ? `Week ${campaign.week}` : 'New term',
       campaign.phase === 'results' ? 'Election results' : campaign.phase === 'coalition' ? 'Coalition talks' : null]
       .filter(Boolean).join(' · ');
+  }
+
+  async function removeCampaign(campaign: CampaignSummary) {
+    if (!window.confirm(`Permanently delete this saved campaign?\n\n${campaignLabel(campaign)}`)) return;
+    setDeleting(true);
+    setLoadError(null);
+    try {
+      await deleteCampaign(campaign.id);
+      setCampaigns(saves => saves.filter(save => save.id !== campaign.id));
+    } catch {
+      setLoadError('Could not delete this campaign. Try again.');
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function loadSave(event: ChangeEvent<HTMLInputElement>) {
@@ -134,9 +149,14 @@ export default function MainMenu({
                 {olderCampaigns.map(campaign => (
                   <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span>{campaignLabel(campaign)}</span>
-                    <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
-                      Resume <span className="sr-only">{campaignLabel(campaign)}</span>
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
+                        Resume <span className="sr-only">{campaignLabel(campaign)}</span>
+                      </button>
+                      <button type="button" className="setup-secondary text-red-200" disabled={loading} onClick={() => void removeCampaign(campaign)}>
+                        Delete <span className="sr-only">{campaignLabel(campaign)}</span>
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

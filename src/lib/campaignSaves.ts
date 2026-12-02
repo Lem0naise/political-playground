@@ -109,6 +109,18 @@ export async function readCampaign(id: string): Promise<CampaignCheckpoint | und
   } };
 }
 
+export async function deleteCampaign(id: string): Promise<void> {
+  const db = await openDatabase();
+  const stores = [SUMMARIES, CHECKPOINTS, ELECTORATES];
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(stores, 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error ?? new Error('Campaign deletion was aborted'));
+    for (const store of stores) transaction.objectStore(store).delete(id);
+  });
+  window.dispatchEvent(new Event(CAMPAIGN_SAVED));
+}
+
 /** Compare and write in one transaction so two tabs cannot both advance the same checkpoint. */
 export async function writeCampaign(summary: CampaignSummary, save: SaveGame, writeElectorate: boolean): Promise<boolean> {
   const db = await openDatabase();

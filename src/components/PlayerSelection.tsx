@@ -46,7 +46,6 @@ export default function PlayerSelection({
       <section aria-labelledby="choose-party-heading" className="campaign-board rounded-2xl p-4 sm:p-6">
         <p className="text-sm font-medium text-yellow-200">{country} · {totalPolls} weeks</p>
         <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="newspaper-header mt-1 text-3xl text-slate-50 focus:outline-none sm:text-4xl">Choose a party</h1>
-        <p className="mt-2 max-w-xl text-slate-300">Pick the party you’ll lead. The other parties compete for votes in the same election.</p>
 
         <div role="group" aria-label="Which parties should run?" className="mt-4 flex flex-wrap gap-2">
           <button
