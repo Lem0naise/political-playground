@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import {
-  assessPackage, assessPartner, availableCabinetPositions, cabinetWeight, preferredMinistries, TOTAL_CABINET_WEIGHT,
+  allocateCoalitionCabinet, assessPackage, assessPartner, assignCabinetPackage, availableCabinetPositions,
+  cabinetWeight, formationApprovalImpact, preferredMinistries, TOTAL_CABINET_WEIGHT,
 } from '@/lib/coalitionEngine';
 import { nextMandateParty } from '@/lib/coalitionFlow';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
@@ -20,13 +21,15 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
   const percentages = Object.fromEntries(pollResults.map(result => [result.candidate.party, result.percentage]));
   const ideology = calculateWeightedIdeology(coalition.coalitionPartners, percentages);
   const current = coalition.currentCoalitionPercentage;
+  const majorityGap = (MAJORITY_THRESHOLD + 0.1 - current).toFixed(1);
   return (
     <section className={panel}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-sm font-medium text-slate-300">Current Coalition Strength</h2>
           <strong className="text-3xl font-bold tabular-nums text-white">{current.toFixed(1)}%</strong>
         </div>
-        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured' : coalition.minorityMandate ? 'Minority government permitted' : 'More than 50% needed'}</p>
+        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured'
+          : coalition.minorityMandate ? 'Minority government permitted' : `${majorityGap} percentage points needed for 50.1%`}</p>
       </div>
       <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
@@ -68,13 +71,21 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   const lead = coalition.coalitionPartners[0];
   const fit = assessPackage(coalition, partner, pollResults, positions);
   const preferences = preferredMinistries(partner);
-  const weight = cabinetWeight(positions);
+  const weight = fit.weight;
   const initialWeight = cabinetWeight(initial);
   const hasChanges = [...positions].sort().join('|') !== [...initial].sort().join('|');
-  const tooExpensive = weight > fit.budget;
   const expectedShare = Math.round(fit.targetWeight / TOTAL_CABINET_WEIGHT * 100);
   const offeredShare = Math.round(weight / TOTAL_CABINET_WEIGHT * 100);
   const available = availableCabinetPositions(coalition.cabinetAllocations);
+  const proposedCoalition = positions.length ? {
+    ...coalition,
+    coalitionPartners: [...coalition.coalitionPartners, partner],
+    cabinetAllocations: assignCabinetPackage(coalition.cabinetAllocations, partner.party, positions),
+  } : undefined;
+  const approvalImpact = proposedCoalition && formationApprovalImpact({
+    ...proposedCoalition,
+    cabinetAllocations: allocateCoalitionCabinet(proposedCoalition, pollResults),
+  });
 
   function updatePosition(name: string, change: number) {
     if (change > 0) setPositions(current => [...current, name]);
@@ -92,6 +103,9 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
           {fit.compatibility.toFixed(0)}% policy compatibility with {lead.party}. Biggest disagreement is over {fit.issue}.
           {fit.pivotal && ' A deal would secure a majority.'}
         </p>
+        {!counter && fit.redLine && <p className="mt-2 text-sm text-amber-200">
+          {partner.party} is likely to refuse over differences on {fit.objectionIssue}.
+        </p>}
         <p className="mt-2 text-sm text-slate-300">
           {partner.party} prioritises {preferences.map(name => formatCabinetPosition(name, officeTitle)).join(', ')}.
         </p>
@@ -99,10 +113,16 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
           <p><strong className="text-slate-100">{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
           <p>{partner.party} would bring {expectedShare}% of the coalition’s votes.</p>
           {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
-          {!counter && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to ask for more influence.</p>}
-          {tooExpensive && <p className="mt-1 text-amber-200">{counter
-            ? 'This asks for more cabinet control than the lead party is likely to concede.'
-            : 'Keep more cabinet control or save ministries for another partner.'}</p>}
+          {!counter && !fit.redLine && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to turn down this share of the cabinet.</p>}
+          {!fit.affordable && <p className="mt-1 text-amber-200">{counter
+            ? 'The lead party is unlikely to concede this much cabinet contorl..'
+            : 'Offering too many positions may give this party too much power in your coalition.'}</p>}
+          {approvalImpact && approvalImpact.total > 0 && <p className="mt-1 text-amber-200">
+            If the government is formed with this cabinet, starting approval would fall by {approvalImpact.total} {approvalImpact.total === 1 ? 'point' : 'points'}
+            {approvalImpact.ideology > 0 && approvalImpact.cabinet > 0 ? ' for policy differences and unbalanced cabinet concessions'
+              : approvalImpact.ideology > 0 ? ' for policy differences' : ' for unbalanced cabinet concessions'}.
+            {approvalImpact.cabinet > 0 && ` ${lead.party} would hold ${Math.round(approvalImpact.leadShare * 100)}% of cabinet posts.`}
+          </p>}
         </div>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {available.map(office => {
@@ -140,7 +160,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
         </ul>
         <div className="mt-4 flex flex-wrap justify-end gap-3">
           <button type="button" className={secondary} onClick={onClose}>Cancel</button>
-          <button type="button" className={primary} disabled={!positions.length || !hasChanges || (!counter && tooExpensive)}
+          <button type="button" className={primary} disabled={!positions.length || !hasChanges}
             onClick={() => onSend(positions)}>{counter ? 'Send counteroffer' : 'Send offer'}</button>
         </div>
       </div>
@@ -262,6 +282,7 @@ export default function CoalitionFormation() {
               <>
                 <h2 className="font-semibold">{coalition.isPlayerLead ? 'Potential Partners' : 'Remaining Parties'}</h2>
                 <p className="mt-1 text-sm text-slate-300">{Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.</p>
+                {canPropose && availableWeight <= 0 && <p className="mt-1 text-sm text-amber-200">All cabinet posts have been promised.</p>}
                 {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && <p className="mt-1 text-xs text-slate-400">
                   If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.
                 </p>}
@@ -279,10 +300,11 @@ export default function CoalitionFormation() {
                         <div>
                           <span className="font-semibold"><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partner.colour }} />{partner.party}{partner.is_player && ' · You'}</span>
                           <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% vote · {fit.compatibility.toFixed(0)}% policy fit
-                            {fit.redLine ? ` · Won’t negotiate over ${fit.issue}` : fit.pivotal ? ' · Could secure a majority' : ''}
+                            {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
+                            {fit.pivotal && ' · Could secure a majority'}
                           </p>
                         </div>
-                        {canPropose && !fit.redLine && fit.budget >= 5 && (
+                        {canPropose && availableWeight > 0 && (
                           <button type="button" className={secondary} onClick={() => setEditingPartner(partner.id)}>
                             Make offer<span className="sr-only"> to {partner.party}</span>
                           </button>

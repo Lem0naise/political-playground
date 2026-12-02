@@ -1,5 +1,6 @@
 import {
-  allocateCoalitionCabinet, assessPackage, assessPartner, buildCabinetOffer, formationApprovalPenalty, isValidPackage,
+  allocateCoalitionCabinet, assessPackage, assessPartner, assignCabinetPackage,
+  buildCabinetCounteroffer, buildCabinetOffer, formationApprovalImpact, isValidPackage,
 } from '@/lib/coalitionEngine';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
@@ -37,13 +38,6 @@ function publish(state: GameState, coalition: CoalitionState, text: string, deta
       paperName: paper.name, paperKey: paper.style.key,
     }].slice(-24),
   };
-}
-
-function rankedProspects(state: GameState, coalition: CoalitionState) {
-  return coalition.availablePartners
-    .map(partner => ({ partner, fit: assessPartner(coalition, partner, state.pollResults) }))
-    .filter(({ fit }) => fit.canApproach)
-    .sort((a, b) => b.fit.rank - a.fit.rank);
 }
 
 function beginMandate(state: GameState, index: number, headlines: CoalitionState['headlines'] = [], minorityMandate = false): CoalitionState {
@@ -122,9 +116,13 @@ function finish(state: GameState, coalition: CoalitionState, minority: boolean):
     offer: undefined, review: undefined,
     negotiationPhase: 'complete',
   };
-  const penalty = formationApprovalPenalty(complete, state.pollResults);
+  const impact = formationApprovalImpact(complete);
+  const reasons = [
+    impact.ideology ? `${impact.ideology} for policy differences` : '',
+    impact.cabinet ? `${impact.cabinet} because ${winner.party} holds only ${Math.round(impact.leadShare * 100)}% of cabinet posts` : '',
+  ].filter(Boolean);
   return publish(state, complete, minority ? `${winner.party} to lead a minority government` : `${winner.party} reaches coalition agreement`,
-    penalty > 0 ? `The deal costs ${penalty} points of starting approval amid concerns over the coalition’s divisions or cabinet balance.` : undefined);
+    impact.total ? `The deal costs ${impact.total} ${impact.total === 1 ? 'point' : 'points'} of starting approval (${reasons.join(' and ')}).` : undefined);
 }
 
 export function nextMandateParty(state: GameState) {
@@ -148,8 +146,7 @@ function closeTalks(coalition: CoalitionState, partner: Candidate): CoalitionSta
 
 function acceptPackage(state: GameState, coalition: CoalitionState, partner: Candidate, positions: string[], detail?: string): CoalitionState {
   if (!isValidPackage(positions, coalition.cabinetAllocations)) return coalition;
-  const cabinetAllocations = { ...coalition.cabinetAllocations };
-  for (const office of positions) cabinetAllocations[office] = [...(cabinetAllocations[office] ?? []), partner.party];
+  const cabinetAllocations = assignCabinetPackage(coalition.cabinetAllocations, partner.party, positions);
   const partnerVote = state.pollResults.find(result => result.candidate.id === partner.id)?.percentage ?? 0;
   const joined = publish(state, {
     ...closeTalks(coalition, partner),
@@ -185,45 +182,56 @@ function revealReview(state: GameState, coalition: CoalitionState, now: number):
   }
 }
 
+function rejectionDetail(partner: Candidate, terms: ReturnType<typeof assessPackage>) {
+  if (terms.redLine) return `${partner.party} ruled out a deal over differences on ${terms.objectionIssue}.`;
+  return terms.fair ? `${partner.party} judged the ministries on offer insufficient to bridge differences over ${terms.issue}.`
+    : `${partner.party} said the package gave it too little influence for the votes it brings.`;
+}
+
+function chooseAiOffer(state: GameState, coalition: CoalitionState, approachesLeft: number) {
+  const prospects = coalition.availablePartners.flatMap(partner => {
+    const fit = assessPartner(coalition, partner, state.pollResults);
+    if (!fit.canApproach) return [];
+    const positions = buildCabinetOffer(coalition, partner, state.pollResults);
+    if (!positions) return [];
+    const terms = assessPackage(coalition, partner, state.pollResults, positions);
+    return [{ partner, positions, terms, plausible: !!partner.is_player || terms.acceptable }];
+  }).sort((a, b) => b.terms.rank - a.terms.rank);
+  const likelyDeals = prospects.filter(prospect => prospect.plausible);
+  const byVotes = [...likelyDeals].sort((a, b) => b.terms.partnerShare - a.terms.partnerShare);
+  // Prefer a route to a majority but allow talks even if that route is uncertain.
+  const majorityRoute = likelyDeals.find(prospect => byVotes
+    .filter(other => other.partner.id !== prospect.partner.id).slice(0, approachesLeft - 1)
+    .reduce((share, other) => share + other.terms.partnerShare, prospect.terms.combinedShare) > MAJORITY_THRESHOLD);
+  return majorityRoute ?? likelyDeals[0] ?? prospects[0];
+}
+
 function advanceAiTalks(state: GameState, coalition: CoalitionState, now: number) {
   if (coalition.isPlayerLead || coalition.offer) return coalition;
-  const prospects = rankedProspects(state, coalition);
   const approachesLeft = MAX_AI_APPROACHES - coalition.approaches;
-  if (approachesLeft <= 0) return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
-  const byVotes = [...prospects].sort((a, b) => b.fit.partnerShare - a.fit.partnerShare);
-  for (const { partner, fit } of prospects) {
-    // Keep a path to a majority within this mandate's remaining approaches.
-    const reachable = byVotes.filter(prospect => prospect.partner.id !== partner.id).slice(0, approachesLeft - 1)
-      .reduce((share, prospect) => share + prospect.fit.partnerShare, fit.combinedShare);
-    if (!coalition.minorityMandate && reachable <= MAJORITY_THRESHOLD) continue;
-    const positions = buildCabinetOffer(coalition, partner, state.pollResults);
-    if (!positions) continue;
-    const offer = { partnerId: partner.id, positions, final: false };
-    const acceptable = assessPackage(coalition, partner, state.pollResults, positions).acceptable;
-    return queueReview(state, { ...coalition, approaches: coalition.approaches + 1 }, offer,
-      partner.is_player ? 'offer' : acceptable ? 'accepted' : 'declined',
-      partner.is_player ? 'The party has sent you a cabinet package.' : acceptable
-        ? 'The parties reached agreement on the distribution of ministries.' : 'The cabinet offer fell short of the partner’s demands.',
-      now, `${coalition.coalitionPartners[0].party} opens talks with ${partner.party}`);
-  }
-  return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
+  const proposal = approachesLeft > 0 ? chooseAiOffer(state, coalition, approachesLeft) : undefined;
+  if (!proposal) return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
+  const { partner, positions, terms } = proposal;
+  const offer = { partnerId: partner.id, positions, final: false };
+  return queueReview(state, { ...coalition, approaches: coalition.approaches + 1 }, offer,
+    partner.is_player ? 'offer' : terms.acceptable ? 'accepted' : 'declined',
+    partner.is_player ? 'The party has sent you a cabinet package.' : terms.acceptable
+      ? 'The parties reached agreement on the distribution of ministries.' : rejectionDetail(partner, terms),
+    now, `${coalition.coalitionPartners[0].party} opens talks with ${partner.party}`);
 }
 
 function proposePackage(state: GameState, coalition: CoalitionState, partner: Candidate, positions: string[], now: number) {
   if (!isValidPackage(positions, coalition.cabinetAllocations)) return coalition;
   const terms = assessPackage(coalition, partner, state.pollResults, positions);
-  if (terms.redLine || !terms.affordable) return coalition;
   const offer = { partnerId: partner.id, positions, final: false };
   const headline = `${coalition.coalitionPartners[0].party} puts cabinet terms to ${partner.party}`;
   if (terms.acceptable) return queueReview(state, coalition, offer, 'accepted', `${partner.party} agreed to the proposed distribution of ministries.`, now, headline);
-  const counter = terms.appeal >= 66 ? buildCabinetOffer(coalition, partner, state.pollResults, positions) : undefined;
-  if (counter && assessPackage(coalition, partner, state.pollResults, counter).acceptable) {
+  const counter = terms.redLine ? undefined : buildCabinetCounteroffer(coalition, partner, state.pollResults, positions);
+  if (counter) {
     return queueReview(state, coalition, { ...offer, positions: counter, final: true }, 'offer',
       `${partner.party} is asking for a share of the cabinet that reflects the votes it brings.`, now, headline);
   }
-  return queueReview(state, coalition, offer, 'declined',
-    terms.fair ? `${partner.party} judged the ministries on offer insufficient to bridge differences over ${terms.issue}.`
-      : `${partner.party} said the package gave it too little influence for the votes it brings.`, now, headline);
+  return queueReview(state, coalition, offer, 'declined', rejectionDetail(partner, terms), now, headline);
 }
 
 function counterPackage(state: GameState, coalition: CoalitionState, partner: Candidate, offer: CoalitionOffer, positions: string[], now: number) {
@@ -231,7 +239,7 @@ function counterPackage(state: GameState, coalition: CoalitionState, partner: Ca
   const terms = assessPackage(coalition, partner, state.pollResults, positions);
   const original = assessPackage(coalition, partner, state.pollResults, offer.positions);
   const headline = `${partner.party} seeks revised cabinet terms from ${coalition.coalitionPartners[0].party}`;
-  if (terms.affordable && !terms.redLine) return queueReview(state, coalition, { ...offer, positions, final: true }, 'accepted',
+  if (terms.affordable) return queueReview(state, coalition, { ...offer, positions, final: true }, 'accepted',
     `The lead party agreed to the revised ministries while retaining enough cabinet control.`, now, headline);
   if (terms.weight <= original.budget + 28) {
     return queueReview(state, coalition, { ...offer, final: true }, 'offer',

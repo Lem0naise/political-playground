@@ -14,7 +14,7 @@ import {
   checkPostElectionLeadershipChanges,
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
-import { formationApprovalPenalty } from '@/lib/coalitionEngine';
+import { formationApprovalImpact } from '@/lib/coalitionEngine';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -488,7 +488,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete') return state;
       const coalition = state.coalitionState;
-      const approval = APPROVAL_START - formationApprovalPenalty(coalition, state.pollResults);
+      const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
       const formationHeadline = coalition.headlines.at(-1);
       return {
         ...state,
@@ -630,7 +630,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const carryover = crisisElection ? 0.8 : 0.65;
       const baseApproval = returningGovernment ? 50 + carryover * (previousApproval - 50) : 52;
       const formationPenalty = state.coalitionState && isCoalition
-        ? formationApprovalPenalty(state.coalitionState, currentPollResults) : 0;
+        ? formationApprovalImpact(state.coalitionState).total : 0;
       const seededApproval = baseApproval - formationPenalty;
       const incomingShock = postElecChanges.resignations.reduce(
         (shock, resignation) => shock + resignationShock(governmentParties, resignation.party, initialPolls),

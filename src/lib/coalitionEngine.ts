@@ -17,6 +17,8 @@ export const TOTAL_CABINET_WEIGHT = Object.values(CABINET_POSITIONS)
   .reduce((sum, position) => sum + position.importance * position.max_slots, 0);
 const DEPUTY = 'Deputy Prime Minister';
 const JUNIOR = 'Junior Ministers';
+const TOTAL_CABINET_POSTS = Object.values(CABINET_POSITIONS)
+  .reduce((sum, position) => sum + position.max_slots, 0);
 
 export function cabinetWeight(positions: readonly string[]): number {
   return positions.reduce((sum, position) => sum + (CABINET_POSITIONS[position]?.importance ?? 0), 0);
@@ -44,6 +46,12 @@ export function fillCabinet(allocations: CoalitionState['cabinetAllocations'], l
     const holders = allocations[office] ?? [];
     return [office, [...holders, ...Array(Math.max(0, max_slots - holders.length)).fill(leader)]];
   }));
+}
+
+export function assignCabinetPackage(allocations: CoalitionState['cabinetAllocations'], party: string, positions: string[]) {
+  const updated = { ...allocations };
+  for (const office of positions) updated[office] = [...(updated[office] ?? []), party];
+  return updated;
 }
 
 /** A party's priorities follow its strongest positions on the relevant policy axes. */
@@ -91,12 +99,15 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
     targetWeight + TOTAL_CABINET_WEIGHT * (pivotal ? 0.19 : 0.09),
     TOTAL_CABINET_WEIGHT - allocatedWeight - leadReserve - futureReserve,
   ));
-  const redLine = gaps.some(gap => gap.redLine);
-  const canApproach = !redLine && combinedFit >= (pivotal ? 41 : 47);
+  const objection = gaps.find(gap => gap.redLine);
+  const redLine = !!objection;
+  // A formateur can sound out a difficult partner, especially if it would deliver a majority.
+  const canApproach = partnerShare > 0 && gaps.every(gap => gap.compatibility >= 25)
+    && combinedFit >= (pivotal ? 32 : coalition.minorityMandate ? 37 : 40);
 
   return {
-    ...leadGap, redLine, combinedFit, partnerShare, combinedShare, pivotal,
-    targetWeight, proportionalWeight, minimumWeight, minimumMinistries, budget, canApproach, allocatedWeight,
+    ...leadGap, redLine, objectionIssue: objection?.issue, combinedFit, partnerShare, combinedShare, pivotal,
+    targetWeight, proportionalWeight, minimumWeight, minimumMinistries, budget, canApproach,
     rank: combinedFit + (pivotal ? 14 : 0) + Math.min(partnerShare, 30) * 0.45 - targetWeight * 0.13,
   };
 }
@@ -113,39 +124,56 @@ export function assessPackage(coalition: CoalitionState, partner: Candidate, res
     fair, acceptable: fair && !partnerFit.redLine && appeal >= 86 };
 }
 
-/** Build a realistic package from available ministries, keeping any counteroffer focused on portfolios. */
+/** Build an opening offer within the lead party's bargaining budget. */
 export function buildCabinetOffer(
-  coalition: CoalitionState, partner: Candidate, results: PollResult[], minimum: string[] = []
+  coalition: CoalitionState, partner: Candidate, results: PollResult[]
 ): string[] | undefined {
   const fit = assessPartner(coalition, partner, results);
-  if (fit.redLine) return undefined;
   const priorities = preferredMinistries(partner);
   const offices = availableCabinetPositions(coalition.cabinetAllocations)
     .filter(office => office.name !== DEPUTY)
     .sort((a, b) => Number(priorities.includes(b.name)) - Number(priorities.includes(a.name)) || b.importance - a.importance);
-  const positions = [...minimum];
-  let weight = cabinetWeight(positions);
+  const positions: string[] = [];
+  let weight = 0;
   for (const office of offices) {
-    if (positions.includes(office.name) || weight + office.importance > fit.budget) continue;
+    if (weight + office.importance > fit.budget) continue;
     positions.push(office.name);
     weight += office.importance;
     const terms = assessPackage(coalition, partner, results, positions);
-    if (terms.acceptable && (minimum.length > 0 || weight >= fit.proportionalWeight * 0.72)) return positions;
+    if (terms.acceptable && weight >= fit.proportionalWeight * 0.72) return positions;
   }
-  return positions.length > minimum.length && assessPackage(coalition, partner, results, positions).fair ? positions : undefined;
+  return positions.length && assessPackage(coalition, partner, results, positions).fair ? positions : undefined;
 }
 
-/** A modest formation effect for ideological divisions and disproportionate junior control. */
-export function formationApprovalPenalty(coalition: CoalitionState, results: PollResult[]) {
-  const [leader, ...partners] = coalition.coalitionPartners;
-  if (partners.length === 0) return 0;
-  const weightedFit = partners.reduce((sum, partner) => sum + coalitionPolicyGap(leader, partner).compatibility, 0) / partners.length;
-  let imbalance = 0;
-  for (const partner of partners) {
-    const portfolios = Object.entries(coalition.cabinetAllocations)
-      .flatMap(([office, parties]) => parties.filter(party => party === partner.party).map(() => office));
-    const governmentShare = shareOf(results, partner) / coalition.currentCoalitionPercentage;
-    imbalance = Math.max(imbalance, cabinetWeight(portfolios) / TOTAL_CABINET_WEIGHT - governmentShare - 0.10);
+/** Find a package the recipient would take, leaving the lead party to decide what it can concede. */
+export function buildCabinetCounteroffer(
+  coalition: CoalitionState, partner: Candidate, results: PollResult[], opening: string[]
+): string[] | undefined {
+  const priorities = preferredMinistries(partner);
+  let positions = availableCabinetPositions(coalition.cabinetAllocations)
+    .sort((a, b) => Number(opening.includes(a.name)) - Number(opening.includes(b.name))
+      || Number(priorities.includes(a.name)) - Number(priorities.includes(b.name))
+      || b.importance - a.importance)
+    .flatMap(office => Array<string>(office.slots).fill(office.name));
+  // Acceptance only improves as available posts are added, so this is the feasibility check.
+  if (!assessPackage(coalition, partner, results, positions).acceptable) return undefined;
+  for (const office of positions) {
+    const index = positions.indexOf(office);
+    const reduced = positions.filter((_, i) => i !== index);
+    if (reduced.length && assessPackage(coalition, partner, results, reduced).acceptable) positions = reduced;
   }
-  return Math.min(4, Math.round(Math.max(0, 65 - weightedFit) / 12 + imbalance * 14));
+  return positions;
+}
+
+export function formationApprovalImpact(coalition: CoalitionState) {
+  const [leader, ...partners] = coalition.coalitionPartners;
+  const leadPosts = Object.values(coalition.cabinetAllocations).flat()
+    .filter(party => party === leader.party).length;
+  const leadShare = leadPosts / TOTAL_CABINET_POSTS;
+  if (!partners.length) return { leadShare, ideology: 0, cabinet: 0, total: 0 };
+  const averageFit = partners.reduce((sum, partner) => sum + coalitionPolicyGap(leader, partner).compatibility, 0) / partners.length;
+  const ideology = Math.min(4, Math.round(Math.max(0, 65 - averageFit) / 12));
+  // Losing half the posts is tolerable. Giving away the whole cabinet costs 12 points.
+  const cabinet = Math.round(12 * Math.max(0, 1 - 2 * leadShare));
+  return { leadShare, ideology, cabinet, total: ideology + cabinet };
 }
