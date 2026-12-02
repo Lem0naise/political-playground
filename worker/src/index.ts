@@ -69,7 +69,10 @@ export default {
         return text('Origin not allowed', 403);
       }
 
-      const response = await handleIngest(request, env);
+      const response = await handleIngest(request, env).catch(error => {
+        console.error('analytics ingest failed', error);
+        return json({ error: 'ingest failed' }, 503);
+      });
       if (cors) {
         cors.forEach((value, key) => response.headers.set(key, value));
       }
@@ -95,6 +98,24 @@ export default {
       return html(dashboardHtml);
     }
 
+    if (url.pathname === '/admin/api/delivery') {
+      if (!authorized(request, env, url)) return json({ error: 'unauthorized' }, 401, withSecurity(new Headers()));
+      try {
+        await env.DB.prepare('SELECT 1').first();
+      } catch {
+        return json({ read: false }, 503, withSecurity(new Headers()));
+      }
+      if (request.method === 'POST') {
+        try {
+          await env.DB.prepare('INSERT INTO analytics_probe (id, checked_at) VALUES (1, unixepoch()) ON CONFLICT(id) DO UPDATE SET checked_at=excluded.checked_at').run();
+          return json({ read: true, write: true }, 200, withSecurity(new Headers()));
+        } catch {
+          return json({ read: true, write: false }, 503, withSecurity(new Headers()));
+        }
+      }
+      return json({ read: true }, 200, withSecurity(new Headers()));
+    }
+
     if (url.pathname === '/admin/api/stats') {
       const identity = authorized(request, env, url);
       if (!identity) {
@@ -102,10 +123,10 @@ export default {
       }
 
       const requested = Number(url.searchParams.get('days') ?? '30');
-      const days = [7, 30, 90, 365].includes(requested) ? requested : 30;
+      const days = [0, 7, 30, 90, 365].includes(requested) ? requested : 30;
 
       try {
-        const stats = await getStats(env.DB, days);
+        const stats = await getStats(env.DB, days, url.searchParams.get('country')?.slice(0, 60) || undefined);
         return json(stats, 200, withSecurity(new Headers()));
       } catch (error) {
         console.error('stats failed', error);

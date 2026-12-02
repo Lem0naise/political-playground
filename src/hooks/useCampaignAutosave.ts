@@ -81,5 +81,6 @@ export function useCampaignAutosave() {
     }
   }, [attach]);
 
-  return { status, attach, detach, checkpoint, flush };
+  const getCampaignId = useCallback(() => session.current?.id, []);
+  return { status, attach, detach, checkpoint, flush, getCampaignId };
 }

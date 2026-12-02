@@ -145,7 +145,9 @@ export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmen
 export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {
   const headline = election.reason === 'leadership-challenge'
     ? `${officeTitle} ${election.leader} calls snap election for week ${election.electionWeek} amid leadership challenge`
-    : `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`;
+    : election.reason === 'confidence-lost'
+      ? `Snap election called for week ${election.electionWeek} after ${election.party} government loses confidence`
+      : `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`;
   return newsItem(
     headline,
     { priority: 'critical', category: 'government', id: `snap-election:${election.calledWeek}` }

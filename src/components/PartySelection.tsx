@@ -37,7 +37,7 @@ export default function PartySelection({ catalog, checkedLists, onToggle, onAppl
       ) : (
         <fieldset className="mt-3">
           <legend className="sr-only">Available rosters</legend>
-          <div className="grid max-h-72 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
+          <div className="grid max-h-122 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
             {lists.map(([key, parties]) => (
               <label key={key} className="flex cursor-pointer items-start rounded-lg border border-slate-600 bg-slate-900 p-3 has-checked:border-yellow-400/80 has-checked:bg-yellow-400/10 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
                 <input

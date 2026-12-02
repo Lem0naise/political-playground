@@ -6,7 +6,7 @@ import Home from '@/pages/Home';
 export default function App() {
   const siteTitle = "The Political Playground - Fictional Election Simulator";
   const siteDesc = "If the Political Compass is not enough, try The Political Playground. Master the 7-axis voter simulation - strategy, polling, and political maneuvers in a deep, logic-driven campaign simulator.";
-  const siteUrl = "https://polplay.indigo.spot";
+  const siteUrl = "https://polplay.app";
 
   // Structured Data for Google Search Results
   const jsonLd = {

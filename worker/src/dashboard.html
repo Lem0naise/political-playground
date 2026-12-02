@@ -79,6 +79,7 @@
         </div>
         <div class="controls">
           <select id="days" aria-label="Date range">
+            <option value="0">Today (UTC)</option>
             <option value="7">Last 7 days</option>
             <option value="30" selected>Last 30 days</option>
             <option value="90">Last 90 days</option>
@@ -90,14 +91,22 @@
       <div id="status" class="status" role="status" aria-live="polite"></div>
 
       <div id="cards" class="cards"></div>
+      <div class="grid">
+        <section><h2>Campaign progress</h2><div id="funnel"></div></section>
+        <section><h2>Save files and resumes</h2><div id="transfers"></div></section>
+        <section><h2>Delivery status</h2><div id="delivery"></div>
+          <button type="button" id="probe">Check database write</button>
+          <p id="probe-status" role="status"></p>
+        </section>
+      </div>
 
       <div class="grid">
         <section>
-          <h2>New players by day</h2>
+          <h2>Browsers first seen in retained history</h2>
           <div id="new-players"></div>
         </section>
         <section>
-          <h2>Daily activity</h2>
+          <h2>Active browsers by day (UTC)</h2>
           <div id="daily"></div>
         </section>
       </div>
@@ -108,15 +117,15 @@
           <div id="countries"></div>
         </section>
         <section>
-          <h2>Top parties</h2>
+          <h2>Top parties</h2><label>Country <select id="country"><option value="">All countries</option></select></label>
           <div id="parties"></div>
         </section>
       </div>
 
       <div class="grid">
         <section>
-          <h2>Country × party</h2>
-          <div id="combos"></div>
+          <h2>Campaign starts by day (UTC)</h2>
+          <div id="starts-by-day"></div>
         </section>
         <section>
           <h2>Game versions</h2>
@@ -139,12 +148,11 @@
         const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
         const token = localHost ? new URLSearchParams(window.location.search).get('token') : null;
         const authHeaders = token ? { Authorization: 'Bearer ' + token } : {};
-        const state = { days: 30, busy: false };
+        const state = { days: 30, country: "", busy: false, pending: false };
 
         const el = (id) => document.getElementById(id);
         const fmt = (value) => new Intl.NumberFormat().format(Number(value) || 0);
         const pct = (value) => (Number(value) * 100).toFixed(1) + '%';
-        const ratio = (value) => (Number(value) || 0).toFixed(2) + '×';
         const esc = (value) =>
           String(value ?? '').replace(/[&<>"']/g, (char) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -198,13 +206,11 @@
         function render(data) {
           const summary = data.summary;
           const cards = [
-            ['Events', fmt(summary.events), data.days + '-day window'],
-            ['Active players', fmt(summary.activePlayers), 'unique visitor IDs'],
-            ['Campaign starts', fmt(summary.campaignStarts), 'first-party selections'],
-            ['Saves', fmt(summary.saves), ratio(summary.startToSaveRate) + ' per start'],
-            ['Save loads', fmt(summary.loads), 'imports of exported saves'],
-            ['New terms', fmt(summary.termsStarted), 'continue-playing actions'],
-            ['Save share', pct(summary.saveRate), 'of all events'],
+            ['Active browsers', fmt(summary.activePlayers), 'Started, resumed, or played'],
+            ['Campaign starts', fmt(summary.starts), 'First polls reached'],
+            ['Election results', fmt(summary.elections), fmt(summary.snapElections) + ' snap elections'],
+            ['New terms', fmt(summary.terms), 'Campaigns continued after an election'],
+            ['Custom-party starts', fmt(summary.customStarts)],
           ];
           el('cards').innerHTML = cards
             .map(
@@ -217,39 +223,53 @@
 
           el('new-players').innerHTML = bars(data.newPlayersByDay, 'day', 'visitors');
           el('daily').innerHTML = bars(data.daily, 'day', 'activePlayers', 'blue');
-          el('countries').innerHTML = table(
-            [{ label: 'Country' }, { label: 'Starts', num: true }, { label: 'Saves', num: true }],
-            data.countries.map((row) => [row.country, fmt(row.starts), fmt(row.saves)])
-          );
-          el('parties').innerHTML = table(
-            [{ label: 'Party' }, { label: 'Starts', num: true }, { label: 'Saves', num: true }],
-            data.parties.map((row) => [row.party, fmt(row.starts), fmt(row.saves)])
-          );
-          el('combos').innerHTML = table(
-            [
-              { label: 'Country' },
-              { label: 'Party' },
-              { label: 'Starts', num: true },
-              { label: 'Saves', num: true },
-            ],
-            data.combos.map((row) => [row.country, row.party, fmt(row.starts), fmt(row.saves)])
-          );
+          const metricTable = rows => table([{ label: 'Measure' }, { label: 'Count', num: true }], rows);
+          el('transfers').innerHTML = metricTable([
+            ['File exports', fmt(summary.exports)], ['File imports', fmt(summary.imports)],
+            ['Browser-save resumes', fmt(summary.resumes)], ['Legacy loads (source unknown)', fmt(summary.legacyLoads)],
+          ]);
+          const progress = row => row?.eligible ? pct((row.converted ?? 0) / row.eligible)
+            + ' (' + fmt(row.converted) + ' / ' + fmt(row.eligible) + ')' : 'No eligible attempts yet';
+          el('funnel').innerHTML = metricTable([
+            ['Setup to first poll within 24 hours', progress(data.funnel.setup)],
+            ['First poll to election within 7 days', progress(data.funnel.completion)],
+            ['Election to next term within 24 hours', progress(data.funnel.continuation)],
+          ]);
+          const delivery = data.delivery;
+          el('delivery').innerHTML = metricTable([
+            ['Database read', 'OK'], ['Received today (partial, UTC)', fmt(delivery.today)],
+            ['Received yesterday (UTC)', fmt(delivery.yesterday)],
+            ['Last accepted event (UTC)', delivery.lastReceived ? new Date(delivery.lastReceived * 1000).toISOString() : 'No events recorded'],
+          ]);
+          const country = el('country');
+          country.replaceChildren(new Option('All countries', ''),
+            ...data.countries.map(row => new Option(row.country, row.country)));
+          if (!data.countries.some(row => row.country === state.country)) state.country = '';
+          country.value = state.country;
+          el('countries').innerHTML = table([{ label: 'Country' }, { label: 'Starts', num: true }],
+            data.countries.slice(0, 15).map(row => [row.country, fmt(row.starts)]));
+          el('parties').innerHTML = table([{ label: 'Party' }, { label: 'Type' }, { label: 'Country' }, { label: 'Starts', num: true }],
+            data.parties.map(row => [row.party, row.customParty ? 'Custom' : 'Preset', row.country ?? 'Unknown', fmt(row.starts)]));
+          el('starts-by-day').innerHTML = bars(data.daily, 'day', 'starts');
           el('versions').innerHTML = table(
             [{ label: 'Version' }, { label: 'Players', num: true }],
             data.versions.map((row) => [row.version, fmt(row.players)])
           );
           el('generated').textContent =
-            'Window starts ' + new Date(data.since).toLocaleString() + ' · generated ' +
-            new Date(data.generatedAt).toLocaleString();
+            'Window starts ' + data.since + ' · generated ' +
+            data.generatedAt;
         }
 
         async function load() {
-          if (state.busy) return;
+          if (state.busy) {
+            state.pending = true;
+            return;
+          }
           state.busy = true;
           el('refresh').disabled = true;
           status('Loading…');
           try {
-            const response = await fetch('/admin/api/stats?days=' + state.days, {
+            const response = await fetch('/admin/api/stats?days=' + state.days + '&country=' + encodeURIComponent(state.country), {
               headers: authHeaders,
               credentials: 'same-origin',
             });
@@ -261,16 +281,38 @@
             render(data);
             status('Updated ' + new Date().toLocaleTimeString() + '.');
           } catch (error) {
+            el('delivery').textContent = 'Dashboard data unavailable. Use the database check to diagnose delivery.';
             status(error instanceof Error ? error.message : 'Could not load analytics.', true);
           } finally {
             state.busy = false;
             el('refresh').disabled = false;
+            if (state.pending) {
+              state.pending = false;
+              load();
+            }
           }
         }
 
         el('days').addEventListener('change', (event) => {
-          state.days = Number(event.target.value) || 30;
+          state.days = Number(event.target.value);
           load();
+        });
+        el('country').addEventListener('change', event => { state.country = event.target.value; load(); });
+        el('probe').addEventListener('click', async () => {
+          const output = el('probe-status');
+          el('probe').disabled = true;
+          output.textContent = 'Checking…';
+          try {
+            const response = await fetch('/admin/api/delivery', { method: 'POST', headers: authHeaders, credentials: 'same-origin' });
+            const result = await response.json();
+            output.textContent = result.write ? 'Database read and write passed.'
+              : result.read === false ? 'Database read failed.'
+              : result.read ? 'Database write failed.' : 'Could not run the check.';
+          } catch {
+            output.textContent = 'Could not reach the delivery check.';
+          } finally {
+            el('probe').disabled = false;
+          }
         });
         el('refresh').addEventListener('click', load);
         load();

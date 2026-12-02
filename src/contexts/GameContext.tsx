@@ -1,3 +1,4 @@
+import { track, type AnalyticsProperties } from '@/lib/analytics';
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
 import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
 import {
@@ -13,13 +14,13 @@ import {
   checkPostElectionLeadershipChanges,
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
-import { formationApprovalPenalty } from '@/lib/coalitionEngine';
+import { formationApprovalImpact } from '@/lib/coalitionEngine';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
 import { governmentCollapseAnnouncement, governmentPressureNews, newsItem, snapElectionAnnouncement } from '@/lib/newsroom';
-import { enterCaretaker, governmentShareAtPoll, hasEmergencyLossOfConfidence, recordedGovernmentVoteShare, recoverCaretaker } from '@/lib/governmentConfidence';
+import { enterCaretaker, governmentShareAtPoll, hasEmergencyLossOfConfidence, recordedGovernmentVoteShare, recoverCaretaker, scheduleConfidenceElection } from '@/lib/governmentConfidence';
 import { loadEventDeck } from '@/lib/eventDeck';
 import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
 import { loadPartyNameDeck } from '@/lib/partyNames';
@@ -55,7 +56,7 @@ interface GameContextType {
   actions: {
     setCountry: (country: string, countryData: Country, totalPolls: number) => void;
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
-    startCampaign: (candidateId?: number) => boolean;
+    startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
     continueCampaign: () => void;
     loadState: (save: LoadedSave) => boolean;
@@ -432,15 +433,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         : applyGovernmentShock(approvalAfterChoice, shock, governmentShockThisWeek);
       const emergency = state.currentPoll > 0 && state.currentPoll < getElectionWeek(state)
         && hasEmergencyLossOfConfidence(turmoil.approval, recordedGovernmentVoteShare(state, govParties));
-      const caretaker = emergency ? enterCaretaker(state, { week: state.currentPoll, reason: 'confidence-lost' }) : undefined;
-      const snapElection = caretaker ? caretaker.snapElection : state.snapElection ?? (
-        resigned && govParties[0] === updatedPlayerCandidate.party && turmoil.approval !== undefined
-          ? scheduleSnapElection(state, {
-              party: updatedPlayerCandidate.party,
-              leader: state.playerCandidate.name,
-            }, turmoil.approval)
-          : undefined
-      );
+      const isHeadResigning = resigned && govParties[0] === updatedPlayerCandidate.party;
+      const snapElection = state.snapElection ?? (emergency ? scheduleConfidenceElection(state, state.currentPoll) : undefined)
+        ?? (isHeadResigning && turmoil.approval !== undefined ? scheduleSnapElection(state, {
+          party: updatedPlayerCandidate.party,
+          leader: state.playerCandidate.name,
+        }, turmoil.approval) : undefined);
+      const caretaker = isHeadResigning && snapElection
+        ? enterCaretaker({ ...state, snapElection }, { week: state.currentPoll, reason: 'government-collapse' }) : undefined;
       const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker) : snapElection && !state.snapElection
         ? snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData)) : undefined;
       const pressure = govParties[0] && turmoil.approval !== undefined
@@ -488,7 +488,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete') return state;
       const coalition = state.coalitionState;
-      const approval = APPROVAL_START - formationApprovalPenalty(coalition, state.pollResults);
+      const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
       const formationHeadline = coalition.headlines.at(-1);
       return {
         ...state,
@@ -555,9 +555,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
         const previousGov = state.incumbentGovernment;
         const newLeadParty = newGovCandidates[0].party;
-        const govType = governmentParties.length > 1 ? "coalition government"
-          : isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
-            ? "minority government" : "government";
+        const minority = isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD;
+        const govType = governmentParties.length > 1 ? (minority ? "minority coalition" : "coalition government")
+          : minority ? "minority government" : "government";
         if (previousGov && previousGov.length > 0) {
           if (previousGov[0] !== newLeadParty) {
             const changeTemplates = [
@@ -621,16 +621,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         usedPapers.add(paper.name);
       }
 
-      // A returning government carries a little of its old standing; a change of
-      // lead party starts from a clean slate.
-      const previousLead = (state.incumbentGovernment ?? [])[0];
-      const newLead = governmentParties[0];
-      const continuingGovernment = !!previousLead && previousLead === newLead;
-      const baseApproval = continuingGovernment
-        ? Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, 50 + 0.3 * ((state.governmentApproval ?? APPROVAL_START) - 50)))
-        : 52;
+      const previousLead = state.incumbentGovernment?.[0] ?? (state.governmentCollapse
+        ? state.snapElection?.party || state.governmentTenures?.filter(entry => !entry.caretaker).at(-1)?.parties[0]
+        : undefined);
+      const returningGovernment = !!previousLead && previousLead === governmentParties[0];
+      const previousApproval = state.governmentApproval ?? APPROVAL_START;
+      const crisisElection = state.snapElection?.reason === 'confidence-lost' || !!state.governmentCollapse;
+      const carryover = crisisElection ? 0.8 : 0.65;
+      const baseApproval = returningGovernment ? 50 + carryover * (previousApproval - 50) : 52;
       const formationPenalty = state.coalitionState && isCoalition
-        ? formationApprovalPenalty(state.coalitionState, currentPollResults) : 0;
+        ? formationApprovalImpact(state.coalitionState).total : 0;
       const seededApproval = baseApproval - formationPenalty;
       const incomingShock = postElecChanges.resignations.reduce(
         (shock, resignation) => shock + resignationShock(governmentParties, resignation.party, initialPolls),
@@ -708,7 +708,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       });
       const recovered = recoverCaretaker(restored);
       if (recovered === restored) return restored;
-      const announcement = governmentCollapseAnnouncement(recovered);
+      const announcement = governmentCollapseAnnouncement(recovered) ?? (recovered.snapElection && !restored.snapElection
+        ? snapElectionAnnouncement(recovered.snapElection, getHeadOfGovernmentTitle(recovered.countryData)) : undefined);
       return announcement ? { ...recovered, politicalNews: [announcement, ...recovered.politicalNews].slice(0, 12) } : recovered;
     }
 
@@ -758,7 +759,8 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<GameState>(initialState);
   const stateRef = useRef(state);
-  const { status: autosaveStatus, attach, detach, checkpoint, flush } = useCampaignAutosave();
+  const played = useRef(false);
+  const { status: autosaveStatus, attach, detach, checkpoint, flush, getCampaignId } = useCampaignAutosave();
 
   // Run the reducer once per action, outside React's reducer path. The poll
   // pipeline calls impure engine functions (polling, trends, party lifecycle),
@@ -772,9 +774,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (next !== previous && isCampaignPhase(next.phase)
       && action.type !== 'SET_EVENT_VARIABLES' && action.type !== 'LOAD_STATE') {
       checkpoint(next);
+      const dimensions = { country: next.country, campaignId: getCampaignId(), term: next.campaignTerm ?? 1, week: next.currentPoll, totalPolls: next.totalPolls };
+      if (next.currentPoll > previous.currentPoll && previous.currentPoll > 0) {
+        if (!played.current) {
+          played.current = true;
+          track('campaign_played', dimensions);
+        }
+        if (next.phase === 'results' && previous.phase !== 'results') track('election_result', { ...dimensions, electionType: next.snapElection ? 'snap' : 'scheduled' });
+      }
+      if (action.type === 'CONTINUE_CAMPAIGN') track('term_start', dimensions);
     }
     return next;
-  }, [checkpoint]);
+  }, [checkpoint, getCampaignId]);
 
   // Load event variables, the generic event deck and the story deck on mount.
   // Event/story decks are module-level caches (never part of GameState or saves).
@@ -799,10 +810,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'SET_PARTY_LIST', payload: { partyList, parties } });
     }, [apply]),
 
-    startCampaign: useCallback((candidateId?: number) => {
+    startCampaign: useCallback((candidateId?: number, analytics?: AnalyticsProperties) => {
       const before = stateRef.current;
-      return apply({ type: 'START_CAMPAIGN', candidateId }) !== before;
-    }, [apply]),
+      const next = apply({ type: 'START_CAMPAIGN', candidateId });
+      if (next !== before && candidateId !== undefined) track('campaign_start', {
+        ...analytics, country: next.country, campaignId: getCampaignId(), term: 1, totalPolls: next.totalPolls, week: 1,
+      });
+      return next !== before;
+    }, [apply, getCampaignId]),
 
     nextPoll: useCallback(() => {
       apply({ type: 'NEXT_POLL' });
@@ -814,6 +829,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, [apply]),
 
     resetGame: useCallback(() => {
+      played.current = false;
       detach();
       resetEngineState();
       apply({ type: 'RESET_GAME' });
@@ -850,10 +866,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     loadState: useCallback((save: LoadedSave) => {
       if (isCampaignPhase(stateRef.current.phase)) return false;
+      played.current = false;
       detach();
       restoreSaveMemory(save);
       const loaded = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
       if (isCampaignPhase(loaded.phase)) checkpoint(loaded);
+      track('save_import', { country: loaded.country, week: loaded.currentPoll, totalPolls: loaded.totalPolls });
       return true;
     }, [apply, checkpoint, detach]),
 
@@ -863,10 +881,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const save = record && decodeSave(record.save);
       if (!record || !save || !save.engineState || !isCampaignPhase(save.gameState.phase)
         || isCampaignPhase(stateRef.current.phase)) return false;
+      played.current = false;
       attach(id, record.summary.revision);
       restoreSaveMemory(save);
       const restored = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
-      if (restored.governmentCollapse && !save.gameState.governmentCollapse) checkpoint(restored);
+      if (restored.governmentCollapse !== save.gameState.governmentCollapse || restored.snapElection !== save.gameState.snapElection) checkpoint(restored);
+      track('campaign_resume', { campaignId: id, country: restored.country, week: restored.currentPoll, totalPolls: restored.totalPolls });
       return true;
     }, [apply, attach, checkpoint, flush]),
   };

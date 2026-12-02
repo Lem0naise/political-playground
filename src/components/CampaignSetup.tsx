@@ -6,7 +6,7 @@ import PartySelection from '@/components/PartySelection';
 import PlayerSelection from '@/components/PlayerSelection';
 import { useGame } from '@/contexts/GameContext';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
-import { track } from '@/lib/analytics';
+import { newAnalyticsId, track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/gameEngine';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
 import type { LoadedSave } from '@/lib/saveManager';
@@ -89,6 +89,7 @@ export default function CampaignSetup() {
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const localId = useRef(0);
+  const setupId = useRef<string | undefined>(undefined);
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
@@ -142,7 +143,8 @@ export default function CampaignSetup() {
       setEditor(null);
       setMessage('');
       setStep('party');
-      track('campaign_launch', { country, partyList: lists[0], totalPolls });
+      setupId.current = newAnalyticsId();
+      track('campaign_launch', { country, setupId: setupId.current, totalPolls });
     };
 
     if (country !== state.country && (draft.edited || editor)) {
@@ -264,12 +266,14 @@ export default function CampaignSetup() {
     if (tool || !draft.selectedId || !draft.parties.length) return;
     const index = draft.parties.findIndex(party => party.draftId === draft.selectedId);
     const candidate = state.candidates[index];
-    if (candidate && actions.startCampaign(candidate.id)) {
-      track('campaign_start', {
-        country: state.country,
+    if (candidate) {
+      const selected = draft.parties[index];
+      const preset = collectSetupParties(catalog.data ?? {}, draft.lists)
+        .find(entry => entry.draftId === selected.draftId && entry.party === candidate.party);
+      actions.startCampaign(candidate.id, {
+        setupId: setupId.current,
         party: candidate.party,
-        partyList: state.partyList,
-        totalPolls: state.totalPolls,
+        customParty: !preset,
       });
     }
   }

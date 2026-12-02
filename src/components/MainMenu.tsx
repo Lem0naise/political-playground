@@ -124,18 +124,12 @@ export default function MainMenu({
             The Political Playground
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg">
-            Lead a party, respond to the news, and win votes. If no party wins a majority, negotiate a coalition.
+            Pick your favourite country. Can you do a better job than the government?
           </p>
         </div>
-        <div className="shrink-0">
-          <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
-          <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
-            {readingSave ? 'Reading save…' : 'Import save file'}
-          </button>
-        </div>
       </header>
-      {latest && (
-        <section aria-label="Saved campaigns" className="campaign-board mb-5 rounded-2xl p-4 sm:p-6">
+      <section aria-label="Saved campaigns" className={latest ? 'campaign-board mb-5 rounded-2xl p-4 sm:p-6' : 'mb-5'}>
+        {latest && <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-200">{campaignLabel(latest)}</p>
             <button type="button" className="setup-primary" disabled={loading} onClick={() => void resumeCampaign(latest.id)}>
@@ -162,8 +156,14 @@ export default function MainMenu({
               </ul>
             </details>
           )}
-        </section>
-      )}
+        </>}
+        <div className={latest ? 'mt-3' : undefined}>
+          <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
+          <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
+            {readingSave ? 'Reading save…' : 'Import save file'}
+          </button>
+        </div>
+      </section>
       {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-500/50 bg-red-950/40 p-3 text-red-200">{loadError}</p>}
 
 
@@ -174,7 +174,6 @@ export default function MainMenu({
           </h2>
           <span className="text-sm text-slate-400">Step 1 of 2</span>
         </div>
-        <p className="mt-1 text-sm text-slate-300">Your country determines who votes and the political issues in your campaign.</p>
         <label htmlFor="country-search" className="sr-only">Search countries or leaders</label>
         <input
           id="country-search"
@@ -196,7 +195,7 @@ export default function MainMenu({
         {filteredCountries.length > 0 && (
           <fieldset className="mt-3 min-w-0">
             <legend className="sr-only">Countries</legend>
-            <div className="grid max-h-48 gap-2 overflow-y-auto p-1 sm:max-h-56 sm:grid-cols-2">
+            <div className="grid max-h-82 gap-2 overflow-y-auto p-1 sm:max-h-95 sm:grid-cols-2">
               {filteredCountries.map(([key, data]) => (
                 <label key={key} className="block cursor-pointer">
                   <input
@@ -266,6 +265,9 @@ export default function MainMenu({
         <span>Version {VERSION}</span>
         <a href="https://indigo.spot" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Built by Indigo</a>
         <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">About the game</a>
+        {isAnalyticsConfigured() && (
+          <span className="basis-full text-center">Gameplay analytics can include custom party names.</span>
+        )}
         {isAnalyticsConfigured() && (analyticsBlockedByDnt() ? (
           <span>Anonymous analytics blocked by Do Not Track</span>
         ) : (

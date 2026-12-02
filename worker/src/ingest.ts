@@ -1,6 +1,7 @@
 import type { Env } from './env';
 
 export const ALLOWED_EVENTS = [
+  'campaign_resume', 'campaign_played', 'save_export', 'save_import',
   'campaign_launch',
   'campaign_start',
   'save',
@@ -14,8 +15,8 @@ export type AnalyticsEvent = (typeof ALLOWED_EVENTS)[number];
 
 const ALLOWED_EVENT_SET = new Set<string>(ALLOWED_EVENTS);
 
-const COUNTRY_REQUIRED: AnalyticsEvent[] = ['campaign_launch', 'campaign_start', 'save', 'term_start'];
-const PARTY_REQUIRED: AnalyticsEvent[] = ['campaign_start', 'save', 'term_start'];
+const COUNTRY_REQUIRED: AnalyticsEvent[] = ['campaign_launch', 'campaign_start', 'campaign_resume', 'campaign_played', 'save', 'term_start', 'election_result'];
+const PARTY_REQUIRED: AnalyticsEvent[] = ['save'];
 
 const MAX_BATCH = 20;
 const MAX_BODY_BYTES = 4096;
@@ -32,6 +33,11 @@ export interface IngestRow {
   totalPolls: number | null;
   version: string | null;
   customParty: number;
+  campaignId: string | null;
+  setupId: string | null;
+  term: number | null;
+  electionType: string | null;
+  eventId: string | null;
 }
 
 function text(value: unknown, max: number): string | null {
@@ -87,7 +93,7 @@ export function parsePayload(input: unknown): { rows: IngestRow[]; errors: strin
       errors.push(`event ${index}: country required for ${typed}`);
       return;
     }
-    if (PARTY_REQUIRED.includes(typed) && !party) {
+    if (PARTY_REQUIRED.includes(typed) && !party && raw.customParty !== true) {
       errors.push(`event ${index}: party required for ${typed}`);
       return;
     }
@@ -103,6 +109,11 @@ export function parsePayload(input: unknown): { rows: IngestRow[]; errors: strin
       totalPolls: integer(raw.totalPolls, 1, 10000),
       version: text(raw.version, 20),
       customParty: raw.customParty === true ? 1 : 0,
+      campaignId: typeof raw.campaignId === 'string' && ID_RE.test(raw.campaignId) ? raw.campaignId : null,
+      setupId: typeof raw.setupId === 'string' && ID_RE.test(raw.setupId) ? raw.setupId : null,
+      term: integer(raw.term, 1, 10000),
+      electionType: raw.electionType === 'snap' || raw.electionType === 'scheduled' ? raw.electionType : null,
+      eventId: typeof raw.eventId === 'string' && /^[A-Za-z0-9_:-]{8,160}$/.test(raw.eventId) ? raw.eventId : null,
     });
   });
 
@@ -111,7 +122,7 @@ export function parsePayload(input: unknown): { rows: IngestRow[]; errors: strin
 
 export async function handleIngest(request: Request, env: Env): Promise<Response> {
   const body = await request.text();
-  if (body.length > MAX_BODY_BYTES) {
+  if (new TextEncoder().encode(body).byteLength > MAX_BODY_BYTES) {
     return json({ error: 'payload too large' }, 413);
   }
 
@@ -129,9 +140,9 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
 
   const receivedAt = Math.floor(Date.now() / 1000);
   const statement = env.DB.prepare(
-    `INSERT INTO events
-      (received_at, event, visitor_id, session_id, country, party, party_list, week, total_polls, version, custom_party)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    `INSERT OR IGNORE INTO events
+      (received_at, event, visitor_id, session_id, country, party, party_list, week, total_polls, version, custom_party, campaign_id, setup_id, term, election_type, event_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   );
   await env.DB.batch(
     rows.map((row) =>
@@ -146,7 +157,7 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
         row.week,
         row.totalPolls,
         row.version,
-        row.customParty
+        row.customParty, row.campaignId, row.setupId, row.term, row.electionType, row.eventId
       )
     )
   );
