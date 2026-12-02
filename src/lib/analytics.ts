@@ -17,6 +17,10 @@ const ENDPOINT = (import.meta.env.VITE_ANALYTICS_URL ?? '').trim().replace(/\/+$
 export type AnalyticsEventName =
   | 'campaign_launch'
   | 'campaign_start'
+  | 'save_export'
+  | 'save_import'
+  | 'campaign_resume'
+  | 'campaign_played'
   | 'save'
   | 'save_load'
   | 'term_start'
@@ -31,6 +35,10 @@ export interface AnalyticsProperties {
   totalPolls?: number;
   phase?: string;
   customParty?: boolean;
+  campaignId?: string;
+  setupId?: string;
+  term?: number;
+  electionType?: 'scheduled' | 'snap';
 }
 
 function readStorage(storage: Storage | undefined, key: string): string | null {
@@ -49,7 +57,7 @@ function writeStorage(storage: Storage | undefined, key: string, value: string) 
   }
 }
 
-function newId(): string {
+export function newAnalyticsId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
@@ -64,7 +72,7 @@ function getVisitorId(): string {
   const storage = typeof window !== 'undefined' ? window.localStorage : undefined;
   const existing = readStorage(storage, VISITOR_KEY);
   if (existing) return existing;
-  const id = newId();
+  const id = newAnalyticsId();
   writeStorage(storage, VISITOR_KEY, id);
   return id;
 }
@@ -73,7 +81,7 @@ function getSessionId(): string {
   const storage = typeof window !== 'undefined' ? window.sessionStorage : undefined;
   const existing = readStorage(storage, SESSION_KEY);
   if (existing) return existing;
-  const id = newId();
+  const id = newAnalyticsId();
   writeStorage(storage, SESSION_KEY, id);
   return id;
 }
@@ -86,7 +94,11 @@ export function analyticsBlockedByDnt(): boolean {
 
 export function analyticsOptedOut(): boolean {
   if (typeof window === 'undefined') return true;
-  return readStorage(window.localStorage, OPT_OUT_KEY) === '1';
+  try {
+    return readStorage(window.localStorage, OPT_OUT_KEY) === '1';
+  } catch {
+    return true;
+  }
 }
 
 export function setAnalyticsOptedOut(optedOut: boolean) {
@@ -115,11 +127,18 @@ export function track(event: AnalyticsEventName, properties: AnalyticsProperties
   if (!isAnalyticsEnabled()) return;
 
   try {
+    const sessionId = getSessionId();
+    const eventId = properties.campaignId && (
+      event === 'campaign_played' ? [event, properties.campaignId, sessionId].join(':')
+        : ['campaign_start', 'election_result', 'term_start'].includes(event) && properties.term
+          ? [event, properties.campaignId, properties.term].join(':') : undefined
+    );
     const payload = {
       v: 1,
       event,
       visitorId: getVisitorId(),
-      sessionId: getSessionId(),
+      sessionId,
+      eventId,
       version: VERSION,
       ...properties,
     };

@@ -160,12 +160,13 @@ If the variable is unset, the analytics module is a no-op.
 |--------|------|------|---------|
 | `POST` | `/v1/events` | CORS allowlist | Ingest a single event or an array (max 20, 4 KB) |
 | `GET` | `/admin` | Access | Dashboard HTML |
-| `GET` | `/admin/api/stats?days=30` | Access | JSON aggregates; `days` is `7`, `30`, `90`, or `365` |
+| `GET` | `/admin/api/stats?days=30` | Access | JSON aggregates with optional `country`; `days` is `1`, `7`, `30`, `90`, or `365` |
+| `POST` | `/admin/api/delivery` | Access | Verify database writes and reads |
 | `GET` | `/health` | Public | Liveness JSON |
 
-Events: `campaign_launch`, `campaign_start`, `save`, `save_load`,
-`term_start`, `session_start`, `election_result`. The frontend sends the last
-two only when explicitly wired; the current build sends the first five.
+Events: `session_start`, `campaign_launch`, `campaign_start`, `campaign_played`,
+`election_result`, `term_start`, `save_export`, `save_import`, and
+`campaign_resume`. The Worker also accepts legacy `save` and `save_load` events.
 
 ## Privacy
 
@@ -173,6 +174,7 @@ two only when explicitly wired; the current build sends the first five.
   is not derived from IP, hardware, or account data.
 - DNT (`navigator.doNotTrack === '1'`) and the local opt-out flag
   (`pp.analytics.disabled = '1'`) stop all requests client-side.
+- Campaign starts can include the custom party name entered in setup. The dashboard labels these as custom.
 - The Worker stores only the game fields above. It never reads or logs IP
   addresses or user agents, and errors log no payload content.
 - Retention is 365 days via the daily cron (`17 3 * * *`).
@@ -231,3 +233,13 @@ At this game's scale (a handful of events per player session) D1's free tier is
 ample. The Worker caps each request at 4 KB and 20 events, and the ingest
 allowlist plus CORS keeps random traffic from filling the table. Add rate
 limiting or a Cloudflare WAF rule if the endpoint is abused.
+
+### Campaign analytics rollout
+
+For the existing production installation, use the configured Worker and D1 binding in `wrangler.toml`. Verify the existing deployment, database ID, and migration history before applying migration `0002_campaign_analytics.sql`. The provisioning commands earlier in this guide are for new installations. Deploy the Worker before releasing the frontend so the new event names are accepted. Existing events remain readable. Old `save` rows count as file exports and old `save_load` rows appear as legacy loads because they have no source field.
+
+The dashboard uses UTC calendar days, with today shown as partial. Active browsers sent at least one campaign activity event. First seen means the first event within the retained history. Funnel rates apply only to attempts with linked identifiers and a full observation window. Setup and continuation use 24 hours, and reaching the first election uses seven days.
+
+The write probe is available only through the authenticated admin API. It updates one row in `analytics_probe` without creating a gameplay event. After deployment, verify the production origin can reach `/v1/events` with a preflight request, then confirm a real game event appears in Delivery status. The public `/health` endpoint checks Worker reachability.
+
+Run `npm run smoke:analytics` from `worker/` to check public liveness and browser preflight without writing analytics events. For a local Worker, pass the endpoint and frontend origin after `--`. Use the authenticated dashboard database check to verify persistence.

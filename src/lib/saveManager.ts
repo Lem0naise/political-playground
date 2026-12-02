@@ -304,14 +304,6 @@ function isEngineState(value: unknown): value is EngineState {
 export function exportSaveGame(gameState: GameState) {
     const save = captureSave(gameState);
 
-    track('save', {
-        country: gameState.country,
-        party: gameState.playerCandidate?.party,
-        partyList: gameState.partyList,
-        week: gameState.currentPoll,
-        totalPolls: gameState.totalPolls
-    });
-
     const blob = new Blob([JSON.stringify(save)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
 
@@ -327,6 +319,7 @@ export function exportSaveGame(gameState: GameState) {
     dlAnchorElem.setAttribute("download", fileName);
     document.body.appendChild(dlAnchorElem);
     dlAnchorElem.click();
+    track('save_export', { country: gameState.country, week: gameState.currentPoll, totalPolls: gameState.totalPolls });
     document.body.removeChild(dlAnchorElem);
     URL.revokeObjectURL(url);
 }
@@ -358,12 +351,4 @@ export function restoreSaveMemory(save: LoadedSave) {
     } else {
         resetEngineState();
     }
-    track('save_load', {
-        country: gameState.country,
-        party: gameState.playerCandidate?.party,
-        partyList: gameState.partyList,
-        week: gameState.currentPoll,
-        totalPolls: gameState.totalPolls,
-        phase: gameState.phase,
-    });
 }

@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.1.0',
     date: '2026-12-02',
     changes: [
+      'Analytics distinguishes file exports, imports, and browser resumes, and tracks campaign and election milestones.',
       'The largest party gets a second chance to form a minority coalition if majority talks fail.',
       'Sitting leaders stay in office through a confidence-triggered election. Returning governments carry more of their approval into the next term.',
       'Polling graph milestones name the parties that formed or continued governing.',

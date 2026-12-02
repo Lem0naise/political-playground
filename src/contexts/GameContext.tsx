@@ -1,3 +1,4 @@
+import { track, type AnalyticsProperties } from '@/lib/analytics';
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
 import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
 import {
@@ -55,7 +56,7 @@ interface GameContextType {
   actions: {
     setCountry: (country: string, countryData: Country, totalPolls: number) => void;
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
-    startCampaign: (candidateId?: number) => boolean;
+    startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
     continueCampaign: () => void;
     loadState: (save: LoadedSave) => boolean;
@@ -758,7 +759,8 @@ const GameContext = createContext<GameContextType | undefined>(undefined);
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<GameState>(initialState);
   const stateRef = useRef(state);
-  const { status: autosaveStatus, attach, detach, checkpoint, flush } = useCampaignAutosave();
+  const played = useRef(false);
+  const { status: autosaveStatus, attach, detach, checkpoint, flush, getCampaignId } = useCampaignAutosave();
 
   // Run the reducer once per action, outside React's reducer path. The poll
   // pipeline calls impure engine functions (polling, trends, party lifecycle),
@@ -772,9 +774,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (next !== previous && isCampaignPhase(next.phase)
       && action.type !== 'SET_EVENT_VARIABLES' && action.type !== 'LOAD_STATE') {
       checkpoint(next);
+      const dimensions = { country: next.country, campaignId: getCampaignId(), term: next.campaignTerm ?? 1, week: next.currentPoll, totalPolls: next.totalPolls };
+      if (next.currentPoll > previous.currentPoll && previous.currentPoll > 0) {
+        if (!played.current) {
+          played.current = true;
+          track('campaign_played', dimensions);
+        }
+        if (next.phase === 'results' && previous.phase !== 'results') track('election_result', { ...dimensions, electionType: next.snapElection ? 'snap' : 'scheduled' });
+      }
+      if (action.type === 'CONTINUE_CAMPAIGN') track('term_start', dimensions);
     }
     return next;
-  }, [checkpoint]);
+  }, [checkpoint, getCampaignId]);
 
   // Load event variables, the generic event deck and the story deck on mount.
   // Event/story decks are module-level caches (never part of GameState or saves).
@@ -799,10 +810,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'SET_PARTY_LIST', payload: { partyList, parties } });
     }, [apply]),
 
-    startCampaign: useCallback((candidateId?: number) => {
+    startCampaign: useCallback((candidateId?: number, analytics?: AnalyticsProperties) => {
       const before = stateRef.current;
-      return apply({ type: 'START_CAMPAIGN', candidateId }) !== before;
-    }, [apply]),
+      const next = apply({ type: 'START_CAMPAIGN', candidateId });
+      if (next !== before && candidateId !== undefined) track('campaign_start', {
+        ...analytics, country: next.country, campaignId: getCampaignId(), term: 1, totalPolls: next.totalPolls, week: 1,
+      });
+      return next !== before;
+    }, [apply, getCampaignId]),
 
     nextPoll: useCallback(() => {
       apply({ type: 'NEXT_POLL' });
@@ -814,6 +829,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, [apply]),
 
     resetGame: useCallback(() => {
+      played.current = false;
       detach();
       resetEngineState();
       apply({ type: 'RESET_GAME' });
@@ -850,10 +866,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     loadState: useCallback((save: LoadedSave) => {
       if (isCampaignPhase(stateRef.current.phase)) return false;
+      played.current = false;
       detach();
       restoreSaveMemory(save);
       const loaded = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
       if (isCampaignPhase(loaded.phase)) checkpoint(loaded);
+      track('save_import', { country: loaded.country, week: loaded.currentPoll, totalPolls: loaded.totalPolls });
       return true;
     }, [apply, checkpoint, detach]),
 
@@ -863,10 +881,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const save = record && decodeSave(record.save);
       if (!record || !save || !save.engineState || !isCampaignPhase(save.gameState.phase)
         || isCampaignPhase(stateRef.current.phase)) return false;
+      played.current = false;
       attach(id, record.summary.revision);
       restoreSaveMemory(save);
       const restored = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
       if (restored.governmentCollapse !== save.gameState.governmentCollapse || restored.snapElection !== save.gameState.snapElection) checkpoint(restored);
+      track('campaign_resume', { campaignId: id, country: restored.country, week: restored.currentPoll, totalPolls: restored.totalPolls });
       return true;
     }, [apply, attach, checkpoint, flush]),
   };

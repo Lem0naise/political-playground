@@ -124,7 +124,7 @@ export default function MainMenu({
             The Political Playground
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg">
-            Lead a party, respond to the news, and win votes. If no party wins a majority, negotiate a coalition.
+            Pick your favourite country. Can you do a better job than the government?
           </p>
         </div>
         <div className="shrink-0">
@@ -174,7 +174,6 @@ export default function MainMenu({
           </h2>
           <span className="text-sm text-slate-400">Step 1 of 2</span>
         </div>
-        <p className="mt-1 text-sm text-slate-300">Your country determines who votes and the political issues in your campaign.</p>
         <label htmlFor="country-search" className="sr-only">Search countries or leaders</label>
         <input
           id="country-search"
@@ -266,6 +265,9 @@ export default function MainMenu({
         <span>Version {VERSION}</span>
         <a href="https://indigo.spot" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Built by Indigo</a>
         <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">About the game</a>
+        {isAnalyticsConfigured() && (
+          <span className="basis-full text-center">Gameplay analytics can include custom party names.</span>
+        )}
         {isAnalyticsConfigured() && (analyticsBlockedByDnt() ? (
           <span>Anonymous analytics blocked by Do Not Track</span>
         ) : (

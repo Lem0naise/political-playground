@@ -1326,7 +1326,7 @@
             "nat_glob": -85,
             "env_eco": 70,
             "soc_cap": -20,
-            "pac_mil": -80,
+            "pac_mil": 80,
             "auth_ana": -95,
             "rel_sec": -60,
             "colour": "#2563eb"
