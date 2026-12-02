@@ -167,6 +167,49 @@ const BASE_STYLES: NewsPaperStyle[] = [
 export interface PaperAssignment {
   name: string;
   style: NewsPaperStyle;
+  lean: PaperLean;
+}
+
+/**
+ * Editorial lean, used to pick between a story beat's neutral, left and right
+ * headline variants. It is a narrative device (the same event reads differently
+ * in different papers), not a claim about the real outlets.
+ */
+export type PaperLean = 'left' | 'centre' | 'right';
+
+const STYLE_LEAN: Record<string, PaperLean> = {
+  nyt: 'centre',
+  guardian: 'left',
+  bbc: 'centre',
+  fox: 'right',
+  cnn: 'centre',
+  reuters: 'centre',
+  nypost: 'right',
+  economist: 'centre',
+  dailymail: 'right',
+  telegraph: 'right',
+  wsj: 'right',
+  spiegel: 'left',
+  lemonde: 'left',
+  local: 'centre',
+};
+
+/** Outlets whose lean is worth pinning explicitly (they share a visual style with others). */
+const NAME_LEAN_OVERRIDES: [RegExp, PaperLean][] = [
+  [/^(the observer|the age|the sydney morning herald|de volkskrant|dagens nyheter|la repubblica|el país|la stampa democratica)$/i, 'left'],
+  [/^(the australian|herald sun|bild|de telegraaf|aftonbladet|the sun|national post)$/i, 'right'],
+  [/^(právo|deník n|mladá fronta dnes)$/i, 'centre'],
+  [/^(hospodářské noviny|lidové noviny)$/i, 'right'],
+  [/^(haaretz|novaya gazeta)$/i, 'left'],
+  [/^(pravda|global times|people'?s daily|china daily)$/i, 'right'],
+];
+
+export function matchPaperLean(name: string, styleKey: string): PaperLean {
+  const trimmed = (name ?? '').trim();
+  for (const [regex, lean] of NAME_LEAN_OVERRIDES) {
+    if (regex.test(trimmed)) return lean;
+  }
+  return STYLE_LEAN[styleKey] ?? 'centre';
 }
 
 const NAME_TO_STYLE: [RegExp, string][] = [
@@ -285,6 +328,15 @@ function hashToStyle(name: string): NewsPaperStyle {
   return BASE_STYLES[Math.abs(hash) % BASE_STYLES.length];
 }
 
+/** Style lookup by the key stored on a feed item (falls back to the outlet name). */
+export function getPaperStyle(key: string | undefined, name: string | undefined): NewsPaperStyle {
+  if (key) {
+    const match = BASE_STYLES.find(style => style.key === key);
+    if (match) return match;
+  }
+  return matchPaperStyle(name ?? 'The Daily News');
+}
+
 export function matchPaperStyle(name: string): NewsPaperStyle {
   const lower = name.trim().toLowerCase();
   for (const [regex, key] of NAME_TO_STYLE) {
@@ -298,7 +350,8 @@ export function matchPaperStyle(name: string): NewsPaperStyle {
 export function getPaperAssignment(
   eventVariables: any,
   country: string | undefined,
-  seed: string
+  seed: string,
+  excludedNames?: ReadonlySet<string>
 ): PaperAssignment {
   const countryKey = country ?? '';
   let countryPapers: string[] = [];
@@ -330,9 +383,11 @@ export function getPaperAssignment(
     hash ^= key.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  const name = countryPapers[Math.abs(hash) % countryPapers.length];
+  const unused = excludedNames ? countryPapers.filter(name => !excludedNames.has(name)) : countryPapers;
+  const pool = unused.length ? unused : countryPapers;
+  const name = pool[Math.abs(hash) % pool.length];
   const style = matchPaperStyle(name);
-  return { name, style };
+  return { name, style, lean: matchPaperLean(name, style.key) };
 }
 
 export function getPriorityBadge(priority: string): { label: string; color: string; bg: string } | null {

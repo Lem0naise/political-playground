@@ -1,7 +1,35 @@
-import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot } from '@/types/game';
+import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
 
-import { RANDOM_NEWS_EVENTS, ECONOMIC_CRISIS_EVENTS, ECONOMIC_OPTIMISM_EVENTS, POLARIZATION_EVENTS, BLOC_REACTION_TEMPLATES } from '@/lib/newsTemplates';
-import { generateNewPartyName, calculateIdeologySimilarity, generateMergedPartyNames, type Party } from '@/lib/partyMerger';
+import {
+  BLOC_REACTION_TEMPLATES,
+  PARTY_SPLIT_TEMPLATES,
+  PARTY_SPLIT_REACTION_TEMPLATES,
+  PARTY_BREAKAWAY_TEMPLATES,
+  PARTY_BREAKAWAY_REACTION_TEMPLATES,
+  PARTY_MERGER_TEMPLATES,
+  PARTY_MERGER_REACTION_TEMPLATES,
+  PARTY_ABSORPTION_TEMPLATES,
+  NEW_PARTY_TEMPLATES,
+  NEW_PARTY_REACTION_TEMPLATES,
+} from '@/lib/newsTemplates';
+import {
+  generateMergedPartyNames,
+  calculateIdeologySimilarity,
+  type Party,
+} from '@/lib/partyMerger';
+import {
+  generateSplitNames,
+  generateBreakawayName,
+  generateNewPartyName,
+  generateDistinctColour,
+  pickUniqueName,
+  resolvePartyNameLexicon,
+  type PartyNameContext,
+} from '@/lib/partyNames';
+
+import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
+import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
+import type { BlocAnchors, BlocStatistics } from '@/types/game';
 
 import countriesDataRaw from '../../public/data/countries.json';
 const countriesData = countriesDataRaw as Record<string, any>;
@@ -75,6 +103,18 @@ export function generateLeaderName(eventVariables: any, country: string): string
   return `${first} ${last}`;
 }
 
+interface LeadershipResignation {
+  party: string;
+  leader: string;
+}
+
+interface LeadershipChanges {
+  candidates: Candidate[];
+  news: string[];
+  resignations: LeadershipResignation[];
+  playerCrisisEvent: Event | null;
+}
+
 export function checkForLeadershipChanges(
   candidates: Candidate[],
   initialPollResults: Record<string, number>,
@@ -83,8 +123,9 @@ export function checkForLeadershipChanges(
   country: string,
   incumbentGovernment?: string[],
   leaderTitle: string = 'Prime Minister',
-): { candidates: Candidate[]; news: string[]; playerCrisisEvent?: Event | null } {
+): LeadershipChanges {
   const news: string[] = [];
+  const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
   const updatedCandidates = candidates.map(candidate => {
 
@@ -123,10 +164,11 @@ export function checkForLeadershipChanges(
       if (Math.random() < leadershipChangeProb) {
         const oldName = candidate.name;
         const newName = generateLeaderName(eventVariables, country);
+        if (newName === oldName) return candidate;
 
 
         // Slightly reset base utility modifier to give the new leader a chance
-        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + 1.5);
+        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
 
         const isGovLeader = incumbentGovernment && incumbentGovernment.length > 0 && incumbentGovernment[0] === candidate.party;
 
@@ -139,10 +181,10 @@ export function checkForLeadershipChanges(
             "Party Revolt!"
           ];
           const descriptions = [
-            `The latest polls are a disaster, and factions within ${candidate.party} are demanding your resignation. ${newName} has emerged as the prospective new leader. Do you step down, or fight to keep your position?`,
-            `Your polling performance has angered party insiders. A prominent backbencher, ${newName}, is aggressively courting officials to oust you from the leadership of ${candidate.party}. Do you bow out gracefully or dig in?`,
+            `The latest polls are a disaster, and factions within ${candidate.party} are demanding your resignation. ${newName} has emerged as the prospective new leader. How do you respond?`,
+            `Your polling performance has angered party insiders. A prominent backbencher, ${newName}, is courting officials to oust you from the leadership of ${candidate.party}. How do you respond?`,
             `The campaign is in freefall, and the ratings are ugly. Key figures in ${candidate.party} are officially calling for your head, throwing their support behind ${newName}. How do you respond?`,
-            `Sensing blood in the water after a bruising week in the polls, ${newName} has launched a formal leadership challenge against you. The mood in ${candidate.party} is mutinous. Will you surrender the reigns or wage a messy internal war?`
+            `Sensing blood in the water after a bruising week in the polls, ${newName} has launched a formal leadership challenge against you. The mood in ${candidate.party} is mutinous.`
           ];
 
           const titleSelection = titles[Math.floor(Math.random() * titles.length)];
@@ -204,6 +246,7 @@ export function checkForLeadershipChanges(
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
 
 
+        resignations.push({ party: candidate.party, leader: oldName });
         return {
           ...candidate,
           name: newName,
@@ -233,7 +276,7 @@ export function checkForLeadershipChanges(
     return candidate;
   });
 
-  return { candidates: updatedCandidates, news, playerCrisisEvent };
+  return { candidates: updatedCandidates, news, resignations, playerCrisisEvent };
 }
 
 export function checkPostElectionLeadershipChanges(
@@ -245,8 +288,9 @@ export function checkPostElectionLeadershipChanges(
   eventVariables: any,
   country: string,
   leaderTitle: string = 'Prime Minister'
-): { candidates: Candidate[]; news: string[]; playerCrisisEvent?: Event | null } {
+): LeadershipChanges {
   const news: string[] = [];
+  const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
 
   const updatedCandidates = candidates.map(candidate => {
@@ -281,6 +325,7 @@ export function checkPostElectionLeadershipChanges(
       // Failed the leadership survival roll
       const oldName = candidate.name;
       const newName = generateLeaderName(eventVariables, country);
+      if (newName === oldName) return candidate;
 
       if (candidate.is_player) {
         const titles = [
@@ -326,7 +371,7 @@ export function checkPostElectionLeadershipChanges(
         const isGovLeader = outgoingGov && outgoingGov.length > 0 && outgoingGov[0] === candidate.party;
 
         // AI actually resigns
-        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + 1.5);
+        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
 
         let newsOptions = [
           `Following election losses, ${oldName} resigns as leader of ${candidate.party}`,
@@ -343,7 +388,7 @@ export function checkPostElectionLeadershipChanges(
         if (isGovLeader) {
           newsOptions = [
             `ELECTION SHOCK: ${leaderTitle} ${oldName} resigns following defeat`,
-            `${leaderTitle} ${oldName} steps down; ${newName} to lead ${candidate.party} in opposition`,
+            `${leaderTitle} ${oldName} steps down; ${newName} to lead ${candidate.party}${isInGov ? '' : ' in opposition'}`,
             `END OF AN ERA: ${oldName} resigns as ${leaderTitle} following bruising election`,
             `${candidate.party} selects ${newName} as new leader to replace outgoing ${leaderTitle} ${oldName}`,
             `REVOLT: ${candidate.party} ousts ${leaderTitle} ${oldName} after election disaster; ${newName} in`
@@ -354,6 +399,7 @@ export function checkPostElectionLeadershipChanges(
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
         news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
 
+        resignations.push({ party: candidate.party, leader: oldName });
         return {
           ...candidate,
           name: newName,
@@ -392,7 +438,7 @@ export function checkPostElectionLeadershipChanges(
     return candidate;
   });
 
-  return { candidates: updatedCandidates, news, playerCrisisEvent };
+  return { candidates: updatedCandidates, news, resignations, playerCrisisEvent };
 }
 
 const TREND_INTERVAL_MIN = 2;
@@ -426,14 +472,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'National Debate: {title} dominates headlines; analysts expect {duration}-week turbulence.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to dominate the headlines.',
-      'Voters remain focused on {shortTitle} this week.',
-      'Public debate over {shortTitle} is pushing opinion {directionLabel}.',
-      'Media coverage of the {shortTitle} stays intense, nudging voters {directionLabel}.',
-      'The fallout from the {shortTitle} continues to ripple through the electorate.'
+      'National Debate: {title} — the story dominating the week.'
     ],
     completionTemplates: [
       'Analysis: After {duration} weeks, {title} leaves a lasting shift {directionLabel}.',
@@ -466,14 +505,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Economic Shift: {title} lifts optimism {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'Momentum builds for the {shortTitle}, lifting optimism {directionLabel}.',
-      'Voters are responding positively to the {shortTitle}.',
-      'The {shortTitle} continues to drive sentiment {directionLabel}.',
-      'Public support for {directionLabel} grows as {shortTitle} stays in focus.',
-      'Economic data tied to the {shortTitle} keeps voters moving {directionLabel}.'
+      'Economic Shift: {title} lifts optimism {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} wraps after {duration} weeks, anchoring a significant shift {directionLabel}.',
@@ -506,14 +538,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'National Crisis: {title} shifts public focus {directionLabel} for at least {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The urgency of the {shortTitle} continues to dominate the debate.',
-      'Voters are increasingly concerned about {shortTitle}.',
-      'Opinion continues to move {directionLabel} amid the {shortTitle}.',
-      'Emergency measures for the {shortTitle} keep {directionLabel} in the headlines.',
-      'Public pressure for green reform grows as {shortTitle} remains unresolved.'
+      'National Crisis: {title} shifts public focus {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} ends after {duration} weeks having driven a lasting realignment {directionLabel}.',
@@ -546,14 +571,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Economic Shift: {title} pulls the debate {directionLabel} through the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} keeps economic growth front-of-mind.',
-      'Industrial optimism from the {shortTitle} nudges voters {directionLabel}.',
-      'Business confidence remains high as the {shortTitle} continues.',
-      'The debate remains tilted {directionLabel} amid talk of {shortTitle}.',
-      'Voters are increasingly focused on jobs from the {shortTitle}.'
+      'Economic Shift: {title} pulls the debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} completes its run, leaving a footprint {directionLabel}.',
@@ -586,14 +604,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Labour Shift: {title} nudges public debate {directionLabel} for roughly {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to fuel the debate on fairness.',
-      'Voters are increasingly sympathetic to {directionLabel} amid the {shortTitle}.',
-      'Union leaders cite the {shortTitle} as a turning point for {axisLabel}.',
-      'The momentum from the {shortTitle} shows no sign of slowing.',
-      'Public discourse remains focused on {shortTitle} and {directionLabel}.'
+      'Labour Shift: {title} nudges public debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} winds down, but a significant shift {directionLabel} has been locked in.',
@@ -626,14 +637,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Market Shift: {title} drifts sentiment {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to lift business confidence.',
-      'Free-market optimism grows amid the ongoing {shortTitle}.',
-      'Voters are responding to the economic gains of the {shortTitle}.',
-      'The {shortTitle} keeps the country focused on {directionLabel}.',
-      'Corporate leaders hail the {shortTitle} as a victory for the {axisLabel}.'
+      'Market Shift: {title} drifts sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: The boom sparked by {title} settles after {duration} weeks, banking a shift {directionLabel}.',
@@ -666,14 +670,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Security Crisis: {title} drives discourse {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'Voters remain rattled by the {shortTitle}.',
-      'National security focus deepens as the {shortTitle} continues.',
-      'Calls for {directionLabel} grow louder in response to the {shortTitle}.',
-      'The {shortTitle} keeps defence spending at the top of the agenda.',
-      'Intelligence briefings on the {shortTitle} nudge opinion {directionLabel}.'
+      'Security Crisis: {title} drives discourse {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} concludes with a significant and lasting tilt {directionLabel}.',
@@ -706,14 +703,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Peace Shift: {title} reorients the security debate {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to embolden the peace movement.',
-      'Public anger over the {shortTitle} is pushing opinion {directionLabel}.',
-      'The fallout from the {shortTitle} stays in the headlines.',
-      'Voters are increasingly skeptical of military spending amid the {shortTitle}.',
-      'Pressure for {directionLabel} builds as the {shortTitle} remains unresolved.'
+      'Peace Shift: {title} reorients the security debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: The movement sparked by {title} leaves a significant imprint {directionLabel}.',
@@ -746,14 +736,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Public Safety Crisis: {title} drags sentiment {directionLabel} for the next {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to tighten public attitudes.',
-      'Security remains a top voter concern as the {shortTitle} develops.',
-      'Public pressure for {directionLabel} builds amid {shortTitle}.',
-      'The {shortTitle} keeps the country focused on safety and order.',
-      'Voters are increasingly responding to {directionLabel} from {shortTitle}.'
+      'Public Safety Crisis: {title} drags sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} settles after {duration} weeks with a significant move {directionLabel}.',
@@ -786,14 +769,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Rights Shift: {title} turns the spotlight {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to inspire rights advocates.',
-      'Public distrust of state power grows as the {shortTitle} continues.',
-      'Conversation remains focused on liberty and the {shortTitle}.',
-      'The {shortTitle} keeps the country focused on {directionLabel}.',
-      'Voters are increasingly drawn to {directionLabel} amid {shortTitle}.'
+      'Rights Shift: {title} turns the spotlight {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} leaves the electorate significantly {directionLabel} after {duration} weeks.',
@@ -826,14 +802,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} swings public discourse {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to inspire faith communities.',
-      'Traditional values focus remains intense as the {shortTitle} develops.',
-      'Voters are increasingly drawn to {directionLabel} amid {shortTitle}.',
-      'The {shortTitle} keeps faith and tradition in the headlines.',
-      'Public discourse is shaped by the {shortTitle} and {directionLabel}.'
+      'Cultural Shift: {title} swings public discourse {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} settles with a significant and lasting imprint {directionLabel}.',
@@ -866,14 +835,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} edges public sentiment {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to drive secularisation.',
-      'Rationalist themes remain dominant as the {shortTitle} continues.',
-      'Opinion continues to move {directionLabel} amid the {shortTitle}.',
-      'The {shortTitle} keeps the country focused on secular progress.',
-      'Public discourse is increasingly shaped by {directionLabel} from {shortTitle}.'
+      'Cultural Shift: {title} edges public sentiment {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} winds down after {duration} weeks, cementing a move {directionLabel}.',
@@ -906,14 +868,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} steers debate {directionLabel} through {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to inspire progressive enthusiasm.',
-      'Voters are increasingly supportive of {directionLabel} amid {shortTitle}.',
-      'The {shortTitle} keeps social justice at the top of the agenda.',
-      'Opinion continues to move {directionLabel} as {shortTitle} develops.',
-      'Public discourse is shaped by the {shortTitle} and {directionLabel}.'
+      'Cultural Shift: {title} steers debate {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} caps a significant pivot {directionLabel} after {duration} weeks.',
@@ -946,14 +901,7 @@ const TREND_DEFINITIONS: TrendDefinition[] = [
     durationRange: [3, 15],
     startTemplates: [
       'Breaking: {title} — {description}',
-      'Cultural Shift: {title} nudges public conversation {directionLabel} for {duration} weeks.'
-    ],
-    ongoingTemplates: [
-      'The {shortTitle} continues to fuel traditionalist sentiment.',
-      'Nostalgia remains a powerful force as the {shortTitle} develops.',
-      'Opinion continues to move {directionLabel} amid the {shortTitle}.',
-      'The {shortTitle} keeps national heritage in the headlines.',
-      'Voters are responding to the {directionLabel} themes of {shortTitle}.'
+      'Cultural Shift: {title} nudges public conversation {directionLabel}.'
     ],
     completionTemplates: [
       'Analysis: {title} concludes after {duration} weeks, preserving a shift {directionLabel}.',
@@ -1010,7 +958,58 @@ export function scheduleNextTrendPoll(currentWeek: number, minGap: number = TREN
   return currentWeek + randomInt(minGap, maxGap);
 }
 
-export function createTrend(currentWeek: number, excludeValueKeys?: PoliticalValueKey[]): ActiveTrend {
+export interface TrendSpawnOptions {
+  /**
+   * Accumulated public-mood direction per axis. Trends that agree with it are
+   * much more likely to spawn, so a campaign's mood compounds instead of
+   * oscillating back to where it started.
+   */
+  momentum?: Partial<Record<PoliticalValueKey, number>>;
+  /**
+   * Trends already running. A second trend on the same axis is allowed only
+   * when it pushes the same way, so the mood can accelerate but never cancel
+   * itself inside the same window.
+   */
+  activeTrends?: Array<{ valueKey: PoliticalValueKey; direction: 1 | -1 }>;
+}
+
+/** Decays the accumulated mood direction by one poll. */
+export function decayTrendMomentum(
+  momentum: Partial<Record<PoliticalValueKey, number>> | undefined
+): Partial<Record<PoliticalValueKey, number>> {
+  const next: Partial<Record<PoliticalValueKey, number>> = {};
+  if (!momentum) return next;
+  for (const key of Object.keys(momentum) as PoliticalValueKey[]) {
+    const value = (momentum[key] ?? 0) * TREND_MOMENTUM_DECAY;
+    if (Math.abs(value) >= 0.05) next[key] = value;
+  }
+  return next;
+}
+
+/** Records that one poll trend pushed an axis in a direction. */
+export function bumpTrendMomentum(
+  momentum: Partial<Record<PoliticalValueKey, number>> | undefined,
+  axis: PoliticalValueKey,
+  direction: number
+): Partial<Record<PoliticalValueKey, number>> {
+  const next = { ...(momentum ?? {}) };
+  const current = next[axis] ?? 0;
+  // Opposing trends do not just neutralise — they leave a smaller residue,
+  // so a one-off counter-trend cannot erase an established mood.
+  const bumped = direction === 0
+    ? current
+    : (Math.sign(current) !== 0 && Math.sign(current) !== Math.sign(direction))
+      ? current + direction * 0.5
+      : current + direction;
+  next[axis] = Math.max(-TREND_MOMENTUM_MAX, Math.min(TREND_MOMENTUM_MAX, bumped));
+  return next;
+}
+
+export function createTrend(
+  currentWeek: number,
+  excludeValueKeys?: PoliticalValueKey[],
+  options: TrendSpawnOptions = {}
+): ActiveTrend {
   let available: TrendDefinition[] = TREND_DEFINITIONS;
   if (excludeValueKeys && excludeValueKeys.length > 0) {
     const filtered = TREND_DEFINITIONS.filter(def => !excludeValueKeys.includes(def.valueKey));
@@ -1019,9 +1018,33 @@ export function createTrend(currentWeek: number, excludeValueKeys?: PoliticalVal
     }
   }
 
-  const definition = available[Math.floor(Math.random() * available.length)];
+  // Compounding: an axis already trending is excluded unless the new trend
+  // pushes in the same direction.
+  if (options.activeTrends && options.activeTrends.length > 0) {
+    const allowed = available.filter(def => !options.activeTrends!.some(
+      active => active.valueKey === def.valueKey && active.direction !== def.direction
+    ));
+    if (allowed.length > 0) available = allowed;
+  }
+
+  const momentum = options.momentum ?? {};
+  const weights = available.map(def => {
+    const value = momentum[def.valueKey] ?? 0;
+    if (Math.abs(value) < 0.5) return 1;
+    return Math.sign(value) === def.direction
+      ? TREND_MOMENTUM_ALIGN_WEIGHT
+      : TREND_MOMENTUM_OPPOSE_WEIGHT;
+  });
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  let pick = Math.random() * totalWeight;
+  let definition = available[available.length - 1];
+  for (let i = 0; i < available.length; i++) {
+    pick -= weights[i];
+    if (pick <= 0) { definition = available[i]; break; }
+  }
+
   const duration = randomInt(definition.durationRange[0], definition.durationRange[1]);
-  const totalShiftMagnitude = randomInRange(definition.shiftRange[0], definition.shiftRange[1]);
+  const totalShiftMagnitude = randomInRange(definition.shiftRange[0], definition.shiftRange[1]) * TREND_MAGNITUDE_SCALE;
   const totalShift = parseFloat((totalShiftMagnitude * definition.direction).toFixed(2));
 
   // Randomly resolve a title, shortTitle, and description from the arrays at spawn time
@@ -1053,14 +1076,15 @@ export function formatTrendStartHeadline(trend: ActiveTrend): string {
     trend.startTemplates,
     `TREND ALERT: ${trend.title} shifts sentiment ${trend.directionLabel}.`
   );
-  return formatTrendTemplate(template, context);
+  // Some trend descriptions themselves contain tokens ({directionLabel}); the
+  // first pass fills the template, the second fills anything it inserted.
+  return formatTrendTemplate(formatTrendTemplate(template, context), context);
 }
 
 export interface TrendStepResult {
   trend: ActiveTrend | null;
   values: PoliticalValues;
   blocs?: VoterBloc[];
-  ongoingNews?: string;
   completionNews?: string;
   completedTrend?: ActiveTrend;
 }
@@ -1111,13 +1135,6 @@ export function applyTrendStep(
   const appliedShift = trend.appliedShift + actualShift;
   const remainingWeeks = trend.remainingWeeks - 1;
 
-  const context = buildTrendContext(trend, clampedValue, actualShift, remainingWeeks);
-  const ongoingTemplate = pickTemplate(
-    trend.ongoingTemplates,
-    `Trend Watch: ${trend.title} moves sentiment ${trend.directionLabel}.`
-  );
-  const ongoingNews = formatTrendTemplate(ongoingTemplate, context);
-
   if (remainingWeeks > 0) {
     const updatedTrend: ActiveTrend = {
       ...trend,
@@ -1127,8 +1144,7 @@ export function applyTrendStep(
     return {
       trend: updatedTrend,
       values: newValues,
-      blocs: newBlocs,
-      ongoingNews
+      blocs: newBlocs
     };
   }
 
@@ -1136,6 +1152,7 @@ export function applyTrendStep(
     trend.completionTemplates,
     `Trend Cools: ${trend.title} leaves a ${Math.abs(appliedShift).toFixed(1)}-point mark ${trend.directionLabel}.`
   );
+  const context = buildTrendContext(trend, clampedValue, actualShift, remainingWeeks);
   const completionNews = formatTrendTemplate(completionTemplate, context);
   const completedTrend: ActiveTrend = {
     ...trend,
@@ -1147,7 +1164,6 @@ export function applyTrendStep(
     trend: null,
     values: newValues,
     blocs: newBlocs,
-    ongoingNews,
     completionNews,
     completedTrend
   };
@@ -1157,20 +1173,29 @@ export function applyTrendStep(
 let LAST_CHOICES: number[] | null = null;
 // Snapshot of voter choices at poll 1 (for transfer flow analysis)
 let INITIAL_CHOICES: number[] | null = null;
+let initialPartyNames: Record<number, string> = {};
+let highestCandidateId = 0;
 // Track each voter's bloc assignment (index into country.blocs), -1 for independents
 let VOTER_BLOC_IDS: number[] | null = null;
+let VOTER_BLOC_INTENTIONS: number[] | null = null;
 
 export interface EngineState {
   lastChoices: number[] | null;
   initialChoices: number[] | null;
   voterBlocIds: number[] | null;
+  voterBlocIntentions?: number[] | null;
+  initialPartyNames?: Record<number, string>;
+  highestCandidateId?: number;
 }
 
 export function getEngineState(): EngineState {
   return {
     lastChoices: LAST_CHOICES,
     initialChoices: INITIAL_CHOICES,
-    voterBlocIds: VOTER_BLOC_IDS
+    voterBlocIds: VOTER_BLOC_IDS,
+    voterBlocIntentions: VOTER_BLOC_INTENTIONS,
+    initialPartyNames,
+    highestCandidateId,
   };
 }
 
@@ -1178,6 +1203,19 @@ export function setEngineState(state: EngineState): void {
   LAST_CHOICES = state.lastChoices;
   INITIAL_CHOICES = state.initialChoices;
   VOTER_BLOC_IDS = state.voterBlocIds;
+  VOTER_BLOC_INTENTIONS = state.voterBlocIntentions ?? null;
+  initialPartyNames = state.initialPartyNames ?? {};
+  const savedHighestId = state.highestCandidateId;
+  highestCandidateId = typeof savedHighestId === 'number' && Number.isSafeInteger(savedHighestId)
+    ? Math.max(0, savedHighestId) : 0;
+  // Old saves lack a counter. Reserve IDs still present in their voter memory.
+  if (!highestCandidateId) {
+    for (const choices of [LAST_CHOICES, INITIAL_CHOICES]) {
+      for (const id of choices ?? []) {
+        if (Number.isSafeInteger(id)) highestCandidateId = Math.max(highestCandidateId, id);
+      }
+    }
+  }
 }
 
 /** Clear all voter memory. Call when starting a brand-new game so loyalty and
@@ -1186,59 +1224,73 @@ export function resetEngineState(): void {
   LAST_CHOICES = null;
   INITIAL_CHOICES = null;
   VOTER_BLOC_IDS = null;
+  VOTER_BLOC_INTENTIONS = null;
+  initialPartyNames = {};
+  highestCandidateId = 0;
+}
+
+function reserveCandidateIds(candidates: Candidate[]): void {
+  for (const candidate of candidates) highestCandidateId = Math.max(highestCandidateId, candidate.id);
+}
+
+function allocateCandidateId(candidates: Candidate[]): number {
+  reserveCandidateIds(candidates);
+  return ++highestCandidateId;
+}
+
+export function refreshVoterBlocs(data: number[][], country: Country, anchors: BlocAnchors | undefined, poll: number): Country {
+  if (!country.blocs?.length || !anchors) return country;
+  const update = reviewBlocMembership(data, country.blocs, anchors, VOTER_BLOC_IDS, VOTER_BLOC_INTENTIONS, poll % BLOC_REVIEW_INTERVAL === 0);
+  VOTER_BLOC_IDS = update.membership;
+  VOTER_BLOC_INTENTIONS = update.intentions;
+  return { ...country, blocs: update.blocs };
 }
 
 function ensureLastChoices(length: number): void {
   if (!LAST_CHOICES || LAST_CHOICES.length !== length) {
     LAST_CHOICES = new Array(length).fill(-1);
     INITIAL_CHOICES = null; // Reset initial snapshot when electorate changes
+    initialPartyNames = {};
   }
 }
 
 /** Call once after the first poll to lock in the baseline voter preferences. */
-export function snapshotInitialChoices(): void {
-  if (LAST_CHOICES) {
-    INITIAL_CHOICES = [...LAST_CHOICES];
-  }
+export function snapshotInitialChoices(candidates: Candidate[]): void {
+  INITIAL_CHOICES = LAST_CHOICES;
+  initialPartyNames = Object.fromEntries(candidates.map(party => [party.id, party.party]));
 }
 
 /** Build a voter-transfer matrix comparing poll-1 choices to final choices.
  *  Returns a list of {from, to, count, fromTotal, percentage} entries, sorted by count desc.
  *  `percentage` = share of the FROM-party's original voters who moved to that destination.
- *  Only caller-supplied candidateNames are used; abstainers (index -1) are labelled "Abstain".
+ *  The opening roster supplies historical names. A ballot of -1 means abstention.
  */
 export function getVoterTransferMatrix(
   candidates: Candidate[]
 ): Array<{ from: string; to: string; count: number; fromTotal: number; percentage: number }> {
   if (!INITIAL_CHOICES || !LAST_CHOICES || INITIAL_CHOICES.length === 0) return [];
 
-  const total = INITIAL_CHOICES.length;
-
-  const counts: Record<string, number> = {};
-  const fromTotals: Record<string, number> = {};
-
-  const candidatesById = new Map<number, Candidate>();
-  for (const c of candidates) candidatesById.set(c.id, c);
-
-  for (let i = 0; i < total; i++) {
-    const fromId = INITIAL_CHOICES[i];
-    const toId = LAST_CHOICES[i];
-    const fromCandidate = fromId >= 0 ? candidatesById.get(fromId) : undefined;
-    const toCandidate = toId >= 0 ? candidatesById.get(toId) : undefined;
-    const fromName = fromCandidate ? fromCandidate.party : 'Abstain';
-    const toName = toCandidate ? toCandidate.party : 'Abstain';
-    const key = `${fromName}|||${toName}`;
-    counts[key] = (counts[key] ?? 0) + 1;
-    fromTotals[fromName] = (fromTotals[fromName] ?? 0) + 1;
+  const finalPartyNames = new Map(candidates.map(party => [party.id, party.party]));
+  const transfers = new Map<number, Map<number, number>>();
+  for (let voter = 0; voter < INITIAL_CHOICES.length; voter++) {
+    const from = INITIAL_CHOICES[voter];
+    const to = LAST_CHOICES[voter];
+    let destinations = transfers.get(from);
+    if (!destinations) {
+      destinations = new Map();
+      transfers.set(from, destinations);
+    }
+    destinations.set(to, (destinations.get(to) ?? 0) + 1);
   }
 
-  return Object.entries(counts)
-    .map(([key, count]) => {
-      const [from, to] = key.split('|||');
-      const fromTotal = fromTotals[from] ?? 1;
+  return [...transfers].flatMap(([fromId, destinations]) => {
+    const from = fromId < 0 ? 'Abstain' : initialPartyNames[fromId] ?? `Former party #${fromId}`;
+    const fromTotal = [...destinations.values()].reduce((sum, count) => sum + count, 0);
+    return [...destinations].map(([toId, count]) => {
+      const to = toId < 0 ? 'Abstain' : finalPartyNames.get(toId) ?? `Former party #${toId}`;
       return { from, to, count, fromTotal, percentage: (count / fromTotal) * 100 };
-    })
-    .sort((a, b) => b.count - a.count);
+    });
+  }).sort((a, b) => b.count - a.count);
 }
 
 function softmaxPick(utilities: number[], beta: number): number {
@@ -1263,34 +1315,9 @@ function softmaxPick(utilities: number[], beta: number): number {
   return exps.length - 1;
 }
 
-// Build normalized salience weights for a voter (sum to number of axes)
 function salienceWeightsForVoter(voterIndex: number, country?: Country): number[] {
-  const n = VALUES.length;
-  const w = new Array(n).fill(1);
-
-  if (!country?.blocs || !VOTER_BLOC_IDS) return w;
-  const bi = VOTER_BLOC_IDS[voterIndex] ?? -1;
-  if (bi < 0) return w;
-
-  const bloc = country.blocs[bi];
-  const s = bloc?.salience as Partial<PoliticalValues> | undefined;
-  if (!s) return w;
-
-  for (let i = 0; i < n; i++) {
-    const key = VALUES[i];
-    const sv = (s as any)[key];
-    if (typeof sv === 'number' && Number.isFinite(sv)) {
-      w[i] = Math.max(0, sv);
-    } else {
-      w[i] = 1;
-    }
-  }
-
-  const sum = w.reduce((a, b) => a + b, 0);
-  if (sum <= 0) return new Array(n).fill(1);
-  const scale = n / sum; // normalize so average weight is 1
-  for (let i = 0; i < n; i++) w[i] *= scale;
-  return w;
+  const blocIndex = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
+  return normalizedSalienceWeights(country?.blocs?.[blocIndex]?.salience);
 }
 
 export function generateVotingData(country: Country): number[][] {
@@ -1304,6 +1331,7 @@ export function generateVotingData(country: Country): number[][] {
   const data: number[][] = Array.from({ length: axisCount }, () => new Array<number>(pop));
   // Prepare bloc assignment memory
   VOTER_BLOC_IDS = new Array(pop).fill(-1);
+  VOTER_BLOC_INTENTIONS = null;
 
   const countryMeans = new Array(axisCount);
   for (let a = 0; a < axisCount; a++) {
@@ -1374,7 +1402,15 @@ export function generateVotingData(country: Country): number[][] {
   return data;
 }
 
-export function voteForCandidate(voterIndex: number, candidates: Candidate[], data: number[][], country?: Country, applyLoyalty: boolean = true): number | null {
+export function voteForCandidate(
+  voterIndex: number,
+  candidates: Candidate[],
+  data: number[][],
+  country?: Country,
+  applyLoyalty = true,
+  utilityAdjustments?: ReadonlyMap<number, number>,
+  turnoutPenalties?: ReadonlyMap<number, number>
+): number | null {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
 
@@ -1400,6 +1436,7 @@ export function voteForCandidate(voterIndex: number, candidates: Candidate[], da
 
     // Utility: proximity (negative weighted loss) + gentle popularity + optional swing + loyalty + nascent penalty
     let u = -weightedLoss + (cand.base_utility_modifier || 0) - (cand.nascent_penalty || 0);
+    u += utilityAdjustments?.get(cand.id) ?? 0;
     if (cand.swing) {
       u += (cand.swing * 5) * Math.abs(cand.swing * 5);
     }
@@ -1433,16 +1470,24 @@ export function voteForCandidate(voterIndex: number, candidates: Candidate[], da
     }
   }
 
-  // Choice: probabilistic softmax or deterministic max-utility
-  if (PROBABILISTIC_VOTING) {
-    return softmaxPick(utilities, SOFTMAX_BETA);
+  if (candidates.length === 0) return null;
+  const choice = PROBABILISTIC_VOTING ? softmaxPick(utilities, SOFTMAX_BETA) : maxIndex;
+  if (!VOTE_MANDATE && turnoutPenalties) {
+    const candidateId = candidates[choice].id;
+    const risk = turnoutPenalties.get(candidateId) ?? 0;
+    const loyaltyFactor = applyLoyalty && LAST_CHOICES?.[voterIndex] === candidateId ? 0.8 : 1;
+    if (risk > 0 && Math.random() < risk * loyaltyFactor) return null;
   }
-  return maxIndex;
+  return choice;
 }
 
-export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: number): string[] {
-  const newsEvents: string[] = [];
-
+/**
+ * Applies per-poll party dynamics. It no longer produces headline strings: the
+ * momentum commentary that used to live here ("X gains momentum as their message
+ * resonates with voters") asserted movement without a number and was dropped in
+ * 4.3 — the newsroom now derives polling coverage from the actual results.
+ */
+export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: number): void {
   if (pollIteration === 1) {
     // First poll - minimal variation to establish baseline
     for (const candidate of candidates) {
@@ -1453,8 +1498,7 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
       if (!candidate.momentum) candidate.momentum = 0;
       candidate.previous_popularity = candidate.poll_percentage || 0;
     }
-    newsEvents.push("ELECTION SEASON OFFICIALLY BEGINS.");
-    return newsEvents;
+    return;
   }
 
   // Calculate current standings for bandwagon effects
@@ -1467,23 +1511,16 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
     console.log(`DEBUG: Market is experiencing high volatility.`);
   }
 
-  // Track momentum and bandwagon effects for news
-  const highMomentumParties: string[] = [];
-  const decliningParties: string[] = [];
-
   for (const candidate of candidates) {
     const pop = candidate.poll_percentage || 0;
     const oldPop = candidate.previous_popularity || 0;
 
-    // Decay base_utility_modifier towards 0 (approx 1-2 points per week as requested)
-    // Only decay if it's large enough, but we want it to fade over time
+    // Standing decays geometrically: an action fades over roughly a quarter
+    // rather than being erased in a week (the old flat -1/week decay in utility
+    // units was calibrated for a ±10 scale, not a ±1200 one).
     if (candidate.base_utility_modifier) {
-      const decay = 1.0; // Decay rate
-      if (candidate.base_utility_modifier > decay) {
-        candidate.base_utility_modifier -= decay;
-      } else if (candidate.base_utility_modifier < -decay) {
-        candidate.base_utility_modifier += decay;
-      } else {
+      candidate.base_utility_modifier *= STANDING_DECAY;
+      if (Math.abs(candidate.base_utility_modifier) < STANDING_FLOOR) {
         candidate.base_utility_modifier = 0;
       }
     } else {
@@ -1530,86 +1567,51 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
       marketVolatility = (Math.random() - 0.5) * 3; // -1.5 to 1.5
     }
 
-    // Combine all effects
-    const totalChange = incumbencyEffect + bandwagonEffect + momentumEffect + naturalVariation + marketVolatility;
+    // Combine all effects, then lift them into the same utility units as
+    // standing. Kept proportional so the shape of the dynamics is unchanged —
+    // only its weight relative to a decision.
+    const totalChange = (incumbencyEffect + bandwagonEffect + momentumEffect + naturalVariation + marketVolatility)
+      * POLITICAL_DYNAMICS_UTILITY_SCALE;
 
-    candidate.base_utility_modifier += totalChange;
+    candidate.base_utility_modifier = Math.max(
+      -STANDING_CLAMP,
+      Math.min(STANDING_CLAMP, candidate.base_utility_modifier + totalChange)
+    );
 
     // Store previous popularity for next iteration
     candidate.previous_popularity = pop;
-
-    // Ensure base_utility_modifier doesn't go to extreme values
-    if (candidate.base_utility_modifier > 500) {
-      candidate.base_utility_modifier = 500;
-    } else if (candidate.base_utility_modifier < -500) {
-      candidate.base_utility_modifier = -500;
-    }
-
-    // Track parties with significant momentum changes for news
-    if (momentumEffect > 1.0) {
-      highMomentumParties.push(candidate.party);
-    } else if (momentumEffect < -1.0) {
-      decliningParties.push(candidate.party);
-    }
 
     if (DEBUG && Math.abs(totalChange) > 0.5) {
       console.log(`DEBUG: ${candidate.party} change: ${totalChange.toFixed(2)}`);
     }
   }
 
-  // Generate momentum-based news events
-  if (highMomentumParties.length > 0) {
-    if (highMomentumParties.length === 1) {
-      newsEvents.push(`${highMomentumParties[0]} gains momentum as their message resonates with voters.`);
-    } else {
-      newsEvents.push(`Multiple parties see rising support as the race intensifies.`);
-    }
-  }
-
-  if (decliningParties.length > 0) {
-    if (decliningParties.length === 1) {
-      newsEvents.push(`${decliningParties[0]} faces challenges as support begins to waver.`);
-    } else {
-      newsEvents.push(`Several parties struggle to maintain voter confidence.`);
-    }
-  }
-
-  return newsEvents;
 }
 
-export function applyVoterDynamics(data: number[][], pollIteration: number): string[] {
-  const newsEvents: string[] = [];
-
+/**
+ * Evolves voter opinion and reports the ambient mood.
+ *
+ * Historically this function printed random flavour headlines ("Recession fears
+ * mount…"), which read as noise because nothing in the simulation backed them.
+ * The rolls are still made, but they now surface as `signals` that weight which
+ * developing story breaks next — a real link instead of a decorative headline.
+ */
+export function applyVoterDynamics(
+  data: number[][],
+  pollIteration: number
+): { signals: AmbientSignals } {
   if (pollIteration === 1) {
-    return newsEvents; // No changes for baseline poll
-  }
-
-  // Add random flavor news events (30% chance)
-  if (Math.random() < 0.3) {
-    const randomEvent = RANDOM_NEWS_EVENTS[Math.floor(Math.random() * RANDOM_NEWS_EVENTS.length)];
-    newsEvents.push(randomEvent);
+    return { signals: { economicAnxiety: 1, polarization: false } };
   }
 
   // Economic anxiety factor - affects economic issues more
   let economicAnxiety = 0.8 + Math.random() * 0.4; // 0.8 to 1.2
   if (Math.random() < 0.1) { // 10% chance of significant economic uncertainty
     economicAnxiety = 0.5 + Math.random() * 1.3; // 0.5 to 1.8
-    if (economicAnxiety > 1.4) {
-      const crisisEvent = ECONOMIC_CRISIS_EVENTS[Math.floor(Math.random() * ECONOMIC_CRISIS_EVENTS.length)];
-      newsEvents.push(crisisEvent);
-    } else if (economicAnxiety < 0.7) {
-      const optimismEvent = ECONOMIC_OPTIMISM_EVENTS[Math.floor(Math.random() * ECONOMIC_OPTIMISM_EVENTS.length)];
-      newsEvents.push(optimismEvent);
-    }
   }
 
   // Social polarization events
   const polarizationEvent = Math.random() < 0.08; // 8% chance
-
-  if (polarizationEvent) {
-    const polarizationNews = POLARIZATION_EVENTS[Math.floor(Math.random() * POLARIZATION_EVENTS.length)];
-    newsEvents.push(polarizationNews);
-  }
 
   // Apply small random changes to voter opinions
   const voterCount = data[0].length;
@@ -1624,20 +1626,7 @@ export function applyVoterDynamics(data: number[][], pollIteration: number): str
     }
   }
 
-  return newsEvents;
-}
-
-export interface BlocStatistics {
-  blocId: string;
-  blocName: string;
-  size: number;
-  weight: number;
-  percentages: Record<string, number>; // party name -> percentage
-  leadingParty: string;
-  leadingPercentage: number;
-  turnout: number; // actual turnout rate for this bloc (0-1)
-  expectedVoters: number; // expected voters based on weight
-  actualVoters: number; // actual voters who participated
+  return { signals: { economicAnxiety, polarization: polarizationEvent } };
 }
 
 export function conductPoll(
@@ -1645,23 +1634,31 @@ export function conductPoll(
   candidates: Candidate[],
   pollIteration: number = 0,
   country?: Country,
-  isMock: boolean = false
-): { results: Array<{ candidate: Candidate; votes: number; percentage: number }>, newsEvents: string[], blocStats?: BlocStatistics[] } {
+  isMock = false,
+  utilityAdjustments?: ReadonlyMap<number, number>,
+  turnoutPenalties?: ReadonlyMap<number, number>
+): {
+  results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
+  blocStats?: BlocStatistics[];
+  signals: AmbientSignals;
+} {
   // Reset results for this poll
   const pollResults: number[] = new Array(candidates.length).fill(0);
   let notVoted = 0;
   const voterCount = data[0]?.length || 0;
   // Ensure loyalty memory exists for current electorate size
   ensureLastChoices(voterCount);
+  if (!isMock) reserveCandidateIds(candidates);
+  // Polls publish a new memory array. Pending checkpoints can safely hold the previous one.
+  const nextChoices = isMock ? undefined : new Array<number>(voterCount);
 
   // Apply political dynamics to parties
-  const politicalNews = isMock ? [] : applyPoliticalDynamics(candidates, pollIteration);
+  if (!isMock) applyPoliticalDynamics(candidates, pollIteration);
 
   // Apply voter opinion evolution
-  const voterNews = isMock ? [] : applyVoterDynamics(data, pollIteration);
-
-  // Combine news events
-  const allNewsEvents = [...politicalNews, ...voterNews];
+  const voterDynamics = isMock
+    ? { signals: { economicAnxiety: 1, polarization: false } }
+    : applyVoterDynamics(data, pollIteration);
 
   // Apply minimal polling noise to simulate margin of error
   const pollingNoise = 0.995 + Math.random() * 0.01; // 0.995 to 1.005
@@ -1683,7 +1680,7 @@ export function conductPoll(
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0);
+    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties);
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
@@ -1701,12 +1698,14 @@ export function conductPoll(
 
     if (choice !== null) {
       pollResults[choice]++;
-      if (LAST_CHOICES && !isMock) LAST_CHOICES[voterIndex] = candidates[choice].id;
+      if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
     } else {
       notVoted++;
-      if (LAST_CHOICES && !isMock) LAST_CHOICES[voterIndex] = -1;
+      if (nextChoices) nextChoices[voterIndex] = -1;
     }
   }
+
+  if (nextChoices) LAST_CHOICES = nextChoices;
 
   // Apply minimal polling noise to results (only if there are votes)
   const totalRawVotes = pollResults.reduce((sum, votes) => sum + votes, 0);
@@ -1751,7 +1750,7 @@ export function conductPoll(
     for (const bloc of country.blocs) {
       const tallies = blocTallies[bloc.id] || [];
       const actualVoters = blocSizes[bloc.id] || 0; // Voters who actually voted
-      const totalBlocVoters = blocTotalVoters[bloc.id] || 1; // Total voters in bloc (voted + abstained)
+      const totalBlocVoters = blocTotalVoters[bloc.id] ?? 0;
       const expectedVoters = Math.round(data[0].length * bloc.weight); // Expected based on weight
       const turnout = totalBlocVoters > 0 ? actualVoters / totalBlocVoters : 0;
 
@@ -1777,16 +1776,18 @@ export function conductPoll(
           .join(' ');
 
         blocStats.push({
+          week: pollIteration,
           blocId: bloc.id,
           blocName,
           size: actualVoters,
-          weight: bloc.weight,
+          weight: totalBlocVoters / voterCount,
           percentages,
           leadingParty,
           leadingPercentage: maxPct,
           turnout,
           expectedVoters,
-          actualVoters
+          actualVoters,
+          electorate: totalBlocVoters,
         });
       }
     }
@@ -1800,7 +1801,7 @@ export function conductPoll(
     }
   }
 
-  return { results, newsEvents: allNewsEvents, blocStats };
+  return { results, blocStats, signals: voterDynamics.signals };
 }
 
 // Helper to initialize electorate once at game start
@@ -1820,38 +1821,37 @@ export function applyEventEffect(
   playerCandidate: Candidate,
   effect: Partial<PoliticalValues>,
   boost: number,
-  countryData: Country
+  countryData: Country,
+  /** Best boost available in the same event, so a weak answer is judged against its alternatives. */
+  bestBoost?: number
 ): { pollingChange: number; newsEvents: string[] } {
   const newsEvents: string[] = [];
 
-  // Convert generic 'boost' value to an immediate base popularity change
-  // A boost of 10-20 is decent coverage, up to 30.
-  // We want small realistic bumps: boost 15 -> ~1.25% shift + RNG
-  const baseChange = boost / 12.0;
+  // Convert the choice's `boost` into standing. Calibration on the live model
+  // (25 polls averaged) is ~350 utility per point of vote share, so boost 18
+  // lands at ~+400 utility ≈ +1.4 pp. Before 4.4 this was `boost / 12` — about
+  // 1 utility, which moved the share by 0.1 pp, i.e. nothing.
+  //
+  // Answers are also judged against the alternatives on offer: taking the weak
+  // option in a strong field costs ground rather than earning a little, so a
+  // decision can go badly.
+  const shortfall = typeof bestBoost === 'number' ? Math.min(0, boost - bestBoost) : 0;
+  const effectiveBoost = boost + shortfall * 0.75;
+  const baseChange = effectiveBoost * EVENT_BOOST_TO_UTILITY;
 
-  // Add moderate randomness for event uncertainty
-  const randomFactor = (Math.random() - 0.5) * 1.5;
+  // Coverage quality varies: a well-received answer can land harder or softer.
+  const randomFactor = baseChange * (Math.random() - 0.5) * 0.5;
   let pollingChange = baseChange + randomFactor;
 
-  // Minimum effect size ensure events always do *something* if they have a non-zero boost
-  if (Math.abs(pollingChange) < 0.5 && boost !== 0) {
-    const sign = boost > 0 ? 1 : -1;
-    pollingChange = sign * Math.max(0.2, (Math.abs(boost) / 30.0));
-  }
+  // Cap the single-decision swing at a little over a point and a half.
+  pollingChange = Math.max(-600, Math.min(600, pollingChange));
 
-  // Cap maximum immediate polling change from a single event
-  pollingChange = Math.max(-5.0, Math.min(5.0, pollingChange));
-
-  // Apply polling change with proper bounds checking
+  // Apply the standing change with proper bounds checking
   const oldPopularity = playerCandidate.base_utility_modifier || 0;
-  playerCandidate.base_utility_modifier = (playerCandidate.base_utility_modifier || 0) + pollingChange;
-
-  // Ensure base_utility_modifier stays within reasonable bounds
-  if (playerCandidate.base_utility_modifier > 500) {
-    playerCandidate.base_utility_modifier = 500;
-  } else if (playerCandidate.base_utility_modifier < -500) {
-    playerCandidate.base_utility_modifier = -500;
-  }
+  playerCandidate.base_utility_modifier = Math.max(
+    -STANDING_CLAMP,
+    Math.min(STANDING_CLAMP, oldPopularity + pollingChange)
+  );
 
   // Schedule gradual ideology drifts instead of applying changes instantly.
   // Each affected axis gets an IdeologyDrift spread over EVENT_DRIFT_WEEKS polls.
@@ -1978,7 +1978,8 @@ export function applyEventEffect(
 export function checkForPartyDissolution(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
-  currentResults: Record<string, number>
+  currentResults: Record<string, number>,
+  governingParties: readonly string[] = []
 ): { candidates: Candidate[]; news: string[]; dissolvedParties: string[] } {
   let survivingCandidates = [...candidates];
   const news: string[] = [];
@@ -1992,19 +1993,18 @@ export function checkForPartyDissolution(
   const recentHistory = pollingHistory.slice(-14);
 
   for (const candidate of candidates) {
-    if (candidate.is_player) continue;
+    if (survivingCandidates.length <= 2) break;
+    if (candidate.is_player || governingParties.includes(candidate.party)) continue;
 
-    const currentPct = currentResults[candidate.party] || 0;
+    const currentPct = currentResults[candidate.party];
+    if (currentPct === undefined || currentPct >= 3) continue;
 
     // Count consecutive polls below 3%
-    let consecutiveLow = currentPct < 3.0 ? 1 : 0;
+    let consecutiveLow = 1;
     for (let i = recentHistory.length - 1; i >= 0; i--) {
-      const histPct = recentHistory[i].percentages[candidate.party] || 0;
-      if (histPct < 3.0) {
-        consecutiveLow++;
-      } else {
-        break;
-      }
+      const histPct = recentHistory[i].percentages[candidate.party];
+      if (histPct === undefined || histPct >= 3) break;
+      consecutiveLow++;
     }
 
     // Warning news after 10 consecutive low polls (struggling but still alive)
@@ -2049,57 +2049,124 @@ export function checkForPartyDissolution(
   return { candidates: survivingCandidates, news, dissolvedParties };
 }
 
+/**
+ * Picks the issue a party splits over. A split is about something: the leader's
+ * recent ideological move, a gap inside the party's own coalition of voters, or
+ * the axis that most defines the party.
+ */
+export function chooseFractureAxis(
+  candidate: Candidate,
+  blocStats?: BlocStatistics[],
+  countryData?: Country
+): { axisKey: PoliticalValueKey; direction: 1 | -1 } {
+  const asDirection = (value: number): 1 | -1 => (value >= 0 ? 1 : -1);
+
+  // 1) The leader's recent move — the rebels are the wing that objected to it.
+  if (candidate.ideologyDrift) {
+    const moved = Math.sign((candidate.ideologyDrift.weeklyShift || 0) * (candidate.ideologyDrift.totalWeeks || 1));
+    if (moved !== 0) {
+      return { axisKey: candidate.ideologyDrift.axisKey, direction: asDirection(-moved) };
+    }
+  }
+
+  // 2) The party's voters disagree: split on the axis where its supporting blocs
+  // are furthest apart, with the rebels siding with the strongest bloc.
+  const blocs = countryData?.blocs;
+  if (blocStats && blocStats.length > 0 && blocs && blocs.length > 0) {
+    const supporting = blocStats
+      .map(stats => ({ stats, bloc: blocs.find(b => b.id === stats.blocId) }))
+      .filter((entry): entry is { stats: BlocStatistics; bloc: VoterBloc } =>
+        !!entry.bloc && (entry.stats.percentages[candidate.party] ?? 0) > 0
+      );
+    if (supporting.length >= 2) {
+      let bestAxis: PoliticalValueKey | null = null;
+      let bestSpread = 0;
+      for (const key of VALUES) {
+        const centres = supporting.map(entry => entry.bloc.center[key]);
+        const spread = Math.max(...centres) - Math.min(...centres);
+        if (spread > bestSpread) {
+          bestSpread = spread;
+          bestAxis = key;
+        }
+      }
+      if (bestAxis && bestSpread >= 6) {
+        const strongest = [...supporting].sort(
+          (a, b) => (b.stats.percentages[candidate.party] ?? 0) - (a.stats.percentages[candidate.party] ?? 0)
+        )[0];
+        const axisIndex = VALUES.indexOf(bestAxis);
+        return { axisKey: bestAxis, direction: asDirection(strongest.bloc.center[bestAxis] - candidate.vals[axisIndex]) };
+      }
+    }
+  }
+
+  // 3) The axis that most defines the party; the rebels take the other pole.
+  let definingIndex = 0;
+  for (let i = 0; i < VALUES.length; i++) {
+    if (Math.abs(candidate.vals[i]) > Math.abs(candidate.vals[definingIndex])) definingIndex = i;
+  }
+  return { axisKey: VALUES[definingIndex], direction: asDirection(-candidate.vals[definingIndex]) };
+}
+
+/**
+ * Plans the two wings of a split on the fracture axis. Values are clamped to
+ * ±100, so a party sitting near a wall can have very little room on one side;
+ * this widens the other side to keep a visible gap (≥15 points) or reports that
+ * the axis is unusable.
+ */
+function planSplitWings(
+  vals: number[],
+  fracture: { axisKey: PoliticalValueKey; direction: 1 | -1 }
+): { rebelShift: number; mantleShift: number; separation: number } | null {
+  const axisIndex = VALUES.indexOf(fracture.axisKey);
+  const value = vals[axisIndex] ?? 0;
+  const direction = fracture.direction;
+  const roomRebel = direction > 0 ? 100 - value : value + 100;
+  const roomMantle = direction > 0 ? value + 100 : 100 - value;
+  if (roomRebel < 4 || roomMantle < 4) return null;
+
+  const offset = SPLIT_WING_OFFSET_MIN + Math.random() * (SPLIT_WING_OFFSET_MAX - SPLIT_WING_OFFSET_MIN);
+  const rebelShift = Math.min(offset, roomRebel);
+  const mantleShift = Math.min(Math.max(offset * 0.4, SPLIT_WING_OFFSET_MIN + 4 - rebelShift), roomMantle);
+  // Check the rounded values, because the wings are rounded when built.
+  const separation = Math.round(value + rebelShift) - Math.round(value - mantleShift);
+  if (separation < 16) return null;
+  return { rebelShift, mantleShift, separation };
+}
+
+/** Fills {token} placeholders in a headline template. */
+function fillHeadlineTemplate(template: string, vars: Record<string, string>): string {
+  return template
+    .replace(/\{(\w+)\}/g, (_match, key: string) => vars[key] ?? '')
+    // Party names may already start with an article ("The Republicans"), so a
+    // template's own "the" would read "the The Republicans".
+    .replace(/\bthe\s+the\b/gi, 'the')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/** Samples up to `count` distinct entries from a template pool. */
+export function pickDistinctTemplates(pool: string[], count: number): string[] {
+  const remaining = [...new Set(pool)];
+  return Array.from({ length: Math.min(count, remaining.length) }, () =>
+    remaining.splice(Math.floor(Math.random() * remaining.length), 1)[0]);
+}
+
+type PartySplitInfo = { oldParty: string; newParties: string[] } & (
+  | { isBreakaway: true }
+  | { isBreakaway: false; successorParty: string }
+);
+
 export function checkForPartySplit(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
   currentResults: Record<string, number>,
   eventVariables: any,
-  country: string
-): { candidates: Candidate[]; news: string[]; splitInfo?: { oldParty: string; newParties: string[]; isBreakaway: boolean } } {
+  country: string,
+  blocStats?: BlocStatistics[],
+  countryData?: Country
+): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
-
-  const IDEOLOGY_ADJECTIVES: Record<string, string[]> = {
-    progressive: ['Progressive', 'Reform', 'Forward', 'Liberal'],
-    conservative: ['Conservative', 'Traditional', 'Heritage', 'Civic'],
-    nationalist: ['National', 'Patriot', 'Sovereign', 'Homeland'],
-    globalist: ['International', 'Open', 'Cosmopolitan', 'Global'],
-    environmental: ['Green', 'Ecology', 'Sustainable', 'Climate'],
-    economic: ['Growth', 'Prosperity', 'Enterprise', 'Industrial'],
-    socialist: ["People's", 'Democratic', 'Labour', 'Social'],
-    capitalist: ['Free Market', 'Liberty', 'Enterprise', 'Capital'],
-    pacifist: ['Peace', 'Concord', 'Harmony', 'Civic'],
-    militarist: ['Defence', 'Security', 'Strength', 'Guard'],
-    authoritarian: ['Order', 'Constitutional', 'Governance', 'Structured'],
-    anarchist: ['Liberty', 'Freedom', 'Autonomous', 'Civil'],
-    religious: ['Faith', 'Christian', 'Moral', 'Values'],
-    secular: ['Secular', 'Rational', 'Civic', 'Reason'],
-  };
-
-  function getDominantIdeology(vals: number[]): string[] {
-    const axes = ['progressive', 'conservative', 'nationalist', 'globalist', 'environmental', 'economic', 'socialist', 'capitalist', 'pacifist', 'militarist', 'authoritarian', 'anarchist', 'religious', 'secular'];
-    const axesByVal: [number, number, string][] = vals.map((v, i) => [Math.abs(v), v, axes[Math.min(i * 2 + (v < 0 ? 0 : 1), axes.length - 1)]]);
-    axesByVal.sort((a, b) => b[0] - a[0]);
-    return axesByVal.slice(0, 3).map(a => a[2]);
-  }
-
-  function generateSplinterName(core: string, ideologyTags: string[]): string {
-    const suffix = pick(['Party', 'Alliance', 'Movement', 'Union', 'Democrats', 'League', 'Front']);
-    const strategies = [
-      () => `${pick(ideologyTags.flatMap(t => IDEOLOGY_ADJECTIVES[t] || [])) || 'New'} ${core} ${suffix}`,
-      () => `${core} ${suffix}`,
-      () => `New ${core} ${suffix}`,
-      () => `${core} Reform ${suffix}`,
-      () => `${core} for Change`,
-      () => `Independent ${core} ${suffix}`,
-      () => `Real ${core} ${suffix}`,
-    ];
-    return pick(strategies)();
-  }
-
-  function pick<T>(arr: T[]): T {
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
 
   for (let i = updatedCandidates.length - 1; i >= 0; i--) {
     const candidate = updatedCandidates[i];
@@ -2108,10 +2175,13 @@ export function checkForPartySplit(
     const currentPct = currentResults[candidate.party] || 0;
     if (currentPct < 8.0) continue;
 
-    const pctChange = candidate.poll_percentage
-      ? (currentPct - (candidate.poll_percentage)) / Math.max(candidate.poll_percentage, 0.1)
-      : 0;
+    // Decline is judged over a few polls, not a single week.
+    const window = pollingHistory.slice(-SPLIT_TREND_WINDOW);
+    const baselineSnapshot = window.find(snapshot => snapshot.percentages[candidate.party] !== undefined);
+    const baselinePct = baselineSnapshot ? baselineSnapshot.percentages[candidate.party] : currentPct;
+    const pctChange = baselinePct > 0 ? (currentPct - baselinePct) / baselinePct : 0;
     const isDeclining = pctChange < -0.02;
+    const isCollapsing = pctChange < -0.12;
 
     // Scale chance by size: large successful parties almost never split
     let splitChance: number;
@@ -2122,134 +2192,167 @@ export function checkForPartySplit(
     } else {
       splitChance = isDeclining ? 0.01 : 0.005;
     }
+    if (isCollapsing) splitChance *= 1.6;
 
-    if (Math.random() >= splitChance) continue;
+    if (Math.random() >= splitChance * SPLIT_CHANCE_MULTIPLIER) continue;
 
     const originalLeader = candidate.name;
-    const newLeader = generateLeaderName(eventVariables, country);
-    const baseVals = [...candidate.vals];
-    const dominantIdeology = getDominantIdeology(baseVals);
+    let newLeader = generateLeaderName(eventVariables, country);
+    for (let attempt = 0; attempt < 3 && newLeader === originalLeader; attempt++) {
+      newLeader = generateLeaderName(eventVariables, country);
+    }
+    if (newLeader === originalLeader) continue;
 
-    // Extract core words from the parent party name
-    const avoidWords = new Set(['party', 'alliance', 'front', 'union', 'league', 'movement', 'coalition', 'democrats', 'forum', 'the', 'and', 'of', 'for', 'new', 'real', 'reform', 'independent', 'for', 'change']);
-    const coreParts = candidate.party.split(/[\s-]+/).filter(w => w.length > 2 && !avoidWords.has(w.toLowerCase()));
-    const coreWord = coreParts.length > 0 ? coreParts.reduce((a, b) => a.length >= b.length ? a : b) : candidate.party;
+    // Prefer the semantic fracture (drift / voter split / defining axis), but skip
+    // to the next-best axis if the party sits too close to a value wall to show a
+    // visible split there.
+    let fracture = chooseFractureAxis(candidate, blocStats, countryData);
+    let wingPlan = planSplitWings(candidate.vals, fracture);
+    if (!wingPlan) {
+      const alternativeAxes = VALUES
+        .filter(key => key !== fracture.axisKey)
+        .sort((a, b) => Math.abs(candidate.vals[VALUES.indexOf(b)]) - Math.abs(candidate.vals[VALUES.indexOf(a)]));
+      for (const key of alternativeAxes) {
+        const axisValue = candidate.vals[VALUES.indexOf(key)] ?? 0;
+        const candidateFracture = { axisKey: key, direction: (axisValue >= 0 ? -1 : 1) as 1 | -1 };
+        const plan = planSplitWings(candidate.vals, candidateFracture);
+        if (plan) {
+          fracture = candidateFracture;
+          wingPlan = plan;
+          break;
+        }
+      }
+    }
+    if (!wingPlan) continue; // nowhere to split this week
+
+    const fractureIndex = VALUES.indexOf(fracture.axisKey);
+    const buildWing = (displacement: number): number[] =>
+      candidate.vals.map((value, index) => {
+        const next = index === fractureIndex
+          ? value + displacement
+          : value + (Math.random() - 0.5) * 2 * SPLIT_OTHER_AXIS_NOISE;
+        return Math.max(-100, Math.min(100, Math.round(next)));
+      });
+    // Rebels take the new pole; the mainstream holds the party's position, pushed
+    // the other way so the two halves are visibly distinct.
+    const rebelVals = buildWing(fracture.direction * wingPlan.rebelShift);
+    const mantleVals = buildWing(-fracture.direction * wingPlan.mantleShift);
+    const usedColours = updatedCandidates.map(c => c.colour);
+
+    const nameContext: PartyNameContext = {
+      country,
+      eventVariables,
+      used: new Set(updatedCandidates.map(c => c.party.toLowerCase())),
+      parentName: candidate.party,
+    };
 
     const isBreakaway = Math.random() < 0.5;
 
     if (isBreakaway) {
       // --- BREAKAWAY FACTION ---
-      // Parent stays intact; a small rebel faction forms
-      const breakawayName = uniquePartyName(
-        generateSplinterName(coreWord, dominantIdeology),
-        new Set(updatedCandidates.map(c => c.party.toLowerCase()))
-      );
+      // Parent stays intact; a wing that objected to the leader's course leaves.
+      const { name: breakawayName, issue, wing } = generateBreakawayName(nameContext, candidate.party, fracture);
       const factionShare = 0.1 + Math.random() * 0.2; // 10-30% of parent's polling
-      const factionVals = baseVals.map(v => Math.max(-100, Math.min(100, v + (Math.random() - 0.5) * 30)));
-
-      const newId = Math.max(...candidates.map(c => c.id), 0) + 1;
+      const newId = allocateCandidateId(candidates);
 
       const factionCandidate: Candidate = {
         id: newId, name: newLeader, party: breakawayName,
-        colour: generateRandomHexColour(), is_player: false, vals: factionVals,
-        poll_percentage: (candidate.poll_percentage || 0) * factionShare,
+        colour: generateDistinctColour(usedColours), is_player: false, vals: rebelVals,
+        poll_percentage: currentPct * factionShare,
         swing: candidate.swing ? candidate.swing * 0.3 : 0,
         base_utility_modifier: ((candidate.base_utility_modifier || 0) * factionShare * 0.3),
         nascent_penalty: 12000
       };
 
-      // Reduce parent's polling by the faction share
-      candidate.poll_percentage = (candidate.poll_percentage || 0) * (1 - factionShare);
+      candidate.poll_percentage = currentPct * (1 - factionShare);
       candidate.base_utility_modifier = (candidate.base_utility_modifier || 0) * (1 - factionShare * 0.5);
 
       updatedCandidates.push(factionCandidate);
 
-      const templates = [
-        `BREAKING: ${originalLeader} faces rebellion as ${breakawayName} breaks away from ${candidate.party}, led by ${newLeader}.`,
-        `REPORT: Faction led by ${newLeader} splinters from ${candidate.party} to form ${breakawayName}.`,
-        `DIVISION: ${breakawayName} launched by breakaway faction from ${candidate.party} under ${newLeader}.`
-      ];
-      const reactions = [
-        `ANALYSIS: ${candidate.party} weakened as ${newLeader}'s ${breakawayName} threatens to split the vote.`,
-        `REACTION: ${originalLeader} calls ${breakawayName} a "distraction" as ${newLeader} rallies support.`,
-        `FALLOUT: ${breakawayName}'s emergence raises questions about ${candidate.party}'s internal stability.`,
-        `INSIGHT: Voters in key regions warming to ${newLeader}'s message with ${breakawayName}.`
-      ];
-      news.push(templates[Math.floor(Math.random() * templates.length)]);
-      news.push(reactions[Math.floor(Math.random() * reactions.length)]);
-      news.push(reactions[(Math.floor(Math.random() * (reactions.length - 1)) + 1) % reactions.length]);
+      const templateVars = {
+        oldParty: candidate.party,
+        breakaway: breakawayName,
+        leader: newLeader,
+        leadPartyLeader: originalLeader,
+        issue,
+        wing,
+      };
+      news.push(fillHeadlineTemplate(
+        PARTY_BREAKAWAY_TEMPLATES[Math.floor(Math.random() * PARTY_BREAKAWAY_TEMPLATES.length)],
+        templateVars
+      ));
+      for (const reaction of pickDistinctTemplates(PARTY_BREAKAWAY_REACTION_TEMPLATES, 2)) {
+        news.push(fillHeadlineTemplate(reaction, templateVars));
+      }
 
       return {
         candidates: updatedCandidates,
         news,
         splitInfo: { oldParty: candidate.party, newParties: [breakawayName], isBreakaway: true }
       };
-    } else {
-      // --- FULL SPLIT ---
-      // Parent dissolves; two splinter parties form
-      const usedSplitNames = new Set(
-        updatedCandidates.filter(c => c.id !== candidate.id).map(c => c.party.toLowerCase())
-      );
-      const splinter1Name = uniquePartyName(
-        generateSplinterName(coreWord, dominantIdeology),
-        usedSplitNames
-      );
-      const splinter2Name = uniquePartyName(
-        generateSplinterName(coreWord, dominantIdeology),
-        usedSplitNames
-      );
-
-      const keepOriginalOnFirst = Math.random() < 0.5;
-      const leader1 = keepOriginalOnFirst ? originalLeader : newLeader;
-      const leader2 = keepOriginalOnFirst ? newLeader : originalLeader;
-
-      const splinter1Vals = baseVals.map(v => Math.max(-100, Math.min(100, v + (Math.random() - 0.5) * 40)));
-      const splinter2Vals = baseVals.map(v => Math.max(-100, Math.min(100, v + (Math.random() - 0.5) * 40)));
-
-      const splitShare = 0.3 + Math.random() * 0.4;
-      const newId1 = Math.max(...candidates.map(c => c.id), 0) + 1;
-
-      const splinter1: Candidate = {
-        id: newId1, name: leader1, party: splinter1Name,
-        colour: generateRandomHexColour(), is_player: false, vals: splinter1Vals,
-        poll_percentage: (candidate.poll_percentage || 0) * splitShare,
-        swing: candidate.swing || 0,
-        base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
-        nascent_penalty: 1500
-      };
-      const splinter2: Candidate = {
-        id: newId1 + 1, name: leader2, party: splinter2Name,
-        colour: generateRandomHexColour(), is_player: false, vals: splinter2Vals,
-        poll_percentage: (candidate.poll_percentage || 0) * (1 - splitShare),
-        swing: candidate.swing || 0,
-        base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
-        nascent_penalty: 1500
-      };
-
-      updatedCandidates.splice(i, 1);
-      updatedCandidates.push(splinter1, splinter2);
-
-      const templates = [
-        `BREAKING: ${candidate.party} fractures — ${splinter1Name} led by ${leader1}, ${splinter2Name} under ${leader2}.`,
-        `REPORT: Internal tensions split ${candidate.party} into ${splinter1Name} and ${splinter2Name}.`,
-        `SHIFT: ${candidate.party} polarised into ${splinter1Name} (${leader1}) and ${splinter2Name} (${leader2}).`
-      ];
-      const reactions = [
-        `ANALYSIS: The fracture of ${candidate.party} dramatically alters the electoral calculus.`,
-        `REACTION: ${leader1}'s ${splinter1Name} and ${leader2}'s ${splinter2Name} begin battling for core voters.`,
-        `FALLOUT: Both ${splinter1Name} and ${splinter2Name} claim the true mantle of ${candidate.party}.`,
-        `INSIGHT: Splits like this historically halve a party's support — will the same happen here?`
-      ];
-      news.push(templates[Math.floor(Math.random() * templates.length)]);
-      news.push(reactions[Math.floor(Math.random() * reactions.length)]);
-      news.push(reactions[(Math.floor(Math.random() * (reactions.length - 1)) + 1) % reactions.length]);
-
-      return {
-        candidates: updatedCandidates,
-        news,
-        splitInfo: { oldParty: candidate.party, newParties: [splinter1.party, splinter2.party], isBreakaway: false }
-      };
     }
+
+    // --- FULL SPLIT ---
+    // The mantle wing retains the old leader. The rebel founds the rival party.
+    const { mantle, rebel, issue, wing } = generateSplitNames(nameContext, candidate.party, fracture);
+
+    const splitShare = 0.3 + Math.random() * 0.4;
+    const newId1 = allocateCandidateId(candidates);
+    const newId2 = allocateCandidateId(candidates);
+    const firstColour = generateDistinctColour(usedColours);
+    const secondColour = generateDistinctColour([...usedColours, firstColour]);
+
+    const splinter1: Candidate = {
+      id: newId1, name: originalLeader, party: mantle,
+      colour: firstColour, is_player: false, vals: mantleVals,
+      poll_percentage: currentPct * splitShare,
+      swing: candidate.swing || 0,
+      approvalVoteEffect: candidate.approvalVoteEffect,
+      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+      base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
+      nascent_penalty: 1500
+    };
+    const splinter2: Candidate = {
+      id: newId2, name: newLeader, party: rebel,
+      colour: secondColour, is_player: false, vals: rebelVals,
+      poll_percentage: currentPct * (1 - splitShare),
+      swing: candidate.swing || 0,
+      approvalVoteEffect: candidate.approvalVoteEffect,
+      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+      base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
+      nascent_penalty: 1500
+    };
+
+    updatedCandidates.splice(i, 1);
+    updatedCandidates.push(splinter1, splinter2);
+
+    const templateVars = {
+      oldParty: candidate.party,
+      splinter1: splinter1.party,
+      splinter2: splinter2.party,
+      leader1: splinter1.name,
+      leader2: splinter2.name,
+      issue,
+      wing,
+    };
+    news.push(fillHeadlineTemplate(
+      PARTY_SPLIT_TEMPLATES[Math.floor(Math.random() * PARTY_SPLIT_TEMPLATES.length)],
+      templateVars
+    ));
+    for (const reaction of pickDistinctTemplates(PARTY_SPLIT_REACTION_TEMPLATES, 2)) {
+      news.push(fillHeadlineTemplate(reaction, templateVars));
+    }
+
+    return {
+      candidates: updatedCandidates,
+      news,
+      splitInfo: {
+        oldParty: candidate.party,
+        newParties: [splinter1.party, splinter2.party],
+        isBreakaway: false,
+        successorParty: mantle,
+      },
+    };
   }
 
   return { candidates: updatedCandidates, news };
@@ -2263,6 +2366,7 @@ export function checkForPartyMerger(
 ): { candidates: Candidate[]; news: string[]; mergerInfo?: { oldParties: string[]; newParty: string } } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
+  if (updatedCandidates.length <= 2) return { candidates: updatedCandidates, news };
 
   // Only consider merging once per call — find the single most similar, non-player pair
   let bestPair: { i: number; j: number; score: number } | null = null;
@@ -2299,13 +2403,25 @@ export function checkForPartyMerger(
   const p1Poll = currentResults[p1.party] || p1.poll_percentage || 0;
   const p2Poll = currentResults[p2.party] || p2.poll_percentage || 0;
 
-  const names = generateMergedPartyNames(p1 as unknown as Party, p2 as unknown as Party);
-  const mergedName = uniquePartyName(
-    names[0] || `${p1.party} ${p2.party}`,
-    new Set(updatedCandidates.filter(c => c.id !== p1.id && c.id !== p2.id).map(c => c.party.toLowerCase()))
-  );
+  const lexicon = resolvePartyNameLexicon(country);
+  const names = generateMergedPartyNames(p1 as unknown as Party, p2 as unknown as Party, lexicon.nouns);
+  // `generateMergedPartyNames` returns [party1, party2, ...generated]. The old code
+  // took names[0], so AI mergers almost always kept party 1's name and the
+  // generated suggestions were never used.
+  const generatedNames = names.slice(2);
   const survivingLeader = p1Poll >= p2Poll ? p1 : p2;
-  const newId = Math.max(...candidates.map(c => c.id), 0) + 1;
+  const mergerNameContext: PartyNameContext = {
+    country,
+    eventVariables,
+    used: new Set(updatedCandidates.filter(c => c.id !== p1.id && c.id !== p2.id).map(c => c.party.toLowerCase())),
+  };
+  const mergedName = pickUniqueName(
+    mergerNameContext,
+    () => (Math.random() < MERGER_KEEP_NAME_CHANCE || generatedNames.length === 0
+      ? survivingLeader.party
+      : generatedNames[Math.floor(Math.random() * generatedNames.length)])
+  );
+  const newId = allocateCandidateId(candidates);
 
   const mergedVals = VALUES.map((key, idx) => {
     const v1 = p1.vals?.[idx] ?? 0;
@@ -2322,6 +2438,8 @@ export function checkForPartyMerger(
     vals: mergedVals,
     poll_percentage: p1Poll + p2Poll,
     swing: survivingLeader.swing || 0,
+    approvalVoteEffect: ((p1.approvalVoteEffect ?? 0) * p1Poll + (p2.approvalVoteEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
+    approvalTurnoutEffect: ((p1.approvalTurnoutEffect ?? 0) * p1Poll + (p2.approvalTurnoutEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
     base_utility_modifier: ((p1.base_utility_modifier || 0) + (p2.base_utility_modifier || 0)) * 0.7,
     nascent_penalty: 0
   };
@@ -2333,53 +2451,27 @@ export function checkForPartyMerger(
   updatedCandidates.splice(removeIdx2, 1);
   updatedCandidates.push(mergedCandidate);
 
-  const templates = [
-    `BREAKING: ${p1.party} and ${p2.party} announce merger to form ${mergedName}, led by ${survivingLeader.name}.`,
-    `UNITY: ${survivingLeader.name} to lead newly merged ${mergedName} after ${p1.party} and ${p2.party} join forces.`,
-    `CONSOLIDATION: ${p1.party} and ${p2.party} unite as ${mergedName} in a bid to strengthen their electoral position.`
-  ];
-  const reactions = [
-    `ANALYSIS: The merger of ${p1.party} and ${p2.party} creates a formidable new electoral force.`,
-    `REACTION: Rival parties voice concern as ${mergedName} consolidates the political centre.`,
-    `INSIGHT: ${mergedName} could become the dominant force if ${survivingLeader.name} keeps both factions united.`,
-    `FALLOUT: Members of ${p2.party} who opposed the merger may seek new political homes.`
-  ];
-  news.push(templates[Math.floor(Math.random() * templates.length)]);
-  news.push(reactions[Math.floor(Math.random() * reactions.length)]);
-  news.push(reactions[(Math.floor(Math.random() * (reactions.length - 1)) + 1) % reactions.length]);
+  const templateVars = {
+    party1: p1.party,
+    party2: p2.party,
+    merged: mergedName,
+    leader: survivingLeader.name,
+  };
+  // A merger that keeps the surviving name should not read as if it created that
+  // name ("X absorbs Y to create X").
+  const keptSurvivingName = mergedName === p1.party || mergedName === p2.party;
+  const mergerPool = keptSurvivingName ? PARTY_ABSORPTION_TEMPLATES : PARTY_MERGER_TEMPLATES;
+  news.push(fillHeadlineTemplate(
+    mergerPool[Math.floor(Math.random() * mergerPool.length)],
+    templateVars
+  ));
+  for (const reaction of pickDistinctTemplates(PARTY_MERGER_REACTION_TEMPLATES, 2)) {
+    news.push(fillHeadlineTemplate(reaction, templateVars));
+  }
 
   return { candidates: updatedCandidates, news, mergerInfo: { oldParties: [p1.party, p2.party], newParty: mergedName } };
 }
 
-/** Pick a name that is not already present in the supplied set (or candidates). */
-function uniquePartyName(base: string, used: Set<string>): string {
-  let name = base;
-  let suffix = 2;
-  while (used.has(name.toLowerCase())) {
-    name = `${base} (${suffix++})`;
-  }
-  used.add(name.toLowerCase());
-  return name;
-}
-
-function generateRandomHexColour(): string {  // Generate a distinct, vibrant random color using HSL to HEX
-  const hue = Math.floor(Math.random() * 360);
-  const saturation = 60 + Math.random() * 40; // 60-100%
-  const lightness = 40 + Math.random() * 20; // 40-60%
-
-  const h = hue;
-  const s = saturation;
-  const l = lightness;
-
-  const hDecimal = l / 100;
-  const a = s * Math.min(hDecimal, 1 - hDecimal) / 100;
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    const color = hDecimal - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-    return Math.round(255 * color).toString(16).padStart(2, '0');
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
-}
 
 export function checkForNewPartyFormation(
   blocStats: BlocStatistics[],
@@ -2392,64 +2484,61 @@ export function checkForNewPartyFormation(
 
   // We only spawn 1 party per week maximum
   for (const bloc of blocStats) {
-    if (bloc.turnout < 0.40) {
-      // 3% base chance to spawn per week if a bloc feels completely alienated
-      const spawnChance = 0.03 + (bloc.weight * 0.05); // change back to 0.03 + (bloc.weight * 0.05)
+    // A new party appears where voters have no good home: either the bloc's
+    // leading party is weak, or turnout has fallen. (The old gate was turnout
+    // < 0.40, which almost never happens — measured p5 turnout is 0.61 — so new
+    // parties were effectively unreachable.)
+    const underRepresented = bloc.leadingPercentage < NEW_PARTY_MAX_LEADING_SHARE;
+    const lowTurnout = bloc.turnout < NEW_PARTY_MIN_TURNOUT;
+    if (!underRepresented && !lowTurnout) continue;
 
-      if (Math.random() < Math.max(0.01, spawnChance)) {
-        const voterBloc = countryData.blocs?.find(b => b.id === bloc.blocId);
-        if (!voterBloc) continue;
+    const spawnChance = (0.03 + bloc.weight * 0.05) * (underRepresented ? 1 : 0.6);
+    if (Math.random() >= Math.max(0.01, spawnChance)) continue;
 
-        const newPartyName = generateNewPartyName(voterBloc.center as PoliticalValues);
+    const voterBloc = countryData.blocs?.find(b => b.id === bloc.blocId);
+    if (!voterBloc) continue;
 
-        // Ensure the party name doesn't already exist
-        if (candidates.some(c => c.party === newPartyName)) {
-          continue; // Abort this roll, try another bloc
-        }
+    const nameContext: PartyNameContext = {
+      country,
+      eventVariables,
+      used: new Set(candidates.map(c => c.party.toLowerCase())),
+    };
+    const newVals = buildEntrantPlatform(countryData, voterBloc, candidates);
+    const newPartyName = pickUniqueName(
+      nameContext,
+      () => generateNewPartyName(nameContext, newVals)
+    );
 
-        const newLeaderName = generateLeaderName(eventVariables, country);
+    const newLeaderName = generateLeaderName(eventVariables, country);
 
-        // Add random noise to the bloc center for the new party's ideology
-        const newVals = VALUES.map(key => {
-          const centerVal = voterBloc.center[key] ?? 0;
-          const noise = (Math.random() - 0.5) * 100; // +/- 50
-          return Math.max(-100, Math.min(100, centerVal + noise));
-        });
+    const newId = allocateCandidateId(candidates);
 
-        const newId = candidates.length > 0 ? Math.max(...candidates.map(c => c.id)) + 1 : 1;
+    const newCandidate: Candidate = {
+      id: newId,
+      name: newLeaderName,
+      party: newPartyName,
+      base_utility_modifier: 0,
+      nascent_penalty: 20000, // Massive initial penalty to limit instant growth
+      poll_percentage: 0,
+      vals: newVals,
+      colour: generateDistinctColour(candidates.map(c => c.colour)),
+      swing: 0,
+      is_player: false
+    };
 
-        const newCandidate: Candidate = {
-          id: newId,
-          name: newLeaderName,
-          party: newPartyName,
-          base_utility_modifier: 0,
-          nascent_penalty: 20000, // Massive initial penalty to limit instant growth
-          poll_percentage: 0,
-          vals: newVals,
-          colour: generateRandomHexColour(),
-          swing: 0,
-          is_player: false
-        };
-
-        const titles = [
-          `New political movement emerging: ${newPartyName} formed to represent alienated voters.`,
-          `BREAKING: Frustration with the establishment leads to the creation of ${newPartyName}.`,
-          `Low voter turnout sparks new political party: ${newLeaderName} launches ${newPartyName}.`,
-          `Sensing an opportunity amongst disenfranchised voters, ${newLeaderName} founds ${newPartyName}.`
-        ];
-        const reactions = [
-          `ANALYSIS: ${newPartyName} could draw votes from across the spectrum if ${newLeaderName} gains traction.`,
-          `REACTION: Established parties dismiss ${newPartyName} as a protest vote — but some are worried.`,
-          `INSIGHT: The rise of ${newPartyName} signals growing discontent with the mainstream.`,
-          `FALLOUT: ${newLeaderName}'s new ${newPartyName} may struggle for ballot access in key regions.`
-        ];
-
-        news.push(titles[Math.floor(Math.random() * titles.length)]);
-        news.push(reactions[Math.floor(Math.random() * reactions.length)]);
-        news.push(reactions[(Math.floor(Math.random() * (reactions.length - 1)) + 1) % reactions.length]);
-        return { newCandidate, news };
-      }
+    const templateVars = {
+      newPartyName,
+      newLeaderName,
+      blocName: bloc.blocName,
+    };
+    news.push(fillHeadlineTemplate(
+      NEW_PARTY_TEMPLATES[Math.floor(Math.random() * NEW_PARTY_TEMPLATES.length)],
+      templateVars
+    ));
+    for (const reaction of pickDistinctTemplates(NEW_PARTY_REACTION_TEMPLATES, 2)) {
+      news.push(fillHeadlineTemplate(reaction, templateVars));
     }
+    return { newCandidate, news };
   }
 
   return { news };

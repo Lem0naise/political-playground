@@ -90,9 +90,9 @@ const CabinetView: React.FC<CabinetViewProps> = ({
               <div className="flex-1 pl-1">
                 <div className="text-[10px] sm:text-xs font-bold text-slate-300 uppercase tracking-wider">Deputy {leaderTitle}</div>
                 <div className="text-sm sm:text-lg font-black text-white leading-tight mt-0.5" style={{ textShadow: "0 1px 2px rgba(0,0,0,0.8)" }}>
-                  {isSinglePartyCoalition ? deputyCandidate.party : deputyCandidate.name}
+                  {isSinglePartyCoalition || deputyCandidate.id === pmCandidate.id ? deputyCandidate.party : deputyCandidate.name}
                 </div>
-                {!isSinglePartyCoalition && (
+                {!isSinglePartyCoalition && deputyCandidate.id !== pmCandidate.id && (
                   <div className="text-xs text-slate-200 font-medium mt-0.5">{deputyCandidate.party}</div>
                 )}
               </div>

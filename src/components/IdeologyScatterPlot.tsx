@@ -27,10 +27,13 @@ export default function IdeologyScatterPlot({
   candidates,
   className,
   title = 'Ideology Map',
+  publicMood,
 }: {
   candidates: Candidate[];
   className?: string;
   title?: string;
+  /** National axis values (7-tuple), plotted so parties can be seen drifting away from the mood. */
+  publicMood?: number[];
 }) {
   const [xAxis, setXAxis] = useState<AxisKey>('prog_cons');
   const [yAxis, setYAxis] = useState<AxisKey>('nat_glob');
@@ -80,6 +83,13 @@ export default function IdeologyScatterPlot({
   const toSvgX = (v: number) => pad + ((v + 100) / 200) * innerW;
   const toSvgY = (v: number) => pad + ((100 - v) / 200) * innerH;
 
+  const moodPoint = publicMood
+    ? {
+        x: clamp(publicMood[VALUES.indexOf(xAxis)] ?? 0, -100, 100),
+        y: clamp(publicMood[VALUES.indexOf(yAxis)] ?? 0, -100, 100),
+      }
+    : null;
+
   const ticks = [-100, -50, 0, 50, 100];
   const xMeta = AXIS_META[xAxis];
   const yMeta = AXIS_META[yAxis];
@@ -103,7 +113,9 @@ export default function IdeologyScatterPlot({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-3">
         <div>
           <div className="campaign-status text-sm sm:text-base font-bold text-amber-300">{title}</div>
-          <div className="text-[11px] text-slate-400">Pick any two axes to compare parties.</div>
+          <div className="text-[11px] text-slate-400">
+            Pick any two axes to compare parties{publicMood ? '; the blue cross is the public mood' : ''}.
+          </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2">
@@ -234,6 +246,30 @@ export default function IdeologyScatterPlot({
               {yMeta.left}
             </text>
 
+            {/* Public mood marker */}
+            {moodPoint && (
+              <g>
+                <line
+                  x1={toSvgX(moodPoint.x) - 7}
+                  y1={toSvgY(moodPoint.y)}
+                  x2={toSvgX(moodPoint.x) + 7}
+                  y2={toSvgY(moodPoint.y)}
+                  stroke="rgba(56,189,248,0.95)"
+                  strokeWidth={2}
+                />
+                <line
+                  x1={toSvgX(moodPoint.x)}
+                  y1={toSvgY(moodPoint.y) - 7}
+                  x2={toSvgX(moodPoint.x)}
+                  y2={toSvgY(moodPoint.y) + 7}
+                  stroke="rgba(56,189,248,0.95)"
+                  strokeWidth={2}
+                />
+                <circle cx={toSvgX(moodPoint.x)} cy={toSvgY(moodPoint.y)} r={11} fill="none" stroke="rgba(56,189,248,0.5)" strokeWidth={1.5} />
+                <title>{`Public mood\n${xMeta.label}: ${moodPoint.x.toFixed(0)}\n${yMeta.label}: ${moodPoint.y.toFixed(0)}`}</title>
+              </g>
+            )}
+
             {/* Points */}
             {points.map(({ c, x, y }) => {
               const cx = toSvgX(x);
@@ -268,6 +304,15 @@ export default function IdeologyScatterPlot({
         <div className="mt-2 border-t border-slate-700 pt-2">
           <div className="text-[10px] text-slate-400 mb-1">Legend</div>
           <div className="flex flex-wrap gap-x-3 gap-y-1.5 max-h-24 overflow-auto pr-1 custom-scrollbar">
+            {moodPoint && (
+              <div className="flex items-center gap-2 text-[11px] text-sky-200 bg-slate-800/50 px-1.5 py-0.5 rounded border border-sky-700/50">
+                <span className="w-3 h-3 flex-shrink-0 relative">
+                  <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-sky-400" />
+                  <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-sky-400" />
+                </span>
+                <span>Public mood</span>
+              </div>
+            )}
             {points.map(({ c }) => (
               <div key={`legend-${c.id}`} className="flex items-center gap-2 text-[11px] text-slate-200 bg-slate-800/50 px-1.5 py-0.5 rounded border border-slate-700/50">
                 <span

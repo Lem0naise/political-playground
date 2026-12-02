@@ -55,9 +55,12 @@ export default function ResultsView() {
 
   const playerResult = sortedResults.find(r => r.candidate.is_player);
   const playerPosition = sortedResults.findIndex(r => r.candidate.is_player) + 1;
-  const playerWon = playerResult?.candidate === winner.candidate;
 
   const needsCoalition = sortedResults[0].percentage <= MAJORITY_THRESHOLD;
+  const talksPending = needsCoalition && !coalitionComplete;
+  const incomingGovernment = coalitionComplete
+    ? state.coalitionState!.coalitionPartners
+    : talksPending ? [] : [sortedResults[0].candidate];
   const canViewPollingGraph = state.pollingHistory.length > 0;
 
   const getOrdinalSuffix = (num: number) => {
@@ -76,9 +79,18 @@ export default function ResultsView() {
         {/* Header */}
         <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 text-center">
           <h1 className="campaign-status text-2xl sm:text-3xl lg:text-4xl font-bold text-yellow-400 mb-2">
-            FINAL ELECTION RESULTS
+            {state.snapElection ? 'SNAP ELECTION RESULTS' : 'FINAL ELECTION RESULTS'}
           </h1>
           <h2 className="text-lg sm:text-xl text-white mb-1">{state.country.toUpperCase()}</h2>
+          {state.snapElection && <p className="text-sm text-slate-300">Election held in week {state.currentPoll}.</p>}
+          {needsCoalition && !coalitionComplete && (
+            <button
+              onClick={actions.startCoalitionFormation}
+              className="my-2 px-6 py-3 bg-orange-600 hover:bg-orange-700 border border-orange-500 text-white font-bold rounded-lg transition-colors"
+            >
+              Form Coalition Government
+            </button>
+          )}
           <div className="flex items-center justify-center gap-4 text-sm text-slate-300 mt-2">
             <span>TURNOUT: <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span></span>
             <span>•</span>
@@ -92,7 +104,8 @@ export default function ResultsView() {
           <div className="text-center">
             <h2 className={`campaign-status text-xl sm:text-2xl font-bold mb-3 ${needsCoalition ? 'text-orange-400' : 'text-yellow-400'
               }`}>
-              {coalitionComplete ? 'COALITION GOVERNMENT' : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
+              {coalitionComplete ? incomingGovernment.length > 1 ? 'COALITION GOVERNMENT' : 'MINORITY GOVERNMENT'
+                : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
             </h2>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <div
@@ -176,23 +189,29 @@ export default function ResultsView() {
         </div>
 
         {/* Player Performance */}
-        {playerResult && (
-          <div className={`bg-slate-800 border rounded-lg p-3 ${playerWon
-            ? 'border-green-500'
-            : playerPosition <= 3
-              ? 'border-blue-500'
-              : 'border-slate-600'
-            }`}>
-            <h3 className={`campaign-status text-lg font-bold mb-2 ${playerWon ? 'text-green-400' : playerPosition <= 3 ? 'text-blue-400' : 'text-slate-400'
-              }`}>
-              {playerWon ? 'VICTORY!' : playerPosition <= 3 ? 'STRONG CAMPAIGN' : 'CAMPAIGN COMPLETE'}
+        {playerResult && (() => {
+          const wasInGovernment = (state.incumbentGovernment ?? []).includes(playerResult.candidate.party);
+          const willGovern = incomingGovernment.some(party => party.id === playerResult.candidate.id);
+          const verdict = talksPending
+            ? playerPosition === 1 ? 'LARGEST PARTY' : 'COALITION TALKS AHEAD'
+            : willGovern ? wasInGovernment ? 'YOU REMAIN IN GOVERNMENT' : 'YOU TAKE OFFICE'
+              : wasInGovernment ? 'YOU LEAVE GOVERNMENT' : 'YOU ARE IN OPPOSITION';
+          const lostOffice = wasInGovernment && !willGovern && !talksPending;
+          const verdictStyle = willGovern ? 'border-green-500 text-green-400'
+            : lostOffice ? 'border-red-500 text-red-400' : 'border-blue-500 text-blue-400';
+          return (
+          <div className={`bg-slate-800 border rounded-lg p-3 ${verdictStyle}`}>
+            <h3 className="campaign-status text-lg font-bold mb-2">
+              {verdict}
             </h3>
             <div className="text-sm text-slate-300">
-              {playerWon
-                ? `You won as ${playerResult.candidate.party}!`
-                : `You finished ${playerPosition}${getOrdinalSuffix(playerPosition)} as ${playerResult.candidate.party}`
-              }
+              You finished {playerPosition}{getOrdinalSuffix(playerPosition)} as {playerResult.candidate.party}.
             </div>
+            {state.governmentApproval !== undefined && (
+              <div className="mt-1 text-xs font-mono text-slate-400">
+                GOVERNMENT APPROVAL AT THE DISSOLUTION: {Math.round(state.governmentApproval)}%
+              </div>
+            )}
             {canViewPollingGraph && (
               <button
                 onClick={() => setShowPollingGraph(true)}
@@ -202,7 +221,8 @@ export default function ResultsView() {
               </button>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* Main Results Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -411,7 +431,7 @@ export default function ResultsView() {
                 {[...(state.blocStats ?? [])]
                   .sort((a, b) => b.weight - a.weight)
                   .map((bloc) => {
-                    const blocPopulation = Math.round(state.countryData.pop * bloc.weight);
+                    const blocPopulation = bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight);
 
                     return (
                       <div key={bloc.blocId} className="bg-slate-700/30 border border-slate-600 rounded-lg p-2 sm:p-3">
@@ -570,14 +590,6 @@ export default function ResultsView() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 py-4">
-          {(needsCoalition && !coalitionComplete) && (
-            <button
-              onClick={actions.startCoalitionFormation}
-              className="px-6 py-3 bg-orange-600 hover:bg-orange-700 border border-orange-500 text-white font-bold rounded-lg transition-colors"
-            >
-              Form Coalition Government
-            </button>
-          )}
           {(!needsCoalition || coalitionComplete) && (
             <button
               onClick={handleContinueCampaign}
@@ -596,14 +608,11 @@ export default function ResultsView() {
 
       </div>
 
-      {showPollingGraph && (
-        <PollingGraphModal
+      <PollingGraphModal
           open={showPollingGraph}
           onClose={() => setShowPollingGraph(false)}
-          history={state.pollingHistory}
-          candidates={state.candidates}
+          state={state}
         />
-      )}
     </div>
   );
 }

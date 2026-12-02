@@ -6,6 +6,163 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.0.0',
+    date: '2026-12-02',
+    changes: [
+      'Added deletion for older browser saves and limited new campaign selection to locations with voter blocs.',
+      'Autosave records an event decision and the resulting poll together, and reuses the electorate stored in the browser.',
+      'Opening coalition talks use the parties that contested the poll. Election results reflect who actually joins the government.',
+      'Party IDs stay unique across splits, dissolutions, and mergers, preserving the parties shown in voter transfer reports.',
+      'Post-election coverage uses distinct headlines.',
+      'The electoral effects of government approval stay with parties and fade gradually after they leave office.',
+      'Polling graphs show all parties by default and can include up to five previous terms.',
+      'Assigned distinct newspaper mastheads to post-election headlines when enough outlets are available.',
+      'Moved the campaign save and export controls below the party ideology map, with a Discord link alongside them.',
+    ],
+  },
+  {
+    version: '4.13.0',
+    date: '2026-12-01',
+    changes: [
+      'Added 28 developing stories and 59 standalone events, including fictional scenarios inspired by public inquiries and disputes.',
+      'New stories can respond to a decisive coalition partner, a real turnout drop, or a recent party split. Decisions have role-specific wording and their own follow-up coverage.',
+    ],
+  },
+  {
+    version: '4.12.1',
+    date: '2026-12-01',
+    changes: [
+      'Coalition partners bargain for cabinet influence that reflects their vote share. An unassigned deputy post goes to the largest substantial junior partner.',
+      'Party split headlines match the leaders of the successor and rebel wings.',
+    ],
+  },
+  {
+    version: '4.12.0',
+    date: '2026-12-01',
+    changes: ['Polling graphs can compare government approval and vote share, track voter blocs, and filter parties and weeks.'],
+  },
+  {
+    version: '4.11.0',
+    date: '2026-12-01',
+    changes: [
+      'Governments can lose confidence and trigger a caretaker election. Parties in office are protected from dissolution.',
+      'Approval has a gentler effect on vote switching. Some supporters of deeply unpopular governments stay home.',
+      'Voter blocs can gain and lose members as voters’ views change. Polling shows electorate share separately from turnout.',
+    ],
+  },
+  {
+    version: '4.10.0',
+    date: '2026-12-01',
+    changes: [
+      'Hung opening polls go straight to coalition negotiations.',
+      'Coalitions negotiate complete cabinet packages with counteroffers and more selective invitations.',
+      'Coalition talks have a news feed, a live ideology profile, and a pause before the mandate passes to another party.',
+    ],
+  },
+  {
+    version: '4.9.0',
+    date: '2026-12-01',
+    changes: [
+      'Campaigns autosave on this device and can be resumed from the main menu.',
+      'Saved campaigns retain pending decisions, coalition offers, and early election dates. Save files can still be imported and exported.',
+    ],
+  },
+  {
+    version: '4.8.3',
+    date: '2026-12-01',
+    changes: [
+      'The option to form a coalition appears above the final election statistics.',
+      'Country search recognises alternate names, abbreviations, and local spellings.',
+    ],
+  },
+  {
+    version: '4.8.2',
+    date: '2026-12-01',
+    changes: [
+      'Falling below 30% or 20% approval draws headlines about pressure on the government.',
+      'A sitting head of government facing a leadership challenge can call a snap election for two weeks later.',
+    ],
+  },
+  {
+    version: '4.8.1',
+    date: '2026-12-01',
+    changes: [
+      'Government approval has more influence on voting, with a steeper penalty below 40% approval.',
+      'The campaign sidebar shows public approval alongside the governing parties’ combined vote share.',
+    ],
+  },
+  {
+    version: '4.8.0',
+    date: '2026-12-01',
+    changes: [
+      'New parties take up a few of their founding bloc’s priorities and build a broader platform around them.',
+      'Party splits and breakaways happen less often. The recognised successor of a split governing party takes its place in government.',
+      'Government approval affects how people vote for parties in office. Leadership resignations and fractures among governing parties damage approval.',
+      'A sitting head of government’s resignation can bring the next election forward. Saves preserve the early date for the current term.',
+    ],
+  },
+  {
+    version: '4.7.0',
+    date: '2026-12-01',
+    changes: [
+      'Pick a country and choose which party to lead. The country roster is ready to play where a preset is available.',
+      'Mix rosters from different countries, create your own party, or review suggested mergers from the party screen.',
+      'Coalition stories name a sitting junior partner, fallback polling headlines use the actual rankings, and story follow-ups report the aftermath.',
+      'Review your choice before starting the campaign. Going back to the country picker keeps your setup draft.',
+    ],
+  },
+  {
+    version: '4.6.0',
+    date: '2026-11-06',
+    changes: [
+      'Simplified the news feed by removing story progress labels, decision tags and polling captions.',
+      'Government references in events can name the lead party, and campaign coverage no longer announces the election countdown as a news detail.',
+      'Standalone decisions run on their own schedule alongside developing stories.',
+      'Quiet weeks can feature a headline and short caption from the event deck.',
+      'All 299 standalone events are tagged by subject. Campaign Focus and public mood trends use those tags to surface relevant decisions.',
+      'Trends make the news when they start or conclude. The campaign no longer publishes weekly trend trackers or predicts how long a new trend will last.',
+      'Event copy gives preference to local cities, regions and newspapers and uses their names more naturally.',
+    ],
+  },
+  {
+    version: '4.5.0',
+    date: '2026-11-06',
+    changes: [
+      "Party splits are now about an issue: the two halves divide on one named axis (the leader's recent move, a split in the party's own voters, or its defining position), and the headline says what the fight is over.",
+      "Splinter and breakaway names are composed from a per-country vocabulary (54 lexicons), so splits produce names like 'Moravian Civic Alliance', 'Union for Berlin' or 'Mumbai Secular Alliance' instead of 'New Real Alliance'.",
+      "Fixed duplicate splinter names: a full split no longer produces the same name twice with a '(2)' suffix.",
+      "Breakaway factions take the wing that opposed the leader's course, and both halves keep distinct ideologies rather than random noise on every axis.",
+      "New parties now actually form: the old trigger (bloc turnout under 40%) almost never fired, so the feature was dead. Blocs can also spawn a movement when the leading party is weak, new parties reflect their bloc's values, get distinct colours, and are named from the country lexicon.",
+      "Fixed party mergers, which never fired: ideology similarity compared fields live candidates do not have. Merged parties now get a generated name (or keep the larger party's name) instead of always inheriting the first party's name.",
+      "Party-life-cycle headlines move to the shared template pools, gain the issue they are about, and no longer adapt the player's role.",
+    ],
+  },
+  {
+    version: '4.4.0',
+    date: '2026-11-05',
+    changes: [
+      "Decisions now move the vote. Standing (the party's popularity offset) is calibrated so a strong answer is worth roughly +1.5% and a bad one about the same, and it fades over a quarter instead of vanishing before polls are counted.",
+      "Scandals and momentum now bite: party-trend effects, incumbency fatigue, bandwagon and per-poll variation all use the same standing scale.",
+      "The public mood compounds: trends remember their direction, agree with themselves more often than they contradict, and hit 20% harder, so a campaign produces a real one-way shift instead of oscillating back.",
+      "Parties adapt: how far a party sits from the public mood now drives how quickly it shifts its platform, so campaigns produce genuinely different ideological positions and more than one viable government.",
+      "The campaign screen shows your standing and the biggest shift in public mood since launch, and the ideology map plots the public mood against the parties.",
+      "Removed the role narration from event cards (role strips, ENACT/DEMAND/PLEDGE tags and second-person explanations). Decisions are presented as news.",
+    ],
+  },
+  {
+    version: '4.3.0',
+    date: '2026-11-04',
+    changes: [
+      "Developing stories: 16 named news arcs (Border Crisis, Betting Scandal, Energy Squeeze, Hospital Winter, Corruption Probe, …) run for six to eight weeks across different papers, escalate through beats, and end with the decision that resolves them.",
+      "Every event now belongs to a story: the modal shows the story so far and the outlet that ran it, and the aftermath coverage quotes the decision you made.",
+      "Headlines carry their basis: polling headlines show national and bloc figures, platform shifts show the axis movement, and outcome cards state what was decided.",
+      "Governing vs opposition: role-gated story pools, a government approval dial, and role consequences on the polls.",
+      "News feed rebuilt: a developing-stories rail, stable mastheads, no repeats within a week, and fewer, sharper headlines. Removed the vague trend, economic-anxiety and polarisation filler.",
+      "Events now fire from story climaxes (roughly one every three to four weeks) instead of a random deck roll every few weeks.",
+      "Save format 3.0 with migration for older saves.",
+    ],
+  },
+  {
     version: '4.2.0',
     date: '2026-11-03',
     changes: [

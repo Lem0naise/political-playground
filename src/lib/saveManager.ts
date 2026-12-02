@@ -1,14 +1,24 @@
-import { GameState, NewsItem } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, type PoliticalValues, type SnapElection } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
-export const SAVE_VERSION = '2.0';
+export const SAVE_VERSION = '3.0';
 
 export interface SaveGame {
     version: string;
     gameState: GameState;
     engineState: EngineState;
+}
+
+export type LoadedSave = {
+    gameState: GameState;
+    engineState: EngineState | null;
+};
+
+export function captureSave(gameState: GameState): SaveGame {
+    return { version: SAVE_VERSION, gameState, engineState: getEngineState() };
 }
 
 const VALID_PHASES: GameState['phase'][] = [
@@ -24,24 +34,96 @@ function isPriority(value: unknown): value is NewsItem['priority'] {
 function normalizeNews(raw: unknown): NewsItem[] {
     if (!Array.isArray(raw)) return [];
     const items: NewsItem[] = [];
-    for (const entry of raw) {
-        // v3.x saves stored plain strings; v4 stores NewsItem objects.
+    for (const [index, entry] of raw.entries()) {
+        // v3.x saves stored plain strings; v4 stores NewsItem objects; 4.3 adds
+        // the id/detail/paper/story fields.
         if (typeof entry === 'string') {
-            items.push({ text: entry, priority: 'medium' });
+            items.push({ id: `legacy:${index}`, text: entry, priority: 'medium' });
         } else if (entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string') {
             const item = entry as Partial<NewsItem>;
             items.push({
+                id: typeof item.id === 'string' && item.id ? item.id : `legacy:${index}`,
                 text: item.text as string,
                 priority: isPriority(item.priority) ? item.priority : 'medium',
-                category: item.category
+                category: item.category,
+                detail: typeof item.detail === 'string' ? item.detail : undefined,
+                dateline: typeof item.dateline === 'string' ? item.dateline : undefined,
+                paperName: typeof item.paperName === 'string' ? item.paperName : undefined,
+                paperKey: typeof item.paperKey === 'string' ? item.paperKey : undefined,
+                storyId: typeof item.storyId === 'string' ? item.storyId : undefined,
+                storyTitle: typeof item.storyTitle === 'string' ? item.storyTitle : undefined,
+                storyWeek: typeof item.storyWeek === 'number' ? item.storyWeek : undefined,
+                storyTotalWeeks: typeof item.storyTotalWeeks === 'number' ? item.storyTotalWeeks : undefined,
+                role: item.role,
             });
         }
     }
     return items;
 }
 
+function normalizeApproval(value: unknown, fallback: number | undefined): number | undefined {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+    return Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, value));
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function normalizeRecentPartySplit(raw: unknown, currentPoll: number): GameState['recentPartySplit'] {
+    if (!isRecord(raw) || typeof raw.week !== 'number' || !Number.isSafeInteger(raw.week)
+        || raw.week < 1 || raw.week > currentPoll || currentPoll - raw.week > 4
+        || typeof raw.parent !== 'string' || !raw.parent.trim()
+        || !Array.isArray(raw.parties) || !raw.parties.length
+        || !raw.parties.every(party => typeof party === 'string' && party.trim())) return undefined;
+    return { week: raw.week, parent: raw.parent, parties: raw.parties };
+}
+
+function isCollapseReason(value: unknown): value is NonNullable<GameState['governmentCollapse']>['reason'] {
+    return value === 'confidence-lost' || value === 'government-collapse';
+}
+
+function normalizeCollapse(raw: unknown, currentPoll: number): GameState['governmentCollapse'] {
+    if (!isRecord(raw) || !isCollapseReason(raw.reason) || typeof raw.week !== 'number'
+        || !Number.isSafeInteger(raw.week) || raw.week < 2 || raw.week > currentPoll) return undefined;
+    return { week: raw.week, reason: raw.reason };
+}
+
+function isPoliticalValues(raw: unknown): raw is PoliticalValues {
+    return isRecord(raw) && VALUES.every(axis => typeof raw[axis] === 'number' && Number.isFinite(raw[axis]));
+}
+
+function normalizeBlocAnchors(raw: unknown): GameState['blocAnchors'] {
+    if (!isRecord(raw) || !isPoliticalValues(raw.national) || !isRecord(raw.byBloc)) return undefined;
+    return {
+        national: raw.national,
+        byBloc: Object.fromEntries(Object.entries(raw.byBloc)
+            .filter((entry): entry is [string, PoliticalValues] => isPoliticalValues(entry[1]))),
+    };
+}
+
+function normalizeSnapElection(
+    raw: unknown, currentPoll: number, totalPolls: number, phase: GameState['phase']
+): SnapElection | undefined {
+    if (!isRecord(raw)) return undefined;
+    const { calledWeek, electionWeek, party, leader } = raw;
+    const collapse = isCollapseReason(raw.reason);
+    if (
+        typeof calledWeek !== 'number' || !Number.isSafeInteger(calledWeek)
+        || calledWeek < 1 || calledWeek > currentPoll
+        || typeof electionWeek !== 'number' || !Number.isSafeInteger(electionWeek)
+        || electionWeek <= calledWeek || electionWeek >= totalPolls || electionWeek < currentPoll
+        || typeof party !== 'string' || typeof leader !== 'string' || (!collapse && (!party.trim() || !leader.trim()))
+    ) return undefined;
+
+    if (phase === 'campaign' && currentPoll === electionWeek) return undefined;
+    if (phase === 'results' && currentPoll !== electionWeek) return undefined;
+    if (phase !== 'campaign' && phase !== 'coalition' && phase !== 'results') return undefined;
+
+    return {
+        calledWeek, electionWeek, party: party.trim(), leader: leader.trim(),
+        ...(raw.reason === 'leadership-challenge' || isCollapseReason(raw.reason) ? { reason: raw.reason } : {}),
+    };
 }
 
 /** Accept v1 (raw GameState / v3.17 string news) and v2 saves, filling fields
@@ -77,6 +159,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         : 'setup';
 
     const base = raw as Record<string, unknown>;
+    const recordedShock = base.governmentShockThisWeek;
     const normalizedCountryData = {
         ...(countryData as Record<string, unknown>),
         headOfGovernmentTitle: getHeadOfGovernmentTitle(
@@ -86,15 +169,18 @@ export function normalizeGameState(raw: unknown): GameState | null {
     return {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
+        blocAnchors: normalizeBlocAnchors(base.blocAnchors),
         partyList: typeof base.partyList === 'string' ? base.partyList : '',
         candidates,
         playerCandidate,
         currentPoll,
         totalPolls,
+        snapElection: normalizeSnapElection(base.snapElection, currentPoll, totalPolls, phase),
         pollResults: Array.isArray(base.pollResults) ? base.pollResults as GameState['pollResults'] : [],
         previousPollResults: isRecord(base.previousPollResults) ? base.previousPollResults as GameState['previousPollResults'] : {},
         initialPollResults: isRecord(base.initialPollResults) ? base.initialPollResults as GameState['initialPollResults'] : {},
         politicalNews: normalizeNews(base.politicalNews),
+        pendingNews: normalizeNews(base.pendingNews),
         playerEventNews: Array.isArray(base.playerEventNews)
             ? (base.playerEventNews as unknown[]).filter((item): item is string => typeof item === 'string')
             : [],
@@ -106,6 +192,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : undefined,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
+        pastPollingTerms: Array.isArray(base.pastPollingTerms)
+            ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
+                && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5) as GameState['pastPollingTerms']
+            : [],
         activeTrend: Array.isArray(base.activeTrend) ? base.activeTrend as GameState['activeTrend'] : [],
         trendHistory: Array.isArray(base.trendHistory) ? base.trendHistory as GameState['trendHistory'] : [],
         nextTrendPoll: typeof base.nextTrendPoll === 'number' ? base.nextTrendPoll : null,
@@ -120,22 +210,67 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetingWeeksActive: typeof base.targetingWeeksActive === 'number' ? base.targetingWeeksActive : 0,
         targetedAxis: typeof base.targetedAxis === 'string' ? base.targetedAxis as GameState['targetedAxis'] : null,
         targetingCooldown: typeof base.targetingCooldown === 'number' ? base.targetingCooldown : 0,
-        pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null
+        pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null,
+        pendingEventContext: (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
+        recentPartySplit: normalizeRecentPartySplit(base.recentPartySplit, currentPoll),
+        lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
+        recentEventTitles: Array.isArray(base.recentEventTitles)
+            ? (base.recentEventTitles as unknown[]).filter((t): t is string => typeof t === 'string').slice(-EVENT_TITLE_MEMORY)
+            : [],
+        trendMomentum: (() => {
+            const raw = base.trendMomentum;
+            if (!isRecord(raw)) return {};
+            const out: Record<string, number> = {};
+            for (const [axis, value] of Object.entries(raw)) {
+                if (typeof value === 'number' && Number.isFinite(value)) {
+                    out[axis] = Math.max(-TREND_MOMENTUM_MAX, Math.min(TREND_MOMENTUM_MAX, value));
+                }
+            }
+            return out;
+        })(),
+        initialMoodValues: isRecord(base.initialMoodValues)
+            ? (base.initialMoodValues as unknown as GameState['initialMoodValues'])
+            : undefined,
+        activeStories: Array.isArray(base.activeStories)
+            ? (base.activeStories as unknown[]).filter((story): story is NonNullable<GameState['activeStories']>[number] => {
+                if (!story || typeof story !== 'object') return false;
+                const candidate = story as Record<string, unknown>;
+                return typeof candidate.id === 'string'
+                    && typeof candidate.definitionId === 'string'
+                    && isRecord(candidate.variables);
+            }).map(story => ({
+                ...story,
+                variables: Object.fromEntries(Object.entries(story.variables).filter(([, value]) => typeof value === 'string')),
+                papersUsed: Array.isArray(story.papersUsed) ? story.papersUsed : [],
+                coverage: Array.isArray(story.coverage) ? story.coverage : [],
+            }))
+            : [],
+        nextStoryPoll: typeof base.nextStoryPoll === 'number' ? base.nextStoryPoll : STORY_FIRST_WEEK,
+        recentStoryIds: Array.isArray(base.recentStoryIds)
+            ? (base.recentStoryIds as unknown[]).filter((id): id is string => typeof id === 'string')
+            : [],
+        governmentApproval: normalizeApproval(base.governmentApproval, undefined),
+        governmentVoteShare: typeof base.governmentVoteShare === 'number' && Number.isFinite(base.governmentVoteShare)
+            ? Math.max(0, Math.min(100, base.governmentVoteShare)) : undefined,
+        lowConfidencePolls: base.lowConfidencePolls === 1 ? 1 : 0,
+        governmentCollapse: normalizeCollapse(base.governmentCollapse, currentPoll),
+        previousApproval: normalizeApproval(base.previousApproval, undefined),
+        governmentShockThisWeek: typeof recordedShock === 'number' && Number.isFinite(recordedShock)
+            ? Math.max(0, Math.min(MAX_GOVERNMENT_SHOCK_PER_WEEK, recordedShock))
+            : 0,
+        weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0
     };
 }
 
 function isEngineState(value: unknown): value is EngineState {
     if (!isRecord(value)) return false;
     const ok = (v: unknown) => v === null || Array.isArray(v);
-    return ok(value.lastChoices) && ok(value.initialChoices) && ok(value.voterBlocIds);
+    return ok(value.lastChoices) && ok(value.initialChoices) && ok(value.voterBlocIds)
+        && (value.voterBlocIntentions === undefined || ok(value.voterBlocIntentions));
 }
 
 export function exportSaveGame(gameState: GameState) {
-    const save: SaveGame = {
-        version: SAVE_VERSION,
-        gameState,
-        engineState: getEngineState()
-    };
+    const save = captureSave(gameState);
 
     track('save', {
         country: gameState.country,
@@ -164,44 +299,39 @@ export function exportSaveGame(gameState: GameState) {
     URL.revokeObjectURL(url);
 }
 
-export function importSaveGame(jsonString: string): GameState | null {
+export function decodeSave(raw: unknown): LoadedSave | null {
+    // Old files may contain a raw GameState without voter memory.
+    const wrapped = isRecord(raw) && isRecord(raw.gameState);
+    const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
+    if (!gameState) return null;
+    return { gameState, engineState: wrapped && isEngineState(raw.engineState) ? raw.engineState : null };
+}
+
+export function importSaveGame(jsonString: string): LoadedSave | null {
     try {
-        const data = JSON.parse(jsonString);
-
-        // New format: { version, gameState, engineState } (v1.0 / v2.0).
-        if (isRecord(data) && isRecord(data.gameState)) {
-            const gameState = normalizeGameState(data.gameState);
-            if (!gameState) return null;
-            if (isEngineState(data.engineState)) {
-                setEngineState(data.engineState);
-            } else {
-                // No usable voter memory: start clean rather than inherit another game's.
-                resetEngineState();
-            }
-            trackSaveLoad(gameState);
-            return gameState;
-        }
-
-        // Legacy fallback: a raw GameState was saved directly.
-        const gameState = normalizeGameState(data);
-        if (gameState) {
-            resetEngineState();
-            trackSaveLoad(gameState);
-            return gameState;
-        }
+        return decodeSave(JSON.parse(jsonString));
     } catch (e) {
         console.error("Failed to parse save file", e);
     }
     return null;
 }
 
-function trackSaveLoad(gameState: GameState) {
+export function restoreSaveMemory(save: LoadedSave) {
+    const { gameState, engineState } = save;
+    if (engineState) {
+        const initialPartyNames = engineState.initialPartyNames ?? Object.fromEntries(gameState.candidates
+            .filter(candidate => Object.hasOwn(gameState.initialPollResults, candidate.party))
+            .map(candidate => [candidate.id, candidate.party]));
+        setEngineState({ ...engineState, initialPartyNames });
+    } else {
+        resetEngineState();
+    }
     track('save_load', {
         country: gameState.country,
         party: gameState.playerCandidate?.party,
         partyList: gameState.partyList,
         week: gameState.currentPoll,
         totalPolls: gameState.totalPolls,
-        phase: gameState.phase
+        phase: gameState.phase,
     });
 }

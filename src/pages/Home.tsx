@@ -1,7 +1,4 @@
-import MainMenu from '@/components/MainMenu';
-import PartySelection from '@/components/PartySelection';
-import PartyMerging from '@/components/PartyMerging';
-import PlayerSelection from '@/components/PlayerSelection';
+import CampaignSetup from '@/components/CampaignSetup';
 import CampaignView from '@/components/CampaignView';
 import ResultsView from '@/components/ResultsView';
 import CoalitionFormation from '@/components/CoalitionFormation';
@@ -13,13 +10,10 @@ export default function Home() {
   const renderCurrentPhase = () => {
     switch (state.phase) {
       case 'setup':
-        return <MainMenu />;
       case 'party-selection':
-        return <PartySelection />;
       case 'partyMerging':
-        return <PartyMerging />;
       case 'player-selection':
-        return <PlayerSelection />;
+        return <CampaignSetup />;
       case 'campaign':
         return <CampaignView />;
       case 'coalition':
@@ -27,9 +21,13 @@ export default function Home() {
       case 'results':
         return <ResultsView />;
       default:
-        return <MainMenu />;
+        return <CampaignSetup />;
     }
   };
 
-  return <main className="min-h-screen">{renderCurrentPhase()}</main>;
+  return (
+    <main className="min-h-screen">
+      {renderCurrentPhase()}
+    </main>
+  );
 }

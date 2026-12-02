@@ -1,0 +1,213 @@
+import { Candidate, GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
+
+const APPROVAL_UTILITY_PER_POINT = 45;
+const LOW_APPROVAL_THRESHOLD = 40;
+const LOW_APPROVAL_PENALTY_PER_POINT = 40;
+const MAX_APPROVAL_BONUS = 1350;
+const MAX_APPROVAL_PENALTY = 2250;
+const MAX_INCUMBENT_ABSTENTION = 0.12;
+export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 12;
+
+/**
+ * The parties that actually hold office right now. Intersected with the live
+ * candidate list so a dissolved/merged government party cannot dangle.
+ */
+export function getGovernmentParties(state: Pick<GameState, 'incumbentGovernment' | 'candidates'>): string[] {
+  const listed = state.incumbentGovernment ?? [];
+  if (listed.length === 0) return [];
+  const live = new Set(state.candidates.map(c => c.party));
+  return [...new Set(listed.filter(party => live.has(party)))];
+}
+
+type ApprovalState = Pick<GameState, 'governmentApproval' | 'incumbentGovernment'>;
+
+function approvalTargets(approval: number) {
+  const shortfall = Math.max(0, LOW_APPROVAL_THRESHOLD - approval);
+  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT - shortfall * LOW_APPROVAL_PENALTY_PER_POINT;
+  return {
+    vote: Math.max(-MAX_APPROVAL_PENALTY, Math.min(MAX_APPROVAL_BONUS, utility)),
+    turnout: Math.min(MAX_INCUMBENT_ABSTENTION, shortfall * 0.005),
+  };
+}
+
+function previousEffect(value: number | undefined, fallback: number, min: number, max: number) {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+}
+
+/** Advance party effects once, on the same candidate copies used for the ballot. */
+export function advancePartyApproval(candidates: Candidate[], state: ApprovalState) {
+  const government = new Set(state.incumbentGovernment ?? []);
+  const targets = approvalTargets(state.governmentApproval ?? 50);
+  const vote = new Map<number, number>();
+  const turnout = new Map<number, number>();
+
+  for (const party of candidates) {
+    const governing = government.has(party.party);
+    const targetVote = governing ? targets.vote : 0;
+    const targetTurnout = governing ? targets.turnout : 0;
+    const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
+    const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
+    const nextVote = oldVote + (targetVote - oldVote) * 0.2;
+    const nextTurnout = oldTurnout + (targetTurnout - oldTurnout) * 0.4;
+    party.approvalVoteEffect = Math.abs(nextVote) < 1 && targetVote === 0 ? 0 : nextVote;
+    party.approvalTurnoutEffect = nextTurnout < 0.0001 && targetTurnout === 0 ? 0 : nextTurnout;
+    if (party.approvalVoteEffect) vote.set(party.id, party.approvalVoteEffect);
+    if (party.approvalTurnoutEffect) turnout.set(party.id, party.approvalTurnoutEffect);
+  }
+  return { vote, turnout };
+}
+
+/** Older saves can reach a government change before running a poll with party effects. */
+export function seedMissingPartyApproval(candidates: Candidate[], state: ApprovalState): Candidate[] {
+  const government = new Set(state.incumbentGovernment ?? []);
+  const targets = approvalTargets(state.governmentApproval ?? 50);
+  return candidates.map(party => ({
+    ...party,
+    approvalVoteEffect: party.approvalVoteEffect ?? (government.has(party.party) ? targets.vote : 0),
+    approvalTurnoutEffect: party.approvalTurnoutEffect ?? (government.has(party.party) ? targets.turnout : 0),
+  }));
+}
+
+export function resignationShock(government: readonly string[], party: string, shares: Record<string, number>): number {
+  if (government[0] === party) return 9;
+  if (!government.includes(party)) return 0;
+  const governmentShare = government.reduce((sum, member) => sum + (shares[member] ?? 0), 0);
+  const contribution = governmentShare > 0 ? (shares[party] ?? 0) / governmentShare : 1 / government.length;
+  return Math.min(5, 2 + Math.round(6 * contribution));
+}
+
+export function splitShock(government: readonly string[], party: string, shares: Record<string, number>, breakaway: boolean) {
+  if (government[0] === party) return breakaway ? 5 : 10;
+  const shock = resignationShock(government, party, shares);
+  return shock > 0 ? shock + (breakaway ? -1 : 1) : 0;
+}
+
+export function applyGovernmentShock(approval: number, shock: number, charged = 0) {
+  const governmentShockThisWeek = Math.min(MAX_GOVERNMENT_SHOCK_PER_WEEK, charged + shock);
+  return {
+    approval: applyApprovalDelta(approval, charged - governmentShockThisWeek),
+    governmentShockThisWeek,
+  };
+}
+
+/** The party that leads the government (first entry of the incumbent list). */
+export function getLeadGovernmentParty(state: Pick<GameState, 'incumbentGovernment' | 'candidates'>): string | null {
+  const gov = getGovernmentParties(state);
+  if (gov.length === 0) return null;
+  return gov[0];
+}
+
+/**
+ * Which side of the chamber the player is on.
+ * `challenger` means no government is seated yet (the opening weeks of a term,
+ * before the week-2 caretaker decision resolves).
+ */
+export function getPlayerRole(
+  state: Pick<GameState, 'incumbentGovernment' | 'candidates' | 'playerCandidate'>
+): PlayerRole {
+  const gov = getGovernmentParties(state);
+  if (gov.length === 0) return 'challenger';
+  const player = state.playerCandidate ?? state.candidates.find(c => c.is_player) ?? null;
+  if (!player) return 'challenger';
+  return gov.includes(player.party) ? 'government' : 'opposition';
+}
+
+/**
+ * Factual status labels only. The game used to narrate the player's role back to
+ * them ("your answer is a demand, not a decree", ENACT/DEMAND tags); that read as
+ * AI exposition rather than news, so the mechanical differences are now left to
+ * speak for themselves.
+ */
+export const ROLE_META: Record<PlayerRole, { label: string }> = {
+  government: { label: 'GOVERNMENT' },
+  opposition: { label: 'OPPOSITION' },
+  challenger: { label: 'CARETAKER' },
+};
+
+/** The choice wording to show for this role: a role override if authored, else the base text. */
+export function displayChoiceText(choice: EventChoice, role: PlayerRole): string {
+  if (role === 'government' && choice.governmentText) return choice.governmentText;
+  if (role === 'opposition' && choice.oppositionText) return choice.oppositionText;
+  if (role === 'challenger' && choice.challengerText) return choice.challengerText;
+  return choice.text;
+}
+
+/** Whether an event is eligible for this role. */
+export function eventEligibleForRole(
+  event: { role?: PlayerRole | 'any' },
+  role: PlayerRole
+): boolean {
+  if (!event.role || event.role === 'any') return true;
+  // A caretaker period (no government) may still show government-role content:
+  // the player is campaigning to hold office. Only the opposition pool is barred.
+  if (role === 'challenger') return event.role !== 'opposition';
+  return event.role === role;
+}
+
+export function stanceFromBoost(boost: number): 'strong' | 'moderate' | 'soft' {
+  if (boost >= 15) return 'strong';
+  if (boost >= 5) return 'moderate';
+  return 'soft';
+}
+
+/**
+ * Weekly approval evolution. Mean-reverting, with a honeymoon window and
+ * governing fatigue, and a drag while national crises (trends) are running.
+ * Returns the clamped value and the signed delta for the ▲▼ display.
+ */
+export function evolveApproval(
+  approval: number,
+  weeksInGovernment: number,
+  activeTrendCount: number,
+  rand: () => number = Math.random
+): { approval: number; delta: number } {
+  const meanReversion = 0.06 * (50 - approval);
+  const honeymoon = weeksInGovernment < 4
+    ? 0.9
+    : weeksInGovernment > 8
+      ? -(0.2 + 0.012 * Math.min(weeksInGovernment, 20))
+      : 0;
+  const crisisDrag = -0.25 * activeTrendCount;
+  // Two uniforms → a cheap, bounded approximation of N(0, 1.0).
+  const noise = (rand() + rand() - 1) * 1.0;
+
+  const raw = approval + meanReversion + honeymoon + crisisDrag + noise;
+  const next = Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, raw));
+  return { approval: next, delta: next - approval };
+}
+
+/** Approval moved by answering an event. */
+export function approvalFromChoice(
+  role: PlayerRole,
+  choice: { approval?: number; boost: number }
+): number {
+  if (role === 'challenger') return 0;
+  const explicit = choice.approval ?? 0;
+  if (role === 'opposition') {
+    // An opposition response never governs; its lever is pressure on the government.
+    const pressure = choice.boost >= 10 ? -1.5 : choice.boost >= 5 ? -0.5 : 0;
+    return clampApprovalDelta(explicit + pressure);
+  }
+  return clampApprovalDelta(explicit);
+}
+
+/** Approval moved by a story resolution, based on how convincing the answer was. */
+export function approvalFromResolution(role: PlayerRole, stance: 'strong' | 'moderate' | 'soft'): number {
+  if (role === 'government') {
+    return stance === 'strong' ? 2 : stance === 'moderate' ? 0 : -1;
+  }
+  if (role === 'opposition') {
+    return stance === 'strong' ? -2 : stance === 'moderate' ? -1 : 0;
+  }
+  return 0;
+}
+
+/** Never let one answer swing the dial more than a few points. */
+export function clampApprovalDelta(delta: number): number {
+  return Math.max(-4, Math.min(4, delta));
+}
+
+export function applyApprovalDelta(current: number | undefined, delta: number): number {
+  const base = current ?? APPROVAL_START;
+  return Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, base + delta));
+}

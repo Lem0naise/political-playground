@@ -632,141 +632,10 @@ export const IDEOLOGY_DRIFT_COMPLETE_TEMPLATES: Record<string, { positive: strin
   }
 };
 
-export const RANDOM_NEWS_EVENTS = [
-  // General Politics
-  "Leak: Ex-Finance Minister's Messages Show Secret Talks With {organisation} Lobbyists",
-  "Infrastructure Bill Gains Surprise Support In Key {region} Seats",
-  "Huge Youth Turnout In {city} Boosts Progressive Parties",
-  "Electoral Commission Unveils Controversial Debate Format With Live AI Fact-Checking",
-  "Environmental Bloc Fractured As {organisation} Endorses Rival Candidate",
-  "Secret Talks Revealed: Three Minor Parties Plot 'Government Of National Unity'",
-  "Campaign Finance Act Passes Key Hurdle Despite Fierce {industry} Lobbying",
-  "Government Collapses By Single Vote; Snap Election Called In {city}",
-  "High Court To Hear Legal Challenge To New Voter ID Laws",
-  "{region} Farmers Form Protest Group Over New Agricultural Water Quotas",
-  "Head Of State's Visit To {foreign_country} Met With Reparations Protests",
-  "Anti-Corruption Prosecutor Charges Three Sitting MPs Linked To {industry}",
-  "Proposal To Lower Voting Age To 16 Splits Ruling Coalition",
-  "{historical_figure} Memorial Defaced In {city} Amid Ongoing Protests",
-  "New Tax Breaks For The {industry} Sector Spark Outrage Among {region} Voters",
-  "Bilateral Summit In {city}: Leaders To Discuss {foreign_country} Trade Tariffs",
-
-  // Economy
-  "{organisation} Shares Plummet 23% On Crypto Exposure Fears",
-  "Job Gap Widens: Unemployment At 4.2% In {region}, 7.8% In Capital",
-  "Business Confidence In {industry} Sector Hits 18-Month High",
-  "{city} Home Prices Soar; Gov't Debates Foreign Buyer Tax",
-  "Trade Talks With {foreign_country} Stall Over Disputed Fishing Rights",
-  "Tech Jobs Grow 15% In {region}; Traditional Manufacturing Stagnates",
-  "Inflation Spikes 0.9% In A Month As Port Strike Drives Up Energy Costs",
-  "Diplomatic Row With {foreign_country} Triggers 20% Tariff On Farm Exports",
-  "Rare Earth Discovery Sparks Economic Boom In {region}",
-  "Tourism Revenue Hits 94% Of Pre-Pandemic Levels After World Expo Success",
-  "Central Bank In Shock Move Raises Interest Rates 50 Bps To Fight Inflation",
-  "Global Supply Chain Disruptions Hit {industry} Manufacturers In {city}",
-  "{organisation} Announces Multi-Billion Dollar Investment In {region} Infrastructure",
-
-  // Society & Culture
-  "6-Hour ER Waits Make Healthcare Reform Top Election Issue",
-  "25,000 Teachers March On {city} Demanding Better Pay",
-  "National Debate Erupts Over Revising Textbooks On {historical_figure}",
-  "Deepfake Videos Of Leaders Prompt Emergency Session On Election Misinformation",
-  "Vandals Hit Historic {city} Temple; Leaders Urge Interfaith Dialogue",
-  "{organisation} Wins Major Grant To Digitize Ancient {region} Dialects",
-  "National Symphony Faces Closure From Funding Cuts; Public Rallies To Save It",
-  "Musician's Endorsement Video Hits 15M Views, Sways Youth Polls",
-  "Top {city} Football Star Arrested On Tax Evasion Charges",
-  "Ancient Ruins Linked To {historical_figure} Halt {region} Dam Project",
-  "Controversial New Biopic Of {historical_figure} Sweeps National Film Awards",
-  "{city} Selected As Host For Next Year's Global {industry} Summit",
-
-  // International & Geopolitics
-  "Climate Summit Ends In Deadlock Over Carbon Credits And Developing Nation Aid",
-  "Economic Collapse In {foreign_country} Sparks Sharp Rise In Border Smuggling",
-  "Nationalist Parties Oppose Foreign Aid Budget, Cite Domestic Needs",
-  "International Observers From 20 Nations Praise New Biometric Voter System",
-  "State-Sponsored Cyberattack Causes Widespread Blackouts In {region}",
-  "{organisation} Report On Human Rights Strains Ties With {foreign_country}",
-  "Naval Vessel Rammed In Disputed Sea; Tensions Rise Over Fishing Waters",
-  "Ambassador Recalled From {foreign_country} Amid Public Spying Accusations",
-  "Joint Military Alliance Showcases New Drone And Hypersonic Tech In Wargames",
-  "Student Exchange With 15-Nation Bloc Expands To Vocational Training",
-  "Diplomatic Expulsions: {foreign_country} Retaliates After Embassy Dispute In {city}",
-  "Joint Peacekeeping Mission Announced By {organisation} And Regional Allies",
-
-  // Environment & Science
-  "Typhoon Exposes Coastal Weaknesses In {region}; Gov't Response Criticized",
-  "{city} Residents Protest Massive Solar Farm Approved By {organisation}",
-  "Capital Faces Stage 4 Water Restrictions; Reservoirs At Record 28% Low",
-  "New Protection Laws Spark Clash Between Conservationists And {industry}",
-  "Mystery Bee Decline Threatens Multi-Billion Dollar Farm Sector",
-  "Wildfire Smoke From {region} Triggers Air Quality Alerts In {city}",
-  "Remote Volcano Erupts, Stranding Thousands And Disrupting Global Air Travel",
-  "{organisation} Announces Joint Manned Mission To Mars With {foreign_country}",
-  "Landmark AI Consciousness Study Retracted Over Fabricated Data Claims",
-  "Cleanup Crews Remove 15 Tons Of Plastic From Major River Delta",
-  "Breakthrough In Fusion Energy Reported By Researchers At {city} University",
-  "Endangered Species Sighted In {region} For The First Time In A Century",
-
-  // Technology & Random
-  "{organisation} Proposes Mandatory Algorithm Audits For {industry} Sector",
-  "Massive Cyber-Heist Drains Millions; National Banking System Halted",
-  "Unexplained Atmospheric Event Creates Auroras Visible Across Entire {region}",
-  "National 'Cheese Crisis' Looms As Bacterial Blight Hits 90% Of Dairy Herds",
-  "Mystery Online Puzzle Captivates Millions In Global Collaboration",
-  "Digital ID Rollout Paused After Cyberattack Attributed To {foreign_country}",
-  "Pop Star Sparks Nationwide Shortage Of Traditional Folk Hats",
-  "Beloved Giant Panda At {city} Zoo Gives Birth To Twins",
-  "Shipwreck Discovered Off The Coast Of {region} Dates Back To {historical_figure}",
-  "Thousands Of Migratory Birds Unexpectedly Descend On Capital City Park",
-  "Self-Driving Taxi Fleet Grounded In {city} Following Minor Collision",
-  "New Quantum Computer Unveiled By {organisation} Shatters Processing Records"
-];
-
-export const ECONOMIC_CRISIS_EVENTS = [
-  "Recession Fears Mount As {industry} Giant Closes 3 Plants In {region}",
-  "Credit Crunch: {organisation} Halts Business Lending As Defaults Surge To 9.1%",
-  "Chip Shortage Forces Indefinite Halt To Auto And Electronics Production",
-  "Currency Plunges 15%; Skyrocketing Import Costs Hit Households",
-  "Commercial Real Estate Values Collapse As {city} Office Towers Sit Empty",
-  "SME Revenues Down 40% Amid Supply Chain And Energy Price Chaos",
-  "Spending Cuts Loom For {region} As National Debt-To-GDP Hits 130%",
-  "Central Bank Slashes Growth Forecast As {foreign_country} Trade Slows",
-  "Bailout Talks Stall Between Finance Ministry And Struggling {industry} Sector",
-  "Mass Layoffs Announced At Top {city} Tech Firms Amid Market Downturn",
-  "Hyperinflation Looms: Basic Goods Tripling In Price Across {region}",
-  "Pension Crisis Worsens As {organisation} Declares Bankruptcy"
-];
-
-export const ECONOMIC_OPTIMISM_EVENTS = [
-  "{organisation} To Build Mega-Plant In {region}, Creating 9,000 Jobs",
-  "Boom Times: Unemployment Hits 50-Year Low At 2.9% Amid Labor Shortage",
-  "{industry} Exports Surge 30% After Landmark Trade Deal With {foreign_country}",
-  "AI Tools Boost Worker Output 18%, Sparking Wage Growth In Service Sector",
-  "Consumer Confidence In {city} Soars To 20-Year High; Savings Rates Stabilize",
-  "Banks Boost Small Business Lending 25%, Funding Thousands Of Projects",
-  "Massive Infrastructure Plan Kicks Off Throughout {region}, Creating 50,000 Jobs",
-  "Sustained 3.5% Growth Projected Following Major {industry} Breakthroughs",
-  "Startup Hub In {city} Attracts Record Foreign Direct Investment",
-  "Unprecedented Boom In {industry} Leads To Widespread Minimum Wage Hikes",
-  "Trade Surplus Widens As Demand From {foreign_country} Reaches All-Time High",
-  "Government Announces Sweeping Tax Cuts Endorsed By {organisation}"
-];
-
-export const POLARIZATION_EVENTS = [
-  "High Court Ruling Triggers Mass Protests Across {region}",
-  "Controversial Act Sparks Public Feud Between {organisation} And Faith Leaders",
-  "Immigration Raids Lead To Standoffs Between Police And {city} Officials",
-  "Clashes At {city} University Over {historical_figure} Statue Force Evacuation",
-  "Culture War Deepens Over Proposed Guidelines For {industry} Advertisers",
-  "Calls For Constitutional Rewrite Deeply Divide {region} Voting Bloc",
-  "Partisan Gridlock Leaves {city} Without Federal Funding For Third Month",
-  "Controversial Diplomatic Mission To {foreign_country} Sparks Bipartisan Outrage",
-  "Rival Protest Groups Clash Violently Outside {organisation} Headquarters",
-  "Debate Over {historical_figure}'s Legacy Leads To Walkout In Parliament",
-  "Proposed Education Bill Triggers Nationwide Strikes By {industry} Workers",
-  "Dispute Over Border Checkpoints In {region} Leads To Constitutional Crisis"
-];
+// Random flavour pools (RANDOM_NEWS_EVENTS / ECONOMIC_* / POLARIZATION_EVENTS) were
+// removed in 4.3. They printed headlines with nothing behind them. Those rolls now
+// surface as `AmbientSignals` (see gameEngine.applyVoterDynamics) and weight which
+// developing story breaks next — see public/data/stories.json.
 
 export const BLOC_REACTION_TEMPLATES: Record<string, {
   rightShiftPositive: string[];
@@ -993,6 +862,24 @@ export const BLOC_REACTION_TEMPLATES: Record<string, {
   }
 };
 
+// ─── Government approval ──────────────────────────────────────────────────────
+
+/** Fired only when approval crosses a decade band (50 → 49, 40 → 41, …). */
+export const APPROVAL_TEMPLATES: { rising: string[]; falling: string[] } = {
+  rising: [
+    '{gov_party} government approval up {deltaAbs} points to {approval}',
+    'Approval tracker: government climbs {deltaAbs} to {approval}',
+    'Ministers take heart as government approval moves up to {approval}',
+    'Polling: government approval {approval}, up {deltaAbs} on the week',
+  ],
+  falling: [
+    '{gov_party} government approval down {deltaAbs} points to {approval}',
+    'Approval tracker: government slips {deltaAbs} to {approval}',
+    'Ministers under pressure as government approval falls to {approval}',
+    'Polling: government approval {approval}, down {deltaAbs} on the week',
+  ],
+};
+
 // ─── Government-in-power polling headlines ───────────────────────────────────
 
 export const GOVERNMENT_SURGE_TEMPLATES = [
@@ -1076,36 +963,85 @@ export const OPPOSITION_LOSE_TEMPLATES = [
 // ─── Party split, merger, and coalition templates ────────────────────────────────
 
 export const PARTY_SPLIT_TEMPLATES = [
-  "BREAKING: {oldParty} fractures — moderate wing forms {splinter1} led by {leader1}, hardliners form {splinter2} under {leader2}.",
-  "REPORT: Internal tensions split {oldParty} into {splinter1} and {splinter2}.",
-  "SHIFT: {oldParty} polarised into {splinter1} ({leader1}) and {splinter2} ({leader2}).",
-  "CRISIS: {oldParty} collapses into rival factions {splinter1} and {splinter2}.",
-  "DIVORCE: {oldParty}'s ideological wings go separate ways — {splinter1} and {splinter2} emerge.",
-  "SCHISM: {leader2} breaks from {oldParty} to lead new {splinter2}, while {leader1} retains {splinter1}.",
-  "Analysis: The {oldParty} split — winners and losers",
-  "Opinion — {oldParty} was always two parties in one",
-  "REVOLT: {leader2} leads mass defection from {oldParty} to form {splinter2}",
+  "BREAKING: {oldParty} split over {issue} — {splinter1} led by {leader1}, {splinter2} under {leader2}",
+  "REPORT: {oldParty} divided over {issue}: {splinter1} and {splinter2}",
+  "SHIFT: {oldParty} polarised over {issue} into {splinter1} ({leader1}) and {splinter2} ({leader2})",
+  "CRISIS: {oldParty} in crisis over {issue} — {splinter1} and {splinter2} both claim the name",
+  "DIVORCE: the {wing} wing of {oldParty} walks out over {issue}, forming {splinter2}",
+  "SCHISM: {leader2} breaks from {oldParty} over {issue} to lead {splinter2}, while {leader1} holds {splinter1}",
+  "REVOLT: {leader2} leads the {wing} wing out of {oldParty} over {issue}",
+  "Analysis: the {oldParty} split over {issue} — winners and losers",
+  "Opinion — {oldParty} was always two parties in one on {issue}",
+];
+
+export const PARTY_SPLIT_REACTION_TEMPLATES = [
+  "ANALYSIS: the {oldParty} split over {issue} redraws the electoral map",
+  "REACTION: {leader1}'s {splinter1} and {leader2}'s {splinter2} begin fighting for the same voters",
+  "FALLOUT: both {splinter1} and {splinter2} claim the true mantle of {oldParty}",
+  "INSIGHT: the {wing} wing behind {splinter2} now has its own vehicle",
+  "POLLING: strategists expect the {oldParty} vote to scatter between {splinter1} and {splinter2}",
+  "CONTEXT: splits over {issue} have historically cost the parent party a third of its support",
 ];
 
 export const PARTY_BREAKAWAY_TEMPLATES = [
-  "BREAKING: Faction led by {leader} splinters from {oldParty} to form {breakaway}.",
-  "DIVISION: {breakaway} launched by breakaway faction from {oldParty} under {leader}.",
-  "REBELLION: {leader} breaks ranks with {oldParty} to establish {breakaway}.",
-  "SPLIT: Disgruntled {oldParty} members rally behind {leader} as new {breakaway} party takes shape.",
-  "EXODUS: {leader} walks out of {oldParty} to found rival {breakaway} movement.",
-  "BREAKING NEWS: {leader} quits {oldParty}, launches {breakaway} faction",
-  "Analysis: What {breakaway} means for the political landscape",
+  "BREAKING: {leader} quits {oldParty} over {issue} to form {breakaway}",
+  "DIVISION: the {wing} faction under {leader} breaks from {oldParty} over {issue}, launching {breakaway}",
+  "REBELLION: {leader} breaks ranks with {oldParty} over {issue} to establish {breakaway}",
+  "SPLIT: {oldParty} members at odds over {issue} rally behind {leader} as {breakaway} takes shape",
+  "EXODUS: {leader} walks out of {oldParty} over {issue} to found the rival {breakaway}",
+  "BREAKING: {leadPartyLeader} faces a revolt from the {wing} wing as {leader} launches {breakaway}",
+  "Analysis: what {breakaway} means for {oldParty} after the row over {issue}",
+];
+
+export const PARTY_BREAKAWAY_REACTION_TEMPLATES = [
+  "ANALYSIS: {breakaway} threatens to split the {oldParty} vote in the polls",
+  "REACTION: {leadPartyLeader} calls {breakaway} a distraction as {leader} rallies support",
+  "FALLOUT: the row over {issue} raises questions about {oldParty}'s internal discipline",
+  "INSIGHT: the {wing} wing now has a leader and a party of its own",
+  "POLLING: early numbers suggest {breakaway} takes more from {oldParty} than from anyone else",
+];
+
+export const NEW_PARTY_TEMPLATES = [
+  "New political movement: {newPartyName} launches, aimed at {blocName}",
+  "BREAKING: {newLeaderName} founds {newPartyName} to speak for {blocName}",
+  "Discontent with the established parties sparks {newPartyName} under {newLeaderName}",
+  "OUTSIDERS: {newPartyName} enters the race, aimed squarely at {blocName}",
+  "New party {newPartyName} promises a voice for {blocName}",
+  "POLLING GAP: {newLeaderName} launches {newPartyName} where the big parties have left space",
+];
+
+export const NEW_PARTY_REACTION_TEMPLATES = [
+  "ANALYSIS: {newPartyName} could draw votes from across the spectrum if {newLeaderName} gains traction",
+  "REACTION: established parties dismiss {newPartyName} as a protest vote — privately, some are worried",
+  "INSIGHT: the rise of {newPartyName} signals discontent among {blocName} voters",
+  "FALLOUT: {newLeaderName}'s {newPartyName} may struggle for ballot access in key regions",
+  "POLLING: {newPartyName} starts from nothing, but its target voters are the least loyal in the electorate",
 ];
 
 export const PARTY_MERGER_TEMPLATES = [
-  "BREAKING: {party1} and {party2} announce merger to form {merged}, led by {leader}.",
-  "UNITY: {leader} to lead newly merged {merged} after {party1} and {party2} join forces.",
-  "CONSOLIDATION: {party1} and {party2} unite as {merged} in a bid to strengthen their electoral position.",
-  "ALLIANCE: {merged} is born from the union of {party1} and {party2} under {leader}.",
-  "COMBINATION: {party1} absorbs {party2} to create {merged}, with {leader} at the helm.",
-  "FUSION: {merged} emerges as {party1} and {party2} set aside differences to merge.",
-  "Analysis: The {party1}-{party2} merger — a strategic masterstroke?",
+  "BREAKING: {party1} and {party2} announce a merger to form {merged}, led by {leader}",
+  "UNITY: {leader} to lead newly merged {merged} after {party1} and {party2} join forces",
+  "CONSOLIDATION: {party1} and {party2} unite as {merged} to strengthen their electoral position",
+  "ALLIANCE: {merged} is born from the union of {party1} and {party2} under {leader}",
+  "COMBINATION: {party1} absorbs {party2} to create {merged}, with {leader} at the helm",
+  "FUSION: {merged} emerges as {party1} and {party2} set aside their differences",
+  "Analysis: the {party1} and {party2} merger — a strategic masterstroke?",
   "Opinion — {merged} could reshape the race entirely",
+];
+
+/** Used when the merged party keeps the surviving party's name (no rebrand). */
+export const PARTY_ABSORPTION_TEMPLATES = [
+  "BREAKING: {party2} absorbed into {party1}, which keeps its name under {leader}",
+  "UNITY: {party1} absorbs {party2} without a rebrand, {leader} confirms",
+  "{party1} swallows {party2} and keeps its own name, with {leader} in charge",
+  "CONSOLIDATION: {party2} folds into {party1}; no new name, same leader in {leader}",
+];
+
+export const PARTY_MERGER_REACTION_TEMPLATES = [
+  "ANALYSIS: the merger of {party1} and {party2} creates a formidable new electoral force",
+  "REACTION: rival parties voice concern as {merged} consolidates its ground",
+  "INSIGHT: {merged} could dominate if {leader} keeps both factions united",
+  "FALLOUT: members of {party2} who opposed the merger may look for a new home",
 ];
 
 export const COALITION_FORMED_TEMPLATES = [

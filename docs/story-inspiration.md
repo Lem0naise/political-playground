@@ -1,0 +1,13 @@
+# Story research notes
+
+Political Playground uses fictional stories. These records informed the dilemmas and institutions behind selected scenarios. The parties, local details, choices, and outcomes are written for the game.
+
+- **Contractor insolvency** explores who keeps public services running when a major contractor fails. [UK National Audit Office investigation into Carillion’s collapse](https://www.nao.org.uk/press-releases/investigation-into-the-governments-handling-of-the-collapse-of-carillion/)
+- **Freight lockout** draws on the pressure to keep rail freight moving while a dispute goes to arbitration. [Employment and Social Development Canada briefing on rail labour disputes](https://search.open.canada.ca/qpnotes/record/esdc-edsc,L_LSDec2024_003)
+- **Debt matching** uses a dispute over automated debt notices to explore suspension, review, and redress. [Royal Commission into Australia’s Robodebt Scheme](https://robodebt.royalcommission.gov.au/publications/report)
+- **Disputed postal accounts** follows local operators contesting official figures and seeking compensation. [UK Post Office Horizon IT Inquiry](https://www.gov.uk/government/collections/post-office-horizon-it-inquiry)
+- **Retail supplier terms** explores supermarket bargaining power and the conditions faced by suppliers. [Australian Competition and Consumer Commission supermarkets inquiry](https://www.accc.gov.au/about-us/publications/serial-publications/supermarkets-inquiry-2024-25-reports/supermarkets-inquiry-final-report-february-2025)
+- **Winter crossing protocol** draws on the closure of Finland’s eastern border, including the Raja-Jooseppi crossing. [Finnish Government announcement](https://valtioneuvosto.fi/-/1410869/koko-suomen-itaraja-suljetaan?languageId=en_US)
+- **Coalition budget guarantee** uses the risk of a failed parliamentary vote after coalition support frays. [German Bundestag record of the December 2024 confidence vote](https://www.bundestag.de/dokumente/textarchiv/2024/kw47-vertrauensfrage-1030198)
+- **Storm overflow records** draws on how utilities monitor and report discharges. [Environment Agency guidance on storm overflow permits](https://www.gov.uk/government/publications/water-companies-environmental-permits-for-storm-overflows-and-emergency-overflows/water-companies-environmental-permits-for-storm-overflows-and-emergency-overflows)
+- **Runway water tests** explores disputes over water testing and responsibility near a military facility. [US Department of Justice account of the fuel release at Joint Base Pearl Harbor-Hickam](https://www.justice.gov/opa/pr/justice-department-defends-navys-actions-address-fuel-release-joint-base-pearl-harbor-hickam)

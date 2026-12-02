@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const root = process.cwd();
 const errors = [];
+const AXES = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
 
 function readJson(relativePath) {
   const filePath = path.join(root, relativePath);
@@ -24,6 +25,8 @@ const countries = readJson('public/data/countries.json');
 const parties = readJson('public/data/parties.json');
 const events = readJson('public/data/events.json');
 const eventVariables = readJson('public/data/event_variables.json');
+const stories = readJson('public/data/stories.json');
+const partyNames = readJson('public/data/party_names.json');
 
 if (countries) {
   for (const [name, country] of Object.entries(countries)) {
@@ -50,8 +53,7 @@ if (parties) {
       if (typeof party?.colour !== 'string' || !/^#[0-9a-f]{6}$/i.test(party.colour)) {
         errors.push(`parties.json: ${listName}[${index}] has invalid colour`);
       }
-      const axes = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
-      const hasAxes = axes.every((axis) => typeof party?.[axis] === 'number');
+      const hasAxes = AXES.every((axis) => typeof party?.[axis] === 'number');
       const hasValuesArray = Array.isArray(party?.vals) && party.vals.length === 7;
       if (!hasAxes && !hasValuesArray) {
         errors.push(`parties.json: ${listName}[${index}] has invalid values`);
@@ -60,10 +62,202 @@ if (parties) {
   }
 }
 
-if (events) {
+const VALID_ROLES = new Set(['government', 'opposition', 'challenger', 'any']);
+
+// Event categories drive trend weighting and axis targeting in event selection.
+// If almost every event matches almost every axis the weighting is a no-op, so
+// the spread across the deck is treated as a data invariant.
+const EVENT_AXIS_MIN_EVENTS = 10;
+const EVENT_AXIS_MAX_SHARE = 0.65;
+const eventAxisCounts = Object.fromEntries(AXES.map((axis) => [axis, 0]));
+
+if (!Array.isArray(events)) {
+  errors.push('events.json: expected an array of events');
+} else {
   for (const [index, event] of events.entries()) {
     if (!event || !Array.isArray(event.choices) || event.choices.length === 0) {
       errors.push(`events.json: event ${index} has no choices`);
+    }
+    if (event?.role !== undefined && !VALID_ROLES.has(event.role)) {
+      errors.push(`events.json: event ${index} has invalid role ${event.role}`);
+    }
+    if (event?.modern !== undefined && typeof event.modern !== 'boolean') {
+      errors.push(`events.json: event ${index} has an invalid modern setting flag`);
+    }
+    const categories = event?.categories;
+    if (!Array.isArray(categories) || categories.length === 0) {
+      errors.push(`events.json: event ${index} has no categories`);
+    } else {
+      if (categories.length > 3) {
+        errors.push(`events.json: event ${index} has ${categories.length} categories (max 3)`);
+      }
+      const uniqueCategories = new Set(categories);
+      if (uniqueCategories.size !== categories.length) {
+        errors.push(`events.json: event ${index} repeats a category`);
+      }
+      for (const category of uniqueCategories) {
+        if (!AXES.includes(category)) {
+          errors.push(`events.json: event ${index} has unknown category ${category}`);
+        } else {
+          eventAxisCounts[category] += 1;
+        }
+      }
+    }
+    const choices = Array.isArray(event?.choices) ? event.choices : [];
+    for (const [choiceIndex, choice] of choices.entries()) {
+      if (choice?.approval !== undefined && typeof choice.approval !== 'number') {
+        errors.push(`events.json: event ${index} choice ${choiceIndex} has a non-numeric approval`);
+      }
+    }
+  }
+
+  for (const axis of AXES) {
+    const count = eventAxisCounts[axis];
+    if (count < EVENT_AXIS_MIN_EVENTS) {
+      errors.push(
+        `events.json: only ${count} events are tagged ${axis} ` +
+        `(need at least ${EVENT_AXIS_MIN_EVENTS})`
+      );
+    }
+    if (events.length > 0 && count / events.length > EVENT_AXIS_MAX_SHARE) {
+      errors.push(
+        `events.json: ${axis} is on ${Math.round((count / events.length) * 100)}% of events ` +
+        `(max ${Math.round(EVENT_AXIS_MAX_SHARE * 100)}%) — trend weighting stops discriminating`
+      );
+    }
+  }
+}
+
+// ── stories.json ────────────────────────────────────────────────────────────
+const STORY_KINDS = new Set(['crisis', 'scandal', 'economy', 'sport', 'culture', 'foreign', 'disaster', 'policy']);
+/** Tokens the story engine supplies at render time (see storyEngine.RUNTIME_TOKENS). */
+const RUNTIME_TOKENS = new Set([
+  'player_party', 'player_name', 'gov_party', 'gov_list', 'lead_party', 'lead_title',
+  'newspaper', 'role_word', 'junior_partner', 'week', 'approval',
+  'approval_clause', 'country', 'turnout_bloc', 'turnout_drop', 'split_parent', 'split_parties', 'choice_text',
+]);
+const storyTokenPool = new Set([...RUNTIME_TOKENS, ...Object.keys(eventVariables?.generic ?? {})]);
+
+let currentStoryVariables = new Set();
+
+function checkStoryTokens(where, text) {
+  if (typeof text !== 'string') {
+    errors.push(`stories.json: ${where} is not a string`);
+    return;
+  }
+  for (const match of text.matchAll(/\{(\w+)\}/g)) {
+    const token = match[1];
+    if (!storyTokenPool.has(token)) {
+      errors.push(`stories.json: ${where} uses unknown variable {${token}}`);
+    } else if (!RUNTIME_TOKENS.has(token) && !currentStoryVariables.has(token)) {
+      errors.push(`stories.json: ${where} uses undeclared variable {${token}} (add it to the story's variables)`);
+    }
+  }
+}
+
+function checkBeat(where, beat) {
+  if (!beat || !Array.isArray(beat.headlines) || beat.headlines.length === 0) {
+    errors.push(`stories.json: ${where} has no headlines`);
+    return;
+  }
+  for (const [i, headline] of beat.headlines.entries()) checkStoryTokens(`${where}.headlines[${i}]`, headline);
+  for (const group of ['leftHeadlines', 'rightHeadlines', 'details']) {
+    if (beat[group] === undefined) continue;
+    if (!Array.isArray(beat[group])) {
+      errors.push(`stories.json: ${where}.${group} is not an array`);
+      continue;
+    }
+    for (const [i, line] of beat[group].entries()) checkStoryTokens(`${where}.${group}[${i}]`, line);
+  }
+}
+
+if (stories) {
+  const list = Array.isArray(stories.stories) ? stories.stories : null;
+  if (!list) {
+    errors.push('stories.json: missing "stories" array');
+  } else if (list.length < 16) {
+    errors.push(`stories.json: only ${list.length} stories (expected at least 16)`);
+  } else {
+    const ids = new Set();
+    for (const story of list) {
+      const id = story?.id;
+      if (typeof id !== 'string' || !id) {
+        errors.push('stories.json: a story has no id');
+        continue;
+      }
+      if (ids.has(id)) errors.push(`stories.json: duplicate story id ${id}`);
+      ids.add(id);
+      if (typeof story.title !== 'string' || !story.title) errors.push(`stories.json: ${id} has no title`);
+      if (!STORY_KINDS.has(story.kind)) errors.push(`stories.json: ${id} has invalid kind ${story.kind}`);
+      if (!VALID_ROLES.has(story.role ?? 'any')) errors.push(`stories.json: ${id} has invalid role ${story.role}`);
+      if (story.countries !== undefined && (!Array.isArray(story.countries) || !story.countries.length
+        || story.countries.some(country => typeof country !== 'string' || (countries && !Object.hasOwn(countries, country))))) {
+        errors.push(`stories.json: ${id} lists an unknown or invalid country`);
+      }
+      if (story.requires !== undefined && !['coalition', 'pivotal-partner', 'turnout-drop', 'party-split'].includes(story.requires)) {
+        errors.push(`stories.json: ${id} has an unknown campaign requirement`);
+      }
+      for (const axis of story.categories ?? []) {
+        if (!AXES.includes(axis)) errors.push(`stories.json: ${id} has unknown category ${axis}`);
+      }
+      currentStoryVariables = new Set(Array.isArray(story.variables) ? story.variables : []);
+      for (const variable of story.variables ?? []) {
+        if (!storyTokenPool.has(variable)) errors.push(`stories.json: ${id} declares unknown variable {${variable}}`);
+      }
+      for (const [variable, value] of Object.entries(story.fixedVariables ?? {})) {
+        if (!currentStoryVariables.has(variable) || typeof value !== 'string' || !value.trim()) {
+          errors.push(`stories.json: ${id} has invalid fixed variable {${variable}}`);
+        }
+      }
+      if (!Array.isArray(story.beats) || story.beats.length < 4) {
+        errors.push(`stories.json: ${id} needs at least 4 beats`);
+      } else {
+        story.beats.forEach((beat, index) => checkBeat(`${id}.beats[${index}]`, beat));
+      }
+      const climax = story.climax;
+      if (!climax || typeof climax.beat !== 'number') {
+        errors.push(`stories.json: ${id} has no climax beat`);
+      } else if (Array.isArray(story.beats) && (climax.beat < 1 || climax.beat >= story.beats.length)) {
+        errors.push(`stories.json: ${id} climax beat ${climax.beat} is outside its beats`);
+      }
+      const event = climax?.event;
+      if (!event) {
+        errors.push(`stories.json: ${id} has no climax event`);
+      } else {
+        checkStoryTokens(`${id}.climax.title`, event.title);
+        checkStoryTokens(`${id}.climax.description`, event.description);
+        if (!Array.isArray(event.choices) || event.choices.length < 2) {
+          errors.push(`stories.json: ${id} climax event needs at least 2 choices`);
+        }
+        for (const [i, choice] of (event.choices ?? []).entries()) {
+          checkStoryTokens(`${id}.climax.choices[${i}]`, choice.text);
+          if (choice.governmentText) checkStoryTokens(`${id}.climax.choices[${i}].governmentText`, choice.governmentText);
+          if (choice.oppositionText) checkStoryTokens(`${id}.climax.choices[${i}].oppositionText`, choice.oppositionText);
+          if (choice.challengerText) checkStoryTokens(`${id}.climax.choices[${i}].challengerText`, choice.challengerText);
+          if (typeof choice.boost !== 'number') errors.push(`stories.json: ${id} choice ${i} has no numeric boost`);
+          for (const key of Object.keys(choice.effect ?? {})) {
+            if (!AXES.includes(key)) errors.push(`stories.json: ${id} choice ${i} has unknown effect axis ${key}`);
+          }
+        }
+      }
+      if (climax?.choiceAftermath !== undefined) {
+        if (!Array.isArray(climax.choiceAftermath) || climax.choiceAftermath.length !== (event?.choices?.length ?? 0)) {
+          errors.push(`stories.json: ${id} needs one authored aftermath per decision`);
+        } else {
+          climax.choiceAftermath.forEach((beats, index) => {
+            if (!Array.isArray(beats) || !beats.length) errors.push(`stories.json: ${id}.choiceAftermath[${index}] is empty`);
+            else beats.forEach((beat, beatIndex) => checkBeat(`${id}.choiceAftermath[${index}][${beatIndex}]`, beat));
+          });
+        }
+      }
+      for (const stance of ['strong', 'moderate', 'soft']) {
+        const beats = story.aftermath?.[stance];
+        if (!Array.isArray(beats) || beats.length === 0) {
+          errors.push(`stories.json: ${id} aftermath.${stance} is empty`);
+          continue;
+        }
+        beats.forEach((beat, index) => checkBeat(`${id}.aftermath.${stance}[${index}]`, beat));
+      }
     }
   }
 }
@@ -79,6 +273,71 @@ if (countries && eventVariables) {
   }
 }
 
+// ── party_names.json ─────────────────────────────────────────────────────────
+const LEXICON_FIELDS = {
+  modifiers: 5,
+  nouns: 4,
+  themes: 3,
+};
+
+function checkLexicon(where, lexicon) {
+  if (!lexicon || typeof lexicon !== 'object' || Array.isArray(lexicon)) {
+    errors.push(`party_names.json: ${where} is not an object`);
+    return;
+  }
+  for (const [field, minimum] of Object.entries(LEXICON_FIELDS)) {
+    const list = lexicon[field];
+    if (!Array.isArray(list)) {
+      errors.push(`party_names.json: ${where}.${field} is not an array`);
+      continue;
+    }
+    if (list.length < minimum) {
+      errors.push(`party_names.json: ${where}.${field} needs at least ${minimum} entries`);
+    }
+    const seen = new Set();
+    for (const [index, word] of list.entries()) {
+      if (typeof word !== 'string') {
+        errors.push(`party_names.json: ${where}.${field}[${index}] is not a string`);
+        continue;
+      }
+      const trimmed = word.trim();
+      if (!trimmed) errors.push(`party_names.json: ${where}.${field}[${index}] is empty`);
+      else if (trimmed.length < 2 || trimmed.length > 28) {
+        errors.push(`party_names.json: ${where}.${field}[${index}] "${trimmed}" is outside 2–28 characters`);
+      }
+      if (/[{}]/.test(trimmed)) errors.push(`party_names.json: ${where}.${field}[${index}] contains braces`);
+      if (seen.has(trimmed.toLowerCase())) errors.push(`party_names.json: ${where}.${field} has duplicate "${trimmed}"`);
+      seen.add(trimmed.toLowerCase());
+    }
+  }
+  if (lexicon.legacy !== undefined && !Array.isArray(lexicon.legacy)) {
+    errors.push(`party_names.json: ${where}.legacy is not an array`);
+  }
+}
+
+if (partyNames) {
+  if (partyNames.schemaVersion !== 1) {
+    errors.push('party_names.json: schemaVersion must be 1');
+  }
+  checkLexicon('generic', partyNames.generic);
+  const lexicons = partyNames.countries;
+  if (!lexicons || typeof lexicons !== 'object' || Array.isArray(lexicons)) {
+    errors.push('party_names.json: missing "countries" object');
+  } else if (countries) {
+    const countryKeys = new Set(Object.keys(countries));
+    const lexiconKeys = new Set(Object.keys(lexicons));
+    for (const key of countryKeys) {
+      if (!lexiconKeys.has(key)) errors.push(`party_names.json: missing lexicon for ${key}`);
+    }
+    for (const key of lexiconKeys) {
+      if (!countryKeys.has(key)) errors.push(`party_names.json: unknown country ${key}`);
+    }
+    for (const [key, lexicon] of Object.entries(lexicons)) {
+      checkLexicon(key, lexicon);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Data validation failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`- ${error}`);
@@ -91,6 +350,22 @@ if (errors.length > 0) {
     `Data valid: ${Object.keys(countries ?? {}).length} countries, ` +
     `${Object.keys(parties ?? {}).length} party lists / ${partyCount} parties, ` +
     `${(events ?? []).length} events, ` +
-    `${Object.keys(eventVariables?.countrySpecific ?? {}).length} country variable sets.`
+    `${(stories?.stories ?? []).length} story arcs, ` +
+    `${Object.keys(eventVariables?.countrySpecific ?? {}).length} country variable sets, ` +
+    `${Object.keys(partyNames?.countries ?? {}).length} party-name lexicons.`
   );
+  console.log(
+    `Event categories: ${AXES.map((axis) => `${axis} ${eventAxisCounts[axis]}`).join(', ')}`
+  );
+
+  // `--names` prints the raw vocabulary per country so reviewers can eyeball the
+  // flavour without duplicating the name-composition logic here.
+  if (process.argv.includes('--names') && partyNames?.countries) {
+    for (const [country, lexicon] of Object.entries(partyNames.countries)) {
+      console.log(
+        `${country}: ${lexicon.modifiers.join(', ')} | ${lexicon.nouns.join(', ')}` +
+        `${lexicon.themes?.length ? ` | ${lexicon.themes.join(', ')}` : ''}`
+      );
+    }
+  }
 }
