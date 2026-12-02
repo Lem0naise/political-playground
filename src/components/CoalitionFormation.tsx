@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import {
@@ -108,22 +108,31 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
           {available.map(office => {
             const count = positions.filter(position => position === office.name).length;
             const label = formatCabinetPosition(office.name, officeTitle);
+            const selected = count > 0;
+            const tile = `rounded-lg border p-2 ${selected ? 'border-amber-400/70 bg-amber-950/30' : 'border-slate-700 bg-slate-800/50'}`;
+            const title = (
+              <span className="text-sm text-slate-100">{label}
+                <span className="ml-2 text-xs text-slate-400">{office.importance} weight{preferences.includes(office.name) && ' · Priority'}</span>
+              </span>
+            );
             return (
-              <li key={office.name} className={`flex items-center justify-between gap-2 rounded-lg border p-2 ${count ? 'border-amber-400/70 bg-amber-950/30' : 'border-slate-700 bg-slate-800/50'}`}>
-                <span className="text-sm text-slate-100">{label}
-                  <span className="ml-2 text-xs text-slate-400">{office.importance} weight{preferences.includes(office.name) && ' · Priority'}</span>
-                </span>
+              <li key={office.name}>
                 {office.slots > 1 ? (
-                  <div className="flex items-center gap-2">
-                    <button type="button" className={secondary} disabled={!count} aria-label={`Remove ${label}`}
-                      onClick={() => updatePosition(office.name, -1)}>−</button>
-                    <span className="text-sm">{count} / {office.slots}</span>
-                    <button type="button" className={secondary} disabled={count >= office.slots} aria-label={`Add ${label}`}
-                      onClick={() => updatePosition(office.name, 1)}>+</button>
+                  <div className={`flex h-full items-center justify-between gap-2 ${tile}`}>
+                    {title}
+                    <div className="flex items-center gap-2">
+                      <button type="button" className={secondary} disabled={!count} aria-label={`Remove ${label}`}
+                        onClick={() => updatePosition(office.name, -1)}>−</button>
+                      <span className="text-sm">{count} / {office.slots}</span>
+                      <button type="button" className={secondary} disabled={count >= office.slots} aria-label={`Add ${label}`}
+                        onClick={() => updatePosition(office.name, 1)}>+</button>
+                    </div>
                   </div>
                 ) : (
-                  <input type="checkbox" className="size-4 shrink-0 accent-yellow-400" aria-label={label}
-                    checked={count > 0} onChange={event => updatePosition(office.name, event.target.checked ? 1 : -1)} />
+                  <button type="button" className={`h-full min-h-11 w-full cursor-pointer text-left hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-yellow-300 ${tile}`}
+                    aria-pressed={selected} onClick={() => updatePosition(office.name, selected ? -1 : 1)}>
+                    {title}
+                  </button>
                 )}
               </li>
             );
@@ -139,11 +148,25 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   );
 }
 
+function CabinetOfferDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const dialog = useDialogBehavior(onClose);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4" onClick={onClose}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="cabinet-offer-title"
+        className={`${panel} max-h-[90dvh] w-full max-w-xl overflow-auto border border-amber-300/40 shadow-2xl`}
+        onClick={event => event.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function CoalitionFormation() {
   const { state, actions: { negotiate, resumeCampaign, setGamePhase } } = useGame();
   const coalition = state.coalitionState;
   const officeTitle = getHeadOfGovernmentTitle(state.countryData);
   const [editingPartner, setEditingPartner] = useState<number | null>(null);
+  const [dismissedOffer, setDismissedOffer] = useState<CoalitionOffer>();
   const phase = coalition?.negotiationPhase;
   const reviewAt = coalition?.review?.revealAt;
   const automated = phase === 'partner-selection' && !!coalition && !coalition.isPlayerLead && !coalition.offer;
@@ -175,6 +198,11 @@ export default function CoalitionFormation() {
           </header>
           <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={lead} candidates={state.candidates}
             headOfGovernmentTitle={officeTitle} />
+          <section className={panel}>
+            <h2 className="mb-2 font-semibold">Coalition ideology</h2>
+            {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners,
+              Object.fromEntries(state.pollResults.map(result => [result.candidate.party, result.percentage]))), 'inline')}
+          </section>
           <div className="text-center">
             <button type="button" className={primary} onClick={inCampaign ? resumeCampaign : () => setGamePhase('results')}>
               {inCampaign ? 'Return to Campaign' : 'View Final Results'}
@@ -207,7 +235,7 @@ export default function CoalitionFormation() {
         </header>
         <CoalitionStrength coalition={coalition} pollResults={state.pollResults} />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <section className={`${panel} ${handoff ? '' : 'order-2'}`} aria-labelledby="coalition-news-heading">
+          <section className={`${panel} ${handoff ? '' : coalition.isPlayerLead ? 'order-2' : 'lg:order-2'}`} aria-labelledby="coalition-news-heading">
             <h2 id="coalition-news-heading" className="font-semibold">Coalition News</h2>
             <div role="status" aria-atomic="true">
               {latest && (
@@ -230,37 +258,18 @@ export default function CoalitionFormation() {
             )}
           </section>
           <section className={panel}>
-            {offer && offeredPartner ? (
-              <>
-                <h2 className="font-semibold">{offer.final ? 'Final cabinet terms' : `Cabinet offer from ${lead.party}`}</h2>
-                <p className="mt-2 text-sm text-slate-300">
-                  {offeredPartner.party} would receive {Math.round(cabinetWeight(offer.positions) / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.
-                </p>
-                {offerFit && <p className="mt-1 text-sm text-slate-300">
-                  {offerFit.compatibility.toFixed(0)}% policy fit · Biggest disagreement is over {offerFit.issue}.
-                  {offerFit.pivotal && ' Accepting would secure a majority.'}
-                </p>}
-                <ul className="my-3 flex flex-wrap gap-2 text-sm text-slate-100">
-                  {[...new Set(offer.positions)].map(office => {
-                    const count = offer.positions.filter(position => position === office).length;
-                    return <li key={office} className="rounded border border-slate-600 bg-slate-950/40 px-2 py-1">{formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}</li>;
-                  })}
-                </ul>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className={primary} onClick={() => negotiate({ type: 'respond', offer, response: 'accept' })}>Accept offer</button>
-                  {!offer.final && !coalition.isPlayerLead && (
-                    <button type="button" className={secondary} onClick={() => setEditingPartner(offeredPartner.id)}>Counteroffer</button>
-                  )}
-                  <button type="button" className={secondary} onClick={() => negotiate({ type: 'respond', offer, response: 'decline' })}>Decline</button>
-                </div>
-              </>
-            ) : !handoff ? (
+            {!handoff ? (
               <>
                 <h2 className="font-semibold">{coalition.isPlayerLead ? 'Potential Partners' : 'Remaining Parties'}</h2>
                 <p className="mt-1 text-sm text-slate-300">{Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.</p>
                 {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && <p className="mt-1 text-xs text-slate-400">
                   If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.
                 </p>}
+                {offer && offeredPartner && dismissedOffer === offer && (
+                  <button type="button" className={`mt-3 ${primary}`} onClick={() => setDismissedOffer(undefined)}>
+                    View cabinet offer
+                  </button>
+                )}
                 {phase === 'reviewing' && <p className="mt-2 text-sm text-amber-200">The parties are reviewing the terms.</p>}
                 <ul className="mt-3 max-h-96 space-y-2 overflow-auto">
                   {coalition.availablePartners.map(partner => {
@@ -294,6 +303,32 @@ export default function CoalitionFormation() {
           </section>
         </div>
       </div>
+      {offer && offeredPartner && dismissedOffer !== offer && !editorPartner && (
+        <CabinetOfferDialog onClose={() => setDismissedOffer(offer)}>
+          <h2 id="cabinet-offer-title" className="newspaper-header text-2xl font-bold">{offer.final ? 'Final cabinet terms' : `Cabinet offer from ${lead.party}`}</h2>
+          <p className="mt-2 text-sm text-slate-300">
+            {offeredPartner.party} would receive {Math.round(cabinetWeight(offer.positions) / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.
+          </p>
+          {offerFit && <p className="mt-1 text-sm text-slate-300">
+            {offerFit.compatibility.toFixed(0)}% policy fit · Biggest disagreement is over {offerFit.issue}.
+            {offerFit.pivotal && ' Accepting would secure a majority.'}
+          </p>}
+          <ul className="my-3 flex flex-wrap gap-2 text-sm text-slate-100">
+            {[...new Set(offer.positions)].map(office => {
+              const count = offer.positions.filter(position => position === office).length;
+              return <li key={office} className="rounded border border-slate-600 bg-slate-950/40 px-2 py-1">{formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}</li>;
+            })}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-700 pt-4">
+            <button type="button" className={primary} onClick={() => negotiate({ type: 'respond', offer, response: 'accept' })}>Accept offer</button>
+            {!offer.final && !coalition.isPlayerLead && (
+              <button type="button" className={secondary} onClick={() => setEditingPartner(offeredPartner.id)}>Counteroffer</button>
+            )}
+            <button type="button" className={secondary} onClick={() => negotiate({ type: 'respond', offer, response: 'decline' })}>Decline</button>
+            <button type="button" className={secondary} onClick={() => setDismissedOffer(offer)}>Review later</button>
+          </div>
+        </CabinetOfferDialog>
+      )}
       {editorPartner && (canPropose || offer?.partnerId === editorPartner.id) && (
         <PackageEditor coalition={coalition} partner={editorPartner} pollResults={state.pollResults} officeTitle={officeTitle}
           initial={offer?.positions} offer={offer} onClose={() => setEditingPartner(null)}

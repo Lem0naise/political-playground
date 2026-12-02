@@ -96,9 +96,9 @@ export default function PartyEditor({ party, editing, onChange, onGenerateLeader
             </label>
           ))}
         </div>
-        <label className="mt-4 flex items-start gap-2">
+        <label className="mt-4 flex cursor-pointer rounded-lg border border-slate-600 p-3 has-checked:border-yellow-400 has-checked:bg-yellow-400/10 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
           <input
-            type="checkbox" className="mt-1 size-4 shrink-0 accent-yellow-400"
+            type="checkbox" className="sr-only"
             checked={(party.nascent_penalty ?? 0) > 0}
             onChange={event => onChange({ ...party, nascent_penalty: event.target.checked ? 20000 : 0 })}
           />

@@ -140,7 +140,6 @@ export interface StoryPickContext {
   recentIds: string[];
   govParties: string[];
   trendAxes: PoliticalValueKey[];
-  targetedAxis: PoliticalValueKey | null;
   ambientSignals: AmbientSignals;
 }
 
@@ -338,7 +337,6 @@ export function pickStoryDefinition(
   const weights = candidates.map(def => {
     let weight = 1;
     if (def.categories.some(cat => ctx.trendAxes.includes(cat))) weight *= 4;
-    if (ctx.targetedAxis && def.categories.includes(ctx.targetedAxis)) weight *= 6;
     if (def.kind === 'economy' && ctx.ambientSignals.economicAnxiety > 1.4) weight *= 3;
     if (def.kind === 'culture' && ctx.ambientSignals.polarization) weight *= 2.5;
     if (def.role === ctx.role) weight *= 2;

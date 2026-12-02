@@ -5,6 +5,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
   applyTrendStep,
+  scheduleIdeologyEffects,
   conductPoll,
   refreshVoterBlocs,
   decayTrendMomentum,
@@ -66,6 +67,7 @@ import { getEventDeck } from '@/lib/eventDeck';
 import { matchesCampaignSetting } from '@/lib/campaignSetting';
 import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { checkGovernmentConfidence, enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
+import { getCampaignPolicy, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
 
 export { substituteNewsVariables };
@@ -853,6 +855,17 @@ export function calculateNextPollState(state: GameState): GameState {
   });
   // --- END: Gradual ideology drift for non-player parties ---
 
+  const policy = getCampaignPolicy(state.pendingPolicyId);
+  const announcingParty = policy ? activeCandidates.find(party => party.is_player) : undefined;
+  const policyNews = policy && announcingParty
+    ? newsItem(`${policy.title} — new pledge from ${announcingParty.party}`, {
+        id: `policy:${nextPollNum}:${policy.id}`, category: 'policy', priority: 'critical',
+      })
+    : undefined;
+  if (policy && announcingParty) {
+    scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
+  }
+
   // --- BEGIN: Process event-driven ideology drifts (player + any candidate) ---
   // Event drifts are multi-axis IdeologyDrift[] on each candidate, applied over
   // EVENT_DRIFT_WEEKS. This is the same tick-down pattern as the AI ideologyDrift
@@ -1083,7 +1096,6 @@ export function calculateNextPollState(state: GameState): GameState {
       govParties: govPartiesLive,
       recentIds: recentStoryIds,
       trendAxes: activeTrends.map(trend => trend.valueKey),
-      targetedAxis: state.targetedAxis ?? null,
       ambientSignals,
     });
     if (definition) {
@@ -1117,20 +1129,14 @@ export function calculateNextPollState(state: GameState): GameState {
   const eventItems: NewsItem[] = [];
   const recentEventTitles = [...(state.recentEventTitles ?? [])];
   const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
-  const pickDeckEvent = (trendWeight: number, targetedAxis?: GameState['targetedAxis']) => {
+  const pickDeckEvent = (trendWeight: number) => {
     const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole) && matchesCampaignSetting(event, state.country));
     const unused = deck.filter(event => !recentEventTitles.includes(event.title));
     const pool = unused.length > 0 ? unused : deck;
     const weights = pool.map(event =>
       event.categories?.some(category => activeTrendAxes.has(category)) ? trendWeight : 1
     );
-    let event = pickWeighted(pool, weights);
-    if (targetedAxis) {
-      for (let retry = 0; event && retry < 7 && !event.categories?.includes(targetedAxis); retry++) {
-        event = pickWeighted(pool, weights);
-      }
-    }
-    return event;
+    return pickWeighted(pool, weights);
   };
   const renderDeckEvent = (event: Event) => instantiateEvent(event, state.eventVariables, state.country, {
     gov_party: govPartiesLive[0] ?? 'the government',
@@ -1159,7 +1165,7 @@ export function calculateNextPollState(state: GameState): GameState {
   } else if (isCampaignWeek && !openingFormation && !caretaker) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
-      const chosen = pickDeckEvent(8, state.targetedAxis);
+      const chosen = pickDeckEvent(8);
       if (chosen) {
         recentEventTitles.push(chosen.title);
         const instantiated = renderDeckEvent(chosen);
@@ -1221,6 +1227,7 @@ export function calculateNextPollState(state: GameState): GameState {
     week: nextPollNum,
     priority: [
       ...(electionNews ? [electionNews] : []),
+      ...(policyNews ? [policyNews] : []),
       ...(state.pendingNews ?? []).map(item => ({ ...item })),
       ...splitNews.map(text => newsItem(text, { priority: 'critical', category: 'dissolution' })),
       ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
@@ -1247,6 +1254,8 @@ export function calculateNextPollState(state: GameState): GameState {
     candidates: freshCandidates,
     playerCandidate: syncedPlayerCandidate,
     currentPoll: nextPollNum,
+    pendingPolicyId: undefined,
+    policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
     previousPollResults: newPreviousResults,
     politicalNews: sortedPoliticalNews,

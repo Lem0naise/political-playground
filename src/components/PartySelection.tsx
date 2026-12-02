@@ -39,10 +39,10 @@ export default function PartySelection({ catalog, checkedLists, onToggle, onAppl
           <legend className="sr-only">Available rosters</legend>
           <div className="grid max-h-72 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
             {lists.map(([key, parties]) => (
-              <label key={key} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-600 bg-slate-900 p-3 has-checked:border-yellow-400/80">
+              <label key={key} className="flex cursor-pointer items-start rounded-lg border border-slate-600 bg-slate-900 p-3 has-checked:border-yellow-400/80 has-checked:bg-yellow-400/10 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
                 <input
                   type="checkbox" checked={checkedLists.includes(key)} onChange={() => onToggle(key)}
-                  className="mt-1 size-4 shrink-0 accent-yellow-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
+                  className="sr-only"
                 />
                 <span className="min-w-0">
                   <span className="block font-semibold text-slate-100">{key} <span className="ml-1 text-xs font-normal text-slate-400">· {parties.length}</span></span>

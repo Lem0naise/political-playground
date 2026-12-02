@@ -5,12 +5,14 @@ import { EventChoice, VALUES, PoliticalValueKey, STANDING_PER_POINT } from '@/ty
 import PollResults from './PollResults';
 import EventModal from './EventModal';
 import PollingGraphModal from './PollingGraphModal';
+import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
 import NewsFeed from './NewsFeed';
 import { getEventDeckStatus } from '@/lib/eventDeck';
 import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
+import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
@@ -27,6 +29,9 @@ export default function CampaignView() {
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
   const [showPollingGraph, setShowPollingGraph] = useState(false);
+  const [showPolicyDialog, setShowPolicyDialog] = useState(false);
+  const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
+  const canAnnounce = canQueueCampaignPolicy(state);
 
   // Events are chosen by the reducer (`calculateNextPollState`) so they survive
   // save/load and stay linked to the story that caused them. The component only
@@ -63,16 +68,16 @@ export default function CampaignView() {
   const progressPercent = electionWeek > 1
     ? Math.max(0, Math.min(100, ((state.currentPoll - 1) / (electionWeek - 1)) * 100))
     : 0;
-  const canViewPollingGraph = state.pollingHistory.length > 0;
+  const canViewPollingGraph = state.pollingHistory.length > 0 || !!state.governmentTenures?.length;
 
-  const AXIS_LABELS: Record<PoliticalValueKey, { label: string; low: string; high: string }> = {
-    prog_cons: { label: 'Prog ↔ Cons', low: 'Progressive', high: 'Conservative' },
-    nat_glob: { label: 'Nat ↔ Glob', low: 'Nationalist', high: 'Globalist' },
-    env_eco: { label: 'Env ↔ Eco', low: 'Environmental', high: 'Economic' },
-    soc_cap: { label: 'Soc ↔ Cap', low: 'Socialist', high: 'Capitalist' },
-    pac_mil: { label: 'Pac ↔ Mil', low: 'Pacifist', high: 'Militarist' },
-    auth_ana: { label: 'Auth ↔ Ana', low: 'Authoritarian', high: 'Anarchist' },
-    rel_sec: { label: 'Rel ↔ Sec', low: 'Religious', high: 'Secular' },
+  const AXIS_LABELS: Record<PoliticalValueKey, { low: string; high: string }> = {
+    prog_cons: { low: 'Progressive', high: 'Conservative' },
+    nat_glob: { low: 'Nationalist', high: 'Globalist' },
+    env_eco: { low: 'Environmental', high: 'Economic' },
+    soc_cap: { low: 'Socialist', high: 'Capitalist' },
+    pac_mil: { low: 'Pacifist', high: 'Militarist' },
+    auth_ana: { low: 'Authoritarian', high: 'Anarchist' },
+    rel_sec: { low: 'Religious', high: 'Secular' },
   };
 
   // The single biggest shift in the public mood since launch, as a short label.
@@ -280,45 +285,23 @@ export default function CampaignView() {
                 canViewGraph={canViewPollingGraph}
               />
 
-              <div className="mt-3 border-t border-slate-600 pt-3">
-                <div className="text-[10px] sm:text-xs text-slate-400 uppercase tracking-wider mb-2 text-center">
-                  Campaign Focus
+              {state.currentPoll > 0 && state.playerCandidate && (
+                <div className="mt-3 border-t border-slate-600 pt-3">
+                  <button type="button" className="setup-secondary w-full aria-disabled:opacity-50" aria-disabled={!canAnnounce}
+                    onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
+                    Announce a policy
+                  </button>
+                  {queuedPolicy ? (
+                    <p role="status" className="mt-2 text-sm text-slate-300">
+                      Scheduled for week {state.currentPoll + 1} · {queuedPolicy.title}
+                    </p>
+                  ) : !!state.policyCooldown && (
+                    <p className="mt-2 text-sm text-slate-400">
+                      Schedule another in {state.policyCooldown} {state.policyCooldown === 1 ? 'week' : 'weeks'}.
+                    </p>
+                  )}
                 </div>
-                {state.targetingCooldown && state.targetingCooldown > 0 ? (
-                  <div className="text-[10px] sm:text-xs text-slate-500 text-center italic">
-                    {state.targetingCooldown} week{state.targetingCooldown !== 1 ? 's' : ''} until available
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex flex-wrap gap-1 justify-center">
-                      {VALUES.map(axis => {
-                        const ax = AXIS_LABELS[axis];
-                        const isTargeted = state.targetedAxis === axis;
-                        return (
-                          <button
-                            key={axis}
-                            onClick={() => actions.setTargetedAxis(isTargeted ? null : axis)}
-                            aria-pressed={isTargeted}
-                            className={`text-[10px] sm:text-xs px-2 py-1 rounded-full border transition-all duration-200 ${
-                              isTargeted
-                                ? 'border-yellow-400 bg-yellow-900/40 text-yellow-200 font-bold'
-                                : 'border-slate-600 bg-slate-800/40 text-slate-400 hover:border-slate-500 hover:text-slate-300'
-                            }`}
-                            title={isTargeted ? `Targeting: ${ax.low} ↔ ${ax.high}` : `Target ${ax.low} ↔ ${ax.high} events`}
-                          >
-                            {ax.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {state.targetedAxis && (
-                      <div className="text-[9px] text-yellow-400/70 text-center mt-1.5 italic">
-                        Events about {AXIS_LABELS[state.targetedAxis].label} are more likely
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -351,6 +334,10 @@ export default function CampaignView() {
         </div>
 
       </div>
+      {showPolicyDialog && canAnnounce && (
+        <PolicyAnnouncementDialog publicationWeek={state.currentPoll + 1} onQueue={actions.queuePolicy}
+          onClose={() => setShowPolicyDialog(false)} />
+      )}
       <PollingGraphModal
           open={showPollingGraph}
           onClose={() => setShowPollingGraph(false)}

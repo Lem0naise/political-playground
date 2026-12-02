@@ -9,6 +9,12 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.0.0',
     date: '2026-12-02',
     changes: [
+      'Government history ranks heads of government by time in office and preserves historical party colours and coalition ideology.',
+      'Added government and leadership history, and marked elections and government changes on multi-term graphs.',
+      'Cabinet offers open in a dialog, completed coalitions show their ideology, and Continue Playing appears at the top of results.',
+      'Policy announcements now have a 12-week cooldown. Select policies, parties, rosters, and cabinet positions directly on their tiles.',
+      'Event choices and policy announcements spread their ideology shifts over four polls.',
+      'Announce a policy to commit to a new position on any issue. It goes public the following week and shifts your ideology over time.',
       'Added deletion for older browser saves and limited new campaign selection to locations with voter blocs.',
       'Autosave records an event decision and the resulting poll together, and reuses the electorate stored in the browser.',
       'Opening coalition talks use the parties that contested the poll. Election results reflect who actually joins the government.',

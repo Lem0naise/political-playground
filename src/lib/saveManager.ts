@@ -4,6 +4,8 @@ import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
+import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
+
 export const SAVE_VERSION = '3.0';
 
 export interface SaveGame {
@@ -192,6 +194,35 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : undefined,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
+        campaignTerm: typeof base.campaignTerm === 'number' && Number.isSafeInteger(base.campaignTerm) && base.campaignTerm > 0
+            ? base.campaignTerm : (Array.isArray(base.pastPollingTerms) ? Math.min(5, base.pastPollingTerms.length) : 0) + 1,
+        completedCampaignWeeks: typeof base.completedCampaignWeeks === 'number' && Number.isSafeInteger(base.completedCampaignWeeks)
+            ? Math.max(0, base.completedCampaignWeeks)
+            : (Array.isArray(base.pastPollingTerms) ? base.pastPollingTerms.slice(-5).reduce((weeks, term) => {
+                const final = isRecord(term) && Array.isArray(term.polls) ? term.polls.at(-1) : undefined;
+                return weeks + (isRecord(final) && typeof final.week === 'number' && Number.isSafeInteger(final.week)
+                    ? Math.max(0, final.week) : 0);
+            }, 0) : 0),
+        governmentTenures: Array.isArray(base.governmentTenures) ? base.governmentTenures.filter(entry =>
+            isRecord(entry) && Number.isSafeInteger(entry.term) && Number.isSafeInteger(entry.week)
+            && typeof entry.caretaker === 'boolean'
+            && Array.isArray(entry.parties) && entry.parties.every(party => typeof party === 'string')
+            && [entry.head, entry.deputy].every(leader => leader === undefined
+                || (isRecord(leader) && typeof leader.name === 'string' && typeof leader.party === 'string'))
+        ).map(entry => {
+            const colours = isRecord(entry.partyColours) ? entry.partyColours : {};
+            const parties = entry.parties as string[];
+            const partyColours = Object.fromEntries(parties.flatMap(party => {
+                const historical = Object.hasOwn(colours, party) ? colours[party] : undefined;
+                const colour = typeof historical === 'string' && /^#[0-9a-f]{6}$/i.test(historical)
+                    ? historical : candidates.find(candidate => candidate.party === party)?.colour;
+                return typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour) ? [[party, colour]] : [];
+            }));
+            const ideology = Array.isArray(entry.ideology) && entry.ideology.length === VALUES.length
+                && entry.ideology.every((value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 100)
+                ? entry.ideology : undefined;
+            return { ...entry, partyColours, ideology };
+        }) as GameState['governmentTenures'] : [],
         pastPollingTerms: Array.isArray(base.pastPollingTerms)
             ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
                 && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5) as GameState['pastPollingTerms']
@@ -208,8 +239,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetedBlocId: typeof base.targetedBlocId === 'string' ? base.targetedBlocId : null,
         targetingStartWeek: typeof base.targetingStartWeek === 'number' ? base.targetingStartWeek : null,
         targetingWeeksActive: typeof base.targetingWeeksActive === 'number' ? base.targetingWeeksActive : 0,
-        targetedAxis: typeof base.targetedAxis === 'string' ? base.targetedAxis as GameState['targetedAxis'] : null,
-        targetingCooldown: typeof base.targetingCooldown === 'number' ? base.targetingCooldown : 0,
+        pendingPolicyId: phase === 'campaign' && currentPoll > 0 ? getCampaignPolicy(base.pendingPolicyId)?.id : undefined,
+        policyCooldown: typeof base.policyCooldown === 'number' && Number.isSafeInteger(base.policyCooldown)
+            ? Math.max(0, Math.min(POLICY_COOLDOWN_POLLS, base.policyCooldown)) : 0,
         pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null,
         pendingEventContext: (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
         recentPartySplit: normalizeRecentPartySplit(base.recentPartySplit, currentPoll),
