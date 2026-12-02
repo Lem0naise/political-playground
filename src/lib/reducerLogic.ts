@@ -371,6 +371,8 @@ export function calculateNextPollState(state: GameState): GameState {
     newPreviousResults[result.candidate.party] = result.percentage;
   });
 
+  const openingFormation = nextPollNum === 2 && !state.incumbentGovernment?.length && !state.governmentCollapse;
+
   // --- BEGIN: Check for AI Leadership Changes ---
   let activeCandidates = candidates;
   let leadershipNews: string[] = [];
@@ -399,7 +401,11 @@ export function calculateNextPollState(state: GameState): GameState {
       governmentShock += resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
       if (resignation.party === governmentAtPoll[0]) headResignation = resignation;
     }
+  }
 
+  // Give the opening mandate to the roster that actually contested its ballot.
+  // Structural changes can start once government formation is settled.
+  if (nextPollNum < electionWeek && !openingFormation) {
     // --- BEGIN: Check for Party Dissolution ---
     if (!state.governmentCollapse) {
       const dissolutionResult = checkForPartyDissolution(
@@ -946,7 +952,6 @@ export function calculateNextPollState(state: GameState): GameState {
 
   const syncedPlayerCandidate = freshCandidates.find(c => c.is_player) ?? candidates.find(c => c.is_player) ?? state.playerCandidate;
 
-  const openingFormation = nextPollNum === 2 && !state.incumbentGovernment?.length && !state.governmentCollapse;
 
   // ─── Role and government approval ─────────────────────────────────────────
   let govPartiesLive = getGovernmentParties({

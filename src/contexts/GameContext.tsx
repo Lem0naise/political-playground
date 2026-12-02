@@ -10,7 +10,8 @@ import {
   resetEngineState,
   snapshotInitialChoices,
   scheduleNextTrendPoll,
-  checkPostElectionLeadershipChanges
+  checkPostElectionLeadershipChanges,
+  pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { formationApprovalPenalty } from '@/lib/coalitionEngine';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
@@ -262,7 +263,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialMoodValues: { ...state.countryData.vals }
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
-      snapshotInitialChoices();
+      snapshotInitialChoices(candidates);
       return nextState;
 
     case 'NEXT_POLL':
@@ -275,9 +276,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return calculateNextPollState(stateWithCooldown);
 
     case 'HANDLE_EVENT':
-      if (!state.playerCandidate) return state;
+      if (!state.playerCandidate || state.pendingPlayerEvent !== action.payload.event
+        || !state.pendingPlayerEvent.choices.includes(action.payload.choice)) return state;
       const change = action.payload.choice.internalAction;
-      if (change?.type === 'CHANGE_LEADER' && state.pendingPlayerEvent !== action.payload.event) return state;
 
       // Create a deep-enough copy of the player candidate to modify
       const updatedPlayerCandidate = cloneCandidate(state.playerCandidate);
@@ -285,9 +286,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const actorRole = getPlayerRole(state);
       const govParties = getGovernmentParties(state);
       if (change?.type === 'CALL_SNAP_ELECTION') {
-        if (govParties[0] !== state.playerCandidate.party || state.pendingEventContext?.source !== 'crisis'
-          || state.pendingPlayerEvent !== action.payload.event
-          || !state.pendingPlayerEvent.choices.includes(action.payload.choice)) return state;
+        if (govParties[0] !== state.playerCandidate.party || state.pendingEventContext?.source !== 'crisis') return state;
         const snapElection = callSnapElection(state, {
           party: state.playerCandidate.party,
           leader: state.playerCandidate.name,
@@ -564,40 +563,33 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         const govType = governmentParties.length > 1 ? "coalition government"
           : isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
             ? "minority government" : "government";
-        let headline = "";
         if (previousGov && previousGov.length > 0) {
           if (previousGov[0] !== newLeadParty) {
             const changeTemplates = [
-              `BREAKING: ${previousGov[0]} government falls, ${newLeadParty} forms new ${govDescriptor} ${govType}`,
-              `BREAKING: ${newLeadParty} ousts ${previousGov[0]} to form new ${govDescriptor} ${govType}`,
-              `BREAKING: Power shift as ${newLeadParty} replaces ${previousGov[0]} administration with new ${govDescriptor} ${govType}.`,
-              `BREAKING: ${newLeadParty} takes control from ${previousGov[0]} in new ${govDescriptor} ${govType}`
+              `BREAKING: ${previousGov[0]} government falls, with ${newLeadParty} set to lead`,
+              `BREAKING: ${newLeadParty} to form a new ${govDescriptor} ${govType} after ${previousGov[0]} loses office`,
+              `BREAKING: Power shifts from ${previousGov[0]} to ${newLeadParty} after election.`,
+              `BREAKING: ${previousGov[0]} hands power to ${newLeadParty} after election`
             ];
-            govNews.push(changeTemplates[Math.floor(Math.random() * changeTemplates.length)]);
-            govNews.push(changeTemplates[Math.floor(Math.random() * changeTemplates.length)]);
-            govNews.push(changeTemplates[Math.floor(Math.random() * changeTemplates.length)]);
+            govNews.push(...pickDistinctTemplates(changeTemplates, 3));
 
           } else {
             const continueTemplates = [
               `BREAKING: ${newLeadParty}'s ${govDescriptor} ${govType} survives election`,
-              `BREAKING: ${newLeadParty} secures another term in power with ${govDescriptor} administration`,
-              `BREAKING: ${newLeadParty} retains control with ${govDescriptor} ${govType}`,
-              `BREAKING: ${newLeadParty} continues to govern with ${govDescriptor} ${govType}`
+              `BREAKING: Another term in power for ${newLeadParty} as plans for the administration take shape`,
+              `BREAKING: No change of leadership as a new term begins for ${newLeadParty}`,
+              `BREAKING: ${newLeadParty} to lead a new ${govDescriptor} ${govType} for another term`
             ];
-            govNews.push(continueTemplates[Math.floor(Math.random() * continueTemplates.length)]);
-            govNews.push(continueTemplates[Math.floor(Math.random() * continueTemplates.length)]);
-            govNews.push(continueTemplates[Math.floor(Math.random() * continueTemplates.length)]);
+            govNews.push(...pickDistinctTemplates(continueTemplates, 3));
           }
         } else {
           const initialTemplates = [
-            `BREAKING: ${newLeadParty} forms new ${govDescriptor} ${govType}`,
-            `BREAKING: ${newLeadParty} takes office to lead new ${govDescriptor} administration`,
-            `BREAKING: New era begins as ${newLeadParty} forms ${govDescriptor} ${govType}`,
-            `BREAKING: ${newLeadParty} successfully forms ${govDescriptor} ${govType}`
+            `BREAKING: ${newLeadParty} to form a new ${govDescriptor} ${govType}`,
+            `BREAKING: New ${govDescriptor} administration takes office under ${newLeadParty}`,
+            `BREAKING: New era begins with ${newLeadParty} in office`,
+            `BREAKING: New ${govType} confirmed under ${newLeadParty}`
           ];
-          govNews.push(initialTemplates[Math.floor(Math.random() * initialTemplates.length)]);
-          govNews.push(initialTemplates[Math.floor(Math.random() * initialTemplates.length)]);
-          govNews.push(initialTemplates[Math.floor(Math.random() * initialTemplates.length)]);
+          govNews.push(...pickDistinctTemplates(initialTemplates, 3));
         }
 
       }
@@ -619,7 +611,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           category: 'government',
           id: `gov-formation:${governmentParties[0] ?? 'none'}:${index}`,
         })),
-        ...postElecChanges.news.map((text, index) => newsItem(text, {
+        ...[...new Set(postElecChanges.news)].map((text, index) => newsItem(text, {
           priority: 'critical',
           category: 'leadership',
           id: `post-election:${governmentParties[0] ?? 'none'}:${index}`,
@@ -776,9 +768,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   // Run the reducer once per action, outside React's reducer path. The poll
   // pipeline calls impure engine functions (polling, trends, party lifecycle),
   // and React StrictMode double-invokes reducer functions in development.
-  const apply = useCallback((action: GameAction) => {
+  const apply = useCallback((action: GameAction, followUp?: GameAction) => {
     const previous = stateRef.current;
-    const next = gameReducer(previous, action);
+    const reduced = gameReducer(previous, action);
+    const next = followUp && reduced !== previous ? gameReducer(reduced, followUp) : reduced;
     stateRef.current = next;
     setState(next);
     if (next !== previous && isCampaignPhase(next.phase)
@@ -821,7 +814,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, [apply]),
 
     handleEvent: useCallback((event: Event, choice: EventChoice) => {
-      apply({ type: 'HANDLE_EVENT', payload: { event, choice } });
+      const followUp = stateRef.current.currentPoll === 0 ? 'START_CAMPAIGN' : 'NEXT_POLL';
+      apply({ type: 'HANDLE_EVENT', payload: { event, choice } }, { type: followUp });
     }, [apply]),
 
     resetGame: useCallback(() => {

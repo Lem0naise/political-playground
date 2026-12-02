@@ -11,6 +11,7 @@ interface SaveSession {
   writing: boolean;
   conflict: boolean;
   pending?: SaveGame;
+  savedElectorate?: GameState['votingData'];
 }
 
 export function useCampaignAutosave() {
@@ -37,8 +38,8 @@ export function useCampaignAutosave() {
       if (!session.current) attach(crypto.randomUUID(), 0);
       const current = session.current!;
       if (current.conflict) return;
-      // The next action can mutate voter memory while IndexedDB is opening or writing.
-      current.pending = structuredClone(captureSave(state));
+      // Polls replace voter memory and work on copies of the previous game state.
+      current.pending = captureSave(state);
       setStatus('saving');
       if (current.writing) return;
       current.writing = true;
@@ -56,7 +57,7 @@ export function useCampaignAutosave() {
               id: current.id, revision: current.revision + 1,
               country: gameState.country, party: gameState.playerCandidate?.party ?? '',
               week: gameState.currentPoll, phase: gameState.phase, savedAt: Date.now(),
-            }, snapshot);
+            }, snapshot, current.savedElectorate !== gameState.votingData);
             if (!saved) {
               current.conflict = true;
               current.pending = undefined;
@@ -64,6 +65,7 @@ export function useCampaignAutosave() {
               break;
             }
             current.revision++;
+            current.savedElectorate = gameState.votingData;
             window.dispatchEvent(new Event(CAMPAIGN_SAVED));
             if (!current.pending) report('saved');
           } catch {

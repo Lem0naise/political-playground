@@ -10,7 +10,6 @@ import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { getPlayerRole } from '@/lib/roleEngine';
 
 export default function ResultsView() {
   const { state, actions } = useGame();
@@ -56,9 +55,12 @@ export default function ResultsView() {
 
   const playerResult = sortedResults.find(r => r.candidate.is_player);
   const playerPosition = sortedResults.findIndex(r => r.candidate.is_player) + 1;
-  const playerWon = playerResult?.candidate === winner.candidate;
 
   const needsCoalition = sortedResults[0].percentage <= MAJORITY_THRESHOLD;
+  const talksPending = needsCoalition && !coalitionComplete;
+  const incomingGovernment = coalitionComplete
+    ? state.coalitionState!.coalitionPartners
+    : talksPending ? [] : [sortedResults[0].candidate];
   const canViewPollingGraph = state.pollingHistory.length > 0;
 
   const getOrdinalSuffix = (num: number) => {
@@ -102,7 +104,8 @@ export default function ResultsView() {
           <div className="text-center">
             <h2 className={`campaign-status text-xl sm:text-2xl font-bold mb-3 ${needsCoalition ? 'text-orange-400' : 'text-yellow-400'
               }`}>
-              {coalitionComplete ? 'COALITION GOVERNMENT' : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
+              {coalitionComplete ? incomingGovernment.length > 1 ? 'COALITION GOVERNMENT' : 'MINORITY GOVERNMENT'
+                : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
             </h2>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <div
@@ -187,37 +190,22 @@ export default function ResultsView() {
 
         {/* Player Performance */}
         {playerResult && (() => {
-          // Was the player governing, and did they keep it?
           const wasInGovernment = (state.incumbentGovernment ?? []).includes(playerResult.candidate.party);
-          const role = getPlayerRole(state);
-          const verdict = playerWon
-            ? (wasInGovernment ? 'GOVERNMENT RETURNED' : 'YOU TAKE OFFICE')
-            : (wasInGovernment ? 'GOVERNMENT DEFEATED' : 'OPPOSITION HOLDS');
-          const verdictColour = playerWon
-            ? 'text-green-400'
-            : wasInGovernment
-              ? 'text-red-400'
-              : playerPosition <= 3
-                ? 'text-blue-400'
-                : 'text-slate-400';
+          const willGovern = incomingGovernment.some(party => party.id === playerResult.candidate.id);
+          const verdict = talksPending
+            ? playerPosition === 1 ? 'LARGEST PARTY' : 'COALITION TALKS AHEAD'
+            : willGovern ? wasInGovernment ? 'YOU REMAIN IN GOVERNMENT' : 'YOU TAKE OFFICE'
+              : wasInGovernment ? 'YOU LEAVE GOVERNMENT' : 'YOU ARE IN OPPOSITION';
+          const lostOffice = wasInGovernment && !willGovern && !talksPending;
+          const verdictStyle = willGovern ? 'border-green-500 text-green-400'
+            : lostOffice ? 'border-red-500 text-red-400' : 'border-blue-500 text-blue-400';
           return (
-          <div className={`bg-slate-800 border rounded-lg p-3 ${playerWon
-            ? 'border-green-500'
-            : wasInGovernment
-              ? 'border-red-500'
-              : playerPosition <= 3
-                ? 'border-blue-500'
-                : 'border-slate-600'
-            }`}>
-            <h3 className={`campaign-status text-lg font-bold mb-2 ${verdictColour}`}>
+          <div className={`bg-slate-800 border rounded-lg p-3 ${verdictStyle}`}>
+            <h3 className="campaign-status text-lg font-bold mb-2">
               {verdict}
             </h3>
             <div className="text-sm text-slate-300">
-              {playerWon
-                ? `You won as ${playerResult.candidate.party}!`
-                : `You finished ${playerPosition}${getOrdinalSuffix(playerPosition)} as ${playerResult.candidate.party}`
-              }
-              {wasInGovernment ? ' — you were the government.' : ' — you were in opposition.'}
+              You finished {playerPosition}{getOrdinalSuffix(playerPosition)} as {playerResult.candidate.party}.
             </div>
             {state.governmentApproval !== undefined && (
               <div className="mt-1 text-xs font-mono text-slate-400">

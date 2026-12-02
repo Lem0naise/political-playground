@@ -57,12 +57,6 @@ export default function CampaignView() {
   const handleEventChoice = (choice: EventChoice) => {
     if (!currentEvent) return;
     actions.handleEvent(currentEvent, choice);
-
-    if (state.currentPoll === 0) {
-      actions.startCampaign();
-    } else {
-      actions.nextPoll();
-    }
     scrollToTop();
   };
 

@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **4.13.0**.
+Current game version: **5.0.0**.
 
 [**Play Now at polplay.indigo.spot**](https://polplay.indigo.spot)
 
@@ -12,9 +12,11 @@ Current game version: **4.13.0**.
 
 Choose a country, pick the party you want to lead, then start your campaign. The game uses the country's preset parties where available. Select **Parties from other countries** to choose other rosters, or **Create your own party** to add a party and leader.
 
-Campaigns autosave in this browser. Use **Continue campaign** or **Other saved campaigns** on the main menu. To take a campaign to another device or keep a backup, use **Export save file** during play and **Import save file** on the main menu.
+Campaigns autosave in this browser after each poll and during coalition negotiations. An event decision and the poll it triggers are saved together. Use **Continue campaign** or **Other saved campaigns** on the main menu. To take a campaign to another device or keep a backup, use **Export save file** during play and **Import save file** on the main menu.
 
-Governments can lose confidence and bring the next election forward. Low approval can move votes to rivals and lower turnout among government supporters. Voter blocs can gradually gain or lose members as political views change.
+Governments can lose confidence and bring the next election forward. Low approval can move votes to rivals and lower turnout among government supporters. The effects of government approval fade gradually when a party leaves office. Voter blocs can gain or lose members as political views change. The polling graph can show the current term alongside up to five completed terms.
+
+See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines.
 
 The simulator models a complex political landscape using a 7-axis ideological model. 
 

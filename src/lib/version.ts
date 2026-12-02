@@ -7,8 +7,12 @@ export interface ChangelogEntry {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     version: '5.0.0',
-    date: '2026-12-01',
+    date: '2026-12-02',
     changes: [
+      'Autosave records an event decision and the resulting poll together, and reuses the electorate stored in the browser.',
+      'Opening coalition talks use the parties that contested the poll. Election results reflect who actually joins the government.',
+      'Party IDs stay unique across splits, dissolutions, and mergers, preserving the parties shown in voter transfer reports.',
+      'Post-election coverage uses distinct headlines.',
       'The electoral effects of government approval stay with parties and fade gradually after they leave office.',
       'Polling graphs show all parties by default and can include up to five previous terms.',
       'Assigned distinct newspaper mastheads to post-election headlines when enough outlets are available.',

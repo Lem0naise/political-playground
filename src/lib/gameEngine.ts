@@ -1173,6 +1173,8 @@ export function applyTrendStep(
 let LAST_CHOICES: number[] | null = null;
 // Snapshot of voter choices at poll 1 (for transfer flow analysis)
 let INITIAL_CHOICES: number[] | null = null;
+let initialPartyNames: Record<number, string> = {};
+let highestCandidateId = 0;
 // Track each voter's bloc assignment (index into country.blocs), -1 for independents
 let VOTER_BLOC_IDS: number[] | null = null;
 let VOTER_BLOC_INTENTIONS: number[] | null = null;
@@ -1182,6 +1184,8 @@ export interface EngineState {
   initialChoices: number[] | null;
   voterBlocIds: number[] | null;
   voterBlocIntentions?: number[] | null;
+  initialPartyNames?: Record<number, string>;
+  highestCandidateId?: number;
 }
 
 export function getEngineState(): EngineState {
@@ -1190,6 +1194,8 @@ export function getEngineState(): EngineState {
     initialChoices: INITIAL_CHOICES,
     voterBlocIds: VOTER_BLOC_IDS,
     voterBlocIntentions: VOTER_BLOC_INTENTIONS,
+    initialPartyNames,
+    highestCandidateId,
   };
 }
 
@@ -1198,6 +1204,18 @@ export function setEngineState(state: EngineState): void {
   INITIAL_CHOICES = state.initialChoices;
   VOTER_BLOC_IDS = state.voterBlocIds;
   VOTER_BLOC_INTENTIONS = state.voterBlocIntentions ?? null;
+  initialPartyNames = state.initialPartyNames ?? {};
+  const savedHighestId = state.highestCandidateId;
+  highestCandidateId = typeof savedHighestId === 'number' && Number.isSafeInteger(savedHighestId)
+    ? Math.max(0, savedHighestId) : 0;
+  // Old saves lack a counter. Reserve IDs still present in their voter memory.
+  if (!highestCandidateId) {
+    for (const choices of [LAST_CHOICES, INITIAL_CHOICES]) {
+      for (const id of choices ?? []) {
+        if (Number.isSafeInteger(id)) highestCandidateId = Math.max(highestCandidateId, id);
+      }
+    }
+  }
 }
 
 /** Clear all voter memory. Call when starting a brand-new game so loyalty and
@@ -1207,6 +1225,17 @@ export function resetEngineState(): void {
   INITIAL_CHOICES = null;
   VOTER_BLOC_IDS = null;
   VOTER_BLOC_INTENTIONS = null;
+  initialPartyNames = {};
+  highestCandidateId = 0;
+}
+
+function reserveCandidateIds(candidates: Candidate[]): void {
+  for (const candidate of candidates) highestCandidateId = Math.max(highestCandidateId, candidate.id);
+}
+
+function allocateCandidateId(candidates: Candidate[]): number {
+  reserveCandidateIds(candidates);
+  return ++highestCandidateId;
 }
 
 export function refreshVoterBlocs(data: number[][], country: Country, anchors: BlocAnchors | undefined, poll: number): Country {
@@ -1221,53 +1250,47 @@ function ensureLastChoices(length: number): void {
   if (!LAST_CHOICES || LAST_CHOICES.length !== length) {
     LAST_CHOICES = new Array(length).fill(-1);
     INITIAL_CHOICES = null; // Reset initial snapshot when electorate changes
+    initialPartyNames = {};
   }
 }
 
 /** Call once after the first poll to lock in the baseline voter preferences. */
-export function snapshotInitialChoices(): void {
-  if (LAST_CHOICES) {
-    INITIAL_CHOICES = [...LAST_CHOICES];
-  }
+export function snapshotInitialChoices(candidates: Candidate[]): void {
+  INITIAL_CHOICES = LAST_CHOICES;
+  initialPartyNames = Object.fromEntries(candidates.map(party => [party.id, party.party]));
 }
 
 /** Build a voter-transfer matrix comparing poll-1 choices to final choices.
  *  Returns a list of {from, to, count, fromTotal, percentage} entries, sorted by count desc.
  *  `percentage` = share of the FROM-party's original voters who moved to that destination.
- *  Only caller-supplied candidateNames are used; abstainers (index -1) are labelled "Abstain".
+ *  The opening roster supplies historical names. A ballot of -1 means abstention.
  */
 export function getVoterTransferMatrix(
   candidates: Candidate[]
 ): Array<{ from: string; to: string; count: number; fromTotal: number; percentage: number }> {
   if (!INITIAL_CHOICES || !LAST_CHOICES || INITIAL_CHOICES.length === 0) return [];
 
-  const total = INITIAL_CHOICES.length;
-
-  const counts: Record<string, number> = {};
-  const fromTotals: Record<string, number> = {};
-
-  const candidatesById = new Map<number, Candidate>();
-  for (const c of candidates) candidatesById.set(c.id, c);
-
-  for (let i = 0; i < total; i++) {
-    const fromId = INITIAL_CHOICES[i];
-    const toId = LAST_CHOICES[i];
-    const fromCandidate = fromId >= 0 ? candidatesById.get(fromId) : undefined;
-    const toCandidate = toId >= 0 ? candidatesById.get(toId) : undefined;
-    const fromName = fromCandidate ? fromCandidate.party : 'Abstain';
-    const toName = toCandidate ? toCandidate.party : 'Abstain';
-    const key = `${fromName}|||${toName}`;
-    counts[key] = (counts[key] ?? 0) + 1;
-    fromTotals[fromName] = (fromTotals[fromName] ?? 0) + 1;
+  const finalPartyNames = new Map(candidates.map(party => [party.id, party.party]));
+  const transfers = new Map<number, Map<number, number>>();
+  for (let voter = 0; voter < INITIAL_CHOICES.length; voter++) {
+    const from = INITIAL_CHOICES[voter];
+    const to = LAST_CHOICES[voter];
+    let destinations = transfers.get(from);
+    if (!destinations) {
+      destinations = new Map();
+      transfers.set(from, destinations);
+    }
+    destinations.set(to, (destinations.get(to) ?? 0) + 1);
   }
 
-  return Object.entries(counts)
-    .map(([key, count]) => {
-      const [from, to] = key.split('|||');
-      const fromTotal = fromTotals[from] ?? 1;
+  return [...transfers].flatMap(([fromId, destinations]) => {
+    const from = fromId < 0 ? 'Abstain' : initialPartyNames[fromId] ?? `Former party #${fromId}`;
+    const fromTotal = [...destinations.values()].reduce((sum, count) => sum + count, 0);
+    return [...destinations].map(([toId, count]) => {
+      const to = toId < 0 ? 'Abstain' : finalPartyNames.get(toId) ?? `Former party #${toId}`;
       return { from, to, count, fromTotal, percentage: (count / fromTotal) * 100 };
-    })
-    .sort((a, b) => b.count - a.count);
+    });
+  }).sort((a, b) => b.count - a.count);
 }
 
 function softmaxPick(utilities: number[], beta: number): number {
@@ -1625,6 +1648,9 @@ export function conductPoll(
   const voterCount = data[0]?.length || 0;
   // Ensure loyalty memory exists for current electorate size
   ensureLastChoices(voterCount);
+  if (!isMock) reserveCandidateIds(candidates);
+  // Polls publish a new memory array. Pending checkpoints can safely hold the previous one.
+  const nextChoices = isMock ? undefined : new Array<number>(voterCount);
 
   // Apply political dynamics to parties
   if (!isMock) applyPoliticalDynamics(candidates, pollIteration);
@@ -1672,12 +1698,14 @@ export function conductPoll(
 
     if (choice !== null) {
       pollResults[choice]++;
-      if (LAST_CHOICES && !isMock) LAST_CHOICES[voterIndex] = candidates[choice].id;
+      if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
     } else {
       notVoted++;
-      if (LAST_CHOICES && !isMock) LAST_CHOICES[voterIndex] = -1;
+      if (nextChoices) nextChoices[voterIndex] = -1;
     }
   }
+
+  if (nextChoices) LAST_CHOICES = nextChoices;
 
   // Apply minimal polling noise to results (only if there are votes)
   const totalRawVotes = pollResults.reduce((sum, votes) => sum + votes, 0);
@@ -2117,9 +2145,10 @@ function fillHeadlineTemplate(template: string, vars: Record<string, string>): s
 }
 
 /** Samples up to `count` distinct entries from a template pool. */
-function pickDistinctTemplates(pool: string[], count: number): string[] {
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+export function pickDistinctTemplates(pool: string[], count: number): string[] {
+  const remaining = [...new Set(pool)];
+  return Array.from({ length: Math.min(count, remaining.length) }, () =>
+    remaining.splice(Math.floor(Math.random() * remaining.length), 1)[0]);
 }
 
 type PartySplitInfo = { oldParty: string; newParties: string[] } & (
@@ -2224,7 +2253,7 @@ export function checkForPartySplit(
       // Parent stays intact; a wing that objected to the leader's course leaves.
       const { name: breakawayName, issue, wing } = generateBreakawayName(nameContext, candidate.party, fracture);
       const factionShare = 0.1 + Math.random() * 0.2; // 10-30% of parent's polling
-      const newId = Math.max(...candidates.map(c => c.id), 0) + 1;
+      const newId = allocateCandidateId(candidates);
 
       const factionCandidate: Candidate = {
         id: newId, name: newLeader, party: breakawayName,
@@ -2268,7 +2297,8 @@ export function checkForPartySplit(
     const { mantle, rebel, issue, wing } = generateSplitNames(nameContext, candidate.party, fracture);
 
     const splitShare = 0.3 + Math.random() * 0.4;
-    const newId1 = Math.max(...candidates.map(c => c.id), 0) + 1;
+    const newId1 = allocateCandidateId(candidates);
+    const newId2 = allocateCandidateId(candidates);
     const firstColour = generateDistinctColour(usedColours);
     const secondColour = generateDistinctColour([...usedColours, firstColour]);
 
@@ -2283,7 +2313,7 @@ export function checkForPartySplit(
       nascent_penalty: 1500
     };
     const splinter2: Candidate = {
-      id: newId1 + 1, name: newLeader, party: rebel,
+      id: newId2, name: newLeader, party: rebel,
       colour: secondColour, is_player: false, vals: rebelVals,
       poll_percentage: currentPct * (1 - splitShare),
       swing: candidate.swing || 0,
@@ -2391,7 +2421,7 @@ export function checkForPartyMerger(
       ? survivingLeader.party
       : generatedNames[Math.floor(Math.random() * generatedNames.length)])
   );
-  const newId = Math.max(...candidates.map(c => c.id), 0) + 1;
+  const newId = allocateCandidateId(candidates);
 
   const mergedVals = VALUES.map((key, idx) => {
     const v1 = p1.vals?.[idx] ?? 0;
@@ -2481,7 +2511,7 @@ export function checkForNewPartyFormation(
 
     const newLeaderName = generateLeaderName(eventVariables, country);
 
-    const newId = candidates.length > 0 ? Math.max(...candidates.map(c => c.id)) + 1 : 1;
+    const newId = allocateCandidateId(candidates);
 
     const newCandidate: Candidate = {
       id: newId,

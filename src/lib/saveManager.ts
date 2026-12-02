@@ -318,8 +318,14 @@ export function importSaveGame(jsonString: string): LoadedSave | null {
 
 export function restoreSaveMemory(save: LoadedSave) {
     const { gameState, engineState } = save;
-    if (engineState) setEngineState(engineState);
-    else resetEngineState();
+    if (engineState) {
+        const initialPartyNames = engineState.initialPartyNames ?? Object.fromEntries(gameState.candidates
+            .filter(candidate => Object.hasOwn(gameState.initialPollResults, candidate.party))
+            .map(candidate => [candidate.id, candidate.party]));
+        setEngineState({ ...engineState, initialPartyNames });
+    } else {
+        resetEngineState();
+    }
     track('save_load', {
         country: gameState.country,
         party: gameState.playerCandidate?.party,

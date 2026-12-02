@@ -18,7 +18,11 @@ export type CoalitionCommand =
   | { type: 'counter'; offer: CoalitionOffer; positions: string[] };
 
 function rankedResults(state: GameState) {
-  return [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const live = new Map(state.candidates.map(candidate => [candidate.id, candidate]));
+  return state.pollResults.flatMap(result => {
+    const candidate = live.get(result.candidate.id);
+    return candidate?.party === result.candidate.party ? [{ ...result, candidate }] : [];
+  }).sort((a, b) => b.percentage - a.percentage);
 }
 
 function publish(state: GameState, coalition: CoalitionState, text: string, detail?: string): CoalitionState {
