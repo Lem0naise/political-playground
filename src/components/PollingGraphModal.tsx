@@ -43,13 +43,17 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
   const { pollingHistory, candidates, blocStatsHistory, pastPollingTerms } = state;
   const availableTerms = (pastPollingTerms?.length ?? 0) + 1;
   const termsShown = Math.min(Number(range) || 1, availableTerms);
-  const { history, historyBlocs, labels, electionWeeks } = useMemo(() => {
+  const { history, historyBlocs, labels, electionWeeks, governmentMilestones } = useMemo(() => {
     const terms: NonNullable<GameState['pastPollingTerms']> = [{ polls: pollingHistory, blocs: blocStatsHistory }];
     if (termsShown > 1) terms.unshift(...(pastPollingTerms ?? []).slice(1 - termsShown));
     const history: PollingSnapshot[] = [];
     const historyBlocs = new Map<number, BlocStatistics[]>();
     const labels = new Map<number, string>();
     const electionWeeks = new Set<number>();
+    const governmentMilestones = new Map<number, string>();
+    const tenures = state.governmentTenures ?? [];
+    let campaignWeek = (state.completedCampaignWeeks ?? 0)
+      - terms.slice(0, -1).reduce((weeks, term) => weeks + (term.polls.at(-1)?.week ?? 0), 0);
     let offset = 0;
     terms.forEach(({ polls, blocs }, index) => {
       const aligned = polls.length === blocs?.length && polls.every((poll, i) => poll.week === i + 1);
@@ -59,16 +63,39 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
       });
       const election = index < terms.length - 1 ? polls.at(-1)?.week : getElectionWeek(state);
       if (election !== undefined) electionWeeks.add(offset + election);
+      const term = (state.campaignTerm ?? 1) - (terms.length - 1 - index);
+      const firstPoll = polls[0]?.week;
+      tenures.forEach((entry, tenureIndex) => {
+        if (entry.term !== term || firstPoll === undefined) return;
+        const termWeek = Math.max(firstPoll, entry.week - campaignWeek);
+        const poll = polls.find(poll => poll.week === termWeek);
+        if (!poll) return;
+        const previous = tenures[tenureIndex - 1];
+        if (!previous && !poll.governmentChanged && !poll.governmentEvents?.some(event =>
+          event.startsWith('Government formed') || event.startsWith('Caretaker administration begins'))) return;
+        const lead = entry.parties[0];
+        const sameGovernment = previous?.parties[0] === lead && previous?.parties.length === entry.parties.length
+          && entry.parties.every(party => previous.parties.includes(party));
+        if (entry.caretaker) {
+          governmentMilestones.set(offset + termWeek, 'Caretaker administration began');
+        } else if (lead) {
+          const event = sameGovernment && previous?.term === entry.term && entry.head?.name !== previous.head?.name
+            && entry.head ? `${entry.head.name} took office for ${lead}`
+            : `${lead} ${sameGovernment ? 'continued governing' : 'formed a new government'}`;
+          governmentMilestones.set(offset + termWeek, event);
+        }
+      });
       for (const poll of polls) {
         const week = offset + poll.week;
         history.push({ ...poll, week });
         labels.set(week, termsShown === 1 ? `Week ${poll.week}`
           : `${index === terms.length - 1 ? 'Current term' : `Term −${terms.length - 1 - index}`}, week ${poll.week}`);
       }
+      campaignWeek += polls.at(-1)?.week ?? 0;
       offset += (polls.at(-1)?.week ?? 0) + 1;
     });
-    return { history, historyBlocs, labels, electionWeeks };
-  }, [pollingHistory, blocStatsHistory, pastPollingTerms, termsShown, state.totalPolls, state.snapElection]);
+    return { history, historyBlocs, labels, electionWeeks, governmentMilestones };
+  }, [pollingHistory, blocStatsHistory, pastPollingTerms, termsShown, state.totalPolls, state.snapElection, state.campaignTerm, state.completedCampaignWeeks, state.governmentTenures]);
   const latest = history.at(-1);
   if (!open) return null;
 
@@ -93,12 +120,21 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
   const government = view === 'Government';
   const partyControls = view === 'Party polling' || (view === 'Voter blocs' && blocMetric === 'support');
   const showTimeline = termsShown > 1;
-  const isGovernmentChange = (poll: PollingSnapshot) => poll.governmentChanged || poll.governmentEvents?.some(event =>
+  const isGovernmentChange = (poll: PollingSnapshot) => governmentMilestones.has(poll.week) || poll.governmentChanged || poll.governmentEvents?.some(event =>
     event.startsWith('Government formed') || event.startsWith('Caretaker administration begins'));
   const markers = weeks.flatMap(poll => {
-    const events = government ? [...(poll.governmentEvents ?? [])] : [];
+    const milestone = governmentMilestones.get(poll.week);
+    const events = government ? (poll.governmentEvents ?? []).filter(event =>
+      !milestone || !(event.startsWith('Government formed') || event.startsWith('Caretaker administration begins'))) : [];
     if (showTimeline && electionWeeks.has(poll.week)) events.unshift('Election');
-    if (showTimeline && isGovernmentChange(poll)) events.push('Government or leadership change');
+    if ((showTimeline || government) && milestone) events.push(milestone);
+    else if (showTimeline && !government && isGovernmentChange(poll)) {
+      const formation = poll.governmentEvents?.find(event => event.startsWith('Government formed · '));
+      const lead = formation?.slice('Government formed · '.length).split(', ')[0];
+      events.push(lead ? `${lead} formed a new government`
+        : poll.governmentEvents?.includes('Caretaker administration begins') ? 'Caretaker administration began'
+        : 'Government or leadership change');
+    }
     return events.map(event => ({ week: poll.week, event }));
   });
 
@@ -172,7 +208,7 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
               ctx.save();
               weeks.forEach((poll, index) => {
                 const election = showTimeline && electionWeeks.has(poll.week);
-                const change = showTimeline && isGovernmentChange(poll);
+                const change = (showTimeline || government) && isGovernmentChange(poll);
                 if (!election && !change && !(government && poll.governmentEvents?.length)) return;
                 const x = scales.x.getPixelForValue(index);
                 ctx.strokeStyle = election ? '#fbbf24' : '#94a3b8';
