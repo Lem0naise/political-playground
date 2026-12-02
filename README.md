@@ -4,7 +4,7 @@
 
 Current game version: **5.1.0**.
 
-[**Play Now at polplay.indigo.spot**](https://polplay.indigo.spot)
+[**Play Now at polplay.app**](https://polplay.app)
 
 ---
 
@@ -106,7 +106,7 @@ Deploying the Worker, creating the D1 database, and configuring Access are cover
 ---
 
 ## Links
-- [Play the Game](https://polplay.indigo.spot)
+- [Play the Game](https://polplay.app)
 - [Source Code (GitHub)](https://github.com/Lem0naise/political-playground/)
 - [Indigo's Website](https://indigo.spot)
 

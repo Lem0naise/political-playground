@@ -25,7 +25,7 @@ migrations_dir = "migrations"
 
 [vars]
 ENVIRONMENT = "production"
-ALLOWED_ORIGINS = "https://polplay.indigo.spot,http://localhost:5173"
+ALLOWED_ORIGINS = "https://polplay.app,http://localhost:5173"
 # Comma-separated Cloudflare Access emails allowed into /admin.
 # Leave empty to allow any identity admitted by the Access application.
 ADMIN_EMAILS = ""

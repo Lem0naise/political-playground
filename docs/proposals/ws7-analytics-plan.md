@@ -5,7 +5,7 @@
 
 ## Implementation summary (4.1.0)
 
-- Deployed at `analytics.indigo.spot`. The original `analytics.polplay.indigo.spot` suggestion is below Universal SSL's single-level wildcard (`*.indigo.spot`), so it needs Total TLS/ACM; the first-level hostname avoids that.
+- Deployed at `analytics.indigo.spot`. The original `analytics.polplay.app` suggestion is below Universal SSL's single-level wildcard (`*.indigo.spot`), so it needs Total TLS/ACM; the first-level hostname avoids that.
 - `worker/src/index.ts` serves `POST /v1/events`, `GET /admin`, `GET /admin/api/stats`, and `GET /health`; `GET /` redirects to `/admin`.
 - `worker/migrations/0001_init.sql` creates the `events` table and indexes.
 - `src/lib/analytics.ts` sends `campaign_launch`, `campaign_start`, `save`, `save_load`, and `term_start`; the endpoint is configured by `VITE_ANALYTICS_URL` and is a no-op without it.
@@ -31,7 +31,7 @@
 
 ## 2. Current constraints
 
-- The app is static on GitHub Pages (`polplay.indigo.spot`), with no backend or database.
+- The app is static on GitHub Pages (`polplay.app`), with no backend or database.
 - `indigo.spot` is hosted on Cloudflare nameservers (`tosana.ns.cloudflare.com`, `heidi.ns.cloudflare.com`), so a Workers custom domain such as `analytics.indigo.spot` is straightforward.
 - The only existing persistence is manual JSON save export/import (`saveManager.ts`); there is no autosave.
 - The app has no test suite; the Worker should get its own tests rather than relying on build success.
@@ -142,7 +142,7 @@ Retention: a daily cron deletes rows older than 365 days (`DELETE FROM events WH
 - Validate: known `event`, `visitorId` length 8–64, string caps (`country` 60, `party` 80, `version` 20), numeric `week`/`totalPolls`, JSON parse guarded.
 - Stamp `received_at` server-side; never trust client timestamps.
 - Responses: `204` success; `400` malformed; `405` wrong method; `413` too large; `429` rate-limited.
-- CORS: fixed allowlist from `ALLOWED_ORIGINS` (`https://polplay.indigo.spot`, `http://localhost:5173` for dev). No `*`, no credentials. Handle `OPTIONS` with `Access-Control-Allow-Headers: Content-Type`.
+- CORS: fixed allowlist from `ALLOWED_ORIGINS` (`https://polplay.app`, `http://localhost:5173` for dev). No `*`, no credentials. Handle `OPTIONS` with `Access-Control-Allow-Headers: Content-Type`.
 - Rate limiting: Cloudflare WAF rate-limit rule on `POST /v1/events` (e.g. 60/min/IP) plus body-size limit. Do not store IPs.
 - Abuse is low-value (fake play counts); no Turnstile in v1.
 
@@ -280,7 +280,7 @@ database_name = "polplay-analytics"
 database_id = "<from wrangler d1 create>"
 
 [vars]
-ALLOWED_ORIGINS = "https://polplay.indigo.spot,http://localhost:5173"
+ALLOWED_ORIGINS = "https://polplay.app,http://localhost:5173"
 ENVIRONMENT = "production"
 
 [triggers]

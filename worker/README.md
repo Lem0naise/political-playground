@@ -1,7 +1,7 @@
 # Cloudflare analytics worker
 
 Privacy-preserving player analytics and an admin dashboard for
-<https://polplay.indigo.spot>. The Worker accepts a small allowlist of gameplay
+<https://polplay.app>. The Worker accepts a small allowlist of gameplay
 events, stores them in D1, and serves an aggregate dashboard behind Cloudflare
 Access. It is deliberately not a general event pipeline.
 
