@@ -46,7 +46,8 @@ import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManage
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
-import { recordGovernmentHistory } from '@/lib/pollingHistory';
+import { canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
+import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 
 interface GameContextType {
   state: GameState;
@@ -65,7 +66,7 @@ interface GameContextType {
     startCoalitionFormation: () => void;
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
-    setTargetedAxis: (axis: string | null) => void;
+    queuePolicy: (policyId: string) => boolean;
     resumeCampaign: () => void;
   };
 }
@@ -82,7 +83,7 @@ type GameAction =
   | { type: 'NEGOTIATE'; payload: { command: CoalitionCommand; now: number } }
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
-  | { type: 'SET_TARGETED_AXIS'; payload: { axis: string | null } }
+  | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
   | { type: 'CONTINUE_CAMPAIGN' }
   | { type: 'RESUME_CAMPAIGN' }
   | { type: 'LOAD_STATE'; payload: { savedState: GameState } };
@@ -110,8 +111,7 @@ const initialState: GameState = {
   nextTrendPoll: null,
   eventVariables: null,
   targetedBlocId: null,
-  targetedAxis: null,
-  targetingCooldown: 0,
+  policyCooldown: 0,
   targetingStartWeek: null,
   targetingWeeksActive: 0,
   initialBlocStats: undefined,
@@ -235,6 +235,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialPollResults: initialResults,
         previousPollResults: initialResults,
         currentPoll: 1,
+        policyCooldown: tickPolicyCooldown(state.policyCooldown),
         governmentShockThisWeek: 0,
         governmentVoteShare: state.incumbentGovernment?.length
           ? governmentShareAtPoll(results, getGovernmentParties({ ...state, candidates })) : undefined,
@@ -269,11 +270,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     case 'NEXT_POLL':
       if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)) return state;
 
-      const stateWithCooldown = state.targetingCooldown
-        ? { ...state, targetingCooldown: Math.max(0, state.targetingCooldown - 1) }
-        : state;
-
-      return calculateNextPollState(stateWithCooldown);
+      return calculateNextPollState(state);
 
     case 'HANDLE_EVENT':
       if (!state.playerCandidate || state.pendingPlayerEvent !== action.payload.event
@@ -469,8 +466,6 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
-        targetedAxis: null,
-        targetingCooldown: 3
       };
 
     case 'RESET_GAME':
@@ -651,6 +646,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingPlayerEvent: postElecChanges.playerCrisisEvent ?? null,
         incumbentGovernment: governmentParties,
         currentPoll: 0,
+        campaignTerm: (state.campaignTerm ?? 1) + 1,
+        completedCampaignWeeks: (state.completedCampaignWeeks ?? 0) + state.currentPoll,
         pollResults: [],
         pollingHistory: [],
         pastPollingTerms: [...(state.pastPollingTerms ?? []), ...(state.pollingHistory.length
@@ -672,8 +669,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         // The below properties are cleared on a new campaign
         eventVariables: state.eventVariables, // Keep custom event variable logic
         targetedBlocId: state.targetedBlocId,
-        targetedAxis: state.targetedAxis,
-        targetingCooldown: state.targetingCooldown ?? 0,
+
         targetingStartWeek: state.targetingStartWeek != null ? state.targetingStartWeek - state.currentPoll : null,
         targetingWeeksActive: state.targetingWeeksActive ?? 0,
         // A new term starts a new news cycle: old stories belong to the last one.
@@ -741,11 +737,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         targetingWeeksActive: 0
       };
 
-    case 'SET_TARGETED_AXIS':
-      return {
-        ...state,
-        targetedAxis: action.payload.axis as GameState['targetedAxis']
-      };
+    case 'QUEUE_POLICY':
+      if (!canQueueCampaignPolicy(state) || !getCampaignPolicy(action.payload.policyId)) return state;
+      return { ...state, pendingPolicyId: action.payload.policyId, policyCooldown: POLICY_COOLDOWN_POLLS };
 
     default:
       return state;
@@ -755,7 +749,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 function gameReducer(state: GameState, action: GameAction): GameState {
   const next = reduceGame(state, action);
   return next === state || action.type === 'SET_EVENT_VARIABLES' ? next
-    : recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next);
+    : recordGovernmentTenure(action.type === 'LOAD_STATE' ? next : state,
+        recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next));
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -840,8 +835,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'SET_TARGETED_BLOC', payload: { blocId } });
     }, [apply]),
 
-    setTargetedAxis: useCallback((axis: string | null) => {
-      apply({ type: 'SET_TARGETED_AXIS', payload: { axis } });
+    queuePolicy: useCallback((policyId: string) => {
+      const before = stateRef.current;
+      return apply({ type: 'QUEUE_POLICY', payload: { policyId } }) !== before;
     }, [apply]),
 
     continueCampaign: useCallback(() => {

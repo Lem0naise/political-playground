@@ -119,7 +119,7 @@ export interface Event {
   title: string;
   description: string;
   choices: EventChoice[];
-  /** Subject axes used for trend weighting and campaign focus. */
+  /** Subject axes used for trend weighting. */
   categories?: PoliticalValueKey[];
   /** Restrict this event to a player role. Absent or 'any' = always eligible. */
   role?: PlayerRole | 'any';
@@ -149,7 +149,20 @@ export interface PollResult {
   change?: number;
 }
 
+export interface GovernmentTenure {
+  partyColours?: Record<string, string>;
+  ideology?: number[];
+  changed?: boolean;
+  term: number;
+  week: number;
+  caretaker: boolean;
+  parties: string[];
+  head?: { party: string; name: string };
+  deputy?: { party: string; name: string };
+}
+
 export interface PollingSnapshot {
+  governmentChanged?: boolean;
   week: number;
   percentages: Record<string, number>;
   approval?: number | null;
@@ -226,6 +239,7 @@ export interface PostElectionStats {
 }
 
 export type NewsItemCategory =
+  | 'policy'
   | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
   | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
   | 'flavor' | 'story' | 'outcome' | 'ambient';
@@ -389,6 +403,9 @@ export interface GameState {
   pendingParties?: any[];
   coalitionState?: CoalitionState;
   incumbentGovernment?: string[];
+  campaignTerm?: number;
+  completedCampaignWeeks?: number;
+  governmentTenures?: GovernmentTenure[];
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
   pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][] }[];
@@ -414,9 +431,9 @@ export interface GameState {
   /** How many polls have elapsed while this bloc is actively targeted. Resets to 0 when targeting stops. */
   targetingWeeksActive?: number;
   /** Which political axis the player is focusing on for event selection (e.g. 'pac_mil'). */
-  targetedAxis?: PoliticalValueKey | null;
+  pendingPolicyId?: string;
   /** Weeks remaining before the player can target a new axis. */
-  targetingCooldown?: number;
+  policyCooldown?: number;
   /** Optional custom event queued for the player, e.g. a leadership crisis */
   pendingPlayerEvent?: Event | null;
   /** Where the queued event came from, plus its developing-story context. */
@@ -522,7 +539,7 @@ export const VOTE_MANDATE = false;
 export const MAJORITY_THRESHOLD = 50;
 export const EVENT_EFFECT_MULTIPLIER = 0.8;
 
-export const EVENT_DRIFT_WEEKS = 3; // Event ideology shifts spread over 3 weeks instead of instant
+export const EVENT_DRIFT_WEEKS = 4; // Event and policy ideology shifts spread over four polls
 // Voting behaviour configuration
 // Enable probabilistic choice via softmax; when false, deterministic max-utility is used
 export const PROBABILISTIC_VOTING = true;

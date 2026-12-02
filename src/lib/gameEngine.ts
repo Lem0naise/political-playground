@@ -1825,8 +1825,6 @@ export function applyEventEffect(
   /** Best boost available in the same event, so a weak answer is judged against its alternatives. */
   bestBoost?: number
 ): { pollingChange: number; newsEvents: string[] } {
-  const newsEvents: string[] = [];
-
   // Convert the choice's `boost` into standing. Calibration on the live model
   // (25 polls averaged) is ~350 utility per point of vote share, so boost 18
   // lands at ~+400 utility ≈ +1.4 pp. Before 4.4 this was `boost / 12` — about
@@ -1853,6 +1851,23 @@ export function applyEventEffect(
     Math.min(STANDING_CLAMP, oldPopularity + pollingChange)
   );
 
+  const newsEvents = scheduleIdeologyEffects(playerCandidate, effect, countryData.blocs);
+
+  if (DEBUG) {
+    console.log(`DEBUG: Boost: ${boost}`);
+    console.log(`DEBUG: Final polling change: ${pollingChange.toFixed(2)}`);
+    console.log(`DEBUG: Party popularity changed from ${oldPopularity.toFixed(2)} to ${(playerCandidate.base_utility_modifier || 0).toFixed(2)}`);
+  }
+
+  return { pollingChange, newsEvents };
+}
+
+export function scheduleIdeologyEffects(
+  playerCandidate: Candidate,
+  effect: Partial<PoliticalValues>,
+  reactionBlocs?: VoterBloc[],
+): string[] {
+  const newsEvents: string[] = [];
   // Schedule gradual ideology drifts instead of applying changes instantly.
   // Each affected axis gets an IdeologyDrift spread over EVENT_DRIFT_WEEKS polls.
   const scheduledDrifts: IdeologyDrift[] = [];
@@ -1867,7 +1882,7 @@ export function applyEventEffect(
 
       // --- Bloc Reaction News Generation ---
       // We want to find the bloc that loved this shift the most, and the one that hated it the most.
-      if (countryData.blocs && countryData.blocs.length > 0) {
+      if (reactionBlocs?.length) {
         let bestPositiveBloc: VoterBloc | null = null;
         let maxPositiveImpact = 0;
         let worstNegativeBloc: VoterBloc | null = null;
@@ -1876,7 +1891,7 @@ export function applyEventEffect(
         const playerValueBefore = playerCandidate.vals[i];
         const playerValueAfter = playerValueBefore + totalShift;
 
-        for (const bloc of countryData.blocs) {
+        for (const bloc of reactionBlocs) {
           const blocValue = bloc.center[valueKey] as number;
           // Calculate if the shift brought the player closer to or further from the bloc
           const distanceBefore = Math.abs(playerValueBefore - blocValue);
@@ -1966,13 +1981,7 @@ export function applyEventEffect(
   const existingDrifts = playerCandidate.eventDrifts || [];
   playerCandidate.eventDrifts = [...existingDrifts.filter(d => d.weeksRemaining > 0), ...scheduledDrifts];
 
-  if (DEBUG) {
-    console.log(`DEBUG: Boost: ${boost}`);
-    console.log(`DEBUG: Final polling change: ${pollingChange.toFixed(2)}`);
-    console.log(`DEBUG: Party popularity changed from ${oldPopularity.toFixed(2)} to ${(playerCandidate.base_utility_modifier || 0).toFixed(2)}`);
-  }
-
-  return { pollingChange, newsEvents };
+  return newsEvents;
 }
 
 export function checkForPartyDissolution(

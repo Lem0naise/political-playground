@@ -61,6 +61,7 @@ export default function ResultsView() {
   const incomingGovernment = coalitionComplete
     ? state.coalitionState!.coalitionPartners
     : talksPending ? [] : [sortedResults[0].candidate];
+  const electionWeekPolicy = state.politicalNews.find(item => item.category === 'policy');
   const canViewPollingGraph = state.pollingHistory.length > 0;
 
   const getOrdinalSuffix = (num: number) => {
@@ -91,12 +92,26 @@ export default function ResultsView() {
               Form Coalition Government
             </button>
           )}
+          {(!needsCoalition || coalitionComplete) && (
+            <button
+              onClick={handleContinueCampaign}
+              className="my-2 px-6 py-3 bg-green-600 hover:bg-green-700 border border-green-500 text-white font-bold rounded-lg transition-colors"
+            >
+              Continue Playing
+            </button>
+          )}
           <div className="flex items-center justify-center gap-4 text-sm text-slate-300 mt-2">
             <span>TURNOUT: <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span></span>
             <span>•</span>
             <span>{formatVotes(totalVotes, state.countryData.scale)} VOTES CAST</span>
           </div>
         </div>
+
+        {electionWeekPolicy && (
+          <p className="rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm text-slate-200">
+            {electionWeekPolicy.text}
+          </p>
+        )}
 
         {/* Winner Announcement */}
         <div className={`bg-slate-800 border rounded-lg p-3 sm:p-4 ${needsCoalition ? 'border-orange-500' : 'border-yellow-500'
@@ -217,7 +232,7 @@ export default function ResultsView() {
                 onClick={() => setShowPollingGraph(true)}
                 className="mt-2 text-xs px-3 py-1 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded transition-colors"
               >
-                View Polling Graph
+                View all graphs
               </button>
             )}
           </div>
@@ -590,14 +605,6 @@ export default function ResultsView() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 py-4">
-          {(!needsCoalition || coalitionComplete) && (
-            <button
-              onClick={handleContinueCampaign}
-              className="px-6 py-3 bg-green-600 hover:bg-green-700 border border-green-500 text-white font-bold rounded-lg transition-colors"
-            >
-              Continue Playing
-            </button>
-          )}
           <button
             onClick={actions.resetGame}
             className="px-6 py-3 bg-blue-600 hover:bg-blue-700 border border-blue-500 text-white font-bold rounded-lg transition-colors"

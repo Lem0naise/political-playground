@@ -1,4 +1,5 @@
 import type { GameState } from '@/types/game';
+import { calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { getGovernmentParties } from '@/lib/roleEngine';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
@@ -27,5 +28,52 @@ export function recordGovernmentHistory(previous: GameState, state: GameState): 
     ...state, pollingHistory: [...state.pollingHistory.slice(0, -1), {
       ...latest, approval, governmentVoteShare, governmentEvents: [...events],
     }],
+  };
+}
+
+export function recordGovernmentTenure(previous: GameState, state: GameState): GameState {
+  const history = state.governmentTenures ?? [];
+  const latest = history.at(-1);
+  const term = state.campaignTerm ?? 1;
+  const parties = getGovernmentParties(state);
+  const caretaker = Boolean(state.governmentCollapse);
+  if (!parties.length && !caretaker) return state;
+  const cabinet = previous.coalitionState?.negotiationPhase === 'complete' && !state.coalitionState
+    ? previous.coalitionState.cabinetAllocations : undefined;
+  const deputyParty = cabinet ? cabinet['Deputy Prime Minister']?.[0]
+    : latest?.term === term ? latest.deputy?.party : undefined;
+  const findLeader = (party: string | undefined) => {
+    const candidate = state.candidates.find(candidate => candidate.party === party);
+    return candidate && { party: candidate.party, name: candidate.name };
+  };
+  const head = findLeader(parties[0]);
+  const deputy = deputyParty && deputyParty !== parties[0] && parties.includes(deputyParty)
+    ? findLeader(deputyParty) : undefined;
+  const changed = !latest || latest.caretaker !== caretaker || latest.parties.join('\0') !== parties.join('\0')
+    || latest.head?.name !== head?.name || latest.deputy?.name !== deputy?.name || latest.deputy?.party !== deputy?.party;
+  if (!changed && latest.term === term) {
+    const firstPoll = state.pollingHistory.at(-1);
+    if (latest.changed && previous.currentPoll === 0 && state.currentPoll === 1 && firstPoll?.week === 1) {
+      return { ...state, pollingHistory: [{ ...firstPoll, governmentChanged: true }] };
+    }
+    return state;
+  }
+  const week = (state.completedCampaignWeeks ?? 0) + state.currentPoll;
+  const members = state.candidates.filter(candidate => parties.includes(candidate.party));
+  const partyColours = Object.fromEntries(members.map(candidate => [candidate.party, candidate.colour]));
+  const pollResults = state.currentPoll === 0 ? previous.pollResults : state.pollResults;
+  const shares = Object.fromEntries(members.map(member => [
+    member.party, pollResults.find(result => result.candidate.id === member.id)?.percentage ?? member.poll_percentage ?? 0,
+  ]));
+  const ideology = members.length === 1 ? [...members[0].vals]
+    : members.some(member => shares[member.party] > 0) ? calculateWeightedIdeology(members, shares) : undefined;
+  const tenure = { term, week, parties, partyColours, ideology, caretaker, head, deputy, changed };
+  const poll = state.pollingHistory.at(-1);
+  return {
+    ...state,
+    governmentTenures: [...history, tenure],
+    pollingHistory: changed && poll?.week === state.currentPoll && previous !== state
+      ? [...state.pollingHistory.slice(0, -1), { ...poll, governmentChanged: true }]
+      : state.pollingHistory,
   };
 }
