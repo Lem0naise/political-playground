@@ -19,7 +19,7 @@ import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { ensureUniquePartyNames } from '@/lib/partyMerger';
 import { governmentCollapseAnnouncement, governmentPressureNews, newsItem, snapElectionAnnouncement } from '@/lib/newsroom';
-import { enterCaretaker, governmentShareAtPoll, hasEmergencyLossOfConfidence, recordedGovernmentVoteShare, recoverCaretaker } from '@/lib/governmentConfidence';
+import { enterCaretaker, governmentShareAtPoll, hasEmergencyLossOfConfidence, recordedGovernmentVoteShare, recoverCaretaker, scheduleConfidenceElection } from '@/lib/governmentConfidence';
 import { loadEventDeck } from '@/lib/eventDeck';
 import { loadStoryDeck, resolveStory } from '@/lib/storyEngine';
 import { loadPartyNameDeck } from '@/lib/partyNames';
@@ -432,15 +432,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         : applyGovernmentShock(approvalAfterChoice, shock, governmentShockThisWeek);
       const emergency = state.currentPoll > 0 && state.currentPoll < getElectionWeek(state)
         && hasEmergencyLossOfConfidence(turmoil.approval, recordedGovernmentVoteShare(state, govParties));
-      const caretaker = emergency ? enterCaretaker(state, { week: state.currentPoll, reason: 'confidence-lost' }) : undefined;
-      const snapElection = caretaker ? caretaker.snapElection : state.snapElection ?? (
-        resigned && govParties[0] === updatedPlayerCandidate.party && turmoil.approval !== undefined
-          ? scheduleSnapElection(state, {
-              party: updatedPlayerCandidate.party,
-              leader: state.playerCandidate.name,
-            }, turmoil.approval)
-          : undefined
-      );
+      const isHeadResigning = resigned && govParties[0] === updatedPlayerCandidate.party;
+      const snapElection = state.snapElection ?? (emergency ? scheduleConfidenceElection(state, state.currentPoll) : undefined)
+        ?? (isHeadResigning && turmoil.approval !== undefined ? scheduleSnapElection(state, {
+          party: updatedPlayerCandidate.party,
+          leader: state.playerCandidate.name,
+        }, turmoil.approval) : undefined);
+      const caretaker = isHeadResigning && snapElection
+        ? enterCaretaker({ ...state, snapElection }, { week: state.currentPoll, reason: 'government-collapse' }) : undefined;
       const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker) : snapElection && !state.snapElection
         ? snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData)) : undefined;
       const pressure = govParties[0] && turmoil.approval !== undefined
@@ -555,9 +554,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
         const previousGov = state.incumbentGovernment;
         const newLeadParty = newGovCandidates[0].party;
-        const govType = governmentParties.length > 1 ? "coalition government"
-          : isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
-            ? "minority government" : "government";
+        const minority = isCoalition && (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD;
+        const govType = governmentParties.length > 1 ? (minority ? "minority coalition" : "coalition government")
+          : minority ? "minority government" : "government";
         if (previousGov && previousGov.length > 0) {
           if (previousGov[0] !== newLeadParty) {
             const changeTemplates = [
@@ -621,14 +620,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         usedPapers.add(paper.name);
       }
 
-      // A returning government carries a little of its old standing; a change of
-      // lead party starts from a clean slate.
-      const previousLead = (state.incumbentGovernment ?? [])[0];
-      const newLead = governmentParties[0];
-      const continuingGovernment = !!previousLead && previousLead === newLead;
-      const baseApproval = continuingGovernment
-        ? Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, 50 + 0.3 * ((state.governmentApproval ?? APPROVAL_START) - 50)))
-        : 52;
+      const previousLead = state.incumbentGovernment?.[0] ?? (state.governmentCollapse
+        ? state.snapElection?.party || state.governmentTenures?.filter(entry => !entry.caretaker).at(-1)?.parties[0]
+        : undefined);
+      const returningGovernment = !!previousLead && previousLead === governmentParties[0];
+      const previousApproval = state.governmentApproval ?? APPROVAL_START;
+      const crisisElection = state.snapElection?.reason === 'confidence-lost' || !!state.governmentCollapse;
+      const carryover = crisisElection ? 0.8 : 0.65;
+      const baseApproval = returningGovernment ? 50 + carryover * (previousApproval - 50) : 52;
       const formationPenalty = state.coalitionState && isCoalition
         ? formationApprovalPenalty(state.coalitionState, currentPollResults) : 0;
       const seededApproval = baseApproval - formationPenalty;
@@ -708,7 +707,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       });
       const recovered = recoverCaretaker(restored);
       if (recovered === restored) return restored;
-      const announcement = governmentCollapseAnnouncement(recovered);
+      const announcement = governmentCollapseAnnouncement(recovered) ?? (recovered.snapElection && !restored.snapElection
+        ? snapElectionAnnouncement(recovered.snapElection, getHeadOfGovernmentTitle(recovered.countryData)) : undefined);
       return announcement ? { ...recovered, politicalNews: [announcement, ...recovered.politicalNews].slice(0, 12) } : recovered;
     }
 
@@ -866,7 +866,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       attach(id, record.summary.revision);
       restoreSaveMemory(save);
       const restored = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
-      if (restored.governmentCollapse && !save.gameState.governmentCollapse) checkpoint(restored);
+      if (restored.governmentCollapse !== save.gameState.governmentCollapse || restored.snapElection !== save.gameState.snapElection) checkpoint(restored);
       return true;
     }, [apply, attach, checkpoint, flush]),
   };

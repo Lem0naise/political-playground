@@ -489,6 +489,7 @@ export interface CoalitionState {
   isPlayerLead: boolean;
   negotiationPhase: 'partner-selection' | 'reviewing' | 'mandate-failed' | 'complete';
   attemptingPartyIndex: number;
+  minorityMandate?: boolean;
   approaches: number;
   headlines: NewsItem[];
   offer?: CoalitionOffer;

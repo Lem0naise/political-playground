@@ -66,7 +66,7 @@ import {
 import { getEventDeck } from '@/lib/eventDeck';
 import { matchesCampaignSetting } from '@/lib/campaignSetting';
 import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
-import { checkGovernmentConfidence, enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
+import { checkGovernmentConfidence, enterCaretaker, scheduleConfidenceElection, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { getCampaignPolicy, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
 
@@ -1019,13 +1019,19 @@ export function calculateNextPollState(state: GameState): GameState {
     approval: governmentApproval,
     voteShare: shareAtPoll,
     previousLowPolls: state.lowConfidencePolls ?? 0,
-    hasGovernment: hasGovernment && !state.governmentCollapse && nextPollNum < electionWeek,
+    hasGovernment: hasGovernment && !state.governmentCollapse && !state.snapElection && nextPollNum < electionWeek,
     governmentVacated: !state.governmentCollapse && nextPollNum < electionWeek
       && (formerLead ? !governmentAtPoll.includes(formerLead) : !hasGovernment && nextPollNum > 2),
   });
-  const caretaker = confidence.collapse ? enterCaretaker({
-    ...state, candidates: freshCandidates, pollResults: resultsWithChange,
-  }, confidence.collapse) : undefined;
+  const cabinetState = { ...state, incumbentGovernment: finalIncumbentGovernment, candidates: freshCandidates, pollResults: resultsWithChange };
+  const scheduledElection = confidence.collapse?.reason === 'confidence-lost'
+    ? scheduleConfidenceElection(cabinetState, nextPollNum) : state.snapElection;
+  const earlyElection = scheduledElection ?? (headResignation && hasGovernment
+    ? scheduleSnapElection({ ...state, currentPoll: nextPollNum, weeksInGovernment }, headResignation, governmentApproval)
+    : undefined);
+  const caretaker = confidence.collapse?.reason === 'government-collapse' || (headResignation && earlyElection)
+    ? enterCaretaker({ ...cabinetState, snapElection: earlyElection },
+      { week: nextPollNum, reason: 'government-collapse' }) : undefined;
   if (caretaker) {
     finalIncumbentGovernment = govPartiesLive = [];
     playerRole = 'challenger';
@@ -1033,9 +1039,7 @@ export function calculateNextPollState(state: GameState): GameState {
     playerCrisisEvent = null;
     roleItems.length = 0;
   }
-  const snapElection = caretaker ? caretaker.snapElection : state.snapElection ?? (headResignation && hasGovernment
-    ? scheduleSnapElection({ ...state, currentPoll: nextPollNum, weeksInGovernment }, headResignation, governmentApproval)
-    : undefined);
+  const snapElection = caretaker?.snapElection ?? earlyElection;
   const finalPoll = getElectionWeek({ totalPolls: state.totalPolls, snapElection });
 
   // ─── Developing stories ───────────────────────────────────────────────────

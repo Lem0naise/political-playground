@@ -119,7 +119,9 @@ export default function ResultsView() {
           <div className="text-center">
             <h2 className={`campaign-status text-xl sm:text-2xl font-bold mb-3 ${needsCoalition ? 'text-orange-400' : 'text-yellow-400'
               }`}>
-              {coalitionComplete ? incomingGovernment.length > 1 ? 'COALITION GOVERNMENT' : 'MINORITY GOVERNMENT'
+              {coalitionComplete ? (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
+                ? incomingGovernment.length > 1 ? 'MINORITY COALITION' : 'MINORITY GOVERNMENT'
+                : 'COALITION GOVERNMENT'
                 : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
             </h2>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">

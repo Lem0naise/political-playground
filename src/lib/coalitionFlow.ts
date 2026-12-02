@@ -46,7 +46,7 @@ function rankedProspects(state: GameState, coalition: CoalitionState) {
     .sort((a, b) => b.fit.rank - a.fit.rank);
 }
 
-function beginMandate(state: GameState, index: number, headlines: CoalitionState['headlines'] = []): CoalitionState {
+function beginMandate(state: GameState, index: number, headlines: CoalitionState['headlines'] = [], minorityMandate = false): CoalitionState {
   const results = rankedResults(state);
   const { candidate, percentage } = results[index];
   return publish(state, {
@@ -57,10 +57,12 @@ function beginMandate(state: GameState, index: number, headlines: CoalitionState
     isPlayerLead: !!candidate.is_player,
     negotiationPhase: 'partner-selection',
     attemptingPartyIndex: index,
+    minorityMandate,
     approaches: 0,
     headlines,
   }, `${candidate.party} given the mandate to form a government`,
-  index === 0 ? 'No party won a majority. The largest party opens talks.' : 'The previous mandate ended without a deal.');
+  minorityMandate ? 'The largest party returns to the table and can take office with a minority coalition.'
+    : index === 0 ? 'No party won a majority. The largest party opens talks.' : 'The previous mandate ended without a deal.');
 }
 
 export function startGovernmentFormation(state: GameState): GameState {
@@ -112,16 +114,11 @@ export function restoreCoalitionState(state: GameState): GameState {
 }
 
 function finish(state: GameState, coalition: CoalitionState, minority: boolean): CoalitionState {
-  const winner = minority ? rankedResults(state)[0].candidate : coalition.coalitionPartners[0];
-  const members = minority ? [winner] : coalition.coalitionPartners;
+  const winner = coalition.coalitionPartners[0];
   const complete: CoalitionState = {
     ...coalition,
-    coalitionPartners: members,
-    currentCoalitionPercentage: minority ? rankedResults(state)[0].percentage : coalition.currentCoalitionPercentage,
     availablePartners: [],
-    cabinetAllocations: allocateCoalitionCabinet({
-      ...coalition, coalitionPartners: members, cabinetAllocations: minority ? {} : coalition.cabinetAllocations,
-    }, state.pollResults),
+    cabinetAllocations: allocateCoalitionCabinet(coalition, state.pollResults),
     offer: undefined, review: undefined,
     negotiationPhase: 'complete',
   };
@@ -139,7 +136,7 @@ function failedMandate(state: GameState, coalition: CoalitionState): CoalitionSt
   const next = nextMandateParty(state);
   return publish(state, { ...coalition, negotiationPhase: 'mandate-failed', offer: undefined, review: undefined },
     `${coalition.coalitionPartners[0].party} fails to form a government`,
-    next ? `${next.party} is next in line for the mandate.` : 'The largest party will be invited to govern in minority.');
+    next ? `${next.party} is next in line for the mandate.` : 'The largest party will receive a second mandate and can form a minority coalition.');
 }
 
 function closeTalks(coalition: CoalitionState, partner: Candidate): CoalitionState {
@@ -192,13 +189,13 @@ function advanceAiTalks(state: GameState, coalition: CoalitionState, now: number
   if (coalition.isPlayerLead || coalition.offer) return coalition;
   const prospects = rankedProspects(state, coalition);
   const approachesLeft = MAX_AI_APPROACHES - coalition.approaches;
-  if (approachesLeft <= 0) return failedMandate(state, coalition);
+  if (approachesLeft <= 0) return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
   const byVotes = [...prospects].sort((a, b) => b.fit.partnerShare - a.fit.partnerShare);
   for (const { partner, fit } of prospects) {
     // Keep a path to a majority within this mandate's remaining approaches.
     const reachable = byVotes.filter(prospect => prospect.partner.id !== partner.id).slice(0, approachesLeft - 1)
       .reduce((share, prospect) => share + prospect.fit.partnerShare, fit.combinedShare);
-    if (reachable <= MAJORITY_THRESHOLD) continue;
+    if (!coalition.minorityMandate && reachable <= MAJORITY_THRESHOLD) continue;
     const positions = buildCabinetOffer(coalition, partner, state.pollResults);
     if (!positions) continue;
     const offer = { partnerId: partner.id, positions, final: false };
@@ -209,7 +206,7 @@ function advanceAiTalks(state: GameState, coalition: CoalitionState, now: number
         ? 'The parties reached agreement on the distribution of ministries.' : 'The cabinet offer fell short of the partner’s demands.',
       now, `${coalition.coalitionPartners[0].party} opens talks with ${partner.party}`);
   }
-  return failedMandate(state, coalition);
+  return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
 }
 
 function proposePackage(state: GameState, coalition: CoalitionState, partner: Candidate, positions: string[], now: number) {
@@ -252,10 +249,12 @@ export function advanceCoalition(state: GameState, command: CoalitionCommand, no
   } else if (coalition.negotiationPhase === 'mandate-failed' && command.type === 'continue') {
     next = nextMandateParty(state)
       ? beginMandate(state, coalition.attemptingPartyIndex + 1, coalition.headlines)
-      : finish(state, coalition, true);
+      : beginMandate(state, 0, coalition.headlines, true);
   } else if (coalition.negotiationPhase === 'partner-selection') {
     if (command.type === 'advance') next = advanceAiTalks(state, coalition, now);
-    if (command.type === 'pass' && coalition.isPlayerLead && !coalition.offer) next = failedMandate(state, coalition);
+    if (command.type === 'pass' && coalition.isPlayerLead && !coalition.offer) {
+      next = coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
+    }
     if (command.type === 'propose' && coalition.isPlayerLead && !coalition.offer) {
       const partner = coalition.availablePartners.find(candidate => candidate.id === command.partnerId);
       if (partner) next = proposePackage(state, coalition, partner, command.positions, now);

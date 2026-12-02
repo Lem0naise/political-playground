@@ -150,7 +150,8 @@ export default function CampaignView() {
             {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
             {state.snapElection.reason === 'leadership-challenge'
               ? 'called an early election amid a leadership challenge.'
-              : 'resigned, calling an early election.'}
+              : state.snapElection.reason === 'confidence-lost' ? 'remains in office until the election after losing confidence.'
+                : 'resigned, calling an early election.'}
           </p>
         )}
         <div className="grid lg:grid-cols-5 gap-3 sm:gap-4">

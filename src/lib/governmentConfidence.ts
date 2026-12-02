@@ -54,6 +54,14 @@ export function enterCaretaker(state: GameState, collapse: GovernmentCollapse): 
   };
 }
 
+export function scheduleConfidenceElection(state: GameState, week: number) {
+  const party = getGovernmentParties(state)[0];
+  const leader = state.candidates.find(candidate => candidate.party === party);
+  return leader
+    ? scheduleCollapseElection(state, { week, reason: 'confidence-lost' }, party, leader.name)
+    : state.snapElection;
+}
+
 /** Repair pre-collapse saves that still have a cabinet on paper or have lost it mid-term. */
 export function recoverCaretaker(state: GameState): GameState {
   if (state.phase !== 'campaign' || state.currentPoll < 2 || state.currentPoll >= getElectionWeek(state) || state.governmentCollapse) return state;
@@ -61,8 +69,10 @@ export function recoverCaretaker(state: GameState): GameState {
   const formerLead = state.incumbentGovernment?.[0];
   const lostCabinet = formerLead ? !government.includes(formerLead)
     : government.length === 0 && (state.currentPoll > 2 || !!state.weeksInGovernment);
-  if (lostCabinet || hasEmergencyLossOfConfidence(state.governmentApproval, recordedGovernmentVoteShare(state, government))) {
-    return enterCaretaker(state, { week: state.currentPoll, reason: lostCabinet ? 'government-collapse' : 'confidence-lost' });
+  if (lostCabinet) return enterCaretaker(state, { week: state.currentPoll, reason: 'government-collapse' });
+  if (!state.snapElection && hasEmergencyLossOfConfidence(state.governmentApproval, recordedGovernmentVoteShare(state, government))) {
+    const snapElection = scheduleConfidenceElection(state, state.currentPoll);
+    if (snapElection) return { ...state, snapElection, lowConfidencePolls: 0 };
   }
   return state;
 }

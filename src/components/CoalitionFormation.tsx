@@ -26,7 +26,7 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
         <div><h2 className="text-sm font-medium text-slate-300">Current Coalition Strength</h2>
           <strong className="text-3xl font-bold tabular-nums text-white">{current.toFixed(1)}%</strong>
         </div>
-        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured' : 'More than 50% needed'}</p>
+        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured' : coalition.minorityMandate ? 'Minority government permitted' : 'More than 50% needed'}</p>
       </div>
       <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
@@ -248,7 +248,7 @@ export default function CoalitionFormation() {
             </div>
             {handoff && (
               <button type="button" className={`mt-4 ${primary}`} onClick={() => negotiate({ type: 'continue' })}>
-                {nextParty ? `Continue to ${nextParty.party}` : 'Continue to Minority Government'}
+                {nextParty ? `Continue to ${nextParty.party}` : 'Return mandate to largest party'}
               </button>
             )}
             {earlierHeadlines.length > 0 && (
@@ -291,13 +291,13 @@ export default function CoalitionFormation() {
                     );
                   })}
                 </ul>
-                {canPropose && <button type="button" className={`mt-3 ${secondary}`} onClick={() => negotiate({ type: 'pass' })}>End mandate</button>}
+                {canPropose && <button type="button" className={`mt-3 ${secondary}`} onClick={() => negotiate({ type: 'pass' })}>{coalition.minorityMandate ? 'Form minority government' : 'End mandate'}</button>}
               </>
             ) : (
               <>
                 <h2 className="font-semibold">What happens next</h2>
                 <p className="mt-2 text-sm text-slate-300">{nextParty
-                  ? `${nextParty.party} will receive the mandate when you continue.` : 'The largest party will take office as a minority government.'}</p>
+                  ? `${nextParty.party} will receive the mandate when you continue.` : 'The largest party can try again and form a minority government with or without coalition partners.'}</p>
               </>
             )}
           </section>
