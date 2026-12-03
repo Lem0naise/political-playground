@@ -31,6 +31,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
 
   const government = getGovernmentParties(state);
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const leadingShare = sortedResults[0].percentage;
   const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
   const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
 
@@ -55,69 +56,53 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
       </div>
 
 
-      <div className="space-y-1 sm:space-y-2 mb-2 sm:mb-3">
-        {sortedResults.map((result, index) => {
-          const isPlayer = result.candidate.is_player;
-          const inGovernment = government.includes(result.candidate.party);
-          const change = result.change || 0;
+      <div className="@container mb-3">
+        <ol className="space-y-1">
+          {sortedResults.map((result, index) => {
+            const { candidate, percentage } = result;
+            const inGovernment = government.includes(candidate.party);
+            const change = result.change ?? 0;
+            const hasSwing = Math.abs(change) > 0.05;
+            const width = leadingShare > 0 ? percentage / leadingShare * 100 : 0;
 
-          return (
-            <div
-              key={result.candidate.id}
-              className={`p-1.5 sm:p-2 rounded-lg border relative overflow-hidden ${isPlayer
-                ? 'border-yellow-400 bg-yellow-900/20'
-                : inGovernment ? 'border-slate-400 bg-slate-600/60' : 'border-slate-600 bg-slate-800/50'
-                }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <div className="flex items-center space-x-1 sm:space-x-2">
-                  <div className="flex items-center space-x-1">
-                    <span className="campaign-status text-xs font-bold text-green-400">
-                      #{index + 1}
-                    </span>
-                    <div
-                      className="w-3 h-3 rounded-full border border-white"
-                      style={{ backgroundColor: result.candidate.colour }}
-                    ></div>
-                  </div>
-                  <div>
-                    <div className={`font-bold text-xs sm:text-sm ${isPlayer ? 'text-yellow-400' : 'text-white'}`}>
-                      {result.candidate.party}
+            return (
+              <li key={candidate.id} className={`grid gap-x-2 gap-y-0.5 rounded-lg border px-2 py-1
+                @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[24rem]:items-center
+                @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]
+                ${candidate.is_player ? 'border-yellow-400 bg-yellow-900/20'
+                  : inGovernment ? 'border-slate-400 bg-slate-600/60' : 'border-slate-600 bg-slate-800/50'}`}>
+                <div className="flex min-w-0 items-start gap-1.5">
+                  <span aria-hidden="true" className="w-5 shrink-0 pt-0.5 text-right font-mono text-xs text-slate-300">{index + 1}</span>
+                  <span aria-hidden="true" className="mt-1 size-2.5 shrink-0 rounded-full border border-white/70"
+                    style={{ backgroundColor: candidate.colour }} />
+                  <div className="min-w-0">
+                    <div className={`text-xs font-bold leading-tight break-words sm:text-sm ${candidate.is_player ? 'text-yellow-300' : 'text-white'}`}>
+                      {candidate.party}
                       {inGovernment && (
-                        <span className="ml-1.5 px-1 py-0.5 text-[8px] sm:text-[9px] bg-slate-600/50 text-slate-300 border border-slate-500 rounded align-middle" title="Incumbent Government">GOV</span>
+                        <span className="ml-1 rounded border border-slate-500 bg-slate-700 px-1 align-middle text-[9px] text-slate-200" title="Incumbent Government">GOV</span>
                       )}
-                      {isPlayer && ' ◄ YOU'}
+                      {candidate.is_player && <span className="ml-1 text-[10px] uppercase">You</span>}
                     </div>
-                    <div className="text-xs text-slate-300 font-mono">{result.candidate.name}</div>
+                    <div className="text-xs leading-tight break-words text-slate-300">{candidate.name}</div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <div className="campaign-status text-xs sm:text-sm font-bold text-green-400">
-                    {result.percentage.toFixed(1)}%
+
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]">
+                  <div aria-hidden="true" className="h-4 overflow-hidden rounded bg-slate-950/50 ring-1 ring-inset ring-white/10 @min-[24rem]:h-5">
+                    <div className="h-full rounded bg-[linear-gradient(#ffffff12,#ffffff12)] transition-[width] duration-300 motion-reduce:transition-none"
+                      style={{ width: `${width}%`, backgroundColor: candidate.colour }} />
                   </div>
-                  {Math.abs(change) > 0.05 && (
-                    <div className={`text-xs font-mono ${change > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                      {change > 0 ? '▲' : '▼'}{Math.abs(change).toFixed(1)}%
+                  <div className="flex items-baseline justify-end gap-1.5 text-right font-mono tabular-nums @min-[24rem]:block">
+                    <div className="text-sm font-bold leading-tight">{percentage.toFixed(1)}%</div>
+                    <div className={`min-w-[7ch] text-right whitespace-nowrap text-[10px] leading-tight ${!hasSwing ? 'text-slate-400' : change > 0 ? 'text-green-300' : 'text-red-300'}`}>
+                      {hasSwing ? `${change > 0 ? '+' : '−'}${Math.abs(change).toFixed(1)} pp` : '0 pp'}
                     </div>
-                  )}
+                  </div>
                 </div>
-              </div>
-
-              <div className="w-full bg-slate-600 rounded-full h-1 mb-1">
-                <div
-                  className="h-1 rounded-full transition-all duration-500 relative overflow-hidden"
-                  style={{
-                    backgroundColor: result.candidate.colour,
-                    width: `${Math.max(0.5, Math.min(100, result.percentage))}%`
-                  }}
-                >
-                  <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
-                </div>
-              </div>
-
-            </div>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
       <div className="pt-1 sm:pt-2 border-t border-slate-600 space-y-1.5">

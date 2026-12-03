@@ -346,12 +346,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ];
 
         if (isPostElection) {
-          newsOptions.push(
-            `Following election losses, ${oldName} resigns as leader of ${updatedPlayerCandidate.party}`,
-            `ELECTION: ${updatedPlayerCandidate.party} shakeup:  ${oldName} replaced by ${newName}`,
-            `LOSS: ${newName} ousts ${oldName} as leader of ${updatedPlayerCandidate.party}`,
-            `${updatedPlayerCandidate.party} leadership race ends - ${newName} takes over after ${oldName} resigns due to election loss`
-          );
+          newsOptions.push(`${oldName} steps down as leader of ${updatedPlayerCandidate.party} after the election`);
         } else {
           newsOptions.push(
             `Following nosedive in polls, ${oldName} resigns as leader of ${updatedPlayerCandidate.party}`,
@@ -573,7 +568,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
             const continueTemplates = [
               `BREAKING: ${newLeadParty}'s ${govDescriptor} ${govType} survives election`,
               `BREAKING: Another term in power for ${newLeadParty} as plans for the administration take shape`,
-              `BREAKING: No change of leadership as a new term begins for ${newLeadParty}`,
+              `BREAKING: ${newLeadParty} stays in government as a new term begins`,
               `BREAKING: ${newLeadParty} to lead a new ${govDescriptor} ${govType} for another term`
             ];
             govNews.push(...pickDistinctTemplates(continueTemplates, 3));
@@ -597,8 +592,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         state.incumbentGovernment,
         governmentParties,
         state.eventVariables,
-        state.country || 'USA',
-        getHeadOfGovernmentTitle(state.countryData)
+        state.country || 'USA'
       );
 
       const allGovNews: import('@/types/game').NewsItem[] = [

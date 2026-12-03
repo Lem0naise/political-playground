@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { EventChoice, VALUES, PoliticalValueKey } from '@/types/game';
+import { EventChoice } from '@/types/game';
 import PollResults from './PollResults';
 import EventModal from './EventModal';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
@@ -58,38 +58,12 @@ export default function CampaignView() {
     : 0;
   const canViewPollingGraph = state.pollingHistory.length > 0 || !!state.governmentTenures?.length;
 
-  const AXIS_LABELS: Record<PoliticalValueKey, { low: string; high: string }> = {
-    prog_cons: { low: 'Progressive', high: 'Conservative' },
-    nat_glob: { low: 'Nationalist', high: 'Globalist' },
-    env_eco: { low: 'Environmental', high: 'Economic' },
-    soc_cap: { low: 'Socialist', high: 'Capitalist' },
-    pac_mil: { low: 'Pacifist', high: 'Militarist' },
-    auth_ana: { low: 'Authoritarian', high: 'Anarchist' },
-    rel_sec: { low: 'Religious', high: 'Secular' },
-  };
-
-  // The single biggest shift in the public mood since launch, as a short label.
-  const getMoodShift = (): string | null => {
-    const start = state.initialMoodValues;
-    if (!start) return null;
-    let bestKey: PoliticalValueKey | null = null;
-    let bestDelta = 0;
-    for (const key of VALUES) {
-      const delta = (state.countryData.vals[key] ?? 0) - (start[key] ?? 0);
-      if (Math.abs(delta) > Math.abs(bestDelta)) { bestKey = key; bestDelta = delta; }
-    }
-    if (!bestKey || Math.abs(bestDelta) < 3) return null;
-    const axis = AXIS_LABELS[bestKey];
-    return `Moving towards ${(bestDelta > 0 ? axis.high : axis.low).toLowerCase()} views`;
-  };
-  const moodShift = getMoodShift();
-
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)' }}>
       {/* Newspaper Header Banner */}
       <div className="bg-slate-900 text-white border-b-2 border-red-700 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-red-900/20 to-blue-900/20"></div>
-        <div className="relative max-w-7xl mx-auto px-2 sm:px-4 py-1 sm:py-2">
+        <div className="relative max-w-[100rem] mx-auto px-2 sm:px-4 py-1 sm:py-2">
           <div className="text-center mb-1 sm:mb-2">
             <h1 className="border-b border-red-500 pb-2 newspaper-header text-2xl sm:text-3xl font-black text-white mb-1 tracking-tight inline-block">
               THE POLITICAL PLAYGROUND
@@ -118,7 +92,7 @@ export default function CampaignView() {
       </div>
 
 
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 py-3 sm:py-4">
+      <div className="max-w-[100rem] mx-auto px-2 sm:px-4 py-3 sm:py-4">
         {state.governmentCollapse ? (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
             <strong>{state.governmentCollapse.reason === 'confidence-lost' ? 'Government lost confidence.' : 'Government fell.'}</strong>{' '}
@@ -134,9 +108,9 @@ export default function CampaignView() {
                 : 'resigned, calling an early election.'}
           </p>
         )}
-        <div className="grid lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
           {/* Main Content - Newspaper Style */}
-          <div className="lg:col-span-3 space-y-3 sm:space-y-4">
+          <div className="min-w-0 space-y-3 sm:space-y-4">
             {eventsError && (
               <div role="alert" className="text-xs text-red-300 border border-red-500/40 bg-red-900/20 rounded-lg px-3 py-2">
                 {eventsError}
@@ -186,7 +160,7 @@ export default function CampaignView() {
           </div>
 
           {/* Sidebar - Campaign Status Board */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0">
             <div className="campaign-board p-2 sm:p-3 rounded-lg lg:sticky lg:top-4">
               <div className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 mb-2 text-center border-b border-slate-600 pb-1">
                 {hasGovernment ? (
@@ -235,8 +209,6 @@ export default function CampaignView() {
                   <p className="mt-1 text-[11px] text-slate-300">Government turmoil cost {state.governmentShockThisWeek} approval points this week.</p>
                 )}
               </div>
-
-              {moodShift && <p className="mb-2 px-2 text-xs text-slate-300"><strong>Public mood</strong> · {moodShift}</p>}
 
               <PollResults
                 onViewGraph={setGraphView}

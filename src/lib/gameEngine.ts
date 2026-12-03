@@ -259,7 +259,7 @@ export function checkForLeadershipChanges(
 
         if (!candidate.is_player && (dropPercentage > 0.25) && (Math.random() < 0.05)) { //  5% of the time when they roll to not resign, 'resists calls to stand down', etc etc
           const newsOptions = [
-            `${candidate.name} retains leadership of ${candidate.party} despite election losses`,
+            `${candidate.name} retains leadership of ${candidate.party} despite slipping in the polls`,
             `${candidate.name} survives leadership challenge in ${candidate.party}`,
             `${candidate.party} leader ${candidate.name} resists calls to resign`,
             `${candidate.party} leader ${candidate.name} refuses to step down`,
@@ -286,8 +286,7 @@ export function checkPostElectionLeadershipChanges(
   outgoingGov: string[] | undefined,
   newGov: string[],
   eventVariables: any,
-  country: string,
-  leaderTitle: string = 'Prime Minister'
+  country: string
 ): LeadershipChanges {
   const news: string[] = [];
   const resignations: LeadershipResignation[] = [];
@@ -304,22 +303,28 @@ export function checkPostElectionLeadershipChanges(
 
     const dropPercentage = (initialPolling - currentPolling) / initialPolling;
 
-    // Base chance up to 90% from vote drop
-    // Drop 30% -> 27% chance
-    // Drop 50% -> 75% chance
-    // Drop 60% -> 100% chance
+    // The base chance rises with the square of the drop from the leadership benchmark.
     let resignationProb = Math.min(1, 4.0 * Math.pow(dropPercentage, 2));
     if (dropPercentage < 0) { resignationProb = -resignationProb } // if its an increase in polling, it decreases the chance of a leadership challenge, even if party lost government position, but it doesn't completely eliminate it
 
     // Penalty for losing government
     const wasInGov = outgoingGov?.includes(candidate.party);
     const isInGov = newGov.includes(candidate.party);
-    if (wasInGov && !isInGov) {
+    const lostOffice = wasInGov && !isInGov;
+    if (lostOffice) {
       resignationProb += 0.50; // Massive +50% chance
     }
     if (candidate.is_player) {
       resignationProb += 0.25; // player is more likely to face leadership challenges (more fun)
     }
+
+    // Report the election result separately from the internal leadership benchmark.
+    const openingShare = initialPollResults[candidate.party];
+    const lostVotes = openingShare !== undefined && openingShare - currentPolling >= 0.1;
+    const setback = lostOffice ? 'after losing its place in government'
+      : lostVotes ? `after its vote share fell from ${openingShare.toFixed(1)}% to ${currentPolling.toFixed(1)}%`
+        : 'after the election';
+    const officeContext = isInGov ? (wasInGov ? ' The party remains in government.' : ' The party is joining the government.') : '';
 
     if (Math.random() < resignationProb) {
       // Failed the leadership survival roll
@@ -334,20 +339,14 @@ export function checkPostElectionLeadershipChanges(
           "A Challenge to your Leadership",
           "Party Revolt!"
         ];
-        const descriptions = [
-          `Following a disappointing election result, factions within ${candidate.party} are demanding your resignation as party leader. ${newName} has emerged as the primary challenger. Do you step down, or fight to keep your position?`,
-          `Your recent electoral performance has angered party insiders. A prominent backbencher, ${newName}, is aggressively courting officials to oust you from the leadership of ${candidate.party}. Do you bow out gracefully or dig in?`,
-          `The polls have closed, and the results are ugly. Key figures in ${candidate.party} are officially calling for your head, throwing their support behind ${newName}. How do you respond?`,
-          `Sensing blood in the water after a bruising election, ${newName} has launched a formal leadership challenge against you. The mood in ${candidate.party} is mutinous. Will you surrender the reigns or wage a messy internal war?`
-        ];
+        const description = `Factions within ${candidate.party} are demanding a change of leader ${setback}.${officeContext} ${newName} has emerged as the challenger. Do you step down or fight to keep your position?`;
 
         const titleSelection = titles[Math.floor(Math.random() * titles.length)];
-        const descSelection = descriptions[Math.floor(Math.random() * descriptions.length)];
 
         // Generate event for player
         playerCrisisEvent = {
           title: titleSelection,
-          description: descSelection,
+          description,
           choices: [
             {
               text: `Step down and let ${newName} lead.`,
@@ -368,36 +367,13 @@ export function checkPostElectionLeadershipChanges(
         };
         return candidate; // Don't change name right now, player must choose
       } else {
-        const isGovLeader = outgoingGov && outgoingGov.length > 0 && outgoingGov[0] === candidate.party;
-
-        // AI actually resigns
         const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
-
-        let newsOptions = [
-          `Following election losses, ${oldName} resigns as leader of ${candidate.party}`,
-          `ELECTION: ${candidate.party} shakeup:  ${oldName} replaced by ${newName}`,
-          `${candidate.party} revolt! ${oldName} out, ${newName} in`,
-          `${newName} wins ${candidate.party} leadership election after ${oldName} resigns`,
-          `LOSS: ${newName} ousts ${oldName} as leader of ${candidate.party}`,
-          `${candidate.party} elects ${newName} as new leader after ${oldName} resigns due to election loss`,
-          `${candidate.party} leadership race ends - ${newName} takes over after ${oldName} resigns due to election loss`,
-          `Leadership crisis in ${candidate.party} - ${newName} replaces ${oldName}`,
-          `${newName} announced as new leader of ${candidate.party} after ${oldName} resigns due to election loss`
-        ];
-
-        if (isGovLeader) {
-          newsOptions = [
-            `ELECTION SHOCK: ${leaderTitle} ${oldName} resigns following defeat`,
-            `${leaderTitle} ${oldName} steps down; ${newName} to lead ${candidate.party}${isInGov ? '' : ' in opposition'}`,
-            `END OF AN ERA: ${oldName} resigns as ${leaderTitle} following bruising election`,
-            `${candidate.party} selects ${newName} as new leader to replace outgoing ${leaderTitle} ${oldName}`,
-            `REVOLT: ${candidate.party} ousts ${leaderTitle} ${oldName} after election disaster; ${newName} in`
-          ];
-        }
-
-        news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
-        news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
-        news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
+        news.push(`${oldName} steps down as leader of ${candidate.party} ${setback}.${officeContext}`);
+        news.push(...pickDistinctTemplates([
+          `${newName} succeeds ${oldName} as leader of ${candidate.party}`,
+          `${candidate.party} turns to ${newName} after ${oldName} steps aside`,
+          `${newName} takes charge of ${candidate.party} in post-election leadership change`,
+        ], 2));
 
         resignations.push({ party: candidate.party, leader: oldName });
         return {
@@ -411,19 +387,12 @@ export function checkPostElectionLeadershipChanges(
     } else {
       // Passed the survival roll, or chance was too low.
       // If the drop was big or they lost gov, it's newsworthy that they survived.
-      if (!candidate.is_player && (dropPercentage > 0.3 || (wasInGov && !isInGov))) {
-        const newsOptions = [
-          `${candidate.name} retains leadership of ${candidate.party} despite election losses`,
-          `${candidate.name} survives leadership challenge in ${candidate.party}`,
-          `${candidate.party} leader ${candidate.name} resists calls to resign after election loss`,
-          `${candidate.party} leader ${candidate.name} refuses to step down, party base angered`,
-          `${candidate.party} leader ${candidate.name} digs in as party turmoil continues`,
-          `${candidate.name} not resigning after election loss`,
-          `${candidate.name} refuses to resign despite election losses`
-        ];
-          news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
-          news.push(newsOptions[Math.floor(Math.random() * newsOptions.length)]);
-        }
+      if (!candidate.is_player && (dropPercentage > 0.3 || lostOffice)) {
+        news.push(
+          `${candidate.name} retains the leadership of ${candidate.party} ${setback}.${officeContext}`,
+          `${candidate.party} leader ${candidate.name} resists calls to step down`,
+        );
+      }
 
         // Preserve the effective baseline explicitly. Without this, after the election
       // initialPollResults is reset to the election result, so a survivor with no

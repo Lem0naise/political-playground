@@ -9,6 +9,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.1.0',
     date: '2026-12-02',
     changes: [
+      'Party and government polling graphs show campaign dates, and the history tab uses the local office title.',
+      'Widened the desktop campaign and tightened weekly polling rows while keeping the taller bars and a visible zero swing.',
+      'Post-election leadership news distinguishes losing votes from leaving government.',
+      'Weekly polling uses thicker bars with visible vote shares. The main election action sits below the chart and turnout.',
       'Unified the campaign footer and simplified election results, with the incoming cabinet above final standings.',
       'Refined campaign setup and weekly polling, added the campaign calendar and ideology map to their new locations, and consolidated election results and government history.',
       'Reworked the developing stories deck with 15 new arcs, clearer political choices, and role-specific responses.',

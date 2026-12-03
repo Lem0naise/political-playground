@@ -90,10 +90,10 @@ export default function ResultsView() {
             {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}
           </h1>
           <p className="mt-1 text-slate-300">{state.country} · Week {state.currentPoll}</p>
-          <div className="my-3">{nextAction}</div>
           <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} />
           {outgoing.length > 0 && <p className="text-xs text-slate-400">Outgoing government in white</p>}
           <p className="mt-2 text-sm">{turnout.toFixed(1)}% turnout · {formatVotes(totalVotes, scale)} votes cast</p>
+          <div className="mt-3">{nextAction}</div>
           {electionPolicy && (
             <p className="mt-2 text-sm text-slate-300">{electionPolicy.text}</p>
           )}
