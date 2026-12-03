@@ -2,615 +2,207 @@ import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { formatVotes } from '@/lib/gameEngine';
 import { getIdeologyProfile, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import CabinetView from './CabinetView';
-import PollingGraphModal from './PollingGraphModal';
+import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import VoterFlowSankey from './VoterFlowSankey';
-import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
-import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+
+const panel = 'rounded-lg border border-slate-700 bg-slate-800 p-3 sm:p-4';
+const heading = 'campaign-status mb-3 text-sm font-bold text-yellow-400 sm:text-base';
+const control = 'setup-secondary text-sm aria-pressed:border-yellow-400 aria-pressed:text-yellow-100';
+const points = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
+
+function hashString(value: string) {
+  let hash = 2166136261;
+  for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 0;
+}
 
 export default function ResultsView() {
   const { state, actions } = useGame();
-  const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
-  const [showPollingGraph, setShowPollingGraph] = useState(false);
+  const [graphView, setGraphView] = useState<GraphView>();
+  const [sort, setSort] = useState<'vote' | 'swing'>('vote');
+  const [blocView, setBlocView] = useState<'bloc' | 'party'>('bloc');
+  const { pollResults, initialPollResults, postElectionStats: stats, playerCandidate } = state;
 
+  if (!pollResults.length) return <div className="p-6 text-center text-white">
+    <h1>No results available</h1>
+    <button type="button" className="setup-primary mt-3" onClick={actions.resetGame}>Start a new campaign</button>
+  </div>;
 
-  if (state.pollResults.length === 0) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center px-4">
-        <div className="text-white text-center">
-          <h1 className="text-2xl sm:text-4xl font-bold mb-4">No Results Available</h1>
-          <button
-            onClick={actions.resetGame}
-            className="px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg"
-          >
-            Start New Game
-          </button>
-        </div>
-      </div>
-    );
+  const ranked = [...pollResults].sort((a, b) => b.percentage - a.percentage);
+  const totalVotes = ranked.reduce((sum, result) => sum + result.votes, 0);
+  const turnout = state.countryData.pop ? totalVotes / state.countryData.pop * 100 : 0;
+  const scale = state.countryData.scale;
+  const formattedVotes = new Intl.NumberFormat();
+  const displayedVotes = ranked.map(result => Math.round(result.votes * scale));
+  // Redistribute a small number of display votes between adjacent rows. Totals and simulation stay intact.
+  for (let i = 1; i < ranked.length; i++) {
+    const limit = Math.floor(Math.min(scale / 2, displayedVotes[i] * 0.00005, displayedVotes[i - 1] * 0.00005));
+    if (!limit) continue;
+    const offset = hashString(`${state.country}:${state.campaignTerm ?? 1}:${ranked[i].candidate.party}:${ranked[i].votes}`) % (limit * 2 + 1) - limit;
+    displayedVotes[i] += offset;
+    displayedVotes[i - 1] -= offset;
+  }
+  displayedVotes[0] += Math.round(totalVotes * scale) - displayedVotes.reduce((sum, votes) => sum + votes, 0);
+
+  const playerResult = ranked.find(result => result.candidate.is_player);
+  const coalition = state.coalitionState?.negotiationPhase === 'complete' ? state.coalitionState : undefined;
+  const needsTalks = !coalition && ranked[0].percentage <= MAJORITY_THRESHOLD;
+  const outgoing = state.incumbentGovernment ?? [];
+  const incomingLead = coalition?.coalitionPartners[0];
+  const shares = Object.fromEntries(ranked.map(result => [result.candidate.party, result.percentage]));
+  const standings = ranked.map((result, index) => ({
+    ...result, rank: index + 1, votes: displayedVotes[index],
+    opening: initialPollResults[result.candidate.party],
+    swing: result.percentage - (initialPollResults[result.candidate.party] ?? 0),
+  }));
+  if (sort === 'swing') standings.sort((a, b) => b.swing - a.swing || a.rank - b.rank);
+  const blocs = [...(state.blocStats ?? [])].sort((a, b) => b.weight - a.weight);
+  const analysed = (state.targetingWeeksActive ?? 0) >= 4 && blocs.some(bloc => bloc.blocId === state.targetedBlocId);
+  const canViewGraphs = state.pollingHistory.length > 0;
+  const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
+
+  const nextAction = <button type="button" className={`rounded-md border px-6 py-3 font-bold text-white shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 ${needsTalks
+    ? 'border-orange-400 bg-orange-700 hover:bg-orange-600'
+    : 'border-green-400 bg-green-700 hover:bg-green-600'}`}
+    onClick={needsTalks ? actions.startCoalitionFormation : actions.continueCampaign}>
+    {needsTalks ? 'Form Coalition Government' : 'Continue Playing'}
+  </button>;
+
+  function supportBar(name: string, value: number, colour: string) {
+    return <li key={name} className="grid grid-cols-[minmax(6rem,1fr)_2fr_auto] items-center gap-2 text-xs">
+      <span>{name}</span>
+      <span className="h-2 rounded-full bg-slate-700" aria-hidden="true">
+        <span className="block h-full rounded-full" style={{ width: `${value}%`, backgroundColor: colour }} />
+      </span>
+      <span className="font-mono">{value.toFixed(1)}%</span>
+    </li>;
   }
 
-  const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-  const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
-  const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
-
-  const coalitionComplete = state.coalitionState && state.coalitionState.negotiationPhase === 'complete';
-
-  const winner = (coalitionComplete && (state.coalitionState?.coalitionPartners?.length ?? 0) > 0)
-    ? sortedResults.find(r => r.candidate.id === state.coalitionState!.coalitionPartners[0].id) || sortedResults[0]
-    : sortedResults[0];
-
-  const playerResult = sortedResults.find(r => r.candidate.is_player);
-  const playerPosition = sortedResults.findIndex(r => r.candidate.is_player) + 1;
-
-  const needsCoalition = sortedResults[0].percentage <= MAJORITY_THRESHOLD;
-  const talksPending = needsCoalition && !coalitionComplete;
-  const incomingGovernment = coalitionComplete
-    ? state.coalitionState!.coalitionPartners
-    : talksPending ? [] : [sortedResults[0].candidate];
-  const electionWeekPolicy = state.politicalNews.find(item => item.category === 'policy');
-  const canViewPollingGraph = state.pollingHistory.length > 0;
-
-  const getOrdinalSuffix = (num: number) => {
-    const j = num % 10;
-    const k = num % 100;
-    if (j === 1 && k !== 11) return "st";
-    if (j === 2 && k !== 12) return "nd";
-    if (j === 3 && k !== 13) return "rd";
-    return "th";
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-2 sm:p-4">
-      <div className="max-w-7xl mx-auto space-y-3">
-
-        {/* Header */}
-        <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 text-center">
-          <h1 className="campaign-status text-2xl sm:text-3xl lg:text-4xl font-bold text-yellow-400 mb-2">
-            {state.snapElection ? 'SNAP ELECTION RESULTS' : 'FINAL ELECTION RESULTS'}
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-2 text-white sm:p-4">
+      <div className="mx-auto max-w-7xl space-y-3">
+        <section className={`${panel} text-center`}>
+          <h1 className="campaign-status text-2xl font-bold text-yellow-400 sm:text-3xl">
+            {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}
           </h1>
-          <h2 className="text-lg sm:text-xl text-white mb-1">{state.country.toUpperCase()}</h2>
-          {state.snapElection && <p className="text-sm text-slate-300">Election held in week {state.currentPoll}.</p>}
-          {needsCoalition && !coalitionComplete && (
-            <button
-              onClick={actions.startCoalitionFormation}
-              className="my-2 px-6 py-3 bg-orange-600 hover:bg-orange-700 border border-orange-500 text-white font-bold rounded-lg transition-colors"
-            >
-              Form Coalition Government
-            </button>
+          <p className="mt-1 text-slate-300">{state.country} · Week {state.currentPoll}</p>
+          <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} />
+          {outgoing.length > 0 && <p className="text-xs text-slate-400">Outgoing government in white</p>}
+          <p className="mt-2 text-sm">{turnout.toFixed(1)}% turnout · {formatVotes(totalVotes, scale)} votes cast</p>
+          <div className="mt-3">{nextAction}</div>
+          {electionPolicy && (
+            <p className="mt-2 text-sm text-slate-300">{electionPolicy.text}</p>
           )}
-          {(!needsCoalition || coalitionComplete) && (
-            <button
-              onClick={actions.continueCampaign}
-              className="my-2 px-6 py-3 bg-green-600 hover:bg-green-700 border border-green-500 text-white font-bold rounded-lg transition-colors"
-            >
-              Continue Playing
-            </button>
-          )}
-          <div className="flex items-center justify-center gap-4 text-sm text-slate-300 mt-2">
-            <span>TURNOUT: <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span></span>
-            <span>•</span>
-            <span>{formatVotes(totalVotes, state.countryData.scale)} VOTES CAST</span>
-          </div>
-        </div>
+        </section>
 
-        {electionWeekPolicy && (
-          <p className="rounded-lg border border-slate-700 bg-slate-800 p-3 text-sm text-slate-200">
-            {electionWeekPolicy.text}
+        {coalition && incomingLead && <section className={panel} aria-label="Incoming government">
+          <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={incomingLead}
+            candidates={state.candidates} headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)} />
+          <p className="mt-2 text-sm text-slate-300">
+            {coalition.currentCoalitionPercentage.toFixed(1)}% combined vote share · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
           </p>
-        )}
+          <p className="mt-2 text-sm font-semibold">Coalition ideology</p>
+          {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, shares), 'inline')}
+        </section>}
 
-        {/* Winner Announcement */}
-        <div className={`bg-slate-800 border rounded-lg p-3 sm:p-4 ${needsCoalition ? 'border-orange-500' : 'border-yellow-500'
-          }`}>
-          <div className="text-center">
-            <h2 className={`campaign-status text-xl sm:text-2xl font-bold mb-3 ${needsCoalition ? 'text-orange-400' : 'text-yellow-400'
-              }`}>
-              {coalitionComplete ? (state.coalitionState?.currentCoalitionPercentage ?? 0) <= MAJORITY_THRESHOLD
-                ? incomingGovernment.length > 1 ? 'MINORITY COALITION' : 'MINORITY GOVERNMENT'
-                : 'COALITION GOVERNMENT'
-                : needsCoalition ? 'HUNG PARLIAMENT, LARGEST PARTY:' : 'ELECTION WINNER'}
-            </h2>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <div
-                className="w-16 h-16 rounded-full border-2 border-white"
-                style={{ backgroundColor: winner.candidate.colour }}
-              ></div>
-              <div className="text-center sm:text-left">
-                <div className={`text-2xl font-bold ${needsCoalition ? 'text-orange-400' : 'text-yellow-400'}`}>
-                  {winner.candidate.party}
-                </div>
-                <div className="text-slate-300">{winner.candidate.name}</div>
-                <div className="text-lg font-bold text-white">{winner.percentage.toFixed(1)}% of vote</div>
-              </div>
-            </div>
-            {state.incumbentGovernment && state.incumbentGovernment.length > 0 && (
-              <div className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400 font-mono">
-                <span className="uppercase tracking-widest text-slate-500">Incumbent {leaderTitle}:</span>
-                <span className="text-slate-300 font-bold">
-                  {state.candidates.find(c => c.party === state.incumbentGovernment![0])?.name || 'Unknown'}
-                </span>
-                <span className="text-slate-500">({state.incumbentGovernment[0]})</span>
-              </div>
-            )}
+        <section className={panel}>
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="campaign-status text-sm font-bold text-yellow-400 sm:text-base">Final Standings</h2>
+            <label className="text-sm">Sort by <select className="setup-input ml-1 w-auto" value={sort}
+              onChange={event => setSort(event.target.value === 'swing' ? 'swing' : 'vote')}>
+              <option value="vote">Vote share</option><option value="swing">Swing</option>
+            </select></label>
           </div>
-
-          {/* Coalition Partners */}
-          {coalitionComplete && state.coalitionState && (
-            <div className="mt-4 pt-4 border-t border-slate-700">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                {state.coalitionState.coalitionPartners.map((partner, idx) => {
-                  const result = sortedResults.find(r => r.candidate.id === partner.id);
-                  return (
-                    <div key={partner.id} className="bg-slate-700/50 border border-slate-600 rounded p-2 flex items-center gap-2">
-                      <div
-                        className="w-6 h-6 rounded-full border border-white"
-                        style={{ backgroundColor: partner.colour }}
-                      ></div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-bold text-sm text-white truncate">{partner.party}</div>
-                        <div className="text-xs text-slate-300">
-                          {result?.percentage.toFixed(1)}%
-                          {idx === 0 && ' (Lead)'}
-                          {partner.is_player && ' (You)'}
-                        </div>
-                      </div>
-                    </div>
-                  );
+          <div className="overflow-x-auto">
+            <table className="w-full border-separate border-spacing-y-1 text-left text-xs sm:text-sm">
+              <thead className="text-slate-300"><tr>
+                <th scope="col" className="px-1">#</th><th scope="col" className="px-1">Party</th>
+                <th scope="col" className="px-1 text-right">Opening</th>
+                <th scope="col" className="px-1 text-right">Final</th>
+                <th scope="col" className="px-1 text-right">Votes</th>
+                <th scope="col" className="px-1 text-right">Swing</th>
+              </tr></thead>
+              <tbody>
+                {standings.map(({ candidate, rank, percentage, votes, opening, swing }) => {
+                  const inGovernment = outgoing.includes(candidate.party);
+                  const colour = candidate.is_player ? 'bg-yellow-900/35 text-yellow-100' : inGovernment ? 'bg-slate-600/60' : 'bg-slate-700/25';
+                  return <tr className={colour} key={candidate.id}>
+                    <td className="px-1 py-2">{rank}</td>
+                    <th scope="row" className="px-1 py-2 font-semibold">
+                      <span className="mr-1 inline-block size-2 rounded-full" style={{ backgroundColor: candidate.colour }} />
+                      {candidate.party}{candidate.is_player && ' · You'}{inGovernment && <span className="ml-1 rounded bg-slate-800 px-1 text-[10px]" title="Outgoing government">GOV</span>}
+                    </th>
+                    <td className="px-1 text-right font-mono">{opening === undefined ? 'New' : `${opening.toFixed(1)}%`}</td>
+                    <td className="px-1 text-right font-mono">{percentage.toFixed(1)}%</td>
+                    <td className="px-1 text-right font-mono">{formattedVotes.format(votes)}</td>
+                    <td className={`whitespace-nowrap px-1 text-right font-mono ${swing >= 0.05 ? 'text-green-300' : swing <= -0.05 ? 'text-red-300' : ''}`}>{Math.abs(swing) < 0.05 ? '—' : points(swing)}</td>
+                  </tr>;
                 })}
-              </div>
+              </tbody>
+            </table>
+          </div>
+          {canViewGraphs && <button type="button" className="setup-secondary mt-3" onClick={() => setGraphView('Party polling')}>View polling graphs</button>}
+        </section>
 
-              {/* Coalition Ideology Descriptor */}
-              {(() => {
-                const pollResultMap: Record<string, number> = {};
-                sortedResults.forEach(r => pollResultMap[r.candidate.party] = r.percentage);
-                const coalitionValues = calculateWeightedIdeology(state.coalitionState.coalitionPartners, pollResultMap);
-
-                return (
-                  <div className="mt-3 p-2 bg-slate-700/30 border border-slate-600 rounded">
-                    <div className="text-xs text-slate-400 mb-1">Coalition Ideology:</div>
-                    {getIdeologyProfile(coalitionValues, 'inline')}
-                  </div>
-                );
-              })()}
-
-              <CabinetView
-                cabinetAllocations={state.coalitionState.cabinetAllocations}
-                winningParty={winner.candidate}
-                candidates={state.candidates}
-                headOfGovernmentTitle={leaderTitle}
-              />
-            </div>
+        {!!blocs.length && <section className={panel}>
+          <h2 className={heading}>Voter blocs</h2>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <button type="button" className={control} aria-pressed={blocView === 'bloc'} onClick={() => setBlocView('bloc')}>By bloc</button>
+            <button type="button" className={control} aria-pressed={blocView === 'party'} onClick={() => setBlocView('party')}>By party</button>
+            {analysed && canViewGraphs && <button type="button" className="campaign-secondary" onClick={() => setGraphView('Voter blocs')}>View analysed bloc graph</button>}
+          </div>
+          <p className="mb-2 text-xs text-slate-300">Party support is measured among all bloc members, including non-voters.</p>
+          {blocView === 'bloc' ? blocs.map(bloc => {
+            const startingTurnout = state.initialBlocStats?.find(initial => initial.blocId === bloc.blocId)?.turnout;
+            const turnoutChange = startingTurnout === undefined ? undefined : (bloc.turnout - startingTurnout) * 100;
+            return <details key={bloc.blocId} className="mb-2 rounded border border-slate-700 bg-slate-900/35 p-2">
+              <summary className="cursor-pointer text-sm">
+                <strong>{bloc.blocName}</strong> · {(bloc.weight * 100).toFixed(1)}% of electorate · {(bloc.turnout * 100).toFixed(1)}% turnout
+                {turnoutChange !== undefined && Math.abs(turnoutChange) >= 0.05 && ` (${points(turnoutChange)})`}
+              </summary>
+              <p className="mt-2 text-xs text-slate-400">{formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), scale)} eligible voters</p>
+              <ul className="mt-2 space-y-2">
+                {ranked.map(({ candidate }) => ({ candidate, support: bloc.percentages[candidate.party] ?? 0 }))
+                  .sort((a, b) => b.support - a.support)
+                  .map(({ candidate, support }) => supportBar(candidate.party, support, candidate.colour))}
+              </ul>
+            </details>;
+          }) : ranked.map(({ candidate }) => <details key={candidate.id} className="mb-2 rounded border border-slate-700 bg-slate-900/35 p-2">
+            <summary className="cursor-pointer text-sm"><strong>{candidate.party}</strong> · {shares[candidate.party].toFixed(1)}% nationally</summary>
+            <ul className="mt-2 space-y-2">
+              {blocs.map(bloc => ({ bloc, support: bloc.percentages[candidate.party] ?? 0 })).sort((a, b) => b.support - a.support)
+                .map(({ bloc, support }) => supportBar(bloc.blocName, support, candidate.colour))}
+            </ul>
+          </details>)}
+          {stats && (stats.blocSwings.length > 0 || stats.biggestTurnoutIncrease || stats.biggestTurnoutDecrease) && (
+            <details className="mt-3 border-t border-slate-700 pt-2">
+              <summary className="cursor-pointer font-semibold">Biggest changes</summary>
+              <ul className="mt-2 space-y-2 text-sm text-slate-300">
+                {stats.biggestTurnoutIncrease && <li>Biggest turnout rise · {stats.biggestTurnoutIncrease.blocName} {points(stats.biggestTurnoutIncrease.increase * 100)}</li>}
+                {stats.biggestTurnoutDecrease && <li>Biggest turnout fall · {stats.biggestTurnoutDecrease.blocName} {points(-stats.biggestTurnoutDecrease.decrease * 100)}</li>}
+                {stats.blocSwings.slice(0, 5).map(swing => <li key={swing.blocId}>{swing.blocName} · {swing.party} {points(swing.swing)}</li>)}
+              </ul>
+            </details>
           )}
+        </section>}
+
+        {!!stats?.voterTransfers?.length && <section className={panel}>
+          <h2 className={heading}>Voter transfer flows</h2>
+          <p className="mb-4 text-xs text-slate-400">How people voted at the start and on election day. Flows below 1% of their original group are omitted.</p>
+          <VoterFlowSankey transfers={stats.voterTransfers} candidates={state.candidates} pollResults={pollResults}
+            initialPollResults={initialPollResults} initialParty={playerCandidate?.party} />
+        </section>}
+
+        <div className="flex flex-wrap justify-center gap-3 py-4">
+          {nextAction}
+          <button type="button" className="setup-secondary" onClick={actions.resetGame}>Start a new campaign</button>
         </div>
-
-        {/* Parliament Seating */}
-        <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 shadow-sm">
-          <h3 className="campaign-status text-sm sm:text-base font-bold text-yellow-400 mb-3 text-center tracking-wide">
-            VOTE SHARE (INCUMBENT GOVT IN WHITE)
-          </h3>
-          <ParliamentChart results={sortedResults} playerResult={playerResult} incumbentGovernment={state.incumbentGovernment} />
-        </div>
-
-        {/* Player Performance */}
-        {playerResult && (() => {
-          const wasInGovernment = (state.incumbentGovernment ?? []).includes(playerResult.candidate.party);
-          const willGovern = incomingGovernment.some(party => party.id === playerResult.candidate.id);
-          const verdict = talksPending
-            ? playerPosition === 1 ? 'LARGEST PARTY' : 'COALITION TALKS AHEAD'
-            : willGovern ? wasInGovernment ? 'YOU REMAIN IN GOVERNMENT' : 'YOU TAKE OFFICE'
-              : wasInGovernment ? 'YOU LEAVE GOVERNMENT' : 'YOU ARE IN OPPOSITION';
-          const lostOffice = wasInGovernment && !willGovern && !talksPending;
-          const verdictStyle = willGovern ? 'border-green-500 text-green-400'
-            : lostOffice ? 'border-red-500 text-red-400' : 'border-blue-500 text-blue-400';
-          return (
-          <div className={`bg-slate-800 border rounded-lg p-3 ${verdictStyle}`}>
-            <h3 className="campaign-status text-lg font-bold mb-2">
-              {verdict}
-            </h3>
-            <div className="text-sm text-slate-300">
-              You finished {playerPosition}{getOrdinalSuffix(playerPosition)} as {playerResult.candidate.party}.
-            </div>
-            {state.governmentApproval !== undefined && (
-              <div className="mt-1 text-xs font-mono text-slate-400">
-                GOVERNMENT APPROVAL AT THE DISSOLUTION: {Math.round(state.governmentApproval)}%
-              </div>
-            )}
-            {canViewPollingGraph && (
-              <button
-                onClick={() => setShowPollingGraph(true)}
-                className="mt-2 text-xs px-3 py-1 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded transition-colors"
-              >
-                View all graphs
-              </button>
-            )}
-          </div>
-          );
-        })()}
-
-        {/* Main Results Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-
-          {/* Final Results */}
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-            <h3 className="campaign-status text-sm sm:text-base font-bold text-yellow-400 mb-3">
-              FINAL STANDINGS
-            </h3>
-            <div className="space-y-1">
-              {sortedResults.map((result, index) => {
-                const initialPct = state.initialPollResults[result.candidate.party] || result.percentage;
-                const change = result.percentage - initialPct;
-
-                return (
-                  <div
-                    key={result.candidate.id}
-                    className={`p-1.5 sm:p-2 rounded border ${result.candidate.is_player
-                      ? 'border-yellow-500 bg-yellow-900/20'
-                      : 'border-slate-600 bg-slate-700/30'
-                      }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-green-400 w-6 text-right">{index + 1}</span>
-                      <div
-                        className="w-4 h-4 rounded-full border border-white flex-shrink-0"
-                        style={{ backgroundColor: result.candidate.colour }}
-                      ></div>
-                      <div className="min-w-0 flex-1">
-                        <div className={`text-sm font-bold ${result.candidate.is_player ? 'text-yellow-400' : 'text-white'
-                          }`}>
-                          {result.candidate.party}
-                          {state.incumbentGovernment?.includes(result.candidate.party) && (
-                            <span className="ml-1.5 px-1 py-0.5 text-[8px] sm:text-[9px] bg-slate-600/50 text-slate-300 border border-slate-500 rounded align-middle" title="Incumbent Government">GOV</span>
-                          )}
-                          {result.candidate.is_player && ' ◄'}
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <div className="text-xs text-white font-mono">
-                          {(result.percentage.toFixed(2))}%
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        <div className="text-xs text-slate-400 font-mono">
-                          - {formatVotes(result.votes, state.countryData.scale)}
-                        </div>
-                      </div>
-                      <div className="text-right flex-shrink-0">
-                        {Math.abs(change) > 0.1 ? (
-                          <div className={`text-xs font-bold ${change > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                            {change > 0 ? '+' : ''}{change.toFixed(1)}%
-                          </div>
-                        ) : (
-                          <div className="text-xs text-slate-500">—</div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Campaign Analysis - Winners/Losers */}
-          {state.postElectionStats && (
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-              <h3 className="campaign-status text-sm sm:text-base font-bold text-yellow-400 mb-3">
-                CAMPAIGN SWINGS
-              </h3>
-              <div className="space-y-3">
-
-                {/* Winners */}
-                {state.postElectionStats.partySwings.filter(s => s.swing > 0).length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-bold text-green-400 mb-1.5">BIGGEST WINNERS</h4>
-                    <div className="space-y-1">
-                      {state.postElectionStats.partySwings
-                        .filter(swing => swing.swing > 0)
-                        .sort((a, b) => b.swing - a.swing)
-                        .slice(0, 5)
-                        .map((swing) => {
-                          const candidate = state.candidates.find(c => c.party === swing.party);
-                          return (
-                            <div key={swing.party} className="flex items-center justify-between bg-slate-700/30 rounded p-1.5">
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <div
-                                  className="w-3 h-3 rounded-full border border-white flex-shrink-0"
-                                  style={{ backgroundColor: candidate?.colour || '#888' }}
-                                ></div>
-                                <span className="text-xs text-white truncate">{swing.party}</span>
-                              </div>
-                              <span className="text-xs text-slate-400 ml-0">   {swing.initialPercentage.toFixed(1)}% → {swing.finalPercentage.toFixed(1)}%</span>
-                              <span className="text-xs font-bold text-green-400 ml-5">+{swing.swing.toFixed(1)}%</span>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Losers */}
-                {state.postElectionStats.partySwings.filter(s => s.swing < 0).length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-bold text-red-400 mb-1.5">BIGGEST LOSERS</h4>
-                    <div className="space-y-1">
-                      {state.postElectionStats.partySwings
-                        .filter(swing => swing.swing < 0)
-                        .sort((a, b) => a.swing - b.swing)
-                        .slice(0, 5)
-                        .map((swing) => {
-                          const candidate = state.candidates.find(c => c.party === swing.party);
-                          return (
-                            <div key={swing.party} className="flex items-center justify-between bg-slate-700/30 rounded p-1.5">
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <div
-                                  className="w-3 h-3 rounded-full border border-white flex-shrink-0"
-                                  style={{ backgroundColor: candidate?.colour || '#888' }}
-                                ></div>
-                                <span className="text-xs text-white truncate">{swing.party}</span>
-                              </div>
-                              <span className="text-xs text-slate-400 ml-0">   {swing.initialPercentage.toFixed(1)}% → {swing.finalPercentage.toFixed(1)}%</span>
-
-                              <span className="text-xs font-bold text-red-400 ml-5">{swing.swing.toFixed(1)}%</span>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Detailed Analysis Sections */}
-        {state.postElectionStats && state.blocStats && (
-          <div className="space-y-3">
-
-            {/* Party Performance by Voter Bloc */}
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-              <h3 className="campaign-status text-sm sm:text-base font-bold text-blue-400 mb-3">
-                PARTY PERFORMANCE BY VOTER BLOC
-              </h3>
-              <div className="space-y-3">
-                {sortedResults.map((result) => {
-                  const candidate = result.candidate;
-
-                  return (
-                    <div key={candidate.party} className="bg-slate-700/30 border border-slate-600 rounded-lg p-2 sm:p-3">
-                      <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-600">
-                        <div
-                          className="w-4 h-4 rounded-full border border-white"
-                          style={{ backgroundColor: candidate.colour }}
-                        ></div>
-                        <span className="font-bold text-sm text-white">{candidate.party}</span>
-                        <span className="text-xs text-slate-400">({result.percentage.toFixed(1)}% overall)</span>
-                      </div>
-
-                      <div className="space-y-1">
-                        {[...(state.blocStats ?? [])]
-                          .sort((a, b) => {
-                            const aPercentage = a.percentages[candidate.party] || 0;
-                            const bPercentage = b.percentages[candidate.party] || 0;
-                            return bPercentage - aPercentage;
-                          })
-                          .map((bloc) => {
-                            const percentage = bloc.percentages[candidate.party] || 0;
-                            if (percentage < 0.1) return null;
-
-                            return (
-                              <div key={bloc.blocId} className="flex items-center gap-2">
-                                <div className="text-xs text-slate-400 w-20 sm:w-28 truncate">
-                                  {bloc.blocName}
-                                </div>
-
-                                <div className="flex-1 bg-slate-600 rounded-full h-4 relative overflow-hidden">
-                                  <div
-                                    className="h-4 rounded-full transition-all duration-500"
-                                    style={{
-                                      backgroundColor: candidate.colour,
-                                      width: `${Math.max(2, percentage)}%`
-                                    }}
-                                  ></div>
-                                </div>
-
-                                <div className="text-xs text-slate-200 w-12 text-right font-mono">
-                                  {percentage.toFixed(1)}%
-                                </div>
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Voter Bloc Performance by Party */}
-            <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-              <h3 className="campaign-status text-sm sm:text-base font-bold text-blue-400 mb-3">
-                VOTER BLOC BREAKDOWN
-              </h3>
-              <div className="space-y-3">
-                {[...(state.blocStats ?? [])]
-                  .sort((a, b) => b.weight - a.weight)
-                  .map((bloc) => {
-                    const blocPopulation = bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight);
-
-                    return (
-                      <div key={bloc.blocId} className="bg-slate-700/30 border border-slate-600 rounded-lg p-2 sm:p-3">
-                        <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-600">
-                          <div>
-                            <span className="font-bold text-sm text-white">{bloc.blocName}</span>
-                            <div className="text-xs text-slate-400">
-                              {(bloc.weight * 100).toFixed(1)}% • {formatVotes(blocPopulation, state.countryData.scale)} voters
-                            </div>
-                          </div>
-                          <div className="text-xs text-slate-300">
-                            {(bloc.turnout * 100).toFixed(1)}% turnout
-                          </div>
-                        </div>
-
-                        <div className="space-y-1">
-                          {Object.entries(bloc.percentages)
-                            .sort(([, a], [, b]) => b - a)
-                            .map(([party, pct]) => {
-                              const candidate = sortedResults.find(r => r.candidate.party === party);
-                              if (!candidate || pct < 0.5) return null;
-
-                              return (
-                                <div key={party} className="flex items-center gap-2">
-                                  <div className="text-xs text-slate-400 w-20 sm:w-28 truncate">{party}</div>
-
-                                  <div className="flex-1 bg-slate-600 rounded-full h-4 relative overflow-hidden">
-                                    <div
-                                      className="h-4 rounded-full transition-all duration-500"
-                                      style={{
-                                        backgroundColor: candidate.candidate.colour,
-                                        width: `${Math.max(2, pct)}%`
-                                      }}
-                                    ></div>
-                                  </div>
-
-                                  <div className="text-xs text-slate-200 w-12 text-right font-mono">
-                                    {pct.toFixed(1)}%
-                                  </div>
-                                </div>
-                              );
-                            })}
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
-
-
-
-            {/* Bloc Swings */}
-            {state.postElectionStats.blocSwings.length > 0 && (
-              <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-                <h3 className="campaign-status text-sm sm:text-base font-bold text-purple-400 mb-3">
-                  BIGGEST VOTER BLOC SHIFTS
-                </h3>
-                <div className="space-y-2">
-                  {state.postElectionStats.blocSwings.slice(0, 5).map((swing, idx) => {
-                    const candidate = state.candidates.find(c => c.party === swing.party);
-                    return (
-                      <div
-                        key={`${swing.blocId}-${swing.party}`}
-                        className="bg-slate-700/30 border border-slate-600 rounded p-2"
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-green-400">#{idx + 1}</span>
-                            <span className="text-sm font-bold text-blue-400">{swing.blocName}</span>
-                          </div>
-                          <div className={`text-sm font-bold ${swing.swing > 0 ? 'text-green-400' : 'text-red-400'
-                            }`}>
-                            {swing.swing > 0 ? '+' : ''}{swing.swing.toFixed(1)}%
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <div className="flex items-center gap-2">
-                            <div
-                              className="w-3 h-3 rounded-full border border-white"
-                              style={{ backgroundColor: candidate?.colour || '#888' }}
-                            ></div>
-                            <span className="text-slate-300">{swing.party}</span>
-                          </div>
-                          <span className="text-slate-400">
-                            {swing.initialPercentage.toFixed(1)}% → {swing.finalPercentage.toFixed(1)}%
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Turnout Changes */}
-            {(state.postElectionStats.biggestTurnoutIncrease || state.postElectionStats.biggestTurnoutDecrease) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {state.postElectionStats.biggestTurnoutIncrease && (
-                  <div className="bg-slate-800 border border-green-600 rounded-lg p-3">
-                    <h4 className="text-sm font-bold text-green-400 mb-2">
-                      BIGGEST TURNOUT INCREASE
-                    </h4>
-                    <div className="text-white font-bold mb-1">
-                      {state.postElectionStats.biggestTurnoutIncrease.blocName}
-                    </div>
-                    <div className="text-xs text-slate-300 mb-1">
-                      {(state.postElectionStats.biggestTurnoutIncrease.initialTurnout * 100).toFixed(1)}% → {(state.postElectionStats.biggestTurnoutIncrease.finalTurnout * 100).toFixed(1)}%
-                    </div>
-                    <div className="text-lg font-bold text-green-400">
-                      +{(state.postElectionStats.biggestTurnoutIncrease.increase * 100).toFixed(1)}%
-                    </div>
-                  </div>
-                )}
-                {state.postElectionStats.biggestTurnoutDecrease && (
-                  <div className="bg-slate-800 border border-red-600 rounded-lg p-3">
-                    <h4 className="text-sm font-bold text-red-400 mb-2">
-                      BIGGEST TURNOUT DECREASE
-                    </h4>
-                    <div className="text-white font-bold mb-1">
-                      {state.postElectionStats.biggestTurnoutDecrease.blocName}
-                    </div>
-                    <div className="text-xs text-slate-300 mb-1">
-                      {(state.postElectionStats.biggestTurnoutDecrease.initialTurnout * 100).toFixed(1)}% → {(state.postElectionStats.biggestTurnoutDecrease.finalTurnout * 100).toFixed(1)}%
-                    </div>
-                    <div className="text-lg font-bold text-red-400">
-                      -{(state.postElectionStats.biggestTurnoutDecrease.decrease * 100).toFixed(1)}%
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Voter Transfer Flows – Sankey */}
-            {state.postElectionStats?.voterTransfers && state.postElectionStats.voterTransfers.length > 0 && (
-              <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-                <h3 className="campaign-status text-sm sm:text-base font-bold text-amber-400 mb-1">
-                  VOTER TRANSFER FLOWS
-                </h3>
-                <p className="text-xs text-slate-400 mb-4">
-                  How each party's original voters voted by election day. Flow width = absolute voter count.
-                </p>
-                <VoterFlowSankey
-                  transfers={state.postElectionStats.voterTransfers}
-                  candidates={state.candidates}
-                  pollResults={state.pollResults}
-                  initialPollResults={state.initialPollResults}
-                />
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-          <IdeologyScatterPlot candidates={state.candidates} title="Party Ideology Map" />
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 py-4">
-          <button
-            onClick={actions.resetGame}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 border border-blue-500 text-white font-bold rounded-lg transition-colors"
-          >
-            Play Again
-          </button>
-        </div>
-
       </div>
-
-      <PollingGraphModal
-          open={showPollingGraph}
-          onClose={() => setShowPollingGraph(false)}
-          state={state}
-        />
+      <PollingGraphModal open={!!graphView} initialView={graphView} state={state} onClose={() => setGraphView(undefined)} />
     </div>
   );
 }

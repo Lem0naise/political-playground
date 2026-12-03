@@ -4,7 +4,6 @@ import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearc
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
-import { VERSION } from '@/lib/version';
 import type { Country } from '@/types/game';
 
 interface Props {
@@ -136,33 +135,31 @@ export default function MainMenu({
               {resuming ? 'Resuming…' : 'Continue campaign'}
             </button>
           </div>
-          {olderCampaigns.length > 0 && (
-            <details className="mt-3 text-sm text-slate-300">
-              <summary className="cursor-pointer py-2">Other saved campaigns</summary>
-              <ul className="mt-2 space-y-2">
-                {olderCampaigns.map(campaign => (
-                  <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span>{campaignLabel(campaign)}</span>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
-                        Resume <span className="sr-only">{campaignLabel(campaign)}</span>
-                      </button>
-                      <button type="button" className="setup-secondary text-red-200" disabled={loading} onClick={() => void removeCampaign(campaign)}>
-                        Delete <span className="sr-only">{campaignLabel(campaign)}</span>
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
         </>}
-        <div className={latest ? 'mt-3' : undefined}>
-          <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
-          <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
-            {readingSave ? 'Reading save…' : 'Import save file'}
-          </button>
-        </div>
+        <details className={latest ? 'mt-3 text-sm text-slate-300' : 'text-sm text-slate-300'}>
+          <summary className="cursor-pointer py-2">Other saved campaigns</summary>
+          <ul className="mt-2 space-y-2">
+            {olderCampaigns.map(campaign => (
+              <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{campaignLabel(campaign)}</span>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
+                    Resume <span className="sr-only">{campaignLabel(campaign)}</span>
+                  </button>
+                  <button type="button" className="setup-secondary text-red-200" disabled={loading} onClick={() => void removeCampaign(campaign)}>
+                    Delete <span className="sr-only">{campaignLabel(campaign)}</span>
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2">
+            <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
+            <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
+              {readingSave ? 'Reading save…' : 'Import save file'}
+            </button>
+          </div>
+        </details>
       </section>
       {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-500/50 bg-red-950/40 p-3 text-red-200">{loadError}</p>}
 
@@ -197,7 +194,7 @@ export default function MainMenu({
             <legend className="sr-only">Countries</legend>
             <div className="grid max-h-82 gap-2 overflow-y-auto p-1 sm:max-h-95 sm:grid-cols-2">
               {filteredCountries.map(([key, data]) => (
-                <label key={key} className="block cursor-pointer">
+                <label key={key} className="relative block cursor-pointer">
                   <input
                     type="radio" name="campaign-country" value={key} checked={selectedCountry === key}
                     onChange={() => onSelectCountry(key)} className="peer sr-only"
@@ -262,8 +259,6 @@ export default function MainMenu({
       </aside>
 
       <footer className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-slate-400">
-        <span>Version {VERSION}</span>
-        <a href="https://indigo.spot" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">Built by Indigo</a>
         <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">About the game</a>
         {isAnalyticsConfigured() && (
           <span className="basis-full text-center">Gameplay analytics can include custom party names.</span>

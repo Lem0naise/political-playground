@@ -37,6 +37,7 @@ function partyColour(candidates: Candidate[], raw: string): string {
 // ─── Props ───────────────────────────────────────────────────────────────────
 
 interface Props {
+    initialParty?: string;
     transfers: VoterTransferEntry[];
     candidates: Candidate[];
     /** Final poll results */
@@ -144,9 +145,9 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
 
 // ─── Main Sankey component ────────────────────────────────────────────────────
 
-export default function VoterFlowSankey({ transfers, candidates, pollResults, initialPollResults }: Props) {
+export default function VoterFlowSankey({ transfers, candidates, pollResults, initialPollResults, initialParty }: Props) {
     const reducedMotion = useReducedMotion();
-    const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
+    const [selectedFilter, setSelectedFilter] = useState<string | null>(() => initialParty && transfers.some(t => t.from === initialParty || t.to === initialParty) ? initialParty : null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const chartRef = useRef<Chart | null>(null);
 

@@ -27,13 +27,12 @@ export default function IdeologyScatterPlot({
   candidates,
   className,
   title = 'Ideology Map',
-  publicMood,
+  reference,
 }: {
   candidates: Candidate[];
   className?: string;
   title?: string;
-  /** National axis values (7-tuple), plotted so parties can be seen drifting away from the mood. */
-  publicMood?: number[];
+  reference?: { label: string; values: number[] };
 }) {
   const [xAxis, setXAxis] = useState<AxisKey>('prog_cons');
   const [yAxis, setYAxis] = useState<AxisKey>('nat_glob');
@@ -83,10 +82,10 @@ export default function IdeologyScatterPlot({
   const toSvgX = (v: number) => pad + ((v + 100) / 200) * innerW;
   const toSvgY = (v: number) => pad + ((100 - v) / 200) * innerH;
 
-  const moodPoint = publicMood
+  const moodPoint = reference
     ? {
-        x: clamp(publicMood[VALUES.indexOf(xAxis)] ?? 0, -100, 100),
-        y: clamp(publicMood[VALUES.indexOf(yAxis)] ?? 0, -100, 100),
+        x: clamp(reference.values[VALUES.indexOf(xAxis)] ?? 0, -100, 100),
+        y: clamp(reference.values[VALUES.indexOf(yAxis)] ?? 0, -100, 100),
       }
     : null;
 
@@ -114,7 +113,7 @@ export default function IdeologyScatterPlot({
         <div>
           <div className="campaign-status text-sm sm:text-base font-bold text-amber-300">{title}</div>
           <div className="text-[11px] text-slate-400">
-            Pick any two axes to compare parties{publicMood ? '; the blue cross is the public mood' : ''}.
+            Pick any two axes to compare parties{reference ? `; the blue cross is ${reference.label}` : ''}.
           </div>
         </div>
 
@@ -266,7 +265,7 @@ export default function IdeologyScatterPlot({
                   strokeWidth={2}
                 />
                 <circle cx={toSvgX(moodPoint.x)} cy={toSvgY(moodPoint.y)} r={11} fill="none" stroke="rgba(56,189,248,0.5)" strokeWidth={1.5} />
-                <title>{`Public mood\n${xMeta.label}: ${moodPoint.x.toFixed(0)}\n${yMeta.label}: ${moodPoint.y.toFixed(0)}`}</title>
+                <title>{`${reference?.label}\n${xMeta.label}: ${moodPoint.x.toFixed(0)}\n${yMeta.label}: ${moodPoint.y.toFixed(0)}`}</title>
               </g>
             )}
 
@@ -310,7 +309,7 @@ export default function IdeologyScatterPlot({
                   <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-sky-400" />
                   <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-sky-400" />
                 </span>
-                <span>Public mood</span>
+                <span>{reference?.label}</span>
               </div>
             )}
             {points.map(({ c }) => (

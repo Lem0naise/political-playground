@@ -105,7 +105,6 @@ export default function CampaignSetup() {
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0 });
   }, [step]);
 
   function applyRoster(parties: SetupParty[], lists: string[], mode: RosterMode, edited: boolean, selectedId = draft.selectedId) {

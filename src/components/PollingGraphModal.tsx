@@ -1,17 +1,21 @@
+import { campaignDate } from '@/lib/campaignCalendar';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, type ChartOptions } from 'chart.js';
 import type { BlocStatistics, GameState, PollingSnapshot } from '@/types/game';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
+import { VALUES } from '@/types/game';
+import IdeologyScatterPlot from './IdeologyScatterPlot';
 import GovernmentTimeline from './GovernmentTimeline';
 import { getElectionWeek } from '@/lib/snapElection';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
-type View = 'Party polling' | 'Government' | 'Voter blocs' | 'Government history';
-const VIEWS: View[] = ['Party polling', 'Government', 'Voter blocs', 'Government history'];
+export type GraphView = 'Party polling' | 'Government' | 'Voter blocs' | 'Government history' | 'Ideology map';
+const VIEWS: GraphView[] = ['Party polling', 'Government', 'Voter blocs', 'Government history', 'Ideology map'];
 const control = 'rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-slate-100';
 const format = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
 
@@ -32,23 +36,32 @@ function GraphDialog({ children, onClose }: { children: ReactNode; onClose: () =
   );
 }
 
-export default function PollingGraphModal({ open, onClose, state }: { open: boolean; onClose: () => void; state: GameState }) {
-  const [view, setView] = useState<View>('Party polling');
+type GraphProps = { onClose: () => void; state: GameState; initialView?: GraphView };
+
+export default function PollingGraphModal({ open, ...props }: GraphProps & { open: boolean }) {
+  return open ? <PollingGraphs {...props} /> : null;
+}
+
+function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphProps) {
+  const [view, setView] = useState(initialView);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
-  const [blocSelection, setBlocSelection] = useState('');
-  const [blocMetric, setBlocMetric] = useState<'electorate' | 'turnout' | 'support'>('electorate');
+  const analysedBloc = (state.targetingWeeksActive ?? 0) >= 4
+    ? state.countryData.blocs?.find(bloc => bloc.id === state.targetedBlocId) : undefined;
+  const [blocSelection, setBlocSelection] = useState(analysedBloc?.id ?? '');
+  const [blocMetric, setBlocMetric] = useState<'electorate' | 'turnout' | 'support'>('support');
   const reducedMotion = useReducedMotion();
 
   const { pollingHistory, candidates, blocStatsHistory, pastPollingTerms } = state;
   const availableTerms = (pastPollingTerms?.length ?? 0) + 1;
-  const termsShown = Math.min(Number(range) || 1, availableTerms);
-  const { history, historyBlocs, labels, electionWeeks, governmentMilestones } = useMemo(() => {
+  const termsShown = range === 'recent' ? availableTerms : Math.min(Number(range) || 1, availableTerms);
+  const { history, historyBlocs, labels, calendar, electionWeeks, governmentMilestones } = useMemo(() => {
     const terms: NonNullable<GameState['pastPollingTerms']> = [{ polls: pollingHistory, blocs: blocStatsHistory }];
     if (termsShown > 1) terms.unshift(...(pastPollingTerms ?? []).slice(1 - termsShown));
     const history: PollingSnapshot[] = [];
     const historyBlocs = new Map<number, BlocStatistics[]>();
     const labels = new Map<number, string>();
+    const calendar = new Map<number, number>();
     const electionWeeks = new Set<number>();
     const governmentMilestones = new Map<number, string>();
     const tenures = state.governmentTenures ?? [];
@@ -81,27 +94,26 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
         } else if (lead) {
           const event = sameGovernment && previous?.term === entry.term && entry.head?.name !== previous.head?.name
             && entry.head ? `${entry.head.name} took office for ${lead}`
-            : `${lead} ${sameGovernment ? 'continued governing' : 'formed a new government'}`;
+            : `${lead} ${sameGovernment && previous?.term !== entry.term ? 'government re-elected' : sameGovernment ? 'continued governing' : 'formed a new government'}`;
           governmentMilestones.set(offset + termWeek, event);
         }
       });
       for (const poll of polls) {
         const week = offset + poll.week;
         history.push({ ...poll, week });
+        calendar.set(week, campaignWeek + poll.week);
         labels.set(week, termsShown === 1 ? `Week ${poll.week}`
           : `${index === terms.length - 1 ? 'Current term' : `Term −${terms.length - 1 - index}`}, week ${poll.week}`);
       }
       campaignWeek += polls.at(-1)?.week ?? 0;
       offset += (polls.at(-1)?.week ?? 0) + 1;
     });
-    return { history, historyBlocs, labels, electionWeeks, governmentMilestones };
+    return { history, historyBlocs, labels, calendar, electionWeeks, governmentMilestones };
   }, [pollingHistory, blocStatsHistory, pastPollingTerms, termsShown, state.totalPolls, state.snapElection, state.campaignTerm, state.completedCampaignWeeks, state.governmentTenures]);
   const latest = history.at(-1);
-  if (!open) return null;
-
-  const weeks = range === 'recent' ? history.filter(snapshot => snapshot.week > (latest?.week ?? 0) - 12) : history;
+  const weeks = range === 'recent' ? history.slice(-12) : history;
   const partyPeaks = new Map<string, number>();
-  for (const snapshot of history) {
+  for (const snapshot of weeks) {
     for (const [party, value] of Object.entries(snapshot.percentages)) {
       partyPeaks.set(party, Math.max(partyPeaks.get(party) ?? 0, value));
     }
@@ -109,15 +121,25 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
   const parties = [...partyPeaks.keys()].sort((a, b) => (latest?.percentages[b] ?? -1) - (latest?.percentages[a] ?? -1)
     || partyPeaks.get(b)! - partyPeaks.get(a)! || a.localeCompare(b));
   const playerParty = state.playerCandidate?.party;
+  const orderedParties = playerParty && parties.includes(playerParty) ? [playerParty, ...parties.filter(party => party !== playerParty)] : parties;
   const visibleParties = (partySelection ?? parties).filter(party => partyPeaks.has(party));
   const allSelected = parties.length > 0 && visibleParties.length === parties.length;
   const palette = ['#7dd3fc', '#fca5a5', '#c4b5fd', '#fcd34d', '#86efac', '#f9a8d4'];
+  const historicalColours = Object.assign({}, ...(state.governmentTenures ?? []).map(tenure => tenure.partyColours), ...history.map(poll => poll.partyColours));
   const partyColor = (party: string) => candidates.find(candidate => candidate.party === party)?.colour
-    ?? palette[parties.indexOf(party) % palette.length];
+    ?? historicalColours[party] ?? palette[parties.indexOf(party) % palette.length];
   const blocs = new Map([...historyBlocs.values()].flat().map(bloc => [bloc.blocId, bloc.blocName]));
   const blocId = blocs.has(blocSelection) ? blocSelection : blocs.keys().next().value;
   const blocAt = (week: number) => historyBlocs.get(week)?.find(bloc => bloc.blocId === blocId);
   const government = view === 'Government';
+  const calendarView = government || view === 'Party polling';
+  const historyLabel = `${getHeadOfGovernmentTitle(state.countryData)} history`;
+  const labelAt = (week: number) => {
+    const absoluteWeek = calendar.get(week);
+    return calendarView && absoluteWeek !== undefined
+      ? `Year ${Math.floor(Math.max(0, absoluteWeek - 1) / 52) + 1} · ${campaignDate(absoluteWeek)} · ${labels.get(week)}`
+      : labels.get(week);
+  };
   const partyControls = view === 'Party polling' || (view === 'Voter blocs' && blocMetric === 'support');
   const showTimeline = termsShown > 1;
   const isGovernmentChange = (poll: PollingSnapshot) => governmentMilestones.has(poll.week) || poll.governmentChanged || poll.governmentEvents?.some(event =>
@@ -158,12 +180,12 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
     responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : undefined,
     interaction: { mode: 'index', intersect: false },
     scales: {
-      x: { title: { display: true, text: termsShown > 1 ? 'Weeks across selected terms' : 'Week', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+      x: { title: { display: true, text: calendarView ? 'Campaign date' : termsShown > 1 ? 'Weeks across selected terms' : 'Week', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
       y: { min: 0, max: view === 'Party polling' ? Math.min(100, Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10)) : 100,
         ticks: { color: '#cbd5e1', callback: value => `${value}%` }, grid: { color: '#334155' } },
     },
     plugins: { legend: { display: false }, tooltip: { callbacks: {
-      title: items => labels.get(weeks[items[0]?.dataIndex]?.week) ?? '',
+      title: items => labelAt(weeks[items[0]?.dataIndex]?.week) ?? '',
       label: item => `${item.dataset.label} · ${format(item.parsed.y)}`,
       afterBody: items => markers.filter(marker => marker.week === weeks[items[0]?.dataIndex]?.week).map(marker => marker.event),
     } } },
@@ -175,15 +197,19 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
         <div role="group" aria-label="Graph view" className="flex flex-wrap gap-2">
           {VIEWS.map(option => <button type="button" key={option} aria-pressed={view === option}
             className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
-            onClick={() => setView(option)}>{option}</button>)}
+            onClick={() => setView(option)}>{option === 'Government history' ? historyLabel : option}</button>)}
         </div>
-        {view !== 'Government history' && <label className="text-sm">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
-          <option value="1">Full term</option><option value="recent">Last 12 weeks</option>
+        {view !== 'Government history' && view !== 'Ideology map' && <label className="text-sm">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
+          <option value="1">Current term</option><option value="recent">Last 12 weeks</option>
           {Array.from({ length: availableTerms - 1 }, (_, index) => index + 2).map(count =>
             <option key={count} value={count}>Last {count} terms</option>)}
         </select></label>}
       </div>
-      {view === 'Government history' ? <GovernmentTimeline state={state} /> : <>
+      {view === 'Government history' ? <GovernmentTimeline state={state} />
+        : view === 'Ideology map' ? <IdeologyScatterPlot candidates={candidates} className="mt-4" reference={analysedBloc ? {
+          label: blocs.get(analysedBloc.id) ?? analysedBloc.id.replaceAll('_', ' '),
+          values: VALUES.map(key => analysedBloc.center[key]),
+        } : undefined} /> : <>
       {view === 'Voter blocs' && blocs.size > 0 && (
         <div className="mt-3 flex flex-wrap gap-3">
           <label className="text-sm">Bloc <select className={control} value={blocId} onChange={event => setBlocSelection(event.target.value)}>
@@ -202,7 +228,7 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
       </p>
       {values.length ? (
         <div className="relative mt-2 h-[42dvh] min-h-48">
-          <Line key={`${view}:${range}`} data={{ labels: weeks.map((poll, index) => String(termsShown > 1 ? index + 1 : poll.week)), datasets }} options={options} aria-label={`${view} by week`}
+          <Line key={`${view}:${range}`} data={{ labels: weeks.map((poll, index) => calendarView ? campaignDate(calendar.get(poll.week) ?? poll.week) : String(termsShown > 1 ? index + 1 : poll.week)), datasets }} options={options} aria-label={`${view} by week`}
             plugins={[{ id: 'governmentMilestones', beforeDatasetsDraw(chart) {
               const { ctx, chartArea, scales } = chart;
               ctx.save();
@@ -228,8 +254,7 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
         <div className="mt-3 flex max-h-28 flex-wrap gap-2 overflow-auto" role="group" aria-label="Visible parties">
           <button type="button" className={`${control} aria-pressed:border-slate-200`} aria-pressed={allSelected}
             onClick={() => setPartySelection(allSelected ? [] : null)}>All parties</button>
-          {playerParty && parties.includes(playerParty) && <button type="button" className={control} onClick={() => setPartySelection([playerParty])}>My party</button>}
-          {parties.map(party => <button type="button" key={party} className={`${control} aria-pressed:border-slate-200`}
+          {orderedParties.map(party => <button type="button" key={party} className={`${control} aria-pressed:border-slate-200`}
             aria-pressed={visibleParties.includes(party)} onClick={() => setPartySelection(
               visibleParties.includes(party) ? visibleParties.filter(name => name !== party) : [...visibleParties, party],
             )}><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partyColor(party) }} />{party}</button>)}
@@ -239,12 +264,12 @@ export default function PollingGraphModal({ open, onClose, state }: { open: bool
       </ul>}
       {showTimeline && <p className="mt-3 text-xs text-slate-300"><span className="text-amber-300">Solid gold</span> · Election
         <span className="ml-4">Dashed grey · Government or leadership change</span></p>}
-      {markers.length > 0 && <section className="mt-4 border-t border-slate-700 pt-3">
-        <h3 className="text-sm font-semibold">Campaign milestones</h3>
+      {markers.length > 0 && <details className="mt-4 border-t border-slate-700 pt-3">
+        <summary className="cursor-pointer text-sm font-semibold">Campaign milestones</summary>
         <ul className="mt-1 max-h-24 overflow-auto text-sm text-slate-300">
-          {markers.map(({ week, event }) => <li key={`${week}:${event}`}>{labels.get(week)} · {event}</li>)}
+          {markers.map(({ week, event }) => <li key={`${week}:${event}`}>{labelAt(week)} · {event}</li>)}
         </ul>
-      </section>}
+      </details>}
       </>}
     </GraphDialog>
   );
