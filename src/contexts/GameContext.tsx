@@ -215,6 +215,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
       const initialPollingSnapshot: PollingSnapshot = {
         week: 1,
+        partyColours: Object.fromEntries(results.map(({ candidate }) => [candidate.party, candidate.colour])),
         percentages: { ...initialResults }
       };
 

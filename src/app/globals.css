@@ -95,6 +95,10 @@ body:has(.setup-page) {
     @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-600 bg-slate-900 px-4 py-2.5 text-center font-semibold text-slate-100 hover:border-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .campaign-secondary {
+    @apply inline-flex min-h-10 items-center justify-center rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-center text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:opacity-50 aria-disabled:opacity-50;
+  }
+
   .setup-input {
     @apply w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300;
   }

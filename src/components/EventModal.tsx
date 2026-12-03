@@ -164,32 +164,6 @@ export default function EventModal({ event, onChoice, context, role }: EventModa
                       >
                         {displayChoiceText(choice, role)}
                       </p>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {choice.boost > 20 && (
-                          <span
-                            className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5"
-                            style={{ backgroundColor: style.accent, color: style.cardBg, border: `1px solid ${style.accent}` }}
-                          >
-                            MAJOR COVERAGE
-                          </span>
-                        )}
-                        {choice.boost > 15 && choice.boost <= 20 && (
-                          <span
-                            className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5"
-                            style={{ backgroundColor: 'transparent', color: style.accent, border: `1px solid ${style.accent}` }}
-                          >
-                            MODERATE COVERAGE
-                          </span>
-                        )}
-                        {choice.boost < 0 && (
-                          <span
-                            className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5"
-                            style={{ backgroundColor: 'transparent', color: '#b91c1c', border: '1px solid #b91c1c' }}
-                          >
-                            RISKY
-                          </span>
-                        )}
-                      </div>
                     </div>
                     <div className="flex-shrink-0 mt-0.5 transition-transform duration-200 group-hover:translate-x-0.5" style={{ color: style.accent }}>
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

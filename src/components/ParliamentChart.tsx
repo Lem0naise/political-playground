@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import type { TooltipItem } from 'chart.js';
-import { Candidate } from '@/types/game';
+import { Candidate, VALUES } from '@/types/game';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -18,11 +18,11 @@ export default function ParliamentChart({
 }) {
     const reducedMotion = useReducedMotion();
     const sortedData = useMemo(() => {
-        return [...results].sort((a, b) => {
-            const valA = a.candidate.vals?.[0] ?? 0;
-            const valB = b.candidate.vals?.[0] ?? 0;
-            return valA - valB;
-        });
+        const social = VALUES.indexOf('prog_cons');
+        const economic = VALUES.indexOf('soc_cap');
+        const authority = VALUES.indexOf('auth_ana');
+        const position = ({ vals }: Candidate) => (vals[social] + vals[economic] - vals[authority]) / 3;
+        return [...results].sort((a, b) => position(a.candidate) - position(b.candidate));
     }, [results]);
 
     const data = useMemo(() => ({

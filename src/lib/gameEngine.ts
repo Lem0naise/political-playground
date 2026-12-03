@@ -1862,6 +1862,26 @@ export function applyEventEffect(
   return { pollingChange, newsEvents };
 }
 
+/** Combine each axis's active shifts before applying the platform bounds. */
+export function advanceIdeologyEffects(candidate: Candidate) {
+  if (!candidate.eventDrifts?.length) return;
+  const shifts = VALUES.map(() => 0);
+  const remaining: IdeologyDrift[] = [];
+  for (const drift of candidate.eventDrifts) {
+    const axisIndex = VALUES.indexOf(drift.axisKey);
+    if (drift.weeksRemaining <= 0 || axisIndex < 0) continue;
+    const weight = drift.decelerates ? 2 * drift.weeksRemaining / (drift.totalWeeks + 1) : 1;
+    shifts[axisIndex] += drift.weeklyShift * weight;
+    if (drift.weeksRemaining > 1) {
+      remaining.push({ ...drift, axisIndex, weeksRemaining: drift.weeksRemaining - 1 });
+    }
+  }
+  shifts.forEach((shift, i) => {
+    if (shift) candidate.vals[i] = Math.max(-100, Math.min(100, candidate.vals[i] + shift));
+  });
+  candidate.eventDrifts = remaining.length ? remaining : undefined;
+}
+
 export function scheduleIdeologyEffects(
   playerCandidate: Candidate,
   effect: Partial<PoliticalValues>,
@@ -1946,24 +1966,14 @@ export function scheduleIdeologyEffects(
       }
       // --- End Bloc Reaction News ---
 
-      // Check if there's already an active event drift on this axis — if so, merge
-      const existingDrift = playerCandidate.eventDrifts?.find(d => d.axisKey === valueKey);
-      if (existingDrift && existingDrift.weeksRemaining > 0) {
-        // Add the new total shift to the remaining drift by adjusting its weekly rate
-        const remainingOldShift = existingDrift.weeklyShift * existingDrift.weeksRemaining;
-        const combinedShift = remainingOldShift + totalShift;
-        existingDrift.weeklyShift = combinedShift / EVENT_DRIFT_WEEKS;
-        existingDrift.weeksRemaining = EVENT_DRIFT_WEEKS;
-        existingDrift.totalWeeks = EVENT_DRIFT_WEEKS;
-      } else {
-        scheduledDrifts.push({
-          axisKey: valueKey as PoliticalValueKey,
-          axisIndex: i,
-          weeklyShift: totalShift / EVENT_DRIFT_WEEKS,
-          weeksRemaining: EVENT_DRIFT_WEEKS,
-          totalWeeks: EVENT_DRIFT_WEEKS,
-        });
-      }
+      scheduledDrifts.push({
+        axisKey: valueKey,
+        axisIndex: i,
+        weeklyShift: totalShift / EVENT_DRIFT_WEEKS,
+        weeksRemaining: EVENT_DRIFT_WEEKS,
+        totalWeeks: EVENT_DRIFT_WEEKS,
+        decelerates: true,
+      });
 
       if (DEBUG) {
         console.log(`DEBUG: Scheduled drift for ${valueKey}: total=${totalShift.toFixed(2)} over ${EVENT_DRIFT_WEEKS} weeks (${(totalShift / EVENT_DRIFT_WEEKS).toFixed(2)}/week)`);

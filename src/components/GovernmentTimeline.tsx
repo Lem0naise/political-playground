@@ -31,6 +31,17 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
     record.weeks += weeksInOffice(entry, index);
     holders.set(key, record);
   });
+  const administrations: { entry: GovernmentTenure; index: number }[][] = [];
+  tenures.forEach((entry, index) => {
+    const group = administrations.at(-1);
+    const previous = group?.at(-1)?.entry;
+    if (group && entry.head && previous?.head?.name === entry.head.name
+      && previous.head.party === entry.head.party && previous.caretaker === entry.caretaker) {
+      group.push({ entry, index });
+    } else {
+      administrations.push([{ entry, index }]);
+    }
+  });
   const rankedHolders = [...holders.entries()].sort(([, first], [, second]) =>
     second.weeks - first.weeks || first.name.localeCompare(second.name) || first.party.localeCompare(second.party));
 
@@ -44,50 +55,48 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
 
   return (
     <section className="mt-5 max-w-3xl" aria-label="Government timeline">
-      <ol>
-        {[...tenures].reverse().map((entry, reverseIndex) => {
-          const index = tenures.length - 1 - reverseIndex;
-          const current = reverseIndex === 0;
-          const leadParty = entry.head?.party ?? entry.parties[0];
-          const heading = entry.head?.name ?? (entry.caretaker ? 'Caretaker administration' : leadParty ?? 'Government');
-          return (
-            <li key={index} className="relative border-b border-slate-800 last:border-b-0">
-              {index > 0 && <span aria-hidden="true" className="absolute bottom-[-1.5rem] left-[0.47rem] top-6 w-px bg-slate-600" />}
-              <details className="group relative">
-                <summary className="grid cursor-pointer list-none grid-cols-[1rem_minmax(0,1fr)] gap-x-4 rounded-lg py-3 pr-2 outline-none hover:bg-slate-800/50 focus-visible:outline-2 focus-visible:outline-amber-300 [&::-webkit-details-marker]:hidden">
-                  <span className="pt-2.5">{dot(leadParty ? entry.partyColours?.[leadParty] ?? liveColours.get(leadParty) : undefined, true)}</span>
-                  <span className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
-                    <span className="flex min-w-0 flex-col">
-                      <span className="break-words font-semibold text-slate-100">{heading}</span>
-                      {entry.deputy && <span className="mt-0.5 text-sm text-slate-400">{deputyTitle} · {entry.deputy.name}</span>}
-                    </span>
-                    <span className="flex items-center gap-2 text-xs text-slate-400">
-                      {current && <span className="text-amber-200">Current</span>}
-                      <span aria-hidden="true" className="text-base leading-5 group-open:rotate-180">⌄</span>
-                    </span>
-                    <span className="col-span-2 text-xs text-slate-400">Term {entry.term} · {duration(weeksInOffice(entry, index))}</span>
-                  </span>
-                </summary>
-                <div className="ml-8 pb-4">
-                  {entry.parties.length ? (
-                    <ul className="space-y-1.5 border-l border-slate-700 pl-3 text-sm">
-                      {entry.parties.map(party => (
-                        <li key={party} className="flex items-center gap-2.5 text-slate-200">
-                          {dot(entry.partyColours?.[party] ?? liveColours.get(party))} <span>{party}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : <p className="text-sm text-slate-400">No governing parties recorded.</p>}
-                  {entry.ideology && (
-                    <div className="mt-3">
-                      <p className="mb-1 text-xs font-medium text-slate-400">{entry.parties.length > 1 ? 'Coalition ideology' : 'Government ideology'}</p>
-                      {getIdeologyProfile(entry.ideology, 'inline')}
+      <ol className="space-y-2">
+        {[...administrations].reverse().map(group => {
+          const { entry, index } = group.at(-1)!;
+          const current = index === tenures.length - 1;
+          const lead = entry.head?.party ?? entry.parties[0];
+          const heading = entry.head?.name ?? (entry.caretaker ? 'Caretaker administration' : lead ?? 'Government');
+          const weeks = group.reduce((total, record) => total + weeksInOffice(record.entry, record.index), 0);
+          return <li key={group[0].index} className="relative ml-2 border-l border-slate-700 pb-3 pl-5">
+            <span className="absolute -left-2 top-1">{dot(lead ? entry.partyColours?.[lead] ?? liveColours.get(lead) : undefined, true)}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <h3 className="font-semibold text-slate-100">{heading}{entry.head && <span className="ml-2 text-sm font-normal text-slate-400">{lead}</span>}</h3>
+              <p className="text-xs text-slate-400">{current && <span className="mr-2 text-amber-200">Current</span>}{duration(weeks)}</p>
+            </div>
+            <ol className={group.length > 1 ? 'ml-1 mt-2 border-l border-slate-600 pl-3' : 'mt-2'}>
+              {[...group].reverse().map(({ entry: cabinet, index: cabinetIndex }) => {
+                const previous = tenures[cabinetIndex - 1];
+                const reElected = previous && previous.term !== cabinet.term && !previous.caretaker && !cabinet.caretaker
+                  && previous.parties[0] === cabinet.parties[0] && previous.parties.length === cabinet.parties.length
+                  && cabinet.parties.every(party => previous.parties.includes(party));
+                return <li key={cabinetIndex}>
+                  <details className="group rounded hover:bg-slate-800/50">
+                    <summary className="cursor-pointer py-2 text-sm text-slate-200">
+                      Term {cabinet.term} · {duration(weeksInOffice(cabinet, cabinetIndex))}
+                      {reElected && <span className="ml-2 text-amber-200">{cabinet.parties[0]} government re-elected</span>}
+                      {cabinet.deputy && <span className="block text-xs text-slate-400">{deputyTitle} · {cabinet.deputy.name}</span>}
+                    </summary>
+                    <div className="pb-3 pl-3 text-sm">
+                      {cabinet.parties.length ? <ul className="space-y-1.5">
+                        {cabinet.parties.map(party => <li key={party} className="flex items-center gap-2">
+                          {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
+                        </li>)}
+                      </ul> : <p>No governing parties recorded.</p>}
+                      {cabinet.ideology && <div className="mt-2">
+                        <p className="text-xs text-slate-400">{cabinet.parties.length > 1 ? 'Coalition ideology' : 'Government ideology'}</p>
+                        {getIdeologyProfile(cabinet.ideology, 'inline')}
+                      </div>}
                     </div>
-                  )}
-                </div>
-              </details>
-            </li>
-          );
+                  </details>
+                </li>;
+              })}
+            </ol>
+          </li>;
         })}
       </ol>
       <details className="mt-5 border-t border-slate-700 pt-3">

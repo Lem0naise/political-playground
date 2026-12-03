@@ -48,14 +48,14 @@ export interface PartyTrend {
 }
 
 /**
- * Models a gradual multi-week ideology shift for an AI party.
- * Instead of jumping instantly, the shift is applied in equal steps
- * over `totalWeeks` polls until `weeksRemaining` reaches 0.
+ * Models a gradual ideology shift over `totalWeeks` polls.
+ * Event and policy shifts can taper as `weeksRemaining` approaches zero.
  */
 export interface IdeologyDrift {
   axisKey: PoliticalValueKey;
   axisIndex: number;
-  weeklyShift: number;   // Amount applied each poll (signed)
+  weeklyShift: number;   // Average shift per poll (signed)
+  decelerates?: boolean; // Omitted for legacy drifts with a constant rate
   weeksRemaining: number;
   totalWeeks: number;
 }
@@ -163,6 +163,7 @@ export interface GovernmentTenure {
 
 export interface PollingSnapshot {
   governmentChanged?: boolean;
+  partyColours?: Record<string, string>;
   week: number;
   percentages: Record<string, number>;
   approval?: number | null;

@@ -102,7 +102,7 @@ export default function PlayerSelection({
                     key={party.draftId}
                     className="flex flex-col justify-between rounded-xl border border-slate-600 bg-slate-900/65 has-checked:border-yellow-400 has-checked:bg-yellow-400/10"
                   >
-                    <label className="flex min-w-0 cursor-pointer items-start rounded-t-xl px-3 pb-2 pt-3 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
+                    <label className="relative flex min-w-0 cursor-pointer items-start rounded-t-xl px-3 pb-2 pt-3 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
                       <input
                         type="radio" name="player-party" checked={selectedId === party.draftId} onChange={() => onChoose(party.draftId)}
                         className="sr-only"
@@ -114,7 +114,7 @@ export default function PlayerSelection({
                         </span>
                         <span className="mt-0.5 block break-words text-sm text-slate-300">Led by {party.name}</span>
                         {candidate?.poll_percentage !== undefined && (
-                          <span className="mt-1 block text-sm text-slate-400">Opening poll estimate {candidate.poll_percentage.toFixed(1)}%</span>
+                          <span className="mt-1 block text-sm text-slate-400">Opening estimate {Math.round(candidate.poll_percentage * 0.8)}–{Math.min(100, Math.round(candidate.poll_percentage * 1.2))}%</span>
                         )}
                       </span>
                     </label>

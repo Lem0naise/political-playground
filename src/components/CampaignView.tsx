@@ -1,34 +1,26 @@
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { exportSaveGame } from '@/lib/saveManager';
-import { EventChoice, VALUES, PoliticalValueKey, STANDING_PER_POINT } from '@/types/game';
+import { EventChoice, VALUES, PoliticalValueKey } from '@/types/game';
 import PollResults from './PollResults';
 import EventModal from './EventModal';
-import PollingGraphModal from './PollingGraphModal';
+import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
-import IdeologyScatterPlot from './IdeologyScatterPlot';
 import NewsFeed from './NewsFeed';
 import { getEventDeckStatus } from '@/lib/eventDeck';
-import { VERSION } from '@/lib/version';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
+import { campaignDate } from '@/lib/campaignCalendar';
 import { getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
 
 export default function CampaignView() {
-  const { state, actions, autosaveStatus } = useGame();
-  const saveStatus: Record<typeof autosaveStatus, string> = {
-    idle: '',
-    saving: 'Saving campaign…',
-    saved: 'Saved on this device',
-    failed: 'Autosave could not write to browser storage. Export a save file to keep this progress.',
-    conflict: 'This campaign was saved in another tab. Export a save file to keep your progress in this tab.',
-  };
+  const { state, actions } = useGame();
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
-  const [showPollingGraph, setShowPollingGraph] = useState(false);
+  const [graphView, setGraphView] = useState<GraphView>();
+  const elapsedWeeks = state.completedCampaignWeeks ?? 0;
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
   const canAnnounce = canQueueCampaignPolicy(state);
@@ -50,10 +42,6 @@ export default function CampaignView() {
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
     : 0;
-
-  // Standing as an estimated vote-share effect (see STANDING_PER_POINT), plus the
-  // single biggest shift in the public mood since launch.
-  const standingPoints = (state.playerCandidate?.base_utility_modifier ?? 0) / STANDING_PER_POINT;
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0 });
@@ -92,7 +80,7 @@ export default function CampaignView() {
     }
     if (!bestKey || Math.abs(bestDelta) < 3) return null;
     const axis = AXIS_LABELS[bestKey];
-    return `${bestDelta > 0 ? axis.high : axis.low} ${bestDelta > 0 ? '+' : ''}${bestDelta.toFixed(0)}`;
+    return `Moving towards ${(bestDelta > 0 ? axis.high : axis.low).toLowerCase()} views`;
   };
   const moodShift = getMoodShift();
 
@@ -108,7 +96,7 @@ export default function CampaignView() {
             </h1>
           </div>
           <div className="flex flex-col-reverse sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
-            <div className="campaign-board w-full sm:mr-6 p-3 sm:p-4 rounded-lg text-white">
+            <div className="campaign-board w-full p-3 sm:p-4 rounded-lg text-white">
               <div className="w-full bg-slate-600 rounded-full h-2 mb-2 border border-slate-500">
                 <div
                   className="bg-gradient-to-r from-green-500 to-green-400 h-2 rounded-full transition-all duration-500 relative overflow-hidden"
@@ -118,19 +106,11 @@ export default function CampaignView() {
                 </div>
               </div>
               <div className="flex justify-between text-xs text-slate-300 font-mono">
-                <span className="bg-slate-700 px-1 py-0.5 rounded">LAUNCH</span>
+                <span className="bg-slate-700 px-1 py-0.5 rounded">{campaignDate(elapsedWeeks + 1)}</span>
                 <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
-                  {state.currentPoll === 0 ? 'PRE-LAUNCH' : `WEEK ${state.currentPoll}`}
+                  {campaignDate(elapsedWeeks + state.currentPoll)}
                 </span>
-                <span className="bg-red-600 px-1 py-0.5 rounded">{state.snapElection ? 'SNAP ELECTION' : 'ELECTION DAY'}</span>
-              </div>
-            </div>
-            <div className="campaign-board px-3 sm:px-4 py-2 rounded-lg text-center text-white w-full sm:w-auto">
-              <div className="campaign-status text-base sm:text-lg font-bold text-green-400">
-                WEEK {state.currentPoll}/{electionWeek}
-              </div>
-              <div className="text-xs text-slate-300 campaign-status mt-1">
-                {state.country.toUpperCase()} • {state.playerCandidate?.party.toUpperCase()} • {state.playerCandidate?.name.toUpperCase()}
+                <span className="bg-red-600 px-1 py-0.5 rounded">ELECTION IN {campaignDate(elapsedWeeks + electionWeek)}</span>
               </div>
             </div>
           </div>
@@ -236,7 +216,7 @@ export default function CampaignView() {
                   </span>
                   {hasGovernment && approval !== undefined ? (
                     <span className="font-mono text-[11px] text-slate-200" title="Approval affects the next poll. Low approval can also make some government supporters stay home.">
-                      PUBLIC APPROVAL {Math.round(approval)}%
+                      APPROVAL {Math.round(approval)}%
                       {Math.abs(approvalDelta) >= 0.05 && (
                         <span className={approvalDelta > 0 ? 'text-green-400 ml-1' : 'text-red-400 ml-1'}>
                           {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
@@ -256,39 +236,16 @@ export default function CampaignView() {
                 )}
               </div>
 
-              {/* Standing: what this campaign's decisions have earned (or cost) */}
-              <div className="mb-2 rounded border border-slate-600 bg-slate-800/50 px-2 py-1.5 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">
-                    STANDING
-                  </span>
-                  <span
-                    className={`font-mono text-[11px] ${
-                      standingPoints > 0.15 ? 'text-green-400' : standingPoints < -0.15 ? 'text-red-400' : 'text-slate-300'
-                    }`}
-                    title="Estimated vote share effect of your campaign's decisions, decaying by about 7% a week"
-                  >
-                    {standingPoints > 0 ? '+' : ''}{standingPoints.toFixed(1)}
-                  </span>
-                </div>
-                {moodShift && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                      PUBLIC MOOD
-                    </span>
-                    <span className="font-mono text-[10px] text-slate-300">{moodShift}</span>
-                  </div>
-                )}
-              </div>
+              {moodShift && <p className="mb-2 px-2 text-xs text-slate-300"><strong>Public mood</strong> · {moodShift}</p>}
 
               <PollResults
-                onViewGraph={() => setShowPollingGraph(true)}
+                onViewGraph={setGraphView}
                 canViewGraph={canViewPollingGraph}
               />
 
               {state.currentPoll > 0 && state.playerCandidate && (
                 <div className="mt-3 border-t border-slate-600 pt-3">
-                  <button type="button" className="setup-secondary w-full aria-disabled:opacity-50" aria-disabled={!canAnnounce}
+                  <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
                     onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
                     Announce a policy
                   </button>
@@ -307,41 +264,15 @@ export default function CampaignView() {
           </div>
         </div>
 
-        <div className="mt-6">
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4">
-            <IdeologyScatterPlot
-              candidates={state.candidates}
-              title="Party Ideology Map"
-              publicMood={VALUES.map((key) => state.countryData.vals[key])}
-            />
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-3 text-sm text-slate-300">
-          <span role="status">{saveStatus[autosaveStatus]}</span>
-          <button type="button" className="setup-secondary px-3 py-1 text-sm" onClick={() => exportSaveGame(state)}>
-            Export save file
-          </button>
-          <a href="https://discord.gg/Chjh4VhpEf" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
-            Join Discord
-          </a>
-        </div>
-
-        <div className="text-center text-xs text-slate-400 space-y-1 mt-6">
-          <p>Political Playground © 2025-2026</p>
-          <p>Fictional election simulator.</p>
-          <p>Created by <a href="https://indigo.spot">Indigo Nolan</a></p>
-          <p>Version {VERSION}</p>
-        </div>
-
       </div>
       {showPolicyDialog && canAnnounce && (
         <PolicyAnnouncementDialog publicationWeek={state.currentPoll + 1} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />
       )}
       <PollingGraphModal
-          open={showPollingGraph}
-          onClose={() => setShowPollingGraph(false)}
+          open={!!graphView}
+          initialView={graphView}
+          onClose={() => setGraphView(undefined)}
           state={state}
         />
     </div>

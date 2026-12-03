@@ -9,6 +9,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.1.0',
     date: '2026-12-02',
     changes: [
+      'Unified the campaign footer and simplified election results, with the incoming cabinet above final standings.',
+      'Refined campaign setup and weekly polling, added the campaign calendar and ideology map to their new locations, and consolidated election results and government history.',
+      'Reworked the developing stories deck with 15 new arcs, clearer political choices, and role-specific responses.',
       'Analytics distinguishes file exports, imports, and browser resumes, and tracks campaign and election milestones.',
       'The largest party gets a second chance to form a minority coalition if majority talks fail.',
       'Players can offer any unassigned cabinet posts. Parties can refuse over policy, and AI negotiators consider a wider range of partners.',
@@ -22,7 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Added government and leadership history, and marked elections and government changes on multi-term graphs.',
       'Cabinet offers open in a dialog, completed coalitions show their ideology, and Continue Playing appears at the top of results.',
       'Policy announcements now have a 12-week cooldown. Select policies, parties, rosters, and cabinet positions directly on their tiles.',
-      'Event choices and policy announcements spread their ideology shifts over four polls.',
+      'Policy announcements and event choices each shift ideology over four polls, with the strongest effect first. Overlapping shifts add together.',
       'Announce a policy to commit to a new position on any issue. It goes public the following week and shifts your ideology over time.',
       'Added deletion for older browser saves and limited new campaign selection to locations with voter blocs.',
     ],

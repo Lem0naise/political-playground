@@ -1,10 +1,11 @@
 
 import { useGame } from '@/contexts/GameContext';
-import { formatVotes } from '@/lib/gameEngine';
+import { getGovernmentParties } from '@/lib/roleEngine';
+import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
 
 interface PollResultsProps {
-  onViewGraph: () => void;
+  onViewGraph: (view: GraphView) => void;
   canViewGraph: boolean;
 }
 
@@ -14,10 +15,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
   if (state.pollResults.length === 0) {
     return (
       <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="campaign-status text-xs sm:text-sm font-bold text-yellow-400">
-            POLLING STATUS
-          </h2>
+        <div className="mb-2 flex justify-end">
           <button
             type="button"
             className="text-[10px] sm:text-xs font-semibold text-slate-300 border border-slate-500 rounded px-2 py-1 opacity-60 cursor-not-allowed"
@@ -26,11 +24,12 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
             View all graphs
           </button>
         </div>
-        <p className="text-slate-300 font-mono text-xs">AWAITING DATA... START CAMPAIGN TO INITIALIZE POLLING</p>
+        <p className="text-slate-300 font-mono text-xs">Start the campaign to see polling.</p>
       </div>
     );
   }
 
+  const government = getGovernmentParties(state);
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
   const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
   const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
@@ -41,13 +40,10 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
 
   return (
     <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between mb-2">
-        <h2 className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 flex items-center">
-          POLLING STATUS
-        </h2>
+      <div className="mb-2 flex justify-end">
         <button
           type="button"
-          onClick={onViewGraph}
+          onClick={() => onViewGraph('Party polling')}
           disabled={!canViewGraph}
           className={`text-[10px] sm:text-xs font-semibold rounded px-2 py-1 border transition-colors ${canViewGraph
             ? 'border-slate-400 text-slate-100 hover:bg-slate-600/60'
@@ -62,6 +58,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
       <div className="space-y-1 sm:space-y-2 mb-2 sm:mb-3">
         {sortedResults.map((result, index) => {
           const isPlayer = result.candidate.is_player;
+          const inGovernment = government.includes(result.candidate.party);
           const change = result.change || 0;
 
           return (
@@ -69,7 +66,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               key={result.candidate.id}
               className={`p-1.5 sm:p-2 rounded-lg border relative overflow-hidden ${isPlayer
                 ? 'border-yellow-400 bg-yellow-900/20'
-                : 'border-slate-600 bg-slate-800/50'
+                : inGovernment ? 'border-slate-400 bg-slate-600/60' : 'border-slate-600 bg-slate-800/50'
                 }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -86,11 +83,10 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
                   <div>
                     <div className={`font-bold text-xs sm:text-sm ${isPlayer ? 'text-yellow-400' : 'text-white'}`}>
                       {result.candidate.party}
-                      {state.incumbentGovernment?.includes(result.candidate.party) && (
+                      {inGovernment && (
                         <span className="ml-1.5 px-1 py-0.5 text-[8px] sm:text-[9px] bg-slate-600/50 text-slate-300 border border-slate-500 rounded align-middle" title="Incumbent Government">GOV</span>
                       )}
                       {isPlayer && ' ◄ YOU'}
-                      {index === 0 && ' ★'}
                     </div>
                     <div className="text-xs text-slate-300 font-mono">{result.candidate.name}</div>
                   </div>
@@ -119,9 +115,6 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
                 </div>
               </div>
 
-              <div className="text-xs text-slate-400 font-mono">
-                {formatVotes(result.votes, state.countryData.scale)} VOTES
-              </div>
             </div>
           );
         })}
@@ -133,9 +126,6 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
           <div className="flex justify-between">
             <span>ESTIMATED TURNOUT:</span>
             <span className="text-green-400 font-bold">{turnout.toFixed(1)}%</span>
-          </div>
-          <div className="text-xs text-slate-400 mt-0.5">
-            {formatVotes(totalVotes, state.countryData.scale)} OF {formatVotes(state.countryData.pop, state.countryData.scale)} REGISTERED
           </div>
         </div>
       </div>
@@ -154,7 +144,6 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               return [...state.blocStats]
                 .sort((a, b) => (b.turnout * b.weight) - (a.turnout * a.weight))
                 .map((bloc) => {
-                  const blocPopulation = bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight);
                   const previousBloc = state.previousBlocStats?.find(b => b.blocId === bloc.blocId);
                   const sizeChange = previousBloc?.electorate !== undefined ? (bloc.weight - previousBloc.weight) * 100 : 0;
 
@@ -191,7 +180,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
                             </button>
                           </div>
                           <div className="text-xs text-slate-400 font-mono">
-                            {(bloc.weight * 100).toFixed(1)}% of electorate • {formatVotes(blocPopulation, state.countryData.scale)} voters
+                            {(bloc.weight * 100).toFixed(1)}% of electorate
                             {Math.abs(sizeChange) >= 0.05 && (
                               <span className="ml-1" title="Change in electorate share since last poll">
                                 ({sizeChange > 0 ? '+' : ''}{sizeChange.toFixed(1)} pp)
@@ -392,6 +381,12 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               </div>
             );
           })()}
+          <div className="mt-3 flex flex-wrap gap-3">
+            {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
+              <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
+            )}
+            <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
+          </div>
         </div>
       )}
     </div>

@@ -6,6 +6,7 @@ import { instantiateEvent } from '@/lib/eventTemplates';
 import {
   applyTrendStep,
   scheduleIdeologyEffects,
+  advanceIdeologyEffects,
   conductPoll,
   refreshVoterBlocs,
   decayTrendMomentum,
@@ -338,6 +339,19 @@ export function calculateNextPollState(state: GameState): GameState {
     vals: updatedCountryValues,
     blocs: updatedBlocs
   }, blocAnchors, nextPollNum);
+
+  const policy = getCampaignPolicy(state.pendingPolicyId);
+  const announcingParty = policy ? candidates.find(party => party.is_player) : undefined;
+  const policyNews = policy && announcingParty
+    ? newsItem(`${policy.title} — new pledge from ${announcingParty.party}`, {
+        id: `policy:${nextPollNum}:${policy.id}`, category: 'policy', priority: 'critical',
+      })
+    : undefined;
+  if (policy && announcingParty) {
+    scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
+  }
+
+  candidates.forEach(advanceIdeologyEffects);
 
   const approvalEffects = advancePartyApproval(candidates, state);
   const { results: newResults, blocStats: newBlocStats, signals } = conductPoll(
@@ -855,70 +869,6 @@ export function calculateNextPollState(state: GameState): GameState {
   });
   // --- END: Gradual ideology drift for non-player parties ---
 
-  const policy = getCampaignPolicy(state.pendingPolicyId);
-  const announcingParty = policy ? activeCandidates.find(party => party.is_player) : undefined;
-  const policyNews = policy && announcingParty
-    ? newsItem(`${policy.title} — new pledge from ${announcingParty.party}`, {
-        id: `policy:${nextPollNum}:${policy.id}`, category: 'policy', priority: 'critical',
-      })
-    : undefined;
-  if (policy && announcingParty) {
-    scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
-  }
-
-  // --- BEGIN: Process event-driven ideology drifts (player + any candidate) ---
-  // Event drifts are multi-axis IdeologyDrift[] on each candidate, applied over
-  // EVENT_DRIFT_WEEKS. This is the same tick-down pattern as the AI ideologyDrift
-  // but supports multiple concurrent axes from a single event.
-  const eventDriftItems: NewsItem[] = [];
-  activeCandidates.forEach(candidate => {
-    if (!candidate.eventDrifts || candidate.eventDrifts.length === 0) return;
-
-    const stillActive: typeof candidate.eventDrifts = [];
-    for (const drift of candidate.eventDrifts) {
-      if (drift.weeksRemaining <= 0) continue;
-
-      drift.weeksRemaining -= 1;
-      drift.axisIndex = AXIS_KEYS.indexOf(drift.axisKey); // keep in sync
-      candidate.vals[drift.axisIndex] = Math.max(
-        -100,
-        Math.min(100, candidate.vals[drift.axisIndex] + drift.weeklyShift)
-      );
-
-      if (drift.weeksRemaining > 0) {
-        stillActive.push(drift);
-      } else {
-        // Drift completed — optionally generate a subtle completion news item
-        const isPositive = drift.weeklyShift > 0;
-        const useLeaderName = Math.random() < 0.5;
-        const completionTemplates = IDEOLOGY_DRIFT_COMPLETE_TEMPLATES[drift.axisKey];
-        if (completionTemplates) {
-          const completionArray = isPositive ? completionTemplates.positive : completionTemplates.negative;
-          if (completionArray && completionArray.length > 0 && !candidate.is_player && Math.random() < 0.3) {
-            const completionTemplate = completionArray[Math.floor(Math.random() * completionArray.length)];
-            eventDriftItems.push(newsItem(substituteNewsVariables(
-              completionTemplate,
-              {
-                candidate_name: candidate.name,
-                party: candidate.party,
-                leader_name: useLeaderName ? candidate.name : candidate.party
-              },
-              state.eventVariables,
-              state.country
-            ), {
-              priority: 'low',
-              category: 'drift',
-              detail: `${candidate.party}: ${AXIS_LABELS[drift.axisKey]} ${Math.round(candidate.vals[drift.axisIndex])} (${signed(drift.weeklyShift * drift.totalWeeks)} over ${drift.totalWeeks}w)`,
-            }));
-          }
-        }
-      }
-    }
-
-    candidate.eventDrifts = stillActive.length > 0 ? stillActive : undefined;
-  });
-  // --- END: Process event-driven ideology drifts ---
-
   // Calculate post-election stats if this is the final poll
   let postElectionStats: PostElectionStats | undefined = undefined;
   if (nextPollNum >= electionWeek) {
@@ -1278,6 +1228,7 @@ export function calculateNextPollState(state: GameState): GameState {
       ...state.pollingHistory,
       {
         week: nextPollNum,
+        partyColours: Object.fromEntries(newResults.map(({ candidate }) => [candidate.party, candidate.colour])),
         percentages: { ...newPreviousResults }
       }
     ],
