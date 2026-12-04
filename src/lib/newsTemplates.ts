@@ -102,7 +102,7 @@ export const STEADY_MESSAGES = [
   "{newsTitle} benefits from improving public sentiment",
   "Steady approval uptick in {region} gives {newsTitle} fresh confidence",
   "Polling suggests gradual rise in backing for {newsTitle} in {region}",
-  "{newsTitle} credited with pragmatic, stable mayoralty in {city}",
+  "{newsTitle} wins praise for a practical plan for local services in {city}",
   "Cautious optimism surrounds {newsTitle}'s performance in {city}",
   "New volunteers flock to {newsTitle} campaign efforts",
   "Regional rallies in {region} signal renewed energy for {newsTitle}",

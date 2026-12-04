@@ -1,3 +1,4 @@
+import { advanceLocalElections } from '@/lib/localElections';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import type { BlocStatistics } from '@/types/game';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR } from '@/types/game';
@@ -1175,6 +1176,12 @@ export function calculateNextPollState(state: GameState): GameState {
   const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker)
     : snapElection?.calledWeek === nextPollNum ? snapElectionAnnouncement(snapElection, leaderTitle) : undefined;
 
+  const localPaused = !isCampaignWeek || !!snapElection || !!(caretaker?.governmentCollapse ?? state.governmentCollapse);
+  const local = advanceLocalElections({
+    ...state, currentPoll: nextPollNum, candidates: freshCandidates, playerCandidate: syncedPlayerCandidate,
+    pollResults: resultsWithChange, blocStats: newBlocStats,
+  }, !openingFormation && (state.totalPolls < 8 || finalPoll - nextPollNum > 3), localPaused);
+
   const sortedPoliticalNews = buildWeeklyFeed({
     country: state.country,
     eventVariables: state.eventVariables,
@@ -1182,6 +1189,7 @@ export function calculateNextPollState(state: GameState): GameState {
     priority: [
       ...(electionNews ? [electionNews] : []),
       ...(policyNews ? [policyNews] : []),
+      ...(local.news ? [local.news] : []),
       ...(state.pendingNews ?? []).map(item => ({ ...item })),
       ...splitNews.map(text => newsItem(text, { priority: 'critical', category: 'dissolution' })),
       ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
@@ -1205,8 +1213,9 @@ export function calculateNextPollState(state: GameState): GameState {
 
   const polledState: GameState = {
     ...state,
-    candidates: freshCandidates,
-    playerCandidate: syncedPlayerCandidate,
+    candidates: local.state.candidates,
+    playerCandidate: local.state.playerCandidate,
+    localElections: local.state.localElections,
     currentPoll: nextPollNum,
     pendingPolicyId: undefined,
     policyCooldown: tickPolicyCooldown(state.policyCooldown),

@@ -1,3 +1,5 @@
+import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
+import type { LocalCommand } from '@/types/localElections';
 import { track, type AnalyticsProperties } from '@/lib/analytics';
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
 import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
@@ -68,6 +70,7 @@ interface GameContextType {
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
     queuePolicy: (policyId: string) => boolean;
+    chooseLocalAction: (raceKey: string, command: LocalCommand) => void;
     resumeCampaign: () => void;
   };
 }
@@ -85,6 +88,7 @@ type GameAction =
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
+  | { type: 'CHOOSE_LOCAL_ACTION'; raceKey: string; command: LocalCommand }
   | { type: 'CONTINUE_CAMPAIGN' }
   | { type: 'RESUME_CAMPAIGN' }
   | { type: 'LOAD_STATE'; payload: { savedState: GameState } };
@@ -267,7 +271,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
-      return nextState;
+      const paused = !!(nextState.snapElection || nextState.governmentCollapse);
+      const local = advanceLocalElections(nextState, nextState.totalPolls < 8 || getElectionWeek(nextState) > 4, paused);
+      if (!local.news) return local.state;
+      const paper = getPaperAssignment(nextState.eventVariables, nextState.country, local.news.id);
+      return { ...local.state, politicalNews: [
+        { ...local.news, paperName: paper.name, paperKey: paper.style.key }, ...nextState.politicalNews,
+      ].slice(0, 8) };
 
     case 'NEXT_POLL':
       if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)) return state;
@@ -733,6 +743,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         targetingWeeksActive: 0
       };
 
+    case 'CHOOSE_LOCAL_ACTION':
+      return chooseLocalAction(state, action.raceKey, action.command);
+
     case 'QUEUE_POLICY':
       if (!canQueueCampaignPolicy(state) || !getCampaignPolicy(action.payload.policyId)) return state;
       return { ...state, pendingPolicyId: action.payload.policyId, policyCooldown: POLICY_COOLDOWN_POLLS };
@@ -849,6 +862,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     queuePolicy: useCallback((policyId: string) => {
       const before = stateRef.current;
       return apply({ type: 'QUEUE_POLICY', payload: { policyId } }) !== before;
+    }, [apply]),
+
+    chooseLocalAction: useCallback((raceKey: string, command: LocalCommand) => {
+      apply({ type: 'CHOOSE_LOCAL_ACTION', raceKey, command });
     }, [apply]),
 
     continueCampaign: useCallback(() => {

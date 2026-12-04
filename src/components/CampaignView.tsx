@@ -6,6 +6,7 @@ import EventModal from './EventModal';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
 import NewsFeed from './NewsFeed';
+import LocalElectionsPanel from './LocalElectionsPanel';
 import { getEventDeckStatus } from '@/lib/eventDeck';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
@@ -118,6 +119,7 @@ export default function CampaignView() {
             )}
 
             <NewsFeed />
+            <LocalElectionsPanel />
 
             {/* Next Poll Button - Campaign HQ Style */}
             {!currentEvent && (

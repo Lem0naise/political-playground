@@ -1,3 +1,4 @@
+import type { LocalElectionsState } from './localElections';
 export interface PoliticalValues {
   prog_cons: number;     // Progressive(-) to Conservative(+)
   nat_glob: number;      // Nationalist(-) to Globalist(+)
@@ -240,7 +241,7 @@ export interface PostElectionStats {
 }
 
 export type NewsItemCategory =
-  | 'policy'
+  | 'policy' | 'local-election'
   | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
   | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
   | 'flavor' | 'story' | 'outcome' | 'ambient';
@@ -407,6 +408,7 @@ export interface GameState {
   campaignTerm?: number;
   completedCampaignWeeks?: number;
   governmentTenures?: GovernmentTenure[];
+  localElections?: LocalElectionsState;
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
   pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][] }[];

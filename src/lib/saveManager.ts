@@ -1,3 +1,5 @@
+import { localCities } from '@/lib/localElections';
+import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
 import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, type PoliticalValues, type SnapElection } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
@@ -130,6 +132,56 @@ function normalizeSnapElection(
 
 /** Accept v1 (raw GameState / v3.17 string news) and v2 saves, filling fields
  *  added since the save was written. Returns null for unusable input. */
+function normalizeLocalElections(raw: unknown, country: string): LocalElectionsState | undefined {
+    const cityIds = new Set(localCities(country).map(city => city.id));
+    const isCity = (value: unknown): value is string => typeof value === 'string' && cityIds.has(value);
+    const isWeek = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+    const isShare = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100.000001;
+    const isNominee = (value: unknown): value is LocalNominee => isRecord(value)
+        && typeof value.name === 'string' && typeof value.party === 'string'
+        && typeof value.colour === 'string' && /^#[0-9a-f]{6}$/i.test(value.colour)
+        && (value.partyId === undefined ? value.id === 'civic'
+            : Number.isSafeInteger(value.partyId) && value.id === `party:${value.partyId}`);
+    if (!cityIds.size || !isRecord(raw) || typeof raw.seed !== 'number'
+        || !Number.isSafeInteger(raw.seed) || !isWeek(raw.nextRaceWeek)) return undefined;
+
+    const history = (Array.isArray(raw.history) ? raw.history : []).flatMap((entry): LocalResult[] => {
+        if (!isRecord(entry) || !isCity(entry.cityId) || !isWeek(entry.week) || !isShare(entry.turnout) || entry.turnout > 1
+            || !Array.isArray(entry.standings)) return [];
+        const standings = entry.standings.flatMap(row => isRecord(row) && isNominee(row.nominee) && isShare(row.share)
+            ? [{ nominee: row.nominee, share: row.share }] : []).sort((a, b) => b.share - a.share);
+        return standings.length ? [{ cityId: entry.cityId, week: entry.week, turnout: entry.turnout, standings }] : [];
+    }).sort((a, b) => a.week - b.week).slice(-40);
+    const mayorEntries = isRecord(raw.mayors) ? Object.entries(raw.mayors) : [];
+    const mayors = Object.fromEntries(mayorEntries.flatMap(([cityId, mayor]) => isCity(cityId) && isNominee(mayor) ? [[cityId, mayor] as const] : []));
+    let race: LocalRace | undefined;
+    const active = raw.race;
+    const startWeek = isRecord(active) ? active.startWeek : undefined;
+    if (isRecord(active) && isCity(active.cityId) && isWeek(startWeek) && isWeek(active.voteWeek)
+        && active.voteWeek > startWeek && isRecord(active.opening) && Array.isArray(active.nominees)
+        && !history.some(result => result.cityId === active.cityId && result.week >= startWeek)) {
+        const opening = active.opening;
+        const nominees = [...new Map(active.nominees.filter(isNominee)
+            .filter(nominee => isShare(opening[nominee.id])).map(nominee => [nominee.id, nominee])).values()].slice(0, 7);
+        const player = nominees.find(nominee => nominee.id === active.playerNomineeId && nominee.partyId !== undefined);
+        const entry = active.entry;
+        const target = isRecord(entry) && entry.type === 'endorse' ? nominees.find(nominee =>
+            nominee.id === entry.nomineeId && nominee.id !== player?.id) : undefined;
+        if (nominees.some(nominee => nominee.id === 'civic')) {
+            race = {
+                cityId: active.cityId, startWeek, voteWeek: active.voteWeek, nominees,
+                opening: Object.fromEntries(nominees.map(nominee => [nominee.id, Number(opening[nominee.id])])),
+                playerNomineeId: player?.id,
+                entry: player && isRecord(entry) && entry.type === 'nominate' ? { type: 'nominate' }
+                    : player && target ? { type: 'endorse', nomineeId: target.id } : undefined,
+                tactic: player && isRecord(entry) && entry.type === 'nominate' && (active.tactic === 'local' || active.tactic === 'visit')
+                    ? active.tactic : undefined,
+            };
+        }
+    }
+    return { seed: raw.seed, nextRaceWeek: raw.nextRaceWeek, mayors, history, race };
+}
+
 export function normalizeGameState(raw: unknown): GameState | null {
     if (!isRecord(raw) || typeof raw.country !== 'string' || !raw.country) return null;
 
@@ -203,6 +255,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 return weeks + (isRecord(final) && typeof final.week === 'number' && Number.isSafeInteger(final.week)
                     ? Math.max(0, final.week) : 0);
             }, 0) : 0),
+        localElections: normalizeLocalElections(base.localElections, raw.country),
         governmentTenures: Array.isArray(base.governmentTenures) ? base.governmentTenures.filter(entry =>
             isRecord(entry) && Number.isSafeInteger(entry.term) && Number.isSafeInteger(entry.week)
             && typeof entry.caretaker === 'boolean'

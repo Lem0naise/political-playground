@@ -27,6 +27,31 @@ const events = readJson('public/data/events.json');
 const eventVariables = readJson('public/data/event_variables.json');
 const stories = readJson('public/data/stories.json');
 const partyNames = readJson('public/data/party_names.json');
+const localElections = readJson('src/data/localElections.json');
+
+for (const [country, cities] of Object.entries(localElections ?? {})) {
+  const knownCities = eventVariables?.countrySpecific?.[country]?.city ?? [];
+  if (!countries?.[country] || !Array.isArray(cities)) {
+    errors.push(`localElections.json: invalid scenario ${country}`);
+    continue;
+  }
+  const ids = new Set();
+  for (const city of cities) {
+    if (!city || typeof city.id !== 'string' || !/^[a-z0-9_-]+$/.test(city.id) || ids.has(city.id)) {
+      errors.push(`localElections.json: missing or duplicate city id in ${country}`);
+      continue;
+    }
+    ids.add(city.id);
+    if (!knownCities.includes(city.name) || !countries[country].blocs?.some(bloc => bloc.id === city.blocId)) {
+      errors.push(`localElections.json: unknown city or bloc for ${country} / ${city.id}`);
+    }
+    if ([city.title, city.issue, city.context, city.pledge].some(value => typeof value !== 'string' || !value.trim())
+      || !Array.isArray(city.nominees) || city.nominees.length < 6 || new Set(city.nominees).size !== city.nominees.length
+      || city.nominees.some(name => typeof name !== 'string' || !name.trim())) {
+      errors.push(`localElections.json: incomplete contest for ${country} / ${city.id}`);
+    }
+  }
+}
 
 if (countries) {
   for (const [name, country] of Object.entries(countries)) {

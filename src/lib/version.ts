@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.2.0',
     date: '2026-12-03',
     changes: [
+      'Belgium now runs occasional mayoral races, with optional campaign decisions and a city-by-city register of mayors.',
       'Party and government polling graphs show campaign dates, and the history tab uses the local office title.',
       'Widened the desktop campaign and tightened weekly polling rows while keeping the taller bars and a visible zero swing.',
       'Post-election leadership news distinguishes losing votes from leaving government.',

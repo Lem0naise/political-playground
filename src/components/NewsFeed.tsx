@@ -17,7 +17,7 @@ function NewsCard({ item }: { item: NewsItem }) {
   const isCritical = item.priority === 'critical';
   const badge = getPriorityBadge(item.priority);
   const isOutcome = item.category === 'outcome';
-  const showDetail = item.category === 'ambient' || item.category === 'story' || isOutcome;
+  const showDetail = item.category === 'local-election' || item.category === 'ambient' || item.category === 'story' || isOutcome;
 
   return (
     <article
