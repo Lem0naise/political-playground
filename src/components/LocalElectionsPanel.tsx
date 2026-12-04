@@ -1,12 +1,8 @@
 import { useId, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate } from '@/lib/campaignCalendar';
-import { localCities, localRaceKey, localRaceOptions } from '@/lib/localElections';
+import { localCities, localRaceKey, localRaceOptions, localWeek } from '@/lib/localElections';
 import type { LocalRace, LocalResult } from '@/types/localElections';
-
-function date(week: number) {
-  return `${campaignDate(week)} · Year ${Math.floor((week - 1) / 52) + 1}`;
-}
 
 function RaceControls({ race }: { race: LocalRace }) {
   const { state, actions } = useGame();
@@ -29,7 +25,7 @@ function RaceControls({ race }: { race: LocalRace }) {
     <section className="mt-3 border-t border-slate-600 pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 className="text-lg font-semibold text-white">{city.name} mayoral race</h3>
-        <span className="text-xs text-slate-300">{paused ? 'Paused for the national election' : `Vote: ${date(race.voteWeek)}`}</span>
+        <span className="text-xs text-slate-300">{paused ? 'Paused for the national election' : `Vote: ${campaignDate(race.voteWeek)}`}</span>
       </div>
       <p className="mt-1 text-sm text-slate-300">{city.context}</p>
       {incumbent && <p className="mt-1 text-xs text-slate-300">{defending
@@ -93,7 +89,7 @@ function RaceControls({ race }: { race: LocalRace }) {
 
 function Count({ result }: { result: LocalResult }) {
   return <details className="mt-2 text-sm text-slate-300">
-    <summary className="cursor-pointer">{date(result.week)} · {result.standings[0].nominee.name} won</summary>
+    <summary className="cursor-pointer">{campaignDate(result.week)} · {result.standings[0].nominee.name} won</summary>
     <ul className="mt-2 space-y-1">
       {result.standings.map(({ nominee, share }) => <li key={nominee.id} className="flex justify-between gap-2">
         <span>{nominee.name} · {nominee.party}</span><span className="font-mono">{share.toFixed(1)}%</span>
@@ -111,7 +107,7 @@ export default function LocalElectionsPanel() {
   const race = data.race;
   const latest = data.history.at(-1);
   const activeCity = cities.find(city => city.id === race?.cityId);
-  const newResult = latest?.week === (state.completedCampaignWeeks ?? 0) + state.currentPoll ? latest : undefined;
+  const newResult = latest?.week === localWeek(state) ? latest : undefined;
   const recentCity = cities.find(city => city.id === newResult?.cityId);
   return (
     <details key={race ? localRaceKey(race) : newResult?.week ?? 'register'} open={!!race || !!newResult}

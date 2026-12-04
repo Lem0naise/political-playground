@@ -1,5 +1,5 @@
 import cityData from '@/data/localElections.json';
-import { campaignDate } from '@/lib/campaignCalendar';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { STANDING_CLAMP, type GameState, type NewsItem } from '@/types/game';
 import type { LocalCommand, LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
 
@@ -14,7 +14,7 @@ const playerOnBallot = (race: LocalRace, state: GameState) => race.nominees.find
 
 export const localCities = (country: string) => citiesByCountry[country] ?? [];
 export const localWeek = (state: Pick<GameState, 'completedCampaignWeeks' | 'currentPoll'>) =>
-  (state.completedCampaignWeeks ?? 0) + state.currentPoll;
+  campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
 
 function variation(seed: number, key: string) {
   let hash = seed ^ 0x811c9dc5;

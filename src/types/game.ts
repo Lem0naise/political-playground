@@ -412,7 +412,7 @@ export interface GameState {
   localElections?: LocalElectionsState;
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
-  pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][] }[];
+  pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][]; term?: number; startWeek?: number }[];
   activeTrend: ActiveTrend[];
   trendHistory: ActiveTrend[];
   nextTrendPoll: number | null;

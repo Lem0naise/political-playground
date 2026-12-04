@@ -11,7 +11,7 @@ import { getEventDeckStatus } from '@/lib/eventDeck';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
-import { campaignDate } from '@/lib/campaignCalendar';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 
@@ -21,7 +21,9 @@ export default function CampaignView() {
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
   const [graphView, setGraphView] = useState<GraphView>();
-  const elapsedWeeks = state.completedCampaignWeeks ?? 0;
+  const electionDate = campaignDate(campaignWeekAt(state.completedCampaignWeeks, electionWeek));
+  const weeksUntilElection = Math.max(0, electionWeek - state.currentPoll);
+  const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
   const canAnnounce = canQueueCampaignPolicy(state);
@@ -80,12 +82,16 @@ export default function CampaignView() {
                   <div className="absolute inset-0 bg-white/20"></div>
                 </div>
               </div>
-              <div className="flex justify-between text-xs text-slate-300 font-mono">
-                <span className="bg-slate-700 px-1 py-0.5 rounded">{campaignDate(elapsedWeeks + 1)}</span>
-                <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
-                  {campaignDate(elapsedWeeks + state.currentPoll)}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-xs text-slate-300 font-mono">
+                <span className="justify-self-start">
+                  {state.currentPoll > 1 && <span className="rounded bg-slate-700 px-1 py-0.5">{campaignDate(campaignWeekAt(state.completedCampaignWeeks, 1))}</span>}
                 </span>
-                <span className="bg-red-600 px-1 py-0.5 rounded">ELECTION IN {campaignDate(elapsedWeeks + electionWeek)}</span>
+                <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
+                  {campaignDate(campaignWeekAt(state.completedCampaignWeeks, Math.max(1, state.currentPoll)))}
+                </span>
+                <span className="justify-self-end rounded bg-red-600 px-1 py-0.5 text-right uppercase">
+                  Election in {weeksUntilElection} {weeksUntilElection === 1 ? 'week' : 'weeks'}
+                </span>
               </div>
             </div>
           </div>
@@ -97,11 +103,11 @@ export default function CampaignView() {
         {state.governmentCollapse ? (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
             <strong>{state.governmentCollapse.reason === 'confidence-lost' ? 'Government lost confidence.' : 'Government fell.'}</strong>{' '}
-            A caretaker administration is in place until the {state.snapElection ? 'snap election' : 'election'} in week {electionWeek}.
+            A caretaker administration is in place until the {state.snapElection ? 'snap election' : 'election'} on {electionDate}.
           </p>
         ) : state.snapElection && (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
-            <strong>Snap election in week {electionWeek}.</strong>{' '}
+            <strong>Snap election on {electionDate}.</strong>{' '}
             {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
             {state.snapElection.reason === 'leadership-challenge'
               ? 'called an early election amid a leadership challenge.'
@@ -225,7 +231,7 @@ export default function CampaignView() {
                   </button>
                   {queuedPolicy ? (
                     <p role="status" className="mt-2 text-sm text-slate-300">
-                      Scheduled for week {state.currentPoll + 1} · {queuedPolicy.title}
+                      Scheduled for {campaignDate(publicationWeek)} · {queuedPolicy.title}
                     </p>
                   ) : !!state.policyCooldown && (
                     <p className="mt-2 text-sm text-slate-400">
@@ -240,7 +246,7 @@ export default function CampaignView() {
 
       </div>
       {showPolicyDialog && canAnnounce && (
-        <PolicyAnnouncementDialog publicationWeek={state.currentPoll + 1} onQueue={actions.queuePolicy}
+        <PolicyAnnouncementDialog publicationWeek={publicationWeek} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />
       )}
       <PollingGraphModal

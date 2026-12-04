@@ -1,3 +1,4 @@
+import { campaignWeekAt } from '@/lib/campaignCalendar';
 import type { GameState } from '@/types/game';
 import { calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { getGovernmentParties } from '@/lib/roleEngine';
@@ -58,7 +59,7 @@ export function recordGovernmentTenure(previous: GameState, state: GameState): G
     }
     return state;
   }
-  const week = (state.completedCampaignWeeks ?? 0) + state.currentPoll;
+  const week = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
   const members = state.candidates.filter(candidate => parties.includes(candidate.party));
   const partyColours = Object.fromEntries(members.map(candidate => [candidate.party, candidate.colour]));
   const pollResults = state.currentPoll === 0 ? previous.pollResults : state.pollResults;
@@ -67,7 +68,7 @@ export function recordGovernmentTenure(previous: GameState, state: GameState): G
   ]));
   const ideology = members.length === 1 ? [...members[0].vals]
     : members.some(member => shares[member.party] > 0) ? calculateWeightedIdeology(members, shares) : undefined;
-  const termStartWeek = (state.completedCampaignWeeks ?? 0) + 1;
+  const termStartWeek = campaignWeekAt(state.completedCampaignWeeks, 1);
   const tenure = { term, termStartWeek, week, parties, partyColours, ideology, caretaker, head, deputy, changed };
   const poll = state.pollingHistory.at(-1);
   return {

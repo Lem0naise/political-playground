@@ -1,3 +1,4 @@
+import { campaignDate } from '@/lib/campaignCalendar';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
 import { analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
@@ -79,7 +80,8 @@ export default function MainMenu({
   }
 
   function campaignLabel(campaign: CampaignSummary) {
-    return [campaign.country, campaign.party, campaign.week ? `Week ${campaign.week}` : 'New term',
+    return [campaign.country, campaign.party, campaign.campaignWeek ? campaignDate(campaign.campaignWeek) : null,
+      campaign.week === 0 ? 'New term' : null,
       campaign.phase === 'results' ? 'Election results' : campaign.phase === 'coalition' ? 'Coalition talks' : null]
       .filter(Boolean).join(' · ');
   }

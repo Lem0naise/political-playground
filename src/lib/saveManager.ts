@@ -1,4 +1,5 @@
 import { localCities } from '@/lib/localElections';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
 import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, type PoliticalValues, type SnapElection } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
@@ -35,7 +36,7 @@ function isPriority(value: unknown): value is NewsItem['priority'] {
     return typeof value === 'string' && (PRIORITIES as string[]).includes(value);
 }
 
-function normalizeNews(raw: unknown): NewsItem[] {
+function normalizeNews(raw: unknown, completedWeeks: number): NewsItem[] {
     if (!Array.isArray(raw)) return [];
     const items: NewsItem[] = [];
     for (const [index, entry] of raw.entries()) {
@@ -45,12 +46,26 @@ function normalizeNews(raw: unknown): NewsItem[] {
             items.push({ id: `legacy:${index}`, text: entry, priority: 'medium' });
         } else if (entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string') {
             const item = entry as Partial<NewsItem>;
+            const id = typeof item.id === 'string' && item.id ? item.id : `legacy:${index}`;
+            let text = item.text as string;
+            let detail = typeof item.detail === 'string' ? item.detail : undefined;
+            const date = (week: string) => campaignDate(campaignWeekAt(completedWeeks, Number(week)));
+            if (id.startsWith('snap-election:')) {
+                text = text.replace(/(snap election (?:called )?for )week (\d+)/i, (_, prefix, week) => `${prefix}${date(week)}`);
+            } else if (id.startsWith('caretaker:')) {
+                text = text.replace(/ahead of week (\d+) (snap election|election)/, (_, week, election) => `ahead of the ${election} on ${date(week)}`);
+            } else if (detail?.startsWith('Voting is set for ')) {
+                const raceStart = /^local:[\w-]+:(\d+):called$/.exec(id)?.[1];
+                // These old opening reports always announced a race three weeks ahead.
+                if (raceStart) detail = detail.replace(/^Voting is set for [A-Z]{3} WK \d+\./,
+                    `Voting is set for ${campaignDate(Number(raceStart) + 3)}.`);
+            }
             items.push({
-                id: typeof item.id === 'string' && item.id ? item.id : `legacy:${index}`,
-                text: item.text as string,
+                id,
+                text,
                 priority: isPriority(item.priority) ? item.priority : 'medium',
                 category: item.category,
-                detail: typeof item.detail === 'string' ? item.detail : undefined,
+                detail,
                 dateline: typeof item.dateline === 'string' ? item.dateline : undefined,
                 paperName: typeof item.paperName === 'string' ? item.paperName : undefined,
                 paperKey: typeof item.paperKey === 'string' ? item.paperKey : undefined,
@@ -214,6 +229,21 @@ export function normalizeGameState(raw: unknown): GameState | null {
 
     const base = raw as Record<string, unknown>;
     const recordedShock = base.governmentShockThisWeek;
+    const positiveInteger = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+    const pastPollingTerms = Array.isArray(base.pastPollingTerms)
+        ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
+            && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5).map(term => ({
+            ...term,
+            term: positiveInteger(term.term),
+            startWeek: positiveInteger(term.startWeek),
+        })) as NonNullable<GameState['pastPollingTerms']>
+        : [];
+    const completedCampaignWeeks = typeof base.completedCampaignWeeks === 'number' && Number.isSafeInteger(base.completedCampaignWeeks)
+        ? Math.max(0, base.completedCampaignWeeks)
+        : pastPollingTerms.reduce((weeks, term) => {
+            const origin = term.startWeek === undefined ? weeks : term.startWeek - 1;
+            return campaignWeekAt(origin, positiveInteger(term.polls.at(-1)?.week) ?? 0);
+        }, 0);
     const normalizedCountryData = {
         ...(countryData as Record<string, unknown>),
         headOfGovernmentTitle: getHeadOfGovernmentTitle(
@@ -233,8 +263,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         pollResults: Array.isArray(base.pollResults) ? base.pollResults as GameState['pollResults'] : [],
         previousPollResults: isRecord(base.previousPollResults) ? base.previousPollResults as GameState['previousPollResults'] : {},
         initialPollResults: isRecord(base.initialPollResults) ? base.initialPollResults as GameState['initialPollResults'] : {},
-        politicalNews: normalizeNews(base.politicalNews),
-        pendingNews: normalizeNews(base.pendingNews),
+        politicalNews: normalizeNews(base.politicalNews, completedCampaignWeeks),
+        pendingNews: normalizeNews(base.pendingNews, completedCampaignWeeks),
         playerEventNews: Array.isArray(base.playerEventNews)
             ? (base.playerEventNews as unknown[]).filter((item): item is string => typeof item === 'string')
             : [],
@@ -246,15 +276,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : undefined,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
-        campaignTerm: typeof base.campaignTerm === 'number' && Number.isSafeInteger(base.campaignTerm) && base.campaignTerm > 0
-            ? base.campaignTerm : (Array.isArray(base.pastPollingTerms) ? Math.min(5, base.pastPollingTerms.length) : 0) + 1,
-        completedCampaignWeeks: typeof base.completedCampaignWeeks === 'number' && Number.isSafeInteger(base.completedCampaignWeeks)
-            ? Math.max(0, base.completedCampaignWeeks)
-            : (Array.isArray(base.pastPollingTerms) ? base.pastPollingTerms.slice(-5).reduce((weeks, term) => {
-                const final = isRecord(term) && Array.isArray(term.polls) ? term.polls.at(-1) : undefined;
-                return weeks + (isRecord(final) && typeof final.week === 'number' && Number.isSafeInteger(final.week)
-                    ? Math.max(0, final.week) : 0);
-            }, 0) : 0),
+        campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
+        completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
         governmentTenures: Array.isArray(base.governmentTenures) ? base.governmentTenures.filter(entry =>
             isRecord(entry) && Number.isSafeInteger(entry.term) && Number.isSafeInteger(entry.week)
@@ -278,10 +301,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 && entry.termStartWeek > 0 ? entry.termStartWeek : undefined;
             return { ...entry, partyColours, ideology, termStartWeek };
         }) as GameState['governmentTenures'] : [],
-        pastPollingTerms: Array.isArray(base.pastPollingTerms)
-            ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
-                && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5) as GameState['pastPollingTerms']
-            : [],
+        pastPollingTerms,
         activeTrend: Array.isArray(base.activeTrend) ? base.activeTrend as GameState['activeTrend'] : [],
         trendHistory: Array.isArray(base.trendHistory) ? base.trendHistory as GameState['trendHistory'] : [],
         nextTrendPoll: typeof base.nextTrendPoll === 'number' ? base.nextTrendPoll : null,

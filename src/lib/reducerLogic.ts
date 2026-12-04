@@ -1174,7 +1174,7 @@ export function calculateNextPollState(state: GameState): GameState {
   const storyHeadlineItems = storyItems.filter(item => item.category !== 'outcome');
 
   const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker)
-    : snapElection?.calledWeek === nextPollNum ? snapElectionAnnouncement(snapElection, leaderTitle) : undefined;
+    : snapElection?.calledWeek === nextPollNum ? snapElectionAnnouncement(snapElection, leaderTitle, state.completedCampaignWeeks) : undefined;
 
   const localPaused = !isCampaignWeek || !!snapElection || !!(caretaker?.governmentCollapse ?? state.governmentCollapse);
   const local = advanceLocalElections({

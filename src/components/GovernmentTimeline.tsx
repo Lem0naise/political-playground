@@ -1,11 +1,11 @@
-import { datedCampaignWeek } from '@/lib/campaignCalendar';
+import { campaignDate, campaignWeekAt, WEEKS_PER_CAMPAIGN_YEAR } from '@/lib/campaignCalendar';
 import type { GameState, GovernmentTenure } from '@/types/game';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { formatCabinetPosition, getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 
 const duration = (weeks: number) => {
-  const years = Math.floor(weeks / 52);
-  const remainder = weeks % 52;
+  const years = Math.floor(weeks / WEEKS_PER_CAMPAIGN_YEAR);
+  const remainder = weeks % WEEKS_PER_CAMPAIGN_YEAR;
   return [years > 0 ? `${years} ${years === 1 ? 'year' : 'years'}` : '', remainder || !years
     ? `${remainder} ${remainder === 1 ? 'week' : 'weeks'}` : ''].filter(Boolean).join(' ');
 };
@@ -16,15 +16,15 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
   const deputyTitle = formatCabinetPosition('Deputy Prime Minister', headTitle);
   const currentTerm = state.campaignTerm ?? 1;
   const completedWeeks = state.completedCampaignWeeks ?? 0;
-  const currentWeek = completedWeeks + state.currentPoll;
-  const termStarts = new Map([[currentTerm, completedWeeks + 1]]);
-  let previousStart = completedWeeks + 1;
-  [...(state.pastPollingTerms ?? [])].reverse().forEach(({ polls }, index) => {
-    previousStart -= polls.at(-1)?.week ?? 0;
-    if (previousStart > 0) termStarts.set(currentTerm - index - 1, previousStart);
+  const currentWeek = campaignWeekAt(completedWeeks, state.currentPoll);
+  let previousStart = campaignWeekAt(completedWeeks, 1);
+  const termStarts = new Map([[currentTerm, previousStart]]);
+  [...(state.pastPollingTerms ?? [])].reverse().forEach(({ polls, term, startWeek }, index) => {
+    previousStart = startWeek ?? previousStart - (polls.at(-1)?.week ?? 0);
+    if (previousStart > 0) termStarts.set(term ?? currentTerm - index - 1, previousStart);
   });
   const termStart = (entry: GovernmentTenure) => entry.termStartWeek ?? termStarts.get(entry.term);
-  const entryDate = (entry: GovernmentTenure) => datedCampaignWeek(Math.max(entry.week, termStart(entry) ?? 1));
+  const entryDate = (entry: GovernmentTenure) => campaignDate(Math.max(entry.week, termStart(entry) ?? 1));
   const weeksInOffice = (entry: GovernmentTenure, index: number) =>
     Math.max(0, (tenures[index + 1]?.week ?? currentWeek) - entry.week);
 
@@ -86,7 +86,7 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
                 return <li key={cabinetIndex}>
                   <details className="group rounded hover:bg-slate-800/50">
                     <summary className="cursor-pointer py-2 text-sm text-slate-200">
-                      Term {cabinet.term}{start !== undefined && ` · Started ${datedCampaignWeek(start)}`}
+                      Term {cabinet.term}{start !== undefined && ` · Started ${campaignDate(start)}`}
                       <span className="block text-xs text-slate-400">Government from {entryDate(cabinet)} · {duration(weeksInOffice(cabinet, cabinetIndex))}</span>
                       {cabinet.deputy && <span className="block text-xs text-slate-400">{deputyTitle} · {cabinet.deputy.name}</span>}
                     </summary>

@@ -1,3 +1,4 @@
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { formatVotes } from '@/lib/gameEngine';
@@ -89,7 +90,7 @@ export default function ResultsView() {
           <h1 className="campaign-status text-2xl font-bold text-yellow-400 sm:text-3xl">
             {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}
           </h1>
-          <p className="mt-1 text-slate-300">{state.country} · Week {state.currentPoll}</p>
+          <p className="mt-1 text-slate-300">{state.country} · {campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll))}</p>
           <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} />
           {outgoing.length > 0 && <p className="text-xs text-slate-400">Outgoing government in white</p>}
           <p className="mt-2 text-sm">{turnout.toFixed(1)}% turnout · {formatVotes(totalVotes, scale)} votes cast</p>

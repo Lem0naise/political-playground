@@ -17,6 +17,7 @@ export interface CampaignSummary {
   country: string;
   party: string;
   week: number;
+  campaignWeek?: number;
   phase: GameState['phase'];
   savedAt: number;
 }

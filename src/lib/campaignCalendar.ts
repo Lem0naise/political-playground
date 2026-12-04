@@ -1,16 +1,18 @@
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-// Each quarter has 13 weeks. Keep the existing poll counter as the source of time.
+export const WEEKS_PER_CAMPAIGN_YEAR = 52;
+
+export function campaignWeekAt(completedCampaignWeeks: number | undefined, termWeek: number) {
+  return (completedCampaignWeeks ?? 0) + termWeek;
+}
+
+// Each quarter has 13 weeks. The first playable poll is campaign week 1.
 export function campaignDate(week: number) {
-  const weekInYear = Math.max(0, week - 1) % 52;
+  const elapsed = Math.max(0, week - 1);
+  const year = Math.floor(elapsed / WEEKS_PER_CAMPAIGN_YEAR) + 1;
+  const weekInYear = elapsed % WEEKS_PER_CAMPAIGN_YEAR;
   const weekInQuarter = weekInYear % 13;
   const monthInQuarter = Math.min(2, Math.floor(weekInQuarter / 4));
   const month = MONTHS[Math.floor(weekInYear / 13) * 3 + monthInQuarter];
-  return `${month} WK ${weekInQuarter - monthInQuarter * 4 + 1}`;
-}
-
-
-export function datedCampaignWeek(week: number) {
-  const year = Math.floor(Math.max(0, week - 1) / 52) + 1;
-  return `Year ${year} · ${campaignDate(week)}`;
+  return `Y${year} ${month} W${weekInQuarter - monthInQuarter * 4 + 1}`;
 }

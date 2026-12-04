@@ -1,4 +1,4 @@
-import { campaignDate } from '@/lib/campaignCalendar';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -55,12 +55,13 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const { pollingHistory, candidates, blocStatsHistory, pastPollingTerms } = state;
   const availableTerms = (pastPollingTerms?.length ?? 0) + 1;
   const termsShown = range === 'recent' ? availableTerms : Math.min(Number(range) || 1, availableTerms);
-  const { history, historyBlocs, labels, calendar, electionWeeks, governmentMilestones, governingParties } = useMemo(() => {
-    const terms: NonNullable<GameState['pastPollingTerms']> = [{ polls: pollingHistory, blocs: blocStatsHistory }];
+  const { history, historyBlocs, calendar, electionWeeks, governmentMilestones, governingParties } = useMemo(() => {
+    const currentTerm = state.campaignTerm ?? 1;
+    const terms: NonNullable<GameState['pastPollingTerms']> = [{ polls: pollingHistory, blocs: blocStatsHistory,
+      term: currentTerm, startWeek: campaignWeekAt(state.completedCampaignWeeks, 1) }];
     if (termsShown > 1) terms.unshift(...(pastPollingTerms ?? []).slice(1 - termsShown));
     const history: PollingSnapshot[] = [];
     const historyBlocs = new Map<number, BlocStatistics[]>();
-    const labels = new Map<number, string>();
     const calendar = new Map<number, number>();
     const electionWeeks = new Set<number>();
     const governmentMilestones = new Map<number, string>();
@@ -69,7 +70,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     let campaignWeek = (state.completedCampaignWeeks ?? 0)
       - terms.slice(0, -1).reduce((weeks, term) => weeks + (term.polls.at(-1)?.week ?? 0), 0);
     let offset = 0;
-    terms.forEach(({ polls, blocs }, index) => {
+    terms.forEach(({ polls, blocs, term: savedTerm, startWeek }, index) => {
+      const term = savedTerm ?? currentTerm - (terms.length - 1 - index);
+      const termOrigin = startWeek === undefined ? campaignWeek : startWeek - 1;
       const aligned = polls.length === blocs?.length && polls.every((poll, i) => poll.week === i + 1);
       blocs?.forEach((entries, i) => {
         const week = entries[0]?.week ?? (aligned ? polls[i].week : undefined);
@@ -77,12 +80,11 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       });
       const election = index < terms.length - 1 ? polls.at(-1)?.week : getElectionWeek(state);
       if (election !== undefined) electionWeeks.add(offset + election);
-      const term = (state.campaignTerm ?? 1) - (terms.length - 1 - index);
       const firstPoll = polls[0]?.week;
       const termTenures = tenures.filter(entry => entry.term === term);
       tenures.forEach((entry, tenureIndex) => {
         if (entry.term !== term || firstPoll === undefined) return;
-        const termWeek = Math.max(firstPoll, entry.week - campaignWeek);
+        const termWeek = Math.max(firstPoll, entry.week - termOrigin);
         const poll = polls.find(poll => poll.week === termWeek);
         if (!poll) return;
         const previous = tenures[tenureIndex - 1];
@@ -103,24 +105,26 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       let lastReportedParties: string[] | undefined;
       for (const poll of polls) {
         const week = offset + poll.week;
-        const tenure = termTenures.findLast(entry => entry.week <= campaignWeek + poll.week);
+        const absoluteWeek = campaignWeekAt(termOrigin, poll.week);
+        const tenure = termTenures.findLast(entry => entry.week <= absoluteWeek);
         const formation = poll.governmentEvents?.find(event => event.startsWith('Government formed · '));
         if (formation) lastReportedParties = formation.slice('Government formed · '.length).split(', ');
         if (poll.governmentEvents?.includes('Caretaker administration begins')) lastReportedParties = [];
         const parties = tenure?.parties ?? lastReportedParties;
         if (parties) governingParties.set(week, parties);
-        history.push({ ...poll, week });
-        calendar.set(week, campaignWeek + poll.week);
-        labels.set(week, termsShown === 1 ? `Week ${poll.week}`
-          : `${index === terms.length - 1 ? 'Current term' : `Term −${terms.length - 1 - index}`}, week ${poll.week}`);
+        const governmentEvents = poll.governmentEvents?.map(event => event.replace(/^Snap election called for week (\d+)$/,
+          (_, electionWeek) => `Snap election called for ${campaignDate(campaignWeekAt(termOrigin, Number(electionWeek)))}`));
+        history.push({ ...poll, week, governmentEvents });
+        calendar.set(week, absoluteWeek);
       }
-      campaignWeek += polls.at(-1)?.week ?? 0;
+      campaignWeek = campaignWeekAt(termOrigin, polls.at(-1)?.week ?? 0);
       offset += (polls.at(-1)?.week ?? 0) + 1;
     });
-    return { history, historyBlocs, labels, calendar, electionWeeks, governmentMilestones, governingParties };
+    return { history, historyBlocs, calendar, electionWeeks, governmentMilestones, governingParties };
   }, [pollingHistory, blocStatsHistory, pastPollingTerms, termsShown, state.totalPolls, state.snapElection, state.campaignTerm, state.completedCampaignWeeks, state.governmentTenures]);
   const latest = history.at(-1);
-  const weeks = range === 'recent' ? history.slice(-12) : history;
+  const weeks = range === 'recent' && latest
+    ? history.filter(poll => calendar.get(poll.week)! >= calendar.get(latest.week)! - 11) : history;
   const partyPeaks = new Map<string, number>();
   for (const snapshot of weeks) {
     for (const [party, value] of Object.entries(snapshot.percentages)) {
@@ -141,13 +145,10 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const blocId = blocs.has(blocSelection) ? blocSelection : blocs.keys().next().value;
   const blocAt = (week: number) => historyBlocs.get(week)?.find(bloc => bloc.blocId === blocId);
   const government = view === 'Government';
-  const calendarView = government || view === 'Party polling';
   const historyLabel = `${getHeadOfGovernmentTitle(state.countryData)} history`;
   const labelAt = (week: number) => {
     const absoluteWeek = calendar.get(week);
-    return calendarView && absoluteWeek !== undefined
-      ? `Year ${Math.floor(Math.max(0, absoluteWeek - 1) / 52) + 1} · ${campaignDate(absoluteWeek)} · ${labels.get(week)}`
-      : labels.get(week);
+    return absoluteWeek === undefined ? '' : campaignDate(absoluteWeek);
   };
   const partyControls = view === 'Party polling' || (view === 'Voter blocs' && blocMetric === 'support');
   const showTimeline = termsShown > 1;
@@ -176,20 +177,26 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
 
   const governmentVoteLabel = 'Governing-party vote share';
   const governmentVoteColour = '#7dd3fc';
+  function governmentSegment(colour: string, trackLead = false): NonNullable<ChartDataset<'line'>['segment']> {
+    return { borderColor: ({ p0DataIndex, p1DataIndex }) => {
+      const from = weeks[p0DataIndex].week;
+      const to = weeks[p1DataIndex].week;
+      const before = governingParties.get(from);
+      const after = governingParties.get(to);
+      const formation = weeks[p1DataIndex].governmentEvents?.some(event => event.startsWith('Government formed'));
+      const changed = before && after
+        ? before.length !== after.length || before.some(party => !after.includes(party))
+          || (trackLead && before[0] !== after[0])
+        : formation || (trackLead ? governmentMilestones.get(to)?.endsWith('formed a new government') : electionWeeks.has(from));
+      return changed ? 'transparent' : colour;
+    } };
+  }
+
   const datasets = government ? [
-    series('Public approval', '#fcd34d', poll => poll.approval ?? null),
+    { ...series('Public approval', '#fcd34d', poll => poll.approval ?? null), segment: governmentSegment('#fcd34d', true) },
     {
       ...series(governmentVoteLabel, governmentVoteColour, poll => poll.governmentVoteShare ?? null, true),
-      segment: { borderColor: ({ p0DataIndex, p1DataIndex }) => {
-        const from = weeks[p0DataIndex].week;
-        const to = weeks[p1DataIndex].week;
-        const before = governingParties.get(from);
-        const after = governingParties.get(to);
-        const changed = before && after
-          ? before.length !== after.length || before.some(party => !after.includes(party))
-          : electionWeeks.has(from) || weeks[p1DataIndex].governmentEvents?.some(event => event.startsWith('Government formed'));
-        return changed ? 'transparent' : governmentVoteColour;
-      } },
+      segment: governmentSegment(governmentVoteColour),
     },
   ] satisfies ChartDataset<'line', (number | null)[]>[] : partyControls ? visibleParties.map(party => series(party, partyColor(party), poll =>
     view === 'Party polling' ? poll.percentages[party] ?? null : blocAt(poll.week)?.percentages[party] ?? null))
@@ -203,7 +210,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : undefined,
     interaction: { mode: 'index', intersect: false },
     scales: {
-      x: { title: { display: true, text: calendarView ? 'Campaign date' : termsShown > 1 ? 'Weeks across selected terms' : 'Week', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+      x: { title: { display: true, text: 'Campaign date', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
       y: { min: 0, max: view === 'Party polling' ? Math.min(100, Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10)) : 100,
         ticks: { color: '#cbd5e1', callback: value => `${value}%` }, grid: { color: '#334155' } },
     },
@@ -248,14 +255,14 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         </div>
       )}
       <p className="mt-3 text-sm text-slate-300">
-        {government ? 'Public approval and governing parties’ share of votes cast. The vote-share line breaks when the governing parties change.'
+        {government ? 'Public approval and governing parties’ share of votes cast. Vote share breaks when the governing parties change. Approval breaks when a new government takes office.'
           : view === 'Party polling' ? 'Share of votes cast'
             : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
               : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}
       </p>
       {values.length ? (
         <div className="relative mt-2 h-[42dvh] min-h-48">
-          <Line key={`${view}:${range}`} data={{ labels: weeks.map((poll, index) => calendarView ? campaignDate(calendar.get(poll.week) ?? poll.week) : String(termsShown > 1 ? index + 1 : poll.week)), datasets }} options={options} aria-label={`${view} by week`}
+          <Line key={`${view}:${range}`} data={{ labels: weeks.map(poll => labelAt(poll.week)), datasets }} options={options} aria-label={`${view} by week`}
             plugins={[{ id: 'governmentMilestones', beforeDatasetsDraw(chart) {
               const { ctx, chartArea, scales } = chart;
               ctx.save();

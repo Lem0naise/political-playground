@@ -1,3 +1,4 @@
+import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
 import type { LocalCommand } from '@/types/localElections';
 import { track, type AnalyticsProperties } from '@/lib/analytics';
@@ -302,7 +303,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         });
         if (!snapElection) return state;
 
-        const announcement = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData));
+        const announcement = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
         const playerCandidate = { ...state.playerCandidate, leaderCooldown: 10 };
         return {
           ...state,
@@ -448,7 +449,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const caretaker = isHeadResigning && snapElection
         ? enterCaretaker({ ...state, snapElection }, { week: state.currentPoll, reason: 'government-collapse' }) : undefined;
       const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker) : snapElection && !state.snapElection
-        ? snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData)) : undefined;
+        ? snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks) : undefined;
       const pressure = govParties[0] && turmoil.approval !== undefined
         ? governmentPressureNews(state.governmentApproval ?? APPROVAL_START, turmoil.approval, govParties[0], state.currentPoll)
         : undefined;
@@ -652,11 +653,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         incumbentGovernment: governmentParties,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,
-        completedCampaignWeeks: (state.completedCampaignWeeks ?? 0) + state.currentPoll,
+        completedCampaignWeeks: campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
         pollResults: [],
         pollingHistory: [],
         pastPollingTerms: [...(state.pastPollingTerms ?? []), ...(state.pollingHistory.length
-          ? [{ polls: state.pollingHistory, blocs: state.blocStatsHistory }] : [])].slice(-5),
+          ? [{ polls: state.pollingHistory, blocs: state.blocStatsHistory, term: state.campaignTerm ?? 1,
+            startWeek: campaignWeekAt(state.completedCampaignWeeks, 1) }] : [])].slice(-5),
         initialPollResults: initialPolls,
         previousPollResults: initialPolls,
         politicalNews: allGovNews,
@@ -714,7 +716,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const recovered = recoverCaretaker(restored);
       if (recovered === restored) return restored;
       const announcement = governmentCollapseAnnouncement(recovered) ?? (recovered.snapElection && !restored.snapElection
-        ? snapElectionAnnouncement(recovered.snapElection, getHeadOfGovernmentTitle(recovered.countryData)) : undefined);
+        ? snapElectionAnnouncement(recovered.snapElection, getHeadOfGovernmentTitle(recovered.countryData), recovered.completedCampaignWeeks) : undefined);
       return announcement ? { ...recovered, politicalNews: [announcement, ...recovered.politicalNews].slice(0, 12) } : recovered;
     }
 
