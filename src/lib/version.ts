@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.2.0',
     date: '2026-12-03',
     changes: [
+      'Cabinet talks use the majority target for bargaining, and government history groups leaders across party-name changes and shows campaign dates.',
       'Reduced automatic opposition pressure, slowed polling recovery after leaving office, and marked changes in coalition composition on the government graph.',
       'Belgium now runs occasional mayoral races, with optional campaign decisions and a city-by-city register of mayors.',
       'Party and government polling graphs show campaign dates, and the history tab uses the local office title.',

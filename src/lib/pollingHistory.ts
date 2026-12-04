@@ -67,7 +67,8 @@ export function recordGovernmentTenure(previous: GameState, state: GameState): G
   ]));
   const ideology = members.length === 1 ? [...members[0].vals]
     : members.some(member => shares[member.party] > 0) ? calculateWeightedIdeology(members, shares) : undefined;
-  const tenure = { term, week, parties, partyColours, ideology, caretaker, head, deputy, changed };
+  const termStartWeek = (state.completedCampaignWeeks ?? 0) + 1;
+  const tenure = { term, termStartWeek, week, parties, partyColours, ideology, caretaker, head, deputy, changed };
   const poll = state.pollingHistory.at(-1);
   return {
     ...state,

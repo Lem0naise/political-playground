@@ -155,6 +155,7 @@ export interface GovernmentTenure {
   ideology?: number[];
   changed?: boolean;
   term: number;
+  termStartWeek?: number;
   week: number;
   caretaker: boolean;
   parties: string[];

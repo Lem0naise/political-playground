@@ -8,3 +8,9 @@ export function campaignDate(week: number) {
   const month = MONTHS[Math.floor(weekInYear / 13) * 3 + monthInQuarter];
   return `${month} WK ${weekInQuarter - monthInQuarter * 4 + 1}`;
 }
+
+
+export function datedCampaignWeek(week: number) {
+  const year = Math.floor(Math.max(0, week - 1) / 52) + 1;
+  return `Year ${year} · ${campaignDate(week)}`;
+}

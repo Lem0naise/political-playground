@@ -274,7 +274,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
             const ideology = Array.isArray(entry.ideology) && entry.ideology.length === VALUES.length
                 && entry.ideology.every((value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 100)
                 ? entry.ideology : undefined;
-            return { ...entry, partyColours, ideology };
+            const termStartWeek = typeof entry.termStartWeek === 'number' && Number.isSafeInteger(entry.termStartWeek)
+                && entry.termStartWeek > 0 ? entry.termStartWeek : undefined;
+            return { ...entry, partyColours, ideology, termStartWeek };
         }) as GameState['governmentTenures'] : [],
         pastPollingTerms: Array.isArray(base.pastPollingTerms)
             ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length

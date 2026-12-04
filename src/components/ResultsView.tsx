@@ -121,7 +121,7 @@ export default function ResultsView() {
             <table className="w-full border-separate border-spacing-y-1 text-left text-xs sm:text-sm">
               <thead className="text-slate-300"><tr>
                 <th scope="col" className="px-1">#</th><th scope="col" className="px-1">Party</th>
-                <th scope="col" className="px-1 text-right">Opening</th>
+                {sort === 'swing' && <th scope="col" className="px-1 text-right">Opening</th>}
                 <th scope="col" className="px-1 text-right">Final</th>
                 <th scope="col" className="px-1 text-right">Votes</th>
                 <th scope="col" className="px-1 text-right">Swing</th>
@@ -136,7 +136,7 @@ export default function ResultsView() {
                       <span className="mr-1 inline-block size-2 rounded-full" style={{ backgroundColor: candidate.colour }} />
                       {candidate.party}{candidate.is_player && ' · You'}{inGovernment && <span className="ml-1 rounded bg-slate-800 px-1 text-[10px]" title="Outgoing government">GOV</span>}
                     </th>
-                    <td className="px-1 text-right font-mono">{opening === undefined ? 'New' : `${opening.toFixed(1)}%`}</td>
+                    {sort === 'swing' && <td className="px-1 text-right font-mono">{opening === undefined ? 'New' : `${opening.toFixed(1)}%`}</td>}
                     <td className="px-1 text-right font-mono">{percentage.toFixed(1)}%</td>
                     <td className="px-1 text-right font-mono">{formattedVotes.format(votes)}</td>
                     <td className={`whitespace-nowrap px-1 text-right font-mono ${swing >= 0.05 ? 'text-green-300' : swing <= -0.05 ? 'text-red-300' : ''}`}>{Math.abs(swing) < 0.05 ? '—' : points(swing)}</td>
