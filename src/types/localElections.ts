@@ -16,6 +16,8 @@ export type LocalCommand =
 export interface LocalRace {
   cityId: string;
   startWeek: number;
+  /** The entry week if the opening window was paused by a national election. */
+  entryWeek?: number;
   voteWeek: number;
   nominees: LocalNominee[];
   opening: Record<string, number>;

@@ -223,6 +223,8 @@ function normalizeLocalElections(raw: unknown, country: string): LocalElectionsS
         if (nominees.some(nominee => nominee.id === 'civic')) {
             race = {
                 cityId: active.cityId, startWeek, voteWeek: active.voteWeek, nominees,
+                entryWeek: isWeek(active.entryWeek) && active.entryWeek >= startWeek && active.entryWeek < active.voteWeek
+                    ? active.entryWeek : undefined,
                 opening: Object.fromEntries(nominees.map(nominee => [nominee.id, Number(opening[nominee.id])])),
                 playerNomineeId: player?.id,
                 entry: player && isRecord(entry) && entry.type === 'nominate' ? { type: 'nominate' }

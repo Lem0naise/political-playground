@@ -6,9 +6,10 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '5.2.0',
-    date: '2026-12-03',
+    version: '5.3.0',
+    date: '2026-12-05',
     changes: [
+      'Polling graphs work in browsers without Array.findLast, and snap elections preserve an open mayoral nomination window.',
       'AI heads of government can rarely announce a planned retirement after two full terms in office.',
       'Campaign mergers let players keep their party name, enter a new one, or choose a suggested name.',
       'Returning heads of government keep their jobs at the start of a new term and face future leadership pressure based on the new election result.',
@@ -25,6 +26,12 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Cabinet talks use the majority target for bargaining, and government history groups leaders across party-name changes and shows campaign dates.',
       'Reduced automatic opposition pressure, slowed polling recovery after leaving office, and marked changes in coalition composition on the government graph.',
       'Belgium now runs occasional mayoral races, with optional campaign decisions and a city-by-city register of mayors.',
+    ],
+  },
+  {
+    version: '5.2.0',
+    date: '2026-12-03',
+    changes: [
       'Party and government polling graphs show campaign dates, and the history tab uses the local office title.',
       'Widened the desktop campaign and tightened weekly polling rows while keeping the taller bars and a visible zero swing.',
       'Post-election leadership news distinguishes losing votes from leaving government.',

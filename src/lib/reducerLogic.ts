@@ -1254,7 +1254,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     pollResults: resultsWithChange, blocStats: newBlocStats,
     localElections: partyChange ? successorLocalAffiliations(state.localElections, state.candidates, freshCandidates, partyChange.names)
       : state.localElections,
-  }, !openingFormation && (state.totalPolls < 8 || finalPoll - nextPollNum > 3), localPaused);
+  }, !openingFormation && (state.totalPolls < 8 || finalPoll - nextPollNum > 3), localPaused,
+  Boolean(state.snapElection || state.governmentCollapse));
 
   const sortedPoliticalNews = buildWeeklyFeed({
     country: state.country,

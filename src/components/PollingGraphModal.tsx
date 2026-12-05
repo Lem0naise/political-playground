@@ -81,7 +81,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       const election = index < terms.length - 1 ? polls.at(-1)?.week : getElectionWeek(state);
       if (election !== undefined) electionWeeks.add(offset + election);
       const firstPoll = polls[0]?.week;
-      const termTenures = tenures.filter(entry => entry.term === term);
+      const latestFirst = tenures.filter(entry => entry.term === term).reverse();
       tenures.forEach((entry, tenureIndex) => {
         if (entry.term !== term || firstPoll === undefined) return;
         const termWeek = Math.max(firstPoll, entry.week - termOrigin);
@@ -106,7 +106,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       for (const poll of polls) {
         const week = offset + poll.week;
         const absoluteWeek = campaignWeekAt(termOrigin, poll.week);
-        const tenure = termTenures.findLast(entry => entry.week <= absoluteWeek);
+        const tenure = latestFirst.find(entry => entry.week <= absoluteWeek);
         const formation = poll.governmentEvents?.find(event => event.startsWith('Government formed · '));
         if (formation) lastReportedParties = formation.slice('Government formed · '.length).split(', ');
         if (poll.governmentEvents?.includes('Caretaker administration begins')) lastReportedParties = [];

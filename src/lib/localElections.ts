@@ -86,12 +86,14 @@ function openRace(state: GameState, data: LocalElectionsState, city: City, week:
 
 export function localRaceOptions(state: GameState, race: LocalRace) {
   const player = playerOnBallot(race, state);
-  const open = state.phase === 'campaign' && state.currentPoll > 0 && localWeek(state) < race.voteWeek
+  const week = localWeek(state);
+  const entryWeek = race.entryWeek ?? race.startWeek;
+  const open = state.phase === 'campaign' && state.currentPoll > 0 && week < race.voteWeek
     && !state.snapElection && !state.governmentCollapse && !!player;
   return {
     player,
-    canEnter: open && !race.entry && localWeek(state) === race.startWeek,
-    canCampaign: open && race.entry?.type === 'nominate' && !race.tactic && localWeek(state) > race.startWeek,
+    canEnter: open && !race.entry && week === entryWeek,
+    canCampaign: open && race.entry?.type === 'nominate' && !race.tactic && week > entryWeek,
   };
 }
 
@@ -169,7 +171,9 @@ function withLocalStanding(state: GameState, race: LocalRace, result: LocalResul
 }
 
 /** Step after the national ballot so a local result can only affect later polls. */
-export function advanceLocalElections(state: GameState, mayStart: boolean, paused: boolean): { state: GameState; news?: NewsItem } {
+export function advanceLocalElections(
+  state: GameState, mayStart: boolean, paused: boolean, previouslyPaused = false,
+): { state: GameState; news?: NewsItem } {
   const cities = localCities(state.country);
   if (!cities.length || !state.candidates.length) return { state };
   const week = localWeek(state);
@@ -189,7 +193,11 @@ export function advanceLocalElections(state: GameState, mayStart: boolean, pause
     const city = cities.find(entry => entry.id === race.cityId);
     if (!city) return { state: { ...state, localElections: { ...data, race: undefined } } };
     if (paused) {
-      return { state: { ...state, localElections: { ...data, race: { ...race, voteWeek: race.voteWeek + 1 } } } };
+      const entryWeek = race.entryWeek ?? race.startWeek;
+      const deferEntry = !race.entry && (entryWeek === week || (previouslyPaused && entryWeek === week - 1));
+      return { state: { ...state, localElections: { ...data, race: {
+        ...race, voteWeek: race.voteWeek + 1, entryWeek: deferEntry ? week + 1 : race.entryWeek,
+      } } } };
     }
     if (week >= race.voteWeek) {
       const result = countRace(state, data, race, city);
