@@ -2187,12 +2187,12 @@ export function partySplitChance(candidate: Candidate, history: PollingSnapshot[
 export function executePartySplit(
   candidates: Candidate[], candidate: Candidate, currentPct: number, eventVariables: any,
   country: string, blocStats?: BlocStatistics[], countryData?: Country,
-  playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[] },
+  playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[]; debug?: boolean },
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
   const i = updatedCandidates.indexOf(candidate);
-  if (i < 0 || candidate.is_player !== Boolean(playerSplit)) return { candidates, news };
+  if (i < 0 || (candidate.is_player && !playerSplit)) return { candidates, news };
   const originalLeader = candidate.name;
   const existingLeaders = new Set(candidates.map(party => party.name));
   let newLeader = generateLeaderName(eventVariables, country);
@@ -2205,7 +2205,12 @@ export function executePartySplit(
   // to the next-best axis if the party sits too close to a value wall to show a
   // visible split there.
   let fracture = playerSplit?.fracture ?? chooseFractureAxis(candidate, blocStats, countryData);
-  let wingPlan = planSplitWings(candidate.vals, fracture);
+  const pivot = [...candidate.vals];
+  if (playerSplit?.debug) {
+    const index = VALUES.indexOf(fracture.axisKey);
+    pivot[index] = Math.max(-92, Math.min(92, pivot[index]));
+  }
+  let wingPlan = planSplitWings(pivot, fracture);
   if (!wingPlan && !playerSplit) {
     const alternativeAxes = VALUES
       .filter(key => key !== fracture.axisKey)
@@ -2225,7 +2230,7 @@ export function executePartySplit(
 
   const fractureIndex = VALUES.indexOf(fracture.axisKey);
   const buildWing = (displacement: number): number[] =>
-    candidate.vals.map((value, index) => {
+    pivot.map((value, index) => {
       const next = index === fractureIndex
         ? value + displacement
         : value + (Math.random() - 0.5) * 2 * SPLIT_OTHER_AXIS_NOISE;
@@ -2264,6 +2269,7 @@ export function executePartySplit(
 
     updatedCandidates[i] = {
       ...candidate,
+      vals: playerSplit?.debug ? pivot : candidate.vals,
       poll_percentage: currentPct * (1 - factionShare),
       base_utility_modifier: (candidate.base_utility_modifier || 0) * (1 - factionShare * 0.5),
     };

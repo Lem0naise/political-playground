@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 
 import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
@@ -7,9 +8,10 @@ import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideolog
 interface PollResultsProps {
   onViewGraph: (view: GraphView) => void;
   canViewGraph: boolean;
+  partyActions?: ReactNode;
 }
 
-export default function PollResults({ onViewGraph, canViewGraph }: PollResultsProps) {
+export default function PollResults({ onViewGraph, canViewGraph, partyActions }: PollResultsProps) {
   const { state, actions } = useGame();
 
   if (state.pollResults.length === 0) {
@@ -114,6 +116,41 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
           </div>
         </div>
       </div>
+
+      {sortedResults.some(result => result.candidate.is_player) && (
+        <div className="mt-3 space-y-2 border-t border-slate-600 pt-3">
+          {sortedResults.map((result) => {
+            if (!result.candidate.is_player) return null;
+
+            return (
+              <div key={result.candidate.id} className="bg-slate-800/50 border border-yellow-500/30 rounded-lg p-2">
+                <div className="text-xs text-yellow-400 font-mono mb-1.5 font-bold">
+                  OVERALL VIEW OF {result.candidate.party.toUpperCase()}
+                </div>
+                <div className="space-y-1">
+                  {getIdeologyDescriptors(result.candidate.vals)
+                    .slice(0, 4)
+                    .map((descriptor, idx) => {
+                      const fontSizes = ['text-sm', 'text-xs', 'text-xs', 'text-xs'];
+                      const fontWeights = ['font-bold', 'font-semibold', 'font-medium', 'font-normal'];
+
+                      return (
+                        <div
+                          key={descriptor.key}
+                          className={`${fontSizes[idx]} ${fontWeights[idx]} text-slate-200 uppercase tracking-wide`}
+                        >
+                          {descriptor.desc}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            );
+          })}
+
+          {partyActions}
+        </div>
+      )}
 
       {/* Voter Bloc Analysis */}
       {state.blocStats && state.blocStats.length > 0 && (
@@ -241,41 +278,11 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
         </div>
       )}
 
-      {/* Player Ideology Profile + Analyst Intel */}
-      {sortedResults.some(r => r.candidate.is_player) && (
+      {state.targetedBlocId && sortedResults.some(r => r.candidate.is_player) && (
         <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-600">
           <h3 className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 mb-2">
             YOUR ANALYSTS SAY
           </h3>
-          {sortedResults.map((result) => {
-            if (!result.candidate.is_player) return null;
-
-            return (
-              <div key={result.candidate.id} className="bg-slate-800/50 border border-yellow-500/30 rounded-lg p-2">
-                <div className="text-xs text-yellow-400 font-mono mb-1.5 font-bold">
-                  OVERALL VIEW OF {result.candidate.party.toUpperCase()}
-                </div>
-                <div className="space-y-1">
-                  {getIdeologyDescriptors(result.candidate.vals)
-                    .slice(0, 4)
-                    .map((descriptor, idx) => {
-                      const fontSizes = ['text-sm', 'text-xs', 'text-xs', 'text-xs'];
-                      const fontWeights = ['font-bold', 'font-semibold', 'font-medium', 'font-normal'];
-
-                      return (
-                        <div
-                          key={descriptor.key}
-                          className={`${fontSizes[idx]} ${fontWeights[idx]} text-slate-200 uppercase tracking-wide`}
-                        >
-                          {descriptor.desc}
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            );
-          })}
-
           {/* Analyst intel panel — shown while actively targeting a bloc */}
           {state.targetedBlocId && state.countryData.blocs && (() => {
             const targetedBloc = state.countryData.blocs.find(b => b.id === state.targetedBlocId);
@@ -366,12 +373,14 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               </div>
             );
           })()}
-          <div className="mt-3 flex flex-wrap gap-3">
-            {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
-              <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
-            )}
-            <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
-          </div>
+        </div>
+      )}
+      {sortedResults.some(result => result.candidate.is_player) && (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
+          {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
+            <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
+          )}
         </div>
       )}
     </div>

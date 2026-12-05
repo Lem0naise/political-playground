@@ -67,7 +67,7 @@ import {
 } from '@/lib/storyEngine';
 import { getEventDeck } from '@/lib/eventDeck';
 import { matchesCampaignSetting } from '@/lib/campaignSetting';
-import { canCallSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
+import { canCallSnapElection, considerMandateElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { checkGovernmentConfidence, enterCaretaker, scheduleConfidenceElection, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { getCampaignPolicy, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
@@ -266,7 +266,7 @@ export function calculatePostElectionStats(
   };
 }
 
-export function calculateNextPollState(state: GameState): GameState {
+export function calculateNextPollState(state: GameState, partyOverride?: ReturnType<typeof advancePlayerPartyPolitics>): GameState {
   const nextPollNum = state.currentPoll + 1;
   const electionWeek = getElectionWeek(state);
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
@@ -280,7 +280,7 @@ export function calculateNextPollState(state: GameState): GameState {
   // drift compounds instead of oscillating back to where it began.
   let trendMomentum = decayTrendMomentum(state.trendMomentum);
   // Work on copies: the engine mutates candidates and voter data in place.
-  const partyStep = advancePlayerPartyPolitics(state, nextPollNum);
+  const partyStep = partyOverride ?? advancePlayerPartyPolitics(state, nextPollNum);
   const partyChange = partyStep.change;
   const candidates = (partyChange?.candidates ?? state.candidates).map(cloneCandidate);
   const votingDataRef = state.votingData.map(row => [...row]);
@@ -1004,7 +1004,18 @@ export function calculateNextPollState(state: GameState): GameState {
     playerCrisisEvent = null;
     roleItems.length = 0;
   }
-  const snapElection = caretaker?.snapElection ?? earlyElection;
+  const head = freshCandidates.find(party => party.party === govPartiesLive[0]);
+  const mandateElection = !earlyElection && !confidence.collapse && !headResignation && !partyChange && head && !head.is_player
+    && govPartiesLive.every(party => Object.hasOwn(state.initialPollResults, party) && Object.hasOwn(newPreviousResults, party))
+    ? considerMandateElection({ ...state, currentPoll: nextPollNum, weeksInGovernment },
+      { party: head.party, leader: head.name }, {
+        approval: governmentApproval,
+        share: governmentShareAtPoll(newResults, govPartiesLive),
+        openingShare: govPartiesLive.reduce((total, party) => total + state.initialPollResults[party], 0),
+        leadShare: newPreviousResults[head.party],
+        openingLeadShare: state.initialPollResults[head.party],
+      }) : undefined;
+  const snapElection = caretaker?.snapElection ?? earlyElection ?? mandateElection;
   const finalPoll = getElectionWeek({ totalPolls: state.totalPolls, snapElection });
   const pollingHistory = [...state.pollingHistory, {
     week: nextPollNum,

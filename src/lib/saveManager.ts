@@ -120,7 +120,7 @@ function normalizePartyPolitics(raw: unknown, candidates: GameState['candidates'
         && (dispute.due === undefined || dispute.due === dispute.week + (dispute.outcome === 'split' ? 2 : 1));
     return {
         merger: isValidMerger ? merger as unknown as PlayerPartyPolitics['merger'] : undefined,
-        dispute: isValidDispute ? dispute as unknown as PartyFactionDispute : undefined,
+        dispute: isValidDispute ? { ...dispute, debug: import.meta.env.DEV && dispute.debug === true } as unknown as PartyFactionDispute : undefined,
         nextMergerWeek: positiveInteger(raw.nextMergerWeek),
         nextDisputeWeek: positiveInteger(raw.nextDisputeWeek),
         recentApproaches,
@@ -179,7 +179,7 @@ function normalizeSnapElection(
 
     return {
         calledWeek, electionWeek, party: party.trim(), leader: leader.trim(),
-        ...(raw.reason === 'leadership-challenge' || isCollapseReason(raw.reason) ? { reason: raw.reason } : {}),
+        ...(raw.reason === 'leadership-challenge' || raw.reason === 'fresh-mandate' || isCollapseReason(raw.reason) ? { reason: raw.reason } : {}),
     };
 }
 

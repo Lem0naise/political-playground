@@ -52,7 +52,13 @@ import { captureBlocAnchors } from '@/lib/voterBlocs';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
-import { negotiatePlayerMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
+import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
+
+export type CampaignDebugCommand =
+  | { type: 'fracture'; partyId: number; axis: typeof VALUES[number]; direction: -1 | 1; breakaway: boolean }
+  | { type: 'merge'; firstId: number; secondId: number }
+  | { type: 'snap' }
+  | { type: 'approval'; value: number };
 
 interface GameContextType {
   state: GameState;
@@ -62,6 +68,8 @@ interface GameContextType {
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
     startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
+    callElection: () => void;
+    debug?: (command: CampaignDebugCommand) => boolean;
     continueCampaign: () => void;
     loadState: (save: LoadedSave) => boolean;
     resumeSavedCampaign: (id: string) => Promise<boolean>;
@@ -83,6 +91,8 @@ type GameAction =
   | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: PartyPreset[] } }
   | { type: 'START_CAMPAIGN'; candidateId?: number }
   | { type: 'NEXT_POLL' }
+  | { type: 'CALL_SNAP_ELECTION' }
+  | { type: 'DEBUG_CAMPAIGN'; command: CampaignDebugCommand }
   | { type: 'HANDLE_EVENT'; payload: { event: Event; choice: EventChoice } }
   | { type: 'RESET_GAME' }
   | { type: 'SET_GAME_PHASE'; payload: { phase: GameState['phase'] } }
@@ -135,6 +145,54 @@ const initialState: GameState = {
 };
 
 function reduceGame(state: GameState, action: GameAction): GameState {
+  if (import.meta.env.DEV && action.type === 'DEBUG_CAMPAIGN') {
+    if (state.phase !== 'campaign' || state.currentPoll < 1 || state.pendingPlayerEvent) return state;
+    const command = action.command;
+    const head = state.candidates.find(party => party.party === getGovernmentParties(state)[0]);
+    if (command.type === 'approval') {
+      if (!head || !Number.isFinite(command.value)) return state;
+      return { ...state, previousApproval: state.governmentApproval,
+        governmentApproval: Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, command.value)) };
+    }
+    if (command.type === 'snap') {
+      if (!head) return state;
+      const snapElection = callSnapElection(state, { party: head.party, leader: head.name });
+      if (!snapElection) return state;
+      const announcement = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
+      return { ...state, snapElection, politicalNews: [announcement, ...state.politicalNews].slice(0, 12) };
+    }
+    if (state.currentPoll + 1 >= getElectionWeek(state)) return state;
+    const politics = state.playerPartyPolitics;
+    if (command.type === 'merge') {
+      const first = state.candidates.find(party => party.id === command.firstId);
+      const second = state.candidates.find(party => party.id === command.secondId);
+      if (!first || !second || first === second || state.candidates.length <= 2 || politics?.dispute || politics?.merger) return state;
+      const leader = [first, second].find(party => party.is_player)
+        ?? [first, second].find(party => party.id === head?.id) ?? first;
+      return calculateNextPollState(state, resolvePartyMerger(state, leader, leader === first ? second : first));
+    }
+    if (!VALUES.includes(command.axis) || (command.direction !== -1 && command.direction !== 1)) return state;
+    const party = state.candidates.find(candidate => candidate.id === command.partyId);
+    if (!party) return state;
+    if (party.is_player) {
+      if (politics?.dispute || politics?.merger || state.currentPoll + (command.breakaway ? 1 : 2) >= getElectionWeek(state)) return state;
+      const dispute = {
+        partyId: party.id, axis: command.axis, direction: command.direction, cause: 'blocs' as const,
+        week: campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
+        outcome: command.breakaway ? 'breakaway' as const : 'split' as const, debug: true,
+      };
+      const warning = factionWarning(party, dispute);
+      const paper = getPaperAssignment(state.eventVariables, state.country, warning.id);
+      return {
+        ...state, playerPartyPolitics: { ...politics, dispute },
+        pendingPlayerEvent: factionEvent(party, dispute), pendingEventContext: { source: 'faction', paperName: paper.name },
+        politicalNews: [{ ...warning, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, 12),
+      };
+    }
+    const transition = resolvePartyFracture(state, party, command.axis, command.direction, command.breakaway, true);
+    return transition.change ? calculateNextPollState(state, transition) : state;
+  }
+
   switch (action.type) {
     case 'SET_COUNTRY':
       if (state.country === action.payload.country) {
@@ -282,6 +340,17 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return { ...local.state, politicalNews: [
         { ...local.news, paperName: paper.name, paperKey: paper.style.key }, ...nextState.politicalNews,
       ].slice(0, 8) };
+
+    case 'CALL_SNAP_ELECTION': {
+      const player = state.candidates.find(party => party.is_player);
+      if (!player || state.governmentCollapse || state.pendingPlayerEvent || getGovernmentParties(state)[0] !== player.party) return state;
+      const snapElection = callSnapElection(state, { party: player.party, leader: player.name }, 'fresh-mandate');
+      if (!snapElection) return state;
+      const report = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
+      const paper = getPaperAssignment(state.eventVariables, state.country, report.id);
+      return { ...state, snapElection,
+        politicalNews: [{ ...report, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, 12) };
+    }
 
     case 'NEXT_POLL':
       if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)
@@ -827,6 +896,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [apply]);
 
   const actions = {
+    ...(import.meta.env.DEV ? { debug: (command: CampaignDebugCommand) => {
+      const previous = stateRef.current;
+      return apply({ type: 'DEBUG_CAMPAIGN', command }) !== previous;
+    } } : {}),
     setCountry: useCallback((country: string, countryData: Country, totalPolls: number) => {
       if (stateRef.current.country !== country) resetEngineState();
       apply({ type: 'SET_COUNTRY', payload: { country, countryData, totalPolls } });
@@ -844,6 +917,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       });
       return next !== before;
     }, [apply, getCampaignId]),
+
+    callElection: useCallback(() => { apply({ type: 'CALL_SNAP_ELECTION' }); }, [apply]),
 
     nextPoll: useCallback(() => {
       apply({ type: 'NEXT_POLL' });

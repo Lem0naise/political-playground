@@ -29,7 +29,7 @@ export default function PolicyAnnouncementDialog({ publicationWeek, onQueue, onC
         onClick={event => event.stopPropagation()}>
         <h2 id="policy-announcement-title" className="text-xl font-bold">Announce a policy</h2>
         <p className="mt-1 text-sm text-slate-300">
-          Make a public commitment on {campaignDate(publicationWeek)}. Your party’s position shifts over the following polls.
+          Announce a public commitment on {campaignDate(publicationWeek)}.
         </p>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-semibold">

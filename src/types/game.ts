@@ -193,6 +193,7 @@ export interface PartyFactionDispute {
   week: number;
   cause: 'policy' | 'blocs';
   outcome: 'settle' | 'breakaway' | 'split';
+  debug?: boolean;
   due?: number;
 }
 
@@ -414,7 +415,7 @@ export interface SnapElection {
   party: string;
   /** The head of government cited in the announcement. */
   leader: string;
-  reason?: 'leadership-challenge' | GovernmentCollapseReason;
+  reason?: 'leadership-challenge' | 'fresh-mandate' | GovernmentCollapseReason;
 }
 
 export interface GameState {

@@ -1,3 +1,4 @@
+import CampaignDebugMenu from './CampaignDebugMenu';
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { EventChoice } from '@/types/game';
@@ -12,7 +13,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { getElectionWeek } from '@/lib/snapElection';
+import { canCallSnapElection, getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
 import MergerDialog from './MergerDialog';
@@ -45,6 +46,8 @@ export default function CampaignView() {
     : null;
   const governingParties = getGovernmentParties(state);
   const hasGovernment = governingParties.length > 0;
+  const isHead = hasGovernment && governingParties[0] === state.playerCandidate?.party && !state.governmentCollapse;
+  const canCallElection = isHead && !currentEvent && canCallSnapElection(state);
   const governingVoteShare = recordedGovernmentVoteShare(state, governingParties);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
@@ -116,7 +119,8 @@ export default function CampaignView() {
             {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
             {state.snapElection.reason === 'leadership-challenge'
               ? 'called an early election amid a leadership challenge.'
-              : state.snapElection.reason === 'confidence-lost' ? 'remains in office until the election after losing confidence.'
+              : state.snapElection.reason === 'fresh-mandate' ? 'called an early election to seek a fresh mandate.'
+                : state.snapElection.reason === 'confidence-lost' ? 'remains in office until the election after losing confidence.'
                 : 'resigned, calling an early election.'}
           </p>
         )}
@@ -131,6 +135,7 @@ export default function CampaignView() {
 
             <NewsFeed onReviewMerger={() => setShowMergerDialog(true)} />
             <LocalElectionsPanel />
+            {import.meta.env.DEV && <CampaignDebugMenu />}
 
             {/* Next Poll Button - Campaign HQ Style */}
             {!currentEvent && (
@@ -223,18 +228,20 @@ export default function CampaignView() {
                 )}
               </div>
 
-              <PollResults
-                onViewGraph={setGraphView}
-                canViewGraph={canViewPollingGraph}
-              />
-
-              {state.currentPoll > 0 && state.playerCandidate && (
+              <PollResults onViewGraph={setGraphView} canViewGraph={canViewPollingGraph} partyActions={
+              state.currentPoll > 0 && state.playerCandidate && (
                 <div className="mt-3 border-t border-slate-600 pt-3">
                   <div className="flex flex-wrap gap-2">
                     <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
                       onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
                       Announce a policy
                     </button>
+                    {isHead && (
+                      <button type="button" className="campaign-secondary" disabled={!canCallElection}
+                        onClick={() => {
+                          if (window.confirm('Call an election in two weeks? Your government stays in office until the election.')) actions.callElection();
+                        }}>Call snap election</button>
+                    )}
                     {(merger || (!currentEvent && canExploreMerger)) && (
                       <button type="button" className="campaign-secondary" onClick={() => setShowMergerDialog(true)}>
                         {merger?.stage === 'offered' ? 'Review merger offer' : merger ? 'Merger talks' : 'Explore a merger'}
@@ -256,6 +263,7 @@ export default function CampaignView() {
                   )}
                 </div>
               )}
+              />
             </div>
           </div>
         </div>

@@ -188,26 +188,16 @@ export function advancePlayerPartyPolitics(state: GameState, nextPoll: number): 
         'Party officials could not endorse the platform compromise or agree to the proposed leadership.'));
       return result;
     }
-    const merged = executePartyMerger(state.candidates, player, partner, shareOf(state, player), shareOf(state, partner), offer.name, offer.platform);
-    result.politics = closeMerger(politics, offer, week);
-    result.change = {
-      candidates: merged.candidates,
-      names: new Map([[player.party, offer.name], [partner.party, offer.name]]),
-      loyalty: new Map([[player.id, new Map([[player.id, offer.name === player.party ? 1 : 0.85]])],
-        [partner.id, new Map([[player.id, 0.55]])]]),
-      history: { kind: 'merger', predecessors: [player.party, partner.party], successors: [offer.name] },
-    };
-    result.news.push(...merged.news.map((text, index) => newsItem(text, {
-      id: `party-merger:${week}:${index}`, priority: index === 0 ? 'critical' : 'high', category: 'merger',
-    })));
-    return result;
+    return { ...resolvePartyMerger(state, player, partner, offer), politics: closeMerger(politics, offer, week) };
   }
 
   const dispute = politics.dispute;
   if (!dispute?.due || week < dispute.due) return result;
   result.politics = { ...politics, dispute: undefined, nextDisputeWeek: week + FACTION_COOLDOWN };
   const player = state.candidates.find(party => party.is_player && party.id === dispute.partyId);
-  if (!player || !partyPoliticsWindow(state) || nextPoll > getElectionWeek(state) - 3) {
+  const debug = import.meta.env.DEV && dispute.debug === true;
+  if (!player || (debug ? nextPoll >= getElectionWeek(state)
+    : !partyPoliticsWindow(state) || nextPoll > getElectionWeek(state) - 3)) {
     result.politics.nextDisputeWeek = week + 8;
     result.news.push(newsItem('Factional talks shelved as the campaign moves on', {
       id: `party-faction:${week}:lapsed`, category: 'split', priority: 'high',
@@ -222,27 +212,56 @@ export function advancePlayerPartyPolitics(state: GameState, nextPoll: number): 
     }));
     return result;
   }
-  const breakaway = dispute.outcome === 'breakaway';
-  const split = executePartySplit(state.candidates, player, shareOf(state, player), state.eventVariables,
+  const forced = resolvePartyFracture(state, player, dispute.axis, dispute.direction, dispute.outcome === 'breakaway', debug);
+  if (forced.change) return { ...forced, politics: result.politics };
+  result.politics.nextDisputeWeek = week + 12;
+  result.news.push(newsItem(`${player.party} faction drops its threat to leave`, {
+    id: `party-faction:${week}:settled`, category: 'split', priority: 'high',
+  }));
+  return result;
+}
+
+export function resolvePartyMerger(
+  state: GameState, leader: Candidate, partner: Candidate, terms = mergerTerms(state, leader, partner),
+): PartyPoliticsStep {
+  const { name, platform } = terms;
+  const merged = executePartyMerger(state.candidates, leader, partner, shareOf(state, leader), shareOf(state, partner), name, platform);
+  const successor = merged.candidates.find(candidate => candidate.party === name)!;
+  return {
+    politics: state.playerPartyPolitics,
+    change: {
+      candidates: merged.candidates,
+      names: new Map([[leader.party, name], [partner.party, name]]),
+      loyalty: new Map([[leader.id, new Map([[successor.id, name === leader.party ? 1 : 0.85]])],
+        [partner.id, new Map([[successor.id, 0.55]])]]),
+      history: { kind: 'merger', predecessors: [leader.party, partner.party], successors: [name] },
+    },
+    news: merged.news.map((text, index) => newsItem(text, {
+      id: `party-merger:${now(state) + 1}:${index}`, priority: index === 0 ? 'critical' : 'high', category: 'merger',
+    })),
+  };
+}
+
+export function resolvePartyFracture(
+  state: GameState, parent: Candidate, axis: PartyFactionDispute['axis'], direction: -1 | 1, breakaway: boolean, debug = false,
+): PartyPoliticsStep {
+  const result: PartyPoliticsStep = { politics: state.playerPartyPolitics, news: [] };
+  const week = now(state) + 1;
+  const split = executePartySplit(state.candidates, parent, shareOf(state, parent), state.eventVariables,
     state.country, state.blocStats, state.countryData, {
-      fracture: { axisKey: dispute.axis, direction: dispute.direction }, breakaway, reservedNames: reservedPartyNames(state),
+      fracture: { axisKey: axis, direction }, breakaway, reservedNames: reservedPartyNames(state), debug,
     });
-  if (!split.splitInfo) {
-    result.politics.nextDisputeWeek = week + 12;
-    result.news.push(newsItem(`${player.party} faction drops its threat to leave`, {
-      id: `party-faction:${week}:settled`, category: 'split', priority: 'high',
-    }));
-    return result;
-  }
-  const successor = split.candidates.find(party => party.id === player.id)!;
+  if (!split.splitInfo) return result;
+  const successor = split.splitInfo.isBreakaway ? split.candidates.find(party => party.id === parent.id)!
+    : split.candidates.find(party => party.party === split.splitInfo?.newParties[0])!;
   const rebel = split.candidates.at(-1)!;
   result.change = {
     candidates: split.candidates.map(party => party.id === successor.id
       ? { ...party, leaderCooldown: Math.max(party.leaderCooldown ?? 0, 6), leadershipBaseline: undefined } : party),
-    names: new Map([[player.party, successor.party]]),
-    loyalty: new Map([[player.id, new Map([[successor.id, breakaway ? 0.88 : 0.7], [rebel.id, breakaway ? 0.4 : 0.6]])]]),
-    history: { kind: breakaway ? 'breakaway' : 'split', predecessors: [player.party], successors: [successor.party, rebel.party] },
-    shock: splitShock(getGovernmentParties(state), player.party, state.previousPollResults, breakaway),
+    names: new Map([[parent.party, successor.party]]),
+    loyalty: new Map([[parent.id, new Map([[successor.id, breakaway ? 0.88 : 0.7], [rebel.id, breakaway ? 0.4 : 0.6]])]]),
+    history: { kind: breakaway ? 'breakaway' : 'split', predecessors: [parent.party], successors: [successor.party, rebel.party] },
+    shock: splitShock(getGovernmentParties(state), parent.party, state.previousPollResults, breakaway),
   };
   result.news.push(...split.news.map((text, index) => newsItem(text, {
     id: `party-faction:${week}:${index}`, category: 'split', priority: index === 0 ? 'critical' : 'high',
@@ -294,6 +313,33 @@ export function factionEvent(player: Candidate, dispute: PartyFactionDispute): E
   };
 }
 
+export function factionWarning(party: Candidate, dispute: PartyFactionDispute) {
+  return newsItem(`${party.party} factions clash over ${issue(dispute.axis)}`, {
+    id: `party-faction:${dispute.week}:warning`, category: 'split', priority: 'critical',
+  });
+}
+
+export function partyPoliticsDiagnostics(state: GameState) {
+  const available = new Set(mergerPartners(state).map(({ partner }) => partner.id));
+  const splits = state.candidates.map(party => {
+    const base = partySplitChance(party, state.pollingHistory.slice(0, -1), shareOf(state, party));
+    const chance = party.is_player ? base * PLAYER_SPLIT_MULTIPLIER : base;
+    return { party, chance, pressure: party.is_player ? !!factionPressure(state, state, party) : undefined };
+  }).sort((a, b) => b.chance - a.chance);
+  const pairs = state.candidates.flatMap((first, i) => state.candidates.slice(i + 1).map(second => {
+    const player = first.is_player ? first : second.is_player ? second : undefined;
+    const partner = player === first ? second : first;
+    const similarity = calculateIdeologySimilarity(first, second);
+    const fit = player && fitFor(state, player, partner);
+    const status = fit ? !available.has(partner.id) ? 'Talks unavailable'
+      : fit.willing ? 'Would consider terms' : 'Likely to refuse'
+      : state.candidates.length > 2 && similarity > 0.92 && Math.max(shareOf(state, first), shareOf(state, second)) >= 2
+        ? 'AI merger candidate' : 'Below AI eligibility';
+    return { first, second, similarity, status };
+  })).sort((a, b) => b.similarity - a.similarity);
+  return { splits, pairs };
+}
+
 export function openPlayerPartyPolitics(state: GameState, previous: GameState, allowDecision: boolean, random = Math.random) {
   const politics = state.playerPartyPolitics ?? {};
   const player = state.candidates.find(party => party.is_player);
@@ -310,9 +356,7 @@ export function openPlayerPartyPolitics(state: GameState, previous: GameState, a
         week, outcome: roll < 0.2 ? 'settle' : roll < 0.84 ? 'breakaway' : 'split',
       };
       return { politics: { ...politics, dispute }, event: factionEvent(player, dispute),
-        news: newsItem(`${player.party} factions clash over ${issue(dispute.axis)}`, {
-          id: `party-faction:${week}:warning`, category: 'split', priority: 'critical',
-        }) };
+        news: factionWarning(player, dispute) };
     }
   }
   if (room < MERGER_OFFER_WEEKS + 4) return;

@@ -76,10 +76,10 @@ export default function MergerDialog({ onClose }: { onClose: () => void }) {
         )}
         {offer && !partner && <p className="mt-3 text-sm text-slate-300">The proposed partner is no longer available.</p>}
         <p className="mt-3 text-sm text-slate-300">
-          {incoming ? `Offer open until ${campaignDate(offer.expires)}. An accepted merger takes effect at the next poll.`
-            : offer?.stage === 'agreed' ? 'Agreement reached. The parties will combine at the next poll.'
-            : offer ? 'The other party will respond at the next poll.'
-            : partners.length > 0 ? 'If the other party accepts, the merger takes effect at the next poll.' : null}
+          {incoming ? `Offer open until ${campaignDate(offer.expires)}.`
+            : offer?.stage === 'agreed' ? 'The parties will merge at the next poll.'
+            : offer ? null
+            : partners.length > 0 ? null : null}
         </p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button type="button" className="campaign-secondary" onClick={onClose}>Close</button>

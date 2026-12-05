@@ -149,7 +149,9 @@ export function snapElectionAnnouncement(election: SnapElection, officeTitle: st
   const electionDate = campaignDate(campaignWeekAt(completedCampaignWeeks, election.electionWeek));
   const headline = election.reason === 'leadership-challenge'
     ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} amid leadership challenge`
-    : election.reason === 'confidence-lost'
+    : election.reason === 'fresh-mandate'
+      ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} to seek a fresh mandate`
+      : election.reason === 'confidence-lost'
       ? `Snap election called for ${electionDate} after ${election.party} government loses confidence`
       : `Snap election called for ${electionDate} after ${officeTitle} ${election.leader} steps down`;
   return newsItem(
