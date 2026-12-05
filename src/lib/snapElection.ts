@@ -33,12 +33,13 @@ export function canCallSnapElection(state: SnapElectionCaller): boolean {
 
 export function callSnapElection(
   state: SnapElectionCaller,
-  caller: Pick<SnapElection, 'party' | 'leader'>
+  caller: Pick<SnapElection, 'party' | 'leader'>,
+  reason: 'leadership-challenge' | 'fresh-mandate' = 'leadership-challenge',
 ): SnapElection | undefined {
   if (!canCallSnapElection(state)) return undefined;
   return {
     ...caller,
-    reason: 'leadership-challenge',
+    reason,
     calledWeek: state.currentPoll,
     electionWeek: state.currentPoll + SNAP_ELECTION_DELAY,
   };
@@ -68,4 +69,21 @@ export function scheduleSnapElection(
     calledWeek: currentPoll,
     electionWeek: currentPoll + SNAP_ELECTION_DELAY,
   };
+}
+
+/** An AI incumbent can gamble on a favourable national poll. */
+export function considerMandateElection(
+  state: SnapElectionContext & Pick<GameState, 'phase' | 'governmentCollapse'>,
+  caller: Pick<SnapElection, 'party' | 'leader'>,
+  polling: { approval: number; share: number; openingShare: number; leadShare: number; openingLeadShare: number },
+  random = Math.random,
+): SnapElection | undefined {
+  if (state.governmentCollapse || !canCallSnapElection(state)
+    || (state.weeksInGovernment ?? 0) < 8 || state.totalPolls - state.currentPoll < 6 || polling.approval < 45) return;
+  const gain = polling.share - polling.openingShare;
+  const leadGain = polling.leadShare - polling.openingLeadShare;
+  const outrightMajority = polling.leadShare >= 51 && polling.openingLeadShare < 50;
+  if (!outrightMajority && (gain < 4 || leadGain < 1 || polling.share < 42)) return;
+  const chance = outrightMajority || gain >= 8 ? 0.025 : 0.012;
+  if (random() < chance) return callSnapElection(state, caller, 'fresh-mandate');
 }

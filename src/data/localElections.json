@@ -1,0 +1,54 @@
+{
+  "BELGIUM": [
+    {
+      "id": "brussels",
+      "name": "Brussels",
+      "title": "Bourgmestre / Burgemeester",
+      "blocId": "urban_eco_progressives",
+      "issue": "street access and public transport",
+      "pledge": "Back a local deal on bus routes and delivery access",
+      "context": "Shopkeepers want reliable delivery windows. Neighbourhood groups want safer crossings and less through traffic.",
+      "nominees": ["Leïla Verhaegen", "Mathieu Van Aelst", "Nadia Delcourt", "Élise De Ridder", "Thomas El Mansouri", "Sophie Van Lier"]
+    },
+    {
+      "id": "antwerp",
+      "name": "Antwerp",
+      "title": "Burgemeester",
+      "blocId": "flemish_conservative_autonomists",
+      "issue": "port traffic and neighbourhood air quality",
+      "pledge": "Negotiate cleaner freight routes with port operators",
+      "context": "Unions want to protect port jobs, while residents living along freight routes want fewer heavy lorries on their streets.",
+      "nominees": ["Lotte Verbruggen", "Koen Dierckx", "Nele Maes", "Samir Peeters", "Bram Van Hove", "Anke Wouters"]
+    },
+    {
+      "id": "ghent",
+      "name": "Ghent",
+      "title": "Burgemeester",
+      "blocId": "urban_eco_progressives",
+      "issue": "student housing and neighbourhood rents",
+      "pledge": "Bring renters and the universities together on housing",
+      "context": "Student groups want more rooms near campus. Tenants worry the council will approve new developments without easing the pressure on existing renters.",
+      "nominees": ["Eva Claerhout", "Pieter Van Damme", "Noor De Smet", "Lien Goossens", "Joris Vercauteren", "Mila Vermeulen"]
+    },
+    {
+      "id": "liege",
+      "name": "Liège",
+      "title": "Bourgmestre",
+      "blocId": "socialist_solidarity_bloc",
+      "issue": "reusing industrial land",
+      "pledge": "Ask unions and residents to draw up a plan for the old works",
+      "context": "Former industrial sites could make room for workshops and housing. Nearby residents are asking who will pay for cleanup and what jobs will follow.",
+      "nominees": ["Camille Renard", "Julien Delvaux", "Sarah Leclercq", "Nicolas Dumont", "Inès Laurent", "Martin Collard"]
+    },
+    {
+      "id": "charleroi",
+      "name": "Charleroi",
+      "title": "Bourgmestre",
+      "blocId": "walloon_liberal_reformists",
+      "issue": "night transport and town-centre regeneration",
+      "pledge": "Draw up a late-service plan with traders and shift workers",
+      "context": "Town-centre traders want evening footfall. Workers on late shifts say getting home matters more than another redevelopment announcement.",
+      "nominees": ["Claire Dufour", "Romain Jacquet", "Amina Lejeune", "Lucas Fontaine", "Pauline Simonis", "Hugo Marchal"]
+    }
+  ]
+}

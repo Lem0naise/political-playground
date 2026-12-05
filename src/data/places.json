@@ -1,0 +1,303 @@
+{
+  "UK": [
+    {"id": "london", "city": "London", "region": "London", "tags": ["housing"], "blocs": ["urban_progressives"]},
+    {"id": "manchester", "city": "Manchester", "region": "Northern England", "tags": ["industry", "housing"], "blocs": ["urban_progressives"]},
+    {"id": "liverpool", "city": "Liverpool", "region": "Northern England", "tags": ["port", "industry"], "blocs": ["left_behind_patriots"]},
+    {"id": "sheffield", "city": "Sheffield", "region": "Northern England", "tags": ["industry"], "blocs": ["left_behind_patriots"]},
+    {"id": "cardiff", "city": "Cardiff", "region": "Wales", "tags": ["port", "housing"]},
+    {"id": "aberdeen", "city": "Aberdeen", "region": "Scotland", "tags": ["port", "industry"]},
+    {"id": "norwich", "city": "Norwich", "region": "East Anglia", "tags": ["housing"]},
+    {"id": "belfast", "city": "Belfast", "region": "Northern Ireland", "tags": ["port", "industry"]}
+  ],
+  "KRESIMIRIA, REPUBLIC OF": [
+    {"id": "sinj", "city": "Sinj", "region": "Sinj", "tags": ["housing"], "blocs": ["urban_liberals"]},
+    {"id": "pulma", "city": "Pulma", "region": "Pulma Plains", "tags": ["industry"]}
+  ],
+  "IRELAND": [
+    {"id": "cork", "city": "Cork", "region": "South", "tags": ["port", "housing"]},
+    {"id": "galway", "city": "Galway", "region": "Galway", "tags": ["port", "housing"], "blocs": ["metropolitan_liberals"]},
+    {"id": "waterford", "city": "Waterford", "region": "South", "tags": ["port", "industry"]}
+  ],
+  "ESTONIA": [
+    {"id": "tallinn", "city": "Tallinn", "region": "Harju County", "tags": ["port", "housing"]},
+    {"id": "tartu", "city": "Tartu", "region": "Tartu County", "tags": ["housing"], "blocs": ["urban_liberals"]},
+    {"id": "narva", "city": "Narva", "region": "Ida-Viru County", "tags": ["border", "industry"]}
+  ],
+  "SOUTH AFRICA": [
+    {"id": "durban", "city": "Durban", "region": "KZN", "tags": ["port", "industry"]},
+    {"id": "cape-town", "city": "Cape Town", "region": "Western Cape", "tags": ["port", "housing"]},
+    {"id": "johannesburg", "city": "Johannesburg", "region": "Gauteng", "tags": ["industry", "housing"], "blocs": ["liberal_modernizers"]}
+  ],
+  "USA": [
+    {"id": "detroit", "city": "Detroit", "region": "the Rust Belt", "tags": ["industry"]},
+    {"id": "cleveland", "city": "Cleveland", "region": "the Rust Belt", "tags": ["industry", "port"]},
+    {"id": "boston", "city": "Boston", "region": "New England", "tags": ["port", "housing"]},
+    {"id": "seattle", "city": "Seattle", "region": "the Pacific Northwest", "tags": ["port", "housing"], "blocs": ["progressive_urbanites"]}
+  ],
+  "GERMANY": [
+    {"id": "dresden", "city": "Dresden", "region": "Saxony", "tags": ["industry", "housing"]},
+    {"id": "dortmund", "city": "Dortmund", "region": "the Ruhr Valley", "tags": ["industry"]},
+    {"id": "munich", "city": "Munich", "region": "Bavaria", "tags": ["industry", "housing"]},
+    {"id": "berlin", "city": "Berlin", "region": "Berlin", "tags": ["housing"], "blocs": ["green_urbanites"]}
+  ],
+  "FRANCE": [
+    {"id": "marseille", "city": "Marseille", "region": "Provence", "tags": ["port", "housing"], "blocs": ["metropolitan_centrists"]},
+    {"id": "rennes", "city": "Rennes", "region": "Brittany", "tags": ["housing"]},
+    {"id": "le-havre", "city": "Le Havre", "region": "Normandy", "tags": ["port", "industry"]},
+    {"id": "ajaccio", "city": "Ajaccio", "region": "Corsica", "tags": ["port"]}
+  ],
+  "AUSTRIA": [
+    {"id": "vienna", "city": "Vienna", "region": "Vienna", "tags": ["housing"], "blocs": ["urban_progressive_liberals"]},
+    {"id": "innsbruck", "city": "Innsbruck", "region": "Tyrol", "tags": ["housing"]},
+    {"id": "graz", "city": "Graz", "region": "Styria", "tags": ["industry", "housing"]}
+  ],
+  "CANADA": [
+    {"id": "hamilton", "city": "Hamilton", "region": "Ontario", "tags": ["port", "industry"]},
+    {"id": "halifax", "city": "Halifax", "region": "the Maritimes", "tags": ["port", "housing"]},
+    {"id": "vancouver", "city": "Vancouver", "region": "British Columbia", "tags": ["port", "housing"]},
+    {"id": "montreal", "city": "Montreal", "region": "Quebec", "tags": ["port", "housing"], "blocs": ["quebec_sovereigntists"]}
+  ],
+  "AUSTRALIA": [
+    {"id": "newcastle", "city": "Newcastle", "region": "New South Wales", "tags": ["port", "industry"]},
+    {"id": "hobart", "city": "Hobart", "region": "Tasmania", "tags": ["port", "housing"]},
+    {"id": "geelong", "city": "Geelong", "region": "Victoria", "tags": ["port", "industry"], "blocs": ["working_class_traditionalists"]}
+  ],
+  "CHINA": [
+    {"id": "guangzhou", "city": "Guangzhou", "region": "the Pearl River Delta", "tags": ["port", "industry"], "blocs": ["common_prosperity_workers"]},
+    {"id": "ningbo", "city": "Ningbo", "region": "the Yangtze River Delta", "tags": ["port", "industry"]},
+    {"id": "chengdu", "city": "Chengdu", "region": "the Sichuan Basin", "tags": ["industry", "housing"]}
+  ],
+  "INDIA": [
+    {"id": "jaipur", "city": "Jaipur", "region": "the Hindi Heartland", "tags": ["housing"]},
+    {"id": "pune", "city": "Pune", "region": "the Deccan Plateau", "tags": ["industry", "housing"], "blocs": ["urban_aspirational"]},
+    {"id": "kolkata", "city": "Kolkata", "region": "the Indo-Gangetic Plain", "tags": ["port", "industry"]},
+    {"id": "kochi", "city": "Kochi", "tags": ["port", "housing"]}
+  ],
+  "RUSSIA": [
+    {"id": "murmansk", "city": "Murmansk", "region": "the Arctic Circle", "tags": ["port", "industry"]},
+    {"id": "vladivostok", "city": "Vladivostok", "region": "the Far East", "tags": ["port", "industry"]},
+    {"id": "novosibirsk", "city": "Novosibirsk", "region": "Siberia", "tags": ["industry", "housing"], "blocs": ["urban_pragmatists"]},
+    {"id": "moscow", "city": "Moscow", "region": "the Moscow region", "tags": ["housing"]}
+  ],
+  "JAPAN": [
+    {"id": "kobe", "city": "Kobe", "region": "the Kansai Region", "tags": ["port", "industry"]},
+    {"id": "sapporo", "city": "Sapporo", "region": "Hokkaido", "tags": ["housing"]},
+    {"id": "naha", "city": "Naha", "region": "Okinawa", "tags": ["port"]},
+    {"id": "sendai", "city": "Sendai", "region": "the Tohoku Region", "tags": ["housing"], "blocs": ["urban_pragmatists"]}
+  ],
+  "BRAZIL": [
+    {"id": "manaus", "city": "Manaus", "region": "the Amazon Rainforest", "tags": ["port", "industry"]},
+    {"id": "recife", "city": "Recife", "region": "Northeast", "tags": ["port", "housing"]},
+    {"id": "curitiba", "city": "Curitiba", "region": "South", "tags": ["industry", "housing"]},
+    {"id": "santos", "city": "Santos", "region": "Southeast Heartland", "tags": ["port"], "blocs": ["urban_southeast_moderates"]}
+  ],
+  "ITALY": [
+    {"id": "genoa", "city": "Genoa", "tags": ["port", "industry"]},
+    {"id": "taranto", "city": "Taranto", "region": "Apulia", "tags": ["port", "industry"]},
+    {"id": "palermo", "city": "Palermo", "region": "Sicily", "tags": ["port", "housing"]},
+    {"id": "bologna", "city": "Bologna", "region": "Emilia-Romagna", "tags": ["housing", "industry"], "blocs": ["urban_progressivists"]}
+  ],
+  "SPAIN": [
+    {"id": "vigo", "city": "Vigo", "region": "Galicia", "tags": ["port", "industry"]},
+    {"id": "bilbao", "city": "Bilbao", "region": "the Basque Country", "tags": ["port", "industry"], "blocs": ["peripheral_nationalists"]},
+    {"id": "valencia", "city": "Valencia", "region": "Valencia", "tags": ["port", "housing"]},
+    {"id": "barcelona", "city": "Barcelona", "region": "Catalonia", "tags": ["port", "housing"]}
+  ],
+  "ARGENTINA": [
+    {"id": "mendoza", "city": "Mendoza", "region": "the Cuyo", "tags": ["industry"]},
+    {"id": "rosario", "city": "Rosario", "region": "the Littoral", "tags": ["port", "industry"]},
+    {"id": "ushuaia", "city": "Ushuaia", "region": "Tierra del Fuego", "tags": ["port"]},
+    {"id": "neuquen", "city": "Neuquén", "region": "Patagonia", "tags": ["industry"], "blocs": ["provincial_stability_seekers"]}
+  ],
+  "CHILE": [
+    {"id": "antofagasta", "city": "Antofagasta", "region": "the Atacama Desert", "tags": ["port", "industry"], "blocs": ["disenchanted_working_class"]},
+    {"id": "puerto-montt", "city": "Puerto Montt", "region": "the Lake District", "tags": ["port"]},
+    {"id": "punta-arenas", "city": "Punta Arenas", "region": "Chilean Patagonia", "tags": ["port"]}
+  ],
+  "MEXICO": [
+    {"id": "merida", "city": "Mérida", "region": "the Yucatan Peninsula", "tags": ["housing"]},
+    {"id": "tijuana", "city": "Tijuana", "region": "Baja California", "tags": ["border", "industry"], "blocs": ["informal_working_poor"]},
+    {"id": "ciudad-juarez", "city": "Ciudad Juárez", "region": "the borderlands", "tags": ["border", "industry"]},
+    {"id": "veracruz", "city": "Veracruz", "tags": ["port", "industry"]}
+  ],
+  "BELGIUM": [
+    {"id": "brussels", "city": "Brussels", "region": "the Brussels-Capital Region", "tags": ["housing"], "blocs": ["urban_eco_progressives"]},
+    {"id": "antwerp", "city": "Antwerp", "region": "Flanders", "tags": ["port", "industry"], "blocs": ["flemish_conservative_autonomists", "radical_flemish_separatists"]},
+    {"id": "ghent", "city": "Ghent", "region": "Flanders", "tags": ["port", "housing"], "blocs": ["urban_eco_progressives"]},
+    {"id": "liege", "city": "Liège", "region": "Wallonia", "tags": ["industry"], "blocs": ["socialist_solidarity_bloc"]},
+    {"id": "charleroi", "city": "Charleroi", "region": "Wallonia", "tags": ["industry"], "blocs": ["walloon_liberal_reformists"]},
+    {"id": "ostend", "city": "Ostend", "region": "the Belgian Coast", "tags": ["port"]},
+    {"id": "kortrijk", "city": "Kortrijk", "region": "Flanders", "tags": ["industry"]},
+    {"id": "mons", "city": "Mons", "region": "Wallonia", "tags": ["housing"]},
+    {"id": "leuven", "city": "Leuven", "region": "Flanders", "tags": ["housing"], "blocs": ["urban_eco_progressives"]}
+  ],
+  "NETHERLANDS": [
+    {"id": "rotterdam", "city": "Rotterdam", "region": "the Randstad", "tags": ["port", "industry"]},
+    {"id": "amsterdam", "city": "Amsterdam", "region": "the Randstad", "tags": ["port", "housing"], "blocs": ["metropolitan_liberals"]},
+    {"id": "maastricht", "city": "Maastricht", "region": "Limburg", "tags": ["border", "housing"]},
+    {"id": "middelburg", "city": "Middelburg", "region": "Zeeland", "tags": ["housing"]}
+  ],
+  "POLAND": [
+    {"id": "gdynia", "city": "Gdynia", "region": "Pomerania", "tags": ["port", "industry"]},
+    {"id": "katowice", "city": "Katowice", "region": "Silesia", "tags": ["industry"]},
+    {"id": "krakow", "city": "Kraków", "region": "Lesser Poland", "tags": ["housing"], "blocs": ["liberal_urban_professionals"]}
+  ],
+  "SWEDEN": [
+    {"id": "malmo", "city": "Malmö", "region": "Scania", "tags": ["port", "housing"]},
+    {"id": "visby", "city": "Visby", "region": "Gotland", "tags": ["port", "housing"]},
+    {"id": "lulea", "city": "Luleå", "region": "Norrland", "tags": ["port", "industry"], "blocs": ["social_democrats"]}
+  ],
+  "NORWAY": [
+    {"id": "oslo", "city": "Oslo", "region": "Oslo", "tags": ["housing"]},
+    {"id": "bergen", "city": "Bergen", "region": "Vestland", "tags": ["port", "housing"], "blocs": ["green_socialists"]},
+    {"id": "trondheim", "city": "Trondheim", "region": "Trøndelag", "tags": ["housing"], "blocs": ["green_socialists"]},
+    {"id": "stavanger", "city": "Stavanger", "region": "Rogaland", "tags": ["port", "industry"]},
+    {"id": "drammen", "city": "Drammen", "region": "Buskerud", "tags": ["industry", "housing"]},
+    {"id": "fredrikstad", "city": "Fredrikstad", "region": "Østfold", "tags": ["port", "industry"]},
+    {"id": "troms", "city": "Tromsø", "region": "Troms", "tags": ["port", "housing"], "blocs": ["green_socialists"]},
+    {"id": "kristiansand", "city": "Kristiansand", "region": "Agder", "tags": ["port", "industry"]},
+    {"id": "bod", "city": "Bodø", "region": "Nordland", "tags": ["port"], "blocs": ["regional_agrarians"]},
+    {"id": "alesund", "city": "Ålesund", "region": "Møre og Romsdal", "tags": ["port", "industry"], "blocs": ["regional_agrarians"]},
+    {"id": "alta", "city": "Alta", "region": "Finnmark", "tags": ["housing"], "blocs": ["regional_agrarians"]},
+    {"id": "skien", "city": "Skien", "region": "Telemark", "tags": ["industry"]}
+  ],
+  "FINLAND": [
+    {"id": "rovaniemi", "city": "Rovaniemi", "region": "Lapland", "tags": ["housing"]},
+    {"id": "vaasa", "city": "Vaasa", "region": "Ostrobothnia", "tags": ["port", "industry"], "blocs": ["nordic_industrial_workers"]},
+    {"id": "turku", "city": "Turku", "region": "the Archipelago Sea", "tags": ["port", "housing"]}
+  ],
+  "DENMARK": [
+    {"id": "aarhus", "city": "Aarhus", "region": "Jutland", "tags": ["port", "housing"]},
+    {"id": "copenhagen", "city": "Copenhagen", "region": "Zealand", "tags": ["port", "housing"]},
+    {"id": "odense", "city": "Odense", "region": "Funen", "tags": ["industry", "housing"], "blocs": ["provincial_pragmatists"]},
+    {"id": "rnne", "city": "Rønne", "region": "Bornholm", "tags": ["port"]}
+  ],
+  "GREECE": [
+    {"id": "athens", "city": "Athens", "region": "Attica", "tags": ["housing"]},
+    {"id": "volos", "city": "Volos", "region": "Thessaly", "tags": ["port", "industry"], "blocs": ["social_democratic_pragmatists"]},
+    {"id": "chania", "city": "Chania", "region": "Crete", "tags": ["port", "housing"]}
+  ],
+  "TURKEY": [
+    {"id": "izmir", "city": "Izmir", "region": "the Aegean Coast", "tags": ["port", "industry"], "blocs": ["disaffected_urban_youth"]},
+    {"id": "edirne", "city": "Edirne", "region": "Thrace", "tags": ["border", "housing"]},
+    {"id": "samsun", "city": "Samsun", "region": "the Black Sea Region", "tags": ["port", "industry"]}
+  ],
+  "ISRAEL": [
+    {"id": "beersheba", "city": "Beersheba", "region": "the Negev Desert", "tags": ["housing"]},
+    {"id": "ashdod", "city": "Ashdod", "region": "the Coastal Plain", "tags": ["port", "industry"]},
+    {"id": "nazareth", "city": "Nazareth", "region": "the Galilee", "tags": ["housing"], "blocs": ["arab_israeli_civic_bloc"]}
+  ],
+  "SOUTH KOREA": [
+    {"id": "incheon", "city": "Incheon", "region": "the Seoul Capital Area", "tags": ["port", "industry"], "blocs": ["real_estate_pragmatists"]},
+    {"id": "busan", "city": "Busan", "region": "Gyeongsang", "tags": ["port", "industry"]},
+    {"id": "mokpo", "city": "Mokpo", "region": "Jeolla", "tags": ["port"]}
+  ],
+  "EGYPT": [
+    {"id": "damietta", "city": "Damietta", "region": "the Nile Delta", "tags": ["port", "industry"], "blocs": ["squeezed_working_class"]},
+    {"id": "aswan", "city": "Aswan", "region": "Upper Egypt", "tags": ["housing"]},
+    {"id": "luxor", "city": "Luxor", "region": "Upper Egypt", "tags": ["housing"]}
+  ],
+  "NIGERIA": [
+    {"id": "port-harcourt", "city": "Port Harcourt", "region": "the Niger Delta", "tags": ["port", "industry"]},
+    {"id": "warri", "city": "Warri", "region": "the Niger Delta", "tags": ["port", "industry"]},
+    {"id": "ibadan", "city": "Ibadan", "region": "the Yoruba Heartland", "tags": ["housing"]}
+  ],
+  "UKRAINE": [
+    {"id": "odesa", "city": "Odesa", "region": "Odesa Oblast", "tags": ["port", "industry"], "blocs": ["euro_atlantic_liberals"]},
+    {"id": "kharkiv", "city": "Kharkiv", "region": "Kharkiv Oblast", "tags": ["industry"]},
+    {"id": "donetsk", "city": "Donetsk", "region": "the Donbas", "tags": ["industry"]}
+  ],
+  "EU": [
+    {"id": "brussels", "city": "Brussels", "region": "the Benelux", "tags": ["housing"], "blocs": ["pro_european_federalists"]},
+    {"id": "the-hague", "city": "The Hague", "region": "the Benelux", "tags": ["housing"]},
+    {"id": "tallinn", "city": "Tallinn", "region": "the Eurozone", "tags": ["port", "housing"]}
+  ],
+  "AIRSTRIP ONE": [
+    {"id": "london", "city": "London", "region": "London", "tags": ["housing"], "blocs": ["the_proles"]}
+  ],
+  "SORDLAND": [
+    {"id": "holsord", "city": "Holsord", "region": "Sordland", "tags": ["housing"], "blocs": ["democratic_reformers"]},
+    {"id": "lachaven", "city": "Lachaven", "region": "Sordland", "tags": ["port"], "blocs": ["socialist_intelligentsia"]}
+  ],
+  "SAUDI ARABIA": [
+    {"id": "jeddah", "city": "Jeddah", "region": "the Hejaz", "tags": ["port", "industry"]},
+    {"id": "riyadh", "city": "Riyadh", "region": "the Najd", "tags": ["housing"]},
+    {"id": "jubail", "city": "Jubail", "region": "the Eastern Province", "tags": ["port", "industry"]}
+  ],
+  "IRAN": [
+    {"id": "tehran", "city": "Tehran", "region": "Tehran Province", "tags": ["housing"], "blocs": ["urban_middle_reformists"]},
+    {"id": "isfahan", "city": "Isfahan", "region": "Isfahan Province", "tags": ["industry"]},
+    {"id": "bandar-abbas", "city": "Bandar Abbas", "region": "the Persian Gulf Coast", "tags": ["port", "industry"]}
+  ],
+  "NORTH KOREA": [
+    {"id": "pyongyang", "city": "Pyongyang", "region": "Pyongyang", "tags": ["housing"]},
+    {"id": "hamhung", "city": "Hamhung", "region": "South Hamgyong", "tags": ["industry"]},
+    {"id": "chongjin", "city": "Chongjin", "region": "North Hamgyong", "tags": ["port", "industry"]}
+  ],
+  "SOVIET UNION 1925": [
+    {"id": "leningrad", "city": "Leningrad", "region": "the Russian SFSR", "tags": ["port", "industry"]},
+    {"id": "minsk", "city": "Minsk", "region": "the Byelorussian SSR", "tags": ["housing"]},
+    {"id": "odessa", "city": "Odessa", "region": "the Ukrainian SSR", "tags": ["port"]}
+  ],
+  "SOVIET UNION 1991": [
+    {"id": "leningrad", "city": "Leningrad", "region": "the Russian SFSR", "tags": ["port", "industry"], "blocs": ["disillusioned_workers"]},
+    {"id": "riga", "city": "Riga", "region": "the Baltic states", "tags": ["port", "industry"]},
+    {"id": "odessa", "city": "Odessa", "region": "the Ukrainian SSR", "tags": ["port"]}
+  ],
+  "KENYA": [
+    {"id": "nairobi", "city": "Nairobi", "region": "Nairobi County", "tags": ["housing"], "blocs": ["gen_z_tribeless_activists"]},
+    {"id": "mombasa", "city": "Mombasa", "region": "the Coast", "tags": ["port", "industry"]},
+    {"id": "kisumu", "city": "Kisumu", "region": "Lake Victoria region", "tags": ["port"]}
+  ],
+  "YUGOSLAVIA 1990": [
+    {"id": "split", "city": "Split", "region": "Croatia", "tags": ["port"]},
+    {"id": "ljubljana", "city": "Ljubljana", "region": "Slovenia", "tags": ["industry", "housing"], "blocs": ["slovene_decentralists"]},
+    {"id": "novi-sad", "city": "Novi Sad", "region": "Vojvodina", "tags": ["industry", "housing"]}
+  ],
+  "ROMAN EMPIRE 117 AD": [
+    {"id": "massilia", "city": "Massilia", "region": "Gaul", "tags": ["port"]},
+    {"id": "londinium", "city": "Londinium", "region": "Britannia", "tags": ["port"]},
+    {"id": "ephesus", "city": "Ephesus", "region": "Asia", "tags": ["port"]},
+    {"id": "alexandria", "city": "Alexandria", "region": "Egypt", "tags": ["port"]}
+  ],
+  "SWITZERLAND": [
+    {"id": "lausanne", "city": "Lausanne", "region": "Vaud", "tags": ["housing"], "blocs": ["urban_social_liberals"]},
+    {"id": "lugano", "city": "Lugano", "region": "Ticino", "tags": ["housing"]},
+    {"id": "basel", "city": "Basel", "region": "Basel-Stadt", "tags": ["port", "industry"]}
+  ],
+  "PORTUGAL": [
+    {"id": "funchal", "city": "Funchal", "region": "Madeira", "tags": ["port", "housing"], "blocs": ["liberal_reformists"]},
+    {"id": "evora", "city": "Évora", "region": "Alentejo", "tags": ["housing"]},
+    {"id": "faro", "city": "Faro", "region": "Algarve", "tags": ["housing"]}
+  ],
+  "INDONESIA": [
+    {"id": "surabaya", "city": "Surabaya", "region": "Java", "tags": ["port", "industry"], "blocs": ["urban_reformers"]},
+    {"id": "padang", "city": "Padang", "region": "Sumatra", "tags": ["port"]},
+    {"id": "balikpapan", "city": "Balikpapan", "region": "Kalimantan", "tags": ["port", "industry"]}
+  ],
+  "SOMALIA": [
+    {"id": "mogadishu", "city": "Mogadishu", "region": "Banadir", "tags": ["port", "housing"]},
+    {"id": "bosaso", "city": "Bosaso", "region": "Puntland", "tags": ["port"]},
+    {"id": "kismayo", "city": "Kismayo", "region": "Jubaland", "tags": ["port"]}
+  ],
+  "CZECHIA": [
+    {"id": "plzen", "city": "Plzeň", "region": "Bohemia", "tags": ["industry"], "blocs": ["industrial_loyalists"]},
+    {"id": "brno", "city": "Brno", "region": "Moravia", "tags": ["industry", "housing"]},
+    {"id": "jihlava", "city": "Jihlava", "region": "Vysočina", "tags": ["industry"]}
+  ],
+  "URUGUAY": [
+    {"id": "montevideo", "city": "Montevideo", "region": "Montevideo", "tags": ["port", "housing"]},
+    {"id": "salto", "city": "Salto", "region": "Salto", "tags": ["housing"]},
+    {"id": "maldonado", "city": "Maldonado", "region": "Maldonado", "tags": ["housing"]}
+  ],
+  "TAIWAN": [
+    {"id": "keelung", "city": "Keelung", "region": "Keelung", "tags": ["port", "industry"]},
+    {"id": "kaohsiung", "city": "Kaohsiung", "region": "Kaohsiung", "tags": ["port", "industry"], "blocs": ["local_patronage_factions"]},
+    {"id": "hualien", "city": "Hualien", "region": "Hualien", "tags": ["port"]}
+  ],
+  "SINGAPORE": [
+    {"id": "jurong", "city": "Jurong", "region": "West", "tags": ["industry"]},
+    {"id": "tuas", "city": "Tuas", "region": "West", "tags": ["port", "industry"]},
+    {"id": "punggol", "city": "Punggol", "region": "North-East", "tags": ["housing"], "blocs": ["heartland_conservatives"]}
+  ]
+}

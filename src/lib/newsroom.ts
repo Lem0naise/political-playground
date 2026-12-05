@@ -1,3 +1,4 @@
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import {
   Event,
   MAX_FEED_ITEMS,
@@ -12,6 +13,7 @@ import {
 import type { BlocStatistics } from '@/types/game';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
+import { getElectionWeek } from '@/lib/snapElection';
 import {
   SURGE_MESSAGES,
   LOSE_MESSAGES,
@@ -130,24 +132,28 @@ export function newsItem(
   };
 }
 
-export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls'>): NewsItem | undefined {
+export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls' | 'completedCampaignWeeks'>): NewsItem | undefined {
   const collapse = state.governmentCollapse;
   if (!collapse) return undefined;
-  const electionWeek = state.snapElection?.electionWeek ?? state.totalPolls;
+  const electionWeek = getElectionWeek(state);
+  const electionDate = campaignDate(campaignWeekAt(state.completedCampaignWeeks, electionWeek));
   const election = state.snapElection ? 'snap election' : 'election';
   return newsItem(collapse.reason === 'confidence-lost'
-    ? `Government loses confidence and enters caretaker status ahead of week ${electionWeek} ${election}`
-    : `Government falls as caretaker administration takes over ahead of week ${electionWeek} ${election}`, {
+    ? `Government loses confidence and enters caretaker status ahead of the ${election} on ${electionDate}`
+    : `Government falls as caretaker administration takes over ahead of the ${election} on ${electionDate}`, {
     id: `caretaker:${collapse.week}`, category: 'government', priority: 'critical',
   });
 }
 
-export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {
+export function snapElectionAnnouncement(election: SnapElection, officeTitle: string, completedCampaignWeeks?: number): NewsItem {
+  const electionDate = campaignDate(campaignWeekAt(completedCampaignWeeks, election.electionWeek));
   const headline = election.reason === 'leadership-challenge'
-    ? `${officeTitle} ${election.leader} calls snap election for week ${election.electionWeek} amid leadership challenge`
-    : election.reason === 'confidence-lost'
-      ? `Snap election called for week ${election.electionWeek} after ${election.party} government loses confidence`
-      : `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`;
+    ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} amid leadership challenge`
+    : election.reason === 'fresh-mandate'
+      ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} to seek a fresh mandate`
+      : election.reason === 'confidence-lost'
+      ? `Snap election called for ${electionDate} after ${election.party} government loses confidence`
+      : `Snap election called for ${electionDate} after ${officeTitle} ${election.leader} steps down`;
   return newsItem(
     headline,
     { priority: 'critical', category: 'government', id: `snap-election:${election.calledWeek}` }

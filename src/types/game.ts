@@ -1,3 +1,4 @@
+import type { LocalElectionsState } from './localElections';
 export interface PoliticalValues {
   prog_cons: number;     // Progressive(-) to Conservative(+)
   nat_glob: number;      // Nationalist(-) to Globalist(+)
@@ -154,6 +155,7 @@ export interface GovernmentTenure {
   ideology?: number[];
   changed?: boolean;
   term: number;
+  termStartWeek?: number;
   week: number;
   caretaker: boolean;
   parties: string[];
@@ -169,6 +171,38 @@ export interface PollingSnapshot {
   approval?: number | null;
   governmentVoteShare?: number | null;
   governmentEvents?: string[];
+  playerPartyChange?: { kind: 'merger' | 'split' | 'breakaway'; predecessors: string[]; successors: string[] };
+}
+
+export interface PartyMergerOffer {
+  playerId: number;
+  playerParty: string;
+  partnerId: number;
+  partnerParty: string;
+  name: string;
+  platform: number[];
+  stage: 'requested' | 'offered' | 'agreed';
+  week: number;
+  expires: number;
+}
+
+export interface PartyFactionDispute {
+  partyId: number;
+  axis: PoliticalValueKey;
+  direction: -1 | 1;
+  week: number;
+  cause: 'policy' | 'blocs';
+  outcome: 'settle' | 'breakaway' | 'split';
+  debug?: boolean;
+  due?: number;
+}
+
+export interface PlayerPartyPolitics {
+  merger?: PartyMergerOffer;
+  dispute?: PartyFactionDispute;
+  nextMergerWeek?: number;
+  nextDisputeWeek?: number;
+  recentApproaches?: { partyId: number; week: number }[];
 }
 
 export interface BlocStatistics {
@@ -240,7 +274,7 @@ export interface PostElectionStats {
 }
 
 export type NewsItemCategory =
-  | 'policy'
+  | 'policy' | 'local-election'
   | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
   | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
   | 'flavor' | 'story' | 'outcome' | 'ambient';
@@ -300,6 +334,8 @@ export interface StoryClimax {
   choiceAftermath?: StoryBeat[][];
 }
 
+export type PlaceTag = 'port' | 'housing' | 'industry' | 'border';
+
 export interface NewsStoryDefinition {
   id: string;
   /** Short display name used in the feed rail, e.g. 'Border Crisis'. */
@@ -309,6 +345,7 @@ export interface NewsStoryDefinition {
   countries?: string[];
   modern?: boolean;
   fixedVariables?: Record<string, string>;
+  placeTag?: PlaceTag;
   requires?: 'coalition' | 'pivotal-partner' | 'turnout-drop' | 'party-split';
   categories: PoliticalValueKey[];
   /** Variable keys frozen at spawn ({city}, {region}, {company}, …). */
@@ -358,7 +395,7 @@ export interface AmbientSignals {
 }
 
 export interface PendingEventContext {
-  source: 'story' | 'crisis' | 'formation' | 'random';
+  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction';
   storyId?: string;
   storyTitle?: string;
   storyWeek?: number;
@@ -381,7 +418,7 @@ export interface SnapElection {
   party: string;
   /** The head of government cited in the announcement. */
   leader: string;
-  reason?: 'leadership-challenge' | GovernmentCollapseReason;
+  reason?: 'leadership-challenge' | 'fresh-mandate' | GovernmentCollapseReason;
 }
 
 export interface GameState {
@@ -404,12 +441,14 @@ export interface GameState {
   pendingParties?: any[];
   coalitionState?: CoalitionState;
   incumbentGovernment?: string[];
+  incumbentCabinet?: Record<string, string[]>;
   campaignTerm?: number;
   completedCampaignWeeks?: number;
   governmentTenures?: GovernmentTenure[];
+  localElections?: LocalElectionsState;
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
-  pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][] }[];
+  pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][]; term?: number; startWeek?: number }[];
   activeTrend: ActiveTrend[];
   trendHistory: ActiveTrend[];
   nextTrendPoll: number | null;
@@ -451,10 +490,12 @@ export interface GameState {
   /** Developing stories currently running. */
   activeStories?: RunningStory[];
   recentPartySplit?: { week: number; parent: string; parties: string[] };
+  playerPartyPolitics?: PlayerPartyPolitics;
   /** Week the next story should spawn. */
   nextStoryPoll?: number | null;
   /** Recently run story definition ids, most recent first. */
   recentStoryIds?: string[];
+  recentStoryPlaces?: string[];
   /** Approval of the government of the day, 0–100. */
   governmentApproval?: number;
   /** Previous week's approval, for the ▲▼ delta. */

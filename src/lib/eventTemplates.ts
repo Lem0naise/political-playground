@@ -1,4 +1,5 @@
 import { Event } from '@/types/game';
+import { selectCampaignPlace } from '@/lib/places';
 
 export interface EventVariables {
   generic: Record<string, string[]>;
@@ -76,6 +77,15 @@ export function instantiateEvent(
   runtimeVariables: Record<string, string> = {}
 ): Event {
   const resolved = new Map(Object.entries(runtimeVariables));
+  const fields = [event.title, event.description, ...event.choices.flatMap(choice =>
+    [choice.text, choice.governmentText, choice.oppositionText, choice.challengerText])];
+  const hasCity = fields.some(field => field?.includes('{city}'));
+  if (hasCity) {
+    const place = selectCampaignPlace(country, { cities: variables?.countrySpecific?.[country]?.city,
+      city: resolved.get('city'), region: resolved.get('region'), paired: fields.some(field => field?.includes('{region}')) });
+    if (place && !resolved.has('city')) resolved.set('city', place.city);
+    if (place?.region && !resolved.has('region')) resolved.set('region', place.region);
+  }
   const substitute = (text: string) => text.replace(/\{(\w+)\}/g, (match, key: string) => {
     const existing = resolved.get(key);
     if (existing !== undefined) return existing;

@@ -1,6 +1,7 @@
 import { useGame } from '@/contexts/GameContext';
 import { NewsItem } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
+import { mergerOfferNewsId } from '@/lib/playerPartyPolitics';
 
 /**
  * The weekly feed.
@@ -11,13 +12,14 @@ import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaper
  * weeks or re-renders.
  */
 
-function NewsCard({ item }: { item: NewsItem }) {
+function NewsCard({ item, onReviewMerger }: { item: NewsItem; onReviewMerger?: () => void }) {
   const style: NewsPaperStyle = getPaperStyle(item.paperKey, item.paperName);
   const paperName = item.paperName ?? 'The Daily News';
   const isCritical = item.priority === 'critical';
   const badge = getPriorityBadge(item.priority);
   const isOutcome = item.category === 'outcome';
-  const showDetail = item.category === 'ambient' || item.category === 'story' || isOutcome;
+  const showDetail = item.category === 'local-election' || item.category === 'ambient' || item.category === 'story'
+    || item.category === 'formation' || item.category === 'merger' || item.category === 'split' || isOutcome;
 
   return (
     <article
@@ -93,6 +95,10 @@ function NewsCard({ item }: { item: NewsItem }) {
           </div>
         )}
 
+        {item.dateline && (
+          <p className="mb-1 text-[9px] font-bold uppercase tracking-wider opacity-75">{item.dateline}</p>
+        )}
+
         <p
           className={`leading-snug ${isCritical ? 'text-sm sm:text-base font-black' : 'text-xs sm:text-sm font-bold'}`}
           style={{ textTransform: style.uppercase ? 'uppercase' : 'none', letterSpacing: style.uppercase ? '0.02em' : 'normal' }}
@@ -105,6 +111,8 @@ function NewsCard({ item }: { item: NewsItem }) {
             {item.detail}
           </p>
         )}
+        {onReviewMerger && <button type="button" onClick={onReviewMerger}
+          className="mt-2 rounded border border-current px-2 py-1 text-xs font-bold">Review offer</button>}
       </div>
 
       {style.headerLayout === 'bottomBar' && (
@@ -126,8 +134,10 @@ function NewsCard({ item }: { item: NewsItem }) {
   );
 }
 
-export default function NewsFeed() {
+export default function NewsFeed({ onReviewMerger }: { onReviewMerger?: () => void }) {
   const { state } = useGame();
+  const offer = state.playerPartyPolitics?.merger;
+  const offerId = offer?.stage === 'offered' ? mergerOfferNewsId(offer) : undefined;
   if (state.politicalNews.length === 0) return null;
 
   return (
@@ -138,7 +148,7 @@ export default function NewsFeed() {
 
       <div className="news-masonry">
         {state.politicalNews.map(item => (
-          <NewsCard key={item.id} item={item} />
+          <NewsCard key={item.id} item={item} onReviewMerger={item.id === offerId ? onReviewMerger : undefined} />
         ))}
       </div>
     </div>
