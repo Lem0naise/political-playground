@@ -1371,6 +1371,8 @@ export function generateVotingData(country: Country): number[][] {
   return data;
 }
 
+export type PartyLoyalty = ReadonlyMap<number, ReadonlyMap<number, number>>;
+
 export function voteForCandidate(
   voterIndex: number,
   candidates: Candidate[],
@@ -1378,13 +1380,16 @@ export function voteForCandidate(
   country?: Country,
   applyLoyalty = true,
   utilityAdjustments?: ReadonlyMap<number, number>,
-  turnoutPenalties?: ReadonlyMap<number, number>
+  turnoutPenalties?: ReadonlyMap<number, number>,
+  partyLoyalty?: PartyLoyalty,
 ): number | null {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
 
   // Normalized salience weights for this voter; sum equals number of axes
   const weights = salienceWeightsForVoter(voterIndex, country);
+  const lastId = applyLoyalty ? LAST_CHOICES?.[voterIndex] : undefined;
+  const inheritedLoyalty = lastId === undefined ? undefined : partyLoyalty?.get(lastId);
 
   let minWeightedSq = Infinity; // salience-weighted best distance, for turnout gating
   let maxUtility = -Infinity;
@@ -1410,10 +1415,8 @@ export function voteForCandidate(
       u += (cand.swing * 5) * Math.abs(cand.swing * 5);
     }
     // Loyalty inertia: bonus if voter previously chose this candidate (by ID)
-    const lastId = LAST_CHOICES?.[voterIndex];
-    if (applyLoyalty && lastId !== undefined && lastId >= 0 && cand.id === lastId) {
-      u += LOYALTY_UTILITY;
-    }
+    const loyalty = inheritedLoyalty ? inheritedLoyalty.get(cand.id) ?? 0 : cand.id === lastId ? 1 : 0;
+    u += LOYALTY_UTILITY * loyalty;
     utilities[i] = u;
     if (u > maxUtility) {
       maxUtility = u;
@@ -1605,7 +1608,8 @@ export function conductPoll(
   country?: Country,
   isMock = false,
   utilityAdjustments?: ReadonlyMap<number, number>,
-  turnoutPenalties?: ReadonlyMap<number, number>
+  turnoutPenalties?: ReadonlyMap<number, number>,
+  partyLoyalty?: PartyLoyalty,
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
@@ -1649,7 +1653,7 @@ export function conductPoll(
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties);
+    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty);
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
@@ -2042,6 +2046,8 @@ export function checkForPartyDissolution(
  * recent ideological move, a gap inside the party's own coalition of voters, or
  * the axis that most defines the party.
  */
+export type PartyFracture = { axisKey: PoliticalValueKey; direction: 1 | -1 };
+
 export function chooseFractureAxis(
   candidate: Candidate,
   blocStats?: BlocStatistics[],
@@ -2153,197 +2159,202 @@ export function checkForPartySplit(
   blocStats?: BlocStatistics[],
   countryData?: Country
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
-  const updatedCandidates = [...candidates];
-  const news: string[] = [];
-
-  for (let i = updatedCandidates.length - 1; i >= 0; i--) {
-    const candidate = updatedCandidates[i];
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    const candidate = candidates[i];
     if (candidate.is_player) continue;
 
     const currentPct = currentResults[candidate.party] || 0;
     if (currentPct < 8.0) continue;
 
-    // Decline is judged over a few polls, not a single week.
-    const window = pollingHistory.slice(-SPLIT_TREND_WINDOW);
-    const baselineSnapshot = window.find(snapshot => snapshot.percentages[candidate.party] !== undefined);
-    const baselinePct = baselineSnapshot ? baselineSnapshot.percentages[candidate.party] : currentPct;
-    const pctChange = baselinePct > 0 ? (currentPct - baselinePct) / baselinePct : 0;
-    const isDeclining = pctChange < -0.02;
-    const isCollapsing = pctChange < -0.12;
+    if (Math.random() >= partySplitChance(candidate, pollingHistory, currentPct)) continue;
+    const split = executePartySplit(candidates, candidate, currentPct, eventVariables, country, blocStats, countryData);
+    if (split.splitInfo) return split;
+  }
+  return { candidates, news: [] };
+}
 
-    // Scale chance by size: large successful parties almost never split
-    let splitChance: number;
-    if (currentPct > 30) {
-      splitChance = isDeclining ? 0.002 : 0.0001;
-    } else if (currentPct > 15) {
-      splitChance = isDeclining ? 0.006 : 0.003;
-    } else {
-      splitChance = isDeclining ? 0.01 : 0.005;
-    }
-    if (isCollapsing) splitChance *= 1.6;
+export function partySplitChance(candidate: Candidate, history: PollingSnapshot[], share: number): number {
+  if (share < 8) return 0;
+  const baseline = history.slice(-SPLIT_TREND_WINDOW)
+    .find(poll => poll.percentages[candidate.party] !== undefined)?.percentages[candidate.party] ?? share;
+  const change = baseline > 0 ? (share - baseline) / baseline : 0;
+  const declining = change < -0.02;
+  const chance = share > 30 ? (declining ? 0.002 : 0.0001)
+    : share > 15 ? (declining ? 0.006 : 0.003) : (declining ? 0.01 : 0.005);
+  return chance * (change < -0.12 ? 1.6 : 1) * SPLIT_CHANCE_MULTIPLIER;
+}
 
-    if (Math.random() >= splitChance * SPLIT_CHANCE_MULTIPLIER) continue;
+export function executePartySplit(
+  candidates: Candidate[], candidate: Candidate, currentPct: number, eventVariables: any,
+  country: string, blocStats?: BlocStatistics[], countryData?: Country,
+  playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[] },
+): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
+  const updatedCandidates = [...candidates];
+  const news: string[] = [];
+  const i = updatedCandidates.indexOf(candidate);
+  if (i < 0 || candidate.is_player !== Boolean(playerSplit)) return { candidates, news };
+  const originalLeader = candidate.name;
+  const existingLeaders = new Set(candidates.map(party => party.name));
+  let newLeader = generateLeaderName(eventVariables, country);
+  for (let attempt = 0; attempt < 5 && existingLeaders.has(newLeader); attempt++) {
+    newLeader = generateLeaderName(eventVariables, country);
+  }
+  if (existingLeaders.has(newLeader)) return { candidates, news };
 
-    const originalLeader = candidate.name;
-    let newLeader = generateLeaderName(eventVariables, country);
-    for (let attempt = 0; attempt < 3 && newLeader === originalLeader; attempt++) {
-      newLeader = generateLeaderName(eventVariables, country);
-    }
-    if (newLeader === originalLeader) continue;
-
-    // Prefer the semantic fracture (drift / voter split / defining axis), but skip
-    // to the next-best axis if the party sits too close to a value wall to show a
-    // visible split there.
-    let fracture = chooseFractureAxis(candidate, blocStats, countryData);
-    let wingPlan = planSplitWings(candidate.vals, fracture);
-    if (!wingPlan) {
-      const alternativeAxes = VALUES
-        .filter(key => key !== fracture.axisKey)
-        .sort((a, b) => Math.abs(candidate.vals[VALUES.indexOf(b)]) - Math.abs(candidate.vals[VALUES.indexOf(a)]));
-      for (const key of alternativeAxes) {
-        const axisValue = candidate.vals[VALUES.indexOf(key)] ?? 0;
-        const candidateFracture = { axisKey: key, direction: (axisValue >= 0 ? -1 : 1) as 1 | -1 };
-        const plan = planSplitWings(candidate.vals, candidateFracture);
-        if (plan) {
-          fracture = candidateFracture;
-          wingPlan = plan;
-          break;
-        }
+  // Prefer the semantic fracture (drift / voter split / defining axis), but skip
+  // to the next-best axis if the party sits too close to a value wall to show a
+  // visible split there.
+  let fracture = playerSplit?.fracture ?? chooseFractureAxis(candidate, blocStats, countryData);
+  let wingPlan = planSplitWings(candidate.vals, fracture);
+  if (!wingPlan && !playerSplit) {
+    const alternativeAxes = VALUES
+      .filter(key => key !== fracture.axisKey)
+      .sort((a, b) => Math.abs(candidate.vals[VALUES.indexOf(b)]) - Math.abs(candidate.vals[VALUES.indexOf(a)]));
+    for (const key of alternativeAxes) {
+      const axisValue = candidate.vals[VALUES.indexOf(key)] ?? 0;
+      const candidateFracture = { axisKey: key, direction: (axisValue >= 0 ? -1 : 1) as 1 | -1 };
+      const plan = planSplitWings(candidate.vals, candidateFracture);
+      if (plan) {
+        fracture = candidateFracture;
+        wingPlan = plan;
+        break;
       }
     }
-    if (!wingPlan) continue; // nowhere to split this week
+  }
+  if (!wingPlan) return { candidates, news };
 
-    const fractureIndex = VALUES.indexOf(fracture.axisKey);
-    const buildWing = (displacement: number): number[] =>
-      candidate.vals.map((value, index) => {
-        const next = index === fractureIndex
-          ? value + displacement
-          : value + (Math.random() - 0.5) * 2 * SPLIT_OTHER_AXIS_NOISE;
-        return Math.max(-100, Math.min(100, Math.round(next)));
-      });
-    // Rebels take the new pole; the mainstream holds the party's position, pushed
-    // the other way so the two halves are visibly distinct.
-    const rebelVals = buildWing(fracture.direction * wingPlan.rebelShift);
-    const mantleVals = buildWing(-fracture.direction * wingPlan.mantleShift);
-    const usedColours = updatedCandidates.map(c => c.colour);
+  const fractureIndex = VALUES.indexOf(fracture.axisKey);
+  const buildWing = (displacement: number): number[] =>
+    candidate.vals.map((value, index) => {
+      const next = index === fractureIndex
+        ? value + displacement
+        : value + (Math.random() - 0.5) * 2 * SPLIT_OTHER_AXIS_NOISE;
+      return Math.max(-100, Math.min(100, Math.round(next)));
+    });
+  // Rebels take the new pole; the mainstream holds the party's position, pushed
+  // the other way so the two halves are visibly distinct.
+  const rebelVals = buildWing(fracture.direction * wingPlan.rebelShift);
+  const mantleVals = buildWing(-fracture.direction * wingPlan.mantleShift);
+  const usedColours = updatedCandidates.map(c => c.colour);
 
-    const nameContext: PartyNameContext = {
-      country,
-      eventVariables,
-      used: new Set(updatedCandidates.map(c => c.party.toLowerCase())),
-      parentName: candidate.party,
+  const nameContext: PartyNameContext = {
+    country,
+    eventVariables,
+    used: new Set([...updatedCandidates.map(c => c.party), ...(playerSplit?.reservedNames ?? [])].map(name => name.toLowerCase())),
+    parentName: candidate.party,
+  };
+
+  const isBreakaway = playerSplit?.breakaway ?? Math.random() < 0.5;
+
+  if (isBreakaway) {
+    // --- BREAKAWAY FACTION ---
+    // Parent stays intact; a wing that objected to the leader's course leaves.
+    const { name: breakawayName, issue, wing } = generateBreakawayName(nameContext, candidate.party, fracture);
+    const factionShare = 0.1 + Math.random() * 0.2; // 10-30% of parent's polling
+    const newId = allocateCandidateId(candidates);
+
+    const factionCandidate: Candidate = {
+      id: newId, name: newLeader, party: breakawayName,
+      colour: generateDistinctColour(usedColours), is_player: false, vals: rebelVals,
+      poll_percentage: currentPct * factionShare,
+      swing: candidate.swing ? candidate.swing * 0.3 : 0,
+      base_utility_modifier: ((candidate.base_utility_modifier || 0) * factionShare * 0.3),
+      nascent_penalty: playerSplit ? 3500 : 12000
     };
 
-    const isBreakaway = Math.random() < 0.5;
-
-    if (isBreakaway) {
-      // --- BREAKAWAY FACTION ---
-      // Parent stays intact; a wing that objected to the leader's course leaves.
-      const { name: breakawayName, issue, wing } = generateBreakawayName(nameContext, candidate.party, fracture);
-      const factionShare = 0.1 + Math.random() * 0.2; // 10-30% of parent's polling
-      const newId = allocateCandidateId(candidates);
-
-      const factionCandidate: Candidate = {
-        id: newId, name: newLeader, party: breakawayName,
-        colour: generateDistinctColour(usedColours), is_player: false, vals: rebelVals,
-        poll_percentage: currentPct * factionShare,
-        swing: candidate.swing ? candidate.swing * 0.3 : 0,
-        base_utility_modifier: ((candidate.base_utility_modifier || 0) * factionShare * 0.3),
-        nascent_penalty: 12000
-      };
-
-      candidate.poll_percentage = currentPct * (1 - factionShare);
-      candidate.base_utility_modifier = (candidate.base_utility_modifier || 0) * (1 - factionShare * 0.5);
-
-      updatedCandidates.push(factionCandidate);
-
-      const templateVars = {
-        oldParty: candidate.party,
-        breakaway: breakawayName,
-        leader: newLeader,
-        leadPartyLeader: originalLeader,
-        issue,
-        wing,
-      };
-      news.push(fillHeadlineTemplate(
-        PARTY_BREAKAWAY_TEMPLATES[Math.floor(Math.random() * PARTY_BREAKAWAY_TEMPLATES.length)],
-        templateVars
-      ));
-      for (const reaction of pickDistinctTemplates(PARTY_BREAKAWAY_REACTION_TEMPLATES, 2)) {
-        news.push(fillHeadlineTemplate(reaction, templateVars));
-      }
-
-      return {
-        candidates: updatedCandidates,
-        news,
-        splitInfo: { oldParty: candidate.party, newParties: [breakawayName], isBreakaway: true }
-      };
-    }
-
-    // --- FULL SPLIT ---
-    // The mantle wing retains the old leader. The rebel founds the rival party.
-    const { mantle, rebel, issue, wing } = generateSplitNames(nameContext, candidate.party, fracture);
-
-    const splitShare = 0.3 + Math.random() * 0.4;
-    const newId1 = allocateCandidateId(candidates);
-    const newId2 = allocateCandidateId(candidates);
-    const firstColour = generateDistinctColour(usedColours);
-    const secondColour = generateDistinctColour([...usedColours, firstColour]);
-
-    const splinter1: Candidate = {
-      id: newId1, name: originalLeader, party: mantle,
-      colour: firstColour, is_player: false, vals: mantleVals,
-      poll_percentage: currentPct * splitShare,
-      swing: candidate.swing || 0,
-      approvalVoteEffect: candidate.approvalVoteEffect,
-      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
-      base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
-      nascent_penalty: 1500
-    };
-    const splinter2: Candidate = {
-      id: newId2, name: newLeader, party: rebel,
-      colour: secondColour, is_player: false, vals: rebelVals,
-      poll_percentage: currentPct * (1 - splitShare),
-      swing: candidate.swing || 0,
-      approvalVoteEffect: candidate.approvalVoteEffect,
-      approvalTurnoutEffect: candidate.approvalTurnoutEffect,
-      base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
-      nascent_penalty: 1500
+    updatedCandidates[i] = {
+      ...candidate,
+      poll_percentage: currentPct * (1 - factionShare),
+      base_utility_modifier: (candidate.base_utility_modifier || 0) * (1 - factionShare * 0.5),
     };
 
-    updatedCandidates.splice(i, 1);
-    updatedCandidates.push(splinter1, splinter2);
+    updatedCandidates.push(factionCandidate);
 
     const templateVars = {
       oldParty: candidate.party,
-      splinter1: splinter1.party,
-      splinter2: splinter2.party,
-      leader1: splinter1.name,
-      leader2: splinter2.name,
+      breakaway: breakawayName,
+      leader: newLeader,
+      leadPartyLeader: originalLeader,
       issue,
       wing,
     };
     news.push(fillHeadlineTemplate(
-      PARTY_SPLIT_TEMPLATES[Math.floor(Math.random() * PARTY_SPLIT_TEMPLATES.length)],
+      PARTY_BREAKAWAY_TEMPLATES[Math.floor(Math.random() * PARTY_BREAKAWAY_TEMPLATES.length)],
       templateVars
     ));
-    for (const reaction of pickDistinctTemplates(PARTY_SPLIT_REACTION_TEMPLATES, 2)) {
+    for (const reaction of pickDistinctTemplates(PARTY_BREAKAWAY_REACTION_TEMPLATES, 2)) {
       news.push(fillHeadlineTemplate(reaction, templateVars));
     }
 
     return {
       candidates: updatedCandidates,
       news,
-      splitInfo: {
-        oldParty: candidate.party,
-        newParties: [splinter1.party, splinter2.party],
-        isBreakaway: false,
-        successorParty: mantle,
-      },
+      splitInfo: { oldParty: candidate.party, newParties: [breakawayName], isBreakaway: true }
     };
   }
 
-  return { candidates: updatedCandidates, news };
+  // --- FULL SPLIT ---
+  // The mantle wing retains the old leader. The rebel founds the rival party.
+  const { mantle, rebel, issue, wing } = generateSplitNames(nameContext, candidate.party, fracture);
+
+  const splitShare = 0.3 + Math.random() * 0.4;
+  const newId1 = playerSplit ? candidate.id : allocateCandidateId(candidates);
+  const newId2 = allocateCandidateId(candidates);
+  const firstColour = playerSplit ? candidate.colour : generateDistinctColour(usedColours);
+  const secondColour = generateDistinctColour([...usedColours, firstColour]);
+
+  const splinter1: Candidate = {
+    ...(playerSplit ? cloneCandidate(candidate) : {}),
+    id: newId1, name: originalLeader, party: mantle,
+    colour: firstColour, is_player: candidate.is_player, vals: mantleVals,
+    poll_percentage: currentPct * splitShare,
+    swing: candidate.swing || 0,
+    approvalVoteEffect: candidate.approvalVoteEffect,
+    approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+    base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
+    nascent_penalty: playerSplit ? candidate.nascent_penalty : 1500
+  };
+  const splinter2: Candidate = {
+    id: newId2, name: newLeader, party: rebel,
+    colour: secondColour, is_player: false, vals: rebelVals,
+    poll_percentage: currentPct * (1 - splitShare),
+    swing: candidate.swing || 0,
+    approvalVoteEffect: candidate.approvalVoteEffect,
+    approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+    base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
+    nascent_penalty: 1500
+  };
+
+  updatedCandidates.splice(i, 1);
+  updatedCandidates.push(splinter1, splinter2);
+
+  const templateVars = {
+    oldParty: candidate.party,
+    splinter1: splinter1.party,
+    splinter2: splinter2.party,
+    leader1: splinter1.name,
+    leader2: splinter2.name,
+    issue,
+    wing,
+  };
+  news.push(fillHeadlineTemplate(
+    PARTY_SPLIT_TEMPLATES[Math.floor(Math.random() * PARTY_SPLIT_TEMPLATES.length)],
+    templateVars
+  ));
+  for (const reaction of pickDistinctTemplates(PARTY_SPLIT_REACTION_TEMPLATES, 2)) {
+    news.push(fillHeadlineTemplate(reaction, templateVars));
+  }
+
+  return {
+    candidates: updatedCandidates,
+    news,
+    splitInfo: {
+      oldParty: candidate.party,
+      newParties: [splinter1.party, splinter2.party],
+      isBreakaway: false,
+      successorParty: mantle,
+    },
+  };
 }
 
 export function checkForPartyMerger(
@@ -2409,55 +2420,51 @@ export function checkForPartyMerger(
       ? survivingLeader.party
       : generatedNames[Math.floor(Math.random() * generatedNames.length)])
   );
-  const newId = allocateCandidateId(candidates);
+  return executePartyMerger(candidates, survivingLeader, survivingLeader === p1 ? p2 : p1,
+    survivingLeader === p1 ? p1Poll : p2Poll, survivingLeader === p1 ? p2Poll : p1Poll, mergedName);
+}
 
-  const mergedVals = VALUES.map((key, idx) => {
-    const v1 = p1.vals?.[idx] ?? 0;
-    const v2 = p2.vals?.[idx] ?? 0;
-    return Math.round((v1 + v2) / 2);
-  });
-
+export function executePartyMerger(
+  candidates: Candidate[], survivingLeader: Candidate, partner: Candidate, leaderShare: number, partnerShare: number,
+  mergedName: string, agreedValues?: number[],
+): { candidates: Candidate[]; news: string[]; mergerInfo: { oldParties: string[]; newParty: string } } {
+  const news: string[] = [];
+  const player = survivingLeader.is_player;
+  const total = leaderShare + partnerShare;
+  const weighted = (a = 0, b = 0) => total > 0 ? (a * leaderShare + b * partnerShare) / total : (a + b) / 2;
   const mergedCandidate: Candidate = {
-    id: newId,
+    ...(player ? cloneCandidate(survivingLeader) : {}),
+    id: player ? survivingLeader.id : allocateCandidateId(candidates),
     name: survivingLeader.name,
     party: mergedName,
     colour: survivingLeader.colour,
-    is_player: false,
-    vals: mergedVals,
-    poll_percentage: p1Poll + p2Poll,
+    is_player: player,
+    vals: agreedValues ? [...agreedValues] : VALUES.map((_, index) => Math.round(
+      ((survivingLeader.vals[index] ?? 0) + (partner.vals[index] ?? 0)) / 2)),
+    poll_percentage: total,
     swing: survivingLeader.swing || 0,
-    approvalVoteEffect: ((p1.approvalVoteEffect ?? 0) * p1Poll + (p2.approvalVoteEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
-    approvalTurnoutEffect: ((p1.approvalTurnoutEffect ?? 0) * p1Poll + (p2.approvalTurnoutEffect ?? 0) * p2Poll) / (p1Poll + p2Poll),
-    base_utility_modifier: ((p1.base_utility_modifier || 0) + (p2.base_utility_modifier || 0)) * 0.7,
-    nascent_penalty: 0
+    approvalVoteEffect: weighted(survivingLeader.approvalVoteEffect, partner.approvalVoteEffect),
+    approvalTurnoutEffect: weighted(survivingLeader.approvalTurnoutEffect, partner.approvalTurnoutEffect),
+    base_utility_modifier: player ? weighted(survivingLeader.base_utility_modifier, partner.base_utility_modifier)
+      : ((survivingLeader.base_utility_modifier || 0) + (partner.base_utility_modifier || 0)) * 0.7,
+    nascent_penalty: 0,
   };
-
-  // Remove the two originals (highest index first)
-  const removeIdx1 = Math.max(bestPair.i, bestPair.j);
-  const removeIdx2 = Math.min(bestPair.i, bestPair.j);
-  updatedCandidates.splice(removeIdx1, 1);
-  updatedCandidates.splice(removeIdx2, 1);
+  const updatedCandidates = candidates.filter(party => party.id !== survivingLeader.id && party.id !== partner.id);
   updatedCandidates.push(mergedCandidate);
-
   const templateVars = {
-    party1: p1.party,
-    party2: p2.party,
+    party1: survivingLeader.party,
+    party2: partner.party,
     merged: mergedName,
     leader: survivingLeader.name,
   };
-  // A merger that keeps the surviving name should not read as if it created that
-  // name ("X absorbs Y to create X").
-  const keptSurvivingName = mergedName === p1.party || mergedName === p2.party;
-  const mergerPool = keptSurvivingName ? PARTY_ABSORPTION_TEMPLATES : PARTY_MERGER_TEMPLATES;
-  news.push(fillHeadlineTemplate(
-    mergerPool[Math.floor(Math.random() * mergerPool.length)],
-    templateVars
-  ));
+  const mergerPool = mergedName === survivingLeader.party || mergedName === partner.party
+    ? PARTY_ABSORPTION_TEMPLATES : PARTY_MERGER_TEMPLATES;
+  news.push(fillHeadlineTemplate(mergerPool[Math.floor(Math.random() * mergerPool.length)], templateVars));
   for (const reaction of pickDistinctTemplates(PARTY_MERGER_REACTION_TEMPLATES, 2)) {
     news.push(fillHeadlineTemplate(reaction, templateVars));
   }
-
-  return { candidates: updatedCandidates, news, mergerInfo: { oldParties: [p1.party, p2.party], newParty: mergedName } };
+  return { candidates: updatedCandidates, news,
+    mergerInfo: { oldParties: [survivingLeader.party, partner.party], newParty: mergedName } };
 }
 
 

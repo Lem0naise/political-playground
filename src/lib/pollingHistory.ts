@@ -41,8 +41,13 @@ export function recordGovernmentTenure(previous: GameState, state: GameState): G
   if (!parties.length && !caretaker) return state;
   const cabinet = previous.coalitionState?.negotiationPhase === 'complete' && !state.coalitionState
     ? previous.coalitionState.cabinetAllocations : undefined;
-  const deputyParty = cabinet ? cabinet['Deputy Prime Minister']?.[0]
-    : latest?.term === term ? latest.deputy?.party : undefined;
+  const recordedCabinet = cabinet ?? state.incumbentCabinet;
+  const previousDeputy = latest?.term === term ? latest.deputy?.party : undefined;
+  const change = state.pollingHistory.at(-1)?.playerPartyChange;
+  const deputySuccessor = previousDeputy && Array.isArray(change?.predecessors) && Array.isArray(change?.successors)
+    && change.predecessors.includes(previousDeputy) ? change.successors[0] : undefined;
+  const deputyParty = recordedCabinet ? recordedCabinet['Deputy Prime Minister']?.[0]
+    : deputySuccessor ?? previousDeputy;
   const findLeader = (party: string | undefined) => {
     const candidate = state.candidates.find(candidate => candidate.party === party);
     return candidate && { party: candidate.party, name: candidate.name };

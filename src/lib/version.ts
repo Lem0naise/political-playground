@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.2.0',
     date: '2026-12-03',
     changes: [
+      'Negotiate mergers with compatible parties and respond to rare faction disputes that can lead to breakaways or full splits.',
       'Campaign dates use the same year, month, and week format across the game. The campaign header counts down the weeks to the election.',
       'Cabinet talks use the majority target for bargaining, and government history groups leaders across party-name changes and shows campaign dates.',
       'Reduced automatic opposition pressure, slowed polling recovery after leaving office, and marked changes in coalition composition on the government graph.',

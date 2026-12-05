@@ -17,7 +17,7 @@ import {
   checkPostElectionLeadershipChanges,
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
-import { formationApprovalImpact } from '@/lib/coalitionEngine';
+import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -52,6 +52,7 @@ import { captureBlocAnchors } from '@/lib/voterBlocs';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
+import { negotiatePlayerMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 interface GameContextType {
   state: GameState;
@@ -71,6 +72,7 @@ interface GameContextType {
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
     queuePolicy: (policyId: string) => boolean;
+    negotiateMerger: (command: MergerCommand) => void;
     chooseLocalAction: (raceKey: string, command: LocalCommand) => void;
     resumeCampaign: () => void;
   };
@@ -89,6 +91,7 @@ type GameAction =
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
+  | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
   | { type: 'CHOOSE_LOCAL_ACTION'; raceKey: string; command: LocalCommand }
   | { type: 'CONTINUE_CAMPAIGN' }
   | { type: 'RESUME_CAMPAIGN' }
@@ -281,13 +284,17 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       ].slice(0, 8) };
 
     case 'NEXT_POLL':
-      if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)) return state;
+      if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)
+        || state.pendingEventContext?.source === 'faction') return state;
 
       return calculateNextPollState(state);
 
     case 'HANDLE_EVENT':
       if (!state.playerCandidate || state.pendingPlayerEvent !== action.payload.event
         || !state.pendingPlayerEvent.choices.includes(action.payload.choice)) return state;
+      if (state.pendingEventContext?.source === 'faction') {
+        return respondToFaction(state, state.pendingPlayerEvent.choices.indexOf(action.payload.choice));
+      }
       const change = action.payload.choice.internalAction;
 
       // Create a deep-enough copy of the player candidate to modify
@@ -502,6 +509,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         phase: 'campaign',
         candidates: seedMissingPartyApproval(state.candidates, state),
         incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
+        incumbentCabinet: coalition.cabinetAllocations,
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
@@ -651,6 +659,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         playerCandidate: postElecChanges.candidates.find(c => c.is_player) ?? state.playerCandidate,
         pendingPlayerEvent: postElecChanges.playerCrisisEvent ?? null,
         incumbentGovernment: governmentParties,
+        incumbentCabinet: isCoalition ? state.coalitionState?.cabinetAllocations
+          : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,
         completedCampaignWeeks: campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
@@ -684,6 +694,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         nextStoryPoll: STORY_FIRST_WEEK,
         lastEventWeek: 0,
         recentPartySplit: undefined,
+        playerPartyPolitics: state.playerPartyPolitics && {
+          ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
+        },
         pendingEventContext: null,
         trendMomentum: {},
         initialMoodValues: { ...state.countryData.vals },
@@ -747,6 +760,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
     case 'CHOOSE_LOCAL_ACTION':
       return chooseLocalAction(state, action.raceKey, action.command);
+
+    case 'NEGOTIATE_MERGER':
+      return negotiatePlayerMerger(state, action.command);
 
     case 'QUEUE_POLICY':
       if (!canQueueCampaignPolicy(state) || !getCampaignPolicy(action.payload.policyId)) return state;
@@ -864,6 +880,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     queuePolicy: useCallback((policyId: string) => {
       const before = stateRef.current;
       return apply({ type: 'QUEUE_POLICY', payload: { policyId } }) !== before;
+    }, [apply]),
+
+    negotiateMerger: useCallback((command: MergerCommand) => {
+      apply({ type: 'NEGOTIATE_MERGER', command });
     }, [apply]),
 
     chooseLocalAction: useCallback((raceKey: string, command: LocalCommand) => {

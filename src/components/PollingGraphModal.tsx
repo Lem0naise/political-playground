@@ -159,6 +159,13 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     const events = government ? (poll.governmentEvents ?? []).filter(event =>
       !milestone || !(event.startsWith('Government formed') || event.startsWith('Caretaker administration begins'))) : [];
     if (showTimeline && electionWeeks.has(poll.week)) events.unshift('Election');
+    const partyChange = poll.playerPartyChange;
+    if (partyChange && Array.isArray(partyChange.predecessors) && Array.isArray(partyChange.successors)) {
+      const [first, second] = partyChange.successors;
+      if (partyChange.kind === 'merger') events.push(`${partyChange.predecessors.join(' and ')} merged as ${first}`);
+      if (partyChange.kind === 'split') events.push(`${partyChange.predecessors[0]} split into ${first} and ${second}`);
+      if (partyChange.kind === 'breakaway') events.push(`${second} broke away from ${first}`);
+    }
     if ((showTimeline || government) && milestone) events.push(milestone);
     else if (showTimeline && !government && isGovernmentChange(poll)) {
       const formation = poll.governmentEvents?.find(event => event.startsWith('Government formed · '));
@@ -269,7 +276,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
               weeks.forEach((poll, index) => {
                 const election = showTimeline && electionWeeks.has(poll.week);
                 const change = (showTimeline || government) && isGovernmentChange(poll);
-                if (!election && !change && !(government && poll.governmentEvents?.length)) return;
+                if (!election && !change && !poll.playerPartyChange && !(government && poll.governmentEvents?.length)) return;
                 const x = scales.x.getPixelForValue(index);
                 ctx.strokeStyle = election ? '#fbbf24' : '#94a3b8';
                 ctx.setLineDash(election ? [] : [3, 5]);
@@ -297,7 +304,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         {datasets.map(dataset => <li key={dataset.label}><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: dataset.borderColor }} />{dataset.label}</li>)}
       </ul>}
       {showTimeline && <p className="mt-3 text-xs text-slate-300"><span className="text-amber-300">Solid gold</span> · Election
-        <span className="ml-4">Dashed grey · Government or leadership change</span></p>}
+        <span className="ml-4">Dashed grey · Government, leadership or party change</span></p>}
       {markers.length > 0 && <details className="mt-4 border-t border-slate-700 pt-3">
         <summary className="cursor-pointer text-sm font-semibold">Campaign milestones</summary>
         <ul className="mt-1 max-h-24 overflow-auto text-sm text-slate-300">

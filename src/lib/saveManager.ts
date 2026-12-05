@@ -1,13 +1,14 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, type PoliticalValues, type SnapElection } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
+import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
 
 export const SAVE_VERSION = '3.0';
 
@@ -87,6 +88,43 @@ function normalizeApproval(value: unknown, fallback: number | undefined): number
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function positiveInteger(value: unknown) {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+function normalizePartyPolitics(raw: unknown, candidates: GameState['candidates'], phase: GameState['phase'], week: number): PlayerPartyPolitics | undefined {
+    if (!isRecord(raw)) return;
+    const recentApproaches = Array.isArray(raw.recentApproaches) ? raw.recentApproaches.filter(entry =>
+        isRecord(entry) && Number.isSafeInteger(entry.partyId) && typeof entry.week === 'number' && !!positiveInteger(entry.week)
+        && entry.week <= week && entry.week > week - MERGER_PARTNER_COOLDOWN)
+        .slice(-MERGER_PARTNER_COOLDOWN) as PlayerPartyPolitics['recentApproaches'] : undefined;
+    const merger = raw.merger;
+    const dispute = raw.dispute;
+    const player = candidates.find(candidate => candidate.is_player);
+    const open = phase === 'campaign' && !!player;
+    const isValidMerger = open && isRecord(merger) && merger.playerId === player.id && merger.playerParty === player.party
+        && Number.isSafeInteger(merger.partnerId) && merger.partnerId !== player.id
+        && typeof merger.partnerParty === 'string' && !!merger.partnerParty.trim()
+        && typeof merger.name === 'string' && !!merger.name.trim() && merger.name.length <= Math.max(PARTY_NAME_MAX_LENGTH, player.party.length)
+        && (merger.stage === 'offered' || merger.stage === 'agreed' || merger.stage === 'requested')
+        && typeof merger.week === 'number' && !!positiveInteger(merger.week) && merger.week <= week && merger.week >= week - MERGER_OFFER_WEEKS
+        && merger.expires === merger.week + MERGER_OFFER_WEEKS && Array.isArray(merger.platform) && merger.platform.length === VALUES.length
+        && merger.platform.every(value => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 100);
+    const isValidDispute = open && !isValidMerger && isRecord(dispute) && dispute.partyId === player.id
+        && VALUES.some(axis => axis === dispute.axis) && (dispute.direction === 1 || dispute.direction === -1)
+        && (dispute.cause === 'policy' || dispute.cause === 'blocs')
+        && (dispute.outcome === 'settle' || dispute.outcome === 'breakaway' || dispute.outcome === 'split')
+        && typeof dispute.week === 'number' && !!positiveInteger(dispute.week) && dispute.week <= week && dispute.week >= week - 2
+        && (dispute.due === undefined || dispute.due === dispute.week + (dispute.outcome === 'split' ? 2 : 1));
+    return {
+        merger: isValidMerger ? merger as unknown as PlayerPartyPolitics['merger'] : undefined,
+        dispute: isValidDispute ? dispute as unknown as PartyFactionDispute : undefined,
+        nextMergerWeek: positiveInteger(raw.nextMergerWeek),
+        nextDisputeWeek: positiveInteger(raw.nextDisputeWeek),
+        recentApproaches,
+    };
 }
 
 function normalizeRecentPartySplit(raw: unknown, currentPoll: number): GameState['recentPartySplit'] {
@@ -229,7 +267,6 @@ export function normalizeGameState(raw: unknown): GameState | null {
 
     const base = raw as Record<string, unknown>;
     const recordedShock = base.governmentShockThisWeek;
-    const positiveInteger = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
     const pastPollingTerms = Array.isArray(base.pastPollingTerms)
         ? base.pastPollingTerms.filter(term => isRecord(term) && Array.isArray(term.polls) && term.polls.length
             && (term.blocs === undefined || Array.isArray(term.blocs))).slice(-5).map(term => ({
@@ -250,6 +287,19 @@ export function normalizeGameState(raw: unknown): GameState | null {
             countryData as { headOfGovernmentTitle?: string }
         )
     };
+    const incumbentGovernment = Array.isArray(base.incumbentGovernment)
+        ? base.incumbentGovernment.filter((party): party is string => typeof party === 'string') : undefined;
+    const incumbentCabinet = isRecord(base.incumbentCabinet) && incumbentGovernment?.length
+        ? Object.fromEntries(Object.entries(base.incumbentCabinet).flatMap(([office, holders]) =>
+            Object.hasOwn(CABINET_POSITIONS, office) && Array.isArray(holders)
+                ? [[office, holders.filter(party => typeof party === 'string' && incumbentGovernment.includes(party))
+                    .slice(0, CABINET_POSITIONS[office].max_slots)]] : [])) : undefined;
+    const playerPartyPolitics = normalizePartyPolitics(base.playerPartyPolitics, candidates, phase,
+        campaignWeekAt(completedCampaignWeeks, currentPoll));
+    const dispute = playerPartyPolitics?.dispute;
+    const pendingFaction = playerCandidate && dispute && !dispute.due ? factionEvent(playerCandidate, dispute) : undefined;
+    const savedFactionContext = isRecord(base.pendingEventContext) && base.pendingEventContext.source === 'faction'
+        ? base.pendingEventContext : undefined;
     return {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
@@ -271,9 +321,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         votingData: Array.isArray(base.votingData) ? base.votingData as number[][] : [],
         pendingParties: Array.isArray(base.pendingParties) ? base.pendingParties : undefined,
         coalitionState: base.coalitionState as GameState['coalitionState'],
-        incumbentGovernment: Array.isArray(base.incumbentGovernment)
-            ? (base.incumbentGovernment as unknown[]).filter((party): party is string => typeof party === 'string')
-            : undefined,
+        incumbentGovernment,
+        incumbentCabinet,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
@@ -317,9 +366,13 @@ export function normalizeGameState(raw: unknown): GameState | null {
         pendingPolicyId: phase === 'campaign' && currentPoll > 0 ? getCampaignPolicy(base.pendingPolicyId)?.id : undefined,
         policyCooldown: typeof base.policyCooldown === 'number' && Number.isSafeInteger(base.policyCooldown)
             ? Math.max(0, Math.min(POLICY_COOLDOWN_POLLS, base.policyCooldown)) : 0,
-        pendingPlayerEvent: base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null,
-        pendingEventContext: (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
+        pendingPlayerEvent: pendingFaction ?? (savedFactionContext
+            ? null : base.pendingPlayerEvent as GameState['pendingPlayerEvent'] ?? null),
+        pendingEventContext: pendingFaction ? { source: 'faction',
+            paperName: typeof savedFactionContext?.paperName === 'string' ? savedFactionContext.paperName : undefined }
+            : savedFactionContext ? null : (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
         recentPartySplit: normalizeRecentPartySplit(base.recentPartySplit, currentPoll),
+        playerPartyPolitics,
         lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
         recentEventTitles: Array.isArray(base.recentEventTitles)
             ? (base.recentEventTitles as unknown[]).filter((t): t is string => typeof t === 'string').slice(-EVENT_TITLE_MEMORY)

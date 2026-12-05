@@ -249,14 +249,14 @@ const STRUCTURAL_SUFFIXES = [
   'Forum',
 ];
 
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+function pick<T>(arr: T[], random = Math.random): T {
+  return arr[Math.floor(random() * arr.length)];
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>(arr: T[], random = Math.random): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -285,14 +285,12 @@ function longestWord(words: string[]): string | null {
  * Produces up to 10 varied, realistic names seeded from averaged political values
  * and actual word combinations from both party names.
  */
-export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[]): string[] {
+export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[], random = Math.random): string[] {
   const structuralNouns = nouns && nouns.length > 0 ? nouns : STRUCTURAL_SUFFIXES;
   const avgVals: Record<string, number> = {};
-  for (const key of VALUES) {
-    const v1 = party1[key] ?? 0;
-    const v2 = party2[key] ?? 0;
-    avgVals[key] = (v1 + v2) / 2;
-  }
+  const first = axisValues(party1);
+  const second = axisValues(party2);
+  VALUES.forEach((key, index) => { avgVals[key] = (first[index] + second[index]) / 2; });
 
   const ranked = VALUES
     .map(key => ({ key, abs: Math.abs(avgVals[key] ?? 0) }))
@@ -311,7 +309,7 @@ export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: s
   const suggestions: string[] = [];
 
   // Strategy A: adjective + noun from ideology banks (up to 3)
-  const shuffledPairs = shuffle(ideologyPairs);
+  const shuffledPairs = shuffle(ideologyPairs, random);
   for (const [adj, noun] of shuffledPairs.slice(0, 3)) {
     suggestions.push(`${adj} ${noun}`);
   }
@@ -331,7 +329,7 @@ export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: s
   const core2 = extractCoreWords(party2.party);
   const lw1 = longestWord(core1);
   const lw2 = longestWord(core2);
-  const suffix = pick(structuralNouns);
+  const suffix = pick(structuralNouns, random);
 
   if (lw1 && lw2 && lw1.toLowerCase() !== lw2.toLowerCase()) {
     // Direct combination: "Liberal Democrats"
@@ -366,7 +364,7 @@ export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: s
   if (shuffledPairs.length > 0) {
     for (let i = 0; i < 2; i++) {
       const { 1: noun } = shuffledPairs[i % shuffledPairs.length];
-      const pref = prefixes[(i + Math.floor(Math.random() * prefixes.length)) % prefixes.length];
+      const pref = prefixes[(i + Math.floor(random() * prefixes.length)) % prefixes.length];
       suggestions.push(`${pref} ${noun}`);
     }
   }

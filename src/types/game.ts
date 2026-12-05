@@ -171,6 +171,37 @@ export interface PollingSnapshot {
   approval?: number | null;
   governmentVoteShare?: number | null;
   governmentEvents?: string[];
+  playerPartyChange?: { kind: 'merger' | 'split' | 'breakaway'; predecessors: string[]; successors: string[] };
+}
+
+export interface PartyMergerOffer {
+  playerId: number;
+  playerParty: string;
+  partnerId: number;
+  partnerParty: string;
+  name: string;
+  platform: number[];
+  stage: 'requested' | 'offered' | 'agreed';
+  week: number;
+  expires: number;
+}
+
+export interface PartyFactionDispute {
+  partyId: number;
+  axis: PoliticalValueKey;
+  direction: -1 | 1;
+  week: number;
+  cause: 'policy' | 'blocs';
+  outcome: 'settle' | 'breakaway' | 'split';
+  due?: number;
+}
+
+export interface PlayerPartyPolitics {
+  merger?: PartyMergerOffer;
+  dispute?: PartyFactionDispute;
+  nextMergerWeek?: number;
+  nextDisputeWeek?: number;
+  recentApproaches?: { partyId: number; week: number }[];
 }
 
 export interface BlocStatistics {
@@ -360,7 +391,7 @@ export interface AmbientSignals {
 }
 
 export interface PendingEventContext {
-  source: 'story' | 'crisis' | 'formation' | 'random';
+  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction';
   storyId?: string;
   storyTitle?: string;
   storyWeek?: number;
@@ -406,6 +437,7 @@ export interface GameState {
   pendingParties?: any[];
   coalitionState?: CoalitionState;
   incumbentGovernment?: string[];
+  incumbentCabinet?: Record<string, string[]>;
   campaignTerm?: number;
   completedCampaignWeeks?: number;
   governmentTenures?: GovernmentTenure[];
@@ -454,6 +486,7 @@ export interface GameState {
   /** Developing stories currently running. */
   activeStories?: RunningStory[];
   recentPartySplit?: { week: number; parent: string; parties: string[] };
+  playerPartyPolitics?: PlayerPartyPolitics;
   /** Week the next story should spawn. */
   nextStoryPoll?: number | null;
   /** Recently run story definition ids, most recent first. */

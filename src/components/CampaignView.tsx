@@ -14,6 +14,8 @@ import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicie
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { mergerPartners } from '@/lib/playerPartyPolitics';
+import MergerDialog from './MergerDialog';
 
 
 export default function CampaignView() {
@@ -25,6 +27,9 @@ export default function CampaignView() {
   const weeksUntilElection = Math.max(0, electionWeek - state.currentPoll);
   const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
+  const [showMergerDialog, setShowMergerDialog] = useState(false);
+  const merger = state.playerPartyPolitics?.merger;
+  const canExploreMerger = !merger && mergerPartners(state).length > 0;
   const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
   const canAnnounce = canQueueCampaignPolicy(state);
 
@@ -124,7 +129,7 @@ export default function CampaignView() {
               </div>
             )}
 
-            <NewsFeed />
+            <NewsFeed onReviewMerger={() => setShowMergerDialog(true)} />
             <LocalElectionsPanel />
 
             {/* Next Poll Button - Campaign HQ Style */}
@@ -225,10 +230,21 @@ export default function CampaignView() {
 
               {state.currentPoll > 0 && state.playerCandidate && (
                 <div className="mt-3 border-t border-slate-600 pt-3">
-                  <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
-                    onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
-                    Announce a policy
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
+                      onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
+                      Announce a policy
+                    </button>
+                    {(merger || (!currentEvent && canExploreMerger)) && (
+                      <button type="button" className="campaign-secondary" onClick={() => setShowMergerDialog(true)}>
+                        {merger?.stage === 'offered' ? 'Review merger offer' : merger ? 'Merger talks' : 'Explore a merger'}
+                      </button>
+                    )}
+                  </div>
+                  {merger && merger.stage !== 'offered' && <p role="status" className="mt-2 text-sm text-slate-300">
+                    {merger.stage === 'agreed' ? `Merger with ${merger.partnerParty} agreed for the next poll.`
+                      : `Merger proposal sent to ${merger.partnerParty}.`}
+                  </p>}
                   {queuedPolicy ? (
                     <p role="status" className="mt-2 text-sm text-slate-300">
                       Scheduled for {campaignDate(publicationWeek)} · {queuedPolicy.title}
@@ -249,6 +265,7 @@ export default function CampaignView() {
         <PolicyAnnouncementDialog publicationWeek={publicationWeek} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />
       )}
+      {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}
       <PollingGraphModal
           open={!!graphView}
           initialView={graphView}
