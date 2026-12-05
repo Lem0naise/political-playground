@@ -334,6 +334,8 @@ export interface StoryClimax {
   choiceAftermath?: StoryBeat[][];
 }
 
+export type PlaceTag = 'port' | 'housing' | 'industry' | 'border';
+
 export interface NewsStoryDefinition {
   id: string;
   /** Short display name used in the feed rail, e.g. 'Border Crisis'. */
@@ -343,6 +345,7 @@ export interface NewsStoryDefinition {
   countries?: string[];
   modern?: boolean;
   fixedVariables?: Record<string, string>;
+  placeTag?: PlaceTag;
   requires?: 'coalition' | 'pivotal-partner' | 'turnout-drop' | 'party-split';
   categories: PoliticalValueKey[];
   /** Variable keys frozen at spawn ({city}, {region}, {company}, …). */
@@ -492,6 +495,7 @@ export interface GameState {
   nextStoryPoll?: number | null;
   /** Recently run story definition ids, most recent first. */
   recentStoryIds?: string[];
+  recentStoryPlaces?: string[];
   /** Approval of the government of the day, 0–100. */
   governmentApproval?: number;
   /** Previous week's approval, for the ▲▼ delta. */

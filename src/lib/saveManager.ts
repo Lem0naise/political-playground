@@ -406,6 +406,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
             }))
             : [],
         nextStoryPoll: typeof base.nextStoryPoll === 'number' ? base.nextStoryPoll : STORY_FIRST_WEEK,
+        recentStoryPlaces: Array.isArray(base.recentStoryPlaces)
+            ? base.recentStoryPlaces.filter((place): place is string => typeof place === 'string' && !!place.trim()).slice(0, 6) : [],
         recentStoryIds: Array.isArray(base.recentStoryIds)
             ? (base.recentStoryIds as unknown[]).filter((id): id is string => typeof id === 'string')
             : [],

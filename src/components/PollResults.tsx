@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
 
@@ -14,18 +15,16 @@ interface PollResultsProps {
 export default function PollResults({ onViewGraph, canViewGraph, partyActions }: PollResultsProps) {
   const { state, actions } = useGame();
 
+  const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
+    <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Government history')}>
+      {getHeadOfGovernmentTitle(state.countryData)} history
+    </button>
+  ) : null;
+
   if (state.pollResults.length === 0) {
     return (
       <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-        <div className="mb-2 flex justify-end">
-          <button
-            type="button"
-            className="text-[10px] sm:text-xs font-semibold text-slate-300 border border-slate-500 rounded px-2 py-1 opacity-60 cursor-not-allowed"
-            disabled
-          >
-            View all graphs
-          </button>
-        </div>
+        {historyLink && <div className="mb-2 flex justify-end">{historyLink}</div>}
         <p className="text-slate-300 font-mono text-xs">Start the campaign to see polling.</p>
       </div>
     );
@@ -43,20 +42,12 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
 
   return (
     <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-      <div className="mb-2 flex justify-end">
-        <button
-          type="button"
-          onClick={() => onViewGraph('Party polling')}
-          disabled={!canViewGraph}
-          className={`text-[10px] sm:text-xs font-semibold rounded px-2 py-1 border transition-colors ${canViewGraph
-            ? 'border-slate-400 text-slate-100 hover:bg-slate-600/60'
-            : 'border-slate-600 text-slate-400 opacity-60 cursor-not-allowed'
-            }`}
-        >
-          View all graphs
+      <div className="mb-2 flex flex-wrap justify-end gap-2">
+        <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Party polling')}>
+          Polling graph
         </button>
+        {historyLink}
       </div>
-
 
       <div className="@container mb-3">
         <ol className="space-y-1">

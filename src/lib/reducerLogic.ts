@@ -405,6 +405,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let governmentShock = partyChange?.shock ?? 0;
   let headResignation: { party: string; leader: string } | undefined;
   let partyDissolutionNews: string[] = [];
+  const partyFormationNews: NewsItem[] = [];
   let splitNews: string[] = [];
   let recentPartySplit = state.recentPartySplit && nextPollNum - state.recentPartySplit.week <= 4
     ? state.recentPartySplit : undefined;
@@ -457,9 +458,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       if (formationResult.newCandidate) {
         activeCandidates.push(formationResult.newCandidate);
       }
-      if (formationResult.news.length > 0) {
-        partyDissolutionNews.push(...formationResult.news); // add to same news array for convenience
-      }
+      partyFormationNews.push(...formationResult.news.map((text, index) => newsItem(text, {
+        category: 'formation', priority: index === 0 ? 'critical' : 'high',
+        dateline: index === 0 ? formationResult.dateline : undefined,
+        detail: index === 0 ? formationResult.detail : undefined,
+      })));
     }
     // --- END: Check for New Party Formation ---
 
@@ -1046,7 +1049,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const pivotalPartner = governmentSupport > 50
     ? govPartiesLive.slice(1).find(party => governmentSupport - (newPreviousResults[party] ?? 0) <= 50)
     : undefined;
+  let recentStoryPlaces = state.recentStoryPlaces ?? [];
   const storyContext: StoryContext = {
+    recentPlaces: recentStoryPlaces,
     facts: {
       ...(recentPartySplit ? { split_parent: recentPartySplit.parent, split_parties: recentPartySplit.parties.join(' and ') } : {}),
       pivotal_partner: pivotalPartner,
@@ -1097,6 +1102,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       activeStories = [...activeStories, started.story];
       storyItems = [...storyItems, ...started.items];
       recentStoryIds = [definition.id, ...recentStoryIds].slice(0, 8);
+      const city = started.story.variables.city;
+      if (city) recentStoryPlaces = [city, ...recentStoryPlaces.filter(place => place !== city)].slice(0, 6);
       nextStoryPoll = nextPollNum + storyGap();
     } else {
       // Nothing eligible — try again next week rather than stalling for a full interval.
@@ -1234,6 +1241,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...(policyNews ? [policyNews] : []),
       ...(local.news ? [local.news] : []),
       ...partyStep.news,
+      ...partyFormationNews,
       ...(partyPolitics?.news ? [partyPolitics.news] : []),
       ...(state.pendingNews ?? []).map(item => ({ ...item })),
       ...splitNews.map(text => newsItem(text, { priority: 'critical', category: 'dissolution' })),
@@ -1298,6 +1306,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     playerPartyPolitics: partyPolitics?.politics ?? partyStep.politics,
     nextStoryPoll,
     recentStoryIds,
+    recentStoryPlaces,
     trendMomentum,
     // Only a standalone deck event resets the generic-event clock: a story climax
     // must not push the deck out of its own cadence.

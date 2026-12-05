@@ -1,4 +1,4 @@
-import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
+import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, PARTY_NAME_MAX_LENGTH, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
 
 import {
   BLOC_REACTION_TEMPLATES,
@@ -21,12 +21,14 @@ import {
   generateSplitNames,
   generateBreakawayName,
   generateNewPartyName,
+  issueLabel,
   generateDistinctColour,
   pickUniqueName,
   resolvePartyNameLexicon,
   type PartyNameContext,
 } from '@/lib/partyNames';
 
+import { pickLaunchPlace } from '@/lib/places';
 import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
 import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
 import type { BlocAnchors, BlocStatistics } from '@/types/game';
@@ -2244,7 +2246,6 @@ export function executePartySplit(
 
   const nameContext: PartyNameContext = {
     country,
-    eventVariables,
     used: new Set([...updatedCandidates.map(c => c.party), ...(playerSplit?.reservedNames ?? [])].map(name => name.toLowerCase())),
     parentName: candidate.party,
   };
@@ -2409,23 +2410,13 @@ export function checkForPartyMerger(
   const p2Poll = currentResults[p2.party] || p2.poll_percentage || 0;
 
   const lexicon = resolvePartyNameLexicon(country);
-  const names = generateMergedPartyNames(p1 as unknown as Party, p2 as unknown as Party, lexicon.nouns);
-  // `generateMergedPartyNames` returns [party1, party2, ...generated]. The old code
-  // took names[0], so AI mergers almost always kept party 1's name and the
-  // generated suggestions were never used.
-  const generatedNames = names.slice(2);
   const survivingLeader = p1Poll >= p2Poll ? p1 : p2;
-  const mergerNameContext: PartyNameContext = {
-    country,
-    eventVariables,
-    used: new Set(updatedCandidates.filter(c => c.id !== p1.id && c.id !== p2.id).map(c => c.party.toLowerCase())),
-  };
-  const mergedName = pickUniqueName(
-    mergerNameContext,
-    () => (Math.random() < MERGER_KEEP_NAME_CHANCE || generatedNames.length === 0
-      ? survivingLeader.party
-      : generatedNames[Math.floor(Math.random() * generatedNames.length)])
-  );
+  const used = new Set(updatedCandidates.map(party => party.party.toLowerCase()));
+  const generated = generateMergedPartyNames(p1, p2, lexicon.nouns).find(name =>
+    name.length <= PARTY_NAME_MAX_LENGTH && !used.has(name.toLowerCase()));
+  const absorption = Math.max(p1Poll, p2Poll) >= 1.4 * Math.min(p1Poll, p2Poll);
+  const mergedName = absorption && Math.random() < MERGER_KEEP_NAME_CHANCE
+    ? survivingLeader.party : generated ?? survivingLeader.party;
   return executePartyMerger(candidates, survivingLeader, survivingLeader === p1 ? p2 : p1,
     survivingLeader === p1 ? p1Poll : p2Poll, survivingLeader === p1 ? p2Poll : p1Poll, mergedName);
 }
@@ -2480,7 +2471,7 @@ export function checkForNewPartyFormation(
   eventVariables: any,
   country: string,
   countryData: Country
-): { newCandidate?: Candidate; news: string[] } {
+): { newCandidate?: Candidate; news: string[]; dateline?: string; detail?: string } {
   const news: string[] = [];
 
   // We only spawn 1 party per week maximum
@@ -2501,14 +2492,24 @@ export function checkForNewPartyFormation(
 
     const nameContext: PartyNameContext = {
       country,
-      eventVariables,
       used: new Set(candidates.map(c => c.party.toLowerCase())),
     };
     const newVals = buildEntrantPlatform(countryData, voterBloc, candidates);
-    const newPartyName = pickUniqueName(
-      nameContext,
-      () => generateNewPartyName(nameContext, newVals)
-    );
+    const weights = normalizedSalienceWeights(voterBloc.salience);
+    const axis = VALUES.reduce((best, key, index) =>
+      weights[index] * Math.abs(newVals[index] - countryData.vals[key]) > best.score
+        ? { index, score: weights[index] * Math.abs(newVals[index] - countryData.vals[key]) } : best, { index: 0, score: -1 });
+    const platform = { axisKey: VALUES[axis.index], direction: (newVals[axis.index] >= 0 ? 1 : -1) as 1 | -1 };
+    const launch = pickLaunchPlace(country, bloc.blocId);
+    const regional = /regional|autonom|separat|sovereignt/i.test(bloc.blocId);
+    const place = regional ? launch?.region ?? launch?.city : launch?.city;
+    const localCause = regional ? 'Local Voice' : launch?.tags.includes('housing') ? 'Housing'
+      : launch?.tags.includes('industry') ? 'Jobs' : launch?.tags.includes('port') ? 'Harbour' : 'Civic';
+    const newPartyName = pickUniqueName(nameContext, () => {
+      const name = generateNewPartyName(nameContext, platform, place, localCause);
+      return name.length <= PARTY_NAME_MAX_LENGTH && !nameContext.used.has(name.toLowerCase())
+        ? name : generateNewPartyName(nameContext, platform);
+    });
 
     const newLeaderName = generateLeaderName(eventVariables, country);
 
@@ -2532,14 +2533,24 @@ export function checkForNewPartyFormation(
       newLeaderName,
       blocName: bloc.blocName,
     };
-    news.push(fillHeadlineTemplate(
-      NEW_PARTY_TEMPLATES[Math.floor(Math.random() * NEW_PARTY_TEMPLATES.length)],
-      templateVars
-    ));
+    news.push(launch
+      ? `${newLeaderName} launches ${newPartyName} in ${launch.city}`
+      : fillHeadlineTemplate(NEW_PARTY_TEMPLATES[Math.floor(Math.random() * NEW_PARTY_TEMPLATES.length)], templateVars));
     for (const reaction of pickDistinctTemplates(NEW_PARTY_REACTION_TEMPLATES, 2)) {
       news.push(fillHeadlineTemplate(reaction, templateVars));
     }
-    return { newCandidate, news };
+    const reason = underRepresented
+      ? `No party drew even ${NEW_PARTY_MAX_LEADING_SHARE}% of ${bloc.blocName} voters in the latest poll.`
+      : `Turnout among ${bloc.blocName} voters was below ${NEW_PARTY_MIN_TURNOUT * 100}%.`;
+    const localDetail = launch
+      ? regional ? `Local organisers in ${launch.city} are calling for more say over regional services.`
+        : localCause === 'Housing' ? `Housing campaigners in ${launch.city} want rents and new homes on the national agenda.`
+        : localCause === 'Jobs' ? `Workplace organisers in ${launch.city} want investment and secure jobs on the national agenda.`
+        : localCause === 'Harbour' ? `Dockworkers in ${launch.city} want a say in decisions over their waterfront.`
+        : `Local organisers in ${launch.city} want a seat at the national table.`
+      : `The new party is campaigning on ${issueLabel(platform.axisKey)}.`;
+    return { newCandidate, news, detail: `${localDetail} ${reason}`,
+      dateline: launch?.city };
   }
 
   return { news };

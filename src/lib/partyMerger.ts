@@ -285,12 +285,12 @@ function longestWord(words: string[]): string | null {
  * Produces up to 10 varied, realistic names seeded from averaged political values
  * and actual word combinations from both party names.
  */
-export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[], random = Math.random): string[] {
+export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[], random = Math.random, platform?: readonly number[]): string[] {
   const structuralNouns = nouns && nouns.length > 0 ? nouns : STRUCTURAL_SUFFIXES;
   const avgVals: Record<string, number> = {};
   const first = axisValues(party1);
   const second = axisValues(party2);
-  VALUES.forEach((key, index) => { avgVals[key] = (first[index] + second[index]) / 2; });
+  VALUES.forEach((key, index) => { avgVals[key] = platform?.[index] ?? (first[index] + second[index]) / 2; });
 
   const ranked = VALUES
     .map(key => ({ key, abs: Math.abs(avgVals[key] ?? 0) }))
@@ -333,7 +333,7 @@ export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: s
 
   if (lw1 && lw2 && lw1.toLowerCase() !== lw2.toLowerCase()) {
     // Direct combination: "Liberal Democrats"
-    suggestions.push(`${lw1} ${lw2}`);
+    suggestions.unshift(`${lw1} and ${lw2} ${suffix}`);
     // With suffix: "Liberal Democrats Alliance"
     if (!lw2.toLowerCase().endsWith('s')) {
       suggestions.push(`${lw1} ${lw2} ${suffix}`);

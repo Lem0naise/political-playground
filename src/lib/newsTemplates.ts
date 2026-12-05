@@ -998,7 +998,6 @@ export const PARTY_BREAKAWAY_REACTION_TEMPLATES = [
   "REACTION: {leadPartyLeader} calls {breakaway} a distraction as {leader} rallies support",
   "FALLOUT: the row over {issue} raises questions about {oldParty}'s internal discipline",
   "INSIGHT: the {wing} wing now has a leader and a party of its own",
-  "POLLING: early numbers suggest {breakaway} takes more from {oldParty} than from anyone else",
 ];
 
 export const NEW_PARTY_TEMPLATES = [
@@ -1014,8 +1013,7 @@ export const NEW_PARTY_REACTION_TEMPLATES = [
   "ANALYSIS: {newPartyName} could draw votes from across the spectrum if {newLeaderName} gains traction",
   "REACTION: established parties dismiss {newPartyName} as a protest vote — privately, some are worried",
   "INSIGHT: the rise of {newPartyName} signals discontent among {blocName} voters",
-  "FALLOUT: {newLeaderName}'s {newPartyName} may struggle for ballot access in key regions",
-  "POLLING: {newPartyName} starts from nothing, but its target voters are the least loyal in the electorate",
+  "FALLOUT: {newLeaderName}'s {newPartyName} must build an organisation before election day",
 ];
 
 export const PARTY_MERGER_TEMPLATES = [

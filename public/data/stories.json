@@ -467,6 +467,7 @@
     },
     {
       "id": "plant_closure",
+      "placeTag": "industry",
       "title": "Factory Closures",
       "kind": "economy",
       "role": "any",
@@ -3858,6 +3859,8 @@
     },
     {
       "id": "port_deadline",
+      "placeTag": "port",
+      "modern": true,
       "title": "The port deadline",
       "kind": "economy",
       "role": "any",
@@ -3865,13 +3868,12 @@
         "soc_cap"
       ],
       "variables": [
-        "company",
         "city"
       ],
       "beats": [
         {
           "headlines": [
-            "{company} freezes hiring at the docks in {city}"
+            "Terminal operator freezes hiring at the docks in {city}"
           ]
         },
         {
@@ -3897,10 +3899,10 @@
           "description": "A port operator wants a public loan before it commits to keeping its terminal open. The land lease has little resale value, so the public could lose most of the loan if the operator leaves anyway.",
           "choices": [
             {
-              "text": "Back a plan to offer the loan on condition that {company} guarantees jobs and keeps the terminal open.",
-              "governmentText": "Offer the loan on condition that {company} guarantees jobs and keeps the terminal open.",
-              "oppositionText": "Press ministers to offer the loan on condition that {company} guarantees jobs and keeps the terminal open.",
-              "challengerText": "Campaign for a plan to offer the loan on condition that {company} guarantees jobs and keeps the terminal open.",
+              "text": "Back a plan to offer the loan on condition that the operator guarantees jobs and keeps the terminal open.",
+              "governmentText": "Offer the loan on condition that the operator guarantees jobs and keeps the terminal open.",
+              "oppositionText": "Press ministers to offer the loan on condition that the operator guarantees jobs and keeps the terminal open.",
+              "challengerText": "Campaign for a plan to offer the loan on condition that the operator guarantees jobs and keeps the terminal open.",
               "effect": {
                 "soc_cap": -4
               },
@@ -4105,6 +4107,7 @@
     },
     {
       "id": "rent_tribunal",
+      "placeTag": "housing",
       "title": "The rent tribunal",
       "kind": "economy",
       "role": "any",

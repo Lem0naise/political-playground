@@ -59,7 +59,7 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
   tenures.forEach((entry, index) => {
     const group = administrations.at(-1);
     const previous = group?.at(-1)?.entry;
-    if (group && entry.head && previous?.head && previous.term === entry.term && holderKey(previous.head.name) === holderKey(entry.head.name)
+    if (group && entry.head && previous?.head && holderKey(previous.head.name) === holderKey(entry.head.name)
       && previous.caretaker === entry.caretaker) {
       group.push({ entry, index });
     } else {
@@ -71,10 +71,23 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
 
   if (!tenures.length && !electionDates.size) return <p className="mt-4 text-slate-300">No governments recorded yet.</p>;
 
+  const elections = Array.from(electionDates, ([term, week]) => ({ type: 'election' as const, term, week }));
+  const insideAdministration = (term: number, group: typeof administrations[number]) =>
+    group[0].entry.term <= term && term < group.at(-1)!.entry.term;
   const timeline = [
-    ...administrations.map(group => ({ type: 'government' as const, term: group[0].entry.term, group })),
-    ...Array.from(electionDates, ([term, week]) => ({ type: 'election' as const, term, week })),
-  ].reverse().sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
+    ...[...administrations].reverse().map(group => ({ type: 'government' as const, term: group.at(-1)!.entry.term, group })),
+    ...elections.filter(election => !administrations.some(group => insideAdministration(election.term, group))),
+  ].sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
+
+  function electionDivider({ term, week }: typeof elections[number]) {
+    return (
+      <li key={`election:${term}`} className="flex items-center gap-3 py-2 text-xs font-semibold text-amber-200">
+        <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
+        <span>Election{week !== undefined && ` · ${campaignDate(week)}`}</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
+      </li>
+    );
+  }
 
   function dot(colour?: string, large = false) {
     return <span aria-hidden="true"
@@ -86,19 +99,17 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
     <section className="mt-5 max-w-3xl" aria-label="Government timeline">
       <ol className="space-y-2">
         {timeline.map(item => {
-          if (item.type === 'election') return (
-            <li key={`election:${item.term}`} className="flex items-center gap-3 py-2 text-xs font-semibold text-amber-200">
-              <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
-              <span>Election{item.week !== undefined && ` · ${campaignDate(item.week)}`}</span>
-              <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
-            </li>
-          );
+          if (item.type === 'election') return electionDivider(item);
           const { group } = item;
           const { entry, index } = group.at(-1)!;
           const current = index === tenures.length - 1;
           const lead = entry.head?.party ?? entry.parties[0];
           const heading = entry.head?.name ?? (entry.caretaker ? 'Caretaker administration' : lead ?? 'Government');
           const weeks = group.reduce((total, record) => total + weeksInOffice(record.entry, record.index), 0);
+          const cabinetTimeline = [
+            ...[...group].reverse().map(record => ({ type: 'cabinet' as const, term: record.entry.term, ...record })),
+            ...elections.filter(election => insideAdministration(election.term, group)),
+          ].sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
           return <li key={group[0].index} className="relative ml-2 border-l border-slate-700 pb-3 pl-5">
             <span className="absolute -left-2 top-1">{dot(lead ? entry.partyColours?.[lead] ?? liveColours.get(lead) : undefined, true)}</span>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -106,7 +117,9 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
               <p className="text-xs text-slate-400">{current && <span className="mr-2 text-amber-200">Current</span>}{duration(weeks)}</p>
             </div>
             <ol className={group.length > 1 ? 'ml-1 mt-2 border-l border-slate-600 pl-3' : 'mt-2'}>
-              {[...group].reverse().map(({ entry: cabinet, index: cabinetIndex }) => {
+              {cabinetTimeline.map(item => {
+                if (item.type === 'election') return electionDivider(item);
+                const { entry: cabinet, index: cabinetIndex } = item;
                 return <li key={cabinetIndex}>
                   <details className="group rounded hover:bg-slate-800/50">
                     <summary className="cursor-pointer py-2 text-sm text-slate-200">

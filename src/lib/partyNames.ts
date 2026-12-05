@@ -126,13 +126,13 @@ const WING_LABELS: Record<PoliticalValueKey, [string, string]> = {
   env_eco: ['Green', 'Growth'],
   soc_cap: ['Social', 'Free-Market'],
   pac_mil: ['Peace', 'Defence'],
-  auth_ana: ['Liberty', 'Order'],
+  auth_ana: ['Order', 'Liberty'],
   rel_sec: ['Faith', 'Secular'],
 };
 
 const ISSUE_LABELS: Record<PoliticalValueKey, string> = {
   prog_cons: 'social policy',
-  nat_glob: 'Europe and immigration',
+  nat_glob: 'foreign relations and immigration',
   env_eco: 'energy and the environment',
   soc_cap: 'the economy',
   pac_mil: 'defence',
@@ -153,7 +153,6 @@ export function issueLabel(axis: PoliticalValueKey): string {
 
 export interface PartyNameContext {
   country: string;
-  eventVariables?: { countrySpecific?: Record<string, Record<string, string[]>>; generic?: Record<string, string[]> } | null;
   /** Lowercase names already in play (or reserved, e.g. the splitting parent). */
   used: Set<string>;
   parentName?: string;
@@ -172,30 +171,15 @@ function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function unique<T>(arr: T[]): T[] {
-  return [...new Set(arr)];
-}
-
-/** Drops repeated words, collapses whitespace, caps length at a word boundary. */
 function cleanName(name: string): string {
-  const words = name.trim().replace(/[.,;:]+$/g, '').split(/\s+/).filter(Boolean);
-  const deduped: string[] = [];
-  for (const word of words) {
-    if (deduped.length > 0 && deduped[deduped.length - 1].toLowerCase() === word.toLowerCase()) continue;
-    // Never repeat a word anywhere in the name ("Civic Civic Alliance").
-    if (deduped.some(w => w.toLowerCase() === word.toLowerCase())) continue;
-    deduped.push(word);
-  }
-  let out = deduped.join(' ');
-  if (out.length > PARTY_NAME_MAX_LENGTH) {
-    const trimmed: string[] = [];
-    for (const word of deduped) {
-      if ([...trimmed, word].join(' ').length > PARTY_NAME_MAX_LENGTH) break;
-      trimmed.push(word);
-    }
-    out = trimmed.length > 0 ? trimmed.join(' ') : out.slice(0, PARTY_NAME_MAX_LENGTH);
-  }
-  return out;
+  const words = name.trim().normalize('NFC').replace(/[.,;:]+$/g, '').split(/\s+/);
+  const seen = new Set<string>();
+  return words.filter(word => {
+    const key = word.toLowerCase();
+    if (!word || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).join(' ');
 }
 
 /** Meaningful words of a party name ("Civic Democratic Party" → ["Civic", "Democratic"]). */
@@ -211,39 +195,28 @@ export function coreWordsOf(name: string): string[] {
     });
 }
 
-function placePool(ctx: PartyNameContext): { prefix: string[]; phrase: string[] } {
-  const vars = ctx.eventVariables;
-  const countryVars = vars?.countrySpecific?.[ctx.country] ?? {};
-  const regions = unique([...(countryVars.region ?? []), ...(vars?.generic?.region ?? [])]);
-  const cities = unique([...(countryVars.city ?? []), ...(vars?.generic?.city ?? [])]);
-  return {
-    // "North Green Union" works, "the Midlands Party" does not: only bare names
-    // go in prefix position.
-    prefix: unique([...regions.filter(place => !/^the\s/i.test(place)), ...cities]).filter(p => p.length > 2),
-    // "Party for Pune" and "Movement for the Midlands" both read correctly; a bare
-    // region noun after "for" ("for North") does not.
-    phrase: unique([...regions.filter(place => /^the\s/i.test(place)), ...cities]).filter(p => p.length > 2),
-  };
-}
-
 /**
  * Returns a name not already used. Retries the composition (so a small lexicon
  * still yields distinct names) and only then falls back to a numeric suffix.
  */
-export function pickUniqueName(ctx: PartyNameContext, compose: () => string, attempts: number = 8): string {
+export function pickUniqueName(ctx: PartyNameContext, compose: () => string, fallbackName = 'New Political Alliance'): string {
+  const attempts = 8;
   for (let i = 0; i < attempts; i++) {
     const candidate = cleanName(compose());
-    if (!candidate) continue;
+    if (!candidate || candidate.length > PARTY_NAME_MAX_LENGTH) continue;
     const key = candidate.toLowerCase();
     if (ctx.used.has(key)) continue;
     if (ctx.parentName && key === ctx.parentName.toLowerCase()) continue;
     ctx.used.add(key);
     return candidate;
   }
-  const base = cleanName(compose()) || 'New Party';
+  const fallback = cleanName(compose());
+  const base = fallback.length && fallback.length <= PARTY_NAME_MAX_LENGTH - 6 ? fallback : fallbackName;
   let suffix = 2;
   let candidate = base;
-  while (ctx.used.has(candidate.toLowerCase())) candidate = `${base} (${suffix++})`;
+  while (ctx.used.has(candidate.toLowerCase()) || candidate.toLowerCase() === ctx.parentName?.toLowerCase()) {
+    candidate = `${base} (${suffix++})`;
+  }
   ctx.used.add(candidate.toLowerCase());
   return candidate;
 }
@@ -263,27 +236,25 @@ export interface SplitNames {
   wing: string;
 }
 
-function mantleName(lexicon: PartyNameLexicon, core: string): string {
-  const noun = pick(lexicon.nouns);
-  const strategies = [
-    () => `${core} ${noun}`,
-    () => `${core} ${pick(lexicon.nouns)}`,
-    () => `${pick(lexicon.modifiers)} ${noun}`,
-  ];
-  return pick(strategies)();
+const ISSUE_NAMES: Record<PoliticalValueKey, [string[], string[]]> = {
+  prog_cons: [['Equal Rights', 'Social Reform', 'Progressive'], ['Tradition', 'Family Values', 'Conservative']],
+  nat_glob: [['Sovereignty', 'Self-Government', 'National Independence'], ['International Cooperation', 'Open Society', 'Internationalist']],
+  env_eco: [['Clean Industry', 'Climate Action', 'Green'], ['Jobs and Growth', 'Industrial Development', 'Enterprise']],
+  soc_cap: [['Pensions and Solidarity', 'Workers’ Rights', 'Social Justice'], ['Free Enterprise', 'Fiscal Reform', 'Free-Market']],
+  pac_mil: [['Peace and Disarmament', 'Peace', 'Neutrality'], ['National Defence', 'Security', 'Preparedness']],
+  auth_ana: [['Law and Order', 'Public Order', 'Civic Duty'], ['Civil Liberties', 'Democratic Reform', 'Liberty']],
+  rel_sec: [['Faith and Community', 'Faith', 'Religious Freedom'], ['Secular Reform', 'Secular', 'Freedom of Conscience']],
+};
+
+function issueNames(fracture: FractureAxis) {
+  return ISSUE_NAMES[fracture.axisKey][fracture.direction < 0 ? 0 : 1];
 }
 
-function rebelName(ctx: PartyNameContext, lexicon: PartyNameLexicon, wing: string): string {
-  const { prefix, phrase } = placePool(ctx);
+function issuePartyName(lexicon: PartyNameLexicon, fracture: FractureAxis) {
+  const themes = issueNames(fracture);
+  const theme = pick(themes);
   const noun = pick(lexicon.nouns);
-  const strategies: Array<() => string> = [
-    () => `${wing} ${noun}`,
-    () => `${wing} ${pick(lexicon.nouns)}`,
-    () => `${pick(lexicon.modifiers)} ${noun}`,
-  ];
-  if (prefix.length > 0) strategies.push(() => `${pick(prefix)} ${wing} ${noun}`);
-  if (phrase.length > 0) strategies.push(() => `${noun} for ${pick(phrase)}`);
-  return pick(strategies)();
+  return theme.includes(' and ') && Math.random() < 0.5 ? theme : `${theme} ${noun}`;
 }
 
 export function generateSplitNames(
@@ -298,8 +269,15 @@ export function generateSplitNames(
   const issue = issueLabel(fracture.axisKey);
 
   const withParent = { ...ctx, parentName };
-  const mantle = pickUniqueName(withParent, () => mantleName(lexicon, core));
-  const rebel = pickUniqueName(withParent, () => rebelName(withParent, lexicon, wing));
+  const shortCore = coreWords.find(word => word.length <= 17);
+  const mantleBase = shortCore ? `Renewed ${shortCore}` : 'Renewed Alliance';
+  const mantle = pickUniqueName(withParent, () => {
+    const noun = pick(lexicon.nouns);
+    const options = [`Renewed ${core} ${noun}`, `${core} ${noun}`, `${shortCore ?? core} ${noun}`, `Renewed ${parentName}`];
+    const valid = options.filter(name => name.length <= PARTY_NAME_MAX_LENGTH);
+    return valid.length ? pick(valid) : mantleBase;
+  }, mantleBase);
+  const rebel = pickUniqueName(withParent, () => issuePartyName(lexicon, fracture));
   return { mantle, rebel, issue, wing };
 }
 
@@ -312,60 +290,20 @@ export function generateBreakawayName(
   const wing = wingLabel(fracture.axisKey, fracture.direction);
   const issue = issueLabel(fracture.axisKey);
   const withParent = { ...ctx, parentName };
-  const name = pickUniqueName(withParent, () => rebelName(withParent, lexicon, wing));
+  const name = pickUniqueName(withParent, () => issuePartyName(lexicon, fracture));
   return { name, issue, wing };
 }
 
-/** Ideological adjective for a party whose values are known. */
-function dominantAxis(vals: number[] | PoliticalValuesLike): { axisKey: PoliticalValueKey; direction: 1 | -1 } {
-  let bestIndex = 0;
-  let bestMagnitude = -1;
-  for (let i = 0; i < VALUES.length; i++) {
-    const value = Math.abs((vals as number[])[i] ?? 0);
-    if (value > bestMagnitude) {
-      bestMagnitude = value;
-      bestIndex = i;
-    }
-  }
-  const value = (vals as number[])[bestIndex] ?? 0;
-  return {
-    axisKey: VALUES[bestIndex],
-    direction: (value === 0 ? 1 : (value > 0 ? 1 : -1)) as 1 | -1,
-  };
-}
-
-type PoliticalValuesLike = Partial<Record<PoliticalValueKey, number>>;
-
 export function generateNewPartyName(
-  ctx: PartyNameContext,
-  vals: number[] | PoliticalValuesLike
+  ctx: PartyNameContext, platform: FractureAxis, place?: string, localCause?: string,
 ): string {
   const lexicon = resolvePartyNameLexicon(ctx.country);
-  const dominant = dominantAxis(vals);
-  const wing = wingLabel(dominant.axisKey, dominant.direction);
-  const { prefix, phrase } = placePool(ctx);
-  const noun = pick(lexicon.nouns);
-  const themes = lexicon.themes.length >= 2 ? lexicon.themes : FALLBACK_LEXICON.themes;
-
-  const strategies: Array<() => string> = [
-    () => `${wing} ${noun}`,
-    () => `${pick(lexicon.modifiers)} ${noun}`,
-    () => `${pick(lexicon.modifiers)} ${wing} ${pick(lexicon.nouns)}`,
-  ];
-  if (prefix.length > 0) strategies.push(() => `${pick(prefix)} ${noun}`);
-  if (phrase.length > 0) strategies.push(() => `${noun} for ${pick(phrase)}`);
-  if (themes.length >= 2) {
-    // Two *distinct* themes; picking the same one twice leaves "Country and" after dedupe.
-    strategies.push(() => {
-      const first = pick(themes);
-      const rest = themes.filter(theme => theme !== first);
-      return `${first} and ${pick(rest)}`;
-    });
+  if (place && localCause) {
+    const noun = pick(lexicon.nouns);
+    if (place.startsWith('the ')) return `${localCause} ${noun} for ${place}`;
+    return `${place} ${localCause} ${noun}`;
   }
-  if (lexicon.legacy.length > 0) strategies.push(() => pick(lexicon.legacy));
-
-  // The bloc is named in the news copy, not in the party's name.
-  return cleanName(pick(strategies)());
+  return issuePartyName(lexicon, platform);
 }
 
 // ─── Colours ─────────────────────────────────────────────────────────────────

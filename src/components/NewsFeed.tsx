@@ -19,7 +19,7 @@ function NewsCard({ item, onReviewMerger }: { item: NewsItem; onReviewMerger?: (
   const badge = getPriorityBadge(item.priority);
   const isOutcome = item.category === 'outcome';
   const showDetail = item.category === 'local-election' || item.category === 'ambient' || item.category === 'story'
-    || item.category === 'merger' || item.category === 'split' || isOutcome;
+    || item.category === 'formation' || item.category === 'merger' || item.category === 'split' || isOutcome;
 
   return (
     <article
@@ -93,6 +93,10 @@ function NewsCard({ item, onReviewMerger }: { item: NewsItem; onReviewMerger?: (
               </span>
             )}
           </div>
+        )}
+
+        {item.dateline && (
+          <p className="mb-1 text-[9px] font-bold uppercase tracking-wider opacity-75">{item.dateline}</p>
         )}
 
         <p

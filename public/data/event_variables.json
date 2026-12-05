@@ -204,7 +204,7 @@
         "Parliament's watchdog"
       ],
       "region": [
-        "North",
+        "Northern England",
         "the Midlands",
         "London",
         "Scotland",
@@ -221,7 +221,14 @@
         "Cardiff",
         "Belfast",
         "Liverpool",
-        "Edinburgh"
+        "Edinburgh",
+        "Leeds",
+        "Bristol",
+        "Newcastle upon Tyne",
+        "Sheffield",
+        "Norwich",
+        "Swansea",
+        "Aberdeen"
       ],
       "foreign_country": [
         "European Union",
@@ -285,7 +292,6 @@
         "Ravna Skrad",
         "Vijrje",
         "Novi Otonik",
-        "Sinj",
         "Polograd"
       ],
       "foreign_country": [
@@ -354,7 +360,13 @@
         "Limerick",
         "Waterford",
         "Derry",
-        "Kilkenny"
+        "Kilkenny",
+        "Drogheda",
+        "Dundalk",
+        "Sligo",
+        "Wexford",
+        "Athlone",
+        "Tralee"
       ],
       "foreign_country": [
         "European Union",
@@ -424,7 +436,11 @@
         "J\u00f5hvi",
         "Kuressaare",
         "V\u00f5ru",
-        "Haapsalu"
+        "Haapsalu",
+        "Viljandi",
+        "Valga",
+        "Paide",
+        "Sillam\u00e4e"
       ],
       "foreign_country": [
         "Russia",
@@ -495,7 +511,12 @@
         "Port Elizabeth",
         "Bloemfontein",
         "Polokwane",
-        "Nelspruit"
+        "Nelspruit",
+        "George",
+        "Kimberley",
+        "East London",
+        "Richards Bay",
+        "Pietermaritzburg"
       ],
       "foreign_country": [
         "China",
@@ -561,7 +582,16 @@
         "Detroit",
         "San Francisco",
         "Atlanta",
-        "Seattle"
+        "Seattle",
+        "Boston",
+        "Baltimore",
+        "Cleveland",
+        "Pittsburgh",
+        "Minneapolis",
+        "New Orleans",
+        "Portland",
+        "Phoenix",
+        "Philadelphia"
       ],
       "foreign_country": [
         "China",
@@ -614,7 +644,14 @@
         "Cologne",
         "Stuttgart",
         "Dresden",
-        "Leipzig"
+        "Leipzig",
+        "Bremen",
+        "Dortmund",
+        "Essen",
+        "Hanover",
+        "Kiel",
+        "Rostock",
+        "Nuremberg"
       ],
       "foreign_country": [
         "European Union",
@@ -669,7 +706,13 @@
         "Bordeaux",
         "Strasbourg",
         "Lille",
-        "Corsica"
+        "Nantes",
+        "Rennes",
+        "Rouen",
+        "Le Havre",
+        "Grenoble",
+        "Montpellier",
+        "Ajaccio"
       ],
       "foreign_country": [
         "European Union",
@@ -703,7 +746,12 @@
         "Salzburg",
         "Innsbruck",
         "Klagenfurt",
-        "Bregenz"
+        "Bregenz",
+        "Sankt P\u00f6lten",
+        "Wels",
+        "Villach",
+        "Dornbirn",
+        "Wiener Neustadt"
       ],
       "foreign_country": [
         "European Union",
@@ -756,7 +804,14 @@
         "Ottawa",
         "Edmonton",
         "Quebec City",
-        "Winnipeg"
+        "Winnipeg",
+        "Halifax",
+        "Hamilton",
+        "Saskatoon",
+        "Regina",
+        "Victoria",
+        "St. John\u2019s",
+        "Moncton"
       ],
       "foreign_country": [
         "United States",
@@ -809,7 +864,14 @@
         "Adelaide",
         "Canberra",
         "Gold Coast",
-        "Darwin"
+        "Darwin",
+        "Hobart",
+        "Newcastle",
+        "Wollongong",
+        "Geelong",
+        "Townsville",
+        "Cairns",
+        "Ballarat"
       ],
       "foreign_country": [
         "China",
@@ -860,7 +922,14 @@
         "Hangzhou",
         "Chengdu",
         "Wuhan",
-        "Nanjing"
+        "Nanjing",
+        "Xiamen",
+        "Qingdao",
+        "Xi\u2019an",
+        "Harbin",
+        "Dalian",
+        "Kunming",
+        "Ningbo"
       ],
       "foreign_country": [
         "United States",
@@ -923,7 +992,15 @@
         "Ahmedabad",
         "Pune",
         "Surat",
-        "Jaipur"
+        "Jaipur",
+        "Lucknow",
+        "Kochi",
+        "Nagpur",
+        "Guwahati",
+        "Bhopal",
+        "Patna",
+        "Indore",
+        "Visakhapatnam"
       ],
       "foreign_country": [
         "Pakistan",
@@ -974,7 +1051,9 @@
         "the Far East",
         "Central Russia",
         "the Arctic Circle",
-        "the Volga Region"
+        "the Volga Region",
+        "the Moscow region",
+        "Leningrad Oblast"
       ],
       "city": [
         "Moscow",
@@ -985,7 +1064,14 @@
         "Nizhny Novgorod",
         "Chelyabinsk",
         "Vladivostok",
-        "Samara"
+        "Samara",
+        "Perm",
+        "Ufa",
+        "Omsk",
+        "Murmansk",
+        "Kaliningrad",
+        "Volgograd",
+        "Rostov-on-Don"
       ],
       "foreign_country": [
         "United States",
@@ -1045,7 +1131,14 @@
         "Fukuoka",
         "Sapporo",
         "Hiroshima",
-        "Sendai"
+        "Sendai",
+        "Kobe",
+        "Kitakyushu",
+        "Niigata",
+        "Kumamoto",
+        "Naha",
+        "Kanazawa",
+        "Nagasaki"
       ],
       "foreign_country": [
         "United States",
@@ -1103,7 +1196,14 @@
         "Fortaleza",
         "Curitiba",
         "Recife",
-        "Porto Alegre"
+        "Porto Alegre",
+        "Manaus",
+        "Bel\u00e9m",
+        "Florian\u00f3polis",
+        "Goi\u00e2nia",
+        "Vit\u00f3ria",
+        "Santos",
+        "Natal"
       ],
       "foreign_country": [
         "Argentina",
@@ -1157,7 +1257,14 @@
         "Genoa",
         "Bologna",
         "Florence",
-        "Venice"
+        "Venice",
+        "Bari",
+        "Trieste",
+        "Cagliari",
+        "Modena",
+        "Parma",
+        "Perugia",
+        "Taranto"
       ],
       "foreign_country": [
         "European Union",
@@ -1209,7 +1316,14 @@
         "M\u00e1laga",
         "Murcia",
         "Palma",
-        "Bilbao"
+        "Bilbao",
+        "Vigo",
+        "A Coru\u00f1a",
+        "Granada",
+        "C\u00e1diz",
+        "Santander",
+        "Alicante",
+        "Las Palmas"
       ],
       "foreign_country": [
         "European Union",
@@ -1257,7 +1371,13 @@
         "La Plata",
         "San Miguel de Tucum\u00e1n",
         "Mar del Plata",
-        "Salta"
+        "Salta",
+        "Santa Fe",
+        "Bah\u00eda Blanca",
+        "Neuqu\u00e9n",
+        "Comodoro Rivadavia",
+        "Posadas",
+        "Ushuaia"
       ],
       "foreign_country": [
         "Brazil",
@@ -1301,7 +1421,13 @@
         "La Serena",
         "Antofagasta",
         "Temuco",
-        "Vi\u00f1a del Mar"
+        "Vi\u00f1a del Mar",
+        "Iquique",
+        "Puerto Montt",
+        "Valdivia",
+        "Punta Arenas",
+        "Talca",
+        "Arica"
       ],
       "foreign_country": [
         "Argentina",
@@ -1345,7 +1471,14 @@
         "Puebla",
         "Tijuana",
         "Le\u00f3n",
-        "Ciudad Ju\u00e1rez"
+        "Ciudad Ju\u00e1rez",
+        "M\u00e9rida",
+        "Veracruz",
+        "Quer\u00e9taro",
+        "Chihuahua",
+        "Oaxaca",
+        "Tampico",
+        "Toluca"
       ],
       "foreign_country": [
         "United States",
@@ -1392,7 +1525,14 @@
         "Li\u00e8ge",
         "Bruges",
         "Namur",
-        "Leuven"
+        "Leuven",
+        "Ostend",
+        "Mechelen",
+        "Kortrijk",
+        "Hasselt",
+        "Mons",
+        "Tournai",
+        "Eupen"
       ],
       "foreign_country": [
         "France",
@@ -1441,7 +1581,14 @@
         "Eindhoven",
         "Tilburg",
         "Groningen",
-        "Almere"
+        "Almere",
+        "Maastricht",
+        "Leeuwarden",
+        "Middelburg",
+        "Delft",
+        "Nijmegen",
+        "Breda",
+        "Zwolle"
       ],
       "foreign_country": [
         "Germany",
@@ -1486,7 +1633,13 @@
         "Pozna\u0144",
         "Gda\u0144sk",
         "Szczecin",
-        "Bydgoszcz"
+        "Bydgoszcz",
+        "Gdynia",
+        "Katowice",
+        "Lublin",
+        "Rzesz\u00f3w",
+        "Bia\u0142ystok",
+        "Olsztyn"
       ],
       "foreign_country": [
         "Germany",
@@ -1534,7 +1687,13 @@
         "Uppsala",
         "V\u00e4ster\u00e5s",
         "\u00d6rebro",
-        "Link\u00f6ping"
+        "Link\u00f6ping",
+        "Lund",
+        "Helsingborg",
+        "Ume\u00e5",
+        "Lule\u00e5",
+        "Sundsvall",
+        "Visby"
       ],
       "foreign_country": [
         "Finland",
@@ -1565,11 +1724,18 @@
         "Orkla"
       ],
       "region": [
-        "the fjords",
-        "the Arctic North",
-        "Eastern Plains",
-        "Southern Coast",
-        "the Highlands"
+        "Oslo",
+        "Vestland",
+        "Tr\u00f8ndelag",
+        "Rogaland",
+        "Agder",
+        "Nordland",
+        "Troms",
+        "\u00d8stfold",
+        "Telemark",
+        "M\u00f8re og Romsdal",
+        "Finnmark",
+        "Buskerud"
       ],
       "city": [
         "Oslo",
@@ -1578,7 +1744,14 @@
         "Stavanger",
         "Drammen",
         "Fredrikstad",
-        "Troms\u00f8"
+        "Troms\u00f8",
+        "Kristiansand",
+        "Bod\u00f8",
+        "\u00c5lesund",
+        "Arendal",
+        "Skien",
+        "Sarpsborg",
+        "Alta"
       ],
       "foreign_country": [
         "Sweden",
@@ -1621,7 +1794,13 @@
         "Vantaa",
         "Oulu",
         "Turku",
-        "Jyv\u00e4skyl\u00e4"
+        "Jyv\u00e4skyl\u00e4",
+        "Rovaniemi",
+        "Vaasa",
+        "Joensuu",
+        "Kuopio",
+        "Lahti",
+        "Kotka"
       ],
       "foreign_country": [
         "Sweden",
@@ -1665,7 +1844,13 @@
         "Aalborg",
         "Esbjerg",
         "Randers",
-        "Kolding"
+        "Kolding",
+        "Helsing\u00f8r",
+        "Roskilde",
+        "Vejle",
+        "Horsens",
+        "Svendborg",
+        "R\u00f8nne"
       ],
       "foreign_country": [
         "Germany",
@@ -1708,7 +1893,13 @@
         "Heraklion",
         "Larissa",
         "Volos",
-        "Ioannina"
+        "Ioannina",
+        "Kalamata",
+        "Chania",
+        "Kavala",
+        "Alexandroupoli",
+        "Kozani",
+        "Rethymno"
       ],
       "foreign_country": [
         "Turkey",
@@ -1754,7 +1945,13 @@
         "Antalya",
         "Adana",
         "Konya",
-        "Gaziantep"
+        "Gaziantep",
+        "Trabzon",
+        "Samsun",
+        "Edirne",
+        "Eski\u015fehir",
+        "Mersin",
+        "Diyarbak\u0131r"
       ],
       "foreign_country": [
         "Greece",
@@ -1799,7 +1996,13 @@
         "Rishon LeZion",
         "Petah Tikva",
         "Ashdod",
-        "Beersheba"
+        "Beersheba",
+        "Eilat",
+        "Netanya",
+        "Ashkelon",
+        "Nazareth",
+        "Acre",
+        "Safed"
       ],
       "foreign_country": [
         "United States",
@@ -1845,7 +2048,13 @@
         "Daejeon",
         "Gwangju",
         "Ulsan",
-        "Suwon"
+        "Suwon",
+        "Jeonju",
+        "Pohang",
+        "Changwon",
+        "Gangneung",
+        "Mokpo",
+        "Jeju City"
       ],
       "foreign_country": [
         "North Korea",
@@ -1885,7 +2094,13 @@
         "Shubra El Kheima",
         "Port Said",
         "Suez",
-        "Luxor"
+        "Luxor",
+        "Aswan",
+        "Ismailia",
+        "Tanta",
+        "Mansoura",
+        "Damietta",
+        "Asyut"
       ],
       "foreign_country": [
         "United States",
@@ -1928,7 +2143,14 @@
         "Ibadan",
         "Port Harcourt",
         "Benin City",
-        "Kaduna"
+        "Kaduna",
+        "Ilorin",
+        "Abeokuta",
+        "Enugu",
+        "Owerri",
+        "Calabar",
+        "Warri",
+        "Sokoto"
       ],
       "foreign_country": [
         "United States",
@@ -1962,7 +2184,10 @@
         "Crimea",
         "the steppes",
         "the Carpathian Mountains",
-        "the Dnieper Valley"
+        "the Dnieper Valley",
+        "Kyiv Oblast",
+        "Kharkiv Oblast",
+        "Odesa Oblast"
       ],
       "city": [
         "Kyiv",
@@ -1971,7 +2196,13 @@
         "Dnipro",
         "Donetsk",
         "Lviv",
-        "Zaporizhzhia"
+        "Zaporizhzhia",
+        "Mykolaiv",
+        "Kherson",
+        "Uzhhorod",
+        "Chernivtsi",
+        "Ivano-Frankivsk",
+        "Ternopil"
       ],
       "foreign_country": [
         "Russia",
@@ -2015,7 +2246,15 @@
         "Frankfurt",
         "Luxembourg City",
         "Paris",
-        "Berlin"
+        "Berlin",
+        "The Hague",
+        "Vienna",
+        "Prague",
+        "Madrid",
+        "Tallinn",
+        "Helsinki",
+        "Dublin",
+        "Lisbon"
       ],
       "foreign_country": [
         "United States",
@@ -2047,8 +2286,7 @@
         "the Floating Fortress"
       ],
       "city": [
-        "London",
-        "Airstrip One"
+        "London"
       ],
       "foreign_country": [
         "Eurasia",
@@ -2072,7 +2310,8 @@
         "Bergia",
         "Agnland",
         "Lorna",
-        "Gruni"
+        "Gruni",
+        "Sordland"
       ],
       "city": [
         "Holsord",
@@ -2108,7 +2347,8 @@
         "the Najd",
         "the Rub' al Khali",
         "the Asir Mountains",
-        "the Persian Gulf Coast"
+        "the Persian Gulf Coast",
+        "the Eastern Province"
       ],
       "city": [
         "Riyadh",
@@ -2117,7 +2357,13 @@
         "Medina",
         "Dammam",
         "Dhahran",
-        "Taif"
+        "Taif",
+        "Yanbu",
+        "Jubail",
+        "Tabuk",
+        "Abha",
+        "Hail",
+        "Al Khobar"
       ],
       "foreign_country": [
         "United States",
@@ -2148,7 +2394,9 @@
         "the Alborz Range",
         "the Dasht-e Kavir",
         "the Persian Gulf Coast",
-        "Caspian Sea region"
+        "Caspian Sea region",
+        "Tehran Province",
+        "Isfahan Province"
       ],
       "city": [
         "Tehran",
@@ -2157,7 +2405,13 @@
         "Karaj",
         "Shiraz",
         "Tabriz",
-        "Qom"
+        "Qom",
+        "Rasht",
+        "Yazd",
+        "Kerman",
+        "Bandar Abbas",
+        "Ahvaz",
+        "Hamadan"
       ],
       "foreign_country": [
         "United States",
@@ -2180,17 +2434,27 @@
         "Korea Computer Center"
       ],
       "region": [
-        "Pyonyang Province",
+        "Pyongyang",
         "the Tumen River",
         "Mount Paektu",
-        "the Kaesong Industrial Region"
+        "the Kaesong Industrial Region",
+        "North Pyongan",
+        "South Hamgyong",
+        "North Hamgyong",
+        "Kangwon"
       ],
       "city": [
         "Pyongyang",
         "Hamhung",
         "Chongjin",
         "Nampo",
-        "Wonsan"
+        "Wonsan",
+        "Sinuiju",
+        "Kaesong",
+        "Kanggye",
+        "Hyesan",
+        "Sariwon",
+        "Rason"
       ],
       "foreign_country": [
         "South Korea",
@@ -2216,14 +2480,23 @@
         "the Urals",
         "Siberia",
         "the Caucasus",
-        "Central Asia"
+        "Central Asia",
+        "the Russian SFSR",
+        "the Ukrainian SSR",
+        "the Byelorussian SSR"
       ],
       "city": [
         "Moscow",
         "Leningrad",
         "Kharkov",
         "Kiev",
-        "Tsaritsyn"
+        "Tsaritsyn",
+        "Odessa",
+        "Baku",
+        "Minsk",
+        "Tiflis",
+        "Vladivostok",
+        "Samara"
       ],
       "foreign_country": [
         "the United Kingdom",
@@ -2251,7 +2524,10 @@
         "the Baltic states",
         "the Caucasus",
         "Central Asia",
-        "Siberia"
+        "Siberia",
+        "the Russian SFSR",
+        "the Ukrainian SSR",
+        "the Byelorussian SSR"
       ],
       "city": [
         "Moscow",
@@ -2259,7 +2535,14 @@
         "Kiev",
         "Minsk",
         "Tashkent",
-        "Alma-Ata"
+        "Alma-Ata",
+        "Riga",
+        "Tallinn",
+        "Vilnius",
+        "Odessa",
+        "Baku",
+        "Tbilisi",
+        "Novosibirsk"
       ],
       "foreign_country": [
         "United States",
@@ -2289,14 +2572,22 @@
         "the Coast",
         "the Central Highlands",
         "Lake Victoria region",
-        "Northern Frontier"
+        "Northern Frontier",
+        "Nairobi County"
       ],
       "city": [
         "Nairobi",
         "Mombasa",
         "Kisumu",
         "Nakuru",
-        "Eldoret"
+        "Eldoret",
+        "Thika",
+        "Nyeri",
+        "Machakos",
+        "Malindi",
+        "Naivasha",
+        "Kitale",
+        "Garissa"
       ],
       "foreign_country": [
         "the United Kingdom",
@@ -2339,7 +2630,14 @@
         "Ljubljana",
         "Sarajevo",
         "Skopje",
-        "Titograd"
+        "Titograd",
+        "Split",
+        "Rijeka",
+        "Novi Sad",
+        "Ni\u0161",
+        "Mostar",
+        "Maribor",
+        "Pristina"
       ],
       "foreign_country": [
         "the Soviet Union",
@@ -2370,7 +2668,8 @@
         "Egypt",
         "Syria",
         "Dacia",
-        "Mauritania"
+        "Mauritania",
+        "Asia"
       ],
       "city": [
         "Rome",
@@ -2378,7 +2677,13 @@
         "Antioch",
         "Carthage",
         "Londinium",
-        "Byzantium"
+        "Byzantium",
+        "Ephesus",
+        "Massilia",
+        "Tarraco",
+        "Lugdunum",
+        "Eboracum",
+        "Emerita Augusta"
       ],
       "foreign_country": [
         "Parthia",
@@ -2400,7 +2705,13 @@
         "Geneva",
         "Basel",
         "Bern",
-        "Lausanne"
+        "Lausanne",
+        "Lugano",
+        "Lucerne",
+        "Winterthur",
+        "Neuch\u00e2tel",
+        "Fribourg",
+        "St. Gallen"
       ],
       "region": [
         "Zurich",
@@ -2430,7 +2741,14 @@
         "Porto",
         "Braga",
         "Coimbra",
-        "Faro"
+        "Faro",
+        "Aveiro",
+        "Set\u00fabal",
+        "\u00c9vora",
+        "Leiria",
+        "Bragan\u00e7a",
+        "Funchal",
+        "Viana do Castelo"
       ],
       "region": [
         "Lisbon",
@@ -2460,7 +2778,14 @@
         "Surabaya",
         "Bandung",
         "Medan",
-        "Makassar"
+        "Makassar",
+        "Semarang",
+        "Yogyakarta",
+        "Palembang",
+        "Padang",
+        "Denpasar",
+        "Pontianak",
+        "Balikpapan"
       ],
       "region": [
         "Java",
@@ -2490,7 +2815,13 @@
         "Hargeisa",
         "Bosaso",
         "Kismayo",
-        "Baidoa"
+        "Baidoa",
+        "Berbera",
+        "Garowe",
+        "Galkayo",
+        "Beledweyne",
+        "Jowhar",
+        "Marka"
       ],
       "region": [
         "Banadir",
@@ -2519,14 +2850,20 @@
         "Prague",
         "Brno",
         "Ostrava",
-        "Plzeň",
-        "Olomouc"
+        "Plze\u0148",
+        "Olomouc",
+        "Liberec",
+        "\u010cesk\u00e9 Bud\u011bjovice",
+        "Hradec Kr\u00e1lov\u00e9",
+        "Pardubice",
+        "Zl\u00edn",
+        "Jihlava"
       ],
       "region": [
         "Bohemia",
         "Moravia",
         "Silesia",
-        "Vysočina",
+        "Vyso\u010dina",
         "Prague"
       ],
       "company": [
@@ -2548,16 +2885,22 @@
       "city": [
         "Montevideo",
         "Salto",
-        "Paysandú",
+        "Paysand\u00fa",
         "Maldonado",
-        "Colonia"
+        "Colonia",
+        "Rivera",
+        "Tacuaremb\u00f3",
+        "Mercedes",
+        "Durazno",
+        "Rocha",
+        "Artigas"
       ],
       "region": [
         "Montevideo",
         "Canelones",
         "Maldonado",
         "Salto",
-        "Paysandú"
+        "Paysand\u00fa"
       ],
       "company": [
         "ANCAP",
@@ -2580,14 +2923,21 @@
         "Kaohsiung",
         "Taichung",
         "Tainan",
-        "Hsinchu"
+        "Hsinchu",
+        "Keelung",
+        "Taoyuan",
+        "Chiayi",
+        "Hualien",
+        "Yilan",
+        "Taitung"
       ],
       "region": [
         "Taipei",
         "Kaohsiung",
         "Taichung",
         "Tainan",
-        "Hualien"
+        "Hualien",
+        "Keelung"
       ],
       "company": [
         "TSMC",
@@ -2610,7 +2960,13 @@
         "Jurong",
         "Tampines",
         "Woodlands",
-        "Bedok"
+        "Bedok",
+        "Punggol",
+        "Sengkang",
+        "Tuas",
+        "Toa Payoh",
+        "Yishun",
+        "Bukit Timah"
       ],
       "region": [
         "Central",

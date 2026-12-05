@@ -93,14 +93,12 @@ export function mergerTerms(state: GameState, player: Candidate, partner: Candid
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 0x100000000;
   };
-  const suggestions = generateMergedPartyNames(player, partner, resolvePartyNameLexicon(state.country).nouns, random)
+  const platform = player.vals.map((value, index) => Math.round(value * weight + partner.vals[index] * (1 - weight)));
+  const suggestions = generateMergedPartyNames(player, partner, resolvePartyNameLexicon(state.country).nouns, random, platform)
     .filter(value => value !== player.party && value !== partner.party);
   const name = playerShare >= partnerShare * 1.4 ? player.party
     : suggestions.find(value => value.length <= PARTY_NAME_MAX_LENGTH && !used.has(value.toLowerCase())) ?? player.party;
-  return {
-    name,
-    platform: player.vals.map((value, index) => Math.round(value * weight + partner.vals[index] * (1 - weight))),
-  };
+  return { name, platform };
 }
 
 function makeOffer(state: GameState, player: Candidate, partner: Candidate, stage: 'requested' | 'offered'): PartyMergerOffer {

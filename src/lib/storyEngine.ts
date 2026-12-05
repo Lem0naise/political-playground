@@ -14,6 +14,7 @@ import {
 } from '@/types/game';
 import { EventVariables, resolveCountryVariable } from '@/lib/eventTemplates';
 import { getPaperAssignment, PaperLean, PaperAssignment } from '@/lib/newsPaperStyles';
+import { placesIn, selectCampaignPlace } from '@/lib/places';
 import { matchesCampaignSetting } from '@/lib/campaignSetting';
 
 /**
@@ -123,6 +124,7 @@ export interface StoryContext {
   leadTitle: string;
   approval?: number;
   facts?: StoryFacts;
+  recentPlaces?: readonly string[];
   /** False when another event is already queued this week; the climax waits. */
   allowClimax: boolean;
 }
@@ -314,12 +316,21 @@ function roleEligible(defRole: PlayerRole | 'any', role: PlayerRole): boolean {
   return defRole === role;
 }
 
+function storyHasRequiredPlace(def: NewsStoryDefinition, country: string) {
+  const tag = def.placeTag;
+  return !tag || placesIn(country).some(place => place.tags.includes(tag)
+    && (!def.variables.includes('region') || !!place.region)
+    && (!def.fixedVariables?.city || place.city === def.fixedVariables.city)
+    && (!def.fixedVariables?.region || place.region === def.fixedVariables.region));
+}
+
 export function pickStoryDefinition(
   defs: NewsStoryDefinition[],
   ctx: StoryPickContext
 ): NewsStoryDefinition | null {
   const roleCandidates = defs.filter(def => roleEligible(def.role, ctx.role)
     && matchesCampaignSetting(def, ctx.country)
+    && storyHasRequiredPlace(def, ctx.country)
     && (!requiresCoalition(def) || ctx.govParties.length > 1)
     && (def.requires !== 'pivotal-partner' || !!ctx.facts?.pivotal_partner)
     && (def.requires !== 'turnout-drop' || !!ctx.facts?.turnout_bloc)
@@ -365,6 +376,18 @@ export function startStory(
     }
   }
   Object.assign(variables, def.fixedVariables);
+
+  if (def.variables.includes('city')) {
+    const place = selectCampaignPlace(ctx.country, {
+      cities: ctx.eventVariables?.countrySpecific?.[ctx.country]?.city,
+      city: def.fixedVariables?.city, region: def.fixedVariables?.region,
+      paired: def.variables.includes('region'), tag: def.placeTag, recent: ctx.recentPlaces,
+    });
+    if (place) {
+      variables.city = place.city;
+      if (place.region && def.variables.includes('region')) variables.region = place.region;
+    }
+  }
 
   if (requiresCoalition(def) && ctx.govParties[1]) {
     variables.junior_partner = def.requires === 'pivotal-partner' ? ctx.facts?.pivotal_partner ?? ctx.govParties[1] : ctx.govParties[1];
