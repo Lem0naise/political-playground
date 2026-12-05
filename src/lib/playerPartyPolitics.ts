@@ -4,7 +4,7 @@ import {
   cloneCandidate, executePartyMerger, executePartySplit, partySplitChance, scheduleIdeologyEffects,
   type PartyLoyalty,
 } from '@/lib/gameEngine';
-import { newsItem } from '@/lib/newsroom';
+import { newsItem, partyMergerDetail, partySplitDetail } from '@/lib/newsroom';
 import { calculateIdeologySimilarity, generateMergedPartyNames } from '@/lib/partyMerger';
 import { resolvePartyNameLexicon } from '@/lib/partyNames';
 import { getGovernmentParties, splitShock } from '@/lib/roleEngine';
@@ -21,8 +21,9 @@ const FACTION_COOLDOWN = 26;
 const PLAYER_SPLIT_MULTIPLIER = 0.25;
 const AI_APPROACH_CHANCE = 0.012;
 
-export type MergerCommand = { type: 'propose'; partnerId: number }
-  | { type: 'accept' | 'decline' | 'withdraw'; partnerId: number; week: number };
+export type MergerCommand = { type: 'propose'; partnerId: number; name?: string }
+  | { type: 'accept'; partnerId: number; week: number; name?: string }
+  | { type: 'decline' | 'withdraw'; partnerId: number; week: number };
 
 const now = (state: GameState) => campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
 const shareOf = (state: GameState, party: Candidate) => state.previousPollResults[party.party] ?? party.poll_percentage ?? 0;
@@ -45,17 +46,24 @@ function canMergeParties(state: GameState, player: Candidate, partner: Candidate
 
 function fitFor(state: GameState, player: Candidate, partner: Candidate) {
   const similarity = calculateIdeologySimilarity(player, partner);
-  const gap = Math.max(...player.vals.map((value, i) => Math.abs(value - partner.vals[i])));
+  const gaps = VALUES.map((_, i) => Math.abs(player.vals[i] - partner.vals[i]));
+  const gap = Math.max(...gaps);
   const playerShare = shareOf(state, player);
   const partnerShare = shareOf(state, partner);
   const baseline = state.pollingHistory.slice(-8, -2)
     .find(poll => poll.percentages[partner.party] !== undefined)?.percentages[partner.party] ?? partnerShare;
   const underPressure = partnerShare < 8 && baseline - partnerShare >= 1;
+  const objection = gap > (underPressure ? 65 : 55)
+    ? `said the parties were too far apart on ${issue(VALUES[gaps.indexOf(gap)])}.`
+    : similarity < (underPressure ? 0.70 : 0.74)
+      ? 'said the parties disagreed on too much of the proposed platform.'
+      : playerShare <= 0 || partnerShare > playerShare * (underPressure ? 1.25 : 1.08)
+        ? 'said their party had enough support to keep its own leader.'
+        : undefined;
   return {
-    similarity, gap,
+    similarity, gap, objection,
     credible: similarity >= 0.66 && gap <= 78 && partnerShare > 0,
-    willing: similarity >= (underPressure ? 0.70 : 0.74) && gap <= (underPressure ? 65 : 55)
-      && playerShare > 0 && partnerShare <= playerShare * (underPressure ? 1.25 : 1.08),
+    willing: objection === undefined,
   };
 }
 
@@ -81,12 +89,31 @@ function reservedPartyNames(state: GameState) {
   ];
 }
 
+const mergerNameKey = (name: string) => name.trim().normalize('NFC').toLowerCase();
+
+export function mergerNameError(state: GameState, player: Candidate, name: string) {
+  const trimmed = name.trim();
+  if (trimmed === player.party) return undefined;
+  if (!trimmed) return 'Enter a party name.';
+  if (trimmed.length > PARTY_NAME_MAX_LENGTH) return `Use at most ${PARTY_NAME_MAX_LENGTH} characters.`;
+  if (reservedPartyNames(state).some(existing => mergerNameKey(existing) === mergerNameKey(trimmed))) {
+    return 'This name already belongs to a current or former party.';
+  }
+}
+
+export function campaignMergerNameSuggestions(
+  state: GameState, player: Candidate, partner: Candidate, platform: readonly number[], random = Math.random,
+) {
+  const used = new Set(reservedPartyNames(state).map(mergerNameKey));
+  return generateMergedPartyNames(player, partner, resolvePartyNameLexicon(state.country).nouns, random, platform)
+    .filter(name => name.length <= PARTY_NAME_MAX_LENGTH && !used.has(mergerNameKey(name)));
+}
+
 export function mergerTerms(state: GameState, player: Candidate, partner: Candidate) {
   const playerShare = shareOf(state, player);
   const partnerShare = shareOf(state, partner);
   // Leave a smaller party enough say in the deal to make a genuine compromise.
   const weight = Math.max(0.25, Math.min(0.8, playerShare / (playerShare + partnerShare || 1)));
-  const used = new Set(reservedPartyNames(state).map(name => name.toLowerCase()));
   // Keep the preview and submitted agreement identical without using simulation randomness.
   let seed = Math.imul(player.id + 1, 16777619) ^ partner.id;
   const random = () => {
@@ -94,10 +121,9 @@ export function mergerTerms(state: GameState, player: Candidate, partner: Candid
     return seed / 0x100000000;
   };
   const platform = player.vals.map((value, index) => Math.round(value * weight + partner.vals[index] * (1 - weight)));
-  const suggestions = generateMergedPartyNames(player, partner, resolvePartyNameLexicon(state.country).nouns, random, platform)
-    .filter(value => value !== player.party && value !== partner.party);
+  const suggestions = campaignMergerNameSuggestions(state, player, partner, platform, random);
   const name = playerShare >= partnerShare * 1.4 ? player.party
-    : suggestions.find(value => value.length <= PARTY_NAME_MAX_LENGTH && !used.has(value.toLowerCase())) ?? player.party;
+    : suggestions[0] ?? player.party;
   return { name, platform };
 }
 
@@ -132,16 +158,20 @@ export function negotiatePlayerMerger(state: GameState, command: MergerCommand):
   if (command.type === 'propose') {
     const player = state.candidates.find(candidate => candidate.is_player);
     const match = mergerPartners(state).find(({ partner }) => partner.id === command.partnerId);
-    if (!player || !match) return state;
-    return { ...state, playerPartyPolitics: { ...politics, merger: makeOffer(state, player, match.partner, 'requested') } };
+    if (!player || !match || (command.name !== undefined && mergerNameError(state, player, command.name))) return state;
+    const merger = makeOffer(state, player, match.partner, 'requested');
+    return { ...state, playerPartyPolitics: { ...politics, merger: { ...merger, name: command.name?.trim() ?? merger.name } } };
   }
   if (state.phase !== 'campaign' || !offer || offer.partnerId !== command.partnerId || offer.week !== command.week) return state;
   if ((command.type === 'decline' && offer.stage === 'offered') || (command.type === 'withdraw' && offer.stage === 'requested')) {
     return { ...state, playerPartyPolitics: closeMerger(politics, offer, week) };
   }
   if (command.type !== 'accept' || offer.stage !== 'offered' || week >= offer.expires || !partyPoliticsWindow(state)
-    || politics.dispute || !mergerOfferParties(state, offer)) return state;
-  return { ...state, playerPartyPolitics: { ...politics, merger: { ...offer, stage: 'agreed' } } };
+    || politics.dispute) return state;
+  const parties = mergerOfferParties(state, offer);
+  const name = command.name?.trim() ?? offer.name;
+  if (!parties || mergerNameError(state, parties.player, name)) return state;
+  return { ...state, playerPartyPolitics: { ...politics, merger: { ...offer, name, stage: 'agreed' } } };
 }
 
 type RosterChange = {
@@ -167,7 +197,7 @@ export function advancePlayerPartyPolitics(state: GameState, nextPoll: number): 
   if (offer) {
     const parties = mergerOfferParties(state, offer);
     const nameTaken = state.candidates.some(party => party.id !== offer.playerId
-      && party.party.toLowerCase() === offer.name.toLowerCase());
+      && mergerNameKey(party.party) === mergerNameKey(offer.name));
     const permitted = partyPoliticsWindow(state) && nextPoll <= getElectionWeek(state) - 3 && !nameTaken;
     const paper = (text: string, detail?: string) => newsItem(text, {
       id: `party-merger:${week}:${offer.partnerId}`, priority: 'high', category: 'merger', detail,
@@ -180,10 +210,11 @@ export function advancePlayerPartyPolitics(state: GameState, nextPoll: number): 
     }
     if (offer.stage === 'offered') return result;
     const { player, partner } = parties;
-    if (!fitFor(state, player, partner).willing) {
+    const { objection } = fitFor(state, player, partner);
+    if (objection) {
       result.politics = closeMerger(politics, offer, week);
       result.news.push(paper(`${partner.party} declines merger with ${player.party}`,
-        'Party officials could not endorse the platform compromise or agree to the proposed leadership.'));
+        `${partner.name} ${objection}`));
       return result;
     }
     return { ...resolvePartyMerger(state, player, partner, offer), politics: closeMerger(politics, offer, week) };
@@ -236,6 +267,7 @@ export function resolvePartyMerger(
     },
     news: merged.news.map((text, index) => newsItem(text, {
       id: `party-merger:${now(state) + 1}:${index}`, priority: index === 0 ? 'critical' : 'high', category: 'merger',
+      detail: index === 0 ? partyMergerDetail(leader.party, partner.party, state.previousPollResults) : undefined,
     })),
   };
 }
@@ -261,8 +293,11 @@ export function resolvePartyFracture(
     history: { kind: breakaway ? 'breakaway' : 'split', predecessors: [parent.party], successors: [successor.party, rebel.party] },
     shock: splitShock(getGovernmentParties(state), parent.party, state.previousPollResults, breakaway),
   };
+  const detail = partySplitDetail(parent.party, state.previousPollResults[parent.party],
+    getGovernmentParties(state).includes(parent.party), breakaway);
   result.news.push(...split.news.map((text, index) => newsItem(text, {
     id: `party-faction:${week}:${index}`, category: 'split', priority: index === 0 ? 'critical' : 'high',
+    detail: index === 0 ? detail : undefined,
   })));
   return result;
 }

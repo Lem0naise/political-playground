@@ -328,6 +328,12 @@ export function normalizeGameState(raw: unknown): GameState | null {
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
         completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
+        plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)
+          && typeof base.plannedLeaderRetirement.partyId === 'number'
+          && Number.isSafeInteger(base.plannedLeaderRetirement.partyId)
+          && typeof base.plannedLeaderRetirement.leader === 'string'
+          ? { partyId: base.plannedLeaderRetirement.partyId, leader: base.plannedLeaderRetirement.leader }
+          : undefined,
         governmentTenures: Array.isArray(base.governmentTenures) ? base.governmentTenures.filter(entry =>
             isRecord(entry) && Number.isSafeInteger(entry.term) && Number.isSafeInteger(entry.week)
             && typeof entry.caretaker === 'boolean'

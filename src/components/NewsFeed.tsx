@@ -19,7 +19,7 @@ function NewsCard({ item, onReviewMerger }: { item: NewsItem; onReviewMerger?: (
   const badge = getPriorityBadge(item.priority);
   const isOutcome = item.category === 'outcome';
   const showDetail = item.category === 'local-election' || item.category === 'ambient' || item.category === 'story'
-    || item.category === 'formation' || item.category === 'merger' || item.category === 'split' || isOutcome;
+    || item.category === 'dissolution' || item.category === 'formation' || item.category === 'merger' || item.category === 'split' || isOutcome;
 
   return (
     <article

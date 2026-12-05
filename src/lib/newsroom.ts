@@ -11,6 +11,7 @@ import {
   type GameState,
 } from '@/types/game';
 import type { BlocStatistics } from '@/types/game';
+import type { PartyDissolutionNotice } from '@/lib/gameEngine';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
@@ -130,6 +131,56 @@ export function newsItem(
     storyWeek: options.storyWeek,
     storyTotalWeeks: options.storyTotalWeeks,
   };
+}
+
+function coverageShare(share: number): string {
+  if (share > 0 && share < 0.1) return 'less than 0.1%';
+  return `${share.toFixed(1)}%`;
+}
+
+export function partyDissolutionCoverage(
+  notice: PartyDissolutionNotice, week: number,
+  openingShares: Record<string, number>, blocs: readonly BlocStatistics[] = [],
+): NewsItem {
+  const { party, leader, voteShare, lowPolls, dissolved } = notice;
+  const openingShare = openingShares[party];
+  const quietExit = voteShare < 0.5 && !(openingShare >= 8);
+  const headlines = !dissolved
+    ? [`${party} struggles to reach voters`, `Polling slump continues for ${party}`]
+    : quietExit ? [`${party} quietly winds down`, `${leader} closes down ${party} after support dwindles`]
+      : [`${party} disbands after a prolonged polling slump`, `${leader} announces the end of ${party}`];
+  const latest = voteShare === 0 ? 'The party received no votes in the latest poll.'
+    : voteShare >= 2.95 ? 'The party came in just under 3% in the latest poll.'
+      : `The party polled ${coverageShare(voteShare)} nationally.`;
+  const streak = dissolved ? 'It had been below 3% for at least 15 consecutive polls.'
+    : `It has been below 3% for ${lowPolls} consecutive polls.`;
+  let context = openingShare >= 8
+    ? `It opened the term on ${coverageShare(openingShare)}.` : '';
+  if (dissolved && voteShare > 0 && !context) {
+    const strongest = blocs.reduce<BlocStatistics | undefined>((best, bloc) => {
+      const support = bloc.percentages[party] ?? 0;
+      return bloc.weight >= 0.04 && support >= 8 && (!best || support > best.percentages[party]) ? bloc : best;
+    }, undefined);
+    if (strongest) context = `Support still reached ${coverageShare(strongest.percentages[party])} among ${strongest.blocName} bloc members.`;
+  }
+  return newsItem(headlines[(week + notice.id) % headlines.length], {
+    id: `dissolution:${week}:${notice.id}`, category: 'dissolution',
+    priority: dissolved && !quietExit ? 'high' : 'medium',
+    detail: [latest, streak, context].filter(Boolean).join(' '),
+  });
+}
+
+export function partySplitDetail(party: string, votes: number | undefined, governing: boolean, breakaway: boolean): string {
+  const share = votes === undefined ? '' : `${party} polled ${coverageShare(votes)} before the split.`;
+  const aftermath = breakaway
+    ? (governing ? 'The parent party remains in government.' : 'The parent party continues under its existing leadership.')
+    : (governing ? 'The recognised successor takes the party’s place in government.' : 'Both wings now campaign separately.');
+  return [share, aftermath].filter(Boolean).join(' ');
+}
+
+export function partyMergerDetail(first: string, second: string, shares: Record<string, number>): string | undefined {
+  if (shares[first] === undefined || shares[second] === undefined) return;
+  return `Before the merger, ${first} polled ${coverageShare(shares[first])} and ${second} polled ${coverageShare(shares[second])}.`;
 }
 
 export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls' | 'completedCampaignWeeks'>): NewsItem | undefined {

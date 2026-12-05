@@ -50,7 +50,7 @@ import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManage
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
-import { canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
+import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
@@ -80,7 +80,7 @@ interface GameContextType {
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
     queuePolicy: (policyId: string) => boolean;
-    negotiateMerger: (command: MergerCommand) => void;
+    negotiateMerger: (command: MergerCommand) => boolean;
     chooseLocalAction: (raceKey: string, command: LocalCommand) => void;
     resumeCampaign: () => void;
   };
@@ -679,7 +679,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialPolls,
         state.incumbentGovernment,
         governmentParties,
-        state.country || 'USA'
+        state.country || 'USA',
+        state.plannedLeaderRetirement,
       );
 
       const allGovNews: import('@/types/game').NewsItem[] = [
@@ -726,6 +727,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         candidates: postElecChanges.candidates,
         playerCandidate: postElecChanges.candidates.find(c => c.is_player) ?? state.playerCandidate,
         pendingPlayerEvent: postElecChanges.playerCrisisEvent ?? null,
+        plannedLeaderRetirement: undefined,
         incumbentGovernment: governmentParties,
         incumbentCabinet: isCoalition ? state.coalitionState?.cabinetAllocations
           : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
@@ -832,9 +834,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     case 'NEGOTIATE_MERGER':
       return negotiatePlayerMerger(state, action.command);
 
-    case 'QUEUE_POLICY':
-      if (!canQueueCampaignPolicy(state) || !getCampaignPolicy(action.payload.policyId)) return state;
-      return { ...state, pendingPolicyId: action.payload.policyId, policyCooldown: POLICY_COOLDOWN_POLLS };
+    case 'QUEUE_POLICY': {
+      if (!canQueueCampaignPolicy(state)) return state;
+      const policy = getCampaignPolicy(action.payload.policyId);
+      if (!policy || !campaignPolicyOptions(state, policy.axis).some(option => option.id === policy.id)) return state;
+      return { ...state, pendingPolicyId: policy.id, policyCooldown: POLICY_COOLDOWN_POLLS };
+    }
 
     default:
       return state;
@@ -957,7 +962,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }, [apply]),
 
     negotiateMerger: useCallback((command: MergerCommand) => {
-      apply({ type: 'NEGOTIATE_MERGER', command });
+      const before = stateRef.current;
+      return apply({ type: 'NEGOTIATE_MERGER', command }) !== before;
     }, [apply]),
 
     chooseLocalAction: useCallback((raceKey: string, command: LocalCommand) => {

@@ -1,24 +1,28 @@
-import { campaignDate } from '@/lib/campaignCalendar';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
-import { CAMPAIGN_POLICY_ISSUES } from '@/lib/campaignPolicies';
+import { campaignPolicyOptions, CAMPAIGN_POLICY_ISSUES } from '@/lib/campaignPolicies';
+import type { GameState } from '@/types/game';
 
 interface Props {
-  publicationWeek: number;
+  state: GameState;
   onQueue: (id: string) => boolean;
   onClose: () => void;
 }
 
-export default function PolicyAnnouncementDialog({ publicationWeek, onQueue, onClose }: Props) {
+export default function PolicyAnnouncementDialog({ state, onQueue, onClose }: Props) {
   const [issueIndex, setIssueIndex] = useState(0);
   const [selectedPolicy, setSelectedPolicy] = useState('');
   const dialog = useDialogBehavior(onClose);
   const issue = CAMPAIGN_POLICY_ISSUES[issueIndex];
+  const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
+  const options = campaignPolicyOptions(state, issue.axis);
+  const canSubmit = options.some(policy => policy.id === selectedPolicy);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (onQueue(selectedPolicy)) onClose();
+    if (canSubmit && onQueue(selectedPolicy)) onClose();
   }
 
   return createPortal(
@@ -41,7 +45,7 @@ export default function PolicyAnnouncementDialog({ publicationWeek, onQueue, onC
           </label>
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-semibold">Choose a commitment</legend>
-            {issue.policies.map(policy => (
+            {options.map(policy => (
               <label key={policy.id}
                 className="flex cursor-pointer items-center rounded-md border border-slate-600 bg-slate-800 px-3 py-2.5 text-sm has-checked:border-yellow-400 has-checked:bg-yellow-400/10 has-focus-visible:outline-2 has-focus-visible:outline-yellow-300">
                 <input type="radio" name="campaign-policy" value={policy.id} className="sr-only" required
@@ -52,7 +56,7 @@ export default function PolicyAnnouncementDialog({ publicationWeek, onQueue, onC
           </fieldset>
           <div className="flex flex-wrap justify-end gap-2">
             <button type="button" className="setup-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="setup-primary disabled:opacity-50" disabled={!selectedPolicy}>
+            <button type="submit" className="setup-primary disabled:opacity-50" disabled={!canSubmit}>
               Schedule announcement
             </button>
           </div>

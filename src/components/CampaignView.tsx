@@ -270,7 +270,7 @@ export default function CampaignView() {
 
       </div>
       {showPolicyDialog && canAnnounce && (
-        <PolicyAnnouncementDialog publicationWeek={publicationWeek} onQueue={actions.queuePolicy}
+        <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />
       )}
       {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}

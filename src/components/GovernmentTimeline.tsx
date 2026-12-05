@@ -123,8 +123,8 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
                 return <li key={cabinetIndex}>
                   <details className="group rounded hover:bg-slate-800/50">
                     <summary className="cursor-pointer py-2 text-sm text-slate-200">
-                      <span className="block text-xs text-slate-400">From {entryDate(cabinet)} · {duration(weeksInOffice(cabinet, cabinetIndex))}</span>
-                      {cabinet.deputy && <span className="block text-xs text-slate-400">{deputyTitle} · {cabinet.deputy.name}</span>}
+                      <span className="text-xs text-slate-400">From {entryDate(cabinet)} · {duration(weeksInOffice(cabinet, cabinetIndex))}</span>
+                      {cabinet.deputy && <span className="ml-4 block text-xs text-slate-400">{deputyTitle} · {cabinet.deputy.name}</span>}
                     </summary>
                     <div className="pb-3 pl-3 text-sm">
                       {cabinet.parties.length ? <ul className="space-y-1.5">

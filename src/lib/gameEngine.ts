@@ -269,7 +269,8 @@ export function checkPostElectionLeadershipChanges(
   currentResults: Record<string, number>,
   outgoingGov: string[] | undefined,
   newGov: string[],
-  country: string
+  country: string,
+  retirement?: { partyId: number; leader: string },
 ): LeadershipChanges {
   const news: string[] = [];
   const resignations: LeadershipResignation[] = [];
@@ -279,6 +280,20 @@ export function checkPostElectionLeadershipChanges(
   const updatedCandidates = candidates.map(candidate => {
     const initialPolling = candidate.leadershipBaseline ?? initialPollResults[candidate.party];
     const currentPolling = currentResults[candidate.party];
+
+    if (!candidate.is_player && candidate.id === retirement?.partyId && candidate.name === retirement.leader) {
+      const name = generateLeaderName(country, reservedNames);
+      if (name !== candidate.name) {
+        reservedNames.push(name);
+        news.push(`${name} takes over as leader of ${candidate.party} after ${candidate.name} retires`);
+        return { ...candidate, name, leadershipBaseline: currentPolling, leaderCooldown: 10 };
+      }
+    }
+
+    if (candidate.party === outgoingGov?.[0] && candidate.party === newGov[0]) {
+      // A renewed mandate starts a fresh benchmark for future leadership pressure.
+      return currentPolling === undefined ? candidate : { ...candidate, leadershipBaseline: currentPolling };
+    }
 
     if (initialPolling === undefined || currentPolling === undefined) return candidate;
 
@@ -1952,78 +1967,48 @@ export function scheduleIdeologyEffects(
   return newsEvents;
 }
 
+export interface PartyDissolutionNotice {
+  party: string;
+  leader: string;
+  id: number;
+  voteShare: number;
+  lowPolls: number;
+  dissolved: boolean;
+}
+
 export function checkForPartyDissolution(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
   currentResults: Record<string, number>,
   governingParties: readonly string[] = []
-): { candidates: Candidate[]; news: string[]; dissolvedParties: string[] } {
+): { candidates: Candidate[]; notices: PartyDissolutionNotice[] } {
   let survivingCandidates = [...candidates];
-  const news: string[] = [];
-  const dissolvedParties: string[] = [];
-
-  // Need at least 15 history entries to check for 15 consecutive low polls
-  if (pollingHistory.length < 14) {
-    return { candidates: survivingCandidates, news, dissolvedParties };
-  }
+  const notices: PartyDissolutionNotice[] = [];
+  if (pollingHistory.length < 14) return { candidates: survivingCandidates, notices };
 
   const recentHistory = pollingHistory.slice(-14);
-
   for (const candidate of candidates) {
     if (survivingCandidates.length <= 2) break;
     if (candidate.is_player || governingParties.includes(candidate.party)) continue;
 
-    const currentPct = currentResults[candidate.party];
-    if (currentPct === undefined || currentPct >= 3) continue;
+    const voteShare = currentResults[candidate.party];
+    if (voteShare === undefined || voteShare >= 3) continue;
 
-    // Count consecutive polls below 3%
-    let consecutiveLow = 1;
+    let lowPolls = 1;
     for (let i = recentHistory.length - 1; i >= 0; i--) {
-      const histPct = recentHistory[i].percentages[candidate.party];
-      if (histPct === undefined || histPct >= 3) break;
-      consecutiveLow++;
+      const share = recentHistory[i].percentages[candidate.party];
+      if (share === undefined || share >= 3) break;
+      lowPolls++;
     }
 
-    // Warning news after 10 consecutive low polls (struggling but still alive)
-    if (consecutiveLow >= 10 && consecutiveLow < 15 && Math.random() < 0.15) {
-      const warnTemplates = [
-        `ANALYSIS: ${candidate.party} has polled below 3% for ${consecutiveLow} straight weeks. Can ${candidate.name} turn it around?`,
-        `REPORT: ${candidate.party} continues to struggle — party insiders express concern over prolonged slump.`,
-        `CONCERN: ${candidate.party} failing to gain traction with voters after ${consecutiveLow} weeks.`,
-        `PRESSURE: Calls grow for ${candidate.name} to step down as ${candidate.party} languishes below 3%.`
-      ];
-      news.push(warnTemplates[Math.floor(Math.random() * warnTemplates.length)]);
-    }
-
-    // Dissolution: 15 consecutive low polls, 10% chance per week
-    if (consecutiveLow >= 15) {
-      if (Math.random() < 0.10) {
-        survivingCandidates = survivingCandidates.filter(c => c.id !== candidate.id);
-        dissolvedParties.push(candidate.party);
-
-        const templates = [
-          `BREAKING: ${candidate.party} officially dissolves after prolonged period of low polling.`,
-          `BREAKING: Following months of dismal support, ${candidate.party} disbands.`,
-          `BREAKING: ${candidate.party} leadership, ${candidate.name}, announces dissolution of the party.`,
-          `BREAKING: ${candidate.party} folds its operations after failing to break 3% in recent polls, says ${candidate.name}`
-        ];
-        const reactions = [
-          `ANALYSIS: The collapse of ${candidate.party} reshapes the electoral landscape — where will their voters go?`,
-          `OP-ED: ${candidate.name} reflects on the end of ${candidate.party}: "We gave it everything."`,
-          `REACTION: Rival parties scramble to court former ${candidate.party} supporters.`,
-          `FALLOUT: ${candidate.party}'s dissolution leaves void on the political spectrum.`,
-          `INSIGHT: After ${candidate.party} folds, analysts predict swing toward larger parties.`,
-          `LEGISLATURE: ${candidate.party} MPs face uncertain futures as party ceases to exist.`
-        ];
-
-        news.push(templates[Math.floor(Math.random() * templates.length)]);
-        news.push(reactions[Math.floor(Math.random() * reactions.length)]);
-        news.push(reactions[(Math.floor(Math.random() * (reactions.length - 1)) + 1) % reactions.length]);
-      }
-    }
+    if (lowPolls < 10) continue;
+    const dissolved = lowPolls >= 15;
+    if (Math.random() >= (dissolved ? 0.10 : 0.15)) continue;
+    if (dissolved) survivingCandidates = survivingCandidates.filter(party => party.id !== candidate.id);
+    notices.push({ party: candidate.party, leader: candidate.name, id: candidate.id, voteShare, lowPolls, dissolved });
   }
 
-  return { candidates: survivingCandidates, news, dissolvedParties };
+  return { candidates: survivingCandidates, notices };
 }
 
 /**
@@ -2518,7 +2503,7 @@ export function checkForNewPartyFormation(
     }
     const reason = underRepresented
       ? `No party drew even ${NEW_PARTY_MAX_LEADING_SHARE}% of ${bloc.blocName} voters in the latest poll.`
-      : `Turnout among ${bloc.blocName} voters was below ${NEW_PARTY_MIN_TURNOUT * 100}%.`;
+      : `Turnout among ${bloc.blocName} voters was below ${Math.round(NEW_PARTY_MIN_TURNOUT * 100)}%.`;
     const localDetail = launch
       ? regional ? `Local organisers in ${launch.city} are calling for more say over regional services.`
         : localCause === 'Housing' ? `Housing campaigners in ${launch.city} want rents and new homes on the national agenda.`

@@ -140,7 +140,10 @@ Open `public/data/parties.json` and add a new key (usually matching your country
 - The `id` field is informational — the game assigns candidate IDs from the array index — but keeping it unique avoids confusing tooling.
 - Party lists are selectable independently of countries (`RANDOM`, `NI`, `PEOPLEPOLITICS` exist), so a list does not have to match a country name.
 
-#### 4. Test Your Changes
+#### 4. Add places and optional mayoralties
+Add the scenario’s city and region banks to `public/data/event_variables.json`, a curated city record in `src/data/places.json`, and a matching party-name lexicon in `public/data/party_names.json`. See the [campaign maintenance guide](docs/campaign-maintenance.md) for names, stories and campaign systems, and the [mayoral elections guide](docs/mayoral-elections.md) to add playable municipal contests.
+
+#### 5. Test Your Changes
 Validate, typecheck, and build:
 ```bash
 npm run validate:data
@@ -153,5 +156,5 @@ npm run dev
 ```
 Select your new country from the main menu. If it doesn't appear or the game crashes, check your JSON syntax and ensure all 7 axes are defined for every party and bloc.
 
-#### 5. Submit a Pull Request
+#### 6. Submit a Pull Request
 Commit your changes, push to your fork, and open a Pull Request on GitHub. Please include a brief description of the sources or logic used for the new country's data!
