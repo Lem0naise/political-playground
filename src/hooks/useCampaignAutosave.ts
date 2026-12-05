@@ -1,3 +1,4 @@
+import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { useCallback, useRef, useState } from 'react';
 import { CAMPAIGN_SAVED, writeCampaign } from '@/lib/campaignSaves';
 import { captureSave, type SaveGame } from '@/lib/saveManager';
@@ -56,7 +57,8 @@ export function useCampaignAutosave() {
             const saved = await writeCampaign({
               id: current.id, revision: current.revision + 1,
               country: gameState.country, party: gameState.playerCandidate?.party ?? '',
-              week: gameState.currentPoll, phase: gameState.phase, savedAt: Date.now(),
+                week: gameState.currentPoll, campaignWeek: campaignWeekAt(gameState.completedCampaignWeeks, Math.max(1, gameState.currentPoll)),
+              phase: gameState.phase, savedAt: Date.now(),
             }, snapshot, current.savedElectorate !== gameState.votingData);
             if (!saved) {
               current.conflict = true;

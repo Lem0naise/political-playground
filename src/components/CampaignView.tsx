@@ -1,3 +1,4 @@
+import CampaignDebugMenu from './CampaignDebugMenu';
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { EventChoice } from '@/types/game';
@@ -6,13 +7,16 @@ import EventModal from './EventModal';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
 import NewsFeed from './NewsFeed';
+import LocalElectionsPanel from './LocalElectionsPanel';
 import { getEventDeckStatus } from '@/lib/eventDeck';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
-import { campaignDate } from '@/lib/campaignCalendar';
-import { getElectionWeek } from '@/lib/snapElection';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
+import { canCallSnapElection, getElectionWeek } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { mergerPartners } from '@/lib/playerPartyPolitics';
+import MergerDialog from './MergerDialog';
 
 
 export default function CampaignView() {
@@ -20,8 +24,13 @@ export default function CampaignView() {
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
   const [graphView, setGraphView] = useState<GraphView>();
-  const elapsedWeeks = state.completedCampaignWeeks ?? 0;
+  const electionDate = campaignDate(campaignWeekAt(state.completedCampaignWeeks, electionWeek));
+  const weeksUntilElection = Math.max(0, electionWeek - state.currentPoll);
+  const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
+  const [showMergerDialog, setShowMergerDialog] = useState(false);
+  const merger = state.playerPartyPolitics?.merger;
+  const canExploreMerger = !merger && mergerPartners(state).length > 0;
   const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
   const canAnnounce = canQueueCampaignPolicy(state);
 
@@ -37,6 +46,8 @@ export default function CampaignView() {
     : null;
   const governingParties = getGovernmentParties(state);
   const hasGovernment = governingParties.length > 0;
+  const isHead = hasGovernment && governingParties[0] === state.playerCandidate?.party && !state.governmentCollapse;
+  const canCallElection = isHead && !currentEvent && canCallSnapElection(state);
   const governingVoteShare = recordedGovernmentVoteShare(state, governingParties);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
@@ -79,12 +90,16 @@ export default function CampaignView() {
                   <div className="absolute inset-0 bg-white/20"></div>
                 </div>
               </div>
-              <div className="flex justify-between text-xs text-slate-300 font-mono">
-                <span className="bg-slate-700 px-1 py-0.5 rounded">{campaignDate(elapsedWeeks + 1)}</span>
-                <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
-                  {campaignDate(elapsedWeeks + state.currentPoll)}
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-xs text-slate-300 font-mono">
+                <span className="justify-self-start">
+                  {state.currentPoll > 1 && <span className="rounded bg-slate-700 px-1 py-0.5">{campaignDate(campaignWeekAt(state.completedCampaignWeeks, 1))}</span>}
                 </span>
-                <span className="bg-red-600 px-1 py-0.5 rounded">ELECTION IN {campaignDate(elapsedWeeks + electionWeek)}</span>
+                <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
+                  {campaignDate(campaignWeekAt(state.completedCampaignWeeks, Math.max(1, state.currentPoll)))}
+                </span>
+                <span className="justify-self-end rounded bg-red-600 px-1 py-0.5 text-right uppercase">
+                  Election in {weeksUntilElection} {weeksUntilElection === 1 ? 'week' : 'weeks'}
+                </span>
               </div>
             </div>
           </div>
@@ -96,15 +111,16 @@ export default function CampaignView() {
         {state.governmentCollapse ? (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
             <strong>{state.governmentCollapse.reason === 'confidence-lost' ? 'Government lost confidence.' : 'Government fell.'}</strong>{' '}
-            A caretaker administration is in place until the {state.snapElection ? 'snap election' : 'election'} in week {electionWeek}.
+            A caretaker administration is in place until the {state.snapElection ? 'snap election' : 'election'} on {electionDate}.
           </p>
         ) : state.snapElection && (
           <p role="status" className="mb-3 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
-            <strong>Snap election in week {electionWeek}.</strong>{' '}
+            <strong>Snap election on {electionDate}.</strong>{' '}
             {leaderTitle} {state.snapElection.leader} ({state.snapElection.party}){' '}
             {state.snapElection.reason === 'leadership-challenge'
               ? 'called an early election amid a leadership challenge.'
-              : state.snapElection.reason === 'confidence-lost' ? 'remains in office until the election after losing confidence.'
+              : state.snapElection.reason === 'fresh-mandate' ? 'called an early election to seek a fresh mandate.'
+                : state.snapElection.reason === 'confidence-lost' ? 'remains in office until the election after losing confidence.'
                 : 'resigned, calling an early election.'}
           </p>
         )}
@@ -117,7 +133,9 @@ export default function CampaignView() {
               </div>
             )}
 
-            <NewsFeed />
+            <NewsFeed onReviewMerger={() => setShowMergerDialog(true)} />
+            <LocalElectionsPanel />
+            {import.meta.env.DEV && <CampaignDebugMenu />}
 
             {/* Next Poll Button - Campaign HQ Style */}
             {!currentEvent && (
@@ -210,20 +228,33 @@ export default function CampaignView() {
                 )}
               </div>
 
-              <PollResults
-                onViewGraph={setGraphView}
-                canViewGraph={canViewPollingGraph}
-              />
-
-              {state.currentPoll > 0 && state.playerCandidate && (
+              <PollResults onViewGraph={setGraphView} canViewGraph={canViewPollingGraph} partyActions={
+              state.currentPoll > 0 && state.playerCandidate && (
                 <div className="mt-3 border-t border-slate-600 pt-3">
-                  <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
-                    onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
-                    Announce a policy
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="campaign-secondary" aria-disabled={!canAnnounce}
+                      onClick={() => { if (canAnnounce) setShowPolicyDialog(true); }}>
+                      Announce a policy
+                    </button>
+                    {isHead && (
+                      <button type="button" className="campaign-secondary" disabled={!canCallElection}
+                        onClick={() => {
+                          if (window.confirm('Call an election in two weeks? Your government stays in office until the election.')) actions.callElection();
+                        }}>Call snap election</button>
+                    )}
+                    {(merger || (!currentEvent && canExploreMerger)) && (
+                      <button type="button" className="campaign-secondary" onClick={() => setShowMergerDialog(true)}>
+                        {merger?.stage === 'offered' ? 'Review merger offer' : merger ? 'Merger talks' : 'Explore a merger'}
+                      </button>
+                    )}
+                  </div>
+                  {merger && merger.stage !== 'offered' && <p role="status" className="mt-2 text-sm text-slate-300">
+                    {merger.stage === 'agreed' ? `Merger with ${merger.partnerParty} agreed for the next poll.`
+                      : `Merger proposal sent to ${merger.partnerParty}.`}
+                  </p>}
                   {queuedPolicy ? (
                     <p role="status" className="mt-2 text-sm text-slate-300">
-                      Scheduled for week {state.currentPoll + 1} · {queuedPolicy.title}
+                      Scheduled for {campaignDate(publicationWeek)} · {queuedPolicy.title}
                     </p>
                   ) : !!state.policyCooldown && (
                     <p className="mt-2 text-sm text-slate-400">
@@ -232,15 +263,17 @@ export default function CampaignView() {
                   )}
                 </div>
               )}
+              />
             </div>
           </div>
         </div>
 
       </div>
       {showPolicyDialog && canAnnounce && (
-        <PolicyAnnouncementDialog publicationWeek={state.currentPoll + 1} onQueue={actions.queuePolicy}
+        <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />
       )}
+      {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}
       <PollingGraphModal
           open={!!graphView}
           initialView={graphView}

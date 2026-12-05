@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **5.2.0**.
+Current game version: **5.3.0**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -131,7 +131,7 @@ Open `public/data/countries.json` and add a new entry. A country requires:
 - `hos`: Head of State name (display only).
 - `headOfGovernmentTitle`: The office the winning party leader takes, e.g. `Prime Minister`, `President`, `Chancellor`, `Taoiseach`.
 - Optional `blocs`: An array of voter blocs. Each bloc needs a `weight`, a `center` (ideology), and optional `variance` / `salience`. Countries without blocs use a single normal distribution around `vals`.
-- Optional `nameStyle`: which leader-name bank to use (see `event_variables.json` `nameStyles`).
+- `leaderNameWeights`: relative weights for reusable pools in [leaderNames.json](src/data/leaderNames.json). For example, `{"anglo": 0.8, "french_canadian": 0.2}`. The game picks one pool, then draws both parts of the name from it. A pool can also supply complete names or specify family-name-first order.
 
 #### 3. Define the Parties
 Open `public/data/parties.json` and add a new key (usually matching your country name).
@@ -140,7 +140,10 @@ Open `public/data/parties.json` and add a new key (usually matching your country
 - The `id` field is informational — the game assigns candidate IDs from the array index — but keeping it unique avoids confusing tooling.
 - Party lists are selectable independently of countries (`RANDOM`, `NI`, `PEOPLEPOLITICS` exist), so a list does not have to match a country name.
 
-#### 4. Test Your Changes
+#### 4. Add places and optional mayoralties
+Add the scenario’s city and region banks to `public/data/event_variables.json`, a curated city record in `src/data/places.json`, and a matching party-name lexicon in `public/data/party_names.json`. See the [campaign maintenance guide](docs/campaign-maintenance.md) for names, stories and campaign systems, and the [mayoral elections guide](docs/mayoral-elections.md) to add playable municipal contests.
+
+#### 5. Test Your Changes
 Validate, typecheck, and build:
 ```bash
 npm run validate:data
@@ -153,5 +156,5 @@ npm run dev
 ```
 Select your new country from the main menu. If it doesn't appear or the game crashes, check your JSON syntax and ensure all 7 axes are defined for every party and bloc.
 
-#### 5. Submit a Pull Request
+#### 6. Submit a Pull Request
 Commit your changes, push to your fork, and open a Pull Request on GitHub. Please include a brief description of the sources or logic used for the new country's data!

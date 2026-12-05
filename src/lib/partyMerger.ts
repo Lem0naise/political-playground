@@ -1,4 +1,4 @@
-import { VALUES, PoliticalValues } from '@/types/game';
+import { PARTY_NAME_MAX_LENGTH, VALUES, PoliticalValues } from '@/types/game';
 
 export interface Party {
   party: string;
@@ -249,14 +249,14 @@ const STRUCTURAL_SUFFIXES = [
   'Forum',
 ];
 
-function pick<T>(arr: T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+function pick<T>(arr: T[], random = Math.random): T {
+  return arr[Math.floor(random() * arr.length)];
 }
 
-function shuffle<T>(arr: T[]): T[] {
+function shuffle<T>(arr: T[], random = Math.random): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -285,14 +285,12 @@ function longestWord(words: string[]): string | null {
  * Produces up to 10 varied, realistic names seeded from averaged political values
  * and actual word combinations from both party names.
  */
-export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[]): string[] {
+export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: string[], random = Math.random, platform?: readonly number[]): string[] {
   const structuralNouns = nouns && nouns.length > 0 ? nouns : STRUCTURAL_SUFFIXES;
   const avgVals: Record<string, number> = {};
-  for (const key of VALUES) {
-    const v1 = party1[key] ?? 0;
-    const v2 = party2[key] ?? 0;
-    avgVals[key] = (v1 + v2) / 2;
-  }
+  const first = axisValues(party1);
+  const second = axisValues(party2);
+  VALUES.forEach((key, index) => { avgVals[key] = platform?.[index] ?? (first[index] + second[index]) / 2; });
 
   const ranked = VALUES
     .map(key => ({ key, abs: Math.abs(avgVals[key] ?? 0) }))
@@ -308,88 +306,48 @@ export function generateMergedPartyNames(party1: Party, party2: Party, nouns?: s
     ideologyPairs.push(...bank[direction]);
   }
 
-  const suggestions: string[] = [];
+  const core1 = longestWord(extractCoreWords(party1.party));
+  const core2 = longestWord(extractCoreWords(party2.party));
+  const distinctRoots = core1 && core2 && core1.toLowerCase() !== core2.toLowerCase();
+  const suffix = pick(structuralNouns, random);
+  const vocabulary = ideologyPairs.length ? ideologyPairs : [
+    ['Civic', 'Movement'], ['Common Ground', 'Alliance'], ['Reform', 'Party'],
+  ];
+  const shuffled = shuffle(vocabulary, random);
+  const [ideology, institution] = shuffled[0];
+  const factionLabels: Record<string, string> = {
+    liberal: 'Liberals', conservative: 'Conservatives', socialist: 'Socialists',
+    democratic: 'Democrats', progressive: 'Progressives', green: 'Greens',
+    nationalist: 'Nationalists', labour: 'Labour',
+  };
 
-  // Strategy A: adjective + noun from ideology banks (up to 3)
-  const shuffledPairs = shuffle(ideologyPairs);
-  for (const [adj, noun] of shuffledPairs.slice(0, 3)) {
-    suggestions.push(`${adj} ${noun}`);
+  let faction: string | undefined;
+  if (distinctRoots) {
+    const label1 = factionLabels[core1.toLowerCase()];
+    const label2 = factionLabels[core2.toLowerCase()];
+    if (label1 || label2) faction = label1 ? `${core2} ${label1}` : `${core1} ${label2}`;
   }
-
-  // Strategy B: cross-mix adjective from one axis + noun from another (up to 2)
-  if (shuffledPairs.length >= 2) {
-    for (let i = 0; i < 2; i++) {
-      const { 0: adj } = shuffledPairs[i % shuffledPairs.length];
-      const { 1: noun } = shuffledPairs[(i + 1) % shuffledPairs.length];
-      const candidate = `${adj} ${noun}`;
-      if (!suggestions.includes(candidate)) suggestions.push(candidate);
-    }
-  }
-
-  // Strategy C: combine actual words from both party names
-  const core1 = extractCoreWords(party1.party);
-  const core2 = extractCoreWords(party2.party);
-  const lw1 = longestWord(core1);
-  const lw2 = longestWord(core2);
-  const suffix = pick(structuralNouns);
-
-  if (lw1 && lw2 && lw1.toLowerCase() !== lw2.toLowerCase()) {
-    // Direct combination: "Liberal Democrats"
-    suggestions.push(`${lw1} ${lw2}`);
-    // With suffix: "Liberal Democrats Alliance"
-    if (!lw2.toLowerCase().endsWith('s')) {
-      suggestions.push(`${lw1} ${lw2} ${suffix}`);
-    }
-    // Reversed: "Democratic Liberal Party"
-    suggestions.push(`${lw2} ${lw1} ${suffix}`);
-    // United prefix
-    suggestions.push(`United ${lw1} ${suffix}`);
-
-    // Combine all core words from both sides
-    const allCore = [...core1, ...core2].filter((w, i, arr) =>
-      arr.indexOf(w) === i && w.toLowerCase() !== (lw1?.toLowerCase()) && w.toLowerCase() !== (lw2?.toLowerCase())
-    );
-    if (allCore.length > 0) {
-      const extra = longestWord(allCore);
-      if (extra) suggestions.push(`${lw1} ${lw2} ${extra}`);
-    }
-  } else if (lw1) {
-    suggestions.push(`United ${lw1} ${suffix}`);
-    const otherCore = lw2 || (core2.length > 0 ? core2[0] : null);
-    if (otherCore && otherCore.toLowerCase() !== lw1.toLowerCase()) {
-      suggestions.push(`${lw1} ${otherCore} ${suffix}`);
-    }
-  }
-
-  // Strategy D: prefix + ideology noun (up to 2)
-  const prefixes = ['United', 'New', 'Democratic', 'National', 'Popular'];
-  if (shuffledPairs.length > 0) {
-    for (let i = 0; i < 2; i++) {
-      const { 1: noun } = shuffledPairs[i % shuffledPairs.length];
-      const pref = prefixes[(i + Math.floor(Math.random() * prefixes.length)) % prefixes.length];
-      suggestions.push(`${pref} ${noun}`);
-    }
-  }
-
-  // Strategy E: ideology adjective + core party word
-  if (shuffledPairs.length > 0 && lw1) {
-    const { 0: adj } = shuffledPairs[0];
-    suggestions.push(`${adj} ${lw1} ${suffix}`);
-  }
-  if (shuffledPairs.length > 0 && lw2 && lw2.toLowerCase() !== (lw1?.toLowerCase() || '')) {
-    const { 0: adj } = shuffledPairs[shuffledPairs.length > 1 ? 1 : 0];
-    suggestions.push(`${adj} ${lw2} ${suffix}`);
-  }
-
-  // Basic fallbacks
-  const basicSuggestions: string[] = [
-    party1.party,
-    party2.party,
+  const brand = core1 ?? core2;
+  const brandIdeology = [core1, core2].find(root => root && factionLabels[root.toLowerCase()]
+    && root.toLowerCase() !== ideology.toLowerCase());
+  const branded = brandIdeology ?? brand;
+  const suggestions = [
+    distinctRoots ? `${core1} and ${core2} ${suffix}` : undefined,
+    faction,
+    `${ideology} ${institution}`,
+    branded && branded.toLowerCase() !== ideology.toLowerCase() ? `${ideology} ${branded} ${suffix}` : undefined,
+    ...shuffled.slice(1, 5).map(([adjective, noun]) => `${adjective} ${noun}`),
+    brand ? `United ${brand} ${suffix}` : undefined,
   ];
 
-  const allSuggestions = [...basicSuggestions, ...suggestions];
-
-  return Array.from(new Set(allSuggestions.filter(Boolean))).slice(0, 10);
+  const names = [party1.party, party2.party];
+  const used = new Set(names.map(name => name.toLowerCase()));
+  for (const suggestion of suggestions) {
+    if (!suggestion || suggestion.length > PARTY_NAME_MAX_LENGTH || used.has(suggestion.toLowerCase())) continue;
+    names.push(suggestion);
+    used.add(suggestion.toLowerCase());
+  }
+  return names;
 }
 
 /**

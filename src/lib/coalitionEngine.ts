@@ -85,11 +85,13 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
   const partnerShare = shareOf(results, partner);
   const combinedShare = coalition.currentCoalitionPercentage + partnerShare;
   const pivotal = combinedShare > MAJORITY_THRESHOLD;
-  const mandateShare = combinedShare > 0 ? partnerShare / combinedShare : 0;
-  const leadShare = combinedShare > 0 ? shareOf(results, coalition.coalitionPartners[0]) / combinedShare : 0;
+  const majorityReference = Math.max(MAJORITY_THRESHOLD, combinedShare);
+  const bargainingShare = coalition.minorityMandate ? combinedShare : majorityReference;
+  const partnerBargainingShare = bargainingShare > 0 ? partnerShare / bargainingShare : 0;
+  const leadShare = bargainingShare > 0 ? shareOf(results, coalition.coalitionPartners[0]) / bargainingShare : 0;
   const allocatedWeight = cabinetWeight(allocatedPositions(coalition));
-  const targetWeight = TOTAL_CABINET_WEIGHT * mandateShare;
-  const proportionalWeight = TOTAL_CABINET_WEIGHT * partnerShare / Math.max(MAJORITY_THRESHOLD, combinedShare);
+  const targetWeight = TOTAL_CABINET_WEIGHT * partnerBargainingShare;
+  const proportionalWeight = TOTAL_CABINET_WEIGHT * partnerShare / majorityReference;
   const minimumWeight = Math.ceil(proportionalWeight * 0.55);
   const minimumMinistries = partnerShare >= 18 ? 3 : partnerShare >= 10 ? 2 : 0;
   // Leave room for the lead party and for future partners when a deal is short of a majority.
@@ -106,7 +108,7 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
     && combinedFit >= (pivotal ? 32 : coalition.minorityMandate ? 37 : 40);
 
   return {
-    ...leadGap, redLine, objectionIssue: objection?.issue, combinedFit, partnerShare, combinedShare, pivotal,
+    ...leadGap, redLine, objectionIssue: objection?.issue, combinedFit, partnerShare, combinedShare, pivotal, partnerBargainingShare,
     targetWeight, proportionalWeight, minimumWeight, minimumMinistries, budget, canApproach,
     rank: combinedFit + (pivotal ? 14 : 0) + Math.min(partnerShare, 30) * 0.45 - targetWeight * 0.13,
   };

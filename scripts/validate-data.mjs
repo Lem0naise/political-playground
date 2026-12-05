@@ -27,6 +27,103 @@ const events = readJson('public/data/events.json');
 const eventVariables = readJson('public/data/event_variables.json');
 const stories = readJson('public/data/stories.json');
 const partyNames = readJson('public/data/party_names.json');
+const localElections = readJson('src/data/localElections.json');
+const leaderNames = readJson('src/data/leaderNames.json');
+
+function validNameList(list, minimum) {
+  return Array.isArray(list) && list.length >= minimum
+    && list.every(name => typeof name === 'string' && name.trim() === name && name.length > 0 && !/[{}]/.test(name))
+    && new Set(list.map(name => name.normalize('NFC').toLowerCase())).size === list.length;
+}
+
+for (const [id, pool] of Object.entries(leaderNames ?? {})) {
+  if (!/^[a-z][a-z0-9_]*$/.test(id) || !pool || typeof pool !== 'object') {
+    errors.push(`leaderNames.json: invalid pool ${id}`);
+    continue;
+  }
+  const valid = Object.hasOwn(pool, 'fullNames')
+    ? validNameList(pool.fullNames, 10) && !pool.firstNames && !pool.lastNames && !pool.order
+    : validNameList(pool.firstNames, 10) && validNameList(pool.lastNames, 10)
+      && (pool.order === undefined || pool.order === 'family-first');
+  if (!valid) errors.push(`leaderNames.json: invalid names or order in ${id}`);
+}
+if (!leaderNames?.anglo) errors.push('leaderNames.json: missing anglo fallback');
+for (const [country, data] of Object.entries(countries ?? {})) {
+  const weights = data?.leaderNameWeights;
+  if (!weights || typeof weights !== 'object' || Array.isArray(weights) || !Object.keys(weights).length
+    || Object.entries(weights).some(([id, weight]) => !Object.hasOwn(leaderNames ?? {}, id) || !Number.isFinite(weight) || weight <= 0)
+    || !Number.isFinite(Object.values(weights).reduce((sum, weight) => sum + weight, 0))) {
+    errors.push(`countries.json: ${country} needs positive leaderNameWeights for existing pools`);
+  }
+}
+
+const places = readJson('src/data/places.json');
+const placeTags = new Set(['port', 'housing', 'industry', 'border']);
+for (const [country, bank] of Object.entries(eventVariables?.countrySpecific ?? {})) {
+  for (const key of ['city', 'region']) {
+    const names = bank[key];
+    if (!Array.isArray(names) || !names.length || names.some(name => typeof name !== 'string' || !name.trim())) {
+      errors.push(`event_variables.json: invalid ${country} ${key} bank`);
+      continue;
+    }
+    if (new Set(names.map(name => name.trim().normalize('NFC').toLowerCase())).size !== names.length) {
+      errors.push(`event_variables.json: duplicate ${country} ${key}`);
+    }
+  }
+  const entries = places?.[country];
+  if (!Array.isArray(entries) || !entries.length) {
+    errors.push(`places.json: no curated places for ${country}`);
+    continue;
+  }
+  const ids = new Set();
+  const cities = new Set();
+  for (const place of entries) {
+    if (!place || typeof place.id !== 'string' || !/^[a-z0-9-]+$/.test(place.id)
+      || ids.has(place.id) || cities.has(place.city) || !bank.city?.includes(place.city)
+      || (place.region !== undefined && !bank.region?.includes(place.region))) {
+      errors.push(`places.json: unknown or duplicate place in ${country} / ${place?.id}`);
+      continue;
+    }
+    ids.add(place.id);
+    cities.add(place.city);
+    if (!Array.isArray(place.tags) || !place.tags.length || place.tags.some(tag => !placeTags.has(tag))) {
+      errors.push(`places.json: unknown place tag in ${country} / ${place.id}`);
+    }
+    if (place.blocs !== undefined && (!Array.isArray(place.blocs) || place.blocs.some(id =>
+      !countries?.[country]?.blocs?.some(bloc => bloc.id === id)))) {
+      errors.push(`places.json: unknown bloc in ${country} / ${place.id}`);
+    }
+  }
+}
+for (const country of Object.keys(places ?? {})) {
+  if (!countries?.[country]) errors.push(`places.json: unknown country ${country}`);
+}
+
+
+for (const [country, cities] of Object.entries(localElections ?? {})) {
+  const knownCities = eventVariables?.countrySpecific?.[country]?.city ?? [];
+  if (!countries?.[country] || !Array.isArray(cities)) {
+    errors.push(`localElections.json: invalid scenario ${country}`);
+    continue;
+  }
+  const ids = new Set();
+  for (const city of cities) {
+    if (!city || typeof city.id !== 'string' || !/^[a-z0-9_-]+$/.test(city.id) || ids.has(city.id)) {
+      errors.push(`localElections.json: missing or duplicate city id in ${country}`);
+      continue;
+    }
+    ids.add(city.id);
+    if (!knownCities.includes(city.name) || !countries[country].blocs?.some(bloc => bloc.id === city.blocId)
+      || !places?.[country]?.some(place => place.id === city.id && place.city === city.name)) {
+      errors.push(`localElections.json: unknown city or bloc for ${country} / ${city.id}`);
+    }
+    if ([city.title, city.issue, city.context, city.pledge].some(value => typeof value !== 'string' || !value.trim())
+      || !Array.isArray(city.nominees) || city.nominees.length < 6 || new Set(city.nominees).size !== city.nominees.length
+      || city.nominees.some(name => typeof name !== 'string' || !name.trim())) {
+      errors.push(`localElections.json: incomplete contest for ${country} / ${city.id}`);
+    }
+  }
+}
 
 if (countries) {
   for (const [name, country] of Object.entries(countries)) {
@@ -201,6 +298,9 @@ if (stories) {
         if (!AXES.includes(axis)) errors.push(`stories.json: ${id} has unknown category ${axis}`);
       }
       currentStoryVariables = new Set(Array.isArray(story.variables) ? story.variables : []);
+      if (story.placeTag !== undefined && (!placeTags.has(story.placeTag) || !currentStoryVariables.has('city'))) {
+        errors.push(`stories.json: ${id} needs a known place tag and a city variable`);
+      }
       for (const variable of story.variables ?? []) {
         if (!storyTokenPool.has(variable)) errors.push(`stories.json: ${id} declares unknown variable {${variable}}`);
       }

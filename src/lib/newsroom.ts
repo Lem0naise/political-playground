@@ -1,3 +1,4 @@
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import {
   Event,
   MAX_FEED_ITEMS,
@@ -10,8 +11,10 @@ import {
   type GameState,
 } from '@/types/game';
 import type { BlocStatistics } from '@/types/game';
+import type { PartyDissolutionNotice } from '@/lib/gameEngine';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
+import { getElectionWeek } from '@/lib/snapElection';
 import {
   SURGE_MESSAGES,
   LOSE_MESSAGES,
@@ -130,24 +133,78 @@ export function newsItem(
   };
 }
 
-export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls'>): NewsItem | undefined {
+function coverageShare(share: number): string {
+  if (share > 0 && share < 0.1) return 'less than 0.1%';
+  return `${share.toFixed(1)}%`;
+}
+
+export function partyDissolutionCoverage(
+  notice: PartyDissolutionNotice, week: number,
+  openingShares: Record<string, number>, blocs: readonly BlocStatistics[] = [],
+): NewsItem {
+  const { party, leader, voteShare, lowPolls, dissolved } = notice;
+  const openingShare = openingShares[party];
+  const quietExit = voteShare < 0.5 && !(openingShare >= 8);
+  const headlines = !dissolved
+    ? [`${party} struggles to reach voters`, `Polling slump continues for ${party}`]
+    : quietExit ? [`${party} quietly winds down`, `${leader} closes down ${party} after support dwindles`]
+      : [`${party} disbands after a prolonged polling slump`, `${leader} announces the end of ${party}`];
+  const latest = voteShare === 0 ? 'The party received no votes in the latest poll.'
+    : voteShare >= 2.95 ? 'The party came in just under 3% in the latest poll.'
+      : `The party polled ${coverageShare(voteShare)} nationally.`;
+  const streak = dissolved ? 'It had been below 3% for at least 15 consecutive polls.'
+    : `It has been below 3% for ${lowPolls} consecutive polls.`;
+  let context = openingShare >= 8
+    ? `It opened the term on ${coverageShare(openingShare)}.` : '';
+  if (dissolved && voteShare > 0 && !context) {
+    const strongest = blocs.reduce<BlocStatistics | undefined>((best, bloc) => {
+      const support = bloc.percentages[party] ?? 0;
+      return bloc.weight >= 0.04 && support >= 8 && (!best || support > best.percentages[party]) ? bloc : best;
+    }, undefined);
+    if (strongest) context = `Support still reached ${coverageShare(strongest.percentages[party])} among ${strongest.blocName} bloc members.`;
+  }
+  return newsItem(headlines[(week + notice.id) % headlines.length], {
+    id: `dissolution:${week}:${notice.id}`, category: 'dissolution',
+    priority: dissolved && !quietExit ? 'high' : 'medium',
+    detail: [latest, streak, context].filter(Boolean).join(' '),
+  });
+}
+
+export function partySplitDetail(party: string, votes: number | undefined, governing: boolean, breakaway: boolean): string {
+  const share = votes === undefined ? '' : `${party} polled ${coverageShare(votes)} before the split.`;
+  const aftermath = breakaway
+    ? (governing ? 'The parent party remains in government.' : 'The parent party continues under its existing leadership.')
+    : (governing ? 'The recognised successor takes the party’s place in government.' : 'Both wings now campaign separately.');
+  return [share, aftermath].filter(Boolean).join(' ');
+}
+
+export function partyMergerDetail(first: string, second: string, shares: Record<string, number>): string | undefined {
+  if (shares[first] === undefined || shares[second] === undefined) return;
+  return `Before the merger, ${first} polled ${coverageShare(shares[first])} and ${second} polled ${coverageShare(shares[second])}.`;
+}
+
+export function governmentCollapseAnnouncement(state: Pick<GameState, 'governmentCollapse' | 'snapElection' | 'totalPolls' | 'completedCampaignWeeks'>): NewsItem | undefined {
   const collapse = state.governmentCollapse;
   if (!collapse) return undefined;
-  const electionWeek = state.snapElection?.electionWeek ?? state.totalPolls;
+  const electionWeek = getElectionWeek(state);
+  const electionDate = campaignDate(campaignWeekAt(state.completedCampaignWeeks, electionWeek));
   const election = state.snapElection ? 'snap election' : 'election';
   return newsItem(collapse.reason === 'confidence-lost'
-    ? `Government loses confidence and enters caretaker status ahead of week ${electionWeek} ${election}`
-    : `Government falls as caretaker administration takes over ahead of week ${electionWeek} ${election}`, {
+    ? `Government loses confidence and enters caretaker status ahead of the ${election} on ${electionDate}`
+    : `Government falls as caretaker administration takes over ahead of the ${election} on ${electionDate}`, {
     id: `caretaker:${collapse.week}`, category: 'government', priority: 'critical',
   });
 }
 
-export function snapElectionAnnouncement(election: SnapElection, officeTitle: string): NewsItem {
+export function snapElectionAnnouncement(election: SnapElection, officeTitle: string, completedCampaignWeeks?: number): NewsItem {
+  const electionDate = campaignDate(campaignWeekAt(completedCampaignWeeks, election.electionWeek));
   const headline = election.reason === 'leadership-challenge'
-    ? `${officeTitle} ${election.leader} calls snap election for week ${election.electionWeek} amid leadership challenge`
-    : election.reason === 'confidence-lost'
-      ? `Snap election called for week ${election.electionWeek} after ${election.party} government loses confidence`
-      : `Snap election called for week ${election.electionWeek} after ${officeTitle} ${election.leader} steps down`;
+    ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} amid leadership challenge`
+    : election.reason === 'fresh-mandate'
+      ? `${officeTitle} ${election.leader} calls snap election for ${electionDate} to seek a fresh mandate`
+      : election.reason === 'confidence-lost'
+      ? `Snap election called for ${electionDate} after ${election.party} government loses confidence`
+      : `Snap election called for ${electionDate} after ${officeTitle} ${election.leader} steps down`;
   return newsItem(
     headline,
     { priority: 'critical', category: 'government', id: `snap-election:${election.calledWeek}` }

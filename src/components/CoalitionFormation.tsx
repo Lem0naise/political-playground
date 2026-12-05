@@ -74,7 +74,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   const weight = fit.weight;
   const initialWeight = cabinetWeight(initial);
   const hasChanges = [...positions].sort().join('|') !== [...initial].sort().join('|');
-  const expectedShare = Math.round(fit.targetWeight / TOTAL_CABINET_WEIGHT * 100);
+  const expectedShare = Math.round(fit.partnerBargainingShare * 100);
   const offeredShare = Math.round(weight / TOTAL_CABINET_WEIGHT * 100);
   const available = availableCabinetPositions(coalition.cabinetAllocations);
   const proposedCoalition = positions.length ? {
@@ -111,7 +111,8 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
         </p>
         <div className="mt-4 rounded-lg border border-slate-600 bg-slate-950/50 p-3 text-sm text-slate-300">
           <p><strong className="text-slate-100">{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
-          <p>{partner.party} would bring {expectedShare}% of the coalition’s votes.</p>
+          <p>
+            {expectedShare}% of {coalition.minorityMandate || fit.pivotal ? 'the proposed coalition’s votes' : 'the vote share needed for a majority'}.</p>
           {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
           {!counter && !fit.redLine && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to turn down this share of the cabinet.</p>}
           {!fit.affordable && <p className="mt-1 text-amber-200">{counter
@@ -185,6 +186,7 @@ export default function CoalitionFormation() {
   const { state, actions: { negotiate, resumeCampaign, setGamePhase } } = useGame();
   const coalition = state.coalitionState;
   const officeTitle = getHeadOfGovernmentTitle(state.countryData);
+  const [partnerSort, setPartnerSort] = useState<'usefulness' | 'compatibility' | 'votes'>('usefulness');
   const [editingPartner, setEditingPartner] = useState<number | null>(null);
   const [dismissedOffer, setDismissedOffer] = useState<CoalitionOffer>();
   const phase = coalition?.negotiationPhase;
@@ -240,6 +242,17 @@ export default function CoalitionFormation() {
   const offerFit = offeredPartner && assessPartner(coalition, offeredPartner, state.pollResults);
   const editorPartner = coalition.availablePartners.find(partner => partner.id === editingPartner);
   const canPropose = coalition.isPlayerLead && phase === 'partner-selection' && !offer;
+  const partners = coalition.availablePartners.map(partner => ({ partner, fit: assessPartner(coalition, partner, state.pollResults) }));
+  const largestPartnerShare = Math.max(1, ...partners.map(({ fit }) => fit.partnerShare));
+  const usefulness = (fit: ReturnType<typeof assessPartner>) =>
+    0.6 * fit.combinedFit + 40 * fit.partnerShare / largestPartnerShare;
+  partners.sort((a, b) => {
+    const fitDifference = b.fit.combinedFit - a.fit.combinedFit;
+    const voteDifference = b.fit.partnerShare - a.fit.partnerShare;
+    if (partnerSort === 'votes') return voteDifference || fitDifference;
+    if (partnerSort === 'compatibility') return fitDifference || voteDifference;
+    return usefulness(b.fit) - usefulness(a.fit) || fitDifference || voteDifference;
+  });
   const earlierHeadlines = coalition.headlines.slice(-7, -1).reverse();
   const availableWeight = TOTAL_CABINET_WEIGHT - cabinetWeight(Object.entries(coalition.cabinetAllocations)
     .flatMap(([office, holders]) => holders.map(() => office)));
@@ -292,14 +305,24 @@ export default function CoalitionFormation() {
                   </button>
                 )}
                 {phase === 'reviewing' && <p className="mt-2 text-sm text-amber-200">The parties are reviewing the terms.</p>}
+                {coalition.availablePartners.length > 1 && (
+                  <label className="mt-3 flex items-center gap-2 text-sm text-slate-300">
+                    Sort by
+                    <select className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-slate-100"
+                      value={partnerSort} onChange={event => setPartnerSort(event.target.value as typeof partnerSort)}>
+                      <option value="usefulness">Usefulness</option>
+                      <option value="compatibility">Compatibility</option>
+                      <option value="votes">Vote share</option>
+                    </select>
+                  </label>
+                )}
                 <ul className="mt-3 max-h-96 space-y-2 overflow-auto">
-                  {coalition.availablePartners.map(partner => {
-                    const fit = assessPartner(coalition, partner, state.pollResults);
-                    return (
+                  {partners
+                    .map(({ partner, fit }) => (
                       <li key={partner.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/60 p-3">
                         <div>
                           <span className="font-semibold"><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partner.colour }} />{partner.party}{partner.is_player && ' · You'}</span>
-                          <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% vote · {fit.compatibility.toFixed(0)}% policy fit
+                          <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% vote · {fit.combinedFit.toFixed(0)}% policy fit
                             {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
                             {fit.pivotal && ' · Could secure a majority'}
                           </p>
@@ -310,8 +333,7 @@ export default function CoalitionFormation() {
                           </button>
                         )}
                       </li>
-                    );
-                  })}
+                    ))}
                 </ul>
                 {canPropose && <button type="button" className={`mt-3 ${secondary}`} onClick={() => negotiate({ type: 'pass' })}>{coalition.minorityMandate ? 'Form minority government' : 'End mandate'}</button>}
               </>

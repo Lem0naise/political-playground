@@ -1,6 +1,6 @@
 import {
   allocateCoalitionCabinet, assessPackage, assessPartner, assignCabinetPackage,
-  buildCabinetCounteroffer, buildCabinetOffer, formationApprovalImpact, isValidPackage,
+  buildCabinetCounteroffer, buildCabinetOffer, fillCabinet, formationApprovalImpact, isValidPackage,
 } from '@/lib/coalitionEngine';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
@@ -68,6 +68,7 @@ export function startGovernmentFormation(state: GameState): GameState {
     const announcement = newsItem(`${winner.candidate.party} takes office with a majority`, { category: 'government', priority: 'high' });
     return {
       ...state, incumbentGovernment: [winner.candidate.party],
+      incumbentCabinet: fillCabinet({}, winner.candidate.party),
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
       governmentVoteShare: winner.percentage, lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,

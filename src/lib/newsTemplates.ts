@@ -102,7 +102,7 @@ export const STEADY_MESSAGES = [
   "{newsTitle} benefits from improving public sentiment",
   "Steady approval uptick in {region} gives {newsTitle} fresh confidence",
   "Polling suggests gradual rise in backing for {newsTitle} in {region}",
-  "{newsTitle} credited with pragmatic, stable mayoralty in {city}",
+  "{newsTitle} wins praise for a practical plan for local services in {city}",
   "Cautious optimism surrounds {newsTitle}'s performance in {city}",
   "New volunteers flock to {newsTitle} campaign efforts",
   "Regional rallies in {region} signal renewed energy for {newsTitle}",
@@ -966,7 +966,7 @@ export const PARTY_SPLIT_TEMPLATES = [
   "BREAKING: {oldParty} split over {issue} — {splinter1} led by {leader1}, {splinter2} under {leader2}",
   "REPORT: {oldParty} divided over {issue}: {splinter1} and {splinter2}",
   "SHIFT: {oldParty} polarised over {issue} into {splinter1} ({leader1}) and {splinter2} ({leader2})",
-  "CRISIS: {oldParty} in crisis over {issue} — {splinter1} and {splinter2} both claim the name",
+  "{oldParty} ends its joint campaign as {splinter1} and {splinter2} go separate ways over {issue}",
   "DIVORCE: the {wing} wing of {oldParty} walks out over {issue}, forming {splinter2}",
   "SCHISM: {leader2} breaks from {oldParty} over {issue} to lead {splinter2}, while {leader1} holds {splinter1}",
   "REVOLT: {leader2} leads the {wing} wing out of {oldParty} over {issue}",
@@ -975,12 +975,12 @@ export const PARTY_SPLIT_TEMPLATES = [
 ];
 
 export const PARTY_SPLIT_REACTION_TEMPLATES = [
-  "ANALYSIS: the {oldParty} split over {issue} redraws the electoral map",
+  "ANALYSIS: the split over {issue} leaves {oldParty} voters weighing two new platforms",
   "REACTION: {leader1}'s {splinter1} and {leader2}'s {splinter2} begin fighting for the same voters",
   "FALLOUT: both {splinter1} and {splinter2} claim the true mantle of {oldParty}",
   "INSIGHT: the {wing} wing behind {splinter2} now has its own vehicle",
   "POLLING: strategists expect the {oldParty} vote to scatter between {splinter1} and {splinter2}",
-  "CONTEXT: splits over {issue} have historically cost the parent party a third of its support",
+  "CONTEXT: {splinter1} keeps its former leader as {splinter2} builds a separate campaign",
 ];
 
 export const PARTY_BREAKAWAY_TEMPLATES = [
@@ -995,10 +995,9 @@ export const PARTY_BREAKAWAY_TEMPLATES = [
 
 export const PARTY_BREAKAWAY_REACTION_TEMPLATES = [
   "ANALYSIS: {breakaway} threatens to split the {oldParty} vote in the polls",
-  "REACTION: {leadPartyLeader} calls {breakaway} a distraction as {leader} rallies support",
+  "{leadPartyLeader} stays at the helm of {oldParty} after {leader} walks out",
   "FALLOUT: the row over {issue} raises questions about {oldParty}'s internal discipline",
   "INSIGHT: the {wing} wing now has a leader and a party of its own",
-  "POLLING: early numbers suggest {breakaway} takes more from {oldParty} than from anyone else",
 ];
 
 export const NEW_PARTY_TEMPLATES = [
@@ -1012,10 +1011,9 @@ export const NEW_PARTY_TEMPLATES = [
 
 export const NEW_PARTY_REACTION_TEMPLATES = [
   "ANALYSIS: {newPartyName} could draw votes from across the spectrum if {newLeaderName} gains traction",
-  "REACTION: established parties dismiss {newPartyName} as a protest vote — privately, some are worried",
+  "ANALYSIS: {newPartyName} faces its first test when voters are next polled",
   "INSIGHT: the rise of {newPartyName} signals discontent among {blocName} voters",
-  "FALLOUT: {newLeaderName}'s {newPartyName} may struggle for ballot access in key regions",
-  "POLLING: {newPartyName} starts from nothing, but its target voters are the least loyal in the electorate",
+  "FALLOUT: {newLeaderName}'s {newPartyName} must build an organisation before election day",
 ];
 
 export const PARTY_MERGER_TEMPLATES = [
@@ -1026,7 +1024,7 @@ export const PARTY_MERGER_TEMPLATES = [
   "COMBINATION: {party1} absorbs {party2} to create {merged}, with {leader} at the helm",
   "FUSION: {merged} emerges as {party1} and {party2} set aside their differences",
   "Analysis: the {party1} and {party2} merger — a strategic masterstroke?",
-  "Opinion — {merged} could reshape the race entirely",
+  "Analysis: {merged} faces its first test at the next poll",
 ];
 
 /** Used when the merged party keeps the surviving party's name (no rebrand). */
@@ -1034,13 +1032,13 @@ export const PARTY_ABSORPTION_TEMPLATES = [
   "BREAKING: {party2} absorbed into {party1}, which keeps its name under {leader}",
   "UNITY: {party1} absorbs {party2} without a rebrand, {leader} confirms",
   "{party1} swallows {party2} and keeps its own name, with {leader} in charge",
-  "CONSOLIDATION: {party2} folds into {party1}; no new name, same leader in {leader}",
+  "CONSOLIDATION: {party2} joins {party1} under {leader}",
 ];
 
 export const PARTY_MERGER_REACTION_TEMPLATES = [
-  "ANALYSIS: the merger of {party1} and {party2} creates a formidable new electoral force",
-  "REACTION: rival parties voice concern as {merged} consolidates its ground",
-  "INSIGHT: {merged} could dominate if {leader} keeps both factions united",
+  "ANALYSIS: {merged} will find out how much support carries over from {party1} and {party2}",
+  "{leader} takes charge as the two organisations prepare a joint campaign",
+  "INSIGHT: {merged} must make a joint platform work for supporters of both parties",
   "FALLOUT: members of {party2} who opposed the merger may look for a new home",
 ];
 

@@ -20,8 +20,7 @@ export default function ParliamentChart({
     const sortedData = useMemo(() => {
         const social = VALUES.indexOf('prog_cons');
         const economic = VALUES.indexOf('soc_cap');
-        const authority = VALUES.indexOf('auth_ana');
-        const position = ({ vals }: Candidate) => (vals[social] + vals[economic] - vals[authority]) / 3;
+        const position = ({ vals }: Candidate) => 0.7 * vals[economic] + 0.3 * vals[social];
         return [...results].sort((a, b) => position(a.candidate) - position(b.candidate));
     }, [results]);
 

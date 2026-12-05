@@ -1,29 +1,33 @@
+import type { ReactNode } from 'react';
 
 import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
+
+const pollColumns = 'grid gap-x-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]';
+const barColumns = 'grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]';
 
 interface PollResultsProps {
   onViewGraph: (view: GraphView) => void;
   canViewGraph: boolean;
+  partyActions?: ReactNode;
 }
 
-export default function PollResults({ onViewGraph, canViewGraph }: PollResultsProps) {
+export default function PollResults({ onViewGraph, canViewGraph, partyActions }: PollResultsProps) {
   const { state, actions } = useGame();
+
+  const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
+    <button type="button" className="campaign-graph-link" onClick={() => onViewGraph('Government history')}>
+      {getHeadOfGovernmentTitle(state.countryData)} history
+    </button>
+  ) : null;
 
   if (state.pollResults.length === 0) {
     return (
       <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-        <div className="mb-2 flex justify-end">
-          <button
-            type="button"
-            className="text-[10px] sm:text-xs font-semibold text-slate-300 border border-slate-500 rounded px-2 py-1 opacity-60 cursor-not-allowed"
-            disabled
-          >
-            View all graphs
-          </button>
-        </div>
+        {historyLink && <div className="mb-2 flex justify-end">{historyLink}</div>}
         <p className="text-slate-300 font-mono text-xs">Start the campaign to see polling.</p>
       </div>
     );
@@ -31,7 +35,12 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
 
   const government = getGovernmentParties(state);
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
-  const leadingShare = sortedResults[0].percentage;
+  // Widen immediately. Keep the higher ceiling until it leaves this three-poll window.
+  const recentShares = state.pollingHistory
+    .filter(poll => poll.week < state.currentPoll && poll.week >= state.currentPoll - 2)
+    .map(poll => Math.max(0, ...Object.values(poll.percentages)));
+  const peakShare = Math.max(sortedResults[0].percentage, ...recentShares);
+  const barCeiling = Math.min(100, Math.max(10, Math.ceil(peakShare / 10) * 10));
   const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
   const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
 
@@ -41,34 +50,33 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
 
   return (
     <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
-      <div className="mb-2 flex justify-end">
-        <button
-          type="button"
-          onClick={() => onViewGraph('Party polling')}
-          disabled={!canViewGraph}
-          className={`text-[10px] sm:text-xs font-semibold rounded px-2 py-1 border transition-colors ${canViewGraph
-            ? 'border-slate-400 text-slate-100 hover:bg-slate-600/60'
-            : 'border-slate-600 text-slate-400 opacity-60 cursor-not-allowed'
-            }`}
-        >
-          View all graphs
+      <div className="mb-2 flex flex-wrap justify-end gap-2">
+        <button type="button" className="campaign-graph-link" disabled={!canViewGraph} onClick={() => onViewGraph('Party polling')}>
+          Polling graph
         </button>
+        {historyLink}
       </div>
 
-
       <div className="@container mb-3">
+        <div className={`${pollColumns} mb-1 border border-transparent px-2`}>
+          <div className={`${barColumns} @min-[24rem]:col-start-2`}>
+            <div className="relative flex justify-between font-mono text-[10px] tabular-nums text-slate-300" aria-label="Vote share scale">
+              <span>0%</span>
+              <span className="absolute left-1/2 -translate-x-1/2">{barCeiling / 2}%</span>
+              <span>{barCeiling}%</span>
+            </div>
+          </div>
+        </div>
         <ol className="space-y-1">
           {sortedResults.map((result, index) => {
             const { candidate, percentage } = result;
             const inGovernment = government.includes(candidate.party);
             const change = result.change ?? 0;
             const hasSwing = Math.abs(change) > 0.05;
-            const width = leadingShare > 0 ? percentage / leadingShare * 100 : 0;
+            const width = Math.max(0, Math.min(100, percentage / barCeiling * 100));
 
             return (
-              <li key={candidate.id} className={`grid gap-x-2 gap-y-0.5 rounded-lg border px-2 py-1
-                @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[24rem]:items-center
-                @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]
+              <li key={candidate.id} className={`${pollColumns} gap-y-0.5 rounded-lg border px-2 py-1 @min-[24rem]:items-center
                 ${candidate.is_player ? 'border-yellow-400 bg-yellow-900/20'
                   : inGovernment ? 'border-slate-400 bg-slate-600/60' : 'border-slate-600 bg-slate-800/50'}`}>
                 <div className="flex min-w-0 items-start gap-1.5">
@@ -87,7 +95,7 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
                   </div>
                 </div>
 
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]">
+                <div className={barColumns}>
                   <div aria-hidden="true" className="h-4 overflow-hidden rounded bg-slate-950/50 ring-1 ring-inset ring-white/10 @min-[24rem]:h-5">
                     <div className="h-full rounded bg-[linear-gradient(#ffffff12,#ffffff12)] transition-[width] duration-300 motion-reduce:transition-none"
                       style={{ width: `${width}%`, backgroundColor: candidate.colour }} />
@@ -114,6 +122,41 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
           </div>
         </div>
       </div>
+
+      {sortedResults.some(result => result.candidate.is_player) && (
+        <div className="mt-3 space-y-2 border-t border-slate-600 pt-3">
+          {sortedResults.map((result) => {
+            if (!result.candidate.is_player) return null;
+
+            return (
+              <div key={result.candidate.id} className="bg-slate-800/50 border border-yellow-500/30 rounded-lg p-2">
+                <div className="text-xs text-yellow-400 font-mono mb-1.5 font-bold">
+                  OVERALL VIEW OF {result.candidate.party.toUpperCase()}
+                </div>
+                <div className="space-y-1">
+                  {getIdeologyDescriptors(result.candidate.vals)
+                    .slice(0, 4)
+                    .map((descriptor, idx) => {
+                      const fontSizes = ['text-sm', 'text-xs', 'text-xs', 'text-xs'];
+                      const fontWeights = ['font-bold', 'font-semibold', 'font-medium', 'font-normal'];
+
+                      return (
+                        <div
+                          key={descriptor.key}
+                          className={`${fontSizes[idx]} ${fontWeights[idx]} text-slate-200 uppercase tracking-wide`}
+                        >
+                          {descriptor.desc}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            );
+          })}
+
+          {partyActions}
+        </div>
+      )}
 
       {/* Voter Bloc Analysis */}
       {state.blocStats && state.blocStats.length > 0 && (
@@ -241,41 +284,11 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
         </div>
       )}
 
-      {/* Player Ideology Profile + Analyst Intel */}
-      {sortedResults.some(r => r.candidate.is_player) && (
+      {state.targetedBlocId && sortedResults.some(r => r.candidate.is_player) && (
         <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-600">
           <h3 className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 mb-2">
             YOUR ANALYSTS SAY
           </h3>
-          {sortedResults.map((result) => {
-            if (!result.candidate.is_player) return null;
-
-            return (
-              <div key={result.candidate.id} className="bg-slate-800/50 border border-yellow-500/30 rounded-lg p-2">
-                <div className="text-xs text-yellow-400 font-mono mb-1.5 font-bold">
-                  OVERALL VIEW OF {result.candidate.party.toUpperCase()}
-                </div>
-                <div className="space-y-1">
-                  {getIdeologyDescriptors(result.candidate.vals)
-                    .slice(0, 4)
-                    .map((descriptor, idx) => {
-                      const fontSizes = ['text-sm', 'text-xs', 'text-xs', 'text-xs'];
-                      const fontWeights = ['font-bold', 'font-semibold', 'font-medium', 'font-normal'];
-
-                      return (
-                        <div
-                          key={descriptor.key}
-                          className={`${fontSizes[idx]} ${fontWeights[idx]} text-slate-200 uppercase tracking-wide`}
-                        >
-                          {descriptor.desc}
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            );
-          })}
-
           {/* Analyst intel panel — shown while actively targeting a bloc */}
           {state.targetedBlocId && state.countryData.blocs && (() => {
             const targetedBloc = state.countryData.blocs.find(b => b.id === state.targetedBlocId);
@@ -366,12 +379,14 @@ export default function PollResults({ onViewGraph, canViewGraph }: PollResultsPr
               </div>
             );
           })()}
-          <div className="mt-3 flex flex-wrap gap-3">
-            {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
-              <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
-            )}
-            <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
-          </div>
+        </div>
+      )}
+      {sortedResults.some(result => result.candidate.is_player) && (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
+          {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
+            <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
+          )}
         </div>
       )}
     </div>

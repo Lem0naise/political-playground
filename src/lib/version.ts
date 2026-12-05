@@ -6,6 +6,29 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.3.0',
+    date: '2026-12-05',
+    changes: [
+      'Polling graphs work in browsers without Array.findLast, and snap elections preserve an open mayoral nomination window.',
+      'AI heads of government can rarely announce a planned retirement after two full terms in office.',
+      'Campaign mergers let players keep their party name, enter a new one, or choose a suggested name.',
+      'Returning heads of government keep their jobs at the start of a new term and face future leadership pressure based on the new election result.',
+      'Added 56 policy commitments. Each topic offers four weekly choices, two in each ideological direction.',
+      'Party exits, splits and mergers report actual polling context, and new-party coverage formats turnout thresholds as percentages.',
+      'Generated party leaders draw a complete name from weighted naming pools specific to each setting.',
+      'Weekly polling bars use a labelled vote-share scale that holds steady through short dips.',
+      'New parties take names from their policies, factions and local roots. Campaign news uses a wider range of cities across all settings.',
+      'Polling and leadership history have separate shortcuts. Election dividers sit inside the timeline of a leader who stays in office.',
+      'Potential coalition partners are sorted by a mix of voting strength and policy compatibility by default.',
+      'Heads of government can call snap elections, and AI incumbents sometimes seek a fresh mandate when polls favour them.',
+      'Negotiate mergers with compatible parties and respond to rare faction disputes that can lead to breakaways or full splits.',
+      'Campaign dates use the same year, month, and week format across the game. The campaign header counts down the weeks to the election.',
+      'Cabinet talks use the majority target for bargaining, and government history groups leaders across party-name changes and shows campaign dates.',
+      'Reduced automatic opposition pressure, slowed polling recovery after leaving office, and marked changes in coalition composition on the government graph.',
+      'Belgium now runs occasional mayoral races, with optional campaign decisions and a city-by-city register of mayors.',
+    ],
+  },
+  {
     version: '5.2.0',
     date: '2026-12-03',
     changes: [

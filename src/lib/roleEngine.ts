@@ -6,6 +6,8 @@ const LOW_APPROVAL_PENALTY_PER_POINT = 40;
 const MAX_APPROVAL_BONUS = 1350;
 const MAX_APPROVAL_PENALTY = 2250;
 const MAX_INCUMBENT_ABSTENTION = 0.12;
+const OUT_OF_OFFICE_VOTE_RECOVERY = 0.10;
+const OUT_OF_OFFICE_TURNOUT_RECOVERY = 0.20;
 export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 12;
 
 /**
@@ -47,8 +49,8 @@ export function advancePartyApproval(candidates: Candidate[], state: ApprovalSta
     const targetTurnout = governing ? targets.turnout : 0;
     const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
     const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
-    const nextVote = oldVote + (targetVote - oldVote) * 0.2;
-    const nextTurnout = oldTurnout + (targetTurnout - oldTurnout) * 0.4;
+    const nextVote = oldVote + (targetVote - oldVote) * (governing ? 0.2 : OUT_OF_OFFICE_VOTE_RECOVERY);
+    const nextTurnout = oldTurnout + (targetTurnout - oldTurnout) * (governing ? 0.4 : OUT_OF_OFFICE_TURNOUT_RECOVERY);
     party.approvalVoteEffect = Math.abs(nextVote) < 1 && targetVote === 0 ? 0 : nextVote;
     party.approvalTurnoutEffect = nextTurnout < 0.0001 && targetTurnout === 0 ? 0 : nextTurnout;
     if (party.approvalVoteEffect) vote.set(party.id, party.approvalVoteEffect);
@@ -185,7 +187,7 @@ export function approvalFromChoice(
   const explicit = choice.approval ?? 0;
   if (role === 'opposition') {
     // An opposition response never governs; its lever is pressure on the government.
-    const pressure = choice.boost >= 10 ? -1.5 : choice.boost >= 5 ? -0.5 : 0;
+    const pressure = choice.boost >= 10 ? -0.5 : 0;
     return clampApprovalDelta(explicit + pressure);
   }
   return clampApprovalDelta(explicit);
@@ -197,7 +199,7 @@ export function approvalFromResolution(role: PlayerRole, stance: 'strong' | 'mod
     return stance === 'strong' ? 2 : stance === 'moderate' ? 0 : -1;
   }
   if (role === 'opposition') {
-    return stance === 'strong' ? -2 : stance === 'moderate' ? -1 : 0;
+    return stance === 'strong' ? -1 : stance === 'moderate' ? -0.5 : 0;
   }
   return 0;
 }

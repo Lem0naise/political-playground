@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { findMergeCandidates, generateMergedPartyNames, type MergeCandidate } from '@/lib/partyMerger';
 import type { SetupParty } from '@/lib/setupParties';
+import MergerNameSuggestions from './MergerNameSuggestions';
 
 type Suggestion = MergeCandidate<SetupParty>;
 
@@ -47,7 +48,7 @@ function MergeSuggestion({ pair, onMerge, onSkip }: {
 }) {
   const { party1, party2, similarityScore } = pair;
   const [suggestions, setSuggestions] = useState(() => generateMergedPartyNames(party1, party2));
-  const [name, setName] = useState(suggestions[0] ?? `${party1.party} and ${party2.party}`);
+  const [name, setName] = useState(suggestions[2] ?? party1.party);
   const [leaderId, setLeaderId] = useState(party1.draftId);
 
   return (
@@ -69,14 +70,8 @@ function MergeSuggestion({ pair, onMerge, onSkip }: {
           </select>
         </label>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {suggestions.slice(0, 3).map(suggestion => (
-          <button key={suggestion} type="button" className="setup-secondary text-sm" onClick={() => setName(suggestion)}>{suggestion}</button>
-        ))}
-        <button type="button" className="setup-secondary text-sm" onClick={() => setSuggestions(generateMergedPartyNames(party1, party2))}>
-          More names
-        </button>
-      </div>
+      <MergerNameSuggestions suggestions={suggestions} onSelect={setName}
+        onRefresh={() => setSuggestions(generateMergedPartyNames(party1, party2))} />
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button type="button" className="setup-secondary" onClick={onSkip}>Skip suggestion</button>
         <button type="submit" className="setup-primary" disabled={!name.trim()}>Merge parties</button>
