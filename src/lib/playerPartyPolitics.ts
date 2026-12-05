@@ -245,7 +245,7 @@ export function resolvePartyFracture(
 ): PartyPoliticsStep {
   const result: PartyPoliticsStep = { politics: state.playerPartyPolitics, news: [] };
   const week = now(state) + 1;
-  const split = executePartySplit(state.candidates, parent, shareOf(state, parent), state.eventVariables,
+  const split = executePartySplit(state.candidates, parent, shareOf(state, parent),
     state.country, state.blocStats, state.countryData, {
       fracture: { axisKey: axis, direction }, breakaway, reservedNames: reservedPartyNames(state), debug,
     });

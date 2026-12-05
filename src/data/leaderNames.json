@@ -1,0 +1,226 @@
+{
+  "afrikaans": {
+    "firstNames": ["Adriaan", "Andries", "Annelie", "Christiaan", "Elna", "Elsabé", "Frans", "Hendrik", "Johan", "Karin", "Lize", "Marietjie", "Pieter", "Riaan", "Willem"],
+    "lastNames": ["Botha", "Coetzee", "de Beer", "de Klerk", "Du Plessis", "Jacobs", "Kruger", "Marais", "Nel", "Pretorius", "van der Merwe", "van Wyk", "Venter", "Visser"]
+  },
+  "airstrip": {
+    "fullNames": ["Arthur Fenwick", "Edith Vane", "Eleanor Pritchard", "Graham Croft", "Hugh Reade", "Irene Locke", "Leonard Roach", "Margaret Bell", "Martha Ashdown", "Miles West", "Norman Deane", "Percy Marsh", "Ruth North", "Samuel Vale", "Sylvia Dunn", "Vera Stone", "Walter Grey", "Winifred Lane", "Alfred Moss", "Joan Banks", "Thomas Holt", "Clara Wren", "Roger Beck", "Agnes Shaw"]
+  },
+  "anglo": {
+    "firstNames": ["James", "John", "Robert", "Michael", "William", "David", "Richard", "Joseph", "Thomas", "Charles", "Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Christopher", "Daniel", "Matthew", "Anthony", "Mark", "Donald", "Steven", "Paul", "Andrew", "Joshua", "Liam", "Noah", "Oliver", "Elijah", "Edward", "Charlotte", "Eleanor", "George", "Henry", "Alice", "Emma", "Sophie", "Lucy", "Rebecca", "Hannah", "Maya", "Peter", "Samuel", "Diana", "Helen", "Grace", "Marcus", "Olivia", "Benjamin", "Nathan", "Amelia", "Ivy", "Evelyn", "Rose", "Claire", "Adam", "Rachel", "Martin", "Philip", "Stephen", "Victoria", "Alexandra", "Caroline", "Isabel", "Katie", "Nicholas"],
+    "lastNames": ["Smith", "Johnson", "Williams", "Brown", "Jones", "Miller", "Davis", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Thompson", "White", "Harris", "Clark", "Lewis", "Garcia", "Martinez", "Rodriguez", "Lopez", "Hernandez", "Gonzalez", "Carter", "Foster", "Mitchell", "Walker", "Cooper", "Parker", "Clarke", "Hughes", "Richardson", "Bennett", "Ward", "Wright", "Hall", "Green", "Edwards", "Evans", "Morgan", "Baker", "Price", "Brooks", "Turner", "Porter", "Sutton"]
+  },
+  "anglo_mixed": {
+    "fullNames": ["Hannah Chen", "Marcus Patel", "Sophie Nguyen", "Adam Rahman", "Daniel Wong", "Grace Lin", "Oliver Singh", "Maya Lewis", "Amelia Khan", "Nina Fraser", "Anna Leung", "Lewis Martin", "Alex Kim", "Leah Morgan"]
+  },
+  "arabic": {
+    "firstNames": ["Ahmad", "Amir", "Amina", "Bilal", "Dina", "Farah", "Fatima", "Hala", "Hamza", "Hasan", "Huda", "Hussein", "Ibrahim", "Khadija", "Khalid", "Laila", "Lina", "Majid", "Mahmoud", "Maryam", "Mona", "Muhammad", "Nadia", "Nasser", "Nour", "Omar", "Rania", "Reem", "Saeed", "Salim", "Salma", "Tariq", "Walid", "Yasmin", "Youssef", "Zainab"],
+    "lastNames": ["Ahmed", "Ali", "Awad", "Darwish", "Haddad", "Habib", "Hasan", "Hussein", "Ibrahim", "Khalil", "Mahmoud", "Mansour", "Nasser", "Omar", "Salem", "Saleh", "Suleiman", "Youssef", "Zayed", "al-Khatib", "al-Amin"]
+  },
+  "brazilian": {
+    "firstNames": ["José", "João", "António", "Francisco", "Carlos", "Paulo", "Pedro", "Luís", "Marcos", "Nuno", "Gonçalo", "Tiago", "Diogo", "Rafael", "Bruno", "Miguel", "Eduardo", "Vasco", "André", "Maria", "Ana", "Francisca", "Antónia", "Márcia", "Adriana", "Sandra", "Juliana", "Camila", "Mariana", "Beatriz", "Bruna", "Fernanda", "Carolina", "Leonor", "Marta", "Helena", "Antônio", "Luiz", "Aline", "Jandira", "Marcelo", "Gustavo", "Renata", "Tatiana"],
+    "lastNames": ["Silva", "Santos", "Oliveira", "Sousa", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima", "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida", "Lopes", "Soares", "Fernandes", "Vieira", "Barbosa", "Rocha", "Dias", "Mendes", "Nunes", "Machado", "Monteiro", "Moura", "Cardoso", "Freitas", "Borges", "Souza", "Coutinho", "Cavalcante", "Nogueira", "Siqueira", "Farias", "Guimarães", "Bezerra"]
+  },
+  "canadian_mixed": {
+    "fullNames": ["Grace Chen", "Alex Wong", "Maya Singh", "Daniel Ng", "Avery Chan", "Sophie Lam", "Julien Tran", "Maya Tremblay", "Sarah Roy", "Andrew Patel", "Emily Leung", "Adrian Wu"]
+  },
+  "chinese": {
+    "firstNames": ["Aiguo", "Ailian", "Aiping", "An", "Bao", "Bin", "Bing", "Bo", "Cai", "Chao", "Chen", "Cheng", "Guiying", "Jing", "Fang", "Li", "Min", "Xiuying", "Wei", "Yan", "Xiulan", "Xiao", "Guo", "Hui", "Jian", "Kang", "Lei", "Ming", "Ning", "Peng", "Qiang", "Rong", "Shu", "Tao", "Wen", "Xin", "Yang", "Zhen", "Zhi", "Zhong"],
+    "lastNames": ["Wang", "Li", "Zhang", "Liu", "Chen", "Yang", "Huang", "Zhao", "Wu", "Zhou", "Xu", "Sun", "Zhu", "Bao", "Lin", "Guo", "He", "Gao", "Zheng", "Luo", "Ma", "Liang", "Song", "Tang", "Han", "Dong", "Yuan", "Peng", "Cai", "Xiao", "Jiang", "Tian", "Du", "Ding", "Shen", "Ye", "Su", "Cheng", "Lu", "Pan"],
+    "order": "family-first"
+  },
+  "chinese_diaspora": {
+    "firstNames": ["Aiguo", "Ailian", "Aiping", "An", "Bao", "Bin", "Bing", "Bo", "Cai", "Chao", "Chen", "Cheng", "Guiying", "Jing", "Fang", "Li", "Min", "Xiuying", "Wei", "Yan", "Xiulan", "Xiao", "Guo", "Hui", "Jian", "Kang", "Lei", "Ming", "Ning", "Peng", "Qiang", "Rong", "Shu", "Tao", "Wen", "Xin", "Yang", "Zhen", "Zhi", "Zhong"],
+    "lastNames": ["Chen", "Wang", "Li", "Zhang", "Liu", "Huang", "Wu", "Zhou", "Xu", "Yang", "Tang", "Han", "Lin", "Wong", "Chan", "Lam", "Chow", "Leung", "Lau", "Cheung"]
+  },
+  "czech_f": {
+    "firstNames": ["Jana", "Petra", "Pavla", "Jiřina", "Tereza", "Kateřina", "Martina", "Hana", "Lucie", "Barbora", "Lenka", "Eva", "Alena", "Zuzana"],
+    "lastNames": ["Nováková", "Dvořáková", "Černá", "Procházková", "Kučerová", "Veselá", "Horáková", "Němcová", "Marková", "Pospíšilová", "Krejčí", "Pokorná"]
+  },
+  "czech_m": {
+    "firstNames": ["Jan", "Petr", "Pavel", "Jiří", "Marek", "Tomáš", "Václav", "Martin", "Ondřej", "Jakub", "Lukáš", "Vojtěch", "Radek", "Miroslav"],
+    "lastNames": ["Novák", "Dvořák", "Černý", "Procházka", "Kučera", "Veselý", "Horák", "Němec", "Marek", "Pospíšil", "Krejčí", "Pokorný"]
+  },
+  "danish": {
+    "firstNames": ["Anders", "Anne", "Birgitte", "Camilla", "Christian", "Frederik", "Hanne", "Henrik", "Ida", "Jakob", "Jan", "Jesper", "Karen", "Kirsten", "Lars", "Lene", "Mads", "Mette", "Michael", "Niels", "Peter", "Pia", "Rasmus", "Sofie", "Søren", "Thomas"],
+    "lastNames": ["Andersen", "Christensen", "Frederiksen", "Hansen", "Holm", "Jensen", "Jørgensen", "Kristensen", "Larsen", "Madsen", "Mortensen", "Nielsen", "Nørgaard", "Olesen", "Pedersen", "Petersen", "Poulsen", "Rasmussen", "Sørensen", "Thomsen"]
+  },
+  "dutch": {
+    "firstNames": ["Johannes", "Jan", "Cornelis", "Pieter", "Hendrik", "Willem", "Dirk", "Albertus", "Nicolaas", "Gerrit", "Maria", "Johanna", "Anna", "Cornelia", "Wilhelmina", "Catharina", "Elisabeth", "Margaretha", "Helena", "Aaltje", "Sem", "Lucas", "Milan", "Daan", "Jayden", "Levi", "Jesse", "Finn", "Thomas", "Bram", "Emma", "Julia", "Sophie", "Lotte", "Isa", "Lisa", "Tess", "Maud", "Sanne", "Zoë"],
+    "lastNames": ["De Jong", "Jansen", "De Vries", "Van den Berg", "Van Dijk", "Bakker", "Janssen", "Visser", "Smit", "Meijer", "De Boer", "Mulder", "De Groot", "Bos", "Vos", "Peters", "Hendriks", "Van Leeuwen", "Dekker", "Brouwer", "Van der Meer", "Van der Veen", "Van der Wal", "Van der Heide", "Van der Linden", "Willems", "Smeets", "Vermeer", "Post", "Dijkstra", "Van Dam", "Van Vliet", "Hoekstra", "Kuipers"]
+  },
+  "egyptian": {
+    "firstNames": ["Ahmad", "Amir", "Amina", "Bilal", "Dina", "Farah", "Fatima", "Hala", "Hamza", "Hasan", "Huda", "Hussein", "Ibrahim", "Khadija", "Khalid", "Laila", "Lina", "Majid", "Mahmoud", "Maryam", "Mona", "Muhammad", "Nadia", "Nasser", "Nour", "Omar", "Rania", "Reem", "Saeed", "Salim", "Salma", "Tariq", "Walid", "Yasmin", "Youssef", "Zainab"],
+    "lastNames": ["El-Masri", "El-Sayed", "Mansour", "Mahmoud", "El-Din", "Mostafa", "Salah", "Hassan", "Gamal", "Abdel Aziz", "Abdel Rahman", "Fawzy", "Farouk", "Samir", "Abdel Latif", "Kamel", "Shafik", "Naguib", "El-Sherif"]
+  },
+  "estonian": {
+    "firstNames": ["Andres", "Anne", "Arvo", "Eha", "Ene", "Erki", "Heli", "Jaan", "Jüri", "Kadri", "Katrin", "Kersti", "Kristo", "Küllike", "Liis", "Marek", "Mari", "Marko", "Merike", "Piret", "Rein", "Sirje", "Tiina", "Toomas"],
+    "lastNames": ["Ilves", "Kallas", "Karis", "Kask", "Koppel", "Kukk", "Kuusk", "Lepp", "Lepik", "Luik", "Mägi", "Mets", "Oja", "Põder", "Raudsepp", "Rebane", "Saar", "Sepp", "Tamm"]
+  },
+  "finnish": {
+    "firstNames": ["Aino", "Anni", "Antti", "Eero", "Eeva", "Elina", "Emilia", "Hanna", "Heikki", "Ilkka", "Jari", "Johanna", "Juha", "Jukka", "Kari", "Katri", "Laura", "Leena", "Liisa", "Maija", "Markku", "Mikko", "Olli", "Paavo", "Pekka", "Sanna", "Sari", "Satu", "Teemu", "Tuomas"],
+    "lastNames": ["Aalto", "Ahonen", "Heikkinen", "Hämäläinen", "Järvinen", "Kallio", "Koskinen", "Korhonen", "Laine", "Lehtinen", "Lehto", "Mäkinen", "Niemi", "Nieminen", "Rantanen", "Salmi", "Salonen", "Tamminen", "Virtanen", "Vuorinen"]
+  },
+  "french": {
+    "firstNames": ["Jean", "Michel", "Pierre", "Philippe", "Alain", "Jacques", "Nicolas", "Christophe", "Patrick", "Christian", "Marie", "Nathalie", "Isabelle", "Sophie", "Sylvie", "Monique", "Martine", "Véronique", "Catherine", "Françoise", "Enzo", "Lucas", "Gabriel", "Louis", "Hugo", "Arthur", "Jules", "Léo", "Mathis", "Théo", "Jade", "Louise", "Emma", "Alice", "Chloé", "Lina", "Léa", "Manon", "Camille", "Rose"],
+    "lastNames": ["Martin", "Bernard", "Thomas", "Petit", "Robert", "Richard", "Durand", "Dubois", "Moreau", "Laurent", "Simon", "Michel", "Lefebvre", "Leroy", "Roux", "David", "Bertrand", "Morel", "Girard", "André", "Legrand", "Lemaire", "Marchand", "Dupont", "Masson", "Faure", "Brun", "Carpentier", "Renard", "Garnier", "Perrin", "Blanc"]
+  },
+  "french_canadian": {
+    "firstNames": ["Alain", "André", "Antoine", "Benoît", "Charles", "Étienne", "Félix", "François", "Gabriel", "Guillaume", "Jean-François", "Jean-Luc", "Louis", "Luc", "Martin", "Mathieu", "Olivier", "Philippe", "Pierre", "Simon", "Amélie", "Anne-Marie", "Audrey", "Camille", "Catherine", "Chantal", "Claire", "Élise", "Geneviève", "Hélène", "Julie", "Laurence", "Marie-Claude", "Marie-Ève", "Mélanie", "Nathalie", "Sophie", "Véronique"],
+    "lastNames": ["Bélanger", "Bérubé", "Bouchard", "Caron", "Cloutier", "Côté", "Desjardins", "Dubé", "Fortin", "Gagnon", "Girard", "Laflamme", "Lalonde", "Lavoie", "Leblanc", "Lefebvre", "Lévesque", "Marchand", "Morin", "Ouellet", "Paquette", "Pelletier", "Poirier", "Roy", "Simard", "Tremblay"]
+  },
+  "german": {
+    "firstNames": ["Michael", "Thomas", "Andreas", "Christian", "Stefan", "Hans", "Klaus", "Jürgen", "Peter", "Frank", "Monika", "Sabine", "Ursula", "Petra", "Helga", "Martina", "Birgit", "Renate", "Gisela", "Karin", "Lukas", "Leon", "Finn", "Maximilian", "Paul", "Felix", "Jonas", "Elias", "Tim", "Julian", "Mia", "Emma", "Hannah", "Sofia", "Anna", "Lea", "Emilia", "Marie", "Lena", "Amelie"],
+    "lastNames": ["Müller", "Schmidt", "Schneider", "Fischer", "Weber", "Meyer", "Wagner", "Becker", "Schulz", "Hoffmann", "Schäfer", "Koch", "Bauer", "Richter", "Klein", "Wolf", "Schröder", "Neumann", "Braun", "Werner", "Böhm", "Krüger", "Jäger", "Büttner", "Hartmann", "Schmitt", "Scholz", "Brandt", "Berger", "Krause", "Otto", "Weiß", "Schuster", "Vogel", "Krämer"]
+  },
+  "greek_f": {
+    "firstNames": ["Maria", "Eleni", "Katerina", "Anna", "Sofia", "Dimitra", "Ioanna", "Athina", "Vasiliki", "Kalliopi", "Stella", "Chrysa", "Georgia", "Despina"],
+    "lastNames": ["Papadopoulou", "Nikolaidou", "Dimitriou", "Georgiou", "Ioannou", "Antoniou", "Konstantinou", "Alexiou", "Andreou", "Petrou", "Eleftheriou", "Kostopoulou"]
+  },
+  "greek_m": {
+    "firstNames": ["Georgios", "Dimitrios", "Konstantinos", "Ioannis", "Nikolaos", "Christos", "Panagiotis", "Vasileios", "Athanasios", "Michail", "Andreas", "Antonis", "Dionysis", "Ilias", "Leonidas", "Marios", "Petros", "Sotiris", "Stavros", "Theodoros"],
+    "lastNames": ["Papadopoulos", "Pappas", "Karagiannis", "Vlachos", "Ioannidis", "Oikonomou", "Makris", "Georgiou", "Mylonas", "Papanikolaou", "Kyriakou", "Panagiotopoulos", "Kourtesis", "Antoniou", "Dimitriadis", "Nikolaou", "Giannopoulos", "Kostopoulos", "Michailidis", "Petridis"]
+  },
+  "hausa": {
+    "firstNames": ["Abdullahi", "Aisha", "Amina", "Fatima", "Habiba", "Halima", "Ibrahim", "Kabiru", "Musa", "Safiya", "Sani", "Usman", "Yakubu", "Zainab"],
+    "lastNames": ["Abubakar", "Adamu", "Aliyu", "Bello", "Hassan", "Ibrahim", "Musa", "Sani", "Suleiman", "Umar", "Usman", "Yakubu"]
+  },
+  "hebrew": {
+    "firstNames": ["David", "Moshe", "Yosef", "Avraham", "Itzhak", "Yaakov", "Chaim", "Aharon", "Noam", "Ari", "Sarah", "Rachel", "Rivka", "Leah", "Esther", "Miriam", "Tamar", "Hannah", "Yael", "Shira", "Omer", "Ido", "Eitan", "Yonatan", "Ariel", "Daniel", "Itai", "Uri", "Guy", "Roy", "Noa", "Maya", "Talia", "Romi", "Adele", "Michal", "Ayala", "Agam", "Shir", "Lian"],
+    "lastNames": ["Cohen", "Levi", "Mizrahi", "Goldstein", "Perez", "Friedman", "Katz", "Biton", "Avraham", "Shapiro", "Shapira", "Klein", "Feldman", "Golan", "Rosenberg", "Levin", "Azoulay", "Dahan", "Ohana", "Amar", "Gabbay", "Sasson", "Nisim", "Yosef", "Ovadia", "Ben-David", "Ben-Ami", "Tal", "Peleg", "Koren"]
+  },
+  "hispanic": {
+    "firstNames": ["José", "Juan", "Luis", "Carlos", "Manuel", "Jesús", "Miguel", "Pedro", "Jorge", "Alejandro", "Pablo", "Álvaro", "Diego", "Nicolás", "Javier", "Joaquín", "María", "Carmen", "Ana", "Josefa", "Isabel", "Marta", "Rosa", "Margarita", "Teresa", "Laura", "Raquel", "Elena", "Irene", "Lucía", "Sofía", "Mariana", "Inés", "Silvia", "Rocío", "Beatriz", "Emilio", "Francisco", "Santiago", "Esteban"],
+    "lastNames": ["García", "Rodríguez", "Martínez", "Hernández", "López", "González", "Pérez", "Sánchez", "Ramírez", "Torres", "Flores", "Rivera", "Gómez", "Díaz", "Cruz", "Reyes", "Morales", "Ortiz", "Gutiérrez", "Chávez", "Méndez", "Castillo", "Ruiz", "Vargas", "Rojas", "Soto", "Álvarez", "Herrera", "Iglesias", "Moreno", "Romero", "Navarro", "Ríos", "Mendoza", "Vega"]
+  },
+  "igbo": {
+    "firstNames": ["Chiamaka", "Chidi", "Chika", "Chinwe", "Chioma", "Chisom", "Chukwuemeka", "Emeka", "Ifeoma", "Nkem", "Nneka", "Ngozi", "Obinna", "Uche", "Ugochukwu"],
+    "lastNames": ["Anyanwu", "Eze", "Igwe", "Nwachukwu", "Nwankwo", "Obi", "Okafor", "Okeke", "Okonkwo", "Onyema", "Onyemaechi", "Umeh"]
+  },
+  "indonesian": {
+    "firstNames": ["Budi", "Agus", "Hendra", "Asep", "Joko", "Rizki", "Putra", "Rian", "Dodi", "Ahmad", "Siti", "Sri", "Putri", "Ayu", "Rini", "Wati", "Nia", "Dewi", "Indah", "Dian", "Wahyu", "Adi", "Bagas", "Ilham", "Reza", "Arif", "Dimas", "Fajar", "Gilang", "Bayu", "Nur", "Ratna", "Sari", "Endang", "Fitri", "Kartika", "Melati", "Nina", "Lestari", "Mega", "Muhammad", "Ali", "Hasan", "Ibrahim", "Yusuf"],
+    "lastNames": ["Setiawan", "Wijaya", "Kusuma", "Santoso", "Pratama", "Hidayat", "Nugroho", "Saputra", "Wibowo", "Suryono", "Handayani", "Wulandari", "Lestari", "Rahayu", "Puspitasari", "Sari", "Astuti", "Fitriani", "Susanti", "Ningsih", "Pangestu", "Gunawan", "Riyadi", "Hadi", "Mulyono", "Suharto", "Suryadi", "Utomo", "Budiman", "Hartono"]
+  },
+  "irish": {
+    "firstNames": ["Aidan", "Brendan", "Cian", "Ciarán", "Conor", "Cormac", "Declan", "Dónal", "Eamon", "Fergal", "Liam", "Niall", "Oisín", "Ronan", "Seán", "Aisling", "Aoife", "Bríd", "Caoimhe", "Ciara", "Clodagh", "Deirdre", "Eimear", "Gráinne", "Máire", "Niamh", "Orla", "Sinéad", "Siobhán"],
+    "lastNames": ["Brennan", "Byrne", "Daly", "Doyle", "Fitzgerald", "Gallagher", "Kelly", "Kennedy", "McCarthy", "Murphy", "Nolan", "O’Brien", "O’Connor", "O’Donnell", "O’Neill", "O’Reilly", "Quinn", "Ryan", "Sullivan", "Walsh"]
+  },
+  "italian": {
+    "firstNames": ["Andrea", "Marco", "Francesco", "Matteo", "Giuseppe", "Giovanni", "Antonio", "Luca", "Luigi", "Roberto", "Maria", "Anna", "Giuseppina", "Rosa", "Angela", "Giovanna", "Teresa", "Lucia", "Carmela", "Caterina", "Leonardo", "Alessandro", "Lorenzo", "Mattia", "Gabriele", "Riccardo", "Tommaso", "Edoardo", "Diego", "Davide", "Sofia", "Aurora", "Giulia", "Ginevra", "Alice", "Emma", "Giorgia", "Beatrice", "Greta", "Vittoria"],
+    "lastNames": ["Rossi", "Russo", "Ferrari", "Esposito", "Bianchi", "Romano", "Colombo", "Ricci", "Marino", "Greco", "Bruno", "Gallo", "Conti", "De Luca", "Mancini", "Costa", "Giordano", "Rizzo", "Lombardi", "Moretti", "Barbieri", "Fontana", "Santoro", "Mariani", "Rinaldi", "Caruso", "Ferrara", "Galli", "Panza", "Pellegrini", "Bernardi", "Rizzi", "Carli", "Guerra", "Riva", "Longo", "Sorrentino", "Marchetti", "De Santis"]
+  },
+  "japanese": {
+    "firstNames": ["Hiroshi", "Kenji", "Takashi", "Akira", "Yuki", "Hideki", "Kazuya", "Satoshi", "Ryota", "Taro", "Yoko", "Megumi", "Sakura", "Maki", "Kana", "Erika", "Sayaka", "Haruka", "Ayumi", "Sho", "Ren", "Sota", "Haruto", "Yuto", "Hinata", "Riku", "Kaito", "Minato", "Yuuma", "Yui", "Rio", "Hina", "Koharu", "Rin", "Mei", "Mio", "Aoi", "Ichika", "Akari"],
+    "lastNames": ["Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi", "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Matsumoto", "Inoue", "Kimura", "Hayashi", "Shimizu", "Yamazaki", "Higa", "Kaneshiro", "Miyagi", "Tamaki", "Oshiro", "Shimabukuro", "Aragaki", "Kinjo", "Nakachi", "Chinen", "Ikeda", "Hashimoto", "Yamashita", "Ishikawa", "Nakajima", "Maeda", "Fujita", "Ogawa", "Goto", "Okada", "Hasegawa", "Murakami", "Kondo", "Ishii", "Saito", "Sakamoto", "Endo", "Aoki", "Fujii", "Nishimura"],
+    "order": "family-first"
+  },
+  "kikuyu": {
+    "firstNames": ["Wanjiku", "Wambui", "Nyambura", "Wanjiru", "Wangari", "Njeri", "Muthoni", "Wairimu", "Kamau", "Kariuki", "Karanja", "Mwangi", "Njoroge", "Waweru", "Maina"],
+    "lastNames": ["Kamau", "Karanja", "Kariuki", "Kinyanjui", "Mwangi", "Njoroge", "Waweru", "Gitau", "Githinji", "Maina"]
+  },
+  "korean": {
+    "firstNames": ["Min-jun", "Seo-jun", "Do-yoon", "Ye-jun", "Ji-ho", "Hae-in", "Min-jae", "Ji-hoon", "Seo-jin", "Ji-woo", "Seo-yeon", "Ji-min", "Seo-hyeon", "Ha-eun", "Ji-eun", "Ji-yoon", "Eun-ji", "Min-ji", "Yu-jin", "Soo-jin", "Hyun-woo", "Joo-won", "Gun-woo", "Woo-jin", "Sun-woo", "Seung-min", "Jun-seo", "Si-woo", "Yu-jun", "Tae-yoon", "Da-eun", "Su-ah", "Ji-yoo", "Chae-won", "Ye-eun", "So-yoon", "Ha-rin", "Ah-in", "Sia", "Jia"],
+    "lastNames": ["Kim", "Lee", "Park", "Choi", "Jeong", "Kang", "Jo", "Yoon", "Jang", "Lim", "Han", "Oh", "Seo", "Hwang", "Shin", "Ahn", "Kwon", "Ryu", "Song", "Hong", "Jeon", "Ko", "Moon", "Yang", "Son", "Bae", "Baek", "Heo", "Nam", "Sim", "Noh", "Ha", "Kwak", "Seong", "Cha", "Joo", "Woo", "Goo", "Min", "Na", "Jin", "Ji", "Eom", "Chae", "Won", "Cheon", "Bang", "Gong", "Hyeon", "Ham"],
+    "order": "family-first"
+  },
+  "luo": {
+    "firstNames": ["Achieng", "Adhiambo", "Akinyi", "Auma", "Atieno", "Anyango", "Awino", "Ochieng", "Odhiambo", "Omondi", "Onyango", "Otieno", "Owino"],
+    "lastNames": ["Abuya", "Awuor", "Obiero", "Ochieng", "Odhiambo", "Okello", "Omondi", "Onyango", "Otieno", "Ouma", "Owiti"]
+  },
+  "malay": {
+    "firstNames": ["Adib", "Aiman", "Aina", "Azlan", "Farid", "Farah", "Hafiz", "Hakim", "Halima", "Hana", "Iman", "Iskandar", "Laila", "Nadia", "Naim", "Nabil", "Nura", "Rafiq", "Siti", "Syafiq", "Yusof", "Zainab"],
+    "lastNames": ["Abdullah", "Ahmad", "Aziz", "Hamid", "Hassan", "Ibrahim", "Ismail", "Karim", "Mahmud", "Mansor", "Omar", "Rahman", "Salleh", "Yusof", "Zakaria"]
+  },
+  "norwegian": {
+    "firstNames": ["Anders", "Anne", "Astrid", "Bjørn", "Eirik", "Erik", "Even", "Frida", "Geir", "Guro", "Hanne", "Ingrid", "Ingvild", "Johan", "Jørgen", "Kari", "Kjell", "Kristin", "Lars", "Liv", "Maren", "Mona", "Nils", "Odd", "Ola", "Ole", "Ragnhild", "Sigrid", "Sissel", "Terje", "Torbjørn", "Trine"],
+    "lastNames": ["Aas", "Andersen", "Bakken", "Berg", "Dahl", "Eggen", "Eriksen", "Hansen", "Haugen", "Haukeland", "Heimdal", "Hovland", "Johansen", "Kristiansen", "Larsen", "Lie", "Lunde", "Moen", "Nilsen", "Nordby", "Olsen", "Pedersen", "Rønning", "Sandvik", "Solheim", "Strand", "Svendsen", "Thorsen", "Vik"]
+  },
+  "persian": {
+    "firstNames": ["Ali", "Mohammad", "Hossein", "Reza", "Hassan", "Ahmad", "Saeed", "Mahdi", "Omid", "Ehsan", "Fatemeh", "Zahra", "Maryam", "Sara", "Niloofar", "Bahar", "Roya", "Neda", "Azam", "Shima", "Amir", "Mehran", "Farhad", "Kaveh", "Siavash", "Dariush", "Cyrus", "Ramin", "Bijan", "Kamran", "Shirin", "Leila", "Yasaman", "Mina", "Nasrin", "Parisa", "Sepideh", "Elham", "Mitra", "Sahar"],
+    "lastNames": ["Mohammadi", "Hosseini", "Karimi", "Ahmadi", "Rahimi", "Rezaei", "Hashemi", "Talebi", "Rostami", "Ebrahimi", "Abbaspour", "Moradi", "Ghasemi", "Safari", "Jafari", "Najafi", "Shirazi", "Tehrani", "Isfahani", "Tabrizi", "Farhadi", "Kiarostami", "Panahi", "Majidi", "Makhmalbaf", "Ghobadi", "Banietemad", "Mehrjui", "Milani", "Kimiayi", "Azizi", "Bagheri", "Davoudi", "Fathi", "Golzar", "Haddad", "Jalali", "Kamali", "Larijani", "Madani", "Qasemi", "Rahmani", "Sadeghi", "Tavakoli", "Vahidi", "Yavari", "Zamani", "Hajji", "Darvish", "Mokhtari"]
+  },
+  "polish_f": {
+    "firstNames": ["Agnieszka", "Katarzyna", "Małgorzata", "Barbara", "Ewa", "Magdalena", "Krystyna", "Joanna", "Elżbieta", "Zofia", "Anna", "Kinga", "Monika", "Jadwiga", "Dorota"],
+    "lastNames": ["Nowak", "Kowalska", "Wiśniewska", "Wójcik", "Kowalczyk", "Kamińska", "Zielińska", "Szymańska", "Woźniak", "Dąbrowska", "Mazur", "Krawczyk", "Piotrowska", "Wróbel"]
+  },
+  "polish_m": {
+    "firstNames": ["Piotr", "Krzysztof", "Andrzej", "Tomasz", "Jan", "Paweł", "Michał", "Marcin", "Jakub", "Adam", "Marek", "Mateusz", "Łukasz", "Wojciech", "Grzegorz"],
+    "lastNames": ["Nowak", "Kowalski", "Wiśniewski", "Wójcik", "Kowalczyk", "Kamiński", "Zieliński", "Szymański", "Woźniak", "Dąbrowski", "Mazur", "Krawczyk", "Piotrowski", "Wróbel"]
+  },
+  "portuguese": {
+    "firstNames": ["José", "João", "António", "Francisco", "Carlos", "Paulo", "Pedro", "Luís", "Marcos", "Nuno", "Gonçalo", "Tiago", "Diogo", "Rafael", "Bruno", "Miguel", "Eduardo", "Vasco", "André", "Maria", "Ana", "Francisca", "Antónia", "Márcia", "Adriana", "Sandra", "Juliana", "Camila", "Mariana", "Beatriz", "Bruna", "Fernanda", "Carolina", "Leonor", "Marta", "Helena"],
+    "lastNames": ["Silva", "Santos", "Oliveira", "Sousa", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima", "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida", "Lopes", "Soares", "Fernandes", "Vieira", "Barbosa", "Rocha", "Dias", "Mendes", "Nunes", "Machado", "Monteiro", "Moura", "Cardoso", "Freitas", "Borges"]
+  },
+  "punjabi_sikh": {
+    "firstNames": ["Amardeep", "Amrit", "Baljit", "Charanjit", "Daljit", "Gurdeep", "Gurleen", "Gurpreet", "Harjit", "Harleen", "Harpreet", "Inderjit", "Jasleen", "Jasmeet", "Jaspreet", "Kamaljit", "Kiran", "Manpreet", "Navdeep", "Rajinder", "Ravinder", "Simran", "Sukhdeep", "Tejinder"],
+    "lastNames": ["Ahluwalia", "Aujla", "Bains", "Brar", "Chahal", "Deol", "Dhaliwal", "Dhillon", "Gill", "Grewal", "Johal", "Mann", "Pannu", "Sandhu", "Sidhu", "Sohi", "Toor"]
+  },
+  "roman": {
+    "fullNames": ["Marcus Aelius Rufus", "Gaius Vibius Severus", "Lucius Annius Marcellus", "Quintus Licinius Faustus", "Publius Valerius Crispus", "Titus Flavius Priscus", "Gnaeus Calpurnius Bassus", "Aulus Fabius Victor", "Decimus Claudius Naso", "Sextus Junius Paulus", "Aelia Sabina", "Valeria Marcella", "Junia Secunda", "Flavia Prisca", "Claudia Faustina", "Livia Paulina", "Cornelia Rufina", "Vibia Tertia"]
+  },
+  "russian_f": {
+    "firstNames": ["Elena", "Olga", "Natalya", "Anna", "Tatyana", "Svetlana", "Yulia", "Irina", "Maria", "Marina"],
+    "lastNames": ["Ivanova", "Smirnova", "Kuznetsova", "Popova", "Vasilieva", "Petrova", "Sokolova", "Mikhailova", "Novikova", "Fedorova", "Morozova", "Volkova", "Alekseeva", "Lebedeva", "Semenova", "Egorova", "Pavlova", "Kozlova", "Stepanova", "Nikolaeva"]
+  },
+  "russian_m": {
+    "firstNames": ["Aleksandr", "Sergey", "Vladimir", "Dmitry", "Andrey", "Aleksey", "Ivan", "Nikolay", "Evgeny", "Mikhail"],
+    "lastNames": ["Ivanov", "Smirnov", "Kuznetsov", "Popov", "Vasiliev", "Petrov", "Sokolov", "Mikhailov", "Novikov", "Fedorov", "Morozov", "Volkov", "Alekseev", "Lebedev", "Semenov", "Egorov", "Pavlov", "Kozlov", "Stepanov", "Nikolaev"]
+  },
+  "scottish": {
+    "firstNames": ["Alasdair", "Angus", "Callum", "Douglas", "Euan", "Finlay", "Gordon", "Iain", "Malcolm", "Ruairidh", "Donald", "Lewis", "Ailsa", "Catriona", "Fiona", "Iona", "Isla", "Kirsty", "Morag", "Mhairi", "Eilidh", "Shona"],
+    "lastNames": ["Campbell", "Fraser", "Grant", "MacDonald", "MacLeod", "Mackenzie", "McGregor", "Murray", "Ross", "Stewart", "Graham", "Robertson", "Douglas", "Sinclair", "Brodie", "Cameron", "MacKay", "Forbes"]
+  },
+  "somali": {
+    "firstNames": ["Aamina", "Ayaan", "Ayaanle", "Cabdi", "Cabdiraxmaan", "Cali", "Fadumo", "Farxaan", "Hodan", "Ibraahim", "Ismaaciil", "Khadra", "Maxamed", "Nimco", "Nuur", "Sahra", "Xasan", "Yuusuf"],
+    "lastNames": ["Aadan", "Cabdi", "Cali", "Faarax", "Guuleed", "Ibraahim", "Ismaaciil", "Maxamed", "Muuse", "Nuur", "Warsame", "Xasan", "Yuusuf"]
+  },
+  "sordish": {
+    "fullNames": ["Arven Sorel", "Eren Talvek", "Selin Arvend", "Neris Valkan", "Teren Karsen", "Daren Belvor", "Esla Sarev", "Emir Valren", "Mira Tavren", "Lena Keldan", "Narin Olvek", "Orin Marlek", "Aren Arel", "Seda Verlan", "Aylin Tevren", "Deniz Rovel", "Rana Kavel", "Cemal Daren", "Sorel Kayan", "Livia Arkel", "Emre Doval", "Sera Tarkel", "Naren Galek", "Vera Torlan"]
+  },
+  "south_asian_hindu": {
+    "firstNames": ["Aarav", "Rohan", "Sanjay", "Vikram", "Rahul", "Amit", "Raj", "Deepak", "Anil", "Sunil", "Priya", "Neha", "Aarti", "Pooja", "Swati", "Nisha", "Riya", "Kavita", "Shreya", "Anushka", "Vivaan", "Aditya", "Vihaan", "Arjun", "Sai", "Reyansh", "Krishna", "Ishaan", "Shaurya", "Atharv", "Aanya", "Diya", "Saanvi", "Aditi", "Isha", "Roshni", "Kriti", "Meera", "Tara", "Tanvi"],
+    "lastNames": ["Sharma", "Patel", "Kumar", "Gupta", "Jain", "Mehta", "Shah", "Desai", "Trivedi", "Joshi", "Rao", "Reddy", "Nair", "Menon", "Kapoor", "Malhotra", "Sethi", "Pandey", "Verma", "Chauhan", "Bhat", "Kulkarni", "Deshmukh"]
+  },
+  "south_asian_muslim": {
+    "firstNames": ["Aamir", "Adnan", "Aisha", "Ali", "Amira", "Asad", "Bilal", "Danish", "Farah", "Farhan", "Fatima", "Hira", "Imran", "Iqra", "Junaid", "Kashif", "Khadija", "Maryam", "Mohammed", "Nadia", "Naveed", "Omar", "Saad", "Sadia", "Saira", "Samina", "Sana", "Shazia", "Tariq", "Yasmin", "Zainab", "Zara"],
+    "lastNames": ["Ahmed", "Akhtar", "Ali", "Ansari", "Butt", "Chaudhry", "Hassan", "Hussain", "Iqbal", "Khan", "Mahmood", "Malik", "Mirza", "Qureshi", "Rahman", "Rashid", "Saeed", "Shah", "Shaikh", "Siddiqui", "Syed", "Yousaf"]
+  },
+  "south_slavic": {
+    "firstNames": ["Aleksandar", "Branko", "Davor", "Dejan", "Goran", "Ivan", "Marko", "Milan", "Nikola", "Petar", "Slavko", "Tomislav", "Vladimir", "Zoran", "Ana", "Danica", "Ivana", "Jelena", "Katarina", "Marija", "Milena", "Milica", "Nina", "Vesna", "Zorica"],
+    "lastNames": ["Jovanović", "Petrović", "Nikolić", "Marković", "Đorđević", "Stojanović", "Ilić", "Stanković", "Pavlović", "Kovačević", "Horvat", "Babić", "Perić", "Novak", "Knežević", "Jurić"]
+  },
+  "swedish": {
+    "firstNames": ["Lars", "Mikael", "Anders", "Johan", "Per", "Erik", "Karl", "Mats", "Jan", "Nils", "Maria", "Anna", "Margareta", "Elisabeth", "Eva", "Kristina", "Birgitta", "Karin", "Linnea", "Ingrid", "Oscar", "William", "Lucas", "Elias", "Hugo", "Alexander", "Oliver", "Liam", "Emil", "Axel", "Alice", "Maja", "Elsa", "Ella", "Julia", "Ebba", "Wilma", "Astrid", "Freja", "Klara"],
+    "lastNames": ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Jansson", "Hansson", "Bengtsson", "Jönsson", "Lindberg", "Jakobsson", "Magnusson", "Lindström"]
+  },
+  "taiwanese": {
+    "firstNames": ["Chih-Hao", "Chia-Ling", "Chun-Hung", "Hsin-Yi", "I-Chun", "Jia-Wei", "Mei-Ling", "Ming-Che", "Pei-Yu", "Po-Han", "Shu-Fen", "Ting-Yu", "Wei-Chen", "Wen-Hao", "Yu-Hsuan", "Yu-Ting", "Yi-Jen", "Yun-Chieh"],
+    "lastNames": ["Chen", "Lin", "Huang", "Chang", "Lee", "Wang", "Wu", "Liu", "Tsai", "Yang", "Hsieh", "Cheng", "Kuo", "Hsu", "Chou", "Yeh"],
+    "order": "family-first"
+  },
+  "turkish": {
+    "firstNames": ["Mehmet", "Mustafa", "Ali", "Ahmet", "Hasan", "Hüseyin", "İsmail", "İbrahim", "Murat", "Osman", "Fatma", "Ayşe", "Emine", "Hatice", "Zeynep", "Elif", "Meryem", "Zehra", "Ceren", "Aslı", "Emre", "Burak", "Can", "Deniz", "Efe", "Gökhan", "Hakan", "Kaan", "Levent", "Mert", "Derya", "Esra", "Gizem", "Hande", "İrem", "Melis", "Pelin", "Selin", "Tuğba", "Yağmur"],
+    "lastNames": ["Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir", "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Polat", "Koç", "Kurt", "Özcan", "Şimşek", "Karaca", "Ceylan", "Erdoğan", "Yavuz", "Şen", "Yalçın", "Güneş", "Bozkurt", "Bulut", "Keser", "Turan", "Güler", "Acar", "Avcı", "Köse", "Özer", "Tekin", "Uysal", "Yücel", "Zengin", "Aksoy", "Başaran", "Demirel", "Ekinci", "Fidan", "Gökçe", "Kalkan", "Mutlu", "Özkan"]
+  },
+  "ukrainian": {
+    "firstNames": ["Andrii", "Bohdan", "Dmytro", "Ihor", "Maksym", "Mykola", "Oleksandr", "Oleh", "Petro", "Roman", "Serhii", "Taras", "Vasyl", "Viktor", "Volodymyr", "Halyna", "Iryna", "Kateryna", "Lesia", "Liudmyla", "Mariia", "Nataliia", "Oksana", "Olena", "Olha", "Sofiia"],
+    "lastNames": ["Bondarenko", "Hrytsenko", "Shevchenko", "Tkachenko", "Kovalenko", "Kovalchuk", "Melnyk", "Marchenko", "Pavlenko", "Kravchenko", "Lysenko", "Zakharchenko", "Oliinyk", "Moroz", "Savchenko", "Boyko", "Honchar"]
+  },
+  "vietnamese": {
+    "firstNames": ["An", "Anh", "Bình", "Châu", "Dũng", "Duy", "Giang", "Hà", "Hải", "Hiền", "Hoa", "Hùng", "Hương", "Lan", "Linh", "Mai", "Minh", "Nam", "Ngọc", "Phúc", "Quang", "Sơn", "Tâm", "Thảo", "Thiện", "Trang", "Trung", "Tuấn", "Việt", "Yến"],
+    "lastNames": ["Nguyễn", "Trần", "Lê", "Phạm", "Huỳnh", "Hoàng", "Phan", "Vũ", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý"],
+    "order": "family-first"
+  },
+  "welsh": {
+    "firstNames": ["Aled", "Dafydd", "Dylan", "Gareth", "Gethin", "Gruffudd", "Huw", "Iestyn", "Ioan", "Owain", "Rhys", "Rhodri", "Angharad", "Carys", "Eleri", "Ffion", "Mair", "Nia", "Rhiannon", "Sian", "Sioned"],
+    "lastNames": ["Davies", "Evans", "Griffiths", "Hughes", "Jones", "Lloyd", "Morgan", "Owen", "Parry", "Powell", "Price", "Pritchard", "Rees", "Roberts", "Thomas", "Williams"]
+  },
+  "yoruba": {
+    "firstNames": ["Adebayo", "Adeola", "Ayodele", "Babatunde", "Bimpe", "Bola", "Femi", "Folake", "Funmi", "Kemi", "Kunle", "Olu", "Olumide", "Oluwaseun", "Temitope", "Tunde", "Yewande"],
+    "lastNames": ["Adebayo", "Adedeji", "Adekunle", "Adeleke", "Adesina", "Adeyemi", "Afolabi", "Ajayi", "Akinola", "Alabi", "Bamidele", "Lawal", "Ogunleye", "Ojo", "Oladipo", "Olowu"]
+  },
+  "zulu": {
+    "firstNames": ["Ayanda", "Bongani", "Jabulani", "Lindiwe", "Mandla", "Mbali", "Nomusa", "Sipho", "Sibusiso", "Siyabonga", "Thandiwe", "Thabo", "Zanele", "Zodwa"],
+    "lastNames": ["Cele", "Dlamini", "Khumalo", "Mabaso", "Maseko", "Mkhize", "Mthembu", "Ndlovu", "Ngcobo", "Ntuli", "Zondi", "Zulu"]
+  }
+}

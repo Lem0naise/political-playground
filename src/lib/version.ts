@@ -9,6 +9,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.2.0',
     date: '2026-12-03',
     changes: [
+      'Generated party leaders draw a complete name from weighted naming pools specific to each setting.',
+      'Weekly polling bars use a labelled vote-share scale that holds steady through short dips.',
       'New parties take names from their policies, factions and local roots. Campaign news uses a wider range of cities across all settings.',
       'Polling and leadership history have separate shortcuts. Election dividers sit inside the timeline of a leader who stays in office.',
       'Potential coalition partners are sorted by a mix of voting strength and policy compatibility by default.',

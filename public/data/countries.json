@@ -109,7 +109,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"anglo": 0.64, "scottish": 0.08, "welsh": 0.05, "irish": 0.04, "south_asian_muslim": 0.05, "south_asian_hindu": 0.04, "punjabi_sikh": 0.02, "chinese_diaspora": 0.02, "yoruba": 0.02, "anglo_mixed": 0.04}
   },
   "USA": {
     "pop": 35000,
@@ -222,7 +222,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"anglo": 0.69, "hispanic": 0.14, "anglo_mixed": 0.06, "chinese_diaspora": 0.035, "south_asian_hindu": 0.035, "vietnamese": 0.02, "yoruba": 0.02}
   },
   "CANADA": {
     "pop": 38250,
@@ -335,7 +335,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"anglo": 0.5, "french_canadian": 0.29, "punjabi_sikh": 0.045, "south_asian_hindu": 0.035, "south_asian_muslim": 0.02, "chinese_diaspora": 0.04, "vietnamese": 0.02, "canadian_mixed": 0.05}
   },
   "AUSTRALIA": {
     "pop": 26000,
@@ -453,7 +453,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"anglo": 0.73, "irish": 0.08, "chinese_diaspora": 0.06, "south_asian_hindu": 0.04, "vietnamese": 0.04, "anglo_mixed": 0.05}
   },
   "BRAZIL": {
     "pop": 21500,
@@ -566,7 +566,7 @@
         }
       }
     ],
-    "nameStyle": "portuguese"
+    "leaderNameWeights": {"brazilian": 0.98, "japanese": 0.02}
   },
   "ARGENTINA": {
     "pop": 4580,
@@ -678,7 +678,7 @@
         }
       }
     ],
-    "nameStyle": "hispanic"
+    "leaderNameWeights": {"hispanic": 1}
   },
   "CHILE": {
     "pop": 1960,
@@ -793,7 +793,7 @@
         }
       }
     ],
-    "nameStyle": "hispanic"
+    "leaderNameWeights": {"hispanic": 1}
   },
   "GERMANY": {
     "pop": 85029,
@@ -925,7 +925,7 @@
         }
       }
     ],
-    "nameStyle": "german"
+    "leaderNameWeights": {"german": 0.88, "turkish": 0.08, "polish_m": 0.02, "polish_f": 0.02}
   },
   "FRANCE": {
     "pop": 67212,
@@ -1039,7 +1039,7 @@
         }
       }
     ],
-    "nameStyle": "french"
+    "leaderNameWeights": {"french": 0.87, "arabic": 0.08, "hispanic": 0.05}
   },
   "ITALY": {
     "pop": 59110,
@@ -1154,7 +1154,7 @@
         }
       }
     ],
-    "nameStyle": "italian"
+    "leaderNameWeights": {"italian": 1}
   },
   "SPAIN": {
     "pop": 47421,
@@ -1266,7 +1266,7 @@
         }
       }
     ],
-    "nameStyle": "hispanic"
+    "leaderNameWeights": {"hispanic": 1}
   },
   "POLAND": {
     "pop": 37950,
@@ -1380,7 +1380,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"polish_m": 0.5, "polish_f": 0.5}
   },
   "SWEDEN": {
     "pop": 10450,
@@ -1396,7 +1396,7 @@
     "scale": 1000,
     "hos": "King Carl XVI Gustaf",
     "headOfGovernmentTitle": "Prime Minister",
-    "nameStyle": "nordic",
+    "leaderNameWeights": {"swedish": 0.94, "arabic": 0.06},
     "blocs": [
       {
         "id": "social_democrats",
@@ -1510,7 +1510,7 @@
     "scale": 10000,
     "hos": "Anton Rayne",
     "headOfGovernmentTitle": "President",
-    "nameStyle": "slavic",
+    "leaderNameWeights": {"sordish": 1},
     "blocs": [
       {
         "id": "sollist_loyalists",
@@ -1740,7 +1740,7 @@
         }
       }
     ],
-    "nameStyle": "nordic"
+    "leaderNameWeights": {"norwegian": 0.95, "arabic": 0.05}
   },
   "MEXICO": {
     "pop": 12770,
@@ -1855,7 +1855,7 @@
         }
       }
     ],
-    "nameStyle": "hispanic"
+    "leaderNameWeights": {"hispanic": 1}
   },
   "FINLAND": {
     "pop": 5541,
@@ -1968,7 +1968,7 @@
         }
       }
     ],
-    "nameStyle": "nordic"
+    "leaderNameWeights": {"finnish": 0.94, "swedish": 0.06}
   },
   "DENMARK": {
     "pop": 5843,
@@ -2083,7 +2083,7 @@
         }
       }
     ],
-    "nameStyle": "nordic"
+    "leaderNameWeights": {"danish": 0.95, "arabic": 0.05}
   },
   "BELGIUM": {
     "pop": 11843,
@@ -2197,7 +2197,7 @@
         }
       }
     ],
-    "nameStyle": "french"
+    "leaderNameWeights": {"dutch": 0.49, "french": 0.48, "german": 0.03}
   },
   "NETHERLANDS": {
     "pop": 17700,
@@ -2310,7 +2310,7 @@
         }
       }
     ],
-    "nameStyle": "dutch"
+    "leaderNameWeights": {"dutch": 1}
   },
   "SWITZERLAND": {
     "pop": 8700,
@@ -2441,7 +2441,7 @@
         }
       }
     ],
-    "nameStyle": "german"
+    "leaderNameWeights": {"german": 0.65, "french": 0.28, "italian": 0.07}
   },
   "IRELAND": {
     "pop": 6012,
@@ -2553,7 +2553,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"irish": 0.86, "anglo": 0.14}
   },
   "AUSTRIA": {
     "pop": 9212,
@@ -2666,7 +2666,7 @@
         }
       }
     ],
-    "nameStyle": "german"
+    "leaderNameWeights": {"german": 1}
   },
   "GREECE": {
     "pop": 10430,
@@ -2781,7 +2781,7 @@
         }
       }
     ],
-    "nameStyle": "greek"
+    "leaderNameWeights": {"greek_m": 0.5, "greek_f": 0.5}
   },
   "PORTUGAL": {
     "pop": 10120,
@@ -2895,7 +2895,7 @@
         }
       }
     ],
-    "nameStyle": "portuguese"
+    "leaderNameWeights": {"portuguese": 1}
   },
   "EU": {
     "pop": 44812,
@@ -3009,7 +3009,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"german": 0.2, "french": 0.2, "italian": 0.13, "hispanic": 0.13, "dutch": 0.1, "swedish": 0.08, "polish_m": 0.08, "polish_f": 0.08}
   },
   "RUSSIA": {
     "pop": 14300,
@@ -3123,7 +3123,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"russian_m": 0.5, "russian_f": 0.5}
   },
   "UKRAINE": {
     "pop": 38410,
@@ -3236,7 +3236,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"ukrainian": 1}
   },
   "CHINA": {
     "pop": 142500,
@@ -3350,7 +3350,7 @@
         }
       }
     ],
-    "nameStyle": "chinese"
+    "leaderNameWeights": {"chinese": 1}
   },
   "INDIA": {
     "pop": 142800,
@@ -3464,7 +3464,7 @@
         }
       }
     ],
-    "nameStyle": "indian"
+    "leaderNameWeights": {"south_asian_hindu": 0.82, "south_asian_muslim": 0.12, "punjabi_sikh": 0.06}
   },
   "JAPAN": {
     "pop": 12395,
@@ -3577,7 +3577,7 @@
         }
       }
     ],
-    "nameStyle": "japanese"
+    "leaderNameWeights": {"japanese": 1}
   },
   "SOUTH KOREA": {
     "pop": 5178,
@@ -3690,7 +3690,7 @@
         }
       }
     ],
-    "nameStyle": "korean"
+    "leaderNameWeights": {"korean": 1}
   },
   "INDONESIA": {
     "pop": 27550,
@@ -3803,7 +3803,7 @@
         }
       }
     ],
-    "nameStyle": "indonesian"
+    "leaderNameWeights": {"indonesian": 1}
   },
   "TURKEY": {
     "pop": 87000,
@@ -3918,7 +3918,7 @@
         }
       }
     ],
-    "nameStyle": "turkish"
+    "leaderNameWeights": {"turkish": 1}
   },
   "IRAN": {
     "pop": 8855,
@@ -4033,7 +4033,7 @@
         }
       }
     ],
-    "nameStyle": "persian"
+    "leaderNameWeights": {"persian": 1}
   },
   "SAUDI ARABIA": {
     "pop": 3640,
@@ -4049,7 +4049,7 @@
     "scale": 10000,
     "hos": "King Salman",
     "headOfGovernmentTitle": "Prime Minister",
-    "nameStyle": "arabic"
+    "leaderNameWeights": {"arabic": 1}
   },
   "ISRAEL": {
     "pop": 955,
@@ -4162,7 +4162,7 @@
         }
       }
     ],
-    "nameStyle": "hebrew"
+    "leaderNameWeights": {"hebrew": 0.84, "arabic": 0.16}
   },
   "EGYPT": {
     "pop": 10930,
@@ -4276,7 +4276,7 @@
         }
       }
     ],
-    "nameStyle": "arabic"
+    "leaderNameWeights": {"egyptian": 1}
   },
   "SOUTH AFRICA": {
     "pop": 6041,
@@ -4410,7 +4410,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"zulu": 0.51, "anglo": 0.22, "afrikaans": 0.27}
   },
   "NIGERIA": {
     "pop": 21850,
@@ -4426,7 +4426,7 @@
     "scale": 10000,
     "hos": "Bola Tinubu",
     "headOfGovernmentTitle": "President",
-    "nameStyle": "african"
+    "leaderNameWeights": {"yoruba": 0.35, "igbo": 0.3, "hausa": 0.35}
   },
   "KENYA": {
     "pop": 5400,
@@ -4540,7 +4540,7 @@
         }
       }
     ],
-    "nameStyle": "african"
+    "leaderNameWeights": {"kikuyu": 0.55, "luo": 0.45}
   },
   "SOMALIA": {
     "pop": 17000,
@@ -4556,7 +4556,7 @@
     "scale": 1000,
     "hos": "Hassan Sheikh Mohamud",
     "headOfGovernmentTitle": "President",
-    "nameStyle": "african"
+    "leaderNameWeights": {"somali": 1}
   },
   "NORTH KOREA": {
     "pop": 25083,
@@ -4572,7 +4572,7 @@
     "scale": 1000,
     "hos": "Kim Jong Un",
     "headOfGovernmentTitle": "Premier",
-    "nameStyle": "korean"
+    "leaderNameWeights": {"korean": 1}
   },
   "SOVIET UNION 1925": {
     "pop": 14000,
@@ -4588,7 +4588,7 @@
     "scale": 10000,
     "hos": "Alexei Rykov",
     "headOfGovernmentTitle": "Premier",
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"russian_m": 0.47, "russian_f": 0.3, "ukrainian": 0.23}
   },
   "SOVIET UNION 1991": {
     "pop": 29000,
@@ -4680,7 +4680,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"russian_m": 0.46, "russian_f": 0.3, "ukrainian": 0.24}
   },
   "ROMAN EMPIRE 117 AD": {
     "pop": 6500,
@@ -4696,7 +4696,7 @@
     "scale": 10000,
     "hos": "Emperor Trajan",
     "headOfGovernmentTitle": "Emperor",
-    "nameStyle": "italian"
+    "leaderNameWeights": {"roman": 1}
   },
   "AIRSTRIP ONE": {
     "pop": 4000,
@@ -4772,7 +4772,7 @@
         }
       }
     ],
-    "nameStyle": "anglo"
+    "leaderNameWeights": {"airstrip": 1}
   },
   "KRESIMIRIA, REPUBLIC OF": {
     "pop": 8520,
@@ -4888,7 +4888,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"south_slavic": 1}
   },
   "YUGOSLAVIA 1990": {
     "pop": 23230,
@@ -5004,7 +5004,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"south_slavic": 1}
   },
   "ESTONIA": {
     "pop": 1330,
@@ -5120,7 +5120,7 @@
         }
       }
     ],
-    "nameStyle": "baltic"
+    "leaderNameWeights": {"estonian": 0.84, "russian_m": 0.08, "russian_f": 0.08}
   },
   "CZECHIA": {
     "pop": 10510,
@@ -5234,7 +5234,7 @@
         }
       }
     ],
-    "nameStyle": "slavic"
+    "leaderNameWeights": {"czech_m": 0.5, "czech_f": 0.5}
   },
   "URUGUAY": {
     "pop": 3420,
@@ -5250,7 +5250,7 @@
     "scale": 1000,
     "hos": "Luis Lacalle Pou",
     "headOfGovernmentTitle": "President",
-    "nameStyle": "hispanic"
+    "leaderNameWeights": {"hispanic": 1}
   },
   "TAIWAN": {
     "pop": 23500,
@@ -5266,7 +5266,7 @@
     "scale": 1000,
     "hos": "Lai Ching-te",
     "headOfGovernmentTitle": "President",
-    "nameStyle": "chinese",
+    "leaderNameWeights": {"taiwanese": 1},
     "blocs": [
       {
         "id": "pan_green_sovereigntists",
@@ -5378,7 +5378,7 @@
     "scale": 1000,
     "hos": "President Tharman Shanmugaratnam",
     "headOfGovernmentTitle": "Prime Minister",
-    "nameStyle": "indonesian",
+    "leaderNameWeights": {"chinese_diaspora": 0.63, "malay": 0.18, "south_asian_hindu": 0.12, "anglo_mixed": 0.07},
     "blocs": [
       {
         "id": "pap_establishment",

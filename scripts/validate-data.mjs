@@ -28,6 +28,34 @@ const eventVariables = readJson('public/data/event_variables.json');
 const stories = readJson('public/data/stories.json');
 const partyNames = readJson('public/data/party_names.json');
 const localElections = readJson('src/data/localElections.json');
+const leaderNames = readJson('src/data/leaderNames.json');
+
+function validNameList(list, minimum) {
+  return Array.isArray(list) && list.length >= minimum
+    && list.every(name => typeof name === 'string' && name.trim() === name && name.length > 0 && !/[{}]/.test(name))
+    && new Set(list.map(name => name.normalize('NFC').toLowerCase())).size === list.length;
+}
+
+for (const [id, pool] of Object.entries(leaderNames ?? {})) {
+  if (!/^[a-z][a-z0-9_]*$/.test(id) || !pool || typeof pool !== 'object') {
+    errors.push(`leaderNames.json: invalid pool ${id}`);
+    continue;
+  }
+  const valid = Object.hasOwn(pool, 'fullNames')
+    ? validNameList(pool.fullNames, 10) && !pool.firstNames && !pool.lastNames && !pool.order
+    : validNameList(pool.firstNames, 10) && validNameList(pool.lastNames, 10)
+      && (pool.order === undefined || pool.order === 'family-first');
+  if (!valid) errors.push(`leaderNames.json: invalid names or order in ${id}`);
+}
+if (!leaderNames?.anglo) errors.push('leaderNames.json: missing anglo fallback');
+for (const [country, data] of Object.entries(countries ?? {})) {
+  const weights = data?.leaderNameWeights;
+  if (!weights || typeof weights !== 'object' || Array.isArray(weights) || !Object.keys(weights).length
+    || Object.entries(weights).some(([id, weight]) => !Object.hasOwn(leaderNames ?? {}, id) || !Number.isFinite(weight) || weight <= 0)
+    || !Number.isFinite(Object.values(weights).reduce((sum, weight) => sum + weight, 0))) {
+    errors.push(`countries.json: ${country} needs positive leaderNameWeights for existing pools`);
+  }
+}
 
 const places = readJson('src/data/places.json');
 const placeTags = new Set(['port', 'housing', 'industry', 'border']);

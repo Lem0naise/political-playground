@@ -33,8 +33,8 @@ import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlat
 import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
 import type { BlocAnchors, BlocStatistics } from '@/types/game';
 
-import countriesDataRaw from '../../public/data/countries.json';
-const countriesData = countriesDataRaw as Record<string, any>;
+import { generateLeaderName } from '@/lib/leaderNames';
+
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
   let u = 0, v = 0;
@@ -86,25 +86,6 @@ export function cloneCandidate(candidate: Candidate): Candidate {
   };
 }
 
-export function generateLeaderName(eventVariables: any, country: string): string {
-  const countryInfo = countriesData[country] || {};
-  const nameStyle = countryInfo.nameStyle || 'anglo';
-  const nameStyles = eventVariables?.nameStyles || {};
-  const styleData = nameStyles[nameStyle] || nameStyles['anglo'] || {};
-
-  let firstNames = styleData.firstNames || [];
-  let lastNames = styleData.lastNames || [];
-
-  // Fallback if not populated
-  if (firstNames.length === 0) firstNames = ["Chris", "Alex", "Sam", "Taylor", "Jordan", "Morgan", "Casey"];
-  if (lastNames.length === 0) lastNames = ["Smith", "Jones", "Williams", "Taylor", "Brown", "Davies", "Evans"];
-
-  const first = firstNames[Math.floor(Math.random() * firstNames.length)];
-  const last = lastNames[Math.floor(Math.random() * lastNames.length)];
-
-  return `${first} ${last}`;
-}
-
 interface LeadershipResignation {
   party: string;
   leader: string;
@@ -121,7 +102,6 @@ export function checkForLeadershipChanges(
   candidates: Candidate[],
   initialPollResults: Record<string, number>,
   currentResults: Record<string, number>,
-  eventVariables: any,
   country: string,
   incumbentGovernment?: string[],
   leaderTitle: string = 'Prime Minister',
@@ -129,6 +109,7 @@ export function checkForLeadershipChanges(
   const news: string[] = [];
   const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
+  const reservedNames = candidates.map(party => party.name);
   const updatedCandidates = candidates.map(candidate => {
 
     // Check if the party has recently replaced its leader
@@ -165,7 +146,8 @@ export function checkForLeadershipChanges(
 
       if (Math.random() < leadershipChangeProb) {
         const oldName = candidate.name;
-        const newName = generateLeaderName(eventVariables, country);
+        const newName = generateLeaderName(country, reservedNames);
+        reservedNames.push(newName);
         if (newName === oldName) return candidate;
 
 
@@ -287,13 +269,13 @@ export function checkPostElectionLeadershipChanges(
   currentResults: Record<string, number>,
   outgoingGov: string[] | undefined,
   newGov: string[],
-  eventVariables: any,
   country: string
 ): LeadershipChanges {
   const news: string[] = [];
   const resignations: LeadershipResignation[] = [];
   let playerCrisisEvent: Event | null = null;
 
+  const reservedNames = candidates.map(party => party.name);
   const updatedCandidates = candidates.map(candidate => {
     const initialPolling = candidate.leadershipBaseline ?? initialPollResults[candidate.party];
     const currentPolling = currentResults[candidate.party];
@@ -331,7 +313,8 @@ export function checkPostElectionLeadershipChanges(
     if (Math.random() < resignationProb) {
       // Failed the leadership survival roll
       const oldName = candidate.name;
-      const newName = generateLeaderName(eventVariables, country);
+      const newName = generateLeaderName(country, reservedNames);
+      reservedNames.push(newName);
       if (newName === oldName) return candidate;
 
       if (candidate.is_player) {
@@ -2156,7 +2139,6 @@ export function checkForPartySplit(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
   currentResults: Record<string, number>,
-  eventVariables: any,
   country: string,
   blocStats?: BlocStatistics[],
   countryData?: Country
@@ -2169,7 +2151,7 @@ export function checkForPartySplit(
     if (currentPct < 8.0) continue;
 
     if (Math.random() >= partySplitChance(candidate, pollingHistory, currentPct)) continue;
-    const split = executePartySplit(candidates, candidate, currentPct, eventVariables, country, blocStats, countryData);
+    const split = executePartySplit(candidates, candidate, currentPct, country, blocStats, countryData);
     if (split.splitInfo) return split;
   }
   return { candidates, news: [] };
@@ -2187,7 +2169,7 @@ export function partySplitChance(candidate: Candidate, history: PollingSnapshot[
 }
 
 export function executePartySplit(
-  candidates: Candidate[], candidate: Candidate, currentPct: number, eventVariables: any,
+  candidates: Candidate[], candidate: Candidate, currentPct: number,
   country: string, blocStats?: BlocStatistics[], countryData?: Country,
   playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[]; debug?: boolean },
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
@@ -2196,12 +2178,9 @@ export function executePartySplit(
   const i = updatedCandidates.indexOf(candidate);
   if (i < 0 || (candidate.is_player && !playerSplit)) return { candidates, news };
   const originalLeader = candidate.name;
-  const existingLeaders = new Set(candidates.map(party => party.name));
-  let newLeader = generateLeaderName(eventVariables, country);
-  for (let attempt = 0; attempt < 5 && existingLeaders.has(newLeader); attempt++) {
-    newLeader = generateLeaderName(eventVariables, country);
-  }
-  if (existingLeaders.has(newLeader)) return { candidates, news };
+  const existingLeaders = candidates.map(party => party.name);
+  const newLeader = generateLeaderName(country, existingLeaders);
+  if (existingLeaders.includes(newLeader)) return { candidates, news };
 
   // Prefer the semantic fracture (drift / voter split / defining axis), but skip
   // to the next-best axis if the party sits too close to a value wall to show a
@@ -2367,7 +2346,6 @@ export function executePartySplit(
 export function checkForPartyMerger(
   candidates: Candidate[],
   currentResults: Record<string, number>,
-  eventVariables: any,
   country: string
 ): { candidates: Candidate[]; news: string[]; mergerInfo?: { oldParties: string[]; newParty: string } } {
   const updatedCandidates = [...candidates];
@@ -2468,7 +2446,6 @@ export function executePartyMerger(
 export function checkForNewPartyFormation(
   blocStats: BlocStatistics[],
   candidates: Candidate[],
-  eventVariables: any,
   country: string,
   countryData: Country
 ): { newCandidate?: Candidate; news: string[]; dateline?: string; detail?: string } {
@@ -2511,7 +2488,7 @@ export function checkForNewPartyFormation(
         ? name : generateNewPartyName(nameContext, platform);
     });
 
-    const newLeaderName = generateLeaderName(eventVariables, country);
+    const newLeaderName = generateLeaderName(country, candidates.map(party => party.name));
 
     const newId = allocateCandidateId(candidates);
 

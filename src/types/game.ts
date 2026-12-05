@@ -110,6 +110,7 @@ export interface Country {
   vals: PoliticalValues;
   scale: number;
   hos: string;
+  leaderNameWeights?: Record<string, number>;
   /** Office held by the winning party leader, e.g. "Prime Minister", "President", "Chancellor". */
   headOfGovernmentTitle?: string;
   blocs?: VoterBloc[]

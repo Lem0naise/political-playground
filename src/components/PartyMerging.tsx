@@ -47,7 +47,7 @@ function MergeSuggestion({ pair, onMerge, onSkip }: {
 }) {
   const { party1, party2, similarityScore } = pair;
   const [suggestions, setSuggestions] = useState(() => generateMergedPartyNames(party1, party2));
-  const [name, setName] = useState(suggestions[0] ?? `${party1.party} and ${party2.party}`);
+  const [name, setName] = useState(suggestions[2] ?? party1.party);
   const [leaderId, setLeaderId] = useState(party1.draftId);
 
   return (
@@ -70,7 +70,7 @@ function MergeSuggestion({ pair, onMerge, onSkip }: {
         </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {suggestions.slice(0, 3).map(suggestion => (
+        {[...suggestions.slice(2, 7), ...suggestions.slice(0, 2)].map(suggestion => (
           <button key={suggestion} type="button" className="setup-secondary text-sm" onClick={() => setName(suggestion)}>{suggestion}</button>
         ))}
         <button type="button" className="setup-secondary text-sm" onClick={() => setSuggestions(generateMergedPartyNames(party1, party2))}>

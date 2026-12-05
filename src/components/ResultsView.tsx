@@ -147,9 +147,9 @@ export default function ResultsView() {
             </table>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {canViewGraphs && <button type="button" className="setup-secondary" onClick={() => setGraphView('Party polling')}>Polling graph</button>}
+            {canViewGraphs && <button type="button" className="campaign-graph-link" onClick={() => setGraphView('Party polling')}>Polling graph</button>}
             {(canViewGraphs || !!state.governmentTenures?.length) && (
-              <button type="button" className="setup-secondary" onClick={() => setGraphView('Government history')}>
+              <button type="button" className="campaign-graph-link" onClick={() => setGraphView('Government history')}>
                 {getHeadOfGovernmentTitle(state.countryData)} history
               </button>
             )}

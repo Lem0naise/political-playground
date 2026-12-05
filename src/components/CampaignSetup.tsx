@@ -7,7 +7,7 @@ import PlayerSelection from '@/components/PlayerSelection';
 import { useGame } from '@/contexts/GameContext';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { newAnalyticsId, track } from '@/lib/analytics';
-import { generateLeaderName } from '@/lib/gameEngine';
+import { generateLeaderName } from '@/lib/leaderNames';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
 import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
@@ -194,7 +194,7 @@ export default function CampaignSetup() {
       const newParty: SetupParty | null = next === 'editor' ? party ?? {
         draftId: `custom-${++localId.current}`,
         party: '',
-        name: generateLeaderName(state.eventVariables, state.country),
+        name: generateLeaderName(state.country, draft.parties.map(party => party.name)),
         colour: '#e11d48',
         ...PLATFORM_PRESETS[Math.floor(Math.random() * PLATFORM_PRESETS.length)].values,
       } : null;
@@ -296,6 +296,7 @@ export default function CampaignSetup() {
   const activeTool = tool === 'mix' ? (
     catalog.data ? (
       <PartySelection
+        country={state.country}
         catalog={catalog.data} checkedLists={checkedLists}
         onToggle={key => setCheckedLists(previous => previous.includes(key)
           ? previous.filter(entry => entry !== key) : [...previous, key])}
@@ -313,7 +314,7 @@ export default function CampaignSetup() {
     <PartyEditor
       party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
       onChange={setEditor}
-      onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.eventVariables, state.country) })}
+      onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
       onSave={saveParty}
       onCancel={() => { setEditor(null); setTool(null); }}
     />

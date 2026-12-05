@@ -679,7 +679,6 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialPolls,
         state.incumbentGovernment,
         governmentParties,
-        state.eventVariables,
         state.country || 'USA'
       );
 

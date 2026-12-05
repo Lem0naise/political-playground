@@ -131,7 +131,7 @@ Open `public/data/countries.json` and add a new entry. A country requires:
 - `hos`: Head of State name (display only).
 - `headOfGovernmentTitle`: The office the winning party leader takes, e.g. `Prime Minister`, `President`, `Chancellor`, `Taoiseach`.
 - Optional `blocs`: An array of voter blocs. Each bloc needs a `weight`, a `center` (ideology), and optional `variance` / `salience`. Countries without blocs use a single normal distribution around `vals`.
-- Optional `nameStyle`: which leader-name bank to use (see `event_variables.json` `nameStyles`).
+- `leaderNameWeights`: relative weights for reusable pools in [leaderNames.json](src/data/leaderNames.json). For example, `{"anglo": 0.8, "french_canadian": 0.2}`. The game picks one pool, then draws both parts of the name from it. A pool can also supply complete names or specify family-name-first order.
 
 #### 3. Define the Parties
 Open `public/data/parties.json` and add a new key (usually matching your country name).

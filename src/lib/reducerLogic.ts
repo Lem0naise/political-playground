@@ -419,7 +419,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       activeCandidates,
       state.initialPollResults,
       newPreviousResults,
-      state.eventVariables,
       state.country,
       governmentAtPoll,
       leaderTitle,
@@ -451,7 +450,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       const formationResult = checkForNewPartyFormation(
         newBlocStats,
         activeCandidates,
-        state.eventVariables,
         state.country,
         countryDataAfterTrend
       );
@@ -472,7 +470,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         activeCandidates,
         state.pollingHistory,
         newPreviousResults,
-        state.eventVariables,
         state.country,
         newBlocStats,
         countryDataAfterTrend
@@ -497,7 +494,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       const mergerResult = checkForPartyMerger(
         activeCandidates,
         newPreviousResults,
-        state.eventVariables,
         state.country
       );
       activeCandidates = mergerResult.candidates;
