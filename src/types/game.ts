@@ -212,13 +212,21 @@ export interface BlocStatistics {
   blocName: string;
   size: number;
   weight: number;
-  percentages: Record<string, number>; // party name -> percentage
+  percentages: Record<string, number>; // party name -> share of all bloc members, as a percentage
   leadingParty: string;
   leadingPercentage: number;
   turnout: number; // actual turnout rate for this bloc (0-1)
   expectedVoters: number; // expected voters based on weight
   actualVoters: number; // actual voters who participated
   electorate?: number; // total members, including abstainers
+  memberValues?: PoliticalValues; // mean ballot positions of all current members
+}
+
+export interface PendingAiPolicy {
+  partyId: number;
+  party: string;
+  leader: string;
+  week: number; // campaign-wide week, including across term boundaries
 }
 
 export interface BlocSwingData {
@@ -474,6 +482,7 @@ export interface GameState {
   targetingWeeksActive?: number;
   /** Policy commitment scheduled to publish at the next poll. */
   pendingPolicyId?: string;
+  pendingAiPolicies?: PendingAiPolicy[];
   /** Polls remaining before the player can schedule another policy. */
   policyCooldown?: number;
   /** Optional custom event queued for the player, e.g. a leadership crisis */

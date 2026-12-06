@@ -9,6 +9,8 @@ import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
+import { summarizeBlocMemberValues } from '@/lib/voterBlocs';
+import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 
 export const SAVE_VERSION = '3.0';
 
@@ -92,6 +94,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function positiveInteger(value: unknown) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+function normalizeAiPolicies(raw: unknown, candidates: GameState['candidates'], week: number) {
+    if (!Array.isArray(raw)) return [];
+    const entries = raw.flatMap(entry => {
+        if (!isRecord(entry) || typeof entry.partyId !== 'number' || !Number.isSafeInteger(entry.partyId)
+            || typeof entry.party !== 'string' || typeof entry.leader !== 'string'
+            || typeof entry.week !== 'number' || !positiveInteger(entry.week) || entry.week <= week) return [];
+        return [{ partyId: entry.partyId, party: entry.party, leader: entry.leader, week: entry.week }];
+    });
+    const active = retainAiLeadershipPolicies(entries, candidates);
+    return [...new Map(active.map(entry => [entry.partyId, entry])).values()];
 }
 
 function normalizePartyPolitics(raw: unknown, candidates: GameState['candidates'], phase: GameState['phase'], week: number): PlayerPartyPolitics | undefined {
@@ -372,6 +386,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetingStartWeek: typeof base.targetingStartWeek === 'number' ? base.targetingStartWeek : null,
         targetingWeeksActive: typeof base.targetingWeeksActive === 'number' ? base.targetingWeeksActive : 0,
         pendingPolicyId: phase === 'campaign' && currentPoll > 0 ? getCampaignPolicy(base.pendingPolicyId)?.id : undefined,
+        pendingAiPolicies: phase === 'campaign' || phase === 'results' || phase === 'coalition'
+            ? normalizeAiPolicies(base.pendingAiPolicies, candidates, campaignWeekAt(completedCampaignWeeks, currentPoll)) : [],
         policyCooldown: typeof base.policyCooldown === 'number' && Number.isSafeInteger(base.policyCooldown)
             ? Math.max(0, Math.min(POLICY_COOLDOWN_POLLS, base.policyCooldown)) : 0,
         pendingPlayerEvent: pendingFaction ?? (savedFactionContext
@@ -467,7 +483,13 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     const wrapped = isRecord(raw) && isRecord(raw.gameState);
     const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
     if (!gameState) return null;
-    return { gameState, engineState: wrapped && isEngineState(raw.engineState) ? raw.engineState : null };
+    const engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
+    if (gameState.blocStats?.length) {
+        const memberValues = summarizeBlocMemberValues(gameState.votingData, gameState.countryData.blocs ?? [],
+            engineState?.voterBlocIds ?? null);
+        gameState.blocStats = gameState.blocStats.map(bloc => ({ ...bloc, memberValues: memberValues.get(bloc.blocId) }));
+    }
+    return { gameState, engineState };
 }
 
 export function importSaveGame(jsonString: string): LoadedSave | null {

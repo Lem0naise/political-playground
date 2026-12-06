@@ -30,7 +30,7 @@ import {
 
 import { pickLaunchPlace } from '@/lib/places';
 import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
-import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
+import { BLOC_REVIEW_INTERVAL, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
 import type { BlocAnchors, BlocStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
@@ -1720,6 +1720,7 @@ export function conductPoll(
   // Calculate bloc statistics
   const blocStats: BlocStatistics[] = [];
   if (country?.blocs) {
+    const memberValues = summarizeBlocMemberValues(data, country.blocs, VOTER_BLOC_IDS);
     for (const bloc of country.blocs) {
       const tallies = blocTallies[bloc.id] || [];
       const actualVoters = blocSizes[bloc.id] || 0; // Voters who actually voted
@@ -1761,6 +1762,7 @@ export function conductPoll(
           expectedVoters,
           actualVoters,
           electorate: totalBlocVoters,
+          memberValues: memberValues.get(bloc.id),
         });
       }
     }

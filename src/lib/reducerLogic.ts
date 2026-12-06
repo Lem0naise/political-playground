@@ -1,4 +1,5 @@
 import { advanceLocalElections } from '@/lib/localElections';
+import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import type { BlocStatistics } from '@/types/game';
@@ -74,6 +75,7 @@ import { matchesCampaignSetting } from '@/lib/campaignSetting';
 import { canCallSnapElection, considerMandateElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { checkGovernmentConfidence, enterCaretaker, scheduleConfidenceElection, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { getCampaignPolicy, tickPolicyCooldown } from '@/lib/campaignPolicies';
+import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { captureBlocAnchors } from '@/lib/voterBlocs';
 import { successorCabinet, successorGovernment, successorLocalAffiliations } from '@/lib/partyContinuity';
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
@@ -364,6 +366,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
   }
 
+  const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
@@ -405,6 +408,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // --- BEGIN: Check for AI Leadership Changes ---
   let activeCandidates = candidates;
   let leadershipNews: string[] = [];
+  let pendingAiPolicies = aiPolicies.pending;
   let playerCrisisEvent: Event | null = null;
   let governmentShock = partyChange?.shock ?? 0;
   let headResignation: { party: string; leader: string } | undefined;
@@ -428,6 +432,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       governmentAtPoll,
       leaderTitle,
     );
+    pendingAiPolicies = scheduleAiLeadershipPolicies(pendingAiPolicies, activeCandidates, changes.candidates,
+      campaignWeekAt(state.completedCampaignWeeks, nextPollNum));
     activeCandidates = changes.candidates;
     leadershipNews = changes.news;
     playerCrisisEvent = changes.playerCrisisEvent || null;
@@ -740,6 +746,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   }
 
   const nonPlayerCandidates = activeCandidates.filter(c => !c.is_player);
+  const pollingBlocs = newBlocStats ?? [];
+  const currentBlocs = (countryDataAfterTrend.blocs ?? []).flatMap(bloc => {
+    const center = pollingBlocs.find(stats => stats.blocId === bloc.id)?.memberValues;
+    return center ? [{ ...bloc, center }] : [];
+  });
   nonPlayerCandidates.forEach(candidate => {
     const targetCandidate = activeCandidates.find(c => c.id === candidate.id);
     if (!targetCandidate) return;
@@ -811,6 +822,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       return; // don't evaluate a new drift while one is active
     }
 
+    if (targetCandidate.eventDrifts?.length) return;
+
     // 2) Decide whether to commit a new drift this poll.
     //    Probability is deliberately low — big ideological moves are rare.
     const candidateResult = resultsByCandidateId.get(candidate.id);
@@ -832,18 +845,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     driftProbability += Math.min(0.10, mismatch / ADAPTATION_MISMATCH_DIVISOR);
 
     if (Math.random() < driftProbability) {
-      // Build a map of per-bloc support for this candidate (from current blocStats)
-      const candidateBlocShares = new Map<string, number>();
-      const currentBlocStats = state.blocStats ?? [];
-      for (const bs of currentBlocStats) {
-        const share = bs.percentages[candidate.party] ?? 0;
-        candidateBlocShares.set(bs.blocId, share);
-      }
-
-      // Choose which axis and direction to drift, using bloc-targeted logic
-      const blocs = state.countryData.blocs ?? [];
-      const driftTarget = blocs.length > 0
-        ? chooseDriftTarget(targetCandidate, blocs, candidateBlocShares)
+      const candidateBlocShares = new Map(pollingBlocs.map(stats => [stats.blocId, stats.percentages[candidate.party] ?? 0]));
+      const driftTarget = currentBlocs.length > 0
+        ? chooseDriftTarget(targetCandidate, currentBlocs, candidateBlocShares)
         : null;
 
       // If no viable target found (e.g. party already close to all blocs), skip this cycle
@@ -1265,6 +1269,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...(electionNews ? [electionNews] : []),
       ...(retirementNews ? [retirementNews] : []),
       ...(policyNews ? [policyNews] : []),
+      ...aiPolicies.news,
       ...(local.news ? [local.news] : []),
       ...partyStep.news,
       ...partyFormationNews,
@@ -1297,7 +1302,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     playerCandidate: local.state.playerCandidate,
     localElections: local.state.localElections,
     currentPoll: nextPollNum,
+    votingData: votingDataRef,
     pendingPolicyId: undefined,
+    pendingAiPolicies: retainAiLeadershipPolicies(pendingAiPolicies, local.state.candidates),
     policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
     previousPollResults: newPreviousResults,

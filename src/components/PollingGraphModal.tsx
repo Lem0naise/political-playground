@@ -47,8 +47,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
   const analysedBloc = (state.targetingWeeksActive ?? 0) >= 4
-    ? state.countryData.blocs?.find(bloc => bloc.id === state.targetedBlocId) : undefined;
-  const [blocSelection, setBlocSelection] = useState(analysedBloc?.id ?? '');
+    ? state.blocStats?.find(bloc => bloc.blocId === state.targetedBlocId) : undefined;
+  const analysedValues = analysedBloc?.memberValues;
+  const [blocSelection, setBlocSelection] = useState(analysedBloc?.blocId ?? '');
   const [blocMetric, setBlocMetric] = useState<'electorate' | 'turnout' | 'support'>('support');
   const reducedMotion = useReducedMotion();
 
@@ -247,9 +248,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         </select></label>}
       </div>
       {view === 'Government history' ? <GovernmentTimeline state={state} />
-        : view === 'Ideology map' ? <IdeologyScatterPlot candidates={candidates} className="mt-4" reference={analysedBloc ? {
-          label: blocs.get(analysedBloc.id) ?? analysedBloc.id.replaceAll('_', ' '),
-          values: VALUES.map(key => analysedBloc.center[key]),
+        : view === 'Ideology map' ? <IdeologyScatterPlot candidates={candidates} className="mt-4" reference={analysedBloc && analysedValues ? {
+          label: analysedBloc.blocName,
+          values: VALUES.map(key => analysedValues[key]),
         } : undefined} /> : <>
       {view === 'Voter blocs' && blocs.size > 0 && (
         <div className="mt-3 flex flex-wrap gap-3">

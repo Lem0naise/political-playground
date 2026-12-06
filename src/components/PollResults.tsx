@@ -318,9 +318,13 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
               );
             }
 
-            // Week 3+: compute how many descriptors to reveal.
-            // Reveal 1 at week 3, then +1 every 2 weeks (week 5, 7, 9 …)
-            const allComparisons = getComparativeDescriptors(playerResult.candidate.vals, targetedBloc.center, targetedBloc.salience);
+            const memberValues = state.blocStats?.find(bloc => bloc.blocId === targetedBloc.id)?.memberValues;
+            if (!memberValues) {
+              return <p className="text-xs text-slate-300">The next poll will provide current bloc values.</p>;
+            }
+
+            // Reveal the first finding at week 4, then one every two weeks.
+            const allComparisons = getComparativeDescriptors(playerResult.candidate.vals, memberValues, targetedBloc.salience);
             const revealCount = Math.min(
               allComparisons.length,
               1 + Math.floor((weeksActive - 4) / 2)
@@ -340,7 +344,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                     ANALYST REPORT — '{convertBlocName(targetedBloc.id).toUpperCase()}':
                   </div>
                   <div className="text-xs text-green-400 uppercase tracking-wide font-semibold">
-                    WELL ALIGNED WITH THEIR VALUES
+                    CLOSE TO THE BLOC AVERAGE
                   </div>
                 </div>
               );

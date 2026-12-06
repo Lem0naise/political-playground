@@ -16,6 +16,34 @@ export function captureBlocAnchors(country: Country): BlocAnchors | undefined {
   };
 }
 
+export function summarizeBlocMemberValues(
+  data: number[][], blocs: readonly VoterBloc[], membership: readonly number[] | null,
+) {
+  const averages = new Map<string, VoterBloc['center']>();
+  if (!blocs.length || !membership?.length
+    || !VALUES.every((_, axis) => Array.isArray(data[axis]) && data[axis].length === membership.length)) {
+    return averages;
+  }
+
+  const totals = blocs.map(() => ({ members: 0, axes: VALUES.map(() => 0) }));
+  for (let voter = 0; voter < membership.length; voter++) {
+    const index = membership[voter];
+    if (!Number.isInteger(index) || index < 0 || index >= blocs.length) continue;
+    const total = totals[index];
+    total.members++;
+    for (let axis = 0; axis < VALUES.length; axis++) total.axes[axis] += data[axis][voter];
+  }
+
+  blocs.forEach((bloc, index) => {
+    const { members, axes } = totals[index];
+    if (!members || !axes.every(Number.isFinite)) return;
+    const average = { ...bloc.center };
+    VALUES.forEach((key, axis) => { average[key] = axes[axis] / members; });
+    averages.set(bloc.id, average);
+  });
+  return averages;
+}
+
 export function reviewBlocMembership(
   data: number[][], blocs: VoterBloc[], anchors: BlocAnchors, membership: number[] | null,
   priorIntentions: number[] | null, review: boolean

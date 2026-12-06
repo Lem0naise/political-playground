@@ -1,4 +1,5 @@
 import { campaignWeekAt } from '@/lib/campaignCalendar';
+import { advanceAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
 import type { LocalCommand } from '@/types/localElections';
 import { track, type AnalyticsProperties } from '@/lib/analytics';
@@ -9,6 +10,7 @@ import {
   conductPoll,
   refreshVoterBlocs,
   applyEventEffect,
+  advanceIdeologyEffects,
   cloneCandidate,
   createCandidate,
   resetEngineState,
@@ -268,6 +270,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
       const countryData = refreshVoterBlocs(votingData, state.countryData, blocAnchors, 1);
+      const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingData, countryData);
+      for (const candidate of candidates) {
+        if (!candidate.is_player) advanceIdeologyEffects(candidate);
+      }
       const approvalEffects = advancePartyApproval(candidates, state);
       const { results, blocStats } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout
@@ -303,12 +309,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialPollResults: initialResults,
         previousPollResults: initialResults,
         currentPoll: 1,
+        pendingAiPolicies: aiPolicies.pending,
         policyCooldown: tickPolicyCooldown(state.policyCooldown),
         governmentShockThisWeek: 0,
         governmentVoteShare: state.incumbentGovernment?.length
           ? governmentShareAtPoll(results, getGovernmentParties({ ...state, candidates })) : undefined,
         // Keep any government-formation headlines queued by CONTINUE_CAMPAIGN.
-        politicalNews: [seasonNews, ...state.politicalNews].slice(0, 8),
+        politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
         activeTrend: state.activeTrend !== undefined ? state.activeTrend : [],
         trendHistory: state.trendHistory || [],
@@ -720,6 +727,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         0
       );
       const turmoil = applyGovernmentShock(seededApproval, incomingShock);
+      const completedCampaignWeeks = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
+      const pendingAiPolicies = scheduleAiLeadershipPolicies(state.pendingAiPolicies ?? [], state.candidates,
+        postElecChanges.candidates, completedCampaignWeeks);
 
       return {
         ...state,
@@ -728,12 +738,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         playerCandidate: postElecChanges.candidates.find(c => c.is_player) ?? state.playerCandidate,
         pendingPlayerEvent: postElecChanges.playerCrisisEvent ?? null,
         plannedLeaderRetirement: undefined,
+        pendingAiPolicies,
         incumbentGovernment: governmentParties,
         incumbentCabinet: isCoalition ? state.coalitionState?.cabinetAllocations
           : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,
-        completedCampaignWeeks: campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
+        completedCampaignWeeks,
         pollResults: [],
         pollingHistory: [],
         pastPollingTerms: [...(state.pastPollingTerms ?? []), ...(state.pollingHistory.length

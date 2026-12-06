@@ -9,6 +9,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.3.0',
     date: '2026-12-05',
     changes: [
+      'Voter opinion shifts carry over between polls, and bloc analysis uses current member values.',
+      'New AI party leaders can announce a policy aimed at their strongest voter bloc.',
       'Polling graphs work in browsers without Array.findLast, and snap elections preserve an open mayoral nomination window.',
       'AI heads of government can rarely announce a planned retirement after two full terms in office.',
       'Campaign mergers let players keep their party name, enter a new one, or choose a suggested name.',
