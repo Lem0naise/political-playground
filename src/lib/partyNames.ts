@@ -195,30 +195,36 @@ export function coreWordsOf(name: string): string[] {
     });
 }
 
-/**
- * Returns a name not already used. Retries the composition (so a small lexicon
- * still yields distinct names) and only then falls back to a numeric suffix.
- */
-export function pickUniqueName(ctx: PartyNameContext, compose: () => string, fallbackName = 'New Political Alliance'): string {
-  const attempts = 8;
-  for (let i = 0; i < attempts; i++) {
-    const candidate = cleanName(compose());
-    if (!candidate || candidate.length > PARTY_NAME_MAX_LENGTH) continue;
+function nameSignature(name: string): string {
+  const words = name.normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const core = coreWordsOf(words.join(' '));
+  return [...new Set(core.length ? core : words)].sort().join(' ');
+}
+
+/** Retry names that differ only in word order or generic terms such as League and Union. */
+export function pickUniqueName(ctx: PartyNameContext, compose: (attempt: number) => string,
+  fallbackName = 'New Political Alliance', keepParentBrand = false): string {
+  const parent = ctx.parentName?.toLowerCase();
+  const signatures = new Set([...ctx.used, ...(parent ? [parent] : [])]
+    .filter(name => !keepParentBrand || name !== parent).map(nameSignature));
+  const accept = (candidate: string) => {
     const key = candidate.toLowerCase();
-    if (ctx.used.has(key)) continue;
-    if (ctx.parentName && key === ctx.parentName.toLowerCase()) continue;
+    if (!key || candidate.length > PARTY_NAME_MAX_LENGTH || key === parent || ctx.used.has(key)
+      || signatures.has(nameSignature(candidate))) return false;
     ctx.used.add(key);
-    return candidate;
+    return true;
+  };
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const candidate = cleanName(compose(attempt));
+    if (accept(candidate)) return candidate;
   }
-  const fallback = cleanName(compose());
-  const base = fallback.length && fallback.length <= PARTY_NAME_MAX_LENGTH - 6 ? fallback : fallbackName;
-  let suffix = 2;
-  let candidate = base;
-  while (ctx.used.has(candidate.toLowerCase()) || candidate.toLowerCase() === ctx.parentName?.toLowerCase()) {
-    candidate = `${base} (${suffix++})`;
+  for (const candidate of [fallbackName, 'Common Ground', 'Civic Renewal', 'Public Voice']) {
+    if (accept(candidate)) return candidate;
   }
-  ctx.used.add(candidate.toLowerCase());
-  return candidate;
+  for (let suffix = 2; ; suffix++) {
+    const candidate = `Civic Voice N${suffix}`;
+    if (accept(candidate)) return candidate;
+  }
 }
 
 // ─── Name generation ─────────────────────────────────────────────────────────
@@ -276,7 +282,7 @@ export function generateSplitNames(
     const options = [`Renewed ${core} ${noun}`, `${core} ${noun}`, `${shortCore ?? core} ${noun}`, `Renewed ${parentName}`];
     const valid = options.filter(name => name.length <= PARTY_NAME_MAX_LENGTH);
     return valid.length ? pick(valid) : mantleBase;
-  }, mantleBase);
+  }, mantleBase, true);
   const rebel = pickUniqueName(withParent, () => issuePartyName(lexicon, fracture));
   return { mantle, rebel, issue, wing };
 }

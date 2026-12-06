@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.3.0',
     date: '2026-12-05',
     changes: [
+      'Generated parties reroll names that repeat an existing party’s distinctive words.',
       'The campaign header shows today’s campaign date and the election countdown.',
       'Coalition disagreements can damage approval, force a partner out, or bring down the government.',
       'Discretionary snap elections require time in office and a cooldown that carries across terms.',

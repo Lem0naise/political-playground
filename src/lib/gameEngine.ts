@@ -2444,11 +2444,9 @@ export function checkForNewPartyFormation(
   const place = regional ? launch?.region ?? launch?.city : launch?.city;
   const localCause = regional ? 'Local Voice' : launch?.tags.includes('housing') ? 'Housing'
     : launch?.tags.includes('industry') ? 'Jobs' : launch?.tags.includes('port') ? 'Harbour' : 'Civic';
-  const newPartyName = pickUniqueName(nameContext, () => {
-    const name = generateNewPartyName(nameContext, platform, place, localCause);
-    return name.length <= PARTY_NAME_MAX_LENGTH && !nameContext.used.has(name.toLowerCase())
-      ? name : generateNewPartyName(nameContext, platform);
-  });
+  const newPartyName = pickUniqueName(nameContext, attempt => attempt < 4
+    ? generateNewPartyName(nameContext, platform, place, localCause)
+    : generateNewPartyName(nameContext, platform));
 
   const newLeaderName = generateLeaderName(country, candidates.map(party => party.name));
 
