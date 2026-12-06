@@ -8,7 +8,7 @@ const MAX_APPROVAL_PENALTY = 2250;
 const MAX_INCUMBENT_ABSTENTION = 0.12;
 const OUT_OF_OFFICE_VOTE_RECOVERY = 0.10;
 const OUT_OF_OFFICE_TURNOUT_RECOVERY = 0.20;
-export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 12;
+export const MAX_GOVERNMENT_SHOCK_PER_WEEK = 16;
 
 /**
  * The parties that actually hold office right now. Intersected with the live
@@ -71,15 +71,15 @@ export function seedMissingPartyApproval(candidates: Candidate[], state: Approva
 }
 
 export function resignationShock(government: readonly string[], party: string, shares: Record<string, number>): number {
-  if (government[0] === party) return 9;
+  if (government[0] === party) return 11;
   if (!government.includes(party)) return 0;
   const governmentShare = government.reduce((sum, member) => sum + (shares[member] ?? 0), 0);
   const contribution = governmentShare > 0 ? (shares[party] ?? 0) / governmentShare : 1 / government.length;
-  return Math.min(5, 2 + Math.round(6 * contribution));
+  return Math.min(7, 3 + Math.round(7 * contribution));
 }
 
 export function splitShock(government: readonly string[], party: string, shares: Record<string, number>, breakaway: boolean) {
-  if (government[0] === party) return breakaway ? 5 : 10;
+  if (government[0] === party) return breakaway ? 7 : 12;
   const shock = resignationShock(government, party, shares);
   return shock > 0 ? shock + (breakaway ? -1 : 1) : 0;
 }

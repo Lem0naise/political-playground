@@ -20,6 +20,7 @@ import {
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
+import { answerCoalitionUltimatum, leaveCoalition } from '@/lib/coalitionStability';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -355,13 +356,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (!snapElection) return state;
       const report = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
       const paper = getPaperAssignment(state.eventVariables, state.country, report.id);
-      return { ...state, snapElection,
+      return { ...state, snapElection, lastMandateCallWeek: campaignWeekAt(state.completedCampaignWeeks, snapElection.calledWeek),
         politicalNews: [{ ...report, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, 12) };
     }
 
     case 'NEXT_POLL':
       if (state.phase !== 'campaign' || state.currentPoll >= getElectionWeek(state)
-        || state.pendingEventContext?.source === 'faction') return state;
+        || state.pendingEventContext?.source === 'faction' || state.pendingEventContext?.source === 'coalition') return state;
 
       return calculateNextPollState(state);
 
@@ -372,12 +373,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         return respondToFaction(state, state.pendingPlayerEvent.choices.indexOf(action.payload.choice));
       }
       const change = action.payload.choice.internalAction;
+      const coalitionDecision = change?.type === 'LEAVE_COALITION' || change?.type === 'STAY_IN_COALITION';
 
       // Create a deep-enough copy of the player candidate to modify
       const updatedPlayerCandidate = cloneCandidate(state.playerCandidate);
 
       const actorRole = getPlayerRole(state);
       const govParties = getGovernmentParties(state);
+      if (coalitionDecision && !govParties.slice(1).includes(state.playerCandidate.party)) return state;
       if (change?.type === 'CALL_SNAP_ELECTION') {
         if (govParties[0] !== state.playerCandidate.party || state.pendingEventContext?.source !== 'crisis') return state;
         const snapElection = callSnapElection(state, {
@@ -543,7 +546,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         id: `leadership:${state.currentPoll}`,
       })] : [];
 
-      return {
+      const answered: GameState = {
         ...(caretaker ?? state),
         playerCandidate: updatedPlayerCandidate,
         candidates: candidatesAfterEvent,
@@ -556,6 +559,31 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
+      };
+      const story = eventContext?.storyId ? state.activeStories?.find(item => item.id === eventContext.storyId) : undefined;
+      const legacyResponse = story?.definitionId === 'coalition_fracture'
+        ? (['concede', 'dare', 'leak'] as const)[action.payload.event.choices.indexOf(action.payload.choice)] : undefined;
+      const response = action.payload.choice.coalitionResponse ?? legacyResponse;
+      const coalitionResponse = coalitionDecision ? 'stay' : response;
+      const partner = coalitionDecision ? updatedPlayerCandidate.party : story?.variables.junior_partner;
+      if (!partner || !getGovernmentParties(answered).slice(1).includes(partner) || actorRole !== 'government'
+        || !coalitionResponse || (!coalitionDecision && partner === updatedPlayerCandidate.party)) return answered;
+
+      const reaction = change?.type === 'LEAVE_COALITION' ? { state: answered, walks: true }
+        : answerCoalitionUltimatum(answered, partner, coalitionResponse);
+      const departure = reaction.walks ? leaveCoalition(reaction.state, partner) : undefined;
+      const resolved = departure?.state ?? reaction.state;
+      const aftermath = departure ? resolved.governmentCollapse ? 'collapsed' : 'walked'
+        : coalitionResponse === 'dare' || coalitionResponse === 'stay' ? 'stayed' : undefined;
+      const collapse = departure && resolved.governmentCollapse ? governmentCollapseAnnouncement(resolved) : undefined;
+      const walkout = departure ? [departure.item, ...(collapse ? [collapse] : [])] : [];
+      return {
+        ...resolved,
+        activeStories: resolved.activeStories?.map(item => item.id === story?.id && item.resolution
+          ? { ...item, resolution: { ...item.resolution, coalitionOutcome: aftermath,
+            stance: coalitionResponse === 'leak' ? 'soft' : item.resolution.stance } } : item),
+        politicalNews: [...walkout, ...resolved.politicalNews],
+        pendingNews: [...(resolved.pendingNews ?? []), ...walkout],
       };
 
     case 'RESET_GAME':
@@ -586,6 +614,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         candidates: seedMissingPartyApproval(state.candidates, state),
         incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
         incumbentCabinet: coalition.cabinetAllocations,
+        governmentMandate: Object.fromEntries(state.pollResults.map(row => [row.candidate.party, row.percentage])),
+        coalitionTension: undefined, confidenceSupport: undefined,
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
@@ -742,6 +772,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         incumbentGovernment: governmentParties,
         incumbentCabinet: isCoalition ? state.coalitionState?.cabinetAllocations
           : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
+        governmentMandate: initialPolls,
+        coalitionTension: undefined, confidenceSupport: undefined,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,
         completedCampaignWeeks,

@@ -1143,6 +1143,7 @@
             {
               "text": "Concede on scope to keep the coalition together.",
               "governmentText": "Accept the partner's conditions and protect the government.",
+              "coalitionResponse": "concede",
               "effect": {
                 "prog_cons": 3,
                 "auth_ana": 2
@@ -1153,6 +1154,7 @@
             {
               "text": "Hold firm and dare the partner to walk.",
               "governmentText": "Hold the original text and dare them to walk.",
+              "coalitionResponse": "dare",
               "effect": {
                 "auth_ana": -5,
                 "prog_cons": -2
@@ -1163,6 +1165,7 @@
             {
               "text": "Leak the partner's demands to the press.",
               "governmentText": "Brief the partner's demands to friendly press.",
+              "coalitionResponse": "leak",
               "effect": {
                 "auth_ana": 4,
                 "rel_sec": 2

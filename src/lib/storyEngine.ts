@@ -418,6 +418,18 @@ export function startStory(
 
 function aftermathBeats(def: NewsStoryDefinition | undefined, resolution: StoryResolution): StoryBeat[] {
   if (!def) return [];
+  if (resolution.coalitionOutcome === 'collapsed') return [{ headlines: [
+    'Caretaker administration takes charge after the coalition collapses',
+    'Election preparations begin after the coalition walkout',
+  ] }];
+  if (resolution.coalitionOutcome === 'walked') return [{ headlines: [
+    'Remaining ministers regroup following the coalition walkout',
+    'Government reshuffles its cabinet after {junior_partner} leaves',
+  ] }];
+  if (resolution.coalitionOutcome === 'stayed') return [{ headlines: [
+    '{junior_partner} stays in government as negotiations continue',
+    'Coalition partners return to talks after the ultimatum',
+  ] }];
   return def.aftermath?.[resolution.stance] ?? [];
 }
 

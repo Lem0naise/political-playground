@@ -69,6 +69,8 @@ export function startGovernmentFormation(state: GameState): GameState {
     return {
       ...state, incumbentGovernment: [winner.candidate.party],
       incumbentCabinet: fillCabinet({}, winner.candidate.party),
+      governmentMandate: Object.fromEntries(state.pollResults.map(row => [row.candidate.party, row.percentage])),
+      coalitionTension: undefined, confidenceSupport: undefined,
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
       governmentVoteShare: winner.percentage, lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,

@@ -11,8 +11,9 @@ import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
 import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
+import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 
-export const SAVE_VERSION = '4.1';
+export const SAVE_VERSION = '4.2';
 
 export interface SaveGame {
     version: string;
@@ -323,6 +324,20 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const pendingFaction = playerCandidate && dispute && !dispute.due ? factionEvent(playerCandidate, dispute) : undefined;
     const savedFactionContext = isRecord(base.pendingEventContext) && base.pendingEventContext.source === 'faction'
         ? base.pendingEventContext : undefined;
+    const snapElection = normalizeSnapElection(base.snapElection, currentPoll, totalPolls, phase);
+    const absoluteWeek = campaignWeekAt(completedCampaignWeeks, currentPoll);
+    const savedCall = positiveInteger(base.lastMandateCallWeek);
+    const lastMandateCallWeek = savedCall !== undefined && savedCall <= absoluteWeek ? savedCall
+        : snapElection?.reason === 'fresh-mandate' ? campaignWeekAt(completedCampaignWeeks, snapElection.calledWeek) : undefined;
+    const scores = (value: unknown, max: number, names?: readonly string[]) => isRecord(value)
+        ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => {
+            const [party, points] = entry;
+            return (!names || names.includes(party))
+                && typeof points === 'number' && Number.isFinite(points) && points >= 0 && points <= max;
+        })) : undefined;
+    const confidenceSupport = Array.isArray(base.confidenceSupport) ? [...new Set(base.confidenceSupport.filter(
+        (name): name is string => typeof name === 'string' && !incumbentGovernment?.includes(name)
+            && candidates.some(candidate => candidate.party === name)))] : undefined;
     return {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
@@ -332,7 +347,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         playerCandidate,
         currentPoll,
         totalPolls,
-        snapElection: normalizeSnapElection(base.snapElection, currentPoll, totalPolls, phase),
+        snapElection,
+        lastMandateCallWeek,
         pollResults: Array.isArray(base.pollResults) ? base.pollResults as GameState['pollResults'] : [],
         previousPollResults: isRecord(base.previousPollResults) ? base.previousPollResults as GameState['previousPollResults'] : {},
         initialPollResults: isRecord(base.initialPollResults) ? base.initialPollResults as GameState['initialPollResults'] : {},
@@ -346,6 +362,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
         coalitionState: base.coalitionState as GameState['coalitionState'],
         incumbentGovernment,
         incumbentCabinet,
+        governmentMandate: scores(base.governmentMandate, 100),
+        coalitionTension: scores(base.coalitionTension, COALITION_TENSION_LIMIT, incumbentGovernment?.slice(1) ?? []),
+        confidenceSupport,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,

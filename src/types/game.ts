@@ -137,8 +137,10 @@ export interface EventChoice {
   boost: number;
   /** One-off adjustment to the government's approval (no-op without a government). */
   approval?: number;
+  coalitionResponse?: 'concede' | 'dare' | 'leak';
   internalAction?: {
-    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'CALL_SNAP_ELECTION' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT';
+    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'CALL_SNAP_ELECTION' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT'
+      | 'STAY_IN_COALITION' | 'LEAVE_COALITION';
     newName?: string;
     oldName?: string;
   };
@@ -373,6 +375,7 @@ export interface NewsStoryDefinition {
 }
 
 export interface StoryResolution {
+  coalitionOutcome?: 'stayed' | 'walked' | 'collapsed';
   choiceIndex?: number;
   choiceText: string;
   boost: number;
@@ -405,7 +408,7 @@ export interface AmbientSignals {
 }
 
 export interface PendingEventContext {
-  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction';
+  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction' | 'coalition';
   storyId?: string;
   storyTitle?: string;
   storyWeek?: number;
@@ -442,6 +445,7 @@ export interface GameState {
   totalPolls: number;
   /** Earlier election deadline for this term, when called. */
   snapElection?: SnapElection;
+  lastMandateCallWeek?: number; // campaign-wide week, including across terms
   pollResults: PollResult[];
   previousPollResults: Record<string, number>;
   initialPollResults: Record<string, number>;
@@ -452,6 +456,9 @@ export interface GameState {
   coalitionState?: CoalitionState;
   incumbentGovernment?: string[];
   incumbentCabinet?: Record<string, string[]>;
+  governmentMandate?: Record<string, number>; // vote shares that established the current mandate
+  coalitionTension?: Record<string, number>;
+  confidenceSupport?: string[]; // parties that back the government without cabinet posts
   campaignTerm?: number;
   completedCampaignWeeks?: number;
   governmentTenures?: GovernmentTenure[];
