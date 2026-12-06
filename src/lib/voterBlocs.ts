@@ -1,4 +1,4 @@
-import { VALUES, type BlocAnchors, type Country, type VoterBloc } from '@/types/game';
+import { VALUES, type BlocAnchors, type BlocStatistics, type Country, type VoterBloc } from '@/types/game';
 
 export const BLOC_REVIEW_INTERVAL = 4;
 const MAX_MOVEMENT_SHARE = 0.0075;
@@ -7,7 +7,6 @@ const INDEPENDENT_MARGIN = 100;
 const INDEPENDENT = -1;
 const NO_INTENTION = -2;
 
-/** Classification uses the original profiles while the live centres track current trends. */
 export function captureBlocAnchors(country: Country): BlocAnchors | undefined {
   if (!country.blocs?.length) return undefined;
   return {
@@ -16,8 +15,16 @@ export function captureBlocAnchors(country: Country): BlocAnchors | undefined {
   };
 }
 
+export function observedBlocs(country: Country, stats?: readonly BlocStatistics[]) {
+  return (country.blocs ?? []).flatMap(bloc => {
+    const centre = stats?.find(row => row.blocId === bloc.id)?.memberValues;
+    return centre ? [{ ...bloc, center: centre }] : [];
+  });
+}
+
 export function summarizeBlocMemberValues(
   data: number[][], blocs: readonly VoterBloc[], membership: readonly number[] | null,
+  includesVoter?: (voter: number) => boolean,
 ) {
   const averages = new Map<string, VoterBloc['center']>();
   if (!blocs.length || !membership?.length
@@ -27,6 +34,7 @@ export function summarizeBlocMemberValues(
 
   const totals = blocs.map(() => ({ members: 0, axes: VALUES.map(() => 0) }));
   for (let voter = 0; voter < membership.length; voter++) {
+    if (includesVoter && !includesVoter(voter)) continue;
     const index = membership[voter];
     if (!Number.isInteger(index) || index < 0 || index >= blocs.length) continue;
     const total = totals[index];

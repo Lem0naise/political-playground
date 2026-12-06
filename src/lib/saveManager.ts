@@ -9,10 +9,10 @@ import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
-import { summarizeBlocMemberValues } from '@/lib/voterBlocs';
+import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 
-export const SAVE_VERSION = '3.0';
+export const SAVE_VERSION = '4.0';
 
 export interface SaveGame {
     version: string;
@@ -483,7 +483,21 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     const wrapped = isRecord(raw) && isRecord(raw.gameState);
     const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
     if (!gameState) return null;
-    const engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
+    let engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
+    const { countryData, votingData } = gameState;
+    const anchors = gameState.blocAnchors ?? captureBlocAnchors(countryData);
+    if ((!wrapped || raw.version !== SAVE_VERSION) && anchors && countryData.blocs?.length) {
+        gameState.blocAnchors = anchors;
+        countryData.blocs = countryData.blocs.map(bloc => ({ ...bloc, center: anchors.byBloc[bloc.id] ?? bloc.center }));
+        const population = votingData[0]?.length;
+        if (population && VALUES.every((_, axis) => Array.isArray(votingData[axis]) && votingData[axis].length === population)) {
+            const { blocs, membership, intentions } = reviewBlocMembership(votingData, countryData.blocs, anchors,
+                engineState?.voterBlocIds ?? null, engineState?.voterBlocIntentions ?? null, false);
+            countryData.blocs = blocs;
+            engineState = { lastChoices: null, initialChoices: null, ...engineState,
+                voterBlocIds: membership, voterBlocIntentions: intentions };
+        }
+    }
     if (gameState.blocStats?.length) {
         const memberValues = summarizeBlocMemberValues(gameState.votingData, gameState.countryData.blocs ?? [],
             engineState?.voterBlocIds ?? null);

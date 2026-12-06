@@ -95,7 +95,7 @@ export interface PartyPreset extends PoliticalValues {
 export interface VoterBloc {
   id: string;
   weight: number; // 0..1, sums to <= 1; remainder = independents
-  center: PoliticalValues;
+  center: PoliticalValues; // starting profile for voter generation and membership
   variance?: number | Partial<PoliticalValues>; // uniform std or per-axis stddev
   salience?: Partial<PoliticalValues>; // optional per-axis weights
 }
@@ -220,6 +220,7 @@ export interface BlocStatistics {
   actualVoters: number; // actual voters who participated
   electorate?: number; // total members, including abstainers
   memberValues?: PoliticalValues; // mean ballot positions of all current members
+  poorFitShare?: number; // fraction of members far from every party's platform
 }
 
 export interface PendingAiPolicy {

@@ -48,9 +48,9 @@ import { callSnapElection, getElectionWeek, scheduleSnapElection } from '@/lib/s
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { Country, PartyPreset } from '@/types/game';
 import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
-import { decodeSave, restoreSaveMemory, type LoadedSave } from '@/lib/saveManager';
+import { decodeSave, restoreSaveMemory, SAVE_VERSION, type LoadedSave } from '@/lib/saveManager';
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
-import { captureBlocAnchors } from '@/lib/voterBlocs';
+import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
@@ -409,7 +409,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         updatedPlayerCandidate,
         action.payload.choice.effect,
         action.payload.choice.boost,
-        state.countryData,
+        observedBlocs(state.countryData, state.blocStats),
         bestBoost
       );
 
@@ -1010,7 +1010,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       attach(id, record.summary.revision);
       restoreSaveMemory(save);
       const restored = apply({ type: 'LOAD_STATE', payload: { savedState: save.gameState } });
-      if (restored.governmentCollapse !== save.gameState.governmentCollapse || restored.snapElection !== save.gameState.snapElection) checkpoint(restored);
+      if (record.save.version !== SAVE_VERSION || restored.governmentCollapse !== save.gameState.governmentCollapse
+        || restored.snapElection !== save.gameState.snapElection) checkpoint(restored);
       track('campaign_resume', { campaignId: id, country: restored.country, week: restored.currentPoll, totalPolls: restored.totalPolls });
       return true;
     }, [apply, attach, checkpoint, flush]),

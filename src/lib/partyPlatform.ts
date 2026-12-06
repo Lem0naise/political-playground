@@ -1,10 +1,8 @@
-import { VALUES, type Candidate, type Country, type VoterBloc } from '@/types/game';
+import { TOO_FAR_DISTANCE, VALUES, type Candidate, type VoterBloc } from '@/types/game';
 
-const ENTRANT_DISTANCE_MIN = 72;
-const ENTRANT_DISTANCE_MAX = 88;
-const MAX_ENTRANT_DISTANCE = 119;
-const MAX_AXIS_SHIFT = 67;
-const MIN_COMPROMISE_SHIFT = 8;
+export const POOR_FIT_DISTANCE = TOO_FAR_DISTANCE * 0.75;
+export const MIN_ENTRANT_SHARE = 0.10;
+const MIN_DISTANCE_IMPROVEMENT = 20;
 
 /** Use the ballot's salience convention: one per unspecified axis, scaled to seven in total. */
 export function normalizedSalienceWeights(salience?: VoterBloc['salience']): number[] {
@@ -19,61 +17,40 @@ export function normalizedSalienceWeights(salience?: VoterBloc['salience']): num
   return weights;
 }
 
-export function buildEntrantPlatform(
-  country: Country,
-  host: VoterBloc,
-  candidates: readonly Pick<Candidate, 'vals'>[],
-  random = Math.random
-): number[] {
-  const weights = normalizedSalienceWeights(host.salience);
-  const hostValues = VALUES.map(axis => Math.max(-100, Math.min(100, host.center[axis] ?? 0)));
-  const axes = VALUES.map((key, index) => ({
-    index,
-    importance: weights[index] * Math.abs(hostValues[index] - country.vals[key]) ** 2,
-  }));
-  const signature = axes.sort((a, b) => b.importance - a.importance).slice(0, 2).map(axis => axis.index);
+export function weightedIdeologyLoss(voter: readonly number[], platform: readonly number[], weights: readonly number[]) {
+  let loss = 0;
+  for (let axis = 0; axis < VALUES.length; axis++) loss += weights[axis] * (voter[axis] - platform[axis]) ** 2;
+  return loss;
+}
 
-  let nearest = country.vals;
-  let nearestLoss = Infinity;
-  for (const bloc of country.blocs ?? []) {
-    if (bloc.id === host.id) continue;
-    const loss = VALUES.reduce((sum, key, index) => sum + weights[index] * (bloc.center[key] - hostValues[index]) ** 2, 0);
-    if (loss > 0 && loss < nearestLoss) {
-      nearest = bloc.center;
-      nearestLoss = loss;
-    }
+export function findEntrantPlatform(
+  members: number[][], candidates: readonly Pick<Candidate, 'vals'>[], salience?: VoterBloc['salience'],
+) {
+  const weights = normalizedSalienceWeights(salience);
+  const underserved = members.map(values => ({ values, distance: Math.sqrt(candidates.reduce((best, candidate) =>
+    Math.min(best, weightedIdeologyLoss(values, candidate.vals, weights)), Infinity)) }))
+    .filter(voter => voter.distance >= POOR_FIT_DISTANCE);
+  const minimumReach = Math.max(12, Math.ceil(members.length * MIN_ENTRANT_SHARE));
+  if (underserved.length < minimumReach) return;
+
+  const mean = (group: typeof underserved) => VALUES.map((_, axis) =>
+    group.reduce((total, voter) => total + voter.values[axis], 0) / group.length);
+  const centre = mean(underserved);
+  const spread = VALUES.map((_, axis) => weights[axis] * underserved.reduce((sum, voter) =>
+    sum + (voter.values[axis] - centre[axis]) ** 2, 0));
+  const axis = spread.indexOf(Math.max(...spread));
+  // Try each side of the main disagreement as well as the whole group.
+  const groups = [underserved, underserved.filter(voter => voter.values[axis] < centre[axis]),
+    underserved.filter(voter => voter.values[axis] >= centre[axis])];
+  let best: { values: number[]; reach: number } | undefined;
+  for (const group of groups) {
+    if (group.length < minimumReach) continue;
+    const values = mean(group).map(Math.round);
+    const reach = underserved.filter(voter => {
+      const distance = Math.sqrt(weightedIdeologyLoss(voter.values, values, weights));
+      return distance < POOR_FIT_DISTANCE && voter.distance - distance >= MIN_DISTANCE_IMPROVEMENT;
+    }).length;
+    if (reach >= minimumReach && (!best || reach > best.reach)) best = { values, reach };
   }
-
-  const offsets = VALUES.map((key, index) => {
-    if (signature.includes(index)) return 0;
-    const centre = hostValues[index];
-    const compromise = (nearest[key] - centre) * 0.45 + (random() * 2 - 1) * 14;
-    const preferredDirection = compromise < 0 ? -1 : 1;
-    const direction = 100 - preferredDirection * centre >= MAX_AXIS_SHIFT ? preferredDirection : -preferredDirection;
-    return direction * Math.max(MIN_COMPROMISE_SHIFT, Math.abs(compromise));
-  });
-
-  // A bloc whose nearest party is far away can still be receptive to an
-  // imperfect platform. Keep the entrant competitive without giving it a
-  // large automatic advantage across the whole bloc.
-  const closestPartyDistance = Math.sqrt(candidates.reduce((closest, { vals }) => {
-    const loss = hostValues.reduce((sum, centre, index) => sum + weights[index] * (vals[index] - centre) ** 2, 0);
-    return Math.min(closest, loss);
-  }, Infinity));
-  const baseline = ENTRANT_DISTANCE_MIN + random() * (ENTRANT_DISTANCE_MAX - ENTRANT_DISTANCE_MIN);
-  const competitiveDistance = Number.isFinite(closestPartyDistance) ? closestPartyDistance - 4 : baseline;
-  const target = Math.min(MAX_ENTRANT_DISTANCE, Math.max(baseline, competitiveDistance));
-  const shift = (offset: number, scale: number) => Math.min(Math.abs(offset) * scale, MAX_AXIS_SHIFT);
-  let low = 0;
-  let high = MAX_AXIS_SHIFT / MIN_COMPROMISE_SHIFT;
-  for (let i = 0; i < 12; i++) {
-    const scale = (low + high) / 2;
-    const distanceSquared = offsets.reduce((sum, offset, index) => sum + weights[index] * shift(offset, scale) ** 2, 0);
-    if (distanceSquared < target ** 2) low = scale;
-    else high = scale;
-  }
-
-  return hostValues.map((centre, index) =>
-    Math.round(centre + Math.sign(offsets[index]) * shift(offsets[index], high))
-  );
+  return best;
 }

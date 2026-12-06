@@ -76,7 +76,7 @@ import { canCallSnapElection, considerMandateElection, getElectionWeek, schedule
 import { checkGovernmentConfidence, enterCaretaker, scheduleConfidenceElection, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { getCampaignPolicy, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { campaignWeekAt } from '@/lib/campaignCalendar';
-import { captureBlocAnchors } from '@/lib/voterBlocs';
+import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { successorCabinet, successorGovernment, successorLocalAffiliations } from '@/lib/partyContinuity';
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
@@ -281,7 +281,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let trendHistory = state.trendHistory;
   let nextTrendPoll = state.nextTrendPoll;
   let updatedCountryValues = state.countryData.vals;
-  let updatedBlocs = state.countryData.blocs;
   // The public mood's established direction decays slowly, so a campaign's
   // drift compounds instead of oscillating back to where it began.
   let trendMomentum = decayTrendMomentum(state.trendMomentum);
@@ -299,9 +298,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // Step each active trend; collect completed ones
   const stillActiveTrends: typeof activeTrends = [];
   for (const trend of activeTrends) {
-    const stepResult = applyTrendStep(trend, updatedCountryValues, votingDataRef, updatedBlocs);
+    const stepResult = applyTrendStep(trend, updatedCountryValues, votingDataRef);
     updatedCountryValues = stepResult.values;
-    if (stepResult.blocs) updatedBlocs = stepResult.blocs;
     if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
     if (stepResult.completedTrend) {
       trendHistory = [...trendHistory, stepResult.completedTrend];
@@ -329,9 +327,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       });
       trendMomentum = bumpTrendMomentum(trendMomentum, newTrend.valueKey, Math.sign(newTrend.totalShift));
       globalTrendNews.push(formatTrendStartHeadline(newTrend));
-      const stepResult = applyTrendStep(newTrend, updatedCountryValues, votingDataRef, updatedBlocs);
+      const stepResult = applyTrendStep(newTrend, updatedCountryValues, votingDataRef);
       updatedCountryValues = stepResult.values;
-      if (stepResult.blocs) updatedBlocs = stepResult.blocs;
       if (stepResult.completionNews) globalTrendNews.push(stepResult.completionNews);
       if (stepResult.completedTrend) {
         trendHistory = [...trendHistory, stepResult.completedTrend];
@@ -352,7 +349,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const countryDataAfterTrend = refreshVoterBlocs(votingDataRef, {
     ...state.countryData,
     vals: updatedCountryValues,
-    blocs: updatedBlocs
   }, blocAnchors, nextPollNum);
 
   const policy = getCampaignPolicy(state.pendingPolicyId);
@@ -463,7 +459,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         newBlocStats,
         activeCandidates,
         state.country,
-        countryDataAfterTrend
+        countryDataAfterTrend,
+        votingDataRef,
+        [...(state.pastPollingTerms?.at(-1)?.blocs?.slice(-2) ?? []), ...(state.blocStatsHistory?.slice(-2) ?? [])].slice(-2),
       );
       if (formationResult.newCandidate) {
         activeCandidates.push(formationResult.newCandidate);
@@ -484,7 +482,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         newPreviousResults,
         state.country,
         newBlocStats,
-        countryDataAfterTrend
+        countryDataAfterTrend,
+        votingDataRef,
       );
       activeCandidates = splitResult.candidates;
       const split = splitResult.splitInfo;
@@ -747,10 +746,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   const nonPlayerCandidates = activeCandidates.filter(c => !c.is_player);
   const pollingBlocs = newBlocStats ?? [];
-  const currentBlocs = (countryDataAfterTrend.blocs ?? []).flatMap(bloc => {
-    const center = pollingBlocs.find(stats => stats.blocId === bloc.id)?.memberValues;
-    return center ? [{ ...bloc, center }] : [];
-  });
+  const currentBlocs = observedBlocs(countryDataAfterTrend, pollingBlocs);
   nonPlayerCandidates.forEach(candidate => {
     const targetCandidate = activeCandidates.find(c => c.id === candidate.id);
     if (!targetCandidate) return;
@@ -827,8 +823,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     // 2) Decide whether to commit a new drift this poll.
     //    Probability is deliberately low — big ideological moves are rare.
     const candidateResult = resultsByCandidateId.get(candidate.id);
-    const currentPolling = candidateResult ? candidateResult.percentage : 0;
-    const currentSwing = candidateResult ? candidateResult.change : 0;
+    if (!candidateResult) return;
+    const currentPolling = candidateResult.percentage;
+    const currentSwing = candidateResult.change;
 
     // Base 2%, scaled slightly by size and swing — max ~12% in dramatic circumstances
     let driftProbability = 0.02;
@@ -1047,6 +1044,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const partyPolitics = !openingFormation && !partyChange && nextPollNum < finalPoll ? openPlayerPartyPolitics({
     ...state, candidates: freshCandidates, playerCandidate: syncedPlayerCandidate, currentPoll: nextPollNum,
     pollingHistory, previousPollResults: newPreviousResults, blocStats: newBlocStats, countryData: countryDataAfterTrend,
+    votingData: votingDataRef,
     incumbentGovernment: finalIncumbentGovernment, incumbentCabinet, snapElection,
     governmentCollapse: caretaker?.governmentCollapse ?? state.governmentCollapse, playerPartyPolitics: partyStep.politics,
     pendingEventContext: playerCrisisEvent ? { source: 'crisis' } : null,
