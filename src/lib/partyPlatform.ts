@@ -3,6 +3,7 @@ import { TOO_FAR_DISTANCE, VALUES, type Candidate, type VoterBloc } from '@/type
 export const POOR_FIT_DISTANCE = TOO_FAR_DISTANCE * 0.75;
 export const MIN_ENTRANT_SHARE = 0.10;
 const MIN_DISTANCE_IMPROVEMENT = 20;
+const SECONDARY_ISSUE_MATCH = 0.65;
 
 /** Use the ballot's salience convention: one per unspecified axis, scaled to seven in total. */
 export function normalizedSalienceWeights(salience?: VoterBloc['salience']): number[] {
@@ -45,7 +46,15 @@ export function findEntrantPlatform(
   let best: { values: number[]; reach: number } | undefined;
   for (const group of groups) {
     if (group.length < minimumReach) continue;
-    const values = mean(group).map(Math.round);
+    const target = mean(group);
+    const nearest = candidates.reduce<Pick<Candidate, 'vals'> | undefined>((best, candidate) =>
+      !best || weightedIdeologyLoss(target, candidate.vals, weights) < weightedIdeologyLoss(target, best.vals, weights)
+        ? candidate : best, undefined);
+    const baseline = nearest?.vals ?? target;
+    const definingAxes = VALUES.map((_, index) => ({ index, gap: weights[index] * (target[index] - baseline[index]) ** 2 }))
+      .sort((a, b) => b.gap - a.gap).slice(0, 2).map(issue => issue.index);
+    const values = target.map((value, index) => Math.round(definingAxes.includes(index) ? value
+      : baseline[index] + (value - baseline[index]) * SECONDARY_ISSUE_MATCH));
     const reach = underserved.filter(voter => {
       const distance = Math.sqrt(weightedIdeologyLoss(voter.values, values, weights));
       return distance < POOR_FIT_DISTANCE && voter.distance - distance >= MIN_DISTANCE_IMPROVEMENT;

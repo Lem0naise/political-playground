@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.3.0',
     date: '2026-12-05',
     changes: [
+      'New parties focus on two defining issues and face a fading launch penalty in polling and turnout.',
       'New parties form around sustained gaps in voter representation. Bloc reactions and party factions use current voter views.',
       'Voter opinion shifts carry over between polls, and bloc analysis uses current member values.',
       'New AI party leaders can announce a policy aimed at their strongest voter bloc.',

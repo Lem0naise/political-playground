@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -12,7 +12,7 @@ import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib
 import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 
-export const SAVE_VERSION = '4.0';
+export const SAVE_VERSION = '4.1';
 
 export interface SaveGame {
     version: string;
@@ -260,14 +260,21 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const candidatesRaw = raw.candidates;
     if (!Array.isArray(candidatesRaw) || candidatesRaw.length === 0) return null;
 
-    const candidates = candidatesRaw.filter((candidate): candidate is Record<string, unknown> => {
+    const savedCandidates = candidatesRaw.filter((candidate): candidate is Record<string, unknown> => {
         return isRecord(candidate)
             && typeof candidate.id === 'number'
             && typeof candidate.party === 'string'
             && Array.isArray(candidate.vals)
             && candidate.vals.length === 7;
-    }) as unknown as GameState['candidates'];
-    if (candidates.length !== candidatesRaw.length) return null;
+    }) as unknown as Array<GameState['candidates'][number] & { launchPollsRemaining?: unknown }>;
+    if (savedCandidates.length !== candidatesRaw.length) return null;
+    const candidates = savedCandidates.map(({ launchPollsRemaining, ...candidate }) => {
+        if (typeof launchPollsRemaining === 'number' && Number.isFinite(launchPollsRemaining) && launchPollsRemaining > 0) {
+            const remaining = Math.min(8, launchPollsRemaining);
+            candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
+        }
+        return candidate;
+    });
 
     const playerCandidate = (raw.playerCandidate as GameState['playerCandidate'])
         ?? candidates.find(candidate => candidate.is_player)

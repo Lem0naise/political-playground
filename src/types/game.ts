@@ -651,6 +651,7 @@ export const ADAPTATION_MISMATCH_DIVISOR = 400;
 // ── Party life cycle ─────────────────────────────────────────────────────────
 /** A bloc is "under-represented" below this leading-party share, which can spawn a new party. */
 export const NEW_PARTY_MAX_LEADING_SHARE = 24;
+export const NEW_PARTY_NASCENT_PENALTY = 12000;
 /** A bloc with turnout below this can also spawn a new party (kept low; turnout is usually 0.6–0.9). */
 export const NEW_PARTY_MIN_TURNOUT = 0.55;
 /** Wing displacement on the fracture axis when a party splits. */

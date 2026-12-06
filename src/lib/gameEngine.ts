@@ -1,4 +1,4 @@
-import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, PARTY_NAME_MAX_LENGTH, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
+import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
 
 import {
   BLOC_REACTION_TEMPLATES,
@@ -1448,6 +1448,9 @@ function voteForCandidate(
  * 4.3 — the newsroom now derives polling coverage from the actual results.
  */
 export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: number): void {
+  for (const candidate of candidates) {
+    if (candidate.nascent_penalty) candidate.nascent_penalty = Math.max(0, candidate.nascent_penalty - 667);
+  }
   if (pollIteration === 1) {
     // First poll - minimal variation to establish baseline
     for (const candidate of candidates) {
@@ -1485,15 +1488,6 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
       }
     } else {
       candidate.base_utility_modifier = 0;
-    }
-
-    // Decay nascent penalty: shrink it linearly so it lasts approximately 30 weeks
-    if (candidate.nascent_penalty) {
-      // 20000 / 30 = ~667 points per week
-      candidate.nascent_penalty -= 667;
-      if (candidate.nascent_penalty <= 0) {
-        candidate.nascent_penalty = 0;
-      }
     }
 
     // Calculate momentum from recent performance
@@ -2465,7 +2459,7 @@ export function checkForNewPartyFormation(
     name: newLeaderName,
     party: newPartyName,
     base_utility_modifier: 0,
-    nascent_penalty: 4800, // New parties build recognition over their first few polls
+    nascent_penalty: NEW_PARTY_NASCENT_PENALTY,
     poll_percentage: 0,
     vals: newVals,
     colour: generateDistinctColour(candidates.map(c => c.colour)),
