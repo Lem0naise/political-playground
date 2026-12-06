@@ -46,6 +46,8 @@ export function enterCaretaker(state: GameState, collapse: GovernmentCollapse): 
     ...state,
     incumbentGovernment: [],
     incumbentCabinet: undefined,
+    coalitionTension: undefined,
+    confidenceSupport: undefined,
     governmentVoteShare: undefined,
     lowConfidencePolls: 0,
     weeksInGovernment: 0,

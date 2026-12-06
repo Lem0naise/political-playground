@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -9,8 +9,11 @@ import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
+import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
+import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
+import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 
-export const SAVE_VERSION = '3.0';
+export const SAVE_VERSION = '4.2';
 
 export interface SaveGame {
     version: string;
@@ -92,6 +95,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function positiveInteger(value: unknown) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+function normalizeAiPolicies(raw: unknown, candidates: GameState['candidates'], week: number) {
+    if (!Array.isArray(raw)) return [];
+    const entries = raw.flatMap(entry => {
+        if (!isRecord(entry) || typeof entry.partyId !== 'number' || !Number.isSafeInteger(entry.partyId)
+            || typeof entry.party !== 'string' || typeof entry.leader !== 'string'
+            || typeof entry.week !== 'number' || !positiveInteger(entry.week) || entry.week <= week) return [];
+        return [{ partyId: entry.partyId, party: entry.party, leader: entry.leader, week: entry.week }];
+    });
+    const active = retainAiLeadershipPolicies(entries, candidates);
+    return [...new Map(active.map(entry => [entry.partyId, entry])).values()];
 }
 
 function normalizePartyPolitics(raw: unknown, candidates: GameState['candidates'], phase: GameState['phase'], week: number): PlayerPartyPolitics | undefined {
@@ -246,14 +261,21 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const candidatesRaw = raw.candidates;
     if (!Array.isArray(candidatesRaw) || candidatesRaw.length === 0) return null;
 
-    const candidates = candidatesRaw.filter((candidate): candidate is Record<string, unknown> => {
+    const savedCandidates = candidatesRaw.filter((candidate): candidate is Record<string, unknown> => {
         return isRecord(candidate)
             && typeof candidate.id === 'number'
             && typeof candidate.party === 'string'
             && Array.isArray(candidate.vals)
             && candidate.vals.length === 7;
-    }) as unknown as GameState['candidates'];
-    if (candidates.length !== candidatesRaw.length) return null;
+    }) as unknown as Array<GameState['candidates'][number] & { launchPollsRemaining?: unknown }>;
+    if (savedCandidates.length !== candidatesRaw.length) return null;
+    const candidates = savedCandidates.map(({ launchPollsRemaining, ...candidate }) => {
+        if (typeof launchPollsRemaining === 'number' && Number.isFinite(launchPollsRemaining) && launchPollsRemaining > 0) {
+            const remaining = Math.min(8, launchPollsRemaining);
+            candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
+        }
+        return candidate;
+    });
 
     const playerCandidate = (raw.playerCandidate as GameState['playerCandidate'])
         ?? candidates.find(candidate => candidate.is_player)
@@ -302,6 +324,20 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const pendingFaction = playerCandidate && dispute && !dispute.due ? factionEvent(playerCandidate, dispute) : undefined;
     const savedFactionContext = isRecord(base.pendingEventContext) && base.pendingEventContext.source === 'faction'
         ? base.pendingEventContext : undefined;
+    const snapElection = normalizeSnapElection(base.snapElection, currentPoll, totalPolls, phase);
+    const absoluteWeek = campaignWeekAt(completedCampaignWeeks, currentPoll);
+    const savedCall = positiveInteger(base.lastMandateCallWeek);
+    const lastMandateCallWeek = savedCall !== undefined && savedCall <= absoluteWeek ? savedCall
+        : snapElection?.reason === 'fresh-mandate' ? campaignWeekAt(completedCampaignWeeks, snapElection.calledWeek) : undefined;
+    const scores = (value: unknown, max: number, names?: readonly string[]) => isRecord(value)
+        ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => {
+            const [party, points] = entry;
+            return (!names || names.includes(party))
+                && typeof points === 'number' && Number.isFinite(points) && points >= 0 && points <= max;
+        })) : undefined;
+    const confidenceSupport = Array.isArray(base.confidenceSupport) ? [...new Set(base.confidenceSupport.filter(
+        (name): name is string => typeof name === 'string' && !incumbentGovernment?.includes(name)
+            && candidates.some(candidate => candidate.party === name)))] : undefined;
     return {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
@@ -311,7 +347,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         playerCandidate,
         currentPoll,
         totalPolls,
-        snapElection: normalizeSnapElection(base.snapElection, currentPoll, totalPolls, phase),
+        snapElection,
+        lastMandateCallWeek,
         pollResults: Array.isArray(base.pollResults) ? base.pollResults as GameState['pollResults'] : [],
         previousPollResults: isRecord(base.previousPollResults) ? base.previousPollResults as GameState['previousPollResults'] : {},
         initialPollResults: isRecord(base.initialPollResults) ? base.initialPollResults as GameState['initialPollResults'] : {},
@@ -325,6 +362,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
         coalitionState: base.coalitionState as GameState['coalitionState'],
         incumbentGovernment,
         incumbentCabinet,
+        governmentMandate: scores(base.governmentMandate, 100),
+        coalitionTension: scores(base.coalitionTension, COALITION_TENSION_LIMIT, incumbentGovernment?.slice(1) ?? []),
+        confidenceSupport,
         phase,
         pollingHistory: Array.isArray(base.pollingHistory) ? base.pollingHistory as GameState['pollingHistory'] : [],
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
@@ -372,6 +412,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         targetingStartWeek: typeof base.targetingStartWeek === 'number' ? base.targetingStartWeek : null,
         targetingWeeksActive: typeof base.targetingWeeksActive === 'number' ? base.targetingWeeksActive : 0,
         pendingPolicyId: phase === 'campaign' && currentPoll > 0 ? getCampaignPolicy(base.pendingPolicyId)?.id : undefined,
+        pendingAiPolicies: phase === 'campaign' || phase === 'results' || phase === 'coalition'
+            ? normalizeAiPolicies(base.pendingAiPolicies, candidates, campaignWeekAt(completedCampaignWeeks, currentPoll)) : [],
         policyCooldown: typeof base.policyCooldown === 'number' && Number.isSafeInteger(base.policyCooldown)
             ? Math.max(0, Math.min(POLICY_COOLDOWN_POLLS, base.policyCooldown)) : 0,
         pendingPlayerEvent: pendingFaction ?? (savedFactionContext
@@ -467,7 +509,27 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     const wrapped = isRecord(raw) && isRecord(raw.gameState);
     const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
     if (!gameState) return null;
-    return { gameState, engineState: wrapped && isEngineState(raw.engineState) ? raw.engineState : null };
+    let engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
+    const { countryData, votingData } = gameState;
+    const anchors = gameState.blocAnchors ?? captureBlocAnchors(countryData);
+    if ((!wrapped || raw.version !== SAVE_VERSION) && anchors && countryData.blocs?.length) {
+        gameState.blocAnchors = anchors;
+        countryData.blocs = countryData.blocs.map(bloc => ({ ...bloc, center: anchors.byBloc[bloc.id] ?? bloc.center }));
+        const population = votingData[0]?.length;
+        if (population && VALUES.every((_, axis) => Array.isArray(votingData[axis]) && votingData[axis].length === population)) {
+            const { blocs, membership, intentions } = reviewBlocMembership(votingData, countryData.blocs, anchors,
+                engineState?.voterBlocIds ?? null, engineState?.voterBlocIntentions ?? null, false);
+            countryData.blocs = blocs;
+            engineState = { lastChoices: null, initialChoices: null, ...engineState,
+                voterBlocIds: membership, voterBlocIntentions: intentions };
+        }
+    }
+    if (gameState.blocStats?.length) {
+        const memberValues = summarizeBlocMemberValues(gameState.votingData, gameState.countryData.blocs ?? [],
+            engineState?.voterBlocIds ?? null);
+        gameState.blocStats = gameState.blocStats.map(bloc => ({ ...bloc, memberValues: memberValues.get(bloc.blocId) }));
+    }
+    return { gameState, engineState };
 }
 
 export function importSaveGame(jsonString: string): LoadedSave | null {

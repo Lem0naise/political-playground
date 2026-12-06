@@ -13,7 +13,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { canCallSnapElection, getElectionWeek } from '@/lib/snapElection';
+import { canCallSnapElection, getElectionWeek, mandateWait } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
 import MergerDialog from './MergerDialog';
@@ -48,7 +48,9 @@ export default function CampaignView() {
   const hasGovernment = governingParties.length > 0;
   const isHead = hasGovernment && governingParties[0] === state.playerCandidate?.party && !state.governmentCollapse;
   const canCallElection = isHead && !currentEvent && canCallSnapElection(state);
+  const snapWait = mandateWait(state);
   const governingVoteShare = recordedGovernmentVoteShare(state, governingParties);
+  const strainedPartner = governingParties.slice(1).find(party => (state.coalitionTension?.[party] ?? 0) >= 10);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
@@ -90,14 +92,11 @@ export default function CampaignView() {
                   <div className="absolute inset-0 bg-white/20"></div>
                 </div>
               </div>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1 text-xs text-slate-300 font-mono">
-                <span className="justify-self-start">
-                  {state.currentPoll > 1 && <span className="rounded bg-slate-700 px-1 py-0.5">{campaignDate(campaignWeekAt(state.completedCampaignWeeks, 1))}</span>}
-                </span>
-                <span className="bg-green-600 px-1 py-0.5 rounded font-bold">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-300 font-mono">
+                <span className="whitespace-nowrap bg-green-600 px-1 py-0.5 rounded font-bold">
                   {campaignDate(campaignWeekAt(state.completedCampaignWeeks, Math.max(1, state.currentPoll)))}
                 </span>
-                <span className="justify-self-end rounded bg-red-600 px-1 py-0.5 text-right uppercase">
+                <span className="whitespace-nowrap rounded bg-red-600 px-1 py-0.5 text-right uppercase">
                   Election in {weeksUntilElection} {weeksUntilElection === 1 ? 'week' : 'weeks'}
                 </span>
               </div>
@@ -226,6 +225,10 @@ export default function CampaignView() {
                 {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
                   <p className="mt-1 text-[11px] text-slate-300">Government turmoil cost {state.governmentShockThisWeek} approval points this week.</p>
                 )}
+                {strainedPartner && <p className="mt-1 text-[11px] text-amber-200">Coalition relations with {strainedPartner} are strained.</p>}
+                {!!state.confidenceSupport?.length && <p className="mt-1 text-[11px] text-slate-300">
+                  Outside support from {state.confidenceSupport.join(' and ')}.
+                </p>}
               </div>
 
               <PollResults onViewGraph={setGraphView} canViewGraph={canViewPollingGraph} partyActions={
@@ -238,6 +241,7 @@ export default function CampaignView() {
                     </button>
                     {isHead && (
                       <button type="button" className="campaign-secondary" disabled={!canCallElection}
+                        title={snapWait > 0 ? `A discretionary call is available in ${snapWait} polls if time remains in the term.` : undefined}
                         onClick={() => {
                           if (window.confirm('Call an election in two weeks? Your government stays in office until the election.')) actions.callElection();
                         }}>Call snap election</button>

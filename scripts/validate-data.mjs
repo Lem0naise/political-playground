@@ -334,6 +334,9 @@ if (stories) {
           if (choice.governmentText) checkStoryTokens(`${id}.climax.choices[${i}].governmentText`, choice.governmentText);
           if (choice.oppositionText) checkStoryTokens(`${id}.climax.choices[${i}].oppositionText`, choice.oppositionText);
           if (choice.challengerText) checkStoryTokens(`${id}.climax.choices[${i}].challengerText`, choice.challengerText);
+          if (choice.coalitionResponse !== undefined && !['concede', 'dare', 'leak'].includes(choice.coalitionResponse)) {
+            errors.push(`stories.json: ${id} choice ${i} has an invalid coalition response`);
+          }
           if (typeof choice.boost !== 'number') errors.push(`stories.json: ${id} choice ${i} has no numeric boost`);
           for (const key of Object.keys(choice.effect ?? {})) {
             if (!AXES.includes(key)) errors.push(`stories.json: ${id} choice ${i} has unknown effect axis ${key}`);

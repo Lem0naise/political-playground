@@ -1,7 +1,7 @@
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { CAMPAIGN_POLICY_ISSUES, getCampaignPolicy } from '@/lib/campaignPolicies';
 import {
-  cloneCandidate, executePartyMerger, executePartySplit, partySplitChance, scheduleIdeologyEffects,
+  cloneCandidate, executePartyMerger, executePartySplit, getEngineState, partySplitChance, partySupporterValues, scheduleIdeologyEffects,
   type PartyLoyalty,
 } from '@/lib/gameEngine';
 import { newsItem, partyMergerDetail, partySplitDetail } from '@/lib/newsroom';
@@ -278,7 +278,7 @@ export function resolvePartyFracture(
   const result: PartyPoliticsStep = { politics: state.playerPartyPolitics, news: [] };
   const week = now(state) + 1;
   const split = executePartySplit(state.candidates, parent, shareOf(state, parent),
-    state.country, state.blocStats, state.countryData, {
+    state.country, state.blocStats, state.countryData, state.votingData, {
       fracture: { axisKey: axis, direction }, breakaway, reservedNames: reservedPartyNames(state), debug,
     });
   if (!split.splitInfo) return result;
@@ -311,6 +311,13 @@ function factionPressure(state: GameState, previous: GameState, player: Candidat
   const latest = recent.slice(-3).reduce((a, b) => a + b, 0) / 3;
   if (opening - latest < Math.max(0.75, opening * 0.04) || current > opening - 0.5) return;
   const policy = getCampaignPolicy(previous.pendingPolicyId);
+  const supporters = partySupporterValues(state.votingData, state.countryData, player.id);
+  const choices = getEngineState().lastChoices ?? [];
+  const electorateSupport = 100 * choices.filter(id => id === player.id).length / Math.max(1, choices.length);
+  const blocs = (state.blocStats ?? []).flatMap(stats => {
+    const centre = supporters.get(stats.blocId);
+    return centre ? [{ centre, support: stats.weight * (stats.percentages[player.party] ?? 0) }] : [];
+  });
   const pressure = player.vals.map((value, index) => {
     const axis = VALUES[index];
     const shifts = previousPlayer.eventDrifts?.filter(drift => drift.axisIndex === index) ?? [];
@@ -319,13 +326,9 @@ function factionPressure(state: GameState, previous: GameState, player: Candidat
     if (Math.abs(value) <= 94 && Math.abs(move) >= 12) {
       return { axis, direction: (move < 0 ? 1 : -1) as -1 | 1, cause: 'policy' as const, score: Math.abs(move) + 50 };
     }
-    const blocs = (state.blocStats ?? []).flatMap(stats => {
-      const bloc = state.countryData.blocs?.find(bloc => bloc.id === stats.blocId);
-      return bloc ? [{ gap: bloc.center[axis] - value, support: stats.weight * (stats.percentages[player.party] ?? 0) }] : [];
-    });
-    const negative = blocs.filter(bloc => bloc.gap <= -12).reduce((sum, bloc) => sum + bloc.support, 0);
-    const positive = blocs.filter(bloc => bloc.gap >= 12).reduce((sum, bloc) => sum + bloc.support, 0);
-    if (Math.abs(value) <= 94 && Math.min(negative, positive) >= current * 0.10) {
+    const negative = blocs.filter(bloc => bloc.centre[axis] <= value - 12).reduce((sum, bloc) => sum + bloc.support, 0);
+    const positive = blocs.filter(bloc => bloc.centre[axis] >= value + 12).reduce((sum, bloc) => sum + bloc.support, 0);
+    if (Math.abs(value) <= 94 && electorateSupport > 0 && Math.min(negative, positive) >= electorateSupport * 0.10) {
       return { axis, direction: (positive > negative ? 1 : -1) as -1 | 1, cause: 'blocs' as const, score: negative + positive };
     }
   });

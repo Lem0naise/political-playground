@@ -95,7 +95,7 @@ export interface PartyPreset extends PoliticalValues {
 export interface VoterBloc {
   id: string;
   weight: number; // 0..1, sums to <= 1; remainder = independents
-  center: PoliticalValues;
+  center: PoliticalValues; // starting profile for voter generation and membership
   variance?: number | Partial<PoliticalValues>; // uniform std or per-axis stddev
   salience?: Partial<PoliticalValues>; // optional per-axis weights
 }
@@ -137,8 +137,10 @@ export interface EventChoice {
   boost: number;
   /** One-off adjustment to the government's approval (no-op without a government). */
   approval?: number;
+  coalitionResponse?: 'concede' | 'dare' | 'leak';
   internalAction?: {
-    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'CALL_SNAP_ELECTION' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT';
+    type: 'CHANGE_LEADER' | 'STAY_LEADER' | 'CALL_SNAP_ELECTION' | 'START_COALITION' | 'AUTO_FORM_GOVERNMENT'
+      | 'STAY_IN_COALITION' | 'LEAVE_COALITION';
     newName?: string;
     oldName?: string;
   };
@@ -212,13 +214,22 @@ export interface BlocStatistics {
   blocName: string;
   size: number;
   weight: number;
-  percentages: Record<string, number>; // party name -> percentage
+  percentages: Record<string, number>; // party name -> share of all bloc members, as a percentage
   leadingParty: string;
   leadingPercentage: number;
   turnout: number; // actual turnout rate for this bloc (0-1)
   expectedVoters: number; // expected voters based on weight
   actualVoters: number; // actual voters who participated
   electorate?: number; // total members, including abstainers
+  memberValues?: PoliticalValues; // mean ballot positions of all current members
+  poorFitShare?: number; // fraction of members far from every party's platform
+}
+
+export interface PendingAiPolicy {
+  partyId: number;
+  party: string;
+  leader: string;
+  week: number; // campaign-wide week, including across term boundaries
 }
 
 export interface BlocSwingData {
@@ -364,6 +375,7 @@ export interface NewsStoryDefinition {
 }
 
 export interface StoryResolution {
+  coalitionOutcome?: 'stayed' | 'walked' | 'collapsed';
   choiceIndex?: number;
   choiceText: string;
   boost: number;
@@ -396,7 +408,7 @@ export interface AmbientSignals {
 }
 
 export interface PendingEventContext {
-  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction';
+  source: 'story' | 'crisis' | 'formation' | 'random' | 'faction' | 'coalition';
   storyId?: string;
   storyTitle?: string;
   storyWeek?: number;
@@ -433,6 +445,7 @@ export interface GameState {
   totalPolls: number;
   /** Earlier election deadline for this term, when called. */
   snapElection?: SnapElection;
+  lastMandateCallWeek?: number; // campaign-wide week, including across terms
   pollResults: PollResult[];
   previousPollResults: Record<string, number>;
   initialPollResults: Record<string, number>;
@@ -443,6 +456,9 @@ export interface GameState {
   coalitionState?: CoalitionState;
   incumbentGovernment?: string[];
   incumbentCabinet?: Record<string, string[]>;
+  governmentMandate?: Record<string, number>; // vote shares that established the current mandate
+  coalitionTension?: Record<string, number>;
+  confidenceSupport?: string[]; // parties that back the government without cabinet posts
   campaignTerm?: number;
   completedCampaignWeeks?: number;
   governmentTenures?: GovernmentTenure[];
@@ -474,6 +490,7 @@ export interface GameState {
   targetingWeeksActive?: number;
   /** Policy commitment scheduled to publish at the next poll. */
   pendingPolicyId?: string;
+  pendingAiPolicies?: PendingAiPolicy[];
   /** Polls remaining before the player can schedule another policy. */
   policyCooldown?: number;
   /** Optional custom event queued for the player, e.g. a leadership crisis */
@@ -641,6 +658,7 @@ export const ADAPTATION_MISMATCH_DIVISOR = 400;
 // ── Party life cycle ─────────────────────────────────────────────────────────
 /** A bloc is "under-represented" below this leading-party share, which can spawn a new party. */
 export const NEW_PARTY_MAX_LEADING_SHARE = 24;
+export const NEW_PARTY_NASCENT_PENALTY = 12000;
 /** A bloc with turnout below this can also spawn a new party (kept low; turnout is usually 0.6–0.9). */
 export const NEW_PARTY_MIN_TURNOUT = 0.55;
 /** Wing displacement on the fracture axis when a party splits. */

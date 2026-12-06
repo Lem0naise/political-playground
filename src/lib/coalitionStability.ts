@@ -1,0 +1,116 @@
+import { coalitionPolicyGap, fillCabinet } from '@/lib/coalitionEngine';
+import { enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
+import { newsItem } from '@/lib/newsroom';
+import { applyGovernmentShock, getGovernmentParties } from '@/lib/roleEngine';
+import { APPROVAL_START, MAJORITY_THRESHOLD, type Candidate, type Event, type GameState } from '@/types/game';
+
+export const COALITION_TENSION_LIMIT = 36;
+const WALKOUT_TENSION = 14;
+
+export function coalitionMandate(state: GameState) {
+  return state.governmentMandate ?? (Object.keys(state.initialPollResults).length > 0
+    ? state.initialPollResults : state.previousPollResults);
+}
+
+export function remapCoalitionScores(scores: Record<string, number>, names: ReadonlyMap<string, string>, merge: 'sum' | 'max') {
+  const next = new Map<string, number>();
+  for (const [party, score] of Object.entries(scores)) {
+    const successor = names.get(party) ?? party;
+    const current = next.get(successor) ?? 0;
+    next.set(successor, merge === 'sum' ? current + score : Math.max(current, score));
+  }
+  return Object.fromEntries(next);
+}
+
+export function mandateShare(mandate: Record<string, number>, parties: readonly string[]) {
+  return [...new Set(parties)].reduce((sum, party) => sum + (Object.hasOwn(mandate, party) ? mandate[party] : 0), 0);
+}
+
+export function reviewCoalition(state: GameState, before: Candidate[], random = Math.random) {
+  const government = getGovernmentParties(state);
+  const cabinet = state.candidates.filter(party => government.includes(party.party));
+  const previous = new Map(before.map(party => [party.id, party.vals]));
+  let largestWidening = 0;
+  const tension = Object.fromEntries(government.slice(1).map(name => {
+    const party = cabinet.find(party => party.party === name)!;
+    const prior = previous.get(party.id);
+    const counterparts = cabinet.filter(other => other.id !== party.id && previous.has(other.id));
+    const change = prior && counterparts.length ? counterparts.reduce((sum, other) => {
+      const old = previous.get(other.id)!;
+      return sum + party.vals.reduce((delta, value, axis) =>
+        delta + Math.abs(value - other.vals[axis]) - Math.abs(prior[axis] - old[axis]), 0);
+    }, 0) / counterparts.length : 0;
+    largestWidening = Math.max(largestWidening, change);
+    return [name, Math.max(0, Math.min(COALITION_TENSION_LIMIT, (state.coalitionTension?.[name] ?? 0) - 0.75 + change * 0.6))];
+  }));
+  const strained = Object.entries(tension).sort((a, b) => b[1] - a[1])[0];
+  const brink = strained && strained[1] >= WALKOUT_TENSION && random() < Math.min(0.35, (strained[1] - 10) / 110)
+    ? strained[0] : undefined;
+  const shock = largestWidening >= 5 ? Math.min(4, Math.floor(largestWidening / 2)) : 0;
+  return { tension, shock, brink };
+}
+
+export function coalitionExitEvent(partner: string, lead: string): Event {
+  return {
+    title: 'A decision on the coalition',
+    description: `${lead} is standing firm despite ${partner}’s objections. Will your party stay in government or give up its cabinet posts?`,
+    choices: [
+      { text: 'Stay in the coalition and keep negotiating.', effect: {}, boost: 0, internalAction: { type: 'STAY_IN_COALITION' } },
+      { text: 'Walk out of the coalition.', effect: {}, boost: 0, internalAction: { type: 'LEAVE_COALITION' } },
+    ],
+  };
+}
+
+export function answerCoalitionUltimatum(state: GameState, partner: string, response: 'concede' | 'dare' | 'leak' | 'stay', random = Math.random) {
+  const government = getGovernmentParties(state);
+  if (!government.slice(1).includes(partner)) return { state, walks: false };
+  const tension = state.coalitionTension?.[partner] ?? 0;
+  const delta = { concede: -8, dare: 12, leak: 7, stay: -6 }[response];
+  const next = Math.max(0, Math.min(COALITION_TENSION_LIMIT, tension + delta));
+  const approval = applyGovernmentShock(state.governmentApproval ?? APPROVAL_START,
+    response === 'dare' ? 3 : response === 'leak' ? 2 : 0, state.governmentShockThisWeek);
+  const approvalPressure = Math.max(0, 45 - approval.approval) / 125;
+  const walks = response === 'dare' && random() < Math.min(0.80, 0.15 + next / 75 + approvalPressure);
+  return { state: { ...state, governmentApproval: approval.approval, governmentShockThisWeek: approval.governmentShockThisWeek,
+    coalitionTension: { ...state.coalitionTension, [partner]: next } }, walks };
+}
+
+export function collapseAfterWalkout(state: GameState) {
+  const approval = applyGovernmentShock(state.governmentApproval ?? APPROVAL_START, 14, state.governmentShockThisWeek);
+  return enterCaretaker({ ...state, governmentApproval: approval.approval, governmentShockThisWeek: approval.governmentShockThisWeek },
+    { week: state.currentPoll, reason: 'government-collapse' });
+}
+
+export function leaveCoalition(state: GameState, partner: string, random = Math.random) {
+  const government = getGovernmentParties(state);
+  if (!government.slice(1).includes(partner)) return;
+  const remaining = government.filter(party => party !== partner);
+  const lead = state.candidates.find(party => party.party === remaining[0])!;
+  const mandate = coalitionMandate(state);
+  const supporters = (state.confidenceSupport ?? []).filter(party => party !== partner && !remaining.includes(party)
+    && state.candidates.some(candidate => candidate.party === party));
+  if (mandateShare(mandate, [...remaining, ...supporters]) <= MAJORITY_THRESHOLD) {
+    const potential = state.candidates.filter(party => !party.is_player && party.party !== partner
+      && !remaining.includes(party.party) && !supporters.includes(party.party)
+      && mandateShare(mandate, [...remaining, ...supporters, party.party]) > MAJORITY_THRESHOLD)
+      .map(party => ({ party: party.party, compatibility: coalitionPolicyGap(lead, party).compatibility }))
+      .filter(deal => deal.compatibility >= 65).sort((a, b) => b.compatibility - a.compatibility)[0];
+    if (potential && random() < potential.compatibility / 160) supporters.push(potential.party);
+  }
+  const survives = mandateShare(mandate, [...remaining, ...supporters]) > MAJORITY_THRESHOLD;
+  const cabinet = Object.fromEntries(Object.entries(state.incumbentCabinet ?? {}).map(([office, holders]) =>
+    [office, holders.filter(party => remaining.includes(party))]));
+  if (remaining[1]) cabinet['Deputy Prime Minister'] = [remaining[1]];
+  const approval = applyGovernmentShock(state.governmentApproval ?? APPROVAL_START, supporters.length ? 8 : 7,
+    state.governmentShockThisWeek);
+  const next = survives ? { ...state, incumbentGovernment: remaining, incumbentCabinet: fillCabinet(cabinet, lead.party),
+    coalitionTension: Object.fromEntries(Object.entries(state.coalitionTension ?? {}).filter(([party]) => remaining.slice(1).includes(party))),
+    confidenceSupport: supporters, governmentApproval: approval.approval, governmentShockThisWeek: approval.governmentShockThisWeek,
+    governmentVoteShare: governmentShareAtPoll(state.pollResults, remaining) } : collapseAfterWalkout(state);
+  const detail = !survives ? 'The remaining parties could not secure backing for a majority. A caretaker administration takes over.'
+    : supporters.length ? `${supporters.join(' and ')} will back the government on confidence votes from outside the cabinet.`
+      : 'The remaining parties still hold a majority under the current mandate.';
+  return { state: next, item: newsItem(`${partner} walks out of the coalition`, {
+    id: `coalition-walkout:${state.currentPoll}:${partner}`, category: 'government', priority: 'critical', detail,
+  }) };
+}

@@ -1,4 +1,4 @@
-import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, PARTY_NAME_MAX_LENGTH, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
+import { Candidate, Country, VALUES, EVENT_EFFECT_MULTIPLIER, PoliticalValues, DEBUG, TOO_FAR_DISTANCE, VOTE_MANDATE, ActiveTrend, TrendDefinition, PoliticalValueKey, PROBABILISTIC_VOTING, SOFTMAX_BETA, LOYALTY_UTILITY, VoterBloc, IdeologyDrift, EVENT_DRIFT_WEEKS, Event, PollingSnapshot, AmbientSignals, EVENT_BOOST_TO_UTILITY, STANDING_CLAMP, STANDING_DECAY, STANDING_FLOOR, POLITICAL_DYNAMICS_UTILITY_SCALE, LEADER_RESET_UTILITY, TREND_MAGNITUDE_SCALE, TREND_MOMENTUM_DECAY, TREND_MOMENTUM_ALIGN_WEIGHT, TREND_MOMENTUM_OPPOSE_WEIGHT, TREND_MOMENTUM_MAX, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, NEW_PARTY_MAX_LEADING_SHARE, NEW_PARTY_MIN_TURNOUT, SPLIT_WING_OFFSET_MIN, SPLIT_WING_OFFSET_MAX, SPLIT_OTHER_AXIS_NOISE, SPLIT_TREND_WINDOW, SPLIT_CHANCE_MULTIPLIER, MERGER_KEEP_NAME_CHANCE } from '@/types/game';
 
 import {
   BLOC_REACTION_TEMPLATES,
@@ -29,8 +29,8 @@ import {
 } from '@/lib/partyNames';
 
 import { pickLaunchPlace } from '@/lib/places';
-import { buildEntrantPlatform, normalizedSalienceWeights } from '@/lib/partyPlatform';
-import { BLOC_REVIEW_INTERVAL, reviewBlocMembership } from '@/lib/voterBlocs';
+import { findEntrantPlatform, MIN_ENTRANT_SHARE, normalizedSalienceWeights, POOR_FIT_DISTANCE, weightedIdeologyLoss } from '@/lib/partyPlatform';
+import { BLOC_REVIEW_INTERVAL, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
 import type { BlocAnchors, BlocStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
@@ -1053,7 +1053,6 @@ export function formatTrendStartHeadline(trend: ActiveTrend): string {
 export interface TrendStepResult {
   trend: ActiveTrend | null;
   values: PoliticalValues;
-  blocs?: VoterBloc[];
   completionNews?: string;
   completedTrend?: ActiveTrend;
 }
@@ -1062,7 +1061,6 @@ export function applyTrendStep(
   trend: ActiveTrend,
   countryValues: PoliticalValues,
   votingData: number[][],
-  blocs?: VoterBloc[]
 ): TrendStepResult {
   const axisIndex = VALUES.indexOf(trend.valueKey as typeof VALUES[number]);
   const expectedShift = trend.remainingWeeks <= 1
@@ -1077,20 +1075,6 @@ export function applyTrendStep(
     ...countryValues,
     [trend.valueKey]: clampedValue
   };
-
-  let newBlocs = blocs;
-  if (blocs && actualShift !== 0) {
-    newBlocs = blocs.map(bloc => {
-      const newCenterValue = Math.max(-100, Math.min(100, bloc.center[trend.valueKey] + actualShift));
-      return {
-        ...bloc,
-        center: {
-          ...bloc.center,
-          [trend.valueKey]: newCenterValue
-        }
-      };
-    });
-  }
 
   if (axisIndex !== -1 && votingData[axisIndex]) {
     const axisData = votingData[axisIndex];
@@ -1112,8 +1096,7 @@ export function applyTrendStep(
     };
     return {
       trend: updatedTrend,
-      values: newValues,
-      blocs: newBlocs
+      values: newValues
     };
   }
 
@@ -1132,7 +1115,6 @@ export function applyTrendStep(
   return {
     trend: null,
     values: newValues,
-    blocs: newBlocs,
     completionNews,
     completedTrend
   };
@@ -1205,6 +1187,11 @@ function reserveCandidateIds(candidates: Candidate[]): void {
 function allocateCandidateId(candidates: Candidate[]): number {
   reserveCandidateIds(candidates);
   return ++highestCandidateId;
+}
+
+export function partySupporterValues(data: number[][] | undefined, country: Country | undefined, partyId: number) {
+  return summarizeBlocMemberValues(data ?? [], country?.blocs ?? [], VOTER_BLOC_IDS,
+    voter => LAST_CHOICES?.[voter] === partyId);
 }
 
 export function refreshVoterBlocs(data: number[][], country: Country, anchors: BlocAnchors | undefined, poll: number): Country {
@@ -1373,7 +1360,7 @@ export function generateVotingData(country: Country): number[][] {
 
 export type PartyLoyalty = ReadonlyMap<number, ReadonlyMap<number, number>>;
 
-export function voteForCandidate(
+function voteForCandidate(
   voterIndex: number,
   candidates: Candidate[],
   data: number[][],
@@ -1382,26 +1369,25 @@ export function voteForCandidate(
   utilityAdjustments?: ReadonlyMap<number, number>,
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
-): number | null {
+) {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
 
   // Normalized salience weights for this voter; sum equals number of axes
   const weights = salienceWeightsForVoter(voterIndex, country);
+  const values = data.map(row => row[voterIndex]);
   const lastId = applyLoyalty ? LAST_CHOICES?.[voterIndex] : undefined;
   const inheritedLoyalty = lastId === undefined ? undefined : partyLoyalty?.get(lastId);
 
+  let minIdeologyLoss = Infinity;
   let minWeightedSq = Infinity; // salience-weighted best distance, for turnout gating
   let maxUtility = -Infinity;
   let maxIndex = 0;
 
   for (let i = 0; i < candidates.length; i++) {
     const cand = candidates[i];
-    let weightedLoss = 0; // salience-weighted squared loss for utility and turnout
-    for (let o = 0; o < VALUES.length; o++) {
-      const d = data[o][voterIndex] - cand.vals[o];
-      weightedLoss += weights[o] * d * d;
-    }
+    const weightedLoss = weightedIdeologyLoss(values, cand.vals, weights);
+    minIdeologyLoss = Math.min(minIdeologyLoss, weightedLoss);
 
     // Add nascent_penalty to the weighted loss so new parties are considered "far away"
     // preventing them from instantly dropping apathy to 0 and gaining 100% turnout
@@ -1426,9 +1412,11 @@ export function voteForCandidate(
 
   // Turnout gating: use salience-weighted distance so voters only abstain based on axes they care about.
   // e.g. a bloc with low env_eco salience won't stay home just because a party drifted on climate.
+  const poorFit = minIdeologyLoss >= POOR_FIT_DISTANCE ** 2;
+  const abstention = { choice: null, poorFit };
   if (!VOTE_MANDATE) {
     if (minWeightedSq > Math.pow(TOO_FAR_DISTANCE, 2)) {
-      return null;
+      return abstention;
     }
     // Gradient apathy: if the best candidate is still fairly far away, chance to stay home increases
     const apathyStartDistance = TOO_FAR_DISTANCE * 0.5;
@@ -1437,20 +1425,20 @@ export function voteForCandidate(
       const apathyRangeSq = Math.pow(TOO_FAR_DISTANCE, 2) - apathyStartSq;
       const apathyChance = ((minWeightedSq - apathyStartSq) / apathyRangeSq) * 0.6; // Max 60% chance to abstain
       if (Math.random() < apathyChance) {
-        return null; // Voter stays home out of apathy
+        return abstention; // Voter stays home out of apathy
       }
     }
   }
 
-  if (candidates.length === 0) return null;
+  if (candidates.length === 0) return abstention;
   const choice = PROBABILISTIC_VOTING ? softmaxPick(utilities, SOFTMAX_BETA) : maxIndex;
   if (!VOTE_MANDATE && turnoutPenalties) {
     const candidateId = candidates[choice].id;
     const risk = turnoutPenalties.get(candidateId) ?? 0;
     const loyaltyFactor = applyLoyalty && LAST_CHOICES?.[voterIndex] === candidateId ? 0.8 : 1;
-    if (risk > 0 && Math.random() < risk * loyaltyFactor) return null;
+    if (risk > 0 && Math.random() < risk * loyaltyFactor) return abstention;
   }
-  return choice;
+  return { choice, poorFit };
 }
 
 /**
@@ -1460,6 +1448,9 @@ export function voteForCandidate(
  * 4.3 — the newsroom now derives polling coverage from the actual results.
  */
 export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: number): void {
+  for (const candidate of candidates) {
+    if (candidate.nascent_penalty) candidate.nascent_penalty = Math.max(0, candidate.nascent_penalty - 667);
+  }
   if (pollIteration === 1) {
     // First poll - minimal variation to establish baseline
     for (const candidate of candidates) {
@@ -1497,15 +1488,6 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
       }
     } else {
       candidate.base_utility_modifier = 0;
-    }
-
-    // Decay nascent penalty: shrink it linearly so it lasts approximately 30 weeks
-    if (candidate.nascent_penalty) {
-      // 20000 / 30 = ~667 points per week
-      candidate.nascent_penalty -= 667;
-      if (candidate.nascent_penalty <= 0) {
-        candidate.nascent_penalty = 0;
-      }
     }
 
     // Calculate momentum from recent performance
@@ -1639,6 +1621,7 @@ export function conductPoll(
   // Bloc-level tallies (always calculate if blocs exist)
   const blocTallies: Record<string, number[]> = {};
   const blocSizes: Record<string, number> = {};
+  const blocPoorFit: Record<string, number> = {};
   const blocTotalVoters: Record<string, number> = {}; // Total voters in each bloc (voted + abstained)
   const blocs = country?.blocs ?? [];
   const hasBlocs = blocs.length > 0 && !!VOTER_BLOC_IDS;
@@ -1647,19 +1630,21 @@ export function conductPoll(
     blocs.forEach(b => {
       blocTallies[b.id] = new Array(candidates.length).fill(0);
       blocSizes[b.id] = 0;
+      blocPoorFit[b.id] = 0;
       blocTotalVoters[b.id] = 0;
     });
   }
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const choice = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty);
+    const { choice, poorFit } = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty);
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
       const blocId = VOTER_BLOC_IDS![voterIndex];
       if (blocId >= 0 && blocId < blocIds.length) {
         const blocKey = blocIds[blocId];
+        if (poorFit) blocPoorFit[blocKey]++;
         blocTotalVoters[blocKey]++; // Count all voters in this bloc
 
         if (choice !== null) {
@@ -1720,6 +1705,7 @@ export function conductPoll(
   // Calculate bloc statistics
   const blocStats: BlocStatistics[] = [];
   if (country?.blocs) {
+    const memberValues = summarizeBlocMemberValues(data, country.blocs, VOTER_BLOC_IDS);
     for (const bloc of country.blocs) {
       const tallies = blocTallies[bloc.id] || [];
       const actualVoters = blocSizes[bloc.id] || 0; // Voters who actually voted
@@ -1761,6 +1747,8 @@ export function conductPoll(
           expectedVoters,
           actualVoters,
           electorate: totalBlocVoters,
+          memberValues: memberValues.get(bloc.id),
+          poorFitShare: blocPoorFit[bloc.id] / totalBlocVoters,
         });
       }
     }
@@ -1794,7 +1782,7 @@ export function applyEventEffect(
   playerCandidate: Candidate,
   effect: Partial<PoliticalValues>,
   boost: number,
-  countryData: Country,
+  reactionBlocs: VoterBloc[],
   /** Best boost available in the same event, so a weak answer is judged against its alternatives. */
   bestBoost?: number
 ): { pollingChange: number; newsEvents: string[] } {
@@ -1824,7 +1812,7 @@ export function applyEventEffect(
     Math.min(STANDING_CLAMP, oldPopularity + pollingChange)
   );
 
-  const newsEvents = scheduleIdeologyEffects(playerCandidate, effect, countryData.blocs);
+  const newsEvents = scheduleIdeologyEffects(playerCandidate, effect, reactionBlocs);
 
   if (DEBUG) {
     console.log(`DEBUG: Boost: ${boost}`);
@@ -1892,7 +1880,7 @@ export function scheduleIdeologyEffects(
           const alignmentChange = distanceBefore - distanceAfter; // Positive means grew closer
 
           // Weight the impact by the bloc's size and salient importance
-          const salience = (bloc.salience && (bloc.salience as Record<string, number>)[valueKey]) ? (bloc.salience as Record<string, number>)[valueKey]! : 1;
+          const salience = bloc.salience?.[valueKey] ?? 1;
           const impact = alignmentChange * bloc.weight * salience;
 
           if (impact > maxPositiveImpact) {
@@ -2021,7 +2009,8 @@ export type PartyFracture = { axisKey: PoliticalValueKey; direction: 1 | -1 };
 export function chooseFractureAxis(
   candidate: Candidate,
   blocStats?: BlocStatistics[],
-  countryData?: Country
+  countryData?: Country,
+  votingData?: number[][],
 ): { axisKey: PoliticalValueKey; direction: 1 | -1 } {
   const asDirection = (value: number): 1 | -1 => (value >= 0 ? 1 : -1);
 
@@ -2035,32 +2024,22 @@ export function chooseFractureAxis(
 
   // 2) The party's voters disagree: split on the axis where its supporting blocs
   // are furthest apart, with the rebels siding with the strongest bloc.
-  const blocs = countryData?.blocs;
-  if (blocStats && blocStats.length > 0 && blocs && blocs.length > 0) {
-    const supporting = blocStats
-      .map(stats => ({ stats, bloc: blocs.find(b => b.id === stats.blocId) }))
-      .filter((entry): entry is { stats: BlocStatistics; bloc: VoterBloc } =>
-        !!entry.bloc && (entry.stats.percentages[candidate.party] ?? 0) > 0
-      );
-    if (supporting.length >= 2) {
-      let bestAxis: PoliticalValueKey | null = null;
-      let bestSpread = 0;
-      for (const key of VALUES) {
-        const centres = supporting.map(entry => entry.bloc.center[key]);
-        const spread = Math.max(...centres) - Math.min(...centres);
-        if (spread > bestSpread) {
-          bestSpread = spread;
-          bestAxis = key;
-        }
-      }
-      if (bestAxis && bestSpread >= 6) {
-        const strongest = [...supporting].sort(
-          (a, b) => (b.stats.percentages[candidate.party] ?? 0) - (a.stats.percentages[candidate.party] ?? 0)
-        )[0];
-        const axisIndex = VALUES.indexOf(bestAxis);
-        return { axisKey: bestAxis, direction: asDirection(strongest.bloc.center[bestAxis] - candidate.vals[axisIndex]) };
-      }
-    }
+  const values = partySupporterValues(votingData, countryData, candidate.id);
+  const supporting = (blocStats ?? []).flatMap(stats => {
+    const centre = values.get(stats.blocId);
+    return centre ? [{ centre, support: stats.weight * (stats.percentages[candidate.party] ?? 0) }] : [];
+  });
+  const totalSupport = supporting.reduce((sum, bloc) => sum + bloc.support, 0);
+  const wings = supporting.filter(bloc => bloc.support > 0 && bloc.support >= 0.10 * totalSupport);
+  const strongest = wings.sort((a, b) => b.support - a.support)[0];
+  if (strongest && wings.length >= 2) {
+    const spreads = VALUES.map(axis => {
+      const positions = wings.map(bloc => bloc.centre[axis]);
+      return Math.max(...positions) - Math.min(...positions);
+    });
+    const spread = Math.max(...spreads);
+    const index = spreads.indexOf(spread);
+    if (spread >= 6) return { axisKey: VALUES[index], direction: asDirection(strongest.centre[VALUES[index]] - candidate.vals[index]) };
   }
 
   // 3) The axis that most defines the party; the rebels take the other pole.
@@ -2126,7 +2105,8 @@ export function checkForPartySplit(
   currentResults: Record<string, number>,
   country: string,
   blocStats?: BlocStatistics[],
-  countryData?: Country
+  countryData?: Country,
+  votingData?: number[][],
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   for (let i = candidates.length - 1; i >= 0; i--) {
     const candidate = candidates[i];
@@ -2136,7 +2116,7 @@ export function checkForPartySplit(
     if (currentPct < 8.0) continue;
 
     if (Math.random() >= partySplitChance(candidate, pollingHistory, currentPct)) continue;
-    const split = executePartySplit(candidates, candidate, currentPct, country, blocStats, countryData);
+    const split = executePartySplit(candidates, candidate, currentPct, country, blocStats, countryData, votingData);
     if (split.splitInfo) return split;
   }
   return { candidates, news: [] };
@@ -2155,7 +2135,7 @@ export function partySplitChance(candidate: Candidate, history: PollingSnapshot[
 
 export function executePartySplit(
   candidates: Candidate[], candidate: Candidate, currentPct: number,
-  country: string, blocStats?: BlocStatistics[], countryData?: Country,
+  country: string, blocStats?: BlocStatistics[], countryData?: Country, votingData?: number[][],
   playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[]; debug?: boolean },
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   const updatedCandidates = [...candidates];
@@ -2170,7 +2150,7 @@ export function executePartySplit(
   // Prefer the semantic fracture (drift / voter split / defining axis), but skip
   // to the next-best axis if the party sits too close to a value wall to show a
   // visible split there.
-  let fracture = playerSplit?.fracture ?? chooseFractureAxis(candidate, blocStats, countryData);
+  let fracture = playerSplit?.fracture ?? chooseFractureAxis(candidate, blocStats, countryData, votingData);
   const pivot = [...candidate.vals];
   if (playerSplit?.debug) {
     const index = VALUES.indexOf(fracture.axisKey);
@@ -2429,92 +2409,81 @@ export function executePartyMerger(
 
 
 export function checkForNewPartyFormation(
-  blocStats: BlocStatistics[],
-  candidates: Candidate[],
-  country: string,
-  countryData: Country
+  blocStats: BlocStatistics[], candidates: Candidate[], country: string, countryData: Country,
+  votingData: number[][], recentPolls: BlocStatistics[][],
 ): { newCandidate?: Candidate; news: string[]; dateline?: string; detail?: string } {
   const news: string[] = [];
+  const membership = VOTER_BLOC_IDS;
+  if (!membership || recentPolls.length < 2) return { news };
 
-  // We only spawn 1 party per week maximum
-  for (const bloc of blocStats) {
-    // A new party appears where voters have no good home: either the bloc's
-    // leading party is weak, or turnout has fallen. (The old gate was turnout
-    // < 0.40, which almost never happens — measured p5 turnout is 0.61 — so new
-    // parties were effectively unreachable.)
-    const underRepresented = bloc.leadingPercentage < NEW_PARTY_MAX_LEADING_SHARE;
-    const lowTurnout = bloc.turnout < NEW_PARTY_MIN_TURNOUT;
-    if (!underRepresented && !lowTurnout) continue;
+  const hasOpening = (bloc: BlocStatistics) => (bloc.poorFitShare ?? 0) >= MIN_ENTRANT_SHARE
+    && (bloc.leadingPercentage < NEW_PARTY_MAX_LEADING_SHARE || bloc.turnout < NEW_PARTY_MIN_TURNOUT);
+  const opportunities = (countryData.blocs ?? []).flatMap((profile, index) => {
+    const bloc = blocStats.find(row => row.blocId === profile.id);
+    if (!bloc || !hasOpening(bloc) || !recentPolls.every(poll =>
+      poll.some(row => row.blocId === profile.id && hasOpening(row)))) return [];
+    const members = membership.flatMap((id, voter) => id === index ? [votingData.map(row => row[voter])] : []);
+    const platform = findEntrantPlatform(members, candidates, profile.salience);
+    return platform ? [{ bloc, profile, platform }] : [];
+  }).sort((a, b) => b.platform.reach - a.platform.reach);
+  const opening = opportunities[0];
+  if (!opening || Math.random() >= 0.03 + opening.bloc.weight * 0.05) return { news };
+  const { bloc, profile: voterBloc, platform: { values: newVals, reach } } = opening;
 
-    const spawnChance = (0.03 + bloc.weight * 0.05) * (underRepresented ? 1 : 0.6);
-    if (Math.random() >= Math.max(0.01, spawnChance)) continue;
+  const nameContext: PartyNameContext = {
+    country,
+    used: new Set(candidates.map(c => c.party.toLowerCase())),
+  };
+  const weights = normalizedSalienceWeights(voterBloc.salience);
+  const axis = VALUES.reduce((best, key, index) =>
+    weights[index] * Math.abs(newVals[index] - countryData.vals[key]) > best.score
+      ? { index, score: weights[index] * Math.abs(newVals[index] - countryData.vals[key]) } : best, { index: 0, score: -1 });
+  const platform = { axisKey: VALUES[axis.index], direction: (newVals[axis.index] >= 0 ? 1 : -1) as 1 | -1 };
+  const launch = pickLaunchPlace(country, bloc.blocId);
+  const regional = /regional|autonom|separat|sovereignt/i.test(bloc.blocId);
+  const place = regional ? launch?.region ?? launch?.city : launch?.city;
+  const localCause = regional ? 'Local Voice' : launch?.tags.includes('housing') ? 'Housing'
+    : launch?.tags.includes('industry') ? 'Jobs' : launch?.tags.includes('port') ? 'Harbour' : 'Civic';
+  const newPartyName = pickUniqueName(nameContext, attempt => attempt < 4
+    ? generateNewPartyName(nameContext, platform, place, localCause)
+    : generateNewPartyName(nameContext, platform));
 
-    const voterBloc = countryData.blocs?.find(b => b.id === bloc.blocId);
-    if (!voterBloc) continue;
+  const newLeaderName = generateLeaderName(country, candidates.map(party => party.name));
 
-    const nameContext: PartyNameContext = {
-      country,
-      used: new Set(candidates.map(c => c.party.toLowerCase())),
-    };
-    const newVals = buildEntrantPlatform(countryData, voterBloc, candidates);
-    const weights = normalizedSalienceWeights(voterBloc.salience);
-    const axis = VALUES.reduce((best, key, index) =>
-      weights[index] * Math.abs(newVals[index] - countryData.vals[key]) > best.score
-        ? { index, score: weights[index] * Math.abs(newVals[index] - countryData.vals[key]) } : best, { index: 0, score: -1 });
-    const platform = { axisKey: VALUES[axis.index], direction: (newVals[axis.index] >= 0 ? 1 : -1) as 1 | -1 };
-    const launch = pickLaunchPlace(country, bloc.blocId);
-    const regional = /regional|autonom|separat|sovereignt/i.test(bloc.blocId);
-    const place = regional ? launch?.region ?? launch?.city : launch?.city;
-    const localCause = regional ? 'Local Voice' : launch?.tags.includes('housing') ? 'Housing'
-      : launch?.tags.includes('industry') ? 'Jobs' : launch?.tags.includes('port') ? 'Harbour' : 'Civic';
-    const newPartyName = pickUniqueName(nameContext, () => {
-      const name = generateNewPartyName(nameContext, platform, place, localCause);
-      return name.length <= PARTY_NAME_MAX_LENGTH && !nameContext.used.has(name.toLowerCase())
-        ? name : generateNewPartyName(nameContext, platform);
-    });
+  const newId = allocateCandidateId(candidates);
 
-    const newLeaderName = generateLeaderName(country, candidates.map(party => party.name));
+  const newCandidate: Candidate = {
+    id: newId,
+    name: newLeaderName,
+    party: newPartyName,
+    base_utility_modifier: 0,
+    nascent_penalty: NEW_PARTY_NASCENT_PENALTY,
+    poll_percentage: 0,
+    vals: newVals,
+    colour: generateDistinctColour(candidates.map(c => c.colour)),
+    swing: 0,
+    is_player: false
+  };
 
-    const newId = allocateCandidateId(candidates);
-
-    const newCandidate: Candidate = {
-      id: newId,
-      name: newLeaderName,
-      party: newPartyName,
-      base_utility_modifier: 0,
-      nascent_penalty: 20000, // Massive initial penalty to limit instant growth
-      poll_percentage: 0,
-      vals: newVals,
-      colour: generateDistinctColour(candidates.map(c => c.colour)),
-      swing: 0,
-      is_player: false
-    };
-
-    const templateVars = {
-      newPartyName,
-      newLeaderName,
-      blocName: bloc.blocName,
-    };
-    news.push(launch
-      ? `${newLeaderName} launches ${newPartyName} in ${launch.city}`
-      : fillHeadlineTemplate(NEW_PARTY_TEMPLATES[Math.floor(Math.random() * NEW_PARTY_TEMPLATES.length)], templateVars));
-    for (const reaction of pickDistinctTemplates(NEW_PARTY_REACTION_TEMPLATES, 2)) {
-      news.push(fillHeadlineTemplate(reaction, templateVars));
-    }
-    const reason = underRepresented
-      ? `No party drew even ${NEW_PARTY_MAX_LEADING_SHARE}% of ${bloc.blocName} voters in the latest poll.`
-      : `Turnout among ${bloc.blocName} voters was below ${Math.round(NEW_PARTY_MIN_TURNOUT * 100)}%.`;
-    const localDetail = launch
-      ? regional ? `Local organisers in ${launch.city} are calling for more say over regional services.`
-        : localCause === 'Housing' ? `Housing campaigners in ${launch.city} want rents and new homes on the national agenda.`
-        : localCause === 'Jobs' ? `Workplace organisers in ${launch.city} want investment and secure jobs on the national agenda.`
-        : localCause === 'Harbour' ? `Dockworkers in ${launch.city} want a say in decisions over their waterfront.`
-        : `Local organisers in ${launch.city} want a seat at the national table.`
-      : `The new party is campaigning on ${issueLabel(platform.axisKey)}.`;
-    return { newCandidate, news, detail: `${localDetail} ${reason}`,
-      dateline: launch?.city };
+  const templateVars = {
+    newPartyName,
+    newLeaderName,
+    blocName: bloc.blocName,
+  };
+  news.push(launch
+    ? `${newLeaderName} launches ${newPartyName} in ${launch.city}`
+    : fillHeadlineTemplate(NEW_PARTY_TEMPLATES[Math.floor(Math.random() * NEW_PARTY_TEMPLATES.length)], templateVars));
+  for (const reaction of pickDistinctTemplates(NEW_PARTY_REACTION_TEMPLATES, 2)) {
+    news.push(fillHeadlineTemplate(reaction, templateVars));
   }
-
-  return { news };
+  const reason = `Its platform offers a closer fit for about ${Math.round(100 * reach / (bloc.electorate ?? bloc.expectedVoters))}% of ${bloc.blocName} members.`;
+  const localDetail = launch
+    ? regional ? `Local organisers in ${launch.city} are calling for more say over regional services.`
+      : localCause === 'Housing' ? `Housing campaigners in ${launch.city} want rents and new homes on the national agenda.`
+      : localCause === 'Jobs' ? `Workplace organisers in ${launch.city} want investment and secure jobs on the national agenda.`
+      : localCause === 'Harbour' ? `Dockworkers in ${launch.city} want a say in decisions over their waterfront.`
+      : `Local organisers in ${launch.city} want a seat at the national table.`
+    : `The new party is campaigning on ${issueLabel(platform.axisKey)}.`;
+  return { newCandidate, news, detail: `${localDetail} ${reason}`,
+    dateline: launch?.city };
 }
-
