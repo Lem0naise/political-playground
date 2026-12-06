@@ -6,8 +6,8 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '5.3.0',
-    date: '2026-12-05',
+    version: '5.4.0',
+    date: '2026-12-06',
     changes: [
       'Generated parties reroll names that repeat an existing party’s distinctive words.',
       'The campaign header shows today’s campaign date and the election countdown.',
@@ -17,6 +17,12 @@ export const CHANGELOG: ChangelogEntry[] = [
       'New parties form around sustained gaps in voter representation. Bloc reactions and party factions use current voter views.',
       'Voter opinion shifts carry over between polls, and bloc analysis uses current member values.',
       'New AI party leaders can announce a policy aimed at their strongest voter bloc.',
+    ],
+  },
+  {
+    version: '5.3.0',
+    date: '2026-12-05',
+    changes: [
       'Polling graphs work in browsers without Array.findLast, and snap elections preserve an open mayoral nomination window.',
       'AI heads of government can rarely announce a planned retirement after two full terms in office.',
       'Campaign mergers let players keep their party name, enter a new one, or choose a suggested name.',
