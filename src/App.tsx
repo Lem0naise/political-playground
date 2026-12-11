@@ -1,3 +1,4 @@
+import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { Routes, Route } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { exportSaveGame } from '@/lib/saveManager';
@@ -81,7 +82,7 @@ function SiteFooter() {
           <span role="status" className="text-center text-sm empty:hidden">{saveStatus[autosaveStatus]}</span>
           <button type="button" className="campaign-secondary" onClick={() => exportSaveGame(state)}>Export save file</button>
         </>}
-        <a href="https://discord.gg/Chjh4VhpEf" target="_blank" rel="noopener noreferrer"
+        <a href={DISCORD_INVITE} onClick={() => track('discord_click_footer')} target="_blank" rel="noopener noreferrer"
           className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Join Discord</a>
         <a
           href="https://github.com/Lem0naise/political-playground/"

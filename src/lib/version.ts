@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.6.0',
+    date: '2026-12-11',
+    changes: [
+      'Unaffiliated voters use the regular four-week analyst report, based on the average views of all their members.',
+      'The homepage shows elections played in the last seven days, and election results link to Discord.',
+    ],
+  },
+  {
     version: '5.5.0',
     date: '2026-12-11',
     changes: [

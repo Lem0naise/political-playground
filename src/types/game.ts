@@ -219,15 +219,7 @@ export interface VoterGroupStatistics {
   percentages: Record<string, number>; // party name -> share of all group members, as a percentage
   turnout: number; // share of group members who voted (0–1)
   electorate?: number; // total members, including abstainers
-}
-
-export interface VoterSample {
-  size: number;
-  values?: PoliticalValues;
-}
-
-export interface UnaffiliatedVoterStatistics extends VoterGroupStatistics {
-  analysis?: { supporters: VoterSample; nearby: VoterSample };
+  memberValues?: PoliticalValues; // mean ballot positions of all current members
 }
 
 export interface BlocStatistics extends VoterGroupStatistics {
@@ -239,7 +231,6 @@ export interface BlocStatistics extends VoterGroupStatistics {
   leadingPercentage: number;
   expectedVoters: number; // expected voters based on weight
   actualVoters: number; // actual voters who participated
-  memberValues?: PoliticalValues; // mean ballot positions of all current members
   poorFitShare?: number; // fraction of members far from every party's platform
 }
 
@@ -498,7 +489,7 @@ export interface GameState {
   /** National axis values at campaign launch, for the "public mood has moved" readout. */
   initialMoodValues?: PoliticalValues;
   blocStats?: BlocStatistics[];
-  unaffiliatedVoters?: UnaffiliatedVoterStatistics;
+  unaffiliatedVoters?: VoterGroupStatistics;
   previousBlocStats?: BlocStatistics[];
   initialBlocStats?: BlocStatistics[];
   blocStatsHistory?: BlocStatistics[][];
@@ -706,6 +697,8 @@ export const STORY_FIRST_WEEK = 2;
 /** Headlines per story per week. */
 export const MAX_STORY_ITEMS_PER_WEEK = 2;
 /** Total feed length. */
+export const UNAFFILIATED_ANALYSIS_ID = 'unaffiliated-voters';
+
 export const MAX_FEED_ITEMS = 8;
 
 // ── Event cadence ────────────────────────────────────────────────────────────

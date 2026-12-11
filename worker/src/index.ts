@@ -79,6 +79,21 @@ export default {
       return response;
     }
 
+    if (url.pathname === '/v1/activity' && request.method === 'GET') {
+      const headers = corsHeaders(request, env);
+      if (!headers) return text('Origin not allowed', 403);
+      try {
+        const now = Math.floor(Date.now() / 1000);
+        const elections = await env.DB.prepare(
+          "SELECT COUNT(*) AS elections FROM events WHERE event='election_result' AND received_at BETWEEN ? AND ?"
+        ).bind(now - 7 * 86400, now).first<number>("elections");
+        headers.set('Cache-Control', 'public, max-age=300');
+        return json({ elections }, 200, headers);
+      } catch {
+        return json({ error: 'activity unavailable' }, 503, headers);
+      }
+    }
+
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'polplay-analytics' }, 200, withSecurity(new Headers()));
     }

@@ -1,6 +1,6 @@
 import { campaignDate } from '@/lib/campaignCalendar';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
-import { analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
+import { DISCORD_INVITE, getWeeklyElections, track, analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
@@ -36,6 +36,15 @@ export default function MainMenu({
   const [resuming, setResuming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const loading = readingSave || resuming || deleting;
+  const [weeklyElections, setWeeklyElections] = useState<number>();
+  useEffect(() => {
+    const controller = new AbortController();
+    void getWeeklyElections(controller.signal).then(count => {
+      if (!controller.signal.aborted) setWeeklyElections(count);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   const [analyticsOff, setAnalyticsOff] = useState(analyticsOptedOut);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -127,6 +136,9 @@ export default function MainMenu({
           <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg">
             Pick your favourite country. Can you do a better job than the government?
           </p>
+          {weeklyElections !== undefined && <p className="mt-2 text-sm text-slate-400">
+            {weeklyElections.toLocaleString()} {weeklyElections === 1 ? 'election' : 'elections'} played in the last 7 days
+          </p>}
         </div>
       </header>
       <section aria-label="Saved campaigns" className={latest ? 'campaign-board mb-5 rounded-2xl p-4 sm:p-6' : 'mb-5'}>
@@ -255,7 +267,7 @@ export default function MainMenu({
           <h2 className="font-bold text-indigo-100">Join the community</h2>
           <p className="mt-1 text-sm text-slate-300">Chat with players, suggest improvements, or help contribute to the game.</p>
         </div>
-        <a href="https://discord.gg/Chjh4VhpEf" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
+        <a href={DISCORD_INVITE} onClick={() => track('discord_click_home')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
           Join Discord
         </a>
       </aside>

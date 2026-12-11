@@ -32,7 +32,7 @@ import { pickLaunchPlace } from '@/lib/places';
 import { findEntrantPlatform, minimumEntrantReach, MIN_ENTRANT_SHARE, normalizedSalienceWeights, POOR_FIT_DISTANCE, weightedIdeologyLoss } from '@/lib/partyPlatform';
 import { advanceBlocReferences, BLOC_REVIEW_INTERVAL, reviewBlocMembership, summarizeBlocMemberValues, summarizeUnaffiliatedVoters } from '@/lib/voterBlocs';
 import { advanceAttachment, advanceOpening, attachedParty, attachmentStrength, hasDurableOpening, OPENING_WEEKS, transferAttachments, type PartyLoyalty } from '@/lib/voterMemory';
-import type { BlocAnchors, BlocReferences, BlocStatistics, UnaffiliatedVoterStatistics } from '@/types/game';
+import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
 
@@ -1657,7 +1657,7 @@ export function conductPoll(
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
-  unaffiliatedVoters?: UnaffiliatedVoterStatistics;
+  unaffiliatedVoters?: VoterGroupStatistics;
   signals: AmbientSignals;
 } {
   // Reset results for this poll

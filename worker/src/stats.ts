@@ -15,7 +15,10 @@ export async function getStats(db: D1Database, days: number, country?: string) {
       SUM(event='election_result') AS elections, SUM(event='election_result' AND election_type='snap') AS snapElections,
       SUM(event='term_start') AS terms, SUM(event IN ('save','save_export')) AS exports,
       SUM(event='save_import') AS imports, SUM(event='save_load') AS legacyLoads,
-      SUM(event='campaign_start' AND custom_party=1) AS customStarts
+      SUM(event='campaign_start' AND custom_party=1) AS customStarts,
+      SUM(event='discord_click_home') AS discordHome,
+      SUM(event='discord_click_results') AS discordResults,
+      SUM(event='discord_click_footer') AS discordFooter
       FROM events WHERE received_at >= ?`).bind(since).first<Counts>(),
     db.prepare(`SELECT date(received_at,'unixepoch') AS day,
       COUNT(DISTINCT CASE WHEN ${ACTIVE} THEN visitor_id END) AS activePlayers,
