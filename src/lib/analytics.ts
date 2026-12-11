@@ -6,13 +6,23 @@ import { VERSION } from './version';
  * The endpoint is optional: if `VITE_ANALYTICS_URL` is unset the module is a
  * no-op. Visitor IDs are random and stored in localStorage; session IDs live
  * in sessionStorage. No IP address, user agent, leader name, save file, or game
- * state is sent. DNT and the local opt-out flag stop all requests.
+ * state is sent. DNT and the local opt-out flag stop analytics event submissions.
  */
 
 const VISITOR_KEY = 'pp.analytics.visitor';
 const SESSION_KEY = 'pp.analytics.session';
 const OPT_OUT_KEY = 'pp.analytics.optout';
 const ENDPOINT = (import.meta.env.VITE_ANALYTICS_URL ?? '').trim().replace(/\/+$/, '');
+
+export const DISCORD_INVITE = 'https://discord.gg/Chjh4VhpEf';
+
+export async function getWeeklyElections(signal: AbortSignal): Promise<number | undefined> {
+  if (!ENDPOINT) return;
+  const response = await fetch(`${ENDPOINT}/v1/activity`, { signal, credentials: 'omit' });
+  if (!response.ok) return;
+  const { elections } = await response.json();
+  if (Number.isSafeInteger(elections) && elections >= 0) return elections;
+}
 
 export type AnalyticsEventName =
   | 'campaign_launch'
@@ -25,7 +35,10 @@ export type AnalyticsEventName =
   | 'save_load'
   | 'term_start'
   | 'session_start'
-  | 'election_result';
+  | 'election_result'
+  | 'discord_click_home'
+  | 'discord_click_results'
+  | 'discord_click_footer';
 
 export interface AnalyticsProperties {
   country?: string;

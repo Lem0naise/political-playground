@@ -206,6 +206,8 @@
         function render(data) {
           const summary = data.summary;
           const cards = [
+            ['Discord clicks', fmt((summary.discordHome ?? 0) + (summary.discordResults ?? 0) + (summary.discordFooter ?? 0)),
+              'Homepage ' + fmt(summary.discordHome) + ' · Results ' + fmt(summary.discordResults) + ' · Footer ' + fmt(summary.discordFooter)],
             ['Active browsers', fmt(summary.activePlayers), 'Started, resumed, or played'],
             ['Campaign starts', fmt(summary.starts), 'First polls reached'],
             ['Election results', fmt(summary.elections), fmt(summary.snapElections) + ' snap elections'],

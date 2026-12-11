@@ -9,6 +9,9 @@ export const ALLOWED_EVENTS = [
   'term_start',
   'session_start',
   'election_result',
+  'discord_click_home',
+  'discord_click_results',
+  'discord_click_footer',
 ] as const;
 
 export type AnalyticsEvent = (typeof ALLOWED_EVENTS)[number];

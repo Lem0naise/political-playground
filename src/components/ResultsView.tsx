@@ -1,3 +1,4 @@
+import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
@@ -94,7 +95,13 @@ export default function ResultsView() {
           <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} />
           {outgoing.length > 0 && <p className="text-xs text-slate-400">Outgoing government in white</p>}
           <p className="mt-2 text-sm">{turnout.toFixed(1)}% turnout · {formatVotes(totalVotes, scale)} votes cast</p>
-          <div className="mt-3">{nextAction}</div>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
+            {nextAction}
+            <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer"
+              className="setup-secondary text-sm" onClick={() => track('discord_click_results')}>
+              Share your result on Discord
+            </a>
+          </div>
           {electionPolicy && (
             <p className="mt-2 text-sm text-slate-300">{electionPolicy.text}</p>
           )}

@@ -240,6 +240,8 @@ For the existing production installation, use the configured Worker and D1 bindi
 
 The dashboard uses UTC calendar days, with today shown as partial. Active browsers sent at least one campaign activity event. First seen means the first event within the retained history. Funnel rates apply only to attempts with linked identifiers and a full observation window. Setup and continuation use 24 hours, and reaching the first election uses seven days.
 
+The homepage reads the aggregate election count from public `GET /v1/activity`. It counts election results received in the trailing seven days and caches the response in the browser for five minutes. The endpoint returns only the count. Discord clicks are recorded separately for the homepage, results screen, and footer, and are reported in the authenticated dashboard. Deploy the Worker before publishing the frontend. These additions use the existing events table.
+
 The write probe is available only through the authenticated admin API. It updates one row in `analytics_probe` without creating a gameplay event. After deployment, verify the production origin can reach `/v1/events` with a preflight request, then confirm a real game event appears in Delivery status. The public `/health` endpoint checks Worker reachability.
 
 Run `npm run smoke:analytics` from `worker/` to check public liveness and browser preflight without writing analytics events. For a local Worker, pass the endpoint and frontend origin after `--`. Use the authenticated dashboard database check to verify persistence.
