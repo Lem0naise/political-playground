@@ -930,7 +930,7 @@
         },
         {
           "headlines": [
-            "Prime minister stands by minister despite calls to resign",
+            "{lead_officeholder} stands by minister despite calls to resign",
             "Opposition demands the minister's resignation",
             "Senior officials distance themselves from the minister"
           ],
@@ -2830,7 +2830,7 @@
         },
         {
           "headlines": [
-            "Prime minister agrees to appear before the committee",
+            "{lead_officeholder} agrees to appear before the committee",
             "Third {company} executive arrested in {region}",
             "Whistleblower gives evidence in public"
           ],

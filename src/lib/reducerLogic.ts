@@ -42,7 +42,7 @@ import {
   substituteNewsVariables,
   newsItem,
   signed,
-  buildPartyPollingItems,
+  buildPollingCoverage,
   buildOvertakeItems,
   buildEventCoverage,
   buildAmbientEventCoverage,
@@ -568,29 +568,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // Calculate changes from previous poll
   const resultsWithChange = finalNewResults.map(result => ({
     ...result,
-    change: result.percentage - (state.previousPollResults[result.candidate.party] || result.percentage)
+    change: result.percentage - (state.previousPollResults[result.candidate.party] ?? result.percentage)
   }));
   const resultsByCandidateId = new Map(resultsWithChange.map(result => [result.candidate.id, result]));
-
-  // --- BEGIN: Polling coverage (newsroom) ---
-  const incumbentParties = state.incumbentGovernment ?? [];
-  const pollingItems: NewsItem[] = [
-    ...buildPartyPollingItems({
-      results: resultsWithChange,
-      incumbentParties,
-      eventVariables: state.eventVariables,
-      country: state.country,
-      leaderTitle,
-      blocStats: newBlocStats,
-    }),
-    ...buildOvertakeItems(
-      [...newResults].sort((a, b) => b.percentage - a.percentage),
-      state.previousPollResults,
-      state.eventVariables,
-      state.country
-    ),
-  ];
-  // --- END: Polling coverage ---
 
   // --- BEGIN: Party Polling Trends (Gaffes / Positive Events) ---
   const partyTrendItems: NewsItem[] = [];
@@ -1070,12 +1050,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const snapElection = caretaker?.snapElection ?? earlyElection ?? mandateElection;
   const lastMandateCallWeek = mandateElection ? campaignWeekAt(state.completedCampaignWeeks, mandateElection.calledWeek) : state.lastMandateCallWeek;
   const finalPoll = getElectionWeek({ totalPolls: state.totalPolls, snapElection });
-  const pollingHistory = [...state.pollingHistory, {
+  const pollingSnapshot: GameState['pollingHistory'][number] = {
     week: nextPollNum,
     partyColours: Object.fromEntries(newResults.map(({ candidate }) => [candidate.party, candidate.colour])),
     percentages: { ...newPreviousResults },
     playerPartyChange: partyChange?.history,
-  }];
+  };
+  const pollingHistory = [...state.pollingHistory, pollingSnapshot];
   const partyPolitics = !coalitionEvent && !openingFormation && !partyChange && nextPollNum < finalPoll ? openPlayerPartyPolitics({
     ...state, candidates: freshCandidates, playerCandidate: syncedPlayerCandidate, currentPoll: nextPollNum,
     pollingHistory, previousPollResults: newPreviousResults, blocStats: newBlocStats, countryData: countryDataAfterTrend,
@@ -1116,6 +1097,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     leadParty: govPartiesLive[0] ?? null,
     govParties: govPartiesLive,
     leadTitle: leaderTitle,
+    leadName: head?.name,
     approval: govPartiesLive.length ? governmentApproval : undefined,
     allowClimax: !playerCrisisEvent && !coalitionEvent && !factionEvent && !openingFormation && !caretaker,
   };
@@ -1254,9 +1236,20 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const ambientItem = ambientEvent ? buildAmbientEventCoverage(renderDeckEvent(ambientEvent)) : null;
 
   // ─── The week's feed ──────────────────────────────────────────────────────
+  const byShare = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
+  const polling = buildPollingCoverage({
+    results: byShare,
+    incumbentParties: govPartiesLive,
+    eventVariables: state.eventVariables,
+    country: state.country,
+    leaderTitle,
+    week: campaignWeekAt(state.completedCampaignWeeks, nextPollNum),
+    blocStats: newBlocStats,
+    history: state,
+    changedParties: partyChange?.history.successors,
+  });
   // Standings lines are a last resort: the newsroom only uses them to top the
   // feed up to a readable length, so a quiet week still reads as a briefing.
-  const byShare = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
   const standingsItems: NewsItem[] = byShare.slice(0, 2).map((result, index) => newsItem(
     index === 0
       ? `${result.candidate.party} leads the national poll on ${result.percentage.toFixed(1)}%`
@@ -1305,6 +1298,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...(electionNews ? [electionNews] : []),
       ...(departure ? [departure.item] : []),
       ...(retirementNews ? [retirementNews] : []),
+      ...polling.trends.map(trend => trend.item),
       ...(policyNews ? [policyNews] : []),
       ...aiPolicies.news,
       ...(local.news ? [local.news] : []),
@@ -1316,6 +1310,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...partyMergerNews,
       ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
       ...partyDissolutionNews,
+      ...polling.weekly.filter(item => item.priority === 'high'),
     ],
     event: eventItems,
     outcome: [
@@ -1324,11 +1319,18 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ],
     story: storyHeadlineItems,
     role: roleItems,
-    polling: pollingItems,
+    polling: [
+      ...polling.weekly.filter(item => item.priority !== 'high'),
+      ...buildOvertakeItems(byShare, state.previousPollResults, state.eventVariables, state.country),
+    ],
     trend: trendItems,
     ambient: ambientItem ? [ambientItem] : [],
     fallback: standingsItems,
   });
+  const publishedTrends = isCampaignWeek && !openingFormation ? polling.trends.filter(({ item }) => sortedPoliticalNews.includes(item)) : [];
+  if (publishedTrends.length) {
+    pollingSnapshot.reportedPollingTrends = Object.fromEntries(publishedTrends.map(({ id, direction }) => [id, direction]));
+  }
   if (ambientEvent && ambientItem && sortedPoliticalNews.includes(ambientItem)) {
     recentEventTitles.push(ambientEvent.title);
   }

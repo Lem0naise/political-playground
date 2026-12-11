@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.5.0',
     date: '2026-12-11',
     changes: [
+      'The news feed highlights sustained polling gains and losses, shows the figures, and names the actual head of government.',
       'AI parties check whether a whole coalition can agree on policy and cabinet posts before opening majority talks.',
       'Bloc profiles adjust gradually to lasting changes while voters can still move between blocs or become unaffiliated.',
       'The bloc panel shows turnout and support among unaffiliated voters. Its analyst report compares your platform with supporters and nearby non-supporters.',

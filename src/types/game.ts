@@ -176,6 +176,7 @@ export interface PollingSnapshot {
   partyColours?: Record<string, string>;
   week: number;
   percentages: Record<string, number>;
+  reportedPollingTrends?: Record<number, 1 | -1>; // candidate ID and direction of published sustained changes
   approval?: number | null;
   governmentVoteShare?: number | null;
   governmentEvents?: string[];

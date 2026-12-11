@@ -122,6 +122,7 @@ export interface StoryContext {
   leadParty: string | null;
   govParties: string[];
   leadTitle: string;
+  leadName?: string;
   approval?: number;
   facts?: StoryFacts;
   recentPlaces?: readonly string[];
@@ -155,6 +156,7 @@ export const RUNTIME_TOKENS = [
   'gov_list',
   'lead_party',
   'lead_title',
+  'lead_officeholder',
   'newspaper',
   'role_word',
   'junior_partner',
@@ -177,6 +179,7 @@ function buildVars(story: RunningStory, ctx: StoryContext): Record<string, strin
     gov_list: govList,
     lead_party: ctx.leadParty ?? 'the government',
     lead_title: ctx.leadTitle,
+    lead_officeholder: ctx.leadParty && ctx.leadName ? `${ctx.leadTitle} ${ctx.leadName}` : 'The government',
     role_word: ctx.leadParty ? 'the government' : 'the campaign',
     week: String(ctx.week),
     approval: ctx.approval !== undefined ? `${Math.round(ctx.approval)}%` : 'unrecorded',
