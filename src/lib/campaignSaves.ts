@@ -27,11 +27,14 @@ interface CampaignCheckpoint {
   save: SaveGame;
 }
 
-type StoredEngineState = Omit<SaveGame['engineState'], 'lastChoices' | 'initialChoices' | 'voterBlocIds' | 'voterBlocIntentions'> & {
+type StoredEngineState = Omit<SaveGame['engineState'], 'lastChoices' | 'initialChoices' | 'voterBlocIds' | 'voterBlocIntentions'
+  | 'voterAttachments' | 'openingStreaks'> & {
   lastChoices: Float64Array | null;
   initialChoices: Float64Array | null;
   voterBlocIds: Float64Array | null;
   voterBlocIntentions: Float64Array | null;
+  voterAttachments?: Float64Array | null;
+  openingStreaks?: Float64Array | null;
 };
 
 interface StoredCheckpoint {
@@ -96,7 +99,7 @@ export async function readCampaign(id: string): Promise<CampaignCheckpoint | und
   if (!record || !('externalElectorate' in record)) return record;
   if (!electorate) throw new Error('Missing saved electorate');
   const { gameState, engineState, version } = record.save;
-  const unpack = (values: Float64Array | null) => values ? Array.from(values) : null;
+  const unpack = (values?: Float64Array | null) => values ? Array.from(values) : null;
   return { summary: record.summary, save: {
     version,
     gameState: { ...gameState, votingData: electorate.map(row => Array.from(row)) },
@@ -106,6 +109,8 @@ export async function readCampaign(id: string): Promise<CampaignCheckpoint | und
       initialChoices: unpack(engineState.initialChoices),
       voterBlocIds: unpack(engineState.voterBlocIds),
       voterBlocIntentions: unpack(engineState.voterBlocIntentions),
+      voterAttachments: unpack(engineState.voterAttachments),
+      openingStreaks: unpack(engineState.openingStreaks),
     },
   } };
 }
@@ -144,6 +149,8 @@ export async function writeCampaign(summary: CampaignSummary, save: SaveGame, wr
           initialChoices: pack(engine.initialChoices),
           voterBlocIds: pack(engine.voterBlocIds),
           voterBlocIntentions: pack(engine.voterBlocIntentions),
+          voterAttachments: pack(engine.voterAttachments),
+          openingStreaks: pack(engine.openingStreaks),
         },
       } };
       if (writeElectorate) transaction.objectStore(ELECTORATES).put(votingData.map(row => Float64Array.from(row)), summary.id);

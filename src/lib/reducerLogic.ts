@@ -16,6 +16,7 @@ import {
   decayTrendMomentum,
   bumpTrendMomentum,
   cloneCandidate,
+  carryVoterAttachments,
   createTrend,
   formatTrendStartHeadline,
   scheduleNextTrendPoll,
@@ -59,6 +60,7 @@ import {
   getGovernmentParties,
   advancePartyApproval,
   resignationShock,
+  leadershipSurvivalShock,
   splitShock,
   applyGovernmentShock,
   evolveApproval,
@@ -447,6 +449,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       governmentShock += resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
       if (resignation.party === governmentAtPoll[0]) headResignation = resignation;
     }
+    for (const party of changes.retainedLeaders) governmentShock += leadershipSurvivalShock(governmentAtPoll, party);
   }
 
   // Give the opening mandate to the roster that actually contested its ballot.
@@ -471,7 +474,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         state.country,
         countryDataAfterTrend,
         votingDataRef,
-        [...(state.pastPollingTerms?.at(-1)?.blocs?.slice(-2) ?? []), ...(state.blocStatsHistory?.slice(-2) ?? [])].slice(-2),
       );
       if (formationResult.newCandidate) {
         activeCandidates.push(formationResult.newCandidate);
@@ -495,8 +497,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         countryDataAfterTrend,
         votingDataRef,
       );
-      activeCandidates = splitResult.candidates;
       const split = splitResult.splitInfo;
+      if (split && !split.isBreakaway) {
+        const predecessor = activeCandidates.find(party => party.party === split.oldParty)!;
+        const successor = splitResult.candidates.find(party => party.party === split.successorParty)!;
+        carryVoterAttachments(new Map([[predecessor.id, new Map([[successor.id, 0.7]])]]));
+      }
+      activeCandidates = splitResult.candidates;
       if (split) recentPartySplit = { week: nextPollNum, parent: split.oldParty, parties: split.newParties };
       if (split && finalIncumbentGovernment.includes(split.oldParty)) {
         governmentShock += splitShock(governmentAtPoll, split.oldParty, state.previousPollResults, split.isBreakaway);
@@ -525,14 +532,18 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         newPreviousResults,
         state.country
       );
-      activeCandidates = mergerResult.candidates;
       const merger = mergerResult.mergerInfo;
       if (merger) {
+        const successor = mergerResult.candidates.find(party => party.party === merger.newParty)!;
+        carryVoterAttachments(new Map(merger.oldParties.map((name, index) => [
+          activeCandidates.find(party => party.party === name)!.id, new Map([[successor.id, index === 0 ? 0.85 : 0.55]])
+        ])));
         const names = new Map(merger.oldParties.map(party => [party, merger.newParty]));
         remapCoalition(names);
         finalIncumbentGovernment = successorGovernment(finalIncumbentGovernment, names);
         incumbentCabinet = successorCabinet(incumbentCabinet, names, finalIncumbentGovernment);
       }
+      activeCandidates = mergerResult.candidates;
       if (merger) {
         const [first, second] = merger.oldParties;
         const detail = partyMergerDetail(first, second, newPreviousResults);

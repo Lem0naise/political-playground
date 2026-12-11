@@ -9,6 +9,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.4.0',
     date: '2026-12-06',
     changes: [
+      'Voters remember parties through short spells of abstention. New parties need a durable opening and take more varied positions on secondary issues.',
+      'Snap elections give parties four weeks to campaign, and walkouts show the caretaker transition before the next poll.',
+      'A governing leader who survives a public leadership challenge costs the government a little approval.',
       'Generated parties reroll names that repeat an existing party’s distinctive words.',
       'The campaign header shows today’s campaign date and the election countdown.',
       'Coalition disagreements can damage approval, force a partner out, or bring down the government.',
