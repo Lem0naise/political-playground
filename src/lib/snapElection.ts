@@ -5,8 +5,7 @@ type ElectionSchedule = Pick<GameState, 'totalPolls' | 'snapElection'>;
 type SnapElectionContext = ElectionSchedule & Pick<GameState, 'currentPoll' | 'weeksInGovernment'>;
 
 const MIN_WEEKS_IN_GOVERNMENT = 6;
-const MIN_POLLS_REMAINING = 4;
-const SNAP_ELECTION_DELAY = 2;
+export const SNAP_ELECTION_DELAY = 4;
 const MIN_MANDATE_POLLS = 8;
 const MANDATE_COOLDOWN = 16;
 const LOW_APPROVAL = 35;
@@ -70,7 +69,7 @@ export function scheduleSnapElection(
   if (
     snapElection || currentPoll <= 0 || !Number.isSafeInteger(currentPoll)
     || (weeksInGovernment ?? 0) < MIN_WEEKS_IN_GOVERNMENT
-    || totalPolls - currentPoll < MIN_POLLS_REMAINING
+    || currentPoll + SNAP_ELECTION_DELAY >= totalPolls
     || !trigger.leader.trim() || !trigger.party.trim()
     || !Number.isFinite(postShockApproval)
   ) return undefined;

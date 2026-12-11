@@ -229,7 +229,7 @@ if (!Array.isArray(events)) {
 const STORY_KINDS = new Set(['crisis', 'scandal', 'economy', 'sport', 'culture', 'foreign', 'disaster', 'policy']);
 /** Tokens the story engine supplies at render time (see storyEngine.RUNTIME_TOKENS). */
 const RUNTIME_TOKENS = new Set([
-  'player_party', 'player_name', 'gov_party', 'gov_list', 'lead_party', 'lead_title',
+  'player_party', 'player_name', 'gov_party', 'gov_list', 'lead_party', 'lead_title', 'lead_officeholder',
   'newspaper', 'role_word', 'junior_partner', 'week', 'approval',
   'approval_clause', 'country', 'turnout_bloc', 'turnout_drop', 'split_parent', 'split_parties', 'choice_text',
 ]);

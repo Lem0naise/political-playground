@@ -13,7 +13,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { ROLE_META, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { canCallSnapElection, getElectionWeek, mandateWait } from '@/lib/snapElection';
+import { canCallSnapElection, getElectionWeek, mandateWait, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
 import MergerDialog from './MergerDialog';
@@ -243,7 +243,7 @@ export default function CampaignView() {
                       <button type="button" className="campaign-secondary" disabled={!canCallElection}
                         title={snapWait > 0 ? `A discretionary call is available in ${snapWait} polls if time remains in the term.` : undefined}
                         onClick={() => {
-                          if (window.confirm('Call an election in two weeks? Your government stays in office until the election.')) actions.callElection();
+                          if (window.confirm(`Call an election in ${SNAP_ELECTION_DELAY} weeks? Your government stays in office until the election.`)) actions.callElection();
                         }}>Call snap election</button>
                     )}
                     {(merger || (!currentEvent && canExploreMerger)) && (

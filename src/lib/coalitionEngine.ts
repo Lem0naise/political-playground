@@ -110,7 +110,6 @@ export function assessPartner(coalition: CoalitionState, partner: Candidate, res
   return {
     ...leadGap, redLine, objectionIssue: objection?.issue, combinedFit, partnerShare, combinedShare, pivotal, partnerBargainingShare,
     targetWeight, proportionalWeight, minimumWeight, minimumMinistries, budget, canApproach,
-    rank: combinedFit + (pivotal ? 14 : 0) + Math.min(partnerShare, 30) * 0.45 - targetWeight * 0.13,
   };
 }
 

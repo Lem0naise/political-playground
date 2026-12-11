@@ -9,7 +9,7 @@ import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
-import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
+import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues, summarizeUnaffiliatedVoters } from '@/lib/voterBlocs';
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 
@@ -172,6 +172,15 @@ function normalizeBlocAnchors(raw: unknown): GameState['blocAnchors'] {
         byBloc: Object.fromEntries(Object.entries(raw.byBloc)
             .filter((entry): entry is [string, PoliticalValues] => isPoliticalValues(entry[1]))),
     };
+}
+
+function normalizeBlocReferences(raw: unknown): GameState['blocReferences'] {
+    if (!isRecord(raw) || !isPoliticalValues(raw.observedMood) || !isRecord(raw.localDisplacements)) return undefined;
+    const references = normalizeBlocAnchors(raw);
+    if (!references) return undefined;
+    return { ...references, observedMood: raw.observedMood,
+        localDisplacements: Object.fromEntries(Object.entries(raw.localDisplacements)
+            .filter((entry): entry is [string, PoliticalValues] => isPoliticalValues(entry[1]))) };
 }
 
 function normalizeSnapElection(
@@ -342,6 +351,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
         blocAnchors: normalizeBlocAnchors(base.blocAnchors),
+        blocReferences: normalizeBlocReferences(base.blocReferences),
         partyList: typeof base.partyList === 'string' ? base.partyList : '',
         candidates,
         playerCandidate,
@@ -511,17 +521,23 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     if (!gameState) return null;
     let engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
     const { countryData, votingData } = gameState;
+    if (countryData.blocs?.length && gameState.pollResults.length) {
+        // The saved ballots and assignments describe the displayed poll. A legacy migration can rebuild assignments for future polls.
+        gameState.unaffiliatedVoters = summarizeUnaffiliatedVoters(engineState?.lastChoices, engineState?.voterBlocIds,
+            gameState.pollResults.map(result => result.candidate), votingData);
+    }
     const anchors = gameState.blocAnchors ?? captureBlocAnchors(countryData);
     if ((!wrapped || raw.version !== SAVE_VERSION) && anchors && countryData.blocs?.length) {
         gameState.blocAnchors = anchors;
         countryData.blocs = countryData.blocs.map(bloc => ({ ...bloc, center: anchors.byBloc[bloc.id] ?? bloc.center }));
         const population = votingData[0]?.length;
         if (population && VALUES.every((_, axis) => Array.isArray(votingData[axis]) && votingData[axis].length === population)) {
-            const { blocs, membership, intentions } = reviewBlocMembership(votingData, countryData.blocs, anchors,
-                engineState?.voterBlocIds ?? null, engineState?.voterBlocIntentions ?? null, false);
+            const { blocs, membership, intentions, recentOrigins } = reviewBlocMembership(votingData, countryData.blocs,
+                gameState.blocReferences ?? anchors, engineState?.voterBlocIds ?? null, engineState?.voterBlocIntentions ?? null,
+                false, engineState?.voterBlocOrigins ?? null);
             countryData.blocs = blocs;
             engineState = { lastChoices: null, initialChoices: null, ...engineState,
-                voterBlocIds: membership, voterBlocIntentions: intentions };
+                voterBlocIds: membership, voterBlocIntentions: intentions, voterBlocOrigins: recentOrigins };
         }
     }
     if (gameState.blocStats?.length) {

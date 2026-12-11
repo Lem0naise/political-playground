@@ -78,6 +78,10 @@ export function resignationShock(government: readonly string[], party: string, s
   return Math.min(7, 3 + Math.round(7 * contribution));
 }
 
+export function leadershipSurvivalShock(government: readonly string[], party: string): number {
+  return government[0] === party ? 3 : government.includes(party) ? 1 : 0;
+}
+
 export function splitShock(government: readonly string[], party: string, shares: Record<string, number>, breakaway: boolean) {
   if (government[0] === party) return breakaway ? 7 : 12;
   const shock = resignationShock(government, party, shares);

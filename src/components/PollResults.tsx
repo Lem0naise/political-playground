@@ -5,6 +5,8 @@ import { getGovernmentParties } from '@/lib/roleEngine';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
+import type { VoterGroupStatistics } from '@/types/game';
+import { UnaffiliatedAnalysis } from './UnaffiliatedAnalysis';
 
 const pollColumns = 'grid gap-x-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]';
 const barColumns = 'grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]';
@@ -35,6 +37,8 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
 
   const government = getGovernmentParties(state);
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const playerResult = sortedResults.find(result => result.candidate.is_player);
+  const unaffiliatedAnalysis = state.unaffiliatedVoters?.analysis;
   // Widen immediately. Keep the higher ceiling until it leaves this three-poll window.
   const recentShares = state.pollingHistory
     .filter(poll => poll.week < state.currentPoll && poll.week >= state.currentPoll - 2)
@@ -43,6 +47,9 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
   const barCeiling = Math.min(100, Math.max(10, Math.ceil(peakShare / 10) * 10));
   const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
   const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
+  const voterGroups: { name: string; stats: VoterGroupStatistics; blocId?: string }[] = (state.blocStats ?? [])
+    .map(bloc => ({ name: bloc.blocName, blocId: bloc.blocId, stats: bloc }));
+  if (state.unaffiliatedVoters) voterGroups.push({ name: 'Unaffiliated voters', stats: state.unaffiliatedVoters });
 
   // Helper to convert bloc ID to display name
   const convertBlocName = (id: string): string =>
@@ -159,7 +166,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
       )}
 
       {/* Voter Bloc Analysis */}
-      {state.blocStats && state.blocStats.length > 0 && (
+      {voterGroups.length > 0 && (
         <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-600">
           <h3 className="campaign-status text-xs sm:text-sm font-bold text-blue-400 mb-2">
             VOTER BLOC ANALYSIS
@@ -167,12 +174,12 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
 
           <div className="space-y-2">
             {(() => {
-              const maxBlocWeight = Math.max(...state.blocStats.map(b => b.weight));
+              const maxBlocWeight = Math.max(...voterGroups.map(group => group.stats.weight));
 
-              return [...state.blocStats]
-                .sort((a, b) => (b.turnout * b.weight) - (a.turnout * a.weight))
-                .map((bloc) => {
-                  const previousBloc = state.previousBlocStats?.find(b => b.blocId === bloc.blocId);
+              return voterGroups
+                .sort(({ stats: a }, { stats: b }) => (b.turnout * b.weight) - (a.turnout * a.weight))
+                .map(({ name, blocId, stats: bloc }) => {
+                  const previousBloc = state.previousBlocStats?.find(b => b.blocId === blocId);
                   const sizeChange = previousBloc?.electorate !== undefined ? (bloc.weight - previousBloc.weight) * 100 : 0;
 
                   const turnoutPct = bloc.turnout * 100;
@@ -183,21 +190,21 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                     turnoutPct >= 50 ? 'text-yellow-400' : 'text-red-400';
 
                   const proportionalWidth = (bloc.weight / maxBlocWeight) * 100;
-                  const isTargeted = state.targetedBlocId === bloc.blocId;
+                  const isTargeted = !!blocId && state.targetedBlocId === blocId;
 
                   return (
                     <div
-                      key={bloc.blocId}
+                      key={blocId ?? 'unaffiliated-voters'}
                       className={`bg-slate-800/50 border rounded-lg p-2 ${isTargeted ? 'border-yellow-500 ring-1 ring-yellow-500/50' : 'border-slate-600'}`}
                     >
                       <div className="flex items-start justify-between mb-1">
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
                             <div className="font-bold text-xs text-white">
-                              {bloc.blocName}
+                              {name}
                             </div>
-                            <button
-                              onClick={() => actions.setTargetedBloc(isTargeted ? null : bloc.blocId)}
+                            {blocId && <button
+                              onClick={() => actions.setTargetedBloc(isTargeted ? null : blocId)}
                               className={`text-xs px-1.5 py-0.5 rounded transition-all ${isTargeted
                                 ? 'bg-yellow-500 text-slate-900 hover:bg-yellow-600 font-bold'
                                 : 'bg-slate-600 text-slate-300 hover:bg-slate-500 border border-slate-500'
@@ -205,7 +212,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                               title={isTargeted ? 'Stop analysing this bloc' : 'Analyse this voter bloc'}
                             >
                               {isTargeted ? '✓ ANALYSING' : '+ ANALYSE'}
-                            </button>
+                            </button>}
                           </div>
                           <div className="text-xs text-slate-400 font-mono">
                             {(bloc.weight * 100).toFixed(1)}% of electorate
@@ -276,6 +283,9 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                             );
                           })}
                       </div>
+                      {!blocId && unaffiliatedAnalysis && playerResult && (
+                        <UnaffiliatedAnalysis analysis={unaffiliatedAnalysis} platform={playerResult.candidate.vals} />
+                      )}
                     </div>
                   );
                 });
@@ -284,7 +294,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
         </div>
       )}
 
-      {state.targetedBlocId && sortedResults.some(r => r.candidate.is_player) && (
+      {state.targetedBlocId && playerResult && (
         <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-600">
           <h3 className="campaign-status text-xs sm:text-sm font-bold text-yellow-400 mb-2">
             YOUR ANALYSTS SAY
@@ -292,8 +302,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
           {/* Analyst intel panel — shown while actively targeting a bloc */}
           {state.targetedBlocId && state.countryData.blocs && (() => {
             const targetedBloc = state.countryData.blocs.find(b => b.id === state.targetedBlocId);
-            const playerResult = sortedResults.find(r => r.candidate.is_player);
-            if (!targetedBloc || !playerResult) return null;
+            if (!targetedBloc) return null;
 
             const weeksActive = state.targetingWeeksActive ?? 0;
 

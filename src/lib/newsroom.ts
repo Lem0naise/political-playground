@@ -10,7 +10,7 @@ import {
   SnapElection,
   type GameState,
 } from '@/types/game';
-import type { BlocStatistics } from '@/types/game';
+import type { BlocStatistics, PollingSnapshot } from '@/types/game';
 import type { PartyDissolutionNotice } from '@/lib/gameEngine';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
@@ -21,8 +21,8 @@ import {
   STEADY_MESSAGES,
   MIXED_MESSAGES,
   OVERTAKE_TEMPLATES,
-  GOVERNMENT_SURGE_TEMPLATES,
-  GOVERNMENT_LOSE_TEMPLATES,
+  HEAD_OF_GOVERNMENT_POLLING_TEMPLATES,
+  COALITION_PARTNER_POLLING_TEMPLATES,
   OPPOSITION_SURGE_TEMPLATES,
   OPPOSITION_LOSE_TEMPLATES,
 } from '@/lib/newsTemplates';
@@ -260,7 +260,7 @@ export function pollingDetail(
   result: PollResult,
   blocStats: BlocStatistics[] | undefined
 ): string {
-  const national = `National ${result.percentage.toFixed(1)}% (${signed(result.change ?? 0)})`;
+  const national = `National ${result.percentage.toFixed(1)}% (${signed(result.change ?? 0)} pp)`;
   const bloc = strongestBlocForParty(result.candidate.party, blocStats);
   // Standing is the accumulated effect of the campaign's decisions; showing it
   // makes an action's consequence visible in the coverage itself.
@@ -274,78 +274,114 @@ export function pollingDetail(
 
 // ─── Polling coverage ────────────────────────────────────────────────────────
 
-export interface PollingNewsInput {
+const POLLING_TREND_WINDOW = 10;
+const MIN_TREND_POLLS = 5;
+
+interface PollingNewsInput {
   results: Array<PollResult & { change: number }>;
-  incumbentParties: string[];
+  incumbentParties: readonly string[];
   eventVariables: EventVariables | null;
   country: string;
-  /** Head-of-government title for templates like "{newsTitle} {leaderTitle} wins…". */
   leaderTitle: string;
+  week: number;
   blocStats?: BlocStatistics[];
+  history: Pick<GameState, 'pollingHistory' | 'pastPollingTerms'>;
+  changedParties?: readonly string[];
 }
 
-/**
- * Party-by-party polling coverage. Carries the previous behaviour (surge/drop
- * thresholds, government/opposition flavour pools, probabilistic selection) but
- * attaches a real `detail` line to every item.
- */
-export function buildPartyPollingItems(input: PollingNewsInput): NewsItem[] {
-  const { results, incumbentParties, eventVariables, country, leaderTitle, blocStats } = input;
-  const items: NewsItem[] = [];
+function sustainedPollingChange(result: PollResult, previous: PollingSnapshot[], isHead: boolean) {
+  const { candidate: { id, party }, percentage } = result;
+  const observations: { share: number; reported?: 1 | -1 }[] = [];
+  for (const poll of previous) {
+    const share = poll?.percentages?.[party];
+    if (!Number.isFinite(share)) break;
+    observations.push({ share, reported: poll.reportedPollingTrends?.[id] });
+    if (Array.isArray(poll.playerPartyChange?.successors) && poll.playerPartyChange.successors.includes(party)) break;
+  }
+  if (observations.length < MIN_TREND_POLLS) return;
 
-  results.forEach(result => {
-    const newsTitle = Math.random() < 0.7 ? result.candidate.party : result.candidate.name;
-    const isGovParty = incumbentParties.length > 0 && incumbentParties.includes(result.candidate.party);
-    const isOppParty = incumbentParties.length > 0 && !isGovParty;
-    const useFlavouredPool = Math.random() < 0.85;
+  const minimum = isHead ? 4 : 5;
+  const recent = (observations[0].share + observations[1].share) / 2;
+  let strongest: { start: number; change: number; span: number; direction: 1 | -1 } | undefined;
+  for (let index = observations.length - 1; index >= MIN_TREND_POLLS - 1; index--) {
+    const start = observations[index].share;
+    const change = percentage - start;
+    const direction = change > 0 ? 1 : -1;
+    if (Math.abs(change) < minimum || (!isHead && Math.max(start, percentage) < 8)) continue;
+    // Confirm the move before the latest poll and against two earlier readings.
+    if (Math.min((recent - start) * direction, (recent - observations[index - 1].share) * direction) < minimum / 2) continue;
+    const lastReport = observations.findIndex(observation => observation.reported === direction);
+    if (lastReport >= 0 && (lastReport < 3 || (percentage - observations[lastReport].share) * direction < 3)) continue;
+    if (!strongest || Math.abs(change) > Math.abs(strongest.change)) strongest = { start, change, span: index + 1, direction };
+  }
+  return strongest;
+}
 
-    let newsProbability = 0.05;
-    newsProbability += (result.percentage / 100) * 1.5;
-    if (Math.abs(result.change) > 1.5) {
-      newsProbability += 0.8;
-    } else if (Math.abs(result.change) > 1.0) {
-      newsProbability += 0.3;
-    }
+/** Report durable moves prominently and use the remaining slots for single-week polling. */
+export function buildPollingCoverage(input: PollingNewsInput) {
+  const { results, incumbentParties, eventVariables, country, leaderTitle, blocStats, week, history } = input;
+  const leadParty = incumbentParties[0];
+  const previous = [
+    ...(history.pastPollingTerms ?? []).flatMap(term => term.polls.slice(-POLLING_TREND_WINDOW)),
+    ...history.pollingHistory.slice(-POLLING_TREND_WINDOW),
+  ].slice(-POLLING_TREND_WINDOW).reverse();
 
-    const shouldReport = Math.random() < newsProbability || result.candidate.is_player;
-    if (!shouldReport) return;
-    if (Math.abs(result.change) <= 0.5) return;
+  const trends = results.flatMap(result => {
+    const { id, party, name } = result.candidate;
+    if (input.changedParties?.includes(party)) return [];
+    const isHead = party === leadParty;
+    const movement = sustainedPollingChange(result, previous, isHead);
+    if (!movement) return [];
+    const { start, change, span, direction } = movement;
+    const inGovernment = incumbentParties.includes(party);
+    const rising = direction > 0;
+    const headline = !rising && inGovernment ? `What's gone wrong for ${party} in government?`
+      : `${party} ${rising ? 'builds support' : 'loses ground'} over ${span} polls`;
+    const subject = isHead ? `Support for ${possessive(`${leaderTitle} ${name}`)} party` : 'National support';
+    const from = start.toFixed(1);
+    const to = result.percentage.toFixed(1);
+    const detail = `${subject} ${rising ? 'rose' : 'fell'} from ${from}% to ${to}% over ${span} polls (${signed(Number(to) - Number(from))} pp).`;
+    return [{ id, direction, importance: Math.abs(change) + (isHead ? 2 : 0), item: newsItem(headline, {
+      id: `polling-trend:${week}:${id}`,
+      priority: Math.abs(change) >= 8 ? 'critical' : 'high',
+      category: 'polling', detail, role: inGovernment ? 'government' : incumbentParties.length ? 'opposition' : undefined,
+    }) }];
+  }).sort((a, b) => b.importance - a.importance).slice(0, 2);
 
-    let pool: string[];
-    let category: NewsItemCategory = 'polling';
-
-    if (Math.abs(result.change) > 1.0) {
-      if (result.change > 0) {
-        pool = useFlavouredPool && isGovParty
-          ? GOVERNMENT_SURGE_TEMPLATES
-          : useFlavouredPool && isOppParty
-            ? OPPOSITION_SURGE_TEMPLATES
-            : SURGE_MESSAGES;
-      } else {
-        pool = useFlavouredPool && isGovParty
-          ? GOVERNMENT_LOSE_TEMPLATES
-          : useFlavouredPool && isOppParty
-            ? OPPOSITION_LOSE_TEMPLATES
-            : LOSE_MESSAGES;
-        category = 'polling';
-      }
-    } else {
-      pool = result.change > 0 ? STEADY_MESSAGES : MIXED_MESSAGES;
-    }
-
+  const trendSubjects = new Set(trends.map(trend => trend.id));
+  const weekly = results.filter(result => {
+    const magnitude = Math.abs(result.change);
+    if (magnitude <= 0.5 || trendSubjects.has(result.candidate.id)) return false;
+    const isHead = result.candidate.party === leadParty;
+    const probability = 0.05 + result.percentage * 0.015 + (magnitude > 1 ? 0.3 : 0) + (isHead ? 0.25 : 0);
+    return magnitude >= 2 || (isHead && magnitude >= 1) || Math.random() < probability;
+  }).sort((a, b) => (Math.abs(b.change) + Number(b.candidate.party === leadParty))
+    - (Math.abs(a.change) + Number(a.candidate.party === leadParty))).slice(0, 3).map(result => {
+    const { id, party, name } = result.candidate;
+    const isHead = party === leadParty;
+    const isGovParty = incumbentParties.includes(party);
+    const rising = result.change > 0;
+    const direction = rising ? 'rising' : 'falling';
+    const newsTitle = isGovParty || Math.random() < 0.7 ? party : name;
+    const useOppositionPool = !isGovParty && incumbentParties.length > 0 && Math.random() < 0.85;
+    const pool = isHead ? HEAD_OF_GOVERNMENT_POLLING_TEMPLATES[direction]
+      : isGovParty ? COALITION_PARTNER_POLLING_TEMPLATES[direction]
+      : Math.abs(result.change) <= 1 ? (rising ? STEADY_MESSAGES : MIXED_MESSAGES)
+      : useOppositionPool ? (rising ? OPPOSITION_SURGE_TEMPLATES : OPPOSITION_LOSE_TEMPLATES)
+      : rising ? SURGE_MESSAGES : LOSE_MESSAGES;
     const template = pool[Math.floor(Math.random() * pool.length)];
-    const text = substituteNewsVariables(template, { newsTitle, leaderTitle }, eventVariables, country).trim();
-    if (!text) return;
+    const text = substituteNewsVariables(template, { newsTitle, party, officeholder: isHead ? `${leaderTitle} ${name}` : '' },
+      eventVariables, country).trim();
 
-    items.push(newsItem(text, {
-      priority: 'medium',
-      category,
+    return newsItem(text, {
+      id: `polling-week:${week}:${id}`,
+      priority: Math.abs(result.change) >= (isHead ? 1.5 : 2) ? 'high' : 'medium',
+      category: 'polling',
       detail: pollingDetail(result, blocStats),
-      role: isGovParty ? 'government' : isOppParty ? 'opposition' : undefined,
-    }));
+      role: isGovParty ? 'government' : incumbentParties.length ? 'opposition' : undefined,
+    });
   });
-
-  return items;
+  return { trends, weekly };
 }
 
 /** Headlines for a party overtaking another in the rankings. */
@@ -378,7 +414,7 @@ export function buildOvertakeItems(
     items.push(newsItem(text, {
       priority: 'medium',
       category: 'polling',
-      detail: `${partyA.candidate.party} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)}) · ${partyB.candidate.party} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)})`,
+      detail: `${partyA.candidate.party} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)} pp) · ${partyB.candidate.party} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)} pp)`,
     }));
   }
   return items;

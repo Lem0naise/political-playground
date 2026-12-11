@@ -882,43 +882,29 @@ export const APPROVAL_TEMPLATES: { rising: string[]; falling: string[] } = {
 
 // ─── Government-in-power polling headlines ───────────────────────────────────
 
-export const GOVERNMENT_SURGE_TEMPLATES = [
-  "{newsTitle} Government rides wave of approval after policy triumph in {region}",
-  "Ministers hail new polling as vindication of {newsTitle}'s reform agenda",
-  "{newsTitle} consolidates grip on power as governing record wins converts in {city}",
-  "Rising confidence in {newsTitle} government drives record approval in {region}",
-  "Voters reward {newsTitle} for steady hand on the nation's affairs",
-  "{newsTitle} {leaderTitle} wins personal approval surge after landmark speech",
-  "Government delivers on key promise — {newsTitle} polling climbs in {region}",
-  "Coalition holds firm as {newsTitle} charts course through difficult waters",
-  "Governing {newsTitle} opens commanding lead after popular budget announcement",
-  "{newsTitle} Cabinet praised for crisis management as support swells in {city}",
-  "Polls reward {newsTitle} as unemployment falls to record lows in {region}",
-  "The {newsTitle} mandate strengthens — voters back another term",
-  "Analysis: How {newsTitle} turned the ship around in {region}",
-  "Opinion — {newsTitle} is governing well. The polls show it.",
-  "GOVERNING: {newsTitle} minister's popular reforms boost party ratings",
-  "Incumbency advantage in full effect for {newsTitle} in {city}",
-];
+export const HEAD_OF_GOVERNMENT_POLLING_TEMPLATES = {
+  rising: [
+    '{officeholder} gets a boost as {party} gains ground in the latest poll',
+    "Polling lift for {officeholder} as support for {party} rises",
+    "{officeholder}'s party picks up support in national polling",
+  ],
+  falling: [
+    '{officeholder} under pressure as {party} loses ground',
+    'National poll brings a setback for {officeholder}',
+    "Support for {officeholder}'s party slips in the latest poll",
+  ],
+};
 
-export const GOVERNMENT_LOSE_TEMPLATES = [
-  "Voters punish {newsTitle} for broken manifesto promises in {region}",
-  "Incumbency penalty bites as {newsTitle} loses ground in {city}",
-  "{newsTitle} government faces backlash over controversial policy rollout",
-  "Managing a country isn't easy — and {newsTitle}'s poll drop proves it",
-  "Opposition capitalise as {newsTitle} government stumbles in {region}",
-  "Scandal in {newsTitle} Cabinet triggers sharp drop in governing party support",
-  "Cost-of-living crisis drags {newsTitle} government polling to new low in {city}",
-  "Voters in {region} punish {newsTitle} for inaction on key domestic issue",
-  "Mid-term blues hit {newsTitle} as voters grow weary of incumbents",
-  "Opposition gains ground as {newsTitle} government loses narrative control",
-  "Governing {newsTitle} exposed amid revelations of internal policy chaos",
-  "Public patience with {newsTitle} government growing thin in {region}",
-  "CRISIS: {newsTitle} cabinet in turmoil as polls slide in {city}",
-  "Analysis: What's gone wrong for {newsTitle} in government?",
-  "WARNING SIGNS: {newsTitle} incumbents losing key {region} support",
-  "The cost of power — {newsTitle}'s approval rating takes a hit",
-];
+export const COALITION_PARTNER_POLLING_TEMPLATES = {
+  rising: [
+    'Coalition partner {party} gains ground in national polling',
+    'Latest poll brings a lift for {party} in government',
+  ],
+  falling: [
+    'Coalition partner {party} loses ground in national polling',
+    'Latest poll puts pressure on {party} in government',
+  ],
+};
 
 // ─── Opposition-party polling headlines ───────────────────────────────────────
 
