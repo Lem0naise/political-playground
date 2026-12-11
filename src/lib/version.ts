@@ -13,7 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       'The news feed highlights sustained polling gains and losses, shows the figures, and names the actual head of government.',
       'AI parties check whether a whole coalition can agree on policy and cabinet posts before opening majority talks.',
       'Bloc profiles adjust gradually to lasting changes while voters can still move between blocs or become unaffiliated.',
-      'The bloc panel shows turnout and support among unaffiliated voters. Its analyst report compares your platform with supporters and nearby non-supporters.',
+      'The bloc panel shows turnout and support among unaffiliated voters. The regular analyst panel compares your platform with the average views of all unaffiliated voters.',
       'New parties form less often. They need a lasting gap in representation and take more varied positions on secondary issues.',
       'Voters remember parties through short spells of abstention.',
       'Snap elections give parties four weeks to campaign, and walkouts show the caretaker transition before the next poll.',

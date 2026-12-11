@@ -1,3 +1,4 @@
+import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { advanceAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
@@ -329,6 +330,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           : scheduleNextTrendPoll(1),
         blocStats,
         unaffiliatedVoters,
+        targetingWeeksActive: (state.targetingWeeksActive ?? 0) + Number(
+          state.targetedBlocId === UNAFFILIATED_ANALYSIS_ID ? !!unaffiliatedVoters?.memberValues
+            : !!countryData.blocs?.some(bloc => bloc.id === state.targetedBlocId)
+        ),
         previousBlocStats: blocStats,
         initialBlocStats: blocStats,
         blocStatsHistory: blocStats ? [blocStats] : [],

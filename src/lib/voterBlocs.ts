@@ -1,5 +1,4 @@
-import { VALUES, type BlocAnchors, type BlocReferences, type BlocStatistics, type Candidate, type Country, type PoliticalValues, type UnaffiliatedVoterStatistics, type VoterBloc, type VoterSample } from '@/types/game';
-import { normalizedSalienceWeights, POOR_FIT_DISTANCE, weightedIdeologyLoss } from '@/lib/partyPlatform';
+import { VALUES, type BlocAnchors, type BlocReferences, type BlocStatistics, type Candidate, type Country, type PoliticalValues, type VoterBloc, type VoterGroupStatistics } from '@/types/game';
 
 export const BLOC_REVIEW_INTERVAL = 4;
 const MAX_MOVEMENT_SHARE = 0.0075;
@@ -18,13 +17,10 @@ const OTHER_STEP = 1.5;
 export function summarizeUnaffiliatedVoters(
   choices: readonly number[] | null | undefined, membership: readonly number[] | null | undefined,
   candidates: readonly Candidate[], data: number[][],
-): UnaffiliatedVoterStatistics | undefined {
+): VoterGroupStatistics | undefined {
   if (!choices?.length || membership?.length !== choices.length) return;
-  const player = candidates.find(candidate => candidate.is_player && VALUES.every((_, axis) => Number.isFinite(candidate.vals?.[axis])));
-  const canAnalyse = player && VALUES.every((_, axis) => Array.isArray(data[axis]) && data[axis].length === choices.length);
-  const weights = normalizedSalienceWeights();
-  const supporters = { size: 0, sums: VALUES.map(() => 0) };
-  const nearby = { size: 0, sums: VALUES.map(() => 0) };
+  const hasValues = VALUES.every((_, axis) => data[axis]?.length === choices.length);
+  const sums = VALUES.map(() => 0);
   const votes = new Map<number, number>();
   let electorate = 0;
   let participants = 0;
@@ -36,29 +32,21 @@ export function summarizeUnaffiliatedVoters(
       participants++;
       votes.set(choice, (votes.get(choice) ?? 0) + 1);
     }
-    if (canAnalyse) {
-      const values = VALUES.map((_, axis) => data[axis][voter]);
-      const sample = choice === player.id ? supporters
-        : weightedIdeologyLoss(values, player.vals, weights) < POOR_FIT_DISTANCE ** 2 ? nearby : undefined;
-      if (sample) {
-        sample.size++;
-        values.forEach((value, axis) => { sample.sums[axis] += value; });
-      }
-    }
+    if (hasValues) VALUES.forEach((_, axis) => { sums[axis] += data[axis][voter]; });
   }
   if (!electorate) return;
-  const finishSample = ({ size, sums }: typeof supporters): VoterSample => {
-    if (!size) return { size };
-    const values = {} as PoliticalValues;
-    VALUES.forEach((axis, i) => { values[axis] = sums[i] / size; });
-    return { size, values };
-  };
+  let memberValues: PoliticalValues | undefined;
+  if (hasValues && sums.every(Number.isFinite)) {
+    const average = {} as PoliticalValues;
+    VALUES.forEach((key, axis) => { average[key] = sums[axis] / electorate; });
+    memberValues = average;
+  }
   return {
     electorate,
     weight: electorate / membership.length,
     turnout: participants / electorate,
     percentages: Object.fromEntries(candidates.map(({ id, party }) => [party, 100 * (votes.get(id) ?? 0) / electorate])),
-    analysis: canAnalyse ? { supporters: finishSample(supporters), nearby: finishSample(nearby) } : undefined,
+    memberValues,
   };
 }
 

@@ -5,8 +5,7 @@ import { getGovernmentParties } from '@/lib/roleEngine';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
-import type { VoterGroupStatistics } from '@/types/game';
-import { UnaffiliatedAnalysis } from './UnaffiliatedAnalysis';
+import { UNAFFILIATED_ANALYSIS_ID, type VoterGroupStatistics } from '@/types/game';
 
 const pollColumns = 'grid gap-x-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]';
 const barColumns = 'grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]';
@@ -38,7 +37,6 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
   const government = getGovernmentParties(state);
   const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
   const playerResult = sortedResults.find(result => result.candidate.is_player);
-  const unaffiliatedAnalysis = state.unaffiliatedVoters?.analysis;
   // Widen immediately. Keep the higher ceiling until it leaves this three-poll window.
   const recentShares = state.pollingHistory
     .filter(poll => poll.week < state.currentPoll && poll.week >= state.currentPoll - 2)
@@ -47,13 +45,9 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
   const barCeiling = Math.min(100, Math.max(10, Math.ceil(peakShare / 10) * 10));
   const totalVotes = state.pollResults.reduce((sum, result) => sum + result.votes, 0);
   const turnout = totalVotes > 0 ? ((totalVotes / state.countryData.pop) * 100) : 0;
-  const voterGroups: { name: string; stats: VoterGroupStatistics; blocId?: string }[] = (state.blocStats ?? [])
+  const voterGroups: { name: string; stats: VoterGroupStatistics; blocId: string }[] = (state.blocStats ?? [])
     .map(bloc => ({ name: bloc.blocName, blocId: bloc.blocId, stats: bloc }));
-  if (state.unaffiliatedVoters) voterGroups.push({ name: 'Unaffiliated voters', stats: state.unaffiliatedVoters });
-
-  // Helper to convert bloc ID to display name
-  const convertBlocName = (id: string): string =>
-    id.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  if (state.unaffiliatedVoters) voterGroups.push({ name: 'Unaffiliated voters', blocId: UNAFFILIATED_ANALYSIS_ID, stats: state.unaffiliatedVoters });
 
   return (
     <div className="bg-slate-700 border border-slate-600 rounded-lg p-2 sm:p-3 text-white relative">
@@ -194,7 +188,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
 
                   return (
                     <div
-                      key={blocId ?? 'unaffiliated-voters'}
+                      key={blocId}
                       className={`bg-slate-800/50 border rounded-lg p-2 ${isTargeted ? 'border-yellow-500 ring-1 ring-yellow-500/50' : 'border-slate-600'}`}
                     >
                       <div className="flex items-start justify-between mb-1">
@@ -203,7 +197,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                             <div className="font-bold text-xs text-white">
                               {name}
                             </div>
-                            {blocId && <button
+                            <button
                               onClick={() => actions.setTargetedBloc(isTargeted ? null : blocId)}
                               className={`text-xs px-1.5 py-0.5 rounded transition-all ${isTargeted
                                 ? 'bg-yellow-500 text-slate-900 hover:bg-yellow-600 font-bold'
@@ -212,7 +206,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                               title={isTargeted ? 'Stop analysing this bloc' : 'Analyse this voter bloc'}
                             >
                               {isTargeted ? '✓ ANALYSING' : '+ ANALYSE'}
-                            </button>}
+                            </button>
                           </div>
                           <div className="text-xs text-slate-400 font-mono">
                             {(bloc.weight * 100).toFixed(1)}% of electorate
@@ -283,9 +277,6 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
                             );
                           })}
                       </div>
-                      {!blocId && unaffiliatedAnalysis && playerResult && (
-                        <UnaffiliatedAnalysis analysis={unaffiliatedAnalysis} platform={playerResult.candidate.vals} />
-                      )}
                     </div>
                   );
                 });
@@ -300,9 +291,12 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
             YOUR ANALYSTS SAY
           </h3>
           {/* Analyst intel panel — shown while actively targeting a bloc */}
-          {state.targetedBlocId && state.countryData.blocs && (() => {
-            const targetedBloc = state.countryData.blocs.find(b => b.id === state.targetedBlocId);
-            if (!targetedBloc) return null;
+          {(() => {
+            const unaffiliated = state.targetedBlocId === UNAFFILIATED_ANALYSIS_ID;
+            const targetedBloc = state.countryData.blocs?.find(b => b.id === state.targetedBlocId);
+            const group = voterGroups.find(row => row.blocId === state.targetedBlocId);
+            if (!unaffiliated && !targetedBloc) return null;
+            const name = group?.name ?? (unaffiliated ? 'Unaffiliated voters' : targetedBloc?.id ?? '');
 
             const weeksActive = state.targetingWeeksActive ?? 0;
 
@@ -312,7 +306,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
               return (
                 <div className="mt-2 bg-slate-800/50 border border-yellow-500/20 rounded-lg p-2">
                   <div className="text-xs text-yellow-500/80 font-mono mb-1.5 font-bold">
-                    ANALYSTS ON '{convertBlocName(targetedBloc.id).toUpperCase()}':
+                    ANALYSTS ON '{name.toUpperCase()}':
                   </div>
                   <div className="text-xs text-slate-400 font-mono italic">
                     Preparing report... {weeksUntil} week{weeksUntil !== 1 ? 's' : ''} until first findings.
@@ -327,64 +321,34 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
               );
             }
 
-            const memberValues = state.blocStats?.find(bloc => bloc.blocId === targetedBloc.id)?.memberValues;
-            if (!memberValues) {
-              return <p className="text-xs text-slate-300">The next poll will provide current bloc values.</p>;
-            }
-
-            // Reveal the first finding at week 4, then one every two weeks.
-            const allComparisons = getComparativeDescriptors(playerResult.candidate.vals, memberValues, targetedBloc.salience);
-            const revealCount = Math.min(
-              allComparisons.length,
-              1 + Math.floor((weeksActive - 4) / 2)
-            );
-            const visible = allComparisons.slice(0, revealCount);
-
-            // Next unlock info
-            const nextUnlockWeek = 4 + revealCount * 2; // approximate for display
-            const weeksUntilNext = revealCount < allComparisons.length
-              ? nextUnlockWeek - weeksActive
-              : null;
-
-            if (allComparisons.length === 0) {
-              return (
-                <div className="mt-2 bg-slate-800/50 border border-blue-500/30 rounded-lg p-2">
-                  <div className="text-xs text-blue-400 font-mono mb-1.5 font-bold">
-                    ANALYST REPORT — '{convertBlocName(targetedBloc.id).toUpperCase()}':
-                  </div>
-                  <div className="text-xs text-green-400 uppercase tracking-wide font-semibold">
-                    CLOSE TO THE BLOC AVERAGE
-                  </div>
-                </div>
-              );
-            }
+            const values = group?.stats.memberValues;
+            if (!values) return null;
+            const findings = getComparativeDescriptors(playerResult.candidate.vals, values, targetedBloc?.salience);
+            const revealCount = 1 + Math.floor((weeksActive - 4) / 2);
+            const hasPendingFindings = findings.length > revealCount;
+            const weeksUntilNext = 4 + revealCount * 2 - weeksActive;
 
             return (
               <div className="mt-2 bg-slate-800/50 border border-blue-500/30 rounded-lg p-2">
                 <div className="text-xs text-blue-400 font-mono mb-1.5 font-bold">
-                  ANALYST REPORT — '{convertBlocName(targetedBloc.id).toUpperCase()}' FINDS YOU:
+                  ANALYST REPORT — '{name.toUpperCase()}'{findings.length > 0 && ' FINDS YOU:'}
                 </div>
                 <div className="space-y-1">
-                  {visible.map((comparison, idx) => {
-                    const fontSizes = ['text-sm', 'text-xs', 'text-xs', 'text-xs', 'text-xs', 'text-xs', 'text-xs'];
-                    const fontWeights = ['font-bold', 'font-semibold', 'font-medium', 'font-normal', 'font-normal', 'font-normal', 'font-normal'];
-
-                    return (
-                      <div
-                        key={comparison.key}
-                        className={`${fontSizes[idx] ?? 'text-xs'} ${fontWeights[idx] ?? 'font-normal'} text-slate-200 uppercase tracking-wide`}
-                      >
-                        {comparison.desc}
-                      </div>
-                    );
-                  })}
+                  {findings.slice(0, revealCount).map((comparison, idx) => (
+                    <div
+                      key={comparison.key}
+                      className={`${['text-sm font-bold', 'text-xs font-semibold', 'text-xs font-medium'][idx] ?? 'text-xs'} text-slate-200 uppercase tracking-wide`}
+                    >
+                      {comparison.desc}
+                    </div>
+                  ))}
                 </div>
-                {weeksUntilNext !== null && weeksUntilNext > 0 && (
+                {hasPendingFindings && (
                   <div className="text-[10px] text-slate-500 font-mono mt-1.5 italic">
                     Further findings in {weeksUntilNext} week{weeksUntilNext !== 1 ? 's' : ''}.
                   </div>
                 )}
-                {revealCount >= allComparisons.length && (
+                {!hasPendingFindings && (
                   <div className="text-[10px] text-green-600/70 font-mono mt-1.5 italic">
                     Full analysis complete.
                   </div>
@@ -397,7 +361,7 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
       {sortedResults.some(result => result.candidate.is_player) && (
         <div className="mt-3 flex flex-wrap gap-3">
           <button type="button" className="campaign-secondary" disabled={!canViewGraph} onClick={() => onViewGraph('Ideology map')}>View ideology map</button>
-          {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && (
+          {(state.targetingWeeksActive ?? 0) >= 4 && state.targetedBlocId && state.targetedBlocId !== UNAFFILIATED_ANALYSIS_ID && (
             <button type="button" className="campaign-secondary" onClick={() => onViewGraph('Voter blocs')}>View analysed bloc graph</button>
           )}
         </div>

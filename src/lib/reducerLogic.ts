@@ -1,3 +1,4 @@
+import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
@@ -392,15 +393,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let updatedTargetingStartWeek = state.targetingStartWeek ?? null;
   let updatedTargetingWeeksActive = state.targetingWeeksActive ?? 0;
 
-  if (updatedTargetedBlocId && countryDataAfterTrend.blocs) {
-    const targetedBloc = countryDataAfterTrend.blocs.find(b => b.id === updatedTargetedBlocId);
-    if (targetedBloc) {
-      const playerCandidate = candidates.find(c => c.is_player);
-      if (playerCandidate) {
-        // Increment the counter each poll while actively targeting
-        updatedTargetingWeeksActive += 1;
-      }
-    }
+  if (updatedTargetedBlocId && candidates.some(candidate => candidate.is_player)
+    && (updatedTargetedBlocId === UNAFFILIATED_ANALYSIS_ID
+      ? !!unaffiliatedVoters?.memberValues
+      : countryDataAfterTrend.blocs?.some(bloc => bloc.id === updatedTargetedBlocId))) {
+    updatedTargetingWeeksActive += 1;
   }
   // --- END: Apply bloc targeting ideology shift ---
 
