@@ -30,9 +30,9 @@ import {
 
 import { pickLaunchPlace } from '@/lib/places';
 import { findEntrantPlatform, minimumEntrantReach, MIN_ENTRANT_SHARE, normalizedSalienceWeights, POOR_FIT_DISTANCE, weightedIdeologyLoss } from '@/lib/partyPlatform';
-import { BLOC_REVIEW_INTERVAL, reviewBlocMembership, summarizeBlocMemberValues } from '@/lib/voterBlocs';
+import { advanceBlocReferences, BLOC_REVIEW_INTERVAL, reviewBlocMembership, summarizeBlocMemberValues, summarizeUnaffiliatedVoters } from '@/lib/voterBlocs';
 import { advanceAttachment, advanceOpening, attachedParty, attachmentStrength, hasDurableOpening, OPENING_WEEKS, transferAttachments, type PartyLoyalty } from '@/lib/voterMemory';
-import type { BlocAnchors, BlocStatistics } from '@/types/game';
+import type { BlocAnchors, BlocReferences, BlocStatistics, UnaffiliatedVoterStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
 
@@ -1138,12 +1138,14 @@ let highestCandidateId = 0;
 // Track each voter's bloc assignment (index into country.blocs), -1 for independents
 let VOTER_BLOC_IDS: number[] | null = null;
 let VOTER_BLOC_INTENTIONS: number[] | null = null;
+let voterBlocOrigins: number[] | null = null;
 
 export interface EngineState {
   lastChoices: number[] | null;
   initialChoices: number[] | null;
   voterBlocIds: number[] | null;
   voterBlocIntentions?: number[] | null;
+  voterBlocOrigins?: number[] | null;
   voterAttachments?: number[] | null;
   openingStreaks?: number[] | null;
   initialPartyNames?: Record<number, string>;
@@ -1156,6 +1158,7 @@ export function getEngineState(): EngineState {
     initialChoices: INITIAL_CHOICES,
     voterBlocIds: VOTER_BLOC_IDS,
     voterBlocIntentions: VOTER_BLOC_INTENTIONS,
+    voterBlocOrigins,
     voterAttachments,
     openingStreaks,
     initialPartyNames,
@@ -1168,6 +1171,7 @@ export function setEngineState(state: EngineState): void {
   INITIAL_CHOICES = state.initialChoices;
   VOTER_BLOC_IDS = state.voterBlocIds;
   VOTER_BLOC_INTENTIONS = state.voterBlocIntentions ?? null;
+  voterBlocOrigins = state.voterBlocOrigins ?? null;
   const validVoterMemory = (values?: number[] | null): values is number[] => Array.isArray(values) && values.length === LAST_CHOICES?.length
     && values.every(value => Number.isSafeInteger(value) && value >= 0);
   voterAttachments = validVoterMemory(state.voterAttachments) && state.voterAttachments.every(value => attachmentStrength(value) <= 100) ? state.voterAttachments
@@ -1197,6 +1201,7 @@ export function resetEngineState(): void {
   INITIAL_CHOICES = null;
   VOTER_BLOC_IDS = null;
   VOTER_BLOC_INTENTIONS = null;
+  voterBlocOrigins = null;
   initialPartyNames = {};
   highestCandidateId = 0;
 }
@@ -1215,12 +1220,20 @@ export function partySupporterValues(data: number[][] | undefined, country: Coun
     voter => LAST_CHOICES?.[voter] === partyId);
 }
 
-export function refreshVoterBlocs(data: number[][], country: Country, anchors: BlocAnchors | undefined, poll: number): Country {
-  if (!country.blocs?.length || !anchors) return country;
-  const update = reviewBlocMembership(data, country.blocs, anchors, VOTER_BLOC_IDS, VOTER_BLOC_INTENTIONS, poll % BLOC_REVIEW_INTERVAL === 0);
+export function refreshVoterBlocs(
+  data: number[][], country: Country, anchors: BlocAnchors | undefined, week: number, references?: BlocReferences,
+) {
+  if (!country.blocs?.length || !anchors) return { country, references };
+  const review = week % BLOC_REVIEW_INTERVAL === 0;
+  const update = reviewBlocMembership(data, country.blocs, references ?? anchors,
+    VOTER_BLOC_IDS, VOTER_BLOC_INTENTIONS, review, voterBlocOrigins);
   VOTER_BLOC_IDS = update.membership;
   VOTER_BLOC_INTENTIONS = update.intentions;
-  return { ...country, blocs: update.blocs };
+  voterBlocOrigins = update.recentOrigins;
+  return {
+    country: { ...country, blocs: update.blocs },
+    references: review ? advanceBlocReferences(data, country, anchors, references, update.membership, update.recentOrigins) : references,
+  };
 }
 
 function ensureLastChoices(length: number): void {
@@ -1311,6 +1324,7 @@ export function generateVotingData(country: Country): number[][] {
   // Prepare bloc assignment memory
   VOTER_BLOC_IDS = new Array(pop).fill(-1);
   VOTER_BLOC_INTENTIONS = null;
+  voterBlocOrigins = null;
 
   const countryMeans = new Array(axisCount);
   for (let a = 0; a < axisCount; a++) {
@@ -1643,6 +1657,7 @@ export function conductPoll(
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
+  unaffiliatedVoters?: UnaffiliatedVoterStatistics;
   signals: AmbientSignals;
 } {
   // Reset results for this poll
@@ -1824,7 +1839,8 @@ export function conductPoll(
     }
   }
 
-  return { results, blocStats, signals: voterDynamics.signals };
+  const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
+  return { results, blocStats, unaffiliatedVoters, signals: voterDynamics.signals };
 }
 
 // Helper to initialize electorate once at game start
@@ -2495,7 +2511,7 @@ export function checkForNewPartyFormation(
       ? [{ bloc, profile, index, voters, electorate }] : [];
   }).sort((a, b) => b.voters.length - a.voters.length);
   const leading = opportunities[0];
-  if (!leading || Math.random() >= 0.03 + leading.bloc.weight * 0.05) return { news };
+  if (!leading || Math.random() >= 0.0075 + leading.bloc.weight * 0.0125) return { news };
   let plan;
   for (const opening of opportunities) {
     const members = opening.voters.map(voter => votingData.map(row => row[voter]));

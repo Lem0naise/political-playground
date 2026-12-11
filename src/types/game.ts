@@ -105,6 +105,11 @@ export interface BlocAnchors {
   byBloc: Record<string, PoliticalValues>;
 }
 
+export interface BlocReferences extends BlocAnchors {
+  observedMood: PoliticalValues;
+  localDisplacements: Record<string, PoliticalValues>;
+}
+
 export interface Country {
   pop: number;
   vals: PoliticalValues;
@@ -208,19 +213,31 @@ export interface PlayerPartyPolitics {
   recentApproaches?: { partyId: number; week: number }[];
 }
 
-export interface BlocStatistics {
+export interface VoterGroupStatistics {
+  weight: number;
+  percentages: Record<string, number>; // party name -> share of all group members, as a percentage
+  turnout: number; // share of group members who voted (0–1)
+  electorate?: number; // total members, including abstainers
+}
+
+export interface VoterSample {
+  size: number;
+  values?: PoliticalValues;
+}
+
+export interface UnaffiliatedVoterStatistics extends VoterGroupStatistics {
+  analysis?: { supporters: VoterSample; nearby: VoterSample };
+}
+
+export interface BlocStatistics extends VoterGroupStatistics {
   week?: number;
   blocId: string;
   blocName: string;
   size: number;
-  weight: number;
-  percentages: Record<string, number>; // party name -> share of all bloc members, as a percentage
   leadingParty: string;
   leadingPercentage: number;
-  turnout: number; // actual turnout rate for this bloc (0-1)
   expectedVoters: number; // expected voters based on weight
   actualVoters: number; // actual voters who participated
-  electorate?: number; // total members, including abstainers
   memberValues?: PoliticalValues; // mean ballot positions of all current members
   poorFitShare?: number; // fraction of members far from every party's platform
 }
@@ -438,6 +455,7 @@ export interface GameState {
   country: string;
   countryData: Country;
   blocAnchors?: BlocAnchors;
+  blocReferences?: BlocReferences;
   partyList: string;
   candidates: Candidate[];
   playerCandidate: Candidate | null;
@@ -479,6 +497,7 @@ export interface GameState {
   /** National axis values at campaign launch, for the "public mood has moved" readout. */
   initialMoodValues?: PoliticalValues;
   blocStats?: BlocStatistics[];
+  unaffiliatedVoters?: UnaffiliatedVoterStatistics;
   previousBlocStats?: BlocStatistics[];
   initialBlocStats?: BlocStatistics[];
   blocStatsHistory?: BlocStatistics[][];

@@ -271,13 +271,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }));
 
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
-      const countryData = refreshVoterBlocs(votingData, state.countryData, blocAnchors, 1);
+      const { country: countryData, references: blocReferences } = refreshVoterBlocs(
+        votingData, state.countryData, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, 1), state.blocReferences,
+      );
       const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingData, countryData);
       for (const candidate of candidates) {
         if (!candidate.is_player) advanceIdeologyEffects(candidate);
       }
       const approvalEffects = advancePartyApproval(candidates, state);
-      const { results, blocStats } = conductPoll(
+      const { results, blocStats, unaffiliatedVoters } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout
       );
 
@@ -304,6 +306,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         phase: 'campaign',
         countryData,
         blocAnchors,
+        blocReferences,
         votingData,
         candidates,
         playerCandidate: candidates.find(candidate => candidate.is_player) ?? state.playerCandidate,
@@ -325,6 +328,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           ? state.nextTrendPoll
           : scheduleNextTrendPoll(1),
         blocStats,
+        unaffiliatedVoters,
         previousBlocStats: blocStats,
         initialBlocStats: blocStats,
         blocStatsHistory: blocStats ? [blocStats] : [],

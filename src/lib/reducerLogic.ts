@@ -358,10 +358,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   }
 
   const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
-  const countryDataAfterTrend = refreshVoterBlocs(votingDataRef, {
+  const { country: countryDataAfterTrend, references: blocReferences } = refreshVoterBlocs(votingDataRef, {
     ...state.countryData,
     vals: updatedCountryValues,
-  }, blocAnchors, nextPollNum);
+  }, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, nextPollNum), state.blocReferences);
 
   const policy = getCampaignPolicy(state.pendingPolicyId);
   const announcingParty = policy ? candidates.find(party => party.is_player) : undefined;
@@ -378,7 +378,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   candidates.forEach(advanceIdeologyEffects);
 
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
-  const { results: newResults, blocStats: newBlocStats, signals } = conductPoll(
+  const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
   );
@@ -1350,10 +1350,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     playerEventNews: [],
     countryData: countryDataAfterTrend,
     blocAnchors,
+    blocReferences,
     activeTrend: activeTrends,
     trendHistory,
     nextTrendPoll,
     blocStats: newBlocStats,
+    unaffiliatedVoters,
     previousBlocStats: state.blocStats,
     blocStatsHistory: updatedBlocStatsHistory,
     postElectionStats,

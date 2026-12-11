@@ -1,7 +1,8 @@
 import {
-  allocateCoalitionCabinet, assessPackage, assessPartner, assignCabinetPackage,
-  buildCabinetCounteroffer, buildCabinetOffer, fillCabinet, formationApprovalImpact, isValidPackage,
+  allocateCoalitionCabinet, assessPackage, assignCabinetPackage,
+  buildCabinetCounteroffer, fillCabinet, formationApprovalImpact, isValidPackage,
 } from '@/lib/coalitionEngine';
+import { planAiCoalition } from '@/lib/coalitionPlanner';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
@@ -191,35 +192,16 @@ function rejectionDetail(partner: Candidate, terms: ReturnType<typeof assessPack
     : `${partner.party} said the package gave it too little influence for the votes it brings.`;
 }
 
-function chooseAiOffer(state: GameState, coalition: CoalitionState, approachesLeft: number) {
-  const prospects = coalition.availablePartners.flatMap(partner => {
-    const fit = assessPartner(coalition, partner, state.pollResults);
-    if (!fit.canApproach) return [];
-    const positions = buildCabinetOffer(coalition, partner, state.pollResults);
-    if (!positions) return [];
-    const terms = assessPackage(coalition, partner, state.pollResults, positions);
-    return [{ partner, positions, terms, plausible: !!partner.is_player || terms.acceptable }];
-  }).sort((a, b) => b.terms.rank - a.terms.rank);
-  const likelyDeals = prospects.filter(prospect => prospect.plausible);
-  const byVotes = [...likelyDeals].sort((a, b) => b.terms.partnerShare - a.terms.partnerShare);
-  // Prefer a route to a majority but allow talks even if that route is uncertain.
-  const majorityRoute = likelyDeals.find(prospect => byVotes
-    .filter(other => other.partner.id !== prospect.partner.id).slice(0, approachesLeft - 1)
-    .reduce((share, other) => share + other.terms.partnerShare, prospect.terms.combinedShare) > MAJORITY_THRESHOLD);
-  return majorityRoute ?? likelyDeals[0] ?? prospects[0];
-}
-
 function advanceAiTalks(state: GameState, coalition: CoalitionState, now: number) {
   if (coalition.isPlayerLead || coalition.offer) return coalition;
   const approachesLeft = MAX_AI_APPROACHES - coalition.approaches;
-  const proposal = approachesLeft > 0 ? chooseAiOffer(state, coalition, approachesLeft) : undefined;
+  const proposal = planAiCoalition(coalition, state.pollResults, approachesLeft);
   if (!proposal) return coalition.minorityMandate ? finish(state, coalition, true) : failedMandate(state, coalition);
-  const { partner, positions, terms } = proposal;
+  const { partner, positions } = proposal;
   const offer = { partnerId: partner.id, positions, final: false };
   return queueReview(state, { ...coalition, approaches: coalition.approaches + 1 }, offer,
-    partner.is_player ? 'offer' : terms.acceptable ? 'accepted' : 'declined',
-    partner.is_player ? 'The party has sent you a cabinet package.' : terms.acceptable
-      ? 'The parties reached agreement on the distribution of ministries.' : rejectionDetail(partner, terms),
+    partner.is_player ? 'offer' : 'accepted',
+    partner.is_player ? 'The party has sent you a cabinet package.' : 'The parties reached agreement on the distribution of ministries.',
     now, `${coalition.coalitionPartners[0].party} opens talks with ${partner.party}`);
 }
 

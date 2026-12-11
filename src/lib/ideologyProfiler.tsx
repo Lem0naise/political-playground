@@ -208,7 +208,8 @@ export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 
 export function getComparativeDescriptors(
   playerVals: number[],
   blocCenter: PoliticalValues,
-  blocSalience?: Partial<PoliticalValues>
+  blocSalience?: Partial<PoliticalValues>,
+  minimumGap = 20,
 ): Array<{ key: string; desc: string; distance: number; weightedDistance: number }> {
   const comparisons: Array<{ key: string; desc: string; distance: number; weightedDistance: number }> = [];
 
@@ -225,7 +226,7 @@ export function getComparativeDescriptors(
 
     // Lower the minimum gap threshold for high-salience axes so important
     // mismatches aren't silently filtered out.
-    const threshold = 20 / Math.sqrt(salience);
+    const threshold = minimumGap / Math.sqrt(salience);
     if (absDistance < threshold) return;
 
     const comparative = COMPARATIVE_DESCRIPTORS[key];

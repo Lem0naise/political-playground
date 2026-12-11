@@ -28,11 +28,12 @@ interface CampaignCheckpoint {
 }
 
 type StoredEngineState = Omit<SaveGame['engineState'], 'lastChoices' | 'initialChoices' | 'voterBlocIds' | 'voterBlocIntentions'
-  | 'voterAttachments' | 'openingStreaks'> & {
+  | 'voterBlocOrigins' | 'voterAttachments' | 'openingStreaks'> & {
   lastChoices: Float64Array | null;
   initialChoices: Float64Array | null;
   voterBlocIds: Float64Array | null;
   voterBlocIntentions: Float64Array | null;
+  voterBlocOrigins?: Float64Array | null;
   voterAttachments?: Float64Array | null;
   openingStreaks?: Float64Array | null;
 };
@@ -109,6 +110,7 @@ export async function readCampaign(id: string): Promise<CampaignCheckpoint | und
       initialChoices: unpack(engineState.initialChoices),
       voterBlocIds: unpack(engineState.voterBlocIds),
       voterBlocIntentions: unpack(engineState.voterBlocIntentions),
+      voterBlocOrigins: unpack(engineState.voterBlocOrigins),
       voterAttachments: unpack(engineState.voterAttachments),
       openingStreaks: unpack(engineState.openingStreaks),
     },
@@ -149,6 +151,7 @@ export async function writeCampaign(summary: CampaignSummary, save: SaveGame, wr
           initialChoices: pack(engine.initialChoices),
           voterBlocIds: pack(engine.voterBlocIds),
           voterBlocIntentions: pack(engine.voterBlocIntentions),
+          voterBlocOrigins: pack(engine.voterBlocOrigins),
           voterAttachments: pack(engine.voterAttachments),
           openingStreaks: pack(engine.openingStreaks),
         },

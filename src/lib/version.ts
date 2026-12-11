@@ -9,6 +9,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.4.0',
     date: '2026-12-06',
     changes: [
+      'AI parties check whether a whole coalition can agree on policy and cabinet posts before opening majority talks.',
+      'Bloc profiles adjust gradually to lasting changes while voters can still move between blocs or become unaffiliated.',
+      'The bloc panel shows turnout and party support among unaffiliated voters.',
+      'The unaffiliated voter report compares your supporters and nearby voters with your platform.',
+      'New parties form less often, even when a bloc has a lasting gap in representation.',
       'Voters remember parties through short spells of abstention. New parties need a durable opening and take more varied positions on secondary issues.',
       'Snap elections give parties four weeks to campaign, and walkouts show the caretaker transition before the next poll.',
       'A governing leader who survives a public leadership challenge costs the government a little approval.',
