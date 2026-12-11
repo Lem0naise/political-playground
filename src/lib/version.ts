@@ -6,14 +6,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.6.0',
+    date: '2026-12-11',
+    changes: [
+      'Unaffiliated voters use the regular four-week analyst report, based on the average views of all their members.',
+      'The homepage shows elections played in the last seven days, and election results link to Discord.',
+    ],
+  },
+  {
     version: '5.5.0',
     date: '2026-12-11',
     changes: [
-      'The homepage shows elections played in the last seven days, and election results link to Discord.',
       'The news feed highlights sustained polling gains and losses, shows the figures, and names the actual head of government.',
       'AI parties check whether a whole coalition can agree on policy and cabinet posts before opening majority talks.',
       'Bloc profiles adjust gradually to lasting changes while voters can still move between blocs or become unaffiliated.',
-      'The bloc panel shows turnout and support among unaffiliated voters. The regular analyst panel compares your platform with the average views of all unaffiliated voters.',
+      'The bloc panel shows turnout and support among unaffiliated voters. Its analyst report compares your platform with supporters and nearby non-supporters.',
       'New parties form less often. They need a lasting gap in representation and take more varied positions on secondary issues.',
       'Voters remember parties through short spells of abstention.',
       'Snap elections give parties four weeks to campaign, and walkouts show the caretaker transition before the next poll.',
