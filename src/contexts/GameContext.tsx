@@ -47,6 +47,10 @@ import {
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
+import { assignVoterDistricts } from '@/lib/gameEngine';
+import { availableElectionModes, isDistrictMode } from '@/lib/districts';
+import { mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
+import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { Country, PartyPreset } from '@/types/game';
@@ -70,6 +74,7 @@ interface GameContextType {
   autosaveStatus: AutosaveStatus;
   actions: {
     setCountry: (country: string, countryData: Country, totalPolls: number) => void;
+    setElectoralMode: (mode: ElectionMode) => void;
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
     startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
@@ -93,6 +98,7 @@ interface GameContextType {
 
 type GameAction =
   | { type: 'SET_COUNTRY'; payload: { country: string; countryData: Country; totalPolls: number } }
+  | { type: 'SET_ELECTORAL_MODE'; payload: { mode: ElectionMode } }
   | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: PartyPreset[] } }
   | { type: 'START_CAMPAIGN'; candidateId?: number }
   | { type: 'NEXT_POLL' }
@@ -146,7 +152,8 @@ const initialState: GameState = {
   recentStoryIds: [],
   lastEventWeek: 0,
   pendingEventContext: null,
-  weeksInGovernment: 0
+  weeksInGovernment: 0,
+  electoralSystem: { mode: 'national-pr' },
 };
 
 function reduceGame(state: GameState, action: GameAction): GameState {
@@ -205,6 +212,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
       return {
         ...initialState,
+        electoralSystem: { mode: 'national-pr' },
         eventVariables: state.eventVariables,
         country: action.payload.country,
         countryData: action.payload.countryData,
@@ -212,6 +220,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         totalPolls: action.payload.totalPolls,
         phase: 'party-selection',
       };
+
+    case 'SET_ELECTORAL_MODE': {
+      if (!availableElectionModes(state.country).includes(action.payload.mode)) return state;
+      if (state.phase !== 'setup' && state.phase !== 'party-selection' && state.phase !== 'player-selection'
+        && state.phase !== 'partyMerging') return state;
+      return { ...state, electoralSystem: { mode: action.payload.mode } };
+    }
 
     case 'SET_PARTY_LIST': {
       if (!state.country || action.payload.parties.length === 0) return state;
@@ -271,6 +286,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         is_player: candidate.id === playerId,
       }));
 
+      if (isDistrictMode(state.electoralSystem?.mode)) assignVoterDistricts(state.country, state.countryData);
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
       const { country: countryData, references: blocReferences } = refreshVoterBlocs(
         votingData, state.countryData, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, 1), state.blocReferences,
@@ -323,6 +339,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         // Keep any government-formation headlines queued by CONTINUE_CAMPAIGN.
         politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
+        districtResults: undefined,
         activeTrend: state.activeTrend !== undefined ? state.activeTrend : [],
         trendHistory: state.trendHistory || [],
         nextTrendPoll: state.nextTrendPoll !== null && state.nextTrendPoll !== undefined
@@ -632,7 +649,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         candidates: seedMissingPartyApproval(state.candidates, state),
         incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
         incumbentCabinet: coalition.cabinetAllocations,
-        governmentMandate: Object.fromEntries(state.pollResults.map(row => [row.candidate.party, row.percentage])),
+        governmentMandate: mandateScores(state.pollResults),
         coalitionTension: undefined, confidenceSupport: undefined,
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
@@ -661,7 +678,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentParties = newGovCandidates.map(p => p.party);
       } else if (state.pollResults.length > 0) {
         // Find single winner
-        const winner = [...state.pollResults].sort((a, b) => b.percentage - a.percentage)[0];
+        const winner = sortResultsByMandate(state.pollResults)[0];
         newGovCandidates = [winner.candidate];
         governmentParties = [winner.candidate.party];
       }
@@ -671,6 +688,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       currentPollResults.forEach(r => {
         initialPolls[r.candidate.party] = r.percentage;
       });
+      const initialMandate = mandateScores(currentPollResults);
 
       // Generate Government Formation News
       const govNews: string[] = [];
@@ -790,7 +808,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         incumbentGovernment: governmentParties,
         incumbentCabinet: isCoalition ? state.coalitionState?.cabinetAllocations
           : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
-        governmentMandate: initialPolls,
+        governmentMandate: initialMandate,
+        districtResults: undefined,
         coalitionTension: undefined, confidenceSupport: undefined,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,
@@ -974,6 +993,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setCountry: useCallback((country: string, countryData: Country, totalPolls: number) => {
       if (stateRef.current.country !== country) resetEngineState();
       apply({ type: 'SET_COUNTRY', payload: { country, countryData, totalPolls } });
+    }, [apply]),
+
+    setElectoralMode: useCallback((mode: ElectionMode) => {
+      apply({ type: 'SET_ELECTORAL_MODE', payload: { mode } });
     }, [apply]),
 
     setPartyList: useCallback((partyList: string, parties: PartyPreset[]) => {

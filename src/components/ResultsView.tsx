@@ -6,6 +6,9 @@ import { formatVotes } from '@/lib/gameEngine';
 import { getIdeologyProfile, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAJORITY_THRESHOLD } from '@/types/game';
+import { mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
+import { ELECTION_MODE_LABELS, isDistrictMode } from '@/lib/districts';
+import DistrictResultsPanel from './DistrictResultsPanel';
 import CabinetView from './CabinetView';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import VoterFlowSankey from './VoterFlowSankey';
@@ -35,6 +38,8 @@ export default function ResultsView() {
   </div>;
 
   const ranked = [...pollResults].sort((a, b) => b.percentage - a.percentage);
+  const mandateRanked = sortResultsByMandate(pollResults);
+  const districtMode = isDistrictMode(state.electoralSystem?.mode);
   const totalVotes = ranked.reduce((sum, result) => sum + result.votes, 0);
   const turnout = state.countryData.pop ? totalVotes / state.countryData.pop * 100 : 0;
   const scale = state.countryData.scale;
@@ -52,7 +57,7 @@ export default function ResultsView() {
 
   const playerResult = ranked.find(result => result.candidate.is_player);
   const coalition = state.coalitionState?.negotiationPhase === 'complete' ? state.coalitionState : undefined;
-  const needsTalks = !coalition && ranked[0].percentage <= MAJORITY_THRESHOLD;
+  const needsTalks = !coalition && mandateShareForParties(pollResults, [mandateRanked[0]?.candidate.party ?? '']) <= MAJORITY_THRESHOLD;
   const outgoing = state.incumbentGovernment ?? [];
   const incomingLead = coalition?.coalitionPartners[0];
   const shares = Object.fromEntries(ranked.map(result => [result.candidate.party, result.percentage]));
@@ -91,7 +96,7 @@ export default function ResultsView() {
           <h1 className="campaign-status text-2xl font-bold text-yellow-400 sm:text-3xl">
             {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}
           </h1>
-          <p className="mt-1 text-slate-300">{state.country} · {campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll))}</p>
+          <p className="mt-1 text-slate-300">{state.country} · {campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll))} · {ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr']}</p>
           <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} />
           {outgoing.length > 0 && <p className="text-xs text-slate-400">Outgoing government in white</p>}
           <p className="mt-2 text-sm">{turnout.toFixed(1)}% turnout · {formatVotes(totalVotes, scale)} votes cast</p>
@@ -107,11 +112,13 @@ export default function ResultsView() {
           )}
         </section>
 
+        {districtMode && <DistrictResultsPanel state={state} />}
+
         {coalition && incomingLead && <section className={panel} aria-label="Incoming government">
           <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={incomingLead}
             candidates={state.candidates} headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)} />
           <p className="mt-2 text-sm text-slate-300">
-            {coalition.currentCoalitionPercentage.toFixed(1)}% combined vote share · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
+            {coalition.currentCoalitionPercentage.toFixed(1)}% combined {districtMode ? 'seats' : 'vote share'} · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
           </p>
           <p className="mt-2 text-sm font-semibold">Coalition ideology</p>
           {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, shares), 'inline')}
@@ -131,11 +138,12 @@ export default function ResultsView() {
                 <th scope="col" className="px-1">#</th><th scope="col" className="px-1">Party</th>
                 {sort === 'swing' && <th scope="col" className="px-1 text-right">Opening</th>}
                 <th scope="col" className="px-1 text-right">Final</th>
+                {districtMode && <th scope="col" className="px-1 text-right">Seats</th>}
                 <th scope="col" className="px-1 text-right">Votes</th>
                 <th scope="col" className="px-1 text-right">Swing</th>
               </tr></thead>
               <tbody>
-                {standings.map(({ candidate, rank, percentage, votes, opening, swing }) => {
+                {standings.map(({ candidate, rank, percentage, seats, votes, opening, swing }) => {
                   const inGovernment = outgoing.includes(candidate.party);
                   const colour = candidate.is_player ? 'bg-yellow-900/35 text-yellow-100' : inGovernment ? 'bg-slate-600/60' : 'bg-slate-700/25';
                   return <tr className={colour} key={candidate.id}>
@@ -146,6 +154,7 @@ export default function ResultsView() {
                     </th>
                     {sort === 'swing' && <td className="px-1 text-right font-mono">{opening === undefined ? 'New' : `${opening.toFixed(1)}%`}</td>}
                     <td className="px-1 text-right font-mono">{percentage.toFixed(1)}%</td>
+                    {districtMode && <td className="px-1 text-right font-mono">{seats ?? 0}</td>}
                     <td className="px-1 text-right font-mono">{formattedVotes.format(votes)}</td>
                     <td className={`whitespace-nowrap px-1 text-right font-mono ${swing >= 0.05 ? 'text-green-300' : swing <= -0.05 ? 'text-red-300' : ''}`}>{Math.abs(swing) < 0.05 ? '—' : points(swing)}</td>
                   </tr>;

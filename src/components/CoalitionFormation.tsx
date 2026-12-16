@@ -10,6 +10,8 @@ import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyPro
 import { formatCabinetPosition, getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { getElectionWeek } from '@/lib/snapElection';
 import { MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionState, type PollResult } from '@/types/game';
+import { isDistrictMode } from '@/lib/districts';
+import { mandateScores } from '@/lib/electoralSystems';
 import CabinetView from './CabinetView';
 
 const panel = 'campaign-board rounded-xl p-4 sm:p-5';
@@ -19,6 +21,8 @@ const secondary = `${button} border border-slate-600 bg-slate-700 text-slate-100
 
 function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionState; pollResults: PollResult[] }) {
   const percentages = Object.fromEntries(pollResults.map(result => [result.candidate.party, result.percentage]));
+  const districtMode = pollResults.some(result => result.seats !== undefined);
+  const mandate = mandateScores(pollResults);
   const ideology = calculateWeightedIdeology(coalition.coalitionPartners, percentages);
   const current = coalition.currentCoalitionPercentage;
   const majorityGap = (MAJORITY_THRESHOLD + 0.1 - current).toFixed(1);
@@ -29,11 +33,11 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
           <strong className="text-3xl font-bold tabular-nums text-white">{current.toFixed(1)}%</strong>
         </div>
         <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured'
-          : coalition.minorityMandate ? 'Minority government permitted' : `${majorityGap} percentage points needed for 50.1%`}</p>
+          : coalition.minorityMandate ? 'Minority government permitted' : `${majorityGap} percentage points needed for 50.1% of ${districtMode ? 'seats' : 'votes'}`}</p>
       </div>
       <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
-          <div key={party.id} style={{ width: `${percentages[party.party] ?? 0}%`, backgroundColor: party.colour }} />
+          <div key={party.id} style={{ width: `${mandate[party.party] ?? 0}%`, backgroundColor: party.colour }} />
         ))}
         <div className="absolute inset-y-0 left-1/2 w-px bg-white" />
       </div>
@@ -41,7 +45,7 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
         {coalition.coalitionPartners.map(party => (
           <span key={party.id} className="inline-flex items-center gap-2">
             <span className="size-2 rounded-full" style={{ backgroundColor: party.colour }} />
-            {party.party} · {(percentages[party.party] ?? 0).toFixed(1)}%
+            {party.party} · {(percentages[party.party] ?? 0).toFixed(1)}%{districtMode ? ` votes · ${(mandate[party.party] ?? 0).toFixed(1)}% seats` : ''}
           </span>
         ))}
       </div>
@@ -215,7 +219,7 @@ export default function CoalitionFormation() {
             <h1 className="campaign-status text-2xl font-bold sm:text-4xl">
               {hasMajority ? 'Coalition Government Formed' : 'Minority Government'}
             </h1>
-            <p className="mt-2 text-slate-300">{lead.party} leads with {coalition.currentCoalitionPercentage.toFixed(1)}% combined support.</p>
+            <p className="mt-2 text-slate-300">{lead.party} leads with {coalition.currentCoalitionPercentage.toFixed(1)}% combined {isDistrictMode(state.electoralSystem?.mode) ? 'seats' : 'support'}.</p>
             {latest?.detail && <p className="mt-2 text-sm text-slate-300">{latest.detail}</p>}
           </header>
           <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={lead} candidates={state.candidates}

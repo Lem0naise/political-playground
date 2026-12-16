@@ -63,6 +63,10 @@ See [Campaign maintenance](docs/campaign-maintenance.md) for dates and polling g
 3. **Preserve the reporting context.** Story variables are fixed at spawn. The climax uses the same story context as the earlier beats, and `RunningStory.coverage` supplies the modal's recap. Role comes from the live incumbent parties. Choices can override `text` with `governmentText` or `oppositionText` and affect approval separately from standing.
 4. **Assemble coverage in `buildWeeklyFeed`.** Give items stable IDs and a factual `detail` where available. The newsroom sorts by priority then source group, deduplicates headlines, tops up sparse weeks with standings, and caps the feed at `MAX_FEED_ITEMS`. Use the assigned paper in both headlines and decision modals so outlet identity stays consistent. `GameProvider` loads the event, story, and party-name decks into module caches. Saves carry the active game and story state and use the shipped decks for definitions.
 
+## District elections
+
+Belgium, Israel and Singapore support `district-fptp` and `district-pr` in addition to the default `national-pr` mode. See [docs/district-elections.md](docs/district-elections.md) and [electoralSystems.ts](src/lib/electoralSystems.ts). Bloc-conditioned voter assignments live in `VOTER_DISTRICTS` engine memory and are saved with the campaign. Majority and coalition checks must go through `mandateShareForParties`/`mandateShareForCandidate`/`mandateScores` rather than reading `percentage` directly, so seat-based modes work consistently.
+
 ## Editing game data
 
 Use `npm run validate:data` after edits. The validator checks structural and cross-file constraints. Read the affected content in-game to check grammar, balance, and timing.

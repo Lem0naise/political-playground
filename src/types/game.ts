@@ -1,4 +1,5 @@
 import type { LocalElectionsState } from './localElections';
+import type { DistrictElectionResult, ElectionMode } from './districts';
 export interface PoliticalValues {
   prog_cons: number;     // Progressive(-) to Conservative(+)
   nat_glob: number;      // Nationalist(-) to Globalist(+)
@@ -156,6 +157,12 @@ export interface PollResult {
   votes: number;
   percentage: number;
   change?: number;
+  /** Seats won under a district electoral system. Absent for national vote-share elections. */
+  seats?: number;
+}
+
+export interface ElectoralSystemState {
+  mode: ElectionMode;
 }
 
 export interface GovernmentTenure {
@@ -474,6 +481,8 @@ export interface GameState {
   governmentTenures?: GovernmentTenure[];
   plannedLeaderRetirement?: { partyId: number; leader: string };
   localElections?: LocalElectionsState;
+  electoralSystem?: ElectoralSystemState;
+  districtResults?: DistrictElectionResult;
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
   pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][]; term?: number; startWeek?: number }[];
@@ -556,6 +565,9 @@ export interface CoalitionReview {
 export interface CoalitionState {
   coalitionPartners: Candidate[];
   currentCoalitionPercentage: number;
+  /** Combined vote share is used for majority tests in national PR; seat share in district modes. */
+  currentCoalitionSeats?: number;
+  totalSeats?: number;
   availablePartners: Candidate[];
   cabinetAllocations: Record<string, string[]>;
   isPlayerLead: boolean;

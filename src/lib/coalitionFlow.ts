@@ -7,6 +7,7 @@ import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
 import { APPROVAL_START, MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
+import { mandateScores, mandateShareForCandidate, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
 const MAX_AI_APPROACHES = 4;
 const REVIEW_TIME = 1100;
@@ -21,10 +22,11 @@ export type CoalitionCommand =
 
 function rankedResults(state: GameState) {
   const live = new Map(state.candidates.map(candidate => [candidate.id, candidate]));
-  return state.pollResults.flatMap(result => {
+  const results = state.pollResults.flatMap(result => {
     const candidate = live.get(result.candidate.id);
     return candidate?.party === result.candidate.party ? [{ ...result, candidate }] : [];
-  }).sort((a, b) => b.percentage - a.percentage);
+  });
+  return sortResultsByMandate(results);
 }
 
 function publish(state: GameState, coalition: CoalitionState, text: string, detail?: string): CoalitionState {
@@ -43,10 +45,10 @@ function publish(state: GameState, coalition: CoalitionState, text: string, deta
 
 function beginMandate(state: GameState, index: number, headlines: CoalitionState['headlines'] = [], minorityMandate = false): CoalitionState {
   const results = rankedResults(state);
-  const { candidate, percentage } = results[index];
+  const { candidate } = results[index];
   return publish(state, {
     coalitionPartners: [candidate],
-    currentCoalitionPercentage: percentage,
+    currentCoalitionPercentage: mandateShareForCandidate(results, candidate.party),
     availablePartners: results.filter(result => result.candidate.id !== candidate.id).map(result => result.candidate),
     cabinetAllocations: {},
     isPlayerLead: !!candidate.is_player,
@@ -64,16 +66,16 @@ export function startGovernmentFormation(state: GameState): GameState {
   if (state.phase !== 'campaign' && state.phase !== 'results') return state;
   const winner = rankedResults(state)[0];
   if (!winner) return state;
-  if (winner.percentage > MAJORITY_THRESHOLD) {
+  if (mandateShareForParties(state.pollResults, [winner.candidate.party]) > MAJORITY_THRESHOLD) {
     if (state.phase === 'results') return state;
     const announcement = newsItem(`${winner.candidate.party} takes office with a majority`, { category: 'government', priority: 'high' });
     return {
       ...state, incumbentGovernment: [winner.candidate.party],
       incumbentCabinet: fillCabinet({}, winner.candidate.party),
-      governmentMandate: Object.fromEntries(state.pollResults.map(row => [row.candidate.party, row.percentage])),
+      governmentMandate: mandateScores(state.pollResults),
       coalitionTension: undefined, confidenceSupport: undefined,
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
-      governmentVoteShare: winner.percentage, lowConfidencePolls: 0, governmentCollapse: undefined,
+      governmentVoteShare: mandateShareForCandidate(state.pollResults, winner.candidate.party), lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,
       politicalNews: [announcement, ...state.politicalNews].slice(0, 12),
     };
@@ -151,7 +153,7 @@ function closeTalks(coalition: CoalitionState, partner: Candidate): CoalitionSta
 function acceptPackage(state: GameState, coalition: CoalitionState, partner: Candidate, positions: string[], detail?: string): CoalitionState {
   if (!isValidPackage(positions, coalition.cabinetAllocations)) return coalition;
   const cabinetAllocations = assignCabinetPackage(coalition.cabinetAllocations, partner.party, positions);
-  const partnerVote = state.pollResults.find(result => result.candidate.id === partner.id)?.percentage ?? 0;
+  const partnerVote = mandateScores(state.pollResults)[partner.party] ?? 0;
   const joined = publish(state, {
     ...closeTalks(coalition, partner),
     coalitionPartners: [...coalition.coalitionPartners, partner], cabinetAllocations,

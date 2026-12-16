@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **5.6.0**.
+Current game version: **5.7.0**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -19,6 +19,15 @@ Governments can lose confidence and bring the next election forward. Low approva
 See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines.
 
 The simulator models a complex political landscape using a 7-axis ideological model. 
+
+### Electoral systems
+
+Belgium, Israel and Singapore also offer district-based elections at setup:
+
+- **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
+- **District proportional:** multi-member regions allocate seats by vote share using Sainte-Laguë, with a majority of seats required to govern.
+
+Each district has a local mix of the country's voter blocs, and results show a map, seat totals, district breakdowns and regional allocations. See [District elections](docs/district-elections.md) for the data pipeline, sources and maintenance notes. 
 
 ---
 

@@ -1,4 +1,5 @@
 import { CABINET_POSITIONS, MAJORITY_THRESHOLD, VALUES, type Candidate, type CoalitionState, type PollResult } from '@/types/game';
+import { mandateShareForCandidate } from '@/lib/electoralSystems';
 
 const POLICY_AREAS = ['social policy', 'foreign policy', 'environment', 'economic policy', 'defence', 'state authority', 'religion in public life'];
 
@@ -64,8 +65,7 @@ export function preferredMinistries(party: Candidate) {
     .slice(0, 3).map(([ministry]) => ministry);
 }
 
-const shareOf = (results: PollResult[], party: Candidate) =>
-  results.find(result => result.candidate.id === party.id)?.percentage ?? 0;
+const shareOf = (results: PollResult[], party: Candidate) => mandateShareForCandidate(results, party.party);
 
 export function allocateCoalitionCabinet(coalition: CoalitionState, results: PollResult[]) {
   const [leader, ...partners] = coalition.coalitionPartners;

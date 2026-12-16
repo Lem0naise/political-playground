@@ -35,6 +35,7 @@ import { advanceAttachment, advanceOpening, attachedParty, attachmentStrength, h
 import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
+import { getCountryDistricts } from '@/lib/districts';
 
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
@@ -1139,6 +1140,8 @@ let highestCandidateId = 0;
 let VOTER_BLOC_IDS: number[] | null = null;
 let VOTER_BLOC_INTENTIONS: number[] | null = null;
 let voterBlocOrigins: number[] | null = null;
+// District assignment for district electoral modes, stored by stable district ID.
+let VOTER_DISTRICTS: (string | null)[] | null = null;
 
 export interface EngineState {
   lastChoices: number[] | null;
@@ -1146,6 +1149,7 @@ export interface EngineState {
   voterBlocIds: number[] | null;
   voterBlocIntentions?: number[] | null;
   voterBlocOrigins?: number[] | null;
+  voterDistricts?: (string | null)[] | null;
   voterAttachments?: number[] | null;
   openingStreaks?: number[] | null;
   initialPartyNames?: Record<number, string>;
@@ -1159,6 +1163,7 @@ export function getEngineState(): EngineState {
     voterBlocIds: VOTER_BLOC_IDS,
     voterBlocIntentions: VOTER_BLOC_INTENTIONS,
     voterBlocOrigins,
+    voterDistricts: VOTER_DISTRICTS,
     voterAttachments,
     openingStreaks,
     initialPartyNames,
@@ -1172,6 +1177,9 @@ export function setEngineState(state: EngineState): void {
   VOTER_BLOC_IDS = state.voterBlocIds;
   VOTER_BLOC_INTENTIONS = state.voterBlocIntentions ?? null;
   voterBlocOrigins = state.voterBlocOrigins ?? null;
+  VOTER_DISTRICTS = Array.isArray(state.voterDistricts)
+    ? state.voterDistricts.map(value => typeof value === 'string' ? value : null)
+    : null;
   const validVoterMemory = (values?: number[] | null): values is number[] => Array.isArray(values) && values.length === LAST_CHOICES?.length
     && values.every(value => Number.isSafeInteger(value) && value >= 0);
   voterAttachments = validVoterMemory(state.voterAttachments) && state.voterAttachments.every(value => attachmentStrength(value) <= 100) ? state.voterAttachments
@@ -1202,6 +1210,7 @@ export function resetEngineState(): void {
   VOTER_BLOC_IDS = null;
   VOTER_BLOC_INTENTIONS = null;
   voterBlocOrigins = null;
+  VOTER_DISTRICTS = null;
   initialPartyNames = {};
   highestCandidateId = 0;
 }
@@ -1312,6 +1321,70 @@ function salienceWeightsForVoter(voterIndex: number, country?: Country): number[
   return normalizedSalienceWeights(country?.blocs?.[blocIndex]?.salience);
 }
 
+/** Assign each voter to a district using district population weights and local bloc shares. */
+export function assignVoterDistricts(countryKey: string, country: Country): void {
+  const config = getCountryDistricts(countryKey);
+  const pop = Math.max(Math.max(0, country.pop | 0), VOTER_BLOC_IDS?.length ?? 0);
+  if (!config || !pop) { VOTER_DISTRICTS = null; return; }
+  const districts = config.districts;
+  const nationalBlocWeights = new Map((country.blocs ?? []).map(bloc => [bloc.id, Math.max(0, bloc.weight ?? 0)]));
+  const assigned: string[] = new Array(pop);
+  for (let voter = 0; voter < pop; voter++) {
+    const bloc = VOTER_BLOC_IDS?.[voter] !== undefined ? (country.blocs ?? [])[VOTER_BLOC_IDS[voter]] : undefined;
+    const weights = districts.map(district => {
+      const localShare = bloc ? Math.max(0, district.blocs[bloc.id] ?? 0) : 0;
+      // Divide by the national bloc weight so conditioning on bloc preserves
+      // each district's intended local mix in aggregate.
+      return bloc && localShare > 0
+        ? district.weight * localShare / Math.max(0.01, nationalBlocWeights.get(bloc.id) ?? 1)
+        : 0;
+    });
+    let total = weights.reduce((sum, weight) => sum + weight, 0);
+    let selected: number;
+    if (total <= 0) {
+      total = districts.reduce((sum, district) => sum + district.weight, 0);
+      let roll = Math.random() * total;
+      selected = 0;
+      for (; selected < districts.length - 1; selected++) {
+        roll -= districts[selected].weight;
+        if (roll <= 0) break;
+      }
+    } else {
+      let roll = Math.random() * total;
+      selected = 0;
+      for (; selected < districts.length - 1; selected++) {
+        roll -= weights[selected];
+        if (roll <= 0) break;
+      }
+    }
+    assigned[voter] = districts[selected].id;
+  }
+  // Tiny districts can randomly draw no voters; move one voter from an
+  // over-subscribed district so every district can return a result.
+  if (pop >= districts.length) {
+    const counts = new Map<string, number>();
+    for (const id of assigned) counts.set(id, (counts.get(id) ?? 0) + 1);
+    for (const district of districts) {
+      if ((counts.get(district.id) ?? 0) > 0) continue;
+      const donor = [...counts.entries()].filter(([, count]) => count > 1)
+        .sort((a, b) => b[1] - a[1])[0];
+      if (!donor) break;
+      const donorIndex = assigned.lastIndexOf(donor[0]);
+      if (donorIndex < 0) continue;
+      assigned[donorIndex] = district.id;
+      counts.set(donor[0], donor[1] - 1);
+      counts.set(district.id, 1);
+    }
+  }
+  VOTER_DISTRICTS = assigned;
+}
+
+export function ensureVoterDistricts(countryKey: string, country: Country): void {
+  const pop = VOTER_BLOC_IDS?.length ?? Math.max(0, country.pop | 0);
+  if (!pop) return;
+  if (!VOTER_DISTRICTS || VOTER_DISTRICTS.length !== pop) assignVoterDistricts(countryKey, country);
+}
+
 export function generateVotingData(country: Country): number[][] {
   const stdDefault = 45;
   const blocs = country.blocs || [];
@@ -1325,6 +1398,7 @@ export function generateVotingData(country: Country): number[][] {
   VOTER_BLOC_IDS = new Array(pop).fill(-1);
   VOTER_BLOC_INTENTIONS = null;
   voterBlocOrigins = null;
+  VOTER_DISTRICTS = null;
 
   const countryMeans = new Array(axisCount);
   for (let a = 0; a < axisCount; a++) {
@@ -1659,6 +1733,7 @@ export function conductPoll(
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   signals: AmbientSignals;
+  districtVotes?: Array<{ districtId: string; votes: Record<string, number> }>;
 } {
   // Reset results for this poll
   const pollResults: number[] = new Array(candidates.length).fill(0);
@@ -1702,6 +1777,14 @@ export function conductPoll(
     });
   }
 
+  const districtTallies = VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
+    ? new Map<string, number[]>() : undefined;
+  if (districtTallies) {
+    for (const districtId of VOTER_DISTRICTS!) {
+      if (districtId && !districtTallies.has(districtId)) districtTallies.set(districtId, new Array(candidates.length).fill(0));
+    }
+  }
+
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
     const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty);
@@ -1724,6 +1807,11 @@ export function conductPoll(
 
     if (choice !== null) {
       pollResults[choice]++;
+      if (districtTallies && VOTER_DISTRICTS) {
+        const districtId = VOTER_DISTRICTS[voterIndex];
+        const tally = districtId ? districtTallies.get(districtId) : undefined;
+        if (tally) tally[choice]++;
+      }
       if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
     } else {
       notVoted++;
@@ -1840,7 +1928,13 @@ export function conductPoll(
   }
 
   const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
-  return { results, blocStats, unaffiliatedVoters, signals: voterDynamics.signals };
+  const districtVotes = districtTallies
+    ? [...districtTallies.entries()].map(([districtId, counts]) => ({
+      districtId,
+      votes: Object.fromEntries(counts.flatMap((count, index) => count > 0 ? [[String(candidates[index].id), Math.round(count)]] : [])),
+    }))
+    : undefined;
+  return { results, blocStats, unaffiliatedVoters, signals: voterDynamics.signals, districtVotes };
 }
 
 // Helper to initialize electorate once at game start

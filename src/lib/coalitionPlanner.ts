@@ -2,6 +2,7 @@ import {
   assessPackage, assessPartner, assignCabinetPackage, buildCabinetOffer, coalitionPolicyGap,
 } from '@/lib/coalitionEngine';
 import { MAJORITY_THRESHOLD, type Candidate, type CoalitionState, type PollResult } from '@/types/game';
+import { mandateScores } from '@/lib/electoralSystems';
 
 const SEARCH_WIDTH = 32;
 
@@ -29,7 +30,8 @@ function cohesion(coalition: CoalitionState): number {
 }
 
 export function planAiCoalition(coalition: CoalitionState, results: PollResult[], approachesLeft: number): Proposal | undefined {
-  const voteShares = new Map(results.map(result => [result.candidate.id, result.percentage]));
+  const mandate = mandateScores(results);
+  const voteShares = new Map(results.map(result => [result.candidate.id, mandate[result.candidate.party] ?? 0]));
   let frontier: Route[] = [{ coalition, priority: 0 }];
   let majority: { first: Proposal; score: number } | undefined;
   let minority: { first: Proposal; score: number } | undefined;

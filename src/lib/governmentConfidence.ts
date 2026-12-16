@@ -1,6 +1,7 @@
 import type { GameState, GovernmentCollapse, PollResult } from '@/types/game';
 import { getGovernmentParties } from '@/lib/roleEngine';
 import { getElectionWeek, scheduleCollapseElection } from '@/lib/snapElection';
+import { mandateShareForParties } from '@/lib/electoralSystems';
 
 const CONFIDENCE_APPROVAL = 20;
 const EMERGENCY_APPROVAL = 30;
@@ -8,7 +9,7 @@ const EMERGENCY_VOTE_SHARE = 5;
 const LOW_CONFIDENCE_WEEKS = 2;
 
 export function governmentShareAtPoll(results: PollResult[], government: readonly string[]) {
-  return results.reduce((share, result) => government.includes(result.candidate.party) ? share + result.percentage : share, 0);
+  return mandateShareForParties(results, government);
 }
 
 export function recordedGovernmentVoteShare(

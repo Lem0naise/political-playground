@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.7.0',
+    date: '2026-12-16',
+    changes: [
+      'Belgium, Israel and Singapore can choose First Past the Post or district proportional elections at setup.',
+      'District maps and local voter-bloc profiles give each area its own political geography.',
+      'First Past the Post districts use tactical squeeze to move third-party support to the top two.',
+      'District results show a seat map, seat totals and regional allocations; governments need a majority of seats.',
+    ],
+  },
+  {
     version: '5.6.0',
     date: '2026-12-11',
     changes: [

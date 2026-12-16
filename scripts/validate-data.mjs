@@ -29,6 +29,7 @@ const stories = readJson('public/data/stories.json');
 const partyNames = readJson('public/data/party_names.json');
 const localElections = readJson('src/data/localElections.json');
 const leaderNames = readJson('src/data/leaderNames.json');
+const districts = readJson('src/data/districts.json');
 
 function validNameList(list, minimum) {
   return Array.isArray(list) && list.length >= minimum
@@ -121,6 +122,51 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
       || !Array.isArray(city.nominees) || city.nominees.length < 6 || new Set(city.nominees).size !== city.nominees.length
       || city.nominees.some(name => typeof name !== 'string' || !name.trim())) {
       errors.push(`localElections.json: incomplete contest for ${country} / ${city.id}`);
+    }
+  }
+}
+
+if (districts?.countries) {
+  for (const [countryName, config] of Object.entries(districts.countries)) {
+    const country = countries?.[countryName];
+    if (!country) {
+      errors.push(`districts.json: unknown country ${countryName}`);
+      continue;
+    }
+    const districtIds = new Set();
+    const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
+    for (const district of config.districts ?? []) {
+      if (!district || typeof district.id !== 'string' || !/^[a-z0-9-]+$/.test(district.id) || districtIds.has(district.id)) {
+        errors.push(`districts.json: invalid or duplicate district id in ${countryName}`);
+        continue;
+      }
+      districtIds.add(district.id);
+      if (typeof district.name !== 'string' || !district.name.trim()) errors.push(`districts.json: ${countryName}/${district.id} has no name`);
+      if (typeof district.weight !== 'number' || !Number.isFinite(district.weight) || district.weight <= 0) errors.push(`districts.json: ${countryName}/${district.id} has invalid weight`);
+      if (typeof district.path !== 'string' || !district.path.startsWith('M')) errors.push(`districts.json: ${countryName}/${district.id} has invalid path`);
+      if (!Array.isArray(district.label) || district.label.length !== 2) errors.push(`districts.json: ${countryName}/${district.id} has invalid label`);
+      const blocs = district.blocs ?? {};
+      const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
+      if (Object.keys(blocs).length === 0 || Math.abs(blocSum - 1) > 0.01) errors.push(`districts.json: ${countryName}/${district.id} bloc shares must sum to 1`);
+      for (const blocId of Object.keys(blocs)) {
+        if (!knownBlocs.has(blocId)) errors.push(`districts.json: ${countryName}/${district.id} uses unknown bloc ${blocId}`);
+      }
+    }
+    const covered = new Set();
+    for (const group of config.groups ?? []) {
+      if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1) {
+        errors.push(`districts.json: invalid group in ${countryName}`);
+        continue;
+      }
+      if (!Array.isArray(group.districtIds) || group.districtIds.length === 0) errors.push(`districts.json: ${countryName}/${group.id} has no districts`);
+      for (const districtId of group.districtIds ?? []) {
+        if (!districtIds.has(districtId)) errors.push(`districts.json: ${countryName}/${group.id} references unknown district ${districtId}`);
+        if (covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} belongs to multiple groups`);
+        covered.add(districtId);
+      }
+    }
+    for (const districtId of districtIds) {
+      if (!covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} is not in a seat group`);
     }
   }
 }
@@ -455,7 +501,8 @@ if (errors.length > 0) {
     `${(events ?? []).length} events, ` +
     `${(stories?.stories ?? []).length} story arcs, ` +
     `${Object.keys(eventVariables?.countrySpecific ?? {}).length} country variable sets, ` +
-    `${Object.keys(partyNames?.countries ?? {}).length} party-name lexicons.`
+    `${Object.keys(partyNames?.countries ?? {}).length} party-name lexicons, ` +
+    `${Object.keys(districts?.countries ?? {}).length} district maps.`
   );
   console.log(
     `Event categories: ${AXES.map((axis) => `${axis} ${eventAxisCounts[axis]}`).join(', ')}`

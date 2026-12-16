@@ -22,6 +22,7 @@ import {
   formatTrendStartHeadline,
   scheduleNextTrendPoll,
   getVoterTransferMatrix,
+  ensureVoterDistricts,
   MAX_ACTIVE_TRENDS,
   checkForLeadershipChanges,
   checkForPartyDissolution,
@@ -84,6 +85,8 @@ import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { successorCabinet, successorGovernment, successorLocalAffiliations } from '@/lib/partyContinuity';
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
+import { allocateDistrictSeats } from '@/lib/electoralSystems';
+import { getCountryDistricts, isDistrictMode } from '@/lib/districts';
 
 export { substituteNewsVariables };
 
@@ -378,8 +381,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
+  if (isDistrictMode(state.electoralSystem?.mode) && getCountryDistricts(state.country)) {
+    ensureVoterDistricts(state.country, countryDataAfterTrend);
+  }
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
-  const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals } = conductPoll(
+  const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals, districtVotes } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
   );
@@ -562,10 +568,17 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     return { ...result, candidate: live?.party === result.candidate.party ? live : result.candidate };
   });
 
+  const mode = state.electoralSystem?.mode;
+  const districtConfig = getCountryDistricts(state.country);
+  const finalDistrictResult = nextPollNum >= electionWeek && isDistrictMode(mode) && districtConfig && districtVotes
+    ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id))
+    : undefined;
+
   // Calculate changes from previous poll
   const resultsWithChange = finalNewResults.map(result => ({
     ...result,
-    change: result.percentage - (state.previousPollResults[result.candidate.party] ?? result.percentage)
+    change: result.percentage - (state.previousPollResults[result.candidate.party] ?? result.percentage),
+    ...(finalDistrictResult ? { seats: finalDistrictResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
   }));
   const resultsByCandidateId = new Map(resultsWithChange.map(result => [result.candidate.id, result]));
 
@@ -1343,6 +1356,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     pendingAiPolicies: retainAiLeadershipPolicies(pendingAiPolicies, local.state.candidates),
     policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
+    districtResults: finalDistrictResult ?? state.districtResults,
     previousPollResults: newPreviousResults,
     politicalNews: sortedPoliticalNews,
     pendingNews: [],

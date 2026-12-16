@@ -12,8 +12,9 @@ import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib
 import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues, summarizeUnaffiliatedVoters } from '@/lib/voterBlocs';
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
+import type { ElectionMode } from '@/types/districts';
 
-export const SAVE_VERSION = '4.2';
+export const SAVE_VERSION = '4.3';
 
 export interface SaveGame {
     version: string;
@@ -380,6 +381,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
         completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
+        electoralSystem: normalizeElectoralSystem(base.electoralSystem),
+        districtResults: isRecord(base.districtResults) ? base.districtResults as unknown as GameState['districtResults'] : undefined,
         plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)
           && typeof base.plannedLeaderRetirement.partyId === 'number'
           && Number.isSafeInteger(base.plannedLeaderRetirement.partyId)
@@ -484,11 +487,20 @@ export function normalizeGameState(raw: unknown): GameState | null {
     };
 }
 
+function normalizeElectoralSystem(raw: unknown): GameState['electoralSystem'] {
+    if (!isRecord(raw)) return { mode: 'national-pr' };
+    const mode = raw.mode;
+    const valid: ElectionMode[] = ['national-pr', 'district-fptp', 'district-pr'];
+    return { mode: valid.includes(mode as ElectionMode) ? mode as ElectionMode : 'national-pr' };
+}
+
 function isEngineState(value: unknown): value is EngineState {
     if (!isRecord(value)) return false;
     const ok = (v: unknown) => v === null || Array.isArray(v);
     return ok(value.lastChoices) && ok(value.initialChoices) && ok(value.voterBlocIds)
-        && (value.voterBlocIntentions === undefined || ok(value.voterBlocIntentions));
+        && (value.voterBlocIntentions === undefined || ok(value.voterBlocIntentions))
+        && (value.voterDistricts === undefined || value.voterDistricts === null
+            || (Array.isArray(value.voterDistricts) && value.voterDistricts.every(entry => typeof entry === 'string' || entry === null)));
 }
 
 export function exportSaveGame(gameState: GameState) {

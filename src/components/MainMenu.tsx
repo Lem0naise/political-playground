@@ -6,6 +6,9 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import type { Country } from '@/types/game';
+import type { ElectionMode } from '@/types/districts';
+import { availableElectionModes, ELECTION_MODE_DESCRIPTIONS, ELECTION_MODE_LABELS, getCountryDistricts, modeSummary } from '@/lib/districts';
+import DistrictMap from '@/components/DistrictMap';
 
 interface Props {
   countries: Record<string, Country> | null;
@@ -17,6 +20,8 @@ interface Props {
   retryPartyCatalog: () => void;
   selectedCountry: string;
   onSelectCountry: (country: string) => void;
+  electoralMode: ElectionMode;
+  onSelectElectoralMode: (mode: ElectionMode) => void;
   totalPolls: number;
   onChangeLength: (length: number) => void;
   onContinue: () => void;
@@ -27,7 +32,7 @@ interface Props {
 
 export default function MainMenu({
   countries, countryEntries, countriesError, retryCountries, partyCatalogReady, partyCatalogError, retryPartyCatalog,
-  selectedCountry, onSelectCountry, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef,
+  selectedCountry, onSelectCountry, electoralMode, onSelectElectoralMode, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef,
 }: Props) {
   const [search, setSearch] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -73,6 +78,9 @@ export default function MainMenu({
     return countryEntries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
   }, [countryEntries, search]);
   const country = countries?.[selectedCountry];
+  const availableModes = availableElectionModes(selectedCountry);
+  const districts = getCountryDistricts(selectedCountry);
+  const activeMode = availableModes.includes(electoralMode) ? electoralMode : 'national-pr';
   const [latest, ...olderCampaigns] = campaigns;
 
   async function resumeCampaign(id: string) {
@@ -221,6 +229,48 @@ export default function MainMenu({
               ))}
             </div>
           </fieldset>
+        )}
+
+        {country && (
+          <div className="mt-4 border-t border-slate-700 pt-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="font-semibold text-slate-100">How is the election decided?</h3>
+              <span className="text-xs text-slate-400">{modeSummary(selectedCountry, activeMode)}</span>
+            </div>
+            <fieldset className="mt-2 grid gap-2 sm:grid-cols-3">
+              <legend className="sr-only">Electoral system</legend>
+              {availableModes.map(mode => (
+                <label key={mode} className="relative block cursor-pointer">
+                  <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
+                    onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
+                  <span className="block h-full rounded-lg border border-slate-600 bg-slate-900/70 p-2.5 text-sm hover:border-slate-400 peer-checked:border-yellow-400 peer-checked:bg-yellow-400/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-yellow-300">
+                    <span className="block font-semibold text-slate-100">{ELECTION_MODE_LABELS[mode]}</span>
+                    <span className="mt-1 block text-xs text-slate-400">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            {!districts && (
+              <p className="mt-2 text-xs text-slate-400">District elections are currently available for Belgium, Israel and Singapore; other countries use the national vote-share system.</p>
+            )}
+            {districts && activeMode !== 'national-pr' && (
+              <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <DistrictMap
+                  districts={districts}
+                  title={`${selectedCountry} districts preview`}
+                  compact
+                  details={Object.fromEntries(districts.districts.map(district => [district.id,
+                    `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                      .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                />
+                <div className="text-xs text-slate-300">
+                  <p className="font-semibold text-slate-100">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
+                  <p className="mt-1">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                  <p className="mt-2 text-slate-400">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
+                </div>
+              </div>
+            )}
+          </div>
         )}
 
         <div className="mt-4 border-t border-slate-700 pt-4">

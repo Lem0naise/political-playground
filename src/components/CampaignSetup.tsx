@@ -12,6 +12,7 @@ import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib
 import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
 import type { Country, GameState } from '@/types/game';
+import type { ElectionMode } from '@/types/districts';
 
 type Tool = 'mix' | 'editor' | 'mergers';
 type Step = 'country' | 'party';
@@ -80,6 +81,7 @@ export default function CampaignSetup() {
   const { state, actions } = useGame();
   const [step, setStep] = useState<Step>(state.phase === 'setup' ? 'country' : 'party');
   const [country, setCountry] = useState(state.country);
+  const [electoralMode, setElectoralMode] = useState<ElectionMode>(state.electoralSystem?.mode ?? 'national-pr');
   const [totalPolls, setTotalPolls] = useState(state.totalPolls);
   const [draft, setDraft] = useState(() => rosterFromSave(state));
   const [checkedLists, setCheckedLists] = useState<string[]>(draft.lists);
@@ -121,6 +123,7 @@ export default function CampaignSetup() {
 
     if (country === state.country && state.phase !== 'setup') {
       actions.setCountry(country, data, totalPolls);
+      actions.setElectoralMode(electoralMode);
       setStep('party');
       return;
     }
@@ -129,6 +132,7 @@ export default function CampaignSetup() {
       const lists = rosters[country]?.length ? [country] : [];
       const parties = collectSetupParties(rosters, lists);
       actions.setCountry(country, prepareCountry(data), totalPolls);
+      actions.setElectoralMode(electoralMode);
       if (parties.length) actions.setPartyList(country, parties);
       setDraft({
         mode: lists.length ? 'country' : 'mix',
@@ -285,6 +289,7 @@ export default function CampaignSetup() {
     setStep(saved.phase === 'setup' ? 'country' : 'party');
     setCountry(saved.country);
     setTotalPolls(saved.totalPolls);
+    setElectoralMode(saved.electoralSystem?.mode ?? 'national-pr');
     setDraft(restored);
     setCheckedLists(restored.lists);
     setTool(null);
@@ -328,13 +333,14 @@ export default function CampaignSetup() {
         <MainMenu
           countries={countries.data} countryEntries={countryEntries} countriesError={countries.error} retryCountries={countries.retry}
           partyCatalogReady={Boolean(catalog.data)} partyCatalogError={catalog.error} retryPartyCatalog={catalog.retry}
-          selectedCountry={country} onSelectCountry={setCountry}
+          selectedCountry={country} onSelectCountry={value => { setCountry(value); setElectoralMode('national-pr'); }}
+          electoralMode={electoralMode} onSelectElectoralMode={setElectoralMode}
           totalPolls={totalPolls} onChangeLength={setTotalPolls}
           onContinue={goToPartyStep} onLoad={load} onResume={actions.resumeSavedCampaign} headingRef={heading}
         />
       ) : (
         <PlayerSelection
-          country={state.country} totalPolls={state.totalPolls} mode={draft.mode}
+          country={state.country} totalPolls={state.totalPolls} mode={draft.mode} electoralMode={electoralMode}
           hasCountryRoster={hasCountryRoster} parties={draft.parties} candidates={state.candidates}
           selectedId={draft.selectedId} onChoose={id => setDraft({ ...draft, selectedId: id })}
           onUseCountry={() => replaceRoster([state.country], 'country')}

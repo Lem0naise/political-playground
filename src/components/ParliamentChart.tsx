@@ -12,8 +12,8 @@ export default function ParliamentChart({
     playerResult,
     incumbentGovernment,
 }: {
-    results: { candidate: Candidate; percentage: number }[];
-    playerResult?: { candidate: Candidate; percentage: number };
+    results: { candidate: Candidate; percentage: number; seats?: number }[];
+    playerResult?: { candidate: Candidate; percentage: number; seats?: number };
     incumbentGovernment?: string[];
 }) {
     const reducedMotion = useReducedMotion();
@@ -28,7 +28,7 @@ export default function ParliamentChart({
         labels: sortedData.map((r) => r.candidate.party),
         datasets: [
             {
-                data: sortedData.map((r) => r.percentage),
+                data: sortedData.map((r) => r.seats ?? r.percentage),
                 backgroundColor: sortedData.map((r) => r.candidate.colour || '#94a3b8'),
                 borderColor: sortedData.map((r) =>
                     incumbentGovernment?.includes(r.candidate.party) ? '#ffffff' : '#0f172a'
@@ -52,7 +52,8 @@ export default function ParliamentChart({
             tooltip: {
                 callbacks: {
                     label: (context: TooltipItem<'doughnut'>) => {
-                        return ` ${context.label}: ${context.parsed.toFixed(1)}%`;
+                        const hasSeats = sortedData.some(r => r.seats !== undefined);
+                        return hasSeats ? ` ${context.label}: ${context.parsed} seats` : ` ${context.label}: ${context.parsed.toFixed(1)}%`;
                     },
                 },
             },
@@ -64,10 +65,10 @@ export default function ParliamentChart({
             <Doughnut data={data} options={options} />
             <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-center pointer-events-none w-full px-4">
                 <div className="text-3xl sm:text-4xl font-black text-slate-300 drop-shadow-md">
-                    {playerResult ? `${playerResult.percentage.toFixed(1)}%` : '100%'}
+                    {playerResult ? (playerResult.seats !== undefined ? `${playerResult.seats} seats` : `${playerResult.percentage.toFixed(1)}%`) : '100%'}
                 </div>
                 <div className="text-[10px] sm:text-xs text-slate-500 font-mono uppercase tracking-widest mt-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                    {playerResult ? `Your share` : 'Vote Share'}
+                    {playerResult ? (playerResult.seats !== undefined ? 'Your seats' : 'Your share') : 'Vote Share'}
                 </div>
             </div>
         </div>

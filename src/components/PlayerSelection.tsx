@@ -2,10 +2,13 @@ import { useState, type ReactNode, type Ref } from 'react';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import type { RosterMode, SetupParty } from '@/lib/setupParties';
 import type { Candidate } from '@/types/game';
+import type { ElectionMode } from '@/types/districts';
+import { ELECTION_MODE_LABELS, modeSummary } from '@/lib/districts';
 
 interface Props {
   country: string;
   totalPolls: number;
+  electoralMode: ElectionMode;
   mode: RosterMode;
   hasCountryRoster: boolean;
   parties: SetupParty[];
@@ -26,7 +29,7 @@ interface Props {
 }
 
 export default function PlayerSelection({
-  country, totalPolls, mode, hasCountryRoster, parties, candidates, selectedId, onChoose, onUseCountry, onMix, onCreate,
+  country, totalPolls, electoralMode, mode, hasCountryRoster, parties, candidates, selectedId, onChoose, onUseCountry, onMix, onCreate,
   onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message,
 }: Props) {
   const [search, setSearch] = useState('');
@@ -44,7 +47,7 @@ export default function PlayerSelection({
         <span className="text-sm text-slate-400">Step 2 of 2</span>
       </header>
       <section aria-labelledby="choose-party-heading" className="campaign-board rounded-2xl p-4 sm:p-6">
-        <p className="text-sm font-medium text-yellow-200">{country} · {totalPolls} weeks</p>
+        <p className="text-sm font-medium text-yellow-200">{country} · {totalPolls} weeks · {ELECTION_MODE_LABELS[electoralMode]} ({modeSummary(country, electoralMode)})</p>
         <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="newspaper-header mt-1 text-3xl text-slate-50 focus:outline-none sm:text-4xl">Choose a party</h1>
 
         <div role="group" aria-label="Which parties should run?" className="mt-4 flex flex-wrap gap-2">
