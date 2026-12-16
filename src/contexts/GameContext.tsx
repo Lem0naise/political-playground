@@ -48,8 +48,8 @@ import {
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { assignVoterDistricts } from '@/lib/gameEngine';
-import { availableElectionModes, isDistrictMode } from '@/lib/districts';
-import { mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
+import { availableElectionModes, getCountryDistricts, isDistrictMode } from '@/lib/districts';
+import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -296,9 +296,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         if (!candidate.is_player) advanceIdeologyEffects(candidate);
       }
       const approvalEffects = advancePartyApproval(candidates, state);
-      const { results, blocStats, unaffiliatedVoters } = conductPoll(
+      const { results, blocStats, unaffiliatedVoters, districtVotes } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout
       );
+      const initialDistrictConfig = getCountryDistricts(state.country);
+      const initialDistrictResult = state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
+        && initialDistrictConfig && districtVotes
+        ? allocateDistrictSeats(state.electoralSystem.mode, initialDistrictConfig, districtVotes,
+          candidates.map(candidate => candidate.id))
+        : undefined;
 
       // Store initial poll results
       const initialResults: Record<string, number> = {};
@@ -327,7 +333,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         votingData,
         candidates,
         playerCandidate: candidates.find(candidate => candidate.is_player) ?? state.playerCandidate,
-        pollResults: results.map(r => ({ ...r, change: 0 })),
+        pollResults: results.map(r => ({
+          ...r, change: 0,
+          ...(initialDistrictResult ? { seats: initialDistrictResult.seatsByParty[String(r.candidate.id)] ?? 0 } : {}),
+        })),
         initialPollResults: initialResults,
         previousPollResults: initialResults,
         currentPoll: 1,
@@ -339,7 +348,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         // Keep any government-formation headlines queued by CONTINUE_CAMPAIGN.
         politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
-        districtResults: undefined,
+        districtResults: initialDistrictResult,
         activeTrend: state.activeTrend !== undefined ? state.activeTrend : [],
         trendHistory: state.trendHistory || [],
         nextTrendPoll: state.nextTrendPoll !== null && state.nextTrendPoll !== undefined

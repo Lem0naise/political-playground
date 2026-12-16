@@ -55,6 +55,9 @@ export default function PollResults({ onViewGraph, canViewGraph, partyActions }:
         <button type="button" className="campaign-graph-link" disabled={!canViewGraph} onClick={() => onViewGraph('Party polling')}>
           Polling graph
         </button>
+        <button type="button" className="campaign-graph-link" disabled={!canViewGraph} onClick={() => onViewGraph('Parliament')}>
+          Parliament
+        </button>
         {historyLink}
       </div>
 

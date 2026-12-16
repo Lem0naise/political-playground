@@ -12,6 +12,13 @@ import { getElectionWeek } from '@/lib/snapElection';
 import { MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionState, type PollResult } from '@/types/game';
 import { isDistrictMode } from '@/lib/districts';
 import { mandateScores } from '@/lib/electoralSystems';
+
+function coalitionSeatInfo(coalition: CoalitionState, pollResults: PollResult[]) {
+  const total = pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const won = coalition.coalitionPartners.reduce((sum, party) =>
+    sum + (pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0), 0);
+  return { total, won };
+}
 import CabinetView from './CabinetView';
 
 const panel = 'campaign-board rounded-xl p-4 sm:p-5';
@@ -26,14 +33,21 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
   const ideology = calculateWeightedIdeology(coalition.coalitionPartners, percentages);
   const current = coalition.currentCoalitionPercentage;
   const majorityGap = (MAJORITY_THRESHOLD + 0.1 - current).toFixed(1);
+  const seats = coalitionSeatInfo(coalition, pollResults);
+  const majoritySeats = Math.floor(seats.total / 2) + 1;
+  const seatsNeeded = Math.max(0, majoritySeats - seats.won);
   return (
     <section className={panel}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-sm font-medium text-slate-300">Current Coalition Strength</h2>
-          <strong className="text-3xl font-bold tabular-nums text-white">{current.toFixed(1)}%</strong>
+        <div><h2 className="text-sm font-medium text-slate-300">Current Coalition {districtMode ? 'Seats' : 'Strength'}</h2>
+          <strong className="text-3xl font-bold tabular-nums text-white">
+            {districtMode ? <>{seats.won} <span className="text-lg font-medium text-slate-400">/ {seats.total} seats</span></> : `${current.toFixed(1)}%`}
+          </strong>
         </div>
         <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured'
-          : coalition.minorityMandate ? 'Minority government permitted' : `${majorityGap} percentage points needed for 50.1% of ${districtMode ? 'seats' : 'votes'}`}</p>
+          : coalition.minorityMandate ? 'Minority government permitted'
+            : districtMode ? `${seatsNeeded} more ${seatsNeeded === 1 ? 'seat' : 'seats'} needed for a majority`
+              : `${majorityGap} percentage points needed for 50.1% of votes`}</p>
       </div>
       <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
@@ -42,12 +56,17 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
         <div className="absolute inset-y-0 left-1/2 w-px bg-white" />
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
-        {coalition.coalitionPartners.map(party => (
-          <span key={party.id} className="inline-flex items-center gap-2">
-            <span className="size-2 rounded-full" style={{ backgroundColor: party.colour }} />
-            {party.party} · {(percentages[party.party] ?? 0).toFixed(1)}%{districtMode ? ` votes · ${(mandate[party.party] ?? 0).toFixed(1)}% seats` : ''}
-          </span>
-        ))}
+        {coalition.coalitionPartners.map(party => {
+          const partySeats = pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0;
+          return (
+            <span key={party.id} className="inline-flex items-center gap-2">
+              <span className="size-2 rounded-full" style={{ backgroundColor: party.colour }} />
+              {party.party} · {districtMode
+                ? `${partySeats} ${partySeats === 1 ? 'seat' : 'seats'}`
+                : `${(percentages[party.party] ?? 0).toFixed(1)}%`}
+            </span>
+          );
+        })}
       </div>
       <div className="mt-4 border-t border-slate-700 pt-3">
         <h3 className="mb-1 text-sm font-semibold text-slate-100">Current coalition ideology</h3>
@@ -72,6 +91,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   const dialog = useDialogBehavior(onClose);
   const [positions, setPositions] = useState(initial);
   const counter = !!offer;
+  const districtMode = pollResults.some(result => result.seats !== undefined);
   const lead = coalition.coalitionPartners[0];
   const fit = assessPackage(coalition, partner, pollResults, positions);
   const preferences = preferredMinistries(partner);
@@ -116,7 +136,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
         <div className="mt-4 rounded-lg border border-slate-600 bg-slate-950/50 p-3 text-sm text-slate-300">
           <p><strong className="text-slate-100">{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
           <p>
-            {expectedShare}% of {coalition.minorityMandate || fit.pivotal ? 'the proposed coalition’s votes' : 'the vote share needed for a majority'}.</p>
+            {expectedShare}% of {coalition.minorityMandate || fit.pivotal ? (districtMode ? 'the proposed coalition’s seats' : 'the proposed coalition’s votes') : (districtMode ? 'the seats needed for a majority' : 'the vote share needed for a majority')}.</p>
           {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
           {!counter && !fit.redLine && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to turn down this share of the cabinet.</p>}
           {!fit.affordable && <p className="mt-1 text-amber-200">{counter
@@ -207,6 +227,8 @@ export default function CoalitionFormation() {
 
   if (!coalition) return null;
   const lead = coalition.coalitionPartners[0];
+  const districtMode = isDistrictMode(state.electoralSystem?.mode);
+  const seats = coalitionSeatInfo(coalition, state.pollResults);
   const inCampaign = state.currentPoll < getElectionWeek(state);
   const hasMajority = coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD;
   const latest = coalition.headlines.at(-1);
@@ -219,7 +241,9 @@ export default function CoalitionFormation() {
             <h1 className="campaign-status text-2xl font-bold sm:text-4xl">
               {hasMajority ? 'Coalition Government Formed' : 'Minority Government'}
             </h1>
-            <p className="mt-2 text-slate-300">{lead.party} leads with {coalition.currentCoalitionPercentage.toFixed(1)}% combined {isDistrictMode(state.electoralSystem?.mode) ? 'seats' : 'support'}.</p>
+            <p className="mt-2 text-slate-300">{lead.party} leads with {districtMode
+              ? `${seats.won} of ${seats.total} seats (${coalition.currentCoalitionPercentage.toFixed(1)}%)`
+              : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined support`}.</p>
             {latest?.detail && <p className="mt-2 text-sm text-slate-300">{latest.detail}</p>}
           </header>
           <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={lead} candidates={state.candidates}
@@ -301,7 +325,7 @@ export default function CoalitionFormation() {
                 <p className="mt-1 text-sm text-slate-300">{Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.</p>
                 {canPropose && availableWeight <= 0 && <p className="mt-1 text-sm text-amber-200">All cabinet posts have been promised.</p>}
                 {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && <p className="mt-1 text-xs text-slate-400">
-                  If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.
+                  {districtMode ? 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the seats.' : 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.'}
                 </p>}
                 {offer && offeredPartner && dismissedOffer === offer && (
                   <button type="button" className={`mt-3 ${primary}`} onClick={() => setDismissedOffer(undefined)}>
@@ -316,7 +340,7 @@ export default function CoalitionFormation() {
                       value={partnerSort} onChange={event => setPartnerSort(event.target.value as typeof partnerSort)}>
                       <option value="usefulness">Usefulness</option>
                       <option value="compatibility">Compatibility</option>
-                      <option value="votes">Vote share</option>
+                      <option value="votes">{districtMode ? 'Seats' : 'Vote share'}</option>
                     </select>
                   </label>
                 )}
@@ -326,7 +350,7 @@ export default function CoalitionFormation() {
                       <li key={partner.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/60 p-3">
                         <div>
                           <span className="font-semibold"><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partner.colour }} />{partner.party}{partner.is_player && ' · You'}</span>
-                          <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% vote · {fit.combinedFit.toFixed(0)}% policy fit
+                          <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% {districtMode ? 'of seats' : 'vote'} · {fit.combinedFit.toFixed(0)}% policy fit
                             {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
                             {fit.pivotal && ' · Could secure a majority'}
                           </p>

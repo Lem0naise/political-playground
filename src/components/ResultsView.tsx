@@ -57,6 +57,9 @@ export default function ResultsView() {
 
   const playerResult = ranked.find(result => result.candidate.is_player);
   const coalition = state.coalitionState?.negotiationPhase === 'complete' ? state.coalitionState : undefined;
+  const totalSeats = pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const coalitionSeats = coalition ? coalition.coalitionPartners.reduce((sum, party) =>
+    sum + (pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0), 0) : 0;
   const needsTalks = !coalition && mandateShareForParties(pollResults, [mandateRanked[0]?.candidate.party ?? '']) <= MAJORITY_THRESHOLD;
   const outgoing = state.incumbentGovernment ?? [];
   const incomingLead = coalition?.coalitionPartners[0];
@@ -118,7 +121,9 @@ export default function ResultsView() {
           <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={incomingLead}
             candidates={state.candidates} headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)} />
           <p className="mt-2 text-sm text-slate-300">
-            {coalition.currentCoalitionPercentage.toFixed(1)}% combined {districtMode ? 'seats' : 'vote share'} · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
+            {districtMode
+              ? `${coalitionSeats} of ${totalSeats} seats (${coalition.currentCoalitionPercentage.toFixed(1)}% of seats)`
+              : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined vote share`} · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
           </p>
           <p className="mt-2 text-sm font-semibold">Coalition ideology</p>
           {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, shares), 'inline')}
@@ -164,6 +169,7 @@ export default function ResultsView() {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {canViewGraphs && <button type="button" className="campaign-graph-link" onClick={() => setGraphView('Party polling')}>Polling graph</button>}
+            <button type="button" className="campaign-graph-link" onClick={() => setGraphView('Parliament')}>Parliament</button>
             {(canViewGraphs || !!state.governmentTenures?.length) && (
               <button type="button" className="campaign-graph-link" onClick={() => setGraphView('Government history')}>
                 {getHeadOfGovernmentTitle(state.countryData)} history

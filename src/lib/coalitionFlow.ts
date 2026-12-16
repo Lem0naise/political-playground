@@ -6,6 +6,7 @@ import { planAiCoalition } from '@/lib/coalitionPlanner';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
+import { isDistrictMode } from '@/lib/districts';
 import { APPROVAL_START, MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
 import { mandateScores, mandateShareForCandidate, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
@@ -188,10 +189,10 @@ function revealReview(state: GameState, coalition: CoalitionState, now: number):
   }
 }
 
-function rejectionDetail(partner: Candidate, terms: ReturnType<typeof assessPackage>) {
+function rejectionDetail(partner: Candidate, terms: ReturnType<typeof assessPackage>, districtMode: boolean) {
   if (terms.redLine) return `${partner.party} ruled out a deal over differences on ${terms.objectionIssue}.`;
   return terms.fair ? `${partner.party} judged the ministries on offer insufficient to bridge differences over ${terms.issue}.`
-    : `${partner.party} said the package gave it too little influence for the votes it brings.`;
+    : `${partner.party} said the package gave it too little influence for the ${districtMode ? 'seats' : 'votes'} it brings.`;
 }
 
 function advanceAiTalks(state: GameState, coalition: CoalitionState, now: number) {
@@ -214,11 +215,12 @@ function proposePackage(state: GameState, coalition: CoalitionState, partner: Ca
   const headline = `${coalition.coalitionPartners[0].party} puts cabinet terms to ${partner.party}`;
   if (terms.acceptable) return queueReview(state, coalition, offer, 'accepted', `${partner.party} agreed to the proposed distribution of ministries.`, now, headline);
   const counter = terms.redLine ? undefined : buildCabinetCounteroffer(coalition, partner, state.pollResults, positions);
+  const districtMode = isDistrictMode(state.electoralSystem?.mode);
   if (counter) {
     return queueReview(state, coalition, { ...offer, positions: counter, final: true }, 'offer',
-      `${partner.party} is asking for a share of the cabinet that reflects the votes it brings.`, now, headline);
+      `${partner.party} is asking for a share of the cabinet that reflects the ${districtMode ? 'seats' : 'votes'} it brings.`, now, headline);
   }
-  return queueReview(state, coalition, offer, 'declined', rejectionDetail(partner, terms), now, headline);
+  return queueReview(state, coalition, offer, 'declined', rejectionDetail(partner, terms, districtMode), now, headline);
 }
 
 function counterPackage(state: GameState, coalition: CoalitionState, partner: Candidate, offer: CoalitionOffer, positions: string[], now: number) {

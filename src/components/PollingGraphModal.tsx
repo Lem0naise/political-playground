@@ -8,14 +8,15 @@ import type { BlocStatistics, GameState, PollingSnapshot } from '@/types/game';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { VALUES } from '@/types/game';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
+import ParliamentChart from './ParliamentChart';
 import GovernmentTimeline from './GovernmentTimeline';
 import { getElectionWeek } from '@/lib/snapElection';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
-export type GraphView = 'Party polling' | 'Government' | 'Voter blocs' | 'Government history' | 'Ideology map';
-const VIEWS: GraphView[] = ['Party polling', 'Government', 'Voter blocs', 'Government history', 'Ideology map'];
+export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Government history' | 'Ideology map';
+const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Government history', 'Ideology map'];
 const control = 'rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-slate-100';
 const format = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
 
@@ -135,6 +136,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const parties = [...partyPeaks.keys()].sort((a, b) => (latest?.percentages[b] ?? -1) - (latest?.percentages[a] ?? -1)
     || partyPeaks.get(b)! - partyPeaks.get(a)! || a.localeCompare(b));
   const playerParty = state.playerCandidate?.party;
+  const playerResult = state.pollResults.find(result => result.candidate.is_player);
   const orderedParties = playerParty && parties.includes(playerParty) ? [playerParty, ...parties.filter(party => party !== playerParty)] : parties;
   const visibleParties = (partySelection ?? parties).filter(party => partyPeaks.has(party));
   const allSelected = parties.length > 0 && visibleParties.length === parties.length;
@@ -241,7 +243,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
             className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
             onClick={() => setView(option)}>{option === 'Government history' ? historyLabel : option}</button>)}
         </div>
-        {view !== 'Government history' && view !== 'Ideology map' && <label className="text-sm">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
+        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && <label className="text-sm">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
           <option value="1">Current term</option><option value="recent">Last 12 weeks</option>
           {Array.from({ length: availableTerms - 1 }, (_, index) => index + 2).map(count =>
             <option key={count} value={count}>Last {count} terms</option>)}
@@ -251,7 +253,17 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         : view === 'Ideology map' ? <IdeologyScatterPlot candidates={candidates} className="mt-4" reference={analysedBloc && analysedValues ? {
           label: analysedBloc.blocName,
           values: VALUES.map(key => analysedValues[key]),
-        } : undefined} /> : <>
+        } : undefined} />
+        : view === 'Parliament' ? <>
+          <p className="mt-3 text-sm text-slate-300">
+            {state.pollResults.some(result => result.seats !== undefined)
+              ? 'Each dot represents one seat in the chamber. Dots are grouped left to right by party ideology.'
+              : 'Each dot represents roughly 1% of the vote in the latest poll. Dots are grouped left to right by party ideology.'}
+          </p>
+          {state.pollResults.length ? <div className="mt-4"><ParliamentChart results={state.pollResults} playerResult={playerResult}
+            incumbentGovernment={state.incumbentGovernment} showLegend /></div>
+            : <p className="my-10 text-center text-slate-300" role="status">No polling results yet.</p>}
+        </> : <>
       {view === 'Voter blocs' && blocs.size > 0 && (
         <div className="mt-3 flex flex-wrap gap-3">
           <label className="text-sm">Bloc <select className={control} value={blocId} onChange={event => setBlocSelection(event.target.value)}>

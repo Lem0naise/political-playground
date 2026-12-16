@@ -35,7 +35,10 @@ export interface DistrictTally {
 
 export interface DistrictResult {
   districtId: string;
+  /** Votes after tactical squeeze (or raw votes in district PR). */
   votes: Record<string, number>;
+  /** Raw votes before tactical squeeze, when available. */
+  rawVotes?: Record<string, number>;
   /** Candidates affected by tactical squeeze, or empty in district PR. */
   squeezed: number[];
   /** Top two candidates when the race is close enough to be a squeeze race. */

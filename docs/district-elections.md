@@ -18,7 +18,8 @@ Districts are not random partitions of the electorate. Each district stores its 
 
 - `conductPoll` tallies district votes alongside the existing national vote.
 - [electoralSystems.ts](../src/lib/electoralSystems.ts) is a pure seat-allocation module. FPTP applies the tactical squeeze adapted from Electland (`TACTICAL_GAP_FLOOR = 5`, `TACTICAL_GAP_SCALE = 15`, `TACTICAL_LOSS_RATE = 0.15`): third-place and lower parties lose support to the top two based on their distance from second place. District PR uses Sainte-Laguë highest averages per group with no threshold.
-- Final results attach `seats` to each poll result and store `districtResults` on the game state. Majority checks, coalition bargaining, cabinet allocation, confidence and government formation use shared mandate helpers: vote share for national campaigns, seat share for district modes.
+- Every poll attaches projected `seats` to the poll result and stores `districtResults` on the game state. Majority checks, coalition bargaining, cabinet allocation, confidence and government formation use shared mandate helpers: vote share for national campaigns, seat share for district modes.
+- The final election map is interactive: selecting a district on the SVG map or in the district list opens its full vote breakdown, including raw-to-squeezed tactical changes, local bloc composition and regional PR seat allocation.
 - Existing saves default to national vote share. `SAVE_VERSION` is 4.3; `voterDistricts` is optional in older engine state and is recreated on the next poll if missing.
 
 ## Map pipeline and sources
@@ -39,4 +40,4 @@ Regenerate with `python3 scripts/build-district-data.py`. Update the curated wei
 - For FPTP, verify a district's details show squeezed third parties and that tactical races are flagged. Check a party with a seat majority but less than 50% of votes can govern alone, and a party with >50% of votes but no seat majority enters coalition talks.
 - For district proportional, check each region's seat allocation sums to its configured seats and total seats match the summary.
 - Continue into a new term, call a snap election, export/import a save at the final results screen, and resume from a mid-campaign checkpoint. Voter districts and the chosen electoral system must survive.
-- Check the map tooltips, keyboard/screen-reader text alternatives (district list) and mobile layout.
+- Check the map tooltips, clicking/keyboard selection of a district updates the breakdown panel, the dot parliament graph view shows one dot per seat, and the mobile layout holds together.

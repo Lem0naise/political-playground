@@ -570,7 +570,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   const mode = state.electoralSystem?.mode;
   const districtConfig = getCountryDistricts(state.country);
-  const finalDistrictResult = nextPollNum >= electionWeek && isDistrictMode(mode) && districtConfig && districtVotes
+  // Seat tallies are produced every week so coalition talks and the dot
+  // parliament use the current seat projection, not only the final count.
+  const districtResult = isDistrictMode(mode) && districtConfig && districtVotes
     ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id))
     : undefined;
 
@@ -578,7 +580,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const resultsWithChange = finalNewResults.map(result => ({
     ...result,
     change: result.percentage - (state.previousPollResults[result.candidate.party] ?? result.percentage),
-    ...(finalDistrictResult ? { seats: finalDistrictResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
+    ...(districtResult ? { seats: districtResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
   }));
   const resultsByCandidateId = new Map(resultsWithChange.map(result => [result.candidate.id, result]));
 
@@ -1356,7 +1358,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     pendingAiPolicies: retainAiLeadershipPolicies(pendingAiPolicies, local.state.candidates),
     policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
-    districtResults: finalDistrictResult ?? state.districtResults,
+    districtResults: districtResult ?? state.districtResults,
     previousPollResults: newPreviousResults,
     politicalNews: sortedPoliticalNews,
     pendingNews: [],

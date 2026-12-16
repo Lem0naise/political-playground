@@ -12,7 +12,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Belgium, Israel and Singapore can choose First Past the Post or district proportional elections at setup.',
       'District maps and local voter-bloc profiles give each area its own political geography.',
       'First Past the Post districts use tactical squeeze to move third-party support to the top two.',
-      'District results show a seat map, seat totals and regional allocations; governments need a majority of seats.',
+      'District results show a clickable seat map with a full vote breakdown for every district, plus seat totals and regional allocations.',
+      'Coalition talks in district modes bargain over seats rather than vote share.',
+      'Graphs include a dot chamber showing each seat as a person, and the results screen uses the same circular parliament dot chart.',
     ],
   },
   {

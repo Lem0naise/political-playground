@@ -565,9 +565,6 @@ export interface CoalitionReview {
 export interface CoalitionState {
   coalitionPartners: Candidate[];
   currentCoalitionPercentage: number;
-  /** Combined vote share is used for majority tests in national PR; seat share in district modes. */
-  currentCoalitionSeats?: number;
-  totalSeats?: number;
   availablePartners: Candidate[];
   cabinetAllocations: Record<string, string[]>;
   isPlayerLead: boolean;

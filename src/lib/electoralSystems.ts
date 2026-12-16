@@ -127,6 +127,7 @@ export function allocateDistrictSeats(
       districtResults.push({
         districtId: district.id,
         votes,
+        rawVotes: raw,
         squeezed,
         race,
         winners: winner === undefined ? [] : [winner],
