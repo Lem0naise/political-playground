@@ -106,6 +106,20 @@ export default function CampaignSetup() {
   const hasCountryRoster = Boolean(catalog.data?.[state.country]?.length);
 
   useEffect(() => {
+    if (state.phase === 'setup') {
+      setStep('country');
+      setCountry('');
+      setElectoralMode('national-pr');
+      setTotalPolls(state.totalPolls);
+      setDraft(rosterFromSave(state));
+      setCheckedLists([]);
+      setTool(null);
+      setEditor(null);
+      setMessage('');
+    }
+  }, [state.phase]);
+
+  useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
@@ -300,35 +314,41 @@ export default function CampaignSetup() {
 
   const activeTool = tool === 'mix' ? (
     catalog.data ? (
-      <PartySelection
-        country={state.country}
-        catalog={catalog.data} checkedLists={checkedLists}
-        onToggle={key => setCheckedLists(previous => previous.includes(key)
-          ? previous.filter(entry => entry !== key) : [...previous, key])}
-        onApply={() => replaceRoster(checkedLists, 'mix')}
-        onClose={() => setTool(null)}
-      />
+      <div className="site-ink-plate p-1">
+        <PartySelection
+          country={state.country}
+          catalog={catalog.data} checkedLists={checkedLists}
+          onToggle={key => setCheckedLists(previous => previous.includes(key)
+            ? previous.filter(entry => entry !== key) : [...previous, key])}
+          onApply={() => replaceRoster(checkedLists, 'mix')}
+          onClose={() => setTool(null)}
+        />
+      </div>
     ) : (
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="site-card-muted flex flex-wrap items-center gap-3 p-4 text-sm">
         <p role={catalog.error ? 'alert' : 'status'}>{catalog.error ?? 'Loading party rosters…'}</p>
-        {catalog.error && <button type="button" className="setup-secondary" onClick={catalog.retry}>Retry party rosters</button>}
-        <button type="button" className="setup-secondary" onClick={() => setTool(null)}>Close picker</button>
+        {catalog.error && <button type="button" className="site-btn-secondary" onClick={catalog.retry}>Retry party rosters</button>}
+        <button type="button" className="site-btn-secondary" onClick={() => setTool(null)}>Close picker</button>
       </div>
     )
   ) : tool === 'editor' && editor ? (
-    <PartyEditor
-      party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
-      onChange={setEditor}
-      onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
-      onSave={saveParty}
-      onCancel={() => { setEditor(null); setTool(null); }}
-    />
+    <div className="site-ink-plate p-1">
+      <PartyEditor
+        party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
+        onChange={setEditor}
+        onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
+        onSave={saveParty}
+        onCancel={() => { setEditor(null); setTool(null); }}
+      />
+    </div>
   ) : tool === 'mergers' ? (
-    <PartyMerging parties={draft.parties} onMerge={merge} onClose={() => setTool(null)} />
+    <div className="site-ink-plate p-1">
+      <PartyMerging parties={draft.parties} onMerge={merge} onClose={() => setTool(null)} />
+    </div>
   ) : null;
 
   return (
-    <div className="setup-page min-h-screen text-slate-100">
+    <div className="min-h-full">
       {step === 'country' ? (
         <MainMenu
           countries={countries.data} countryEntries={countryEntries} countriesError={countries.error} retryCountries={countries.retry}
@@ -366,16 +386,16 @@ export default function CampaignSetup() {
 function SetupConfirmation({ confirmation, onClose }: { confirmation: Confirmation; onClose: () => void }) {
   const dialog = useDialogBehavior(onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]">
       <div
         ref={dialog} role="dialog" aria-modal="true" aria-labelledby="confirm-setup-title" aria-describedby="confirm-setup-description"
-        className="campaign-board w-full max-w-md rounded-xl p-5"
+        className="site-card w-full max-w-md p-5"
       >
-        <h2 id="confirm-setup-title" className="text-xl font-bold text-slate-50">{confirmation.title}</h2>
-        <p id="confirm-setup-description" className="mt-2 text-slate-300">{confirmation.description}</p>
+        <h2 id="confirm-setup-title" className="site-display text-xl">{confirmation.title}</h2>
+        <p id="confirm-setup-description" className="site-ink-secondary mt-2 text-sm leading-relaxed">{confirmation.description}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" className="setup-secondary" onClick={onClose}>Cancel</button>
-          <button type="button" className="setup-primary" onClick={() => { onClose(); confirmation.onConfirm(); }}>{confirmation.label}</button>
+          <button type="button" className="site-btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="button" className="site-btn-primary" onClick={() => { onClose(); confirmation.onConfirm(); }}>{confirmation.label}</button>
         </div>
       </div>
     </div>

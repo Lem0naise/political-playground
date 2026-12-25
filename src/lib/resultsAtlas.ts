@@ -1,0 +1,1023 @@
+import type { Candidate, GameState, PollResult } from '@/types/game';
+import { MAJORITY_THRESHOLD } from '@/types/game';
+import type { CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup } from '@/types/districts';
+import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
+import { mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
+
+export type AtlasDetailLevel = 'district' | 'region' | 'nation';
+export type AtlasColorMode = 'winner' | 'share' | 'lead';
+export type AtlasTab = 'map' | 'results' | 'coalition' | 'blocs' | 'places';
+
+export interface AtlasBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  w: number;
+  h: number;
+}
+
+export interface AtlasPoint {
+  x: number;
+  y: number;
+}
+
+export interface AtlasUnitWords {
+  one: string;
+  many: string;
+  label: string;
+}
+
+export interface AtlasPartyInfo {
+  id: number;
+  key: string;
+  party: string;
+  short: string;
+  colour: string;
+  isPlayer: boolean;
+  seats: number;
+  voteShare: number;
+  nationalVotes: number;
+  opening?: number;
+  swing: number;
+}
+
+export interface AtlasDistrictUnit {
+  level: 'district';
+  id: string;
+  name: string;
+  nation?: string;
+  region?: string;
+  groupId?: string;
+  groupName?: string;
+  weight: number;
+  path: string;
+  anchor: AtlasPoint;
+  bbox: AtlasBounds;
+  blocs: Record<string, number>;
+  hasResult: boolean;
+  totalVotes: number;
+  rawTotalVotes: number;
+  /** Final post-squeeze shares (0..100) keyed by candidate id string. */
+  shares: Record<string, number>;
+  /** First-choice raw shares (0..100) keyed by candidate id string. */
+  rawShares: Record<string, number>;
+  /** Candidate IDs sorted by final vote descending. */
+  order: string[];
+  /** Elected/assigned seat winner (FPTP: district winner; PR: group seat leader). */
+  winnerId: string | null;
+  /** Local vote leader. */
+  leaderId: string | null;
+  runnerUpId: string | null;
+  /** Lead in percentage points between top two final shares. */
+  lead: number;
+  /** Squeezed candidate IDs (FPTP only; subtle note when non-empty). */
+  squeezed: number[];
+  /** Close race pair (FPTP only). */
+  race: number[];
+  /** Regional seat map for district PR. */
+  groupSeats: Record<string, number> | null;
+  /** Whether candidate id is on the ballot in this district. */
+  standing: Set<string>;
+}
+
+export interface AtlasAggregateUnit {
+  level: 'region' | 'nation';
+  id: string;
+  name: string;
+  displayLabel: string;
+  members: AtlasDistrictUnit[];
+  anchor: AtlasPoint;
+  bbox: AtlasBounds;
+  hasResult: boolean;
+  /** Seat totals keyed by candidate id string. Never uses UK groups[].seats in FPTP. */
+  seats: Record<string, number>;
+  totalSeats: number;
+  seatLeaderId: string | null;
+  /** Final vote totals summed across members. */
+  votes: Record<string, number>;
+  rawVotes: Record<string, number>;
+  totalVotes: number;
+  rawTotalVotes: number;
+  /** Final vote shares (0..100). */
+  shares: Record<string, number>;
+  /** First-choice raw shares (0..100). */
+  rawShares: Record<string, number>;
+  voteLeaderId: string | null;
+  runnerUpId: string | null;
+  /** Vote lead across summed final votes in percentage points. */
+  lead: number;
+  /** Whether candidate id stood in at least one member district. */
+  standing: Set<string>;
+  nations: string[];
+}
+
+export type AtlasUnit = AtlasDistrictUnit | AtlasAggregateUnit;
+
+export interface AtlasHighlight {
+  id: string;
+  title: string;
+  meta: string;
+}
+
+export interface AtlasLabelAnchor {
+  id: string;
+  name: string;
+  label: string;
+  x: number;
+  y: number;
+  priority: number;
+}
+
+export interface AtlasSearchItem {
+  id: string;
+  name: string;
+  norm: string;
+  level: AtlasDetailLevel;
+  meta: string;
+}
+
+export interface AtlasModel {
+  country: string;
+  countryTitle: string;
+  config: CountryDistricts;
+  result: DistrictElectionResult;
+  mode: DistrictElectionResult['mode'];
+  isFptp: boolean;
+  hasRawVotes: boolean;
+  bounds: AtlasBounds;
+  districts: AtlasDistrictUnit[];
+  districtMap: Map<string, AtlasDistrictUnit>;
+  regions: AtlasAggregateUnit[];
+  regionMap: Map<string, AtlasAggregateUnit>;
+  nations: AtlasAggregateUnit[];
+  nationMap: Map<string, AtlasAggregateUnit>;
+  levels: AtlasDetailLevel[];
+  unitWords: Record<AtlasDetailLevel, AtlasUnitWords>;
+  regionAnchors: AtlasLabelAnchor[];
+  nationAnchors: AtlasLabelAnchor[];
+  byWeight: AtlasDistrictUnit[];
+  parties: AtlasPartyInfo[];
+  partyMap: Map<string, AtlasPartyInfo>;
+  seatParties: AtlasPartyInfo[];
+  playerParty: AtlasPartyInfo | null;
+  defaultSharePartyKey: string | null;
+  totalSeats: number;
+  majoritySeats: number;
+  needsTalks: boolean;
+  rankedResults: PollResult[];
+  mandateRanked: PollResult[];
+  highlights: AtlasHighlight[];
+  searchItems: AtlasSearchItem[];
+}
+
+export const LEAD_MAX = 30;
+export const PAPER_RGB_LIGHT: [number, number, number] = [244, 242, 236];
+export const PAPER_RGB_DARK: [number, number, number] = [30, 38, 49];
+export const INK_RAMP_LIGHT: [number, number, number] = [26, 46, 76];
+export const INK_RAMP_DARK: [number, number, number] = [142, 189, 238];
+
+const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
+  UK: 'United Kingdom',
+  USA: 'United States',
+};
+
+const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
+  UK: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
+    nation: { one: 'nation', many: 'nations', label: 'Nations' },
+  },
+  BELGIUM: {
+    district: { one: 'province', many: 'provinces', label: 'Provinces' },
+  },
+  ISRAEL: {
+    district: { one: 'district', many: 'districts', label: 'Districts' },
+  },
+  SINGAPORE: {
+    district: { one: 'planning area', many: 'planning areas', label: 'Planning areas' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+};
+
+const DEFAULT_UNIT_WORDS: Record<AtlasDetailLevel, AtlasUnitWords> = {
+  district: { one: 'district', many: 'districts', label: 'Districts' },
+  region: { one: 'region', many: 'regions', label: 'Regions' },
+  nation: { one: 'nation', many: 'nations', label: 'Nations' },
+};
+
+const UK_REGION_OVERRIDES: Record<string, { x: number; y: number; label: string }> = {
+  Scotland: { x: 488, y: 300, label: 'Scotland' },
+  Wales: { x: 496, y: 556, label: 'Wales' },
+  'Northern Ireland': { x: 399, y: 396, label: 'Northern Ireland' },
+  'North East': { x: 594, y: 391, label: 'North East' },
+  'North West': { x: 484, y: 446, label: 'North West' },
+  'Yorkshire and the Humber': { x: 597, y: 437, label: 'Yorkshire & Humber' },
+  'East Midlands': { x: 584, y: 508, label: 'East Midlands' },
+  'West Midlands': { x: 548, y: 531, label: 'West Midlands' },
+  'East of England': { x: 640, y: 558, label: 'East of England' },
+  London: { x: 614, y: 591, label: 'London' },
+  'South East': { x: 607, y: 614, label: 'South East' },
+  'South West': { x: 517, y: 618, label: 'South West' },
+};
+
+const UK_REGION_PRIORITY = [
+  'Scotland',
+  'Wales',
+  'Northern Ireland',
+  'South West',
+  'East of England',
+  'South East',
+  'West Midlands',
+  'East Midlands',
+  'Yorkshire and the Humber',
+  'North West',
+  'North East',
+  'London',
+];
+
+const UK_NATION_ORDER = ['England', 'Scotland', 'Wales', 'Northern Ireland'];
+
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function normalizeText(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+}
+
+export function displayCountryName(country: string): string {
+  if (COUNTRY_DISPLAY_NAMES[country]) return COUNTRY_DISPLAY_NAMES[country];
+  if (country === country.toUpperCase() && country.length > 2) {
+    return country
+      .toLowerCase()
+      .split(/[\s_-]+/)
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+  return country;
+}
+
+export function leadText(value: number): string {
+  return value < 0.1 ? '<0.1' : value.toFixed(1);
+}
+
+export function leadStatText(value: number): string {
+  return value < 0.1 ? value.toFixed(2) : value.toFixed(1);
+}
+
+export function prettifyBloc(id: string): string {
+  const text = id.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function shortPartyName(party: string): string {
+  const map: Record<string, string> = {
+    'Liberal Democrats': 'Lib Dem',
+    'Green Party': 'Green',
+    'Reform UK': 'Reform',
+    'Independent': 'Ind',
+  };
+  return map[party] ?? party;
+}
+
+export function hexToRgb(hex: string): [number, number, number] {
+  const clean = (hex || '#64748b').replace('#', '').trim();
+  const full = clean.length === 3
+    ? clean.split('').map(c => c + c).join('')
+    : clean.padEnd(6, '0').slice(0, 6);
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return [
+    Number.isFinite(r) ? r : 100,
+    Number.isFinite(g) ? g : 116,
+    Number.isFinite(b) ? b : 139,
+  ];
+}
+
+export function mixRgb(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
+  const k = clamp(t, 0, 1);
+  return [
+    a[0] + (b[0] - a[0]) * k,
+    a[1] + (b[1] - a[1]) * k,
+    a[2] + (b[2] - a[2]) * k,
+  ];
+}
+
+export function rgbCss(rgb: [number, number, number]): string {
+  return `rgb(${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])})`;
+}
+
+export function relativeLuminance(hex: string): number {
+  const lin = (c: number) => {
+    const n = c / 255;
+    return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  };
+  const [r, g, b] = hexToRgb(hex);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+export function contrastWithPaperText(hex: string): { color: '#ffffff' | '#14181c'; ratio: number } {
+  const lum = relativeLuminance(hex);
+  const whiteRatio = 1.05 / (lum + 0.05);
+  const inkRatio = (lum + 0.05) / (relativeLuminance('#14181c') + 0.05);
+  return whiteRatio >= inkRatio
+    ? { color: '#ffffff', ratio: whiteRatio }
+    : { color: '#14181c', ratio: inkRatio };
+}
+
+function bboxFromPath(d: string): AtlasBounds {
+  const nums = d.match(/-?\d+(?:\.\d+)?/g) ?? [];
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    const x = Number(nums[i]);
+    const y = Number(nums[i + 1]);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  if (!Number.isFinite(minX)) {
+    return { minX: 0, minY: 0, maxX: 1000, maxY: 700, w: 1000, h: 700 };
+  }
+  return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function mergeBounds(items: AtlasBounds[]): AtlasBounds {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const b of items) {
+    if (b.minX < minX) minX = b.minX;
+    if (b.minY < minY) minY = b.minY;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.maxY > maxY) maxY = b.maxY;
+  }
+  if (!Number.isFinite(minX)) {
+    return { minX: 0, minY: 0, maxX: 1000, maxY: 700, w: 1000, h: 700 };
+  }
+  return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function topSeatLeader(seats: Record<string, number>, votes: Record<string, number>): string | null {
+  const entries = Object.entries(seats).filter(([, count]) => count > 0);
+  if (!entries.length) return null;
+  entries.sort((a, b) => b[1] - a[1] || (votes[b[0]] ?? 0) - (votes[a[0]] ?? 0) || Number(a[0]) - Number(b[0]));
+  return entries[0][0];
+}
+
+function weightedCentroid(members: AtlasDistrictUnit[]): AtlasPoint {
+  let wSum = 0;
+  let xSum = 0;
+  let ySum = 0;
+  for (const m of members) {
+    const w = Math.max(1, m.weight);
+    wSum += w;
+    xSum += m.anchor.x * w;
+    ySum += m.anchor.y * w;
+  }
+  return wSum > 0 ? { x: xSum / wSum, y: ySum / wSum } : { x: 500, y: 350 };
+}
+
+function buildDistrictUnit(
+  def: DistrictDefinition,
+  result: DistrictElectionResult,
+  resultById: Map<string, DistrictElectionResult['districts'][number]>,
+  groupByDistrict: Map<string, DistrictGroup>,
+  groupResultById: Map<string, DistrictElectionResult['groups'][number]>,
+  candidates: Candidate[],
+): AtlasDistrictUnit {
+  const res = resultById.get(def.id);
+  const group = groupByDistrict.get(def.id);
+  const groupRes = group ? groupResultById.get(group.id) : undefined;
+  const standing = new Set<string>();
+  for (const candidate of candidates) {
+    if (districtAllowsParty(def, candidate)) standing.add(String(candidate.id));
+  }
+
+  const finalVotes = res?.votes ?? {};
+  const rawVotes = res?.rawVotes ?? finalVotes;
+  const totalVotes = Object.values(finalVotes).reduce((sum, v) => sum + v, 0);
+  const rawTotalVotes = Object.values(rawVotes).reduce((sum, v) => sum + v, 0);
+
+  const shares: Record<string, number> = {};
+  const rawShares: Record<string, number> = {};
+  if (totalVotes > 0) {
+    for (const [id, v] of Object.entries(finalVotes)) {
+      if (v > 0) shares[id] = (v / totalVotes) * 100;
+    }
+  }
+  if (rawTotalVotes > 0) {
+    for (const [id, v] of Object.entries(rawVotes)) {
+      if (v > 0) rawShares[id] = (v / rawTotalVotes) * 100;
+    }
+  }
+
+  const order = Object.entries(shares)
+    .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+    .map(([id]) => id);
+
+  const leaderId = order[0] ?? null;
+  const runnerUpId = order[1] ?? null;
+  const lead = leaderId && runnerUpId ? Math.max(0, (shares[leaderId] ?? 0) - (shares[runnerUpId] ?? 0)) : leaderId ? 100 : 0;
+
+  let winnerId: string | null = null;
+  if (result.mode === 'district-pr' && groupRes) {
+    winnerId = topSeatLeader(groupRes.seats, groupRes.votes) ?? leaderId;
+  } else if (res && res.winners[0] !== undefined) {
+    winnerId = String(res.winners[0]);
+  } else {
+    winnerId = leaderId;
+  }
+
+  const hasResult = !!res && totalVotes > 0 && !!winnerId;
+
+  return {
+    level: 'district',
+    id: def.id,
+    name: def.name,
+    nation: def.nation,
+    region: def.region,
+    groupId: group?.id,
+    groupName: group?.name,
+    weight: def.weight,
+    path: def.path,
+    anchor: { x: def.label[0], y: def.label[1] },
+    bbox: bboxFromPath(def.path),
+    blocs: def.blocs ?? {},
+    hasResult,
+    totalVotes,
+    rawTotalVotes,
+    shares,
+    rawShares,
+    order,
+    winnerId: hasResult ? winnerId : null,
+    leaderId: hasResult ? leaderId : null,
+    runnerUpId: hasResult ? runnerUpId : null,
+    lead: hasResult ? lead : 0,
+    squeezed: res?.squeezed ?? [],
+    race: res?.race ?? [],
+    groupSeats: result.mode === 'district-pr' && groupRes ? groupRes.seats : null,
+    standing,
+  };
+}
+
+function buildAggregateUnit(
+  level: 'region' | 'nation',
+  id: string,
+  name: string,
+  members: AtlasDistrictUnit[],
+  isFptp: boolean,
+  groupMatch: DistrictElectionResult['groups'][number] | undefined,
+  country: string,
+): AtlasAggregateUnit {
+  const seats: Record<string, number> = {};
+  const votes: Record<string, number> = {};
+  const rawVotes: Record<string, number> = {};
+  const standing = new Set<string>();
+  const nationSet = new Set<string>();
+
+  let totalVotes = 0;
+  let rawTotalVotes = 0;
+  let hasAnyResult = false;
+
+  for (const m of members) {
+    if (m.nation) nationSet.add(m.nation);
+    for (const key of m.standing) standing.add(key);
+    if (!m.hasResult) continue;
+    hasAnyResult = true;
+
+    const w = Math.max(1, m.weight);
+    totalVotes += w;
+    rawTotalVotes += w;
+    for (const [k, s] of Object.entries(m.shares)) {
+      votes[k] = (votes[k] ?? 0) + (w * s) / 100;
+    }
+    for (const [k, s] of Object.entries(m.rawShares)) {
+      rawVotes[k] = (rawVotes[k] ?? 0) + (w * s) / 100;
+    }
+    if (isFptp && m.winnerId) {
+      seats[m.winnerId] = (seats[m.winnerId] ?? 0) + 1;
+    }
+  }
+
+  // PR groups use official groupResult.seats; FPTP NEVER reads groups[].seats.
+  if (!isFptp && groupMatch) {
+    for (const [k, count] of Object.entries(groupMatch.seats)) {
+      if (count > 0) seats[k] = count;
+    }
+  }
+
+  const shares: Record<string, number> = {};
+  const rawShares: Record<string, number> = {};
+  if (totalVotes > 0) {
+    for (const [k, v] of Object.entries(votes)) {
+      if (v > 0) shares[k] = (v / totalVotes) * 100;
+    }
+  }
+  if (rawTotalVotes > 0) {
+    for (const [k, v] of Object.entries(rawVotes)) {
+      if (v > 0) rawShares[k] = (v / rawTotalVotes) * 100;
+    }
+  }
+
+  const voteOrder = Object.entries(shares)
+    .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
+  const voteLeaderId = voteOrder[0]?.[0] ?? null;
+  const runnerUpId = voteOrder[1]?.[0] ?? null;
+  const lead = voteLeaderId && runnerUpId
+    ? Math.max(0, (shares[voteLeaderId] ?? 0) - (shares[runnerUpId] ?? 0))
+    : voteLeaderId ? 100 : 0;
+
+  const totalSeats = Object.values(seats).reduce((sum, n) => sum + n, 0);
+  const seatLeaderId = topSeatLeader(seats, votes) ?? voteLeaderId;
+  const override = country === 'UK' && level === 'region' ? UK_REGION_OVERRIDES[name] : undefined;
+
+  return {
+    level,
+    id,
+    name,
+    displayLabel: override?.label ?? name,
+    members,
+    anchor: override ? { x: override.x, y: override.y } : weightedCentroid(members),
+    bbox: mergeBounds(members.map(m => m.bbox)),
+    hasResult: hasAnyResult && !!seatLeaderId,
+    seats,
+    totalSeats,
+    seatLeaderId: hasAnyResult ? seatLeaderId : null,
+    votes,
+    rawVotes,
+    totalVotes,
+    rawTotalVotes,
+    shares,
+    rawShares,
+    voteLeaderId,
+    runnerUpId,
+    lead,
+    standing,
+    nations: [...nationSet],
+  };
+}
+
+export function buildAtlasModel(state: GameState): AtlasModel | null {
+  const config = getCountryDistricts(state.country);
+  const result = state.districtResults;
+  if (!config || !result) return null;
+
+  const isFptp = result.mode === 'district-fptp';
+  const resultById = new Map(result.districts.map(d => [d.districtId, d]));
+  const groupByDistrict = new Map<string, DistrictGroup>();
+  for (const group of config.groups) {
+    for (const districtId of group.districtIds) groupByDistrict.set(districtId, group);
+  }
+  const groupResultById = new Map(result.groups.map(g => [g.groupId, g]));
+  const groupResultByName = new Map<string, DistrictElectionResult['groups'][number]>();
+  for (const g of config.groups) {
+    const gr = groupResultById.get(g.id);
+    if (gr) groupResultByName.set(normalizeText(g.name), gr);
+  }
+
+  const districts = config.districts.map(def =>
+    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates),
+  );
+  const districtMap = new Map(districts.map(d => [d.id, d]));
+  const bounds = mergeBounds(districts.map(d => d.bbox));
+  const hasRawVotes = result.districts.some(d => !!d.rawVotes);
+
+  // Derive available detail levels generically from data.
+  const regionGroups = new Map<string, AtlasDistrictUnit[]>();
+  const nationGroups = new Map<string, AtlasDistrictUnit[]>();
+  for (const d of districts) {
+    if (d.region) {
+      const list = regionGroups.get(d.region) ?? [];
+      list.push(d);
+      regionGroups.set(d.region, list);
+    }
+    if (d.nation) {
+      const list = nationGroups.get(d.nation) ?? [];
+      list.push(d);
+      nationGroups.set(d.nation, list);
+    }
+  }
+
+  const levels: AtlasDetailLevel[] = ['district'];
+  const regions: AtlasAggregateUnit[] = [];
+  if (regionGroups.size >= 2) {
+    levels.push('region');
+    for (const [regionName, members] of regionGroups.entries()) {
+      const groupMatch = groupResultByName.get(normalizeText(regionName));
+      regions.push(buildAggregateUnit('region', regionName, regionName, members, isFptp, groupMatch, state.country));
+    }
+    regions.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const regionMap = new Map(regions.map(r => [r.id, r]));
+
+  const nations: AtlasAggregateUnit[] = [];
+  if (nationGroups.size >= 2) {
+    levels.push('nation');
+    for (const [nationName, members] of nationGroups.entries()) {
+      nations.push(buildAggregateUnit('nation', nationName, nationName, members, isFptp, undefined, state.country));
+    }
+    if (state.country === 'UK') {
+      nations.sort((a, b) => {
+        const ia = UK_NATION_ORDER.indexOf(a.name);
+        const ib = UK_NATION_ORDER.indexOf(b.name);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name);
+      });
+    } else {
+      nations.sort((a, b) => a.name.localeCompare(b.name));
+    }
+  }
+  const nationMap = new Map(nations.map(n => [n.id, n]));
+
+  const unitOverrides = ATLAS_UNIT_LABELS[state.country] ?? {};
+  const unitWords: Record<AtlasDetailLevel, AtlasUnitWords> = {
+    district: unitOverrides.district ?? DEFAULT_UNIT_WORDS.district,
+    region: unitOverrides.region ?? DEFAULT_UNIT_WORDS.region,
+    nation: unitOverrides.nation ?? DEFAULT_UNIT_WORDS.nation,
+  };
+
+  // Label anchors with priority ordering.
+  const regionAnchors: AtlasLabelAnchor[] = regions.map(r => {
+    const idx = state.country === 'UK' ? UK_REGION_PRIORITY.indexOf(r.name) : -1;
+    return {
+      id: r.id,
+      name: r.name,
+      label: r.displayLabel,
+      x: r.anchor.x,
+      y: r.anchor.y,
+      priority: idx === -1 ? 50 : idx,
+    };
+  }).sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
+
+  const nationAnchors: AtlasLabelAnchor[] = nations.map((n, idx) => ({
+    id: n.id,
+    name: n.name,
+    label: n.name,
+    x: n.anchor.x,
+    y: n.anchor.y,
+    priority: idx,
+  }));
+
+  const byWeight = [...districts].sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
+
+  // Parties & standings.
+  const rankedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const mandateRanked = sortResultsByMandate(state.pollResults);
+  const pollById = new Map(state.pollResults.map(r => [r.candidate.id, r]));
+
+  const parties: AtlasPartyInfo[] = state.candidates.map(c => {
+    const poll = pollById.get(c.id);
+    const key = String(c.id);
+    const seats = result.seatsByParty[key] ?? poll?.seats ?? 0;
+    const voteShare = poll?.percentage ?? 0;
+    const opening = state.initialPollResults[c.party];
+    return {
+      id: c.id,
+      key,
+      party: c.party,
+      short: shortPartyName(c.party),
+      colour: c.colour || '#64748b',
+      isPlayer: c.is_player,
+      seats,
+      voteShare,
+      nationalVotes: poll?.votes ?? 0,
+      opening,
+      swing: voteShare - (opening ?? 0),
+    };
+  }).sort((a, b) => b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
+
+  const partyMap = new Map(parties.map(p => [p.key, p]));
+  const seatParties = parties.filter(p => p.seats > 0);
+  const playerParty = parties.find(p => p.isPlayer) ?? null;
+
+  const defaultSharePartyKey = playerParty && districts.some(d => d.standing.has(playerParty.key))
+    ? playerParty.key
+    : seatParties[0]?.key ?? parties[0]?.key ?? null;
+
+  const totalSeats = result.totalSeats || seatParties.reduce((s, p) => s + p.seats, 0);
+  const majoritySeats = Math.floor(totalSeats / 2) + 1;
+
+  const coalitionComplete = state.coalitionState?.negotiationPhase === 'complete';
+  const topMandateParty = mandateRanked[0]?.candidate.party ?? '';
+  const needsTalks = !coalitionComplete && mandateShareForParties(state.pollResults, [topMandateParty]) <= MAJORITY_THRESHOLD;
+
+  // Computed highlights ("Worth a look") — NO squeeze highlight per user direction.
+  const highlights = computeHighlights(districts, partyMap, playerParty?.key ?? null);
+
+  // Search index across all available detail levels.
+  const searchItems: AtlasSearchItem[] = [];
+  for (const d of districts) {
+    searchItems.push({
+      id: d.id,
+      name: d.name,
+      norm: normalizeText(d.name),
+      level: 'district',
+      meta: d.region ?? d.nation ?? unitWords.district.label,
+    });
+  }
+  for (const r of regions) {
+    searchItems.push({
+      id: r.id,
+      name: r.name,
+      norm: normalizeText(r.name),
+      level: 'region',
+      meta: `Region · ${r.members.length} ${r.members.length === 1 ? unitWords.district.one : unitWords.district.many}`,
+    });
+  }
+  for (const n of nations) {
+    searchItems.push({
+      id: n.id,
+      name: n.name,
+      norm: normalizeText(n.name),
+      level: 'nation',
+      meta: `Nation · ${n.members.length} ${n.members.length === 1 ? unitWords.district.one : unitWords.district.many}`,
+    });
+  }
+
+  return {
+    country: state.country,
+    countryTitle: displayCountryName(state.country),
+    config,
+    result,
+    mode: result.mode,
+    isFptp,
+    hasRawVotes,
+    bounds,
+    districts,
+    districtMap,
+    regions,
+    regionMap,
+    nations,
+    nationMap,
+    levels,
+    unitWords,
+    regionAnchors,
+    nationAnchors,
+    byWeight,
+    parties,
+    partyMap,
+    seatParties,
+    playerParty,
+    defaultSharePartyKey,
+    totalSeats,
+    majoritySeats,
+    needsTalks,
+    rankedResults,
+    mandateRanked,
+    highlights,
+    searchItems,
+  };
+}
+
+function minBy<T>(arr: T[], fn: (item: T) => number): T | null {
+  let best: T | null = null;
+  let bestVal = Infinity;
+  for (const item of arr) {
+    const val = fn(item);
+    if (val < bestVal) {
+      best = item;
+      bestVal = val;
+    }
+  }
+  return best;
+}
+
+function maxBy<T>(arr: T[], fn: (item: T) => number): T | null {
+  let best: T | null = null;
+  let bestVal = -Infinity;
+  for (const item of arr) {
+    const val = fn(item);
+    if (val > bestVal) {
+      best = item;
+      bestVal = val;
+    }
+  }
+  return best;
+}
+
+function computeHighlights(
+  districts: AtlasDistrictUnit[],
+  partyMap: Map<string, AtlasPartyInfo>,
+  playerKey: string | null,
+): AtlasHighlight[] {
+  const valid = districts.filter(d => d.hasResult && d.winnerId && d.runnerUpId && d.leaderId);
+  const out: AtlasHighlight[] = [];
+  const placeMeta = (d: AtlasDistrictUnit) => d.region ?? d.nation ?? '';
+
+  const closest = minBy(valid, d => d.lead);
+  if (closest && closest.runnerUpId) {
+    const ru = partyMap.get(closest.runnerUpId)?.short ?? 'second place';
+    const region = placeMeta(closest);
+    out.push({
+      id: closest.id,
+      title: `Closest race: ${closest.name}`,
+      meta: `${leadText(closest.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
+    });
+  }
+
+  const biggest = maxBy(valid, d => d.lead);
+  if (biggest && biggest.leaderId && biggest.id !== closest?.id) {
+    const leader = partyMap.get(biggest.leaderId)?.short ?? '';
+    const region = placeMeta(biggest);
+    out.push({
+      id: biggest.id,
+      title: `Most one-sided: ${biggest.name}`,
+      meta: `${leader} ${(biggest.shares[biggest.leaderId] ?? 0).toFixed(1)}% · +${biggest.lead.toFixed(1)} pts${region ? ` · ${region}` : ''}`,
+    });
+  }
+
+  if (playerKey) {
+    const player = partyMap.get(playerKey);
+    const standing = districts.filter(d => d.hasResult && d.standing.has(playerKey));
+    if (player && standing.length > 0) {
+      const playerBest = maxBy(standing, d => d.shares[playerKey] ?? 0);
+      if (playerBest) {
+        const region = placeMeta(playerBest);
+        out.push({
+          id: playerBest.id,
+          title: `Your best result: ${playerBest.name}`,
+          meta: `${player.short} ${(playerBest.shares[playerKey] ?? 0).toFixed(1)}%${region ? ` · ${region}` : ''}`,
+        });
+      }
+
+      const playerWins = valid.filter(d => d.leaderId === playerKey);
+      if (playerWins.length > 0) {
+        const closestWin = minBy(playerWins, d => d.lead);
+        if (closestWin && closestWin.runnerUpId) {
+          const ru = partyMap.get(closestWin.runnerUpId)?.short ?? 'second place';
+          const region = placeMeta(closestWin);
+          out.push({
+            id: closestWin.id,
+            title: `Your closest win: ${closestWin.name}`,
+            meta: `${leadText(closestWin.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
+          });
+        }
+      } else {
+        const runnerUpRaces = valid.filter(d => d.runnerUpId === playerKey);
+        const closestMiss = minBy(runnerUpRaces, d => d.lead);
+        if (closestMiss && closestMiss.leaderId) {
+          const winner = partyMap.get(closestMiss.leaderId)?.short ?? 'the winner';
+          const region = placeMeta(closestMiss);
+          out.push({
+            id: closestMiss.id,
+            title: `Your closest miss: ${closestMiss.name}`,
+            meta: `${leadText(closestMiss.lead)} pts behind ${winner}${region ? ` · ${region}` : ''}`,
+          });
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
+export function unitsForLevel(model: AtlasModel, level: AtlasDetailLevel): AtlasUnit[] {
+  if (level === 'district') return model.districts;
+  if (level === 'region') return model.regions;
+  return model.nations;
+}
+
+export function unitById(model: AtlasModel, level: AtlasDetailLevel, id: string | null): AtlasUnit | null {
+  if (!id) return null;
+  if (level === 'district') return model.districtMap.get(id) ?? null;
+  if (level === 'region') return model.regionMap.get(id) ?? null;
+  return model.nationMap.get(id) ?? null;
+}
+
+export function memberPaths(model: AtlasModel, level: AtlasDetailLevel, id: string | null): string[] {
+  const unit = unitById(model, level, id);
+  if (!unit) return [];
+  if (unit.level === 'district') return [unit.path];
+  return unit.members.map(m => m.path);
+}
+
+export function firstChoiceShare(unit: AtlasUnit, partyKey: string): number | null {
+  if (!unit.hasResult) return null;
+  if (!unit.standing.has(partyKey)) return null;
+  return unit.rawShares[partyKey] ?? 0;
+}
+
+export function computeShareScale(model: AtlasModel, level: AtlasDetailLevel, partyKey: string | null): number {
+  if (!partyKey) return 50;
+  let max = 0;
+  for (const unit of unitsForLevel(model, level)) {
+    const val = firstChoiceShare(unit, partyKey);
+    if (val !== null && val > max) max = val;
+  }
+  return Math.max(50, Math.ceil(max / 25) * 25);
+}
+
+export function ticksForShareScale(scale: number): string[] {
+  const step = scale / 3;
+  return [0, 1, 2, 3].map(i => String(Math.round(step * i)));
+}
+
+export function fillForUnit(
+  unit: AtlasUnit,
+  mode: AtlasColorMode,
+  partyKey: string | null,
+  shareScale: number,
+  partyMap: Map<string, AtlasPartyInfo>,
+  isDark: boolean,
+): string {
+  const paper = isDark ? PAPER_RGB_DARK : PAPER_RGB_LIGHT;
+  const inkRamp = isDark ? INK_RAMP_DARK : INK_RAMP_LIGHT;
+  if (!unit.hasResult) return 'url(#atlas-hatch)';
+
+  if (mode === 'winner') {
+    const leaderKey = unit.level === 'district' ? unit.winnerId : unit.seatLeaderId;
+    const info = leaderKey ? partyMap.get(leaderKey) : undefined;
+    if (!info) return 'url(#atlas-hatch)';
+    const t = 0.5 + 0.5 * clamp(unit.lead / LEAD_MAX, 0, 1);
+    return rgbCss(mixRgb(paper, hexToRgb(info.colour), t));
+  }
+
+  if (mode === 'share') {
+    if (!partyKey) return 'url(#atlas-hatch)';
+    const info = partyMap.get(partyKey);
+    if (!info) return 'url(#atlas-hatch)';
+    const share = firstChoiceShare(unit, partyKey);
+    if (share === null) return 'url(#atlas-hatch)';
+    const t = 0.08 + 0.92 * clamp(share / Math.max(1, shareScale), 0, 1);
+    return rgbCss(mixRgb(paper, hexToRgb(info.colour), t));
+  }
+
+  // Lead mode: single ink ramp.
+  const t = 0.08 + 0.92 * clamp(unit.lead / LEAD_MAX, 0, 1);
+  return rgbCss(mixRgb(paper, inkRamp, t));
+}
+
+export function findNeighborUnit(
+  units: AtlasUnit[],
+  currentId: string | null,
+  direction: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight',
+  fallbackCenter: AtlasPoint,
+): AtlasUnit | null {
+  if (!units.length) return null;
+  const current = currentId ? units.find(u => u.id === currentId) : null;
+  const origin = current ? current.anchor : fallbackCenter;
+  const dxDir = direction === 'ArrowRight' ? 1 : direction === 'ArrowLeft' ? -1 : 0;
+  const dyDir = direction === 'ArrowDown' ? 1 : direction === 'ArrowUp' ? -1 : 0;
+
+  let best: AtlasUnit | null = null;
+  let bestScore = Infinity;
+
+  for (const unit of units) {
+    if (current && unit.id === current.id) continue;
+    const vx = unit.anchor.x - origin.x;
+    const vy = unit.anchor.y - origin.y;
+    const forward = vx * dxDir + vy * dyDir;
+    if (forward <= 0.05) continue;
+    const perp = Math.abs(vx * dyDir - vy * dxDir);
+    const score = forward + 2.4 * perp;
+    if (score < bestScore) {
+      bestScore = score;
+      best = unit;
+    }
+  }
+
+  if (best) return best;
+  if (!current) {
+    return minBy(units, u => Math.hypot(u.anchor.x - fallbackCenter.x, u.anchor.y - fallbackCenter.y));
+  }
+  return current;
+}
+
+export function filterSearchItems(model: AtlasModel, query: string): {
+  districts: AtlasSearchItem[];
+  regions: AtlasSearchItem[];
+  nations: AtlasSearchItem[];
+  flat: AtlasSearchItem[];
+} {
+  const q = normalizeText(query);
+  if (!q) return { districts: [], regions: [], nations: [], flat: [] };
+
+  const score = (item: AtlasSearchItem) => (item.norm.startsWith(q) ? 0 : 1);
+  const matching = model.searchItems.filter(item => item.norm.includes(q));
+
+  const districts = matching
+    .filter(item => item.level === 'district')
+    .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+    .slice(0, 8);
+  const regions = matching
+    .filter(item => item.level === 'region')
+    .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+    .slice(0, 4);
+  const nations = matching
+    .filter(item => item.level === 'nation')
+    .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+    .slice(0, 3);
+
+  return {
+    districts,
+    regions,
+    nations,
+    flat: [...districts, ...regions, ...nations],
+  };
+}

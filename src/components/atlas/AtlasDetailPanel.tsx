@@ -1,0 +1,381 @@
+import { useEffect, useRef } from 'react';
+import {
+  clamp,
+  leadStatText,
+  prettifyBloc,
+  type AtlasAggregateUnit,
+  type AtlasDistrictUnit,
+  type AtlasModel,
+  type AtlasTab,
+  type AtlasUnit,
+} from '@/lib/resultsAtlas';
+
+const BACK_LABELS: Record<AtlasTab, string> = {
+  map: 'Back to map controls',
+  results: 'Back to results',
+  coalition: 'Back to coalition',
+  blocs: 'Back to voter blocs',
+  places: 'Back to places',
+};
+
+interface AtlasDetailPanelProps {
+  model: AtlasModel;
+  unit: AtlasUnit;
+  activeTab: AtlasTab;
+  focusHeadingToken: number;
+  onClose: () => void;
+}
+
+function DistrictDetailBody({ model, unit }: { model: AtlasModel; unit: AtlasDistrictUnit }) {
+  const { partyMap, isFptp } = model;
+  const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
+  const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
+  const sub = [
+    unit.nation,
+    unit.region && unit.region !== unit.nation ? unit.region : '',
+    !isFptp && unit.groupName && unit.groupName !== unit.name ? `${unit.groupName} region` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const squeezedNames = isFptp
+    ? unit.squeezed.map(id => partyMap.get(String(id))?.party).filter((x): x is string => !!x)
+    : [];
+  const raceNames = isFptp
+    ? unit.race.map(id => partyMap.get(String(id))?.party).filter((x): x is string => !!x)
+    : [];
+
+  const winnerShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
+  const topBlocs = Object.entries(unit.blocs)
+    .filter(([, value]) => value > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4);
+
+  const prSeatsSorted = !isFptp && unit.groupSeats
+    ? Object.entries(unit.groupSeats)
+        .filter(([, seats]) => seats > 0)
+        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+    : [];
+  const prTotalSeats = prSeatsSorted.reduce((sum, [, seats]) => sum + seats, 0);
+
+  return (
+    <>
+      {sub && <p className="atlas-dc-sub">{sub}</p>}
+
+      {!unit.hasResult ? (
+        <p className="atlas-dc-result">No result recorded for this {model.unitWords.district.one}.</p>
+      ) : isFptp && winner ? (
+        <>
+          <p className="atlas-dc-result">
+            <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
+            {winner.party} wins the seat.
+            {winner.isPlayer && (
+              <>
+                {' '}
+                <span className="atlas-you">Your party</span>
+              </>
+            )}
+          </p>
+          <div className="atlas-dc-stats">
+            <div className="atlas-dc-stat">
+              <b>{winnerShare.toFixed(1)}%</b>
+              <span>winning share</span>
+            </div>
+            <div className="atlas-dc-stat">
+              <b>+{leadStatText(unit.lead)}</b>
+              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          {winner && prTotalSeats > 0 && (
+            <p className="atlas-dc-result">
+              <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
+              {prTotalSeats} seats shared across {unit.groupName ?? unit.name}. {winner.party} won the most.
+              {winner.isPlayer && (
+                <>
+                  {' '}
+                  <span className="atlas-you">Your party</span>
+                </>
+              )}
+            </p>
+          )}
+          {prSeatsSorted.length > 0 && (
+            <>
+              <h3 className="atlas-dc-list-title">Regional seats</h3>
+              <ul className="atlas-dc-votes">
+                {prSeatsSorted.map(([id, seats]) => {
+                  const p = partyMap.get(id);
+                  if (!p) return null;
+                  return (
+                    <li key={id} className="atlas-vote">
+                      <span className="atlas-vote-name">
+                        <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                        <span>
+                          {p.party}
+                          {p.isPlayer ? ' · You' : ''}
+                        </span>
+                      </span>
+                      <span className="atlas-vote-pct">
+                        {seats} {seats === 1 ? 'seat' : 'seats'}
+                      </span>
+                      <span className="atlas-vote-bar" aria-hidden="true">
+                        <i style={{ width: `${clamp((seats / prTotalSeats) * 100, 0, 100)}%`, backgroundColor: p.colour }} />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+
+      {unit.order.length > 0 && (
+        <>
+          <h3 className="atlas-dc-list-title">
+            {isFptp ? 'Full result' : `Local votes in this ${model.unitWords.district.one}`}
+          </h3>
+          <ul className="atlas-dc-votes">
+            {unit.order.map(id => {
+              const p = partyMap.get(id);
+              if (!p) return null;
+              const share = unit.shares[id] ?? 0;
+              const raw = unit.rawShares[id];
+              const showFrom = isFptp && squeezedNames.length > 0 && raw !== undefined && Math.abs(raw - share) >= 0.05;
+              const wonSeat = isFptp && unit.winnerId === id;
+              return (
+                <li key={id} className="atlas-vote">
+                  <span className="atlas-vote-name">
+                    <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                    <span>
+                      {p.party}
+                      {p.isPlayer ? ' · You' : ''}
+                      {wonSeat ? ' · 1 seat' : ''}
+                    </span>
+                  </span>
+                  <span className="atlas-vote-pct">
+                    {share.toFixed(1)}%
+                    {showFrom && <small>from {raw.toFixed(1)}%</small>}
+                  </span>
+                  <span className="atlas-vote-bar" aria-hidden="true">
+                    <i style={{ width: `${clamp(share, 0, 100)}%`, backgroundColor: p.colour }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {squeezedNames.length > 0 && (
+        <p className="atlas-dc-note">
+          Tactical squeeze: {squeezedNames.join(', ')} shifted some third-place support toward the top two
+          {raceNames.length > 0 ? ` (close race: ${raceNames.join(' vs ')})` : ''}.
+        </p>
+      )}
+
+      {topBlocs.length > 0 && (
+        <p className="atlas-dc-blocs">
+          <strong>Local electorate:</strong>{' '}
+          {topBlocs.map(([id, share]) => `${prettifyBloc(id)} ${(share * 100).toFixed(0)}%`).join(' · ')}
+        </p>
+      )}
+    </>
+  );
+}
+
+function AggregateDetailBody({ model, unit }: { model: AtlasModel; unit: AtlasAggregateUnit }) {
+  const { partyMap, unitWords } = model;
+  const leader = unit.seatLeaderId ? partyMap.get(unit.seatLeaderId) : undefined;
+  const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
+  const memberWord = unit.members.length === 1 ? unitWords.district.one : unitWords.district.many;
+  const sub = [
+    `${unit.members.length} ${memberWord}`,
+    unit.level === 'region' && unit.nations.length === 1 ? unit.nations[0] : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const seatsSorted = Object.entries(unit.seats)
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1] || (unit.votes[b[0]] ?? 0) - (unit.votes[a[0]] ?? 0) || Number(a[0]) - Number(b[0]));
+
+  const voteOrder = Object.entries(unit.shares)
+    .filter(([, share]) => share > 0.05)
+    .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+    .slice(0, 6);
+
+  const leaderSeats = leader ? unit.seats[leader.key] ?? 0 : 0;
+
+  return (
+    <>
+      <p className="atlas-dc-sub">{sub}</p>
+
+      {leader ? (
+        <p className="atlas-dc-result">
+          <i className="atlas-dc-dot" style={{ backgroundColor: leader.colour }} aria-hidden="true" />
+          {leader.party} wins the most seats here.
+          {leader.isPlayer && (
+            <>
+              {' '}
+              <span className="atlas-you">Your party</span>
+            </>
+          )}
+        </p>
+      ) : (
+        <p className="atlas-dc-result">No result recorded.</p>
+      )}
+
+      <div className="atlas-dc-stats three">
+        <div className="atlas-dc-stat">
+          <b>{unit.totalSeats}</b>
+          <span>{unit.totalSeats === 1 ? 'seat' : 'seats'}</span>
+        </div>
+        <div className="atlas-dc-stat">
+          <b>+{leadStatText(unit.lead)}</b>
+          <span>{runnerUp ? `vote lead vs ${runnerUp.short}` : 'vote lead'}</span>
+        </div>
+        <div className="atlas-dc-stat">
+          <b>{leaderSeats}</b>
+          <span>{leader ? `${leader.short} seats` : 'top seats'}</span>
+        </div>
+      </div>
+
+      {seatsSorted.length > 0 && (
+        <>
+          <h3 className="atlas-dc-list-title">Seats by party</h3>
+          <ul className="atlas-dc-votes">
+            {seatsSorted.map(([id, count]) => {
+              const p = partyMap.get(id);
+              if (!p) return null;
+              return (
+                <li key={id} className="atlas-vote">
+                  <span className="atlas-vote-name">
+                    <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                    <span>
+                      {p.party}
+                      {p.isPlayer ? ' · You' : ''}
+                    </span>
+                  </span>
+                  <span className="atlas-vote-pct">
+                    {count} {count === 1 ? 'seat' : 'seats'}
+                  </span>
+                  <span className="atlas-vote-bar" aria-hidden="true">
+                    <i
+                      style={{
+                        width: `${unit.totalSeats > 0 ? clamp((count / unit.totalSeats) * 100, 0, 100) : 0}%`,
+                        backgroundColor: p.colour,
+                      }}
+                    />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {voteOrder.length > 0 && (
+        <>
+          <h3 className="atlas-dc-list-title">Votes added together</h3>
+          <ul className="atlas-dc-votes">
+            {voteOrder.map(([id, share]) => {
+              const p = partyMap.get(id);
+              if (!p) return null;
+              return (
+                <li key={id} className="atlas-vote">
+                  <span className="atlas-vote-name">
+                    <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                    <span>
+                      {p.party}
+                      {p.isPlayer ? ' · You' : ''}
+                    </span>
+                  </span>
+                  <span className="atlas-vote-pct">{share.toFixed(1)}%</span>
+                  <span className="atlas-vote-bar" aria-hidden="true">
+                    <i style={{ width: `${clamp(share, 0, 100)}%`, backgroundColor: p.colour }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      <p className="atlas-fine">
+        {model.isFptp
+          ? `Seats are counted from the ${unit.members.length} ${memberWord} inside this ${unit.level}. The map colour shows the party with the most seats; the shade uses the vote lead across the ${unit.level}.`
+          : `Seats use the regional proportional allocation. The shade uses the vote lead across summed votes.`}
+      </p>
+    </>
+  );
+}
+
+export default function AtlasDetailPanel({
+  model,
+  unit,
+  activeTab,
+  focusHeadingToken,
+  onClose,
+}: AtlasDetailPanelProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (focusHeadingToken > 0) {
+      titleRef.current?.focus({ preventScroll: true });
+    }
+  }, [focusHeadingToken, unit.id]);
+
+  // Lock page scroll on mobile while the bottom sheet is open.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    if (!mq.matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="atlas-backdrop" onClick={onClose} aria-hidden="true" />
+      <section className="atlas-detail-card" aria-labelledby="atlas-dc-title">
+        <button type="button" className="atlas-dc-back" onClick={onClose}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 6l-6 6 6 6" />
+          </svg>
+          {BACK_LABELS[activeTab]}
+        </button>
+
+        <div className="atlas-dc-head">
+          <div style={{ minWidth: 0 }}>
+            <h2 className="atlas-dc-title" id="atlas-dc-title" ref={titleRef} tabIndex={-1}>
+              {unit.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="atlas-dc-close"
+            onClick={onClose}
+            aria-label={`Close ${unit.name} result`}
+            title="Close (Esc)"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        {unit.level === 'district' ? (
+          <DistrictDetailBody model={model} unit={unit} />
+        ) : (
+          <AggregateDetailBody model={model} unit={unit} />
+        )}
+      </section>
+    </>
+  );
+}

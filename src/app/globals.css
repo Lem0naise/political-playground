@@ -82,7 +82,9 @@ html {
 }
 
 html:has(.setup-page),
-body:has(.setup-page) {
+body:has(.setup-page),
+html:has(.site-page),
+body:has(.site-page) {
   overflow-x: clip;
 }
 

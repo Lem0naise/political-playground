@@ -135,40 +135,46 @@ export default function MainMenu({
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-start sm:justify-between">
-        <div className="max-w-xl">
-          <h1 className="newspaper-header text-3xl leading-tight text-slate-50 sm:text-5xl">
+    <div className="site-container py-7 sm:py-11">
+      <header className="site-masthead-rule mb-7 pb-6 sm:mb-8">
+        <div className="max-w-2xl">
+          <p className="site-eyebrow mb-2">7-Axis Election Simulator</p>
+          <h1 className="site-display text-3xl leading-[1.08] sm:text-5xl">
             The Political Playground
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-slate-300 sm:text-lg">
+          <p className="site-ink-secondary mt-3 text-base leading-relaxed sm:text-lg">
             Pick your favourite country. Can you do a better job than the government?
           </p>
-          {weeklyElections !== undefined && <p className="mt-2 text-sm text-slate-400">
-            {weeklyElections.toLocaleString()} {weeklyElections === 1 ? 'election' : 'elections'} played in the last 7 days
-          </p>}
+          {weeklyElections !== undefined && (
+            <p className="site-muted site-tabular mt-2.5 text-sm">
+              {weeklyElections.toLocaleString()} {weeklyElections === 1 ? 'election' : 'elections'} played in the last 7 days
+            </p>
+          )}
         </div>
       </header>
-      <section aria-label="Saved campaigns" className={latest ? 'campaign-board mb-5 rounded-2xl p-4 sm:p-6' : 'mb-5'}>
+      <section aria-label="Saved campaigns" className={latest ? 'site-card mb-5 p-4 sm:p-5' : 'mb-4'}>
         {latest && <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-200">{campaignLabel(latest)}</p>
-            <button type="button" className="setup-primary" disabled={loading} onClick={() => void resumeCampaign(latest.id)}>
+            <div className="min-w-0">
+              <p className="site-eyebrow mb-0.5">Recent campaign</p>
+              <p className="site-ink-secondary text-sm font-medium">{campaignLabel(latest)}</p>
+            </div>
+            <button type="button" className="site-btn-primary" disabled={loading} onClick={() => void resumeCampaign(latest.id)}>
               {resuming ? 'Resuming…' : 'Continue campaign'}
             </button>
           </div>
         </>}
-        <details className={latest ? 'mt-3 text-sm text-slate-300' : 'text-sm text-slate-300'}>
-          <summary className="cursor-pointer py-2">Other saved campaigns</summary>
+        <details className={latest ? 'site-muted mt-3 border-t border-[var(--site-border)] pt-2 text-sm' : 'site-muted text-sm'}>
+          <summary className="site-ink-secondary w-fit cursor-pointer rounded py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-[var(--site-focus)]">Other saved campaigns</summary>
           <ul className="mt-2 space-y-2">
             {olderCampaigns.map(campaign => (
-              <li key={campaign.id} className="flex flex-wrap items-center justify-between gap-2">
-                <span>{campaignLabel(campaign)}</span>
+              <li key={campaign.id} className="site-card-muted flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                <span className="site-ink-secondary font-medium">{campaignLabel(campaign)}</span>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className="setup-secondary" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
+                  <button type="button" className="site-btn-secondary min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
                     Resume <span className="sr-only">{campaignLabel(campaign)}</span>
                   </button>
-                  <button type="button" className="setup-secondary text-red-200" disabled={loading} onClick={() => void removeCampaign(campaign)}>
+                  <button type="button" className="site-btn-secondary site-btn-danger min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void removeCampaign(campaign)}>
                     Delete <span className="sr-only">{campaignLabel(campaign)}</span>
                   </button>
                 </div>
@@ -177,21 +183,21 @@ export default function MainMenu({
           </ul>
           <div className="mt-2">
             <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
-            <button type="button" className="setup-secondary w-full sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
+            <button type="button" className="site-btn-secondary w-full text-sm sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
               {readingSave ? 'Reading save…' : 'Import save file'}
             </button>
           </div>
         </details>
       </section>
-      {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-500/50 bg-red-950/40 p-3 text-red-200">{loadError}</p>}
+      {loadError && <p role="alert" className="site-notice-danger mb-4 p-3 text-sm font-medium">{loadError}</p>}
 
 
-      <section aria-labelledby="country-heading" className="campaign-board rounded-2xl p-4 sm:p-6">
+      <section aria-labelledby="country-heading" className="site-card p-5 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="newspaper-header text-2xl text-slate-50 focus:outline-none">
+          <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="site-display text-2xl focus:outline-none">
             {latest ? 'New campaign' : 'Choose a country'}
           </h2>
-          <span className="text-sm text-slate-400">Step 1 of 2</span>
+          <span className="site-badge site-tabular">Step 1 of 2</span>
         </div>
         <label htmlFor="country-search" className="sr-only">Search countries or leaders</label>
         <input
@@ -200,17 +206,17 @@ export default function MainMenu({
           value={search}
           onChange={event => setSearch(event.target.value)}
           placeholder="Search countries or leaders"
-          className="setup-input mt-4"
+          className="site-input mt-4"
         />
 
-        {!countries && !countriesError && <p role="status" className="mt-4 text-slate-300">Loading countries…</p>}
+        {!countries && !countriesError && <p role="status" className="site-muted mt-4 text-sm">Loading countries…</p>}
         {countriesError && (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <p role="alert" className="text-red-200">{countriesError}</p>
-            <button type="button" onClick={retryCountries} className="setup-secondary">Retry countries</button>
+          <div className="site-notice-danger mt-4 flex flex-wrap items-center gap-3 p-3">
+            <p role="alert" className="text-sm font-medium">{countriesError}</p>
+            <button type="button" onClick={retryCountries} className="site-btn-secondary text-sm">Retry countries</button>
           </div>
         )}
-        {countries && filteredCountries.length === 0 && <p role="status" className="mt-4 text-slate-300">No countries match that search.</p>}
+        {countries && filteredCountries.length === 0 && <p role="status" className="site-muted mt-4 text-sm">No countries match that search.</p>}
         {filteredCountries.length > 0 && (
           <fieldset className="mt-3 min-w-0">
             <legend className="sr-only">Countries</legend>
@@ -221,9 +227,9 @@ export default function MainMenu({
                     type="radio" name="campaign-country" value={key} checked={selectedCountry === key}
                     onChange={() => onSelectCountry(key)} className="peer sr-only"
                   />
-                  <span className="flex min-h-14 flex-col justify-center rounded-lg border border-slate-600 bg-slate-900/70 px-3 py-2 hover:border-slate-400 peer-checked:border-yellow-400 peer-checked:bg-yellow-400/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-yellow-300">
-                    <span className="font-semibold text-slate-100">{key}</span>
-                    <span className="text-sm text-slate-400">{data.hos}</span>
+                  <span className="site-choice-card min-h-14 justify-center px-3.5 py-2">
+                    <span className="font-semibold">{key}</span>
+                    <span className="site-muted text-sm">{data.hos}</span>
                   </span>
                 </label>
               ))}
@@ -232,112 +238,114 @@ export default function MainMenu({
         )}
 
         {country && (
-          <div className="mt-4 border-t border-slate-700 pt-4">
+          <div className="mt-5 border-t border-[var(--site-border)] pt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-semibold text-slate-100">How is the election decided?</h3>
-              <span className="text-xs text-slate-400">{modeSummary(selectedCountry, activeMode)}</span>
+              <h3 className="font-semibold">How is the election decided?</h3>
+              <span className="site-muted site-tabular text-xs">{modeSummary(selectedCountry, activeMode)}</span>
             </div>
-            <fieldset className="mt-2 grid gap-2 sm:grid-cols-3">
+            <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-3">
               <legend className="sr-only">Electoral system</legend>
               {availableModes.map(mode => (
                 <label key={mode} className="relative block cursor-pointer">
                   <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
                     onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
-                  <span className="block h-full rounded-lg border border-slate-600 bg-slate-900/70 p-2.5 text-sm hover:border-slate-400 peer-checked:border-yellow-400 peer-checked:bg-yellow-400/10 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-yellow-300">
-                    <span className="block font-semibold text-slate-100">{ELECTION_MODE_LABELS[mode]}</span>
-                    <span className="mt-1 block text-xs text-slate-400">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
+                  <span className="site-choice-card h-full p-3 text-sm">
+                    <span className="block font-semibold">{ELECTION_MODE_LABELS[mode]}</span>
+                    <span className="site-muted mt-1 block text-xs leading-snug">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
                   </span>
                 </label>
               ))}
             </fieldset>
             {!districts && (
-              <p className="mt-2 text-xs text-slate-400">District elections are currently available for Belgium, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
+              <p className="site-muted mt-2.5 text-xs leading-relaxed">District elections are currently available for Belgium, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
             )}
             {districts && activeMode !== 'national-pr' && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <DistrictMap
-                  districts={districts}
-                  title={`${selectedCountry} districts preview`}
-                  compact
-                  details={Object.fromEntries(districts.districts.map(district => [district.id,
-                    `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
-                      .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
-                />
-                <div className="text-xs text-slate-300">
-                  <p className="font-semibold text-slate-100">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
-                  <p className="mt-1">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
-                  <p className="mt-2 text-slate-400">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
+              <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="site-ink-plate p-2">
+                  <DistrictMap
+                    districts={districts}
+                    title={`${selectedCountry} districts preview`}
+                    compact
+                    details={Object.fromEntries(districts.districts.map(district => [district.id,
+                      `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                        .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                  />
+                </div>
+                <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
+                  <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
+                  <p className="mt-1.5">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                  <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
                 </div>
               </div>
             )}
           </div>
         )}
 
-        <div className="mt-4 border-t border-slate-700 pt-4">
+        <div className="mt-5 border-t border-[var(--site-border)] pt-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-300">
+            <p className="site-ink-secondary text-sm">
               {country ? (
-                <><strong className="text-yellow-200">{selectedCountry}</strong>
-                  {' · '}{(country.pop * country.scale).toLocaleString()} voters
+                <><strong className="site-accent-text font-semibold">{selectedCountry}</strong>
+                  {' · '}<span className="site-tabular">{(country.pop * country.scale).toLocaleString()} voters</span>
                   {' · '}{getHeadOfGovernmentTitle(country)}</>
               ) : 'Select a country to continue.'}
             </p>
             <button
-              type="button" className="setup-primary shrink-0 sm:min-w-40"
+              type="button" className="site-btn-primary shrink-0 sm:min-w-44"
               disabled={!country || !partyCatalogReady || loading} onClick={onContinue}
             >
               Choose a party
             </button>
           </div>
-          <details className="text-sm text-slate-300">
-            <summary className="w-fit cursor-pointer rounded py-2.5 font-medium text-slate-100 focus-visible:outline-2 focus-visible:outline-yellow-300">
-              Campaign options <span className="ml-1 font-normal text-slate-400">· {totalPolls} weeks</span>
+          <details className="site-ink-secondary mt-2 text-sm">
+            <summary className="w-fit cursor-pointer rounded py-2 font-medium focus-visible:outline-2 focus-visible:outline-[var(--site-focus)]">
+              Campaign options <span className="site-muted site-tabular ml-1 font-normal">· {totalPolls} weeks</span>
             </summary>
-            <label htmlFor="campaign-length" className="mt-2 block">Campaign length in weeks</label>
+            <label htmlFor="campaign-length" className="mt-2 block text-sm">Campaign length in weeks</label>
             <input
               id="campaign-length" type="range" min={4} max={104} value={totalPolls}
               onChange={event => onChangeLength(Number(event.target.value))}
-              className="mt-2 block w-full max-w-xs accent-yellow-400"
+              className="mt-2 block w-full max-w-xs accent-[var(--site-accent)]"
             />
           </details>
           {country && !partyCatalogReady && !partyCatalogError && (
-            <p role="status" className="mt-3 text-sm text-slate-300">Loading party rosters…</p>
+            <p role="status" className="site-muted mt-3 text-sm">Loading party rosters…</p>
           )}
           {partyCatalogError && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <p role="alert" className="text-sm text-red-200">{partyCatalogError}</p>
-              <button type="button" onClick={retryPartyCatalog} className="setup-secondary text-sm">Retry party rosters</button>
+            <div className="site-notice-danger mt-3 flex flex-wrap items-center gap-3 p-3">
+              <p role="alert" className="text-sm font-medium">{partyCatalogError}</p>
+              <button type="button" onClick={retryPartyCatalog} className="site-btn-secondary text-sm">Retry party rosters</button>
             </div>
           )}
         </div>
       </section>
 
-      <aside className="mt-5 flex flex-col gap-3 rounded-xl border border-indigo-400/40 bg-indigo-950/45 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <aside className="site-community-card mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
-          <h2 className="font-bold text-indigo-100">Join the community</h2>
-          <p className="mt-1 text-sm text-slate-300">Chat with players, suggest improvements, or help contribute to the game.</p>
+          <h2 className="font-bold">Join the community</h2>
+          <p className="mt-1 text-sm opacity-90">Chat with players, suggest improvements, or help contribute to the game.</p>
         </div>
-        <a href={DISCORD_INVITE} onClick={() => track('discord_click_home')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
+        <a href={DISCORD_INVITE} onClick={() => track('discord_click_home')} target="_blank" rel="noopener noreferrer" className="site-btn-discord shrink-0">
           Join Discord
         </a>
       </aside>
 
-      <footer className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-slate-400">
-        <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">About the game</a>
+      <div className="site-muted mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+        <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--site-ink)]">About the game</a>
         {isAnalyticsConfigured() && (
           <span className="basis-full text-center">Gameplay analytics can include custom party names.</span>
         )}
         {isAnalyticsConfigured() && (analyticsBlockedByDnt() ? (
           <span>Anonymous analytics blocked by Do Not Track</span>
         ) : (
-          <button type="button" className="underline hover:text-white" onClick={() => {
+          <button type="button" className="underline hover:text-[var(--site-ink)]" onClick={() => {
             setAnalyticsOptedOut(!analyticsOff);
             setAnalyticsOff(!analyticsOff);
           }}>
             {analyticsOff ? 'Enable anonymous analytics' : 'Disable anonymous analytics'}
           </button>
         ))}
-      </footer>
+      </div>
     </div>
   );
 }

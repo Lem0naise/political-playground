@@ -5,6 +5,8 @@ import { exportSaveGame } from '@/lib/saveManager';
 import { isCampaignPhase } from '@/lib/campaignSaves';
 import { VERSION } from '@/lib/version';
 import { GameProvider, useGame } from '@/contexts/GameContext';
+import SiteHeader from '@/components/SiteHeader';
+import ThemeToggle from '@/components/ThemeToggle';
 import Home from '@/pages/Home';
 
 export default function App() {
@@ -55,12 +57,34 @@ export default function App() {
         </script>
       </Helmet>
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-      </Routes>
+      <SiteShell />
+    </GameProvider>
+  );
+}
+
+function SiteShell() {
+  const { state } = useGame();
+  const isResults = state.phase === 'results';
+  const isCoalition = state.phase === 'coalition';
+
+  return (
+    <div className="site-page flex min-h-screen flex-col">
+      {isResults ? (
+        <div className="site-theme-floating">
+          <ThemeToggle compact />
+        </div>
+      ) : (
+        <SiteHeader compact={isCoalition} />
+      )}
+
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+        </Routes>
+      </div>
 
       <SiteFooter />
-    </GameProvider>
+    </div>
   );
 }
 
@@ -76,29 +100,36 @@ function SiteFooter() {
   };
 
   return (
-    <footer className="border-t border-slate-700 bg-slate-900 px-4 py-5 text-slate-300 sm:py-6">
+    <footer className="site-footer">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
         {inCampaign && <>
-          <span role="status" className="text-center text-sm empty:hidden">{saveStatus[autosaveStatus]}</span>
-          <button type="button" className="campaign-secondary" onClick={() => exportSaveGame(state)}>Export save file</button>
+          <span role="status" className="site-muted text-center text-sm empty:hidden">{saveStatus[autosaveStatus]}</span>
+          <button type="button" className="site-btn-action" onClick={() => exportSaveGame(state)}>Export save file</button>
         </>}
-        <a href={DISCORD_INVITE} onClick={() => track('discord_click_footer')} target="_blank" rel="noopener noreferrer"
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Join Discord</a>
+        <a
+          href={DISCORD_INVITE}
+          onClick={() => track('discord_click_footer')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="site-btn-discord"
+        >
+          Join Discord
+        </a>
         <a
           href="https://github.com/Lem0naise/political-playground/"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 hover:text-white"
+          className="site-footer-link"
         >
-          <svg className="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+          <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
           Contribute (add your own country or party!)
         </a>
       </div>
-      <div className="mx-auto mt-4 flex max-w-7xl flex-wrap justify-center gap-x-4 gap-y-1 border-t border-slate-800 pt-3 text-center text-xs text-slate-400">
+      <div className="site-footer-rule mx-auto mt-4 flex max-w-7xl flex-wrap justify-center gap-x-4 gap-y-1 pt-3 text-center text-xs">
         <span>Political Playground © 2025–2026</span>
         <span>Fictional election simulator</span>
-        <span>Created by <a className="underline hover:text-white" href="https://indigo.spot">Indigo Nolan</a></span>
-        <span>Version {VERSION}</span>
+        <span>Created by <a className="underline hover:opacity-80" href="https://indigo.spot">Indigo Nolan</a></span>
+        <span className="site-tabular">Version {VERSION}</span>
       </div>
     </footer>
   );

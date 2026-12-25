@@ -3,7 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
+import { initTheme } from './lib/theme';
 import './app/globals.css';
+import './app/site.css';
+
+initTheme();
 
 const rootElement = document.getElementById('root');
 

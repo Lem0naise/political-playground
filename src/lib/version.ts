@@ -17,6 +17,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'District results show a clickable seat map with a full vote breakdown for every district, plus seat totals and regional allocations.',
       'Coalition talks in district modes bargain over seats rather than vote share.',
       'Graphs include a dot chamber showing each seat as a person, and the results screen uses the same circular parliament dot chart.',
+      'A new website-like shell and light/dark theme unify setup, campaign and results styling.',
+      'District elections open in an Ostrakon-inspired Results Atlas with a map-first layout, coloured seat bar, party-share and lead views, constituency/region/nation detail levels, search and highlights; the original results sheet is available as Briefing.',
     ],
   },
   {
