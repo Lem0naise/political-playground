@@ -93,7 +93,8 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-base font-bold text-slate-50">{selectedDistrict.name}</h3>
                 <span className="text-xs text-slate-400">
-                  {selectedGroup ? `${selectedGroup.name} region · ${selectedGroup.seats} seats` : 'District'}
+                  {[selectedDistrict.nation, selectedDistrict.region !== selectedDistrict.nation ? selectedDistrict.region : '']
+                    .filter(Boolean).join(' · ') || (selectedGroup ? `${selectedGroup.name} region` : 'District')}
                 </span>
               </div>
               {result.mode === 'district-fptp' && selectedResult.winners[0] !== undefined && (

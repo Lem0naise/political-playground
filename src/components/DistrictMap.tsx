@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react';
 import type { CountryDistricts } from '@/types/districts';
 
 interface Props {
@@ -12,14 +11,6 @@ interface Props {
 }
 
 export default function DistrictMap({ districts, colours = {}, details = {}, title, compact = false, selectedId, onSelect }: Props) {
-  function selectFromKeyboard(event: KeyboardEvent<SVGPathElement>, districtId: string) {
-    if (!onSelect) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onSelect(districtId);
-    }
-  }
-
   return (
     <figure className="min-w-0">
       <svg
@@ -36,17 +27,12 @@ export default function DistrictMap({ districts, colours = {}, details = {}, tit
             <path
               key={district.id}
               d={district.path}
-              role={onSelect ? 'button' : undefined}
-              tabIndex={onSelect ? 0 : undefined}
-              aria-label={onSelect ? `Show ${district.name} breakdown` : undefined}
-              aria-pressed={onSelect ? selected : undefined}
               fill={colours[district.id] ?? '#334155'}
               stroke={selected ? '#fde047' : '#cbd5e1'}
               strokeWidth={selected ? 3.5 : 1.2}
               strokeLinejoin="round"
               className={`${onSelect ? 'cursor-pointer transition-opacity hover:opacity-80 focus-visible:outline-none' : 'transition-colors hover:opacity-80'}`}
               onClick={onSelect ? () => onSelect(district.id) : undefined}
-              onKeyDown={onSelect ? event => selectFromKeyboard(event, district.id) : undefined}
             >
               <title>{label}</title>
             </path>

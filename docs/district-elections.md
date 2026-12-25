@@ -1,6 +1,6 @@
 # District elections
 
-Belgium, Israel and Singapore can use district-based electoral systems in addition to the default national vote-share campaign. The setup screen offers **First Past the Post** and **District proportional** whenever [districts.json](../src/data/districts.json) has a map for the chosen country.
+Belgium, Israel, Singapore and the United Kingdom can use district elections in addition to the default national vote-share campaign. The setup screen offers whichever modes are listed in that country's `modes` array in [districts.json](../src/data/districts.json). The UK currently offers national vote share and **First Past the Post** across 650 constituencies; the other three countries offer First Past the Post and district proportional as well. See [UK districts](uk-districts.md) for the UK data pipeline and calibration.
 
 ## Data model
 
@@ -16,7 +16,7 @@ Districts are not random partitions of the electorate. Each district stores its 
 
 ## Simulation and seat allocation
 
-- `conductPoll` tallies district votes alongside the existing national vote.
+- `conductPoll` projects district votes from each district's bloc composition and the current per-bloc vote intentions, grouped by each district's eligible-party scope. This avoids tiny simulated samples per district while keeping local results responsive to national mood, events and campaigning.
 - [electoralSystems.ts](../src/lib/electoralSystems.ts) is a pure seat-allocation module. FPTP applies the tactical squeeze adapted from Electland (`TACTICAL_GAP_FLOOR = 5`, `TACTICAL_GAP_SCALE = 15`, `TACTICAL_LOSS_RATE = 0.15`): third-place and lower parties lose support to the top two based on their distance from second place. District PR uses Sainte-Laguë highest averages per group with no threshold.
 - Every poll attaches projected `seats` to the poll result and stores `districtResults` on the game state. Majority checks, coalition bargaining, cabinet allocation, confidence and government formation use shared mandate helpers: vote share for national campaigns, seat share for district modes.
 - The final election map is interactive: selecting a district on the SVG map or in the district list opens its full vote breakdown, including raw-to-squeezed tactical changes, local bloc composition and regional PR seat allocation.

@@ -65,7 +65,7 @@ See [Campaign maintenance](docs/campaign-maintenance.md) for dates and polling g
 
 ## District elections
 
-Belgium, Israel and Singapore support `district-fptp` and `district-pr` in addition to the default `national-pr` mode. See [docs/district-elections.md](docs/district-elections.md) and [electoralSystems.ts](src/lib/electoralSystems.ts). Bloc-conditioned voter assignments live in `VOTER_DISTRICTS` engine memory and are saved with the campaign. Majority and coalition checks must go through `mandateShareForParties`/`mandateShareForCandidate`/`mandateScores` rather than reading `percentage` directly, so seat-based modes work consistently.
+Belgium, Israel and Singapore support `district-fptp` and `district-pr` in addition to the default `national-pr` mode. The UK supports `district-fptp` across 650 constituencies. See [docs/district-elections.md](docs/district-elections.md), [docs/uk-districts.md](docs/uk-districts.md) and [electoralSystems.ts](src/lib/electoralSystems.ts). A `CountryDistricts.modes` entry limits which modes setup offers. Party presets and candidates may carry a `scope` array of nation/region names; scoped parties are excluded outside matching districts. Bloc-conditioned voter assignments live in `VOTER_DISTRICTS` engine memory and are saved with the campaign. District votes are projected from district bloc shares and per-scope bloc-level support, not pooled from tiny per-district voter samples. Majority and coalition checks must go through `mandateShareForParties`/`mandateShareForCandidate`/`mandateScores` rather than reading `percentage` directly, so seat-based modes work consistently.
 
 ## Editing game data
 

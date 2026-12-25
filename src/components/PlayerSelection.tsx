@@ -116,6 +116,11 @@ export default function PlayerSelection({
                           {party.party}
                         </span>
                         <span className="mt-0.5 block break-words text-sm text-slate-300">Led by {party.name}</span>
+                        {!!party.scope?.length && (
+                          <span className="mt-0.5 block text-xs text-slate-400">
+                            Contests {party.scope.join(' and ')} only
+                          </span>
+                        )}
                         {candidate?.poll_percentage !== undefined && (
                           <span className="mt-1 block text-sm text-slate-400">Opening estimate {Math.round(candidate.poll_percentage * 0.8)}–{Math.min(100, Math.round(candidate.poll_percentage * 1.2))}%</span>
                         )}

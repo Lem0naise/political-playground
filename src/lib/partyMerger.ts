@@ -89,8 +89,12 @@ export function mergeParties(party1: Party, party2: Party, newName: string, sele
     }
   }
 
+  const mergedScope = selectedLeader.scope?.length && party1.scope?.length && party2.scope?.length
+    ? [...new Set([...selectedLeader.scope, ...party1.scope, ...party2.scope])]
+    : undefined;
   return {
     ...selectedLeader,
+    ...(mergedScope ? { scope: mergedScope } : { scope: undefined }),
     party: newName,
     name: selectedLeader.name,
     colour: selectedLeader.colour,

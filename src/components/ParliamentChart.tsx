@@ -26,11 +26,11 @@ interface Dot {
 }
 
 const CHAMBER_WIDTH = 720;
-const CHAMBER_HEIGHT = 390;
+const CHAMBER_HEIGHT = 430;
 const CENTRE_X = CHAMBER_WIDTH / 2;
-const BASELINE_Y = 352;
-const INNER_RADIUS = 78;
-const OUTER_RADIUS = 288;
+const BASELINE_Y = 380;
+const INNER_RADIUS = 70;
+const OUTER_RADIUS = 330;
 
 function dotAllocation(results: ResultRow[]) {
   const hasSeats = results.some(result => result.seats !== undefined);
@@ -104,9 +104,9 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
   const dots = useMemo<Dot[]>(() => {
     const totalDots = allocation.total;
     if (totalDots <= 0) return [];
-    const rows = Math.max(2, Math.min(8, Math.round(Math.sqrt(totalDots) * 0.5)));
+    const rows = Math.max(2, Math.min(16, Math.round(Math.sqrt(totalDots) * 0.55)));
     const rowLayout = allocateRows(totalDots, rows);
-    const dotRadius = totalDots > 110 ? 4.6 : totalDots > 60 ? 5.2 : 6;
+    const dotRadius = totalDots > 300 ? 3.4 : totalDots > 110 ? 4.4 : totalDots > 60 ? 5.2 : 6;
     const ordered: Array<{ party: string; colour: string; incumbent: boolean }> = [];
     for (const row of sortedData) {
       const count = allocation.counts.get(row.candidate.id) ?? 0;

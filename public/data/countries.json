@@ -16,100 +16,408 @@
     "blocs": [
       {
         "id": "middle_britons",
-        "weight": 0.38,
-        "variance": 45,
+        "weight": 0.0973,
+        "variance": 50,
         "center": {
-          "prog_cons": -15,
-          "nat_glob": 10,
-          "env_eco": 20,
-          "soc_cap": -10,
-          "pac_mil": -10,
-          "auth_ana": 5,
-          "rel_sec": 35
+          "prog_cons": -5,
+          "nat_glob": 15,
+          "env_eco": 10,
+          "soc_cap": 0,
+          "pac_mil": 5,
+          "auth_ana": 0,
+          "rel_sec": 45
         },
         "salience": {
-          "env_eco": 0.7,
-          "soc_cap": 1.2
+          "prog_cons": 0.9,
+          "nat_glob": 0.8,
+          "env_eco": 0.8,
+          "soc_cap": 1.0,
+          "pac_mil": 0.7,
+          "auth_ana": 0.6,
+          "rel_sec": 0.7
         }
       },
       {
         "id": "well_off_centrists",
-        "weight": 0.18,
+        "weight": 0.0802,
         "variance": 40,
         "center": {
-          "prog_cons": -10,
-          "nat_glob": 35,
-          "env_eco": 10,
-          "soc_cap": 25,
-          "pac_mil": 0,
-          "auth_ana": 35,
-          "rel_sec": 35
+          "prog_cons": -2,
+          "nat_glob": 50,
+          "env_eco": 18,
+          "soc_cap": 68,
+          "pac_mil": 5,
+          "auth_ana": 40,
+          "rel_sec": 46
         },
         "salience": {
-          "soc_cap": 1.4,
-          "nat_glob": 1.2,
-          "env_eco": 0.8
+          "prog_cons": 0.7,
+          "nat_glob": 1.0,
+          "env_eco": 0.6,
+          "soc_cap": 1.2,
+          "pac_mil": 0.7,
+          "auth_ana": 0.9,
+          "rel_sec": 0.7
         }
       },
       {
         "id": "traditionalist_seniors",
-        "weight": 0.17,
+        "weight": 0.1373,
         "variance": 45,
         "center": {
           "prog_cons": 55,
-          "nat_glob": -30,
-          "env_eco": 55,
-          "soc_cap": 60,
-          "pac_mil": -20,
-          "auth_ana": -25,
-          "rel_sec": -15
+          "nat_glob": -35,
+          "env_eco": 45,
+          "soc_cap": 55,
+          "pac_mil": 30,
+          "auth_ana": -28,
+          "rel_sec": -8
         },
         "salience": {
-          "prog_cons": 1.3,
-          "auth_ana": 1.2,
-          "env_eco": 0.5
+          "prog_cons": 0.9,
+          "nat_glob": 1.0,
+          "env_eco": 0.6,
+          "soc_cap": 0.9,
+          "pac_mil": 0.8,
+          "auth_ana": 0.9,
+          "rel_sec": 0.7
         }
       },
       {
         "id": "left_behind_patriots",
-        "weight": 0.15,
-        "variance": 55,
+        "weight": 0.135,
+        "variance": 42,
         "center": {
-          "prog_cons": 65,
-          "nat_glob": -65,
-          "env_eco": 60,
-          "soc_cap": 70,
-          "pac_mil": 65,
-          "auth_ana": -50,
-          "rel_sec": -10
+          "prog_cons": 82,
+          "nat_glob": -88,
+          "env_eco": 58,
+          "soc_cap": 72,
+          "pac_mil": 72,
+          "auth_ana": -38,
+          "rel_sec": -5
         },
         "salience": {
-          "nat_glob": 3,
-          "prog_cons": 1.3,
-          "env_eco": 0.6
+          "prog_cons": 1.0,
+          "nat_glob": 1.4,
+          "env_eco": 0.5,
+          "soc_cap": 0.8,
+          "pac_mil": 0.8,
+          "auth_ana": 0.7,
+          "rel_sec": 0.5
+        }
+      },
+      {
+        "id": "red_wall_working_class",
+        "weight": 0.0772,
+        "variance": 48,
+        "center": {
+          "prog_cons": -5,
+          "nat_glob": 10,
+          "env_eco": 5,
+          "soc_cap": -20,
+          "pac_mil": 10,
+          "auth_ana": -5,
+          "rel_sec": 40
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.8,
+          "env_eco": 0.7,
+          "soc_cap": 1.3,
+          "pac_mil": 0.8,
+          "auth_ana": 0.7,
+          "rel_sec": 0.7
         }
       },
       {
         "id": "urban_progressives",
-        "weight": 0.12,
-        "variance": 45,
+        "weight": 0.0497,
+        "variance": 48,
         "center": {
-          "prog_cons": -45,
+          "prog_cons": -35,
           "nat_glob": 35,
-          "env_eco": -75,
-          "soc_cap": -35,
-          "pac_mil": -20,
-          "auth_ana": 30,
-          "rel_sec": 35
+          "env_eco": -28,
+          "soc_cap": -12,
+          "pac_mil": -5,
+          "auth_ana": 10,
+          "rel_sec": 60
         },
         "salience": {
-          "prog_cons": 1.5,
-          "env_eco": 1.2,
-          "nat_glob": 1.1
+          "prog_cons": 1.0,
+          "nat_glob": 0.7,
+          "env_eco": 0.8,
+          "soc_cap": 1.0,
+          "pac_mil": 0.7,
+          "auth_ana": 0.6,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "green_progressives",
+        "weight": 0.0292,
+        "variance": 32,
+        "center": {
+          "prog_cons": -75,
+          "nat_glob": 45,
+          "env_eco": -85,
+          "soc_cap": -55,
+          "pac_mil": -55,
+          "auth_ana": 40,
+          "rel_sec": 65
+        },
+        "salience": {
+          "prog_cons": 1.2,
+          "nat_glob": 0.7,
+          "env_eco": 1.7,
+          "soc_cap": 0.7,
+          "pac_mil": 0.6,
+          "auth_ana": 0.7,
+          "rel_sec": 0.5
+        }
+      },
+      {
+        "id": "rural_traditionalists",
+        "weight": 0.088,
+        "variance": 42,
+        "center": {
+          "prog_cons": 55,
+          "nat_glob": -20,
+          "env_eco": 35,
+          "soc_cap": 45,
+          "pac_mil": 20,
+          "auth_ana": -20,
+          "rel_sec": -5
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.9,
+          "env_eco": 0.6,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "scottish_nationalists",
+        "weight": 0.0185,
+        "variance": 8,
+        "center": {
+          "prog_cons": -45,
+          "nat_glob": 45,
+          "env_eco": -48,
+          "soc_cap": -48,
+          "pac_mil": -44,
+          "auth_ana": 30,
+          "rel_sec": 63
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.9,
+          "env_eco": 2.2,
+          "soc_cap": 0.7,
+          "pac_mil": 0.5,
+          "auth_ana": 0.6,
+          "rel_sec": 0.4
+        }
+      },
+      {
+        "id": "welsh_nationalists",
+        "weight": 0.004,
+        "variance": 8,
+        "center": {
+          "prog_cons": -55,
+          "nat_glob": 36,
+          "env_eco": -50,
+          "soc_cap": -55,
+          "pac_mil": -53,
+          "auth_ana": 36,
+          "rel_sec": 62
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.7,
+          "env_eco": 2.2,
+          "soc_cap": 0.7,
+          "pac_mil": 0.6,
+          "auth_ana": 0.6,
+          "rel_sec": 0.4
+        }
+      },
+      {
+        "id": "unionist_hardliners",
+        "weight": 0.0071,
+        "variance": 30,
+        "center": {
+          "prog_cons": 60,
+          "nat_glob": -52,
+          "env_eco": 15,
+          "soc_cap": 44,
+          "pac_mil": 31,
+          "auth_ana": 35,
+          "rel_sec": -38
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.0,
+          "env_eco": 0.5,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "moderate_unionists",
+        "weight": 0.0031,
+        "variance": 26,
+        "center": {
+          "prog_cons": 50,
+          "nat_glob": -32,
+          "env_eco": 60,
+          "soc_cap": 71,
+          "pac_mil": 14,
+          "auth_ana": -39,
+          "rel_sec": -40
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.0,
+          "env_eco": 0.6,
+          "soc_cap": 1.0,
+          "pac_mil": 0.7,
+          "auth_ana": 0.9,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "republican_left",
+        "weight": 0.0092,
+        "variance": 30,
+        "center": {
+          "prog_cons": -32,
+          "nat_glob": 24,
+          "env_eco": 22,
+          "soc_cap": -25,
+          "pac_mil": 15,
+          "auth_ana": 30,
+          "rel_sec": -18
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.0,
+          "env_eco": 0.6,
+          "soc_cap": 1.0,
+          "pac_mil": 0.8,
+          "auth_ana": 0.8,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "social_democrats",
+        "weight": 0.0024,
+        "variance": 28,
+        "center": {
+          "prog_cons": -18,
+          "nat_glob": 2,
+          "env_eco": 18,
+          "soc_cap": 6,
+          "pac_mil": -10,
+          "auth_ana": 5,
+          "rel_sec": 10
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.0,
+          "env_eco": 0.6,
+          "soc_cap": 1.0,
+          "pac_mil": 0.8,
+          "auth_ana": 0.8,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "cross_community_liberals",
+        "weight": 0.0049,
+        "variance": 28,
+        "center": {
+          "prog_cons": 6,
+          "nat_glob": 14,
+          "env_eco": 38,
+          "soc_cap": 42,
+          "pac_mil": -20,
+          "auth_ana": 20,
+          "rel_sec": 65
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.9,
+          "env_eco": 0.6,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.9
+        }
+      },
+      {
+        "id": "tuv_hardliners",
+        "weight": 0.0016,
+        "variance": 24,
+        "center": {
+          "prog_cons": 86,
+          "nat_glob": -90,
+          "env_eco": 35,
+          "soc_cap": 50,
+          "pac_mil": 60,
+          "auth_ana": -62,
+          "rel_sec": -55
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.0,
+          "env_eco": 0.5,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "labour_heartlands",
+        "weight": 0.2553,
+        "variance": 34,
+        "center": {
+          "prog_cons": -30,
+          "nat_glob": 30,
+          "env_eco": -25,
+          "soc_cap": -10,
+          "pac_mil": -5,
+          "auth_ana": 5,
+          "rel_sec": 60
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.8,
+          "env_eco": 0.8,
+          "soc_cap": 1.1,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.8
         }
       }
     ],
-    "leaderNameWeights": {"anglo": 0.64, "scottish": 0.08, "welsh": 0.05, "irish": 0.04, "south_asian_muslim": 0.05, "south_asian_hindu": 0.04, "punjabi_sikh": 0.02, "chinese_diaspora": 0.02, "yoruba": 0.02, "anglo_mixed": 0.04}
+    "leaderNameWeights": {
+      "anglo": 0.64,
+      "scottish": 0.08,
+      "welsh": 0.05,
+      "irish": 0.04,
+      "south_asian_muslim": 0.05,
+      "south_asian_hindu": 0.04,
+      "punjabi_sikh": 0.02,
+      "chinese_diaspora": 0.02,
+      "yoruba": 0.02,
+      "anglo_mixed": 0.04
+    }
   },
   "USA": {
     "pop": 35000,
@@ -222,7 +530,15 @@
         }
       }
     ],
-    "leaderNameWeights": {"anglo": 0.69, "hispanic": 0.14, "anglo_mixed": 0.06, "chinese_diaspora": 0.035, "south_asian_hindu": 0.035, "vietnamese": 0.02, "yoruba": 0.02}
+    "leaderNameWeights": {
+      "anglo": 0.69,
+      "hispanic": 0.14,
+      "anglo_mixed": 0.06,
+      "chinese_diaspora": 0.035,
+      "south_asian_hindu": 0.035,
+      "vietnamese": 0.02,
+      "yoruba": 0.02
+    }
   },
   "CANADA": {
     "pop": 38250,
@@ -335,7 +651,16 @@
         }
       }
     ],
-    "leaderNameWeights": {"anglo": 0.5, "french_canadian": 0.29, "punjabi_sikh": 0.045, "south_asian_hindu": 0.035, "south_asian_muslim": 0.02, "chinese_diaspora": 0.04, "vietnamese": 0.02, "canadian_mixed": 0.05}
+    "leaderNameWeights": {
+      "anglo": 0.5,
+      "french_canadian": 0.29,
+      "punjabi_sikh": 0.045,
+      "south_asian_hindu": 0.035,
+      "south_asian_muslim": 0.02,
+      "chinese_diaspora": 0.04,
+      "vietnamese": 0.02,
+      "canadian_mixed": 0.05
+    }
   },
   "AUSTRALIA": {
     "pop": 26000,
@@ -453,7 +778,14 @@
         }
       }
     ],
-    "leaderNameWeights": {"anglo": 0.73, "irish": 0.08, "chinese_diaspora": 0.06, "south_asian_hindu": 0.04, "vietnamese": 0.04, "anglo_mixed": 0.05}
+    "leaderNameWeights": {
+      "anglo": 0.73,
+      "irish": 0.08,
+      "chinese_diaspora": 0.06,
+      "south_asian_hindu": 0.04,
+      "vietnamese": 0.04,
+      "anglo_mixed": 0.05
+    }
   },
   "BRAZIL": {
     "pop": 21500,
@@ -566,7 +898,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"brazilian": 0.98, "japanese": 0.02}
+    "leaderNameWeights": {
+      "brazilian": 0.98,
+      "japanese": 0.02
+    }
   },
   "ARGENTINA": {
     "pop": 4580,
@@ -678,7 +1013,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"hispanic": 1}
+    "leaderNameWeights": {
+      "hispanic": 1
+    }
   },
   "CHILE": {
     "pop": 1960,
@@ -793,7 +1130,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"hispanic": 1}
+    "leaderNameWeights": {
+      "hispanic": 1
+    }
   },
   "GERMANY": {
     "pop": 85029,
@@ -925,7 +1264,12 @@
         }
       }
     ],
-    "leaderNameWeights": {"german": 0.88, "turkish": 0.08, "polish_m": 0.02, "polish_f": 0.02}
+    "leaderNameWeights": {
+      "german": 0.88,
+      "turkish": 0.08,
+      "polish_m": 0.02,
+      "polish_f": 0.02
+    }
   },
   "FRANCE": {
     "pop": 67212,
@@ -1039,7 +1383,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"french": 0.87, "arabic": 0.08, "hispanic": 0.05}
+    "leaderNameWeights": {
+      "french": 0.87,
+      "arabic": 0.08,
+      "hispanic": 0.05
+    }
   },
   "ITALY": {
     "pop": 59110,
@@ -1154,7 +1502,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"italian": 1}
+    "leaderNameWeights": {
+      "italian": 1
+    }
   },
   "SPAIN": {
     "pop": 47421,
@@ -1266,7 +1616,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"hispanic": 1}
+    "leaderNameWeights": {
+      "hispanic": 1
+    }
   },
   "POLAND": {
     "pop": 37950,
@@ -1380,7 +1732,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"polish_m": 0.5, "polish_f": 0.5}
+    "leaderNameWeights": {
+      "polish_m": 0.5,
+      "polish_f": 0.5
+    }
   },
   "SWEDEN": {
     "pop": 10450,
@@ -1396,7 +1751,10 @@
     "scale": 1000,
     "hos": "King Carl XVI Gustaf",
     "headOfGovernmentTitle": "Prime Minister",
-    "leaderNameWeights": {"swedish": 0.94, "arabic": 0.06},
+    "leaderNameWeights": {
+      "swedish": 0.94,
+      "arabic": 0.06
+    },
     "blocs": [
       {
         "id": "social_democrats",
@@ -1439,7 +1797,7 @@
       },
       {
         "id": "nationalist_populists",
-        "weight": 0.20,
+        "weight": 0.2,
         "variance": 28,
         "center": {
           "prog_cons": 15,
@@ -1510,7 +1868,9 @@
     "scale": 10000,
     "hos": "Anton Rayne",
     "headOfGovernmentTitle": "President",
-    "leaderNameWeights": {"sordish": 1},
+    "leaderNameWeights": {
+      "sordish": 1
+    },
     "blocs": [
       {
         "id": "sollist_loyalists",
@@ -1591,7 +1951,7 @@
       },
       {
         "id": "bludish_minority",
-        "weight": 0.10,
+        "weight": 0.1,
         "variance": 28,
         "center": {
           "prog_cons": -10,
@@ -1740,7 +2100,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"norwegian": 0.95, "arabic": 0.05}
+    "leaderNameWeights": {
+      "norwegian": 0.95,
+      "arabic": 0.05
+    }
   },
   "MEXICO": {
     "pop": 12770,
@@ -1855,7 +2218,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"hispanic": 1}
+    "leaderNameWeights": {
+      "hispanic": 1
+    }
   },
   "FINLAND": {
     "pop": 5541,
@@ -1968,7 +2333,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"finnish": 0.94, "swedish": 0.06}
+    "leaderNameWeights": {
+      "finnish": 0.94,
+      "swedish": 0.06
+    }
   },
   "DENMARK": {
     "pop": 5843,
@@ -2083,7 +2451,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"danish": 0.95, "arabic": 0.05}
+    "leaderNameWeights": {
+      "danish": 0.95,
+      "arabic": 0.05
+    }
   },
   "BELGIUM": {
     "pop": 11843,
@@ -2197,7 +2568,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"dutch": 0.49, "french": 0.48, "german": 0.03}
+    "leaderNameWeights": {
+      "dutch": 0.49,
+      "french": 0.48,
+      "german": 0.03
+    }
   },
   "NETHERLANDS": {
     "pop": 17700,
@@ -2310,7 +2685,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"dutch": 1}
+    "leaderNameWeights": {
+      "dutch": 1
+    }
   },
   "SWITZERLAND": {
     "pop": 8700,
@@ -2441,7 +2818,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"german": 0.65, "french": 0.28, "italian": 0.07}
+    "leaderNameWeights": {
+      "german": 0.65,
+      "french": 0.28,
+      "italian": 0.07
+    }
   },
   "IRELAND": {
     "pop": 6012,
@@ -2553,7 +2934,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"irish": 0.86, "anglo": 0.14}
+    "leaderNameWeights": {
+      "irish": 0.86,
+      "anglo": 0.14
+    }
   },
   "AUSTRIA": {
     "pop": 9212,
@@ -2666,7 +3050,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"german": 1}
+    "leaderNameWeights": {
+      "german": 1
+    }
   },
   "GREECE": {
     "pop": 10430,
@@ -2781,7 +3167,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"greek_m": 0.5, "greek_f": 0.5}
+    "leaderNameWeights": {
+      "greek_m": 0.5,
+      "greek_f": 0.5
+    }
   },
   "PORTUGAL": {
     "pop": 10120,
@@ -2895,7 +3284,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"portuguese": 1}
+    "leaderNameWeights": {
+      "portuguese": 1
+    }
   },
   "EU": {
     "pop": 44812,
@@ -3009,7 +3400,16 @@
         }
       }
     ],
-    "leaderNameWeights": {"german": 0.2, "french": 0.2, "italian": 0.13, "hispanic": 0.13, "dutch": 0.1, "swedish": 0.08, "polish_m": 0.08, "polish_f": 0.08}
+    "leaderNameWeights": {
+      "german": 0.2,
+      "french": 0.2,
+      "italian": 0.13,
+      "hispanic": 0.13,
+      "dutch": 0.1,
+      "swedish": 0.08,
+      "polish_m": 0.08,
+      "polish_f": 0.08
+    }
   },
   "RUSSIA": {
     "pop": 14300,
@@ -3123,7 +3523,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"russian_m": 0.5, "russian_f": 0.5}
+    "leaderNameWeights": {
+      "russian_m": 0.5,
+      "russian_f": 0.5
+    }
   },
   "UKRAINE": {
     "pop": 38410,
@@ -3236,7 +3639,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"ukrainian": 1}
+    "leaderNameWeights": {
+      "ukrainian": 1
+    }
   },
   "CHINA": {
     "pop": 142500,
@@ -3350,7 +3755,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"chinese": 1}
+    "leaderNameWeights": {
+      "chinese": 1
+    }
   },
   "INDIA": {
     "pop": 142800,
@@ -3464,7 +3871,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"south_asian_hindu": 0.82, "south_asian_muslim": 0.12, "punjabi_sikh": 0.06}
+    "leaderNameWeights": {
+      "south_asian_hindu": 0.82,
+      "south_asian_muslim": 0.12,
+      "punjabi_sikh": 0.06
+    }
   },
   "JAPAN": {
     "pop": 12395,
@@ -3577,7 +3988,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"japanese": 1}
+    "leaderNameWeights": {
+      "japanese": 1
+    }
   },
   "SOUTH KOREA": {
     "pop": 5178,
@@ -3690,7 +4103,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"korean": 1}
+    "leaderNameWeights": {
+      "korean": 1
+    }
   },
   "INDONESIA": {
     "pop": 27550,
@@ -3803,7 +4218,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"indonesian": 1}
+    "leaderNameWeights": {
+      "indonesian": 1
+    }
   },
   "TURKEY": {
     "pop": 87000,
@@ -3918,7 +4335,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"turkish": 1}
+    "leaderNameWeights": {
+      "turkish": 1
+    }
   },
   "IRAN": {
     "pop": 8855,
@@ -4033,7 +4452,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"persian": 1}
+    "leaderNameWeights": {
+      "persian": 1
+    }
   },
   "SAUDI ARABIA": {
     "pop": 3640,
@@ -4049,7 +4470,9 @@
     "scale": 10000,
     "hos": "King Salman",
     "headOfGovernmentTitle": "Prime Minister",
-    "leaderNameWeights": {"arabic": 1}
+    "leaderNameWeights": {
+      "arabic": 1
+    }
   },
   "ISRAEL": {
     "pop": 955,
@@ -4162,7 +4585,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"hebrew": 0.84, "arabic": 0.16}
+    "leaderNameWeights": {
+      "hebrew": 0.84,
+      "arabic": 0.16
+    }
   },
   "EGYPT": {
     "pop": 10930,
@@ -4276,7 +4702,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"egyptian": 1}
+    "leaderNameWeights": {
+      "egyptian": 1
+    }
   },
   "SOUTH AFRICA": {
     "pop": 6041,
@@ -4410,7 +4838,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"zulu": 0.51, "anglo": 0.22, "afrikaans": 0.27}
+    "leaderNameWeights": {
+      "zulu": 0.51,
+      "anglo": 0.22,
+      "afrikaans": 0.27
+    }
   },
   "NIGERIA": {
     "pop": 21850,
@@ -4426,7 +4858,11 @@
     "scale": 10000,
     "hos": "Bola Tinubu",
     "headOfGovernmentTitle": "President",
-    "leaderNameWeights": {"yoruba": 0.35, "igbo": 0.3, "hausa": 0.35}
+    "leaderNameWeights": {
+      "yoruba": 0.35,
+      "igbo": 0.3,
+      "hausa": 0.35
+    }
   },
   "KENYA": {
     "pop": 5400,
@@ -4540,7 +4976,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"kikuyu": 0.55, "luo": 0.45}
+    "leaderNameWeights": {
+      "kikuyu": 0.55,
+      "luo": 0.45
+    }
   },
   "SOMALIA": {
     "pop": 17000,
@@ -4556,7 +4995,9 @@
     "scale": 1000,
     "hos": "Hassan Sheikh Mohamud",
     "headOfGovernmentTitle": "President",
-    "leaderNameWeights": {"somali": 1}
+    "leaderNameWeights": {
+      "somali": 1
+    }
   },
   "NORTH KOREA": {
     "pop": 25083,
@@ -4572,7 +5013,9 @@
     "scale": 1000,
     "hos": "Kim Jong Un",
     "headOfGovernmentTitle": "Premier",
-    "leaderNameWeights": {"korean": 1}
+    "leaderNameWeights": {
+      "korean": 1
+    }
   },
   "SOVIET UNION 1925": {
     "pop": 14000,
@@ -4588,7 +5031,11 @@
     "scale": 10000,
     "hos": "Alexei Rykov",
     "headOfGovernmentTitle": "Premier",
-    "leaderNameWeights": {"russian_m": 0.47, "russian_f": 0.3, "ukrainian": 0.23}
+    "leaderNameWeights": {
+      "russian_m": 0.47,
+      "russian_f": 0.3,
+      "ukrainian": 0.23
+    }
   },
   "SOVIET UNION 1991": {
     "pop": 29000,
@@ -4680,7 +5127,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"russian_m": 0.46, "russian_f": 0.3, "ukrainian": 0.24}
+    "leaderNameWeights": {
+      "russian_m": 0.46,
+      "russian_f": 0.3,
+      "ukrainian": 0.24
+    }
   },
   "ROMAN EMPIRE 117 AD": {
     "pop": 6500,
@@ -4696,7 +5147,9 @@
     "scale": 10000,
     "hos": "Emperor Trajan",
     "headOfGovernmentTitle": "Emperor",
-    "leaderNameWeights": {"roman": 1}
+    "leaderNameWeights": {
+      "roman": 1
+    }
   },
   "AIRSTRIP ONE": {
     "pop": 4000,
@@ -4772,7 +5225,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"airstrip": 1}
+    "leaderNameWeights": {
+      "airstrip": 1
+    }
   },
   "KRESIMIRIA, REPUBLIC OF": {
     "pop": 8520,
@@ -4888,7 +5343,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"south_slavic": 1}
+    "leaderNameWeights": {
+      "south_slavic": 1
+    }
   },
   "YUGOSLAVIA 1990": {
     "pop": 23230,
@@ -5004,7 +5461,9 @@
         }
       }
     ],
-    "leaderNameWeights": {"south_slavic": 1}
+    "leaderNameWeights": {
+      "south_slavic": 1
+    }
   },
   "ESTONIA": {
     "pop": 1330,
@@ -5120,7 +5579,11 @@
         }
       }
     ],
-    "leaderNameWeights": {"estonian": 0.84, "russian_m": 0.08, "russian_f": 0.08}
+    "leaderNameWeights": {
+      "estonian": 0.84,
+      "russian_m": 0.08,
+      "russian_f": 0.08
+    }
   },
   "CZECHIA": {
     "pop": 10510,
@@ -5234,7 +5697,10 @@
         }
       }
     ],
-    "leaderNameWeights": {"czech_m": 0.5, "czech_f": 0.5}
+    "leaderNameWeights": {
+      "czech_m": 0.5,
+      "czech_f": 0.5
+    }
   },
   "URUGUAY": {
     "pop": 3420,
@@ -5250,7 +5716,9 @@
     "scale": 1000,
     "hos": "Luis Lacalle Pou",
     "headOfGovernmentTitle": "President",
-    "leaderNameWeights": {"hispanic": 1}
+    "leaderNameWeights": {
+      "hispanic": 1
+    }
   },
   "TAIWAN": {
     "pop": 23500,
@@ -5266,7 +5734,9 @@
     "scale": 1000,
     "hos": "Lai Ching-te",
     "headOfGovernmentTitle": "President",
-    "leaderNameWeights": {"taiwanese": 1},
+    "leaderNameWeights": {
+      "taiwanese": 1
+    },
     "blocs": [
       {
         "id": "pan_green_sovereigntists",
@@ -5289,7 +5759,7 @@
       },
       {
         "id": "pan_blue_traditionalists",
-        "weight": 0.30,
+        "weight": 0.3,
         "variance": 26,
         "center": {
           "prog_cons": 45,
@@ -5308,7 +5778,7 @@
       },
       {
         "id": "pragmatic_youth",
-        "weight": 0.20,
+        "weight": 0.2,
         "variance": 20,
         "center": {
           "prog_cons": -55,
@@ -5378,7 +5848,12 @@
     "scale": 1000,
     "hos": "President Tharman Shanmugaratnam",
     "headOfGovernmentTitle": "Prime Minister",
-    "leaderNameWeights": {"chinese_diaspora": 0.63, "malay": 0.18, "south_asian_hindu": 0.12, "anglo_mixed": 0.07},
+    "leaderNameWeights": {
+      "chinese_diaspora": 0.63,
+      "malay": 0.18,
+      "south_asian_hindu": 0.12,
+      "anglo_mixed": 0.07
+    },
     "blocs": [
       {
         "id": "pap_establishment",
@@ -5439,7 +5914,7 @@
       },
       {
         "id": "liberal_intelligentsia",
-        "weight": 0.10,
+        "weight": 0.1,
         "variance": 18,
         "center": {
           "prog_cons": -70,
@@ -5476,7 +5951,5 @@
         }
       }
     ]
-  }}
-
-
-
+  }
+}

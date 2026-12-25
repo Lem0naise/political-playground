@@ -25,10 +25,17 @@ export function getCountryDistricts(country: string): CountryDistricts | undefin
 }
 
 export function availableElectionModes(country: string): ElectionMode[] {
-  return getCountryDistricts(country)
-    ? ['national-pr', 'district-fptp', 'district-pr']
-    : ['national-pr'];
+  const config = getCountryDistricts(country);
+  if (!config) return ['national-pr'];
+  return config.modes?.length ? config.modes : ['national-pr', 'district-fptp', 'district-pr'];
 }
+
+/** Whether a party with an optional scope contests this district. */
+export function districtAllowsParty(district: { nation?: string; region?: string }, party: { scope?: unknown }): boolean {
+  if (!Array.isArray(party.scope) || party.scope.length === 0) return true;
+  return party.scope.some(place => typeof place === 'string' && (place === district.nation || place === district.region));
+}
+
 
 export function isDistrictMode(mode: ElectionMode | undefined): mode is Exclude<ElectionMode, 'national-pr'> {
   return mode === 'district-fptp' || mode === 'district-pr';

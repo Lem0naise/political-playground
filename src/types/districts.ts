@@ -6,6 +6,7 @@ export interface DistrictDefinition {
   id: string;
   name: string;
   weight: number;
+  nation?: string;
   region?: string;
   /** Local share of each country bloc. Shares for a district sum to 1. */
   blocs: Record<string, number>;
@@ -22,6 +23,8 @@ export interface DistrictGroup {
 
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
+  /** Election modes offered for this country. Omitted means all modes. */
+  modes?: ElectionMode[];
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

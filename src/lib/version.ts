@@ -9,7 +9,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '5.7.0',
     date: '2026-12-16',
     changes: [
-      'Belgium, Israel and Singapore can choose First Past the Post or district proportional elections at setup.',
+      'Belgium, Israel, Singapore and the United Kingdom can choose district elections at setup; the UK uses First Past the Post across 650 constituencies calibrated to the 2024 general election.',
+      'UK parties can be scoped to Great Britain, Scotland, Wales or Northern Ireland, so regional parties contest only their own districts.',
+      'District votes are projected from local voter-bloc composition and current bloc-level vote intentions, giving stable local results as national polling moves.',
       'District maps and local voter-bloc profiles give each area its own political geography.',
       'First Past the Post districts use tactical squeeze to move third-party support to the top two.',
       'District results show a clickable seat map with a full vote breakdown for every district, plus seat totals and regional allocations.',

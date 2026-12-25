@@ -35,7 +35,8 @@ import { advanceAttachment, advanceOpening, attachedParty, attachmentStrength, h
 import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
-import { getCountryDistricts } from '@/lib/districts';
+import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
+import type { CountryDistricts } from '@/types/districts';
 
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
@@ -59,12 +60,14 @@ export function createCandidate(
   rel_sec: number,
   colour?: string,
   swing?: number,
-  nascent_penalty?: number
+  nascent_penalty?: number,
+  scope?: string[]
 ): Candidate {
   return {
     id,
     name,
     party,
+    ...(scope?.length ? { scope: [...scope] } : {}),
     base_utility_modifier: 0,
     poll_percentage: 0,
     vals: [prog_cons, nat_glob, env_eco, soc_cap, pac_mil, auth_ana, rel_sec],
@@ -1382,7 +1385,11 @@ export function assignVoterDistricts(countryKey: string, country: Country): void
 export function ensureVoterDistricts(countryKey: string, country: Country): void {
   const pop = VOTER_BLOC_IDS?.length ?? Math.max(0, country.pop | 0);
   if (!pop) return;
-  if (!VOTER_DISTRICTS || VOTER_DISTRICTS.length !== pop) assignVoterDistricts(countryKey, country);
+  const config = getCountryDistricts(countryKey);
+  const known = config ? new Set(config.districts.map(district => district.id)) : undefined;
+  const invalid = !!known && !!VOTER_DISTRICTS
+    && VOTER_DISTRICTS.some(id => id !== null && !known.has(id));
+  if (!VOTER_DISTRICTS || VOTER_DISTRICTS.length !== pop || invalid) assignVoterDistricts(countryKey, country);
 }
 
 export function generateVotingData(country: Country): number[][] {
@@ -1484,6 +1491,7 @@ function voteForCandidate(
   utilityAdjustments?: ReadonlyMap<number, number>,
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
+  allowed?: readonly boolean[],
 ) {
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
@@ -1505,6 +1513,10 @@ function voteForCandidate(
 
   for (let i = 0; i < candidates.length; i++) {
     const cand = candidates[i];
+    if (allowed && !allowed[i]) {
+      utilities[i] = -Infinity;
+      continue;
+    }
     const weightedLoss = weightedIdeologyLoss(values, cand.vals, weights);
     if (weightedLoss < minIdeologyLoss) {
       minIdeologyLoss = weightedLoss;
@@ -1728,6 +1740,7 @@ export function conductPoll(
   utilityAdjustments?: ReadonlyMap<number, number>,
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
+  districtConfig?: CountryDistricts,
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
@@ -1777,17 +1790,39 @@ export function conductPoll(
     });
   }
 
-  const districtTallies = VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
-    ? new Map<string, number[]>() : undefined;
-  if (districtTallies) {
-    for (const districtId of VOTER_DISTRICTS!) {
-      if (districtId && !districtTallies.has(districtId)) districtTallies.set(districtId, new Array(candidates.length).fill(0));
-    }
-  }
+  const districtById = districtConfig && VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
+    ? new Map(districtConfig.districts.map(district => [district.id, district])) : undefined;
+  // Parties may be scoped to a nation or region (e.g. SNP, Plaid Cymru,
+  // Northern Ireland parties). Build the allowed-candidate list per district.
+  const allowedByDistrict = districtConfig && VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
+    && candidates.some(candidate => candidate.scope?.length)
+    ? new Map(districtConfig.districts.map(district => {
+      const allowed = candidates.map(candidate => districtAllowsParty(district, candidate));
+      return [district.id, allowed.some(Boolean) ? allowed : candidates.map(() => true)];
+    }))
+    : undefined;
+  // Group voters by the set of parties they can vote for, so per-bloc support
+  // (and therefore projection) respects regional party scopes.
+  const districtGroupKeys = districtById
+    ? new Map([...districtById.values()].map(district => {
+      const allowed = allowedByDistrict?.get(district.id);
+      return [district.id, allowed ? allowed.map(flag => flag ? '1' : '0').join('') : 'all'];
+    }))
+    : undefined;
+  // District votes are projected from each district's bloc composition and the
+  // current per-bloc vote intentions. This avoids tiny simulated samples per
+  // district while keeping local geography and national mood linked.
+  const districtProjection = districtById && districtGroupKeys && hasBlocs;
+  const groupMembers = districtProjection ? new Map<string, number[]>() : undefined;
+  const groupVotes = districtProjection ? new Map<string, number[][]>() : undefined;
+  const blocTotalMembers = districtProjection ? new Array<number>(blocs.length).fill(0) : undefined;
+  const blocTotalVotes = districtProjection ? blocs.map(() => new Array<number>(candidates.length).fill(0)) : undefined;
 
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
-    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty);
+    const districtId = VOTER_DISTRICTS?.[voterIndex];
+    const allowed = allowedByDistrict && districtId ? allowedByDistrict.get(districtId) : undefined;
+    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
     if (openingIssues) openingIssues[voterIndex] = issue;
 
     // Track bloc membership regardless of vote
@@ -1805,13 +1840,30 @@ export function conductPoll(
       }
     }
 
+    if (districtProjection && districtId) {
+      const district = districtById!.get(districtId);
+      const group = district ? districtGroupKeys?.get(district.id) ?? 'all' : 'all';
+      const blocIndex = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
+      if (district && blocIndex >= 0 && blocIndex < blocs.length) {
+        let members = groupMembers!.get(group);
+        let votes = groupVotes!.get(group);
+        if (!members || !votes) {
+          members = new Array(blocs.length).fill(0);
+          votes = blocs.map(() => new Array<number>(candidates.length).fill(0));
+          groupMembers!.set(group, members);
+          groupVotes!.set(group, votes);
+        }
+        members[blocIndex]++;
+        blocTotalMembers![blocIndex]++;
+        if (choice !== null) {
+          votes[blocIndex][choice]++;
+          blocTotalVotes![blocIndex][choice]++;
+        }
+      }
+    }
+
     if (choice !== null) {
       pollResults[choice]++;
-      if (districtTallies && VOTER_DISTRICTS) {
-        const districtId = VOTER_DISTRICTS[voterIndex];
-        const tally = districtId ? districtTallies.get(districtId) : undefined;
-        if (tally) tally[choice]++;
-      }
       if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
     } else {
       notVoted++;
@@ -1928,12 +1980,34 @@ export function conductPoll(
   }
 
   const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
-  const districtVotes = districtTallies
-    ? [...districtTallies.entries()].map(([districtId, counts]) => ({
-      districtId,
-      votes: Object.fromEntries(counts.flatMap((count, index) => count > 0 ? [[String(candidates[index].id), Math.round(count)]] : [])),
-    }))
-    : undefined;
+  let districtVotes: Array<{ districtId: string; votes: Record<string, number> }> | undefined;
+  if (districtProjection && districtConfig) {
+    districtVotes = districtConfig.districts.map(district => {
+      const group = districtGroupKeys!.get(district.id) ?? 'all';
+      const members = groupMembers!.get(group);
+      const votesForGroup = groupVotes!.get(group);
+      const projected = new Array<number>(candidates.length).fill(0);
+      for (const [blocId, share] of Object.entries(district.blocs)) {
+        const blocIndex = blocs.findIndex(bloc => bloc.id === blocId);
+        if (blocIndex < 0) continue;
+        const useGroup = members && votesForGroup && members[blocIndex] > 0;
+        const memberCount = useGroup ? members![blocIndex] : blocTotalMembers![blocIndex];
+        if (memberCount <= 0) continue;
+        const sourceVotes = useGroup ? votesForGroup![blocIndex] : blocTotalVotes![blocIndex];
+        const allowed = allowedByDistrict?.get(district.id);
+        for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
+          if (allowed && !allowed[candidateIndex]) continue;
+          projected[candidateIndex] += share * (sourceVotes[candidateIndex] / memberCount);
+        }
+      }
+      const scale = district.weight > 0 ? district.weight : 1;
+      return {
+        districtId: district.id,
+        votes: Object.fromEntries(projected.flatMap((share, index) =>
+          share > 0 ? [[String(candidates[index].id), share * scale]] : [])),
+      };
+    });
+  }
   return { results, blocStats, unaffiliatedVoters, signals: voterDynamics.signals, districtVotes };
 }
 
@@ -2377,6 +2451,7 @@ export function executePartySplit(
 
     const factionCandidate: Candidate = {
       id: newId, name: newLeader, party: breakawayName,
+      ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
       colour: generateDistinctColour(usedColours), is_player: false, vals: rebelVals,
       poll_percentage: currentPct * factionShare,
       swing: candidate.swing ? candidate.swing * 0.3 : 0,
@@ -2428,6 +2503,7 @@ export function executePartySplit(
 
   const splinter1: Candidate = {
     ...(playerSplit ? cloneCandidate(candidate) : {}),
+    ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
     id: newId1, name: originalLeader, party: mantle,
     colour: firstColour, is_player: candidate.is_player, vals: mantleVals,
     poll_percentage: currentPct * splitShare,
@@ -2439,6 +2515,7 @@ export function executePartySplit(
   };
   const splinter2: Candidate = {
     id: newId2, name: newLeader, party: rebel,
+    ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
     colour: secondColour, is_player: false, vals: rebelVals,
     poll_percentage: currentPct * (1 - splitShare),
     swing: candidate.swing || 0,
@@ -2544,11 +2621,15 @@ export function executePartyMerger(
   const player = survivingLeader.is_player;
   const total = leaderShare + partnerShare;
   const weighted = (a = 0, b = 0) => total > 0 ? (a * leaderShare + b * partnerShare) / total : (a + b) / 2;
+  const mergedScope = survivingLeader.scope?.length && partner.scope?.length
+    ? [...new Set([...survivingLeader.scope, ...partner.scope])]
+    : undefined;
   const mergedCandidate: Candidate = {
     ...(player ? cloneCandidate(survivingLeader) : {}),
     id: player ? survivingLeader.id : allocateCandidateId(candidates),
     name: survivingLeader.name,
     party: mergedName,
+    ...(mergedScope ? { scope: mergedScope } : { scope: undefined }),
     colour: survivingLeader.colour,
     is_player: player,
     vals: agreedValues ? [...agreedValues] : VALUES.map((_, index) => Math.round(
@@ -2629,6 +2710,14 @@ export function checkForNewPartyFormation(
   const launch = pickLaunchPlace(country, bloc.blocId);
   const regional = /regional|autonom|separat|sovereignt/i.test(bloc.blocId);
   const place = regional ? launch?.region ?? launch?.city : launch?.city;
+  const districtConfig = getCountryDistricts(country);
+  const knownPlaces = new Set((districtConfig?.districts ?? []).flatMap(district =>
+    [district.nation, district.region].filter((value): value is string => !!value)));
+  const regionalPlace = /scottish/i.test(bloc.blocId) ? 'Scotland'
+    : /welsh/i.test(bloc.blocId) ? 'Wales'
+      : /ulster|irish/i.test(bloc.blocId) ? 'Northern Ireland'
+        : regional ? launch?.region : undefined;
+  const scope = regionalPlace && knownPlaces.has(regionalPlace) ? [regionalPlace] : undefined;
   const localCause = regional ? 'Local Voice' : launch?.tags.includes('housing') ? 'Housing'
     : launch?.tags.includes('industry') ? 'Jobs' : launch?.tags.includes('port') ? 'Harbour' : 'Civic';
   const newPartyName = pickUniqueName(nameContext, attempt => attempt < 4
@@ -2649,7 +2738,8 @@ export function checkForNewPartyFormation(
     vals: newVals,
     colour: generateDistinctColour(candidates.map(c => c.colour)),
     swing: 0,
-    is_player: false
+    is_player: false,
+    ...(scope ? { scope } : {}),
   };
 
   const templateVars = {

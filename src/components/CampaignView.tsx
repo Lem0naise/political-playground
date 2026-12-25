@@ -15,6 +15,7 @@ import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicie
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { canCallSnapElection, getElectionWeek, mandateWait, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { isDistrictMode } from '@/lib/districts';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
 import MergerDialog from './MergerDialog';
 
@@ -218,7 +219,7 @@ export default function CampaignView() {
                 </div>
                 {governingVoteShare !== undefined && (
                   <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[11px] text-slate-300">
-                    <span>GOVERNMENT VOTE SHARE</span>
+                    <span>{isDistrictMode(state.electoralSystem?.mode) ? 'GOVERNMENT SEAT SHARE' : 'GOVERNMENT VOTE SHARE'}</span>
                     <span>{governingVoteShare.toFixed(1)}%</span>
                   </div>
                 )}

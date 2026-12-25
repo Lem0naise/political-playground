@@ -22,12 +22,12 @@ The simulator models a complex political landscape using a 7-axis ideological mo
 
 ### Electoral systems
 
-Belgium, Israel and Singapore also offer district-based elections at setup:
+Belgium, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election.
 
 - **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
 - **District proportional:** multi-member regions allocate seats by vote share using Sainte-Laguë, with a majority of seats required to govern.
 
-Each district has a local mix of the country's voter blocs, and results show a map, seat totals, district breakdowns and regional allocations. See [District elections](docs/district-elections.md) for the data pipeline, sources and maintenance notes. 
+Each district has a local mix of the country's voter blocs, and results show a map, seat totals, district breakdowns and regional allocations. See [District elections](docs/district-elections.md) and [UK districts](docs/uk-districts.md) for the data pipeline, sources and maintenance notes. 
 
 ---
 

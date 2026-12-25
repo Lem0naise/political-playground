@@ -381,13 +381,17 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
-  if (isDistrictMode(state.electoralSystem?.mode) && getCountryDistricts(state.country)) {
+  const districtConfig = getCountryDistricts(state.country);
+  const usesDistricts = !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+    || candidates.some(candidate => candidate.scope?.length));
+  if (usesDistricts && districtConfig) {
     ensureVoterDistricts(state.country, countryDataAfterTrend);
   }
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
   const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals, districtVotes } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
+    usesDistricts ? districtConfig : undefined,
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
   // old practice of printing vague "economic anxiety" flavour headlines).
@@ -569,7 +573,6 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   });
 
   const mode = state.electoralSystem?.mode;
-  const districtConfig = getCountryDistricts(state.country);
   // Seat tallies are produced every week so coalition talks and the dot
   // parliament use the current seat projection, not only the final count.
   const districtResult = isDistrictMode(mode) && districtConfig && districtVotes
@@ -1020,7 +1023,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     }
   }
 
-  const shareAtPoll = governmentShareAtPoll(newResults, govPartiesLive);
+  const shareAtPoll = governmentShareAtPoll(resultsWithChange, govPartiesLive);
   const originalLead = state.incumbentGovernment?.[0];
   const formerLead = originalLead && (partyChange?.names.get(originalLead) ?? originalLead);
   const confidence = checkGovernmentConfidence({
@@ -1054,7 +1057,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ? considerMandateElection({ ...state, currentPoll: nextPollNum, weeksInGovernment },
       { party: head.party, leader: head.name }, {
         approval: governmentApproval,
-        share: governmentShareAtPoll(newResults, govPartiesLive),
+        share: governmentShareAtPoll(resultsWithChange, govPartiesLive),
         openingShare: govPartiesLive.reduce((total, party) => total + state.initialPollResults[party], 0),
         leadShare: newPreviousResults[head.party],
         openingLeadShare: state.initialPollResults[head.party],

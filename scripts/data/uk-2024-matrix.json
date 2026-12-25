@@ -1,0 +1,539 @@
+{
+ "matrices": {
+  "England": {
+   "middle_britons": {
+    "Conservatives": 11.751980494735145,
+    "Liberal Democrats": 11.159305035779427,
+    "Labour": 30.033552713144744,
+    "Green Party": 2.434963647979752,
+    "Reform UK": 0.11720778579668706
+   },
+   "well_off_centrists": {
+    "Conservatives": 6.514453761508189,
+    "Liberal Democrats": 67.01222885363887,
+    "Labour": 8.554977093915571,
+    "Green Party": 0.2582746436113023,
+    "Reform UK": 0.008034342457293045
+   },
+   "traditionalist_seniors": {
+    "Conservatives": 54.50099171625789,
+    "Liberal Democrats": 1.7201142296975427,
+    "Labour": 1.0045913195266025,
+    "Green Party": 0.004283470754061493,
+    "Reform UK": 13.05120257299612
+   },
+   "left_behind_patriots": {
+    "Conservatives": 16.777835073867752,
+    "Liberal Democrats": 0.03023098620332464,
+    "Labour": 0.009570648602417678,
+    "Green Party": 0,
+    "Reform UK": 67.90932133114855
+   },
+   "red_wall_working_class": {
+    "Conservatives": 9.366668387790117,
+    "Liberal Democrats": 5.468186155592012,
+    "Labour": 35.15547810662355,
+    "Green Party": 3.831018340051115,
+    "Reform UK": 0.08472444757104952
+   },
+   "urban_progressives": {
+    "Conservatives": 1.634809602618129,
+    "Liberal Democrats": 7.410660178922726,
+    "Labour": 43.66227720309169,
+    "Green Party": 13.226881979670038,
+    "Reform UK": 0.002423526321008714
+   },
+   "green_progressives": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0.012406247026311438,
+    "Labour": 6.033272338301124,
+    "Green Party": 87.21879675253155,
+    "Reform UK": 0
+   },
+   "rural_traditionalists": {
+    "Conservatives": 61.97155438449347,
+    "Liberal Democrats": 3.064732753617526,
+    "Labour": 2.3481218857983386,
+    "Green Party": 0.009403874061033926,
+    "Reform UK": 5.5697636303323215
+   },
+   "scottish_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 56.14249577134673,
+    "Green Party": 43.83130939837757,
+    "Reform UK": 0
+   },
+   "welsh_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 25.33486974714389,
+    "Green Party": 74.20057795561591,
+    "Reform UK": 0
+   },
+   "unionist_hardliners": {
+    "Conservatives": 61.48812835354978,
+    "Liberal Democrats": 0.39138136831235976,
+    "Labour": 0.0788800646860373,
+    "Green Party": 0,
+    "Reform UK": 5.458477260086526
+   },
+   "moderate_unionists": {
+    "Conservatives": 81.9224019352413,
+    "Liberal Democrats": 0.02279292130999203,
+    "Labour": 0.005677238693033904,
+    "Green Party": 0,
+    "Reform UK": 6.690882076410287
+   },
+   "republican_left": {
+    "Conservatives": 6.162325848892951,
+    "Liberal Democrats": 5.675319121413713,
+    "Labour": 39.99566542679,
+    "Green Party": 4.89172329163696,
+    "Reform UK": 0
+   },
+   "social_democrats": {
+    "Conservatives": 23.584956657239886,
+    "Liberal Democrats": 7.843518199082679,
+    "Labour": 49.20774318343464,
+    "Green Party": 0.8770085686050301,
+    "Reform UK": 0.002446183953033268
+   },
+   "cross_community_liberals": {
+    "Conservatives": 16.44818931378588,
+    "Liberal Democrats": 49.00881049826873,
+    "Labour": 20.22929699380557,
+    "Green Party": 0.013563613979126445,
+    "Reform UK": 0
+   },
+   "tuv_hardliners": {
+    "Conservatives": 6.037778029019348,
+    "Liberal Democrats": 0,
+    "Labour": 0,
+    "Green Party": 0,
+    "Reform UK": 76.78360723942562
+   },
+   "labour_heartlands": {
+    "Conservatives": 0.9125759646370215,
+    "Liberal Democrats": 5.137492192303633,
+    "Labour": 74.13223384802255,
+    "Green Party": 7.885224861620325,
+    "Reform UK": 0
+   }
+  },
+  "Scotland": {
+   "middle_britons": {
+    "Conservatives": 11.746410652862881,
+    "Liberal Democrats": 11.131573679499953,
+    "Labour": 27.416733578329744,
+    "Green Party": 1.390190288743892,
+    "Reform UK": 0.12761827476659998,
+    "SNP": 4.256691398430417
+   },
+   "well_off_centrists": {
+    "Conservatives": 6.475387518290058,
+    "Liberal Democrats": 66.96839371418923,
+    "Labour": 8.363941710704843,
+    "Green Party": 0.16459607132147122,
+    "Reform UK": 0.006975693124119069,
+    "SNP": 0.4707876417243279
+   },
+   "traditionalist_seniors": {
+    "Conservatives": 54.53299533828672,
+    "Liberal Democrats": 1.7144127486115328,
+    "Labour": 0.99501357707263,
+    "Green Party": 0.00409625514498309,
+    "Reform UK": 13.12959066345162,
+    "SNP": 0.005760608310425994
+   },
+   "left_behind_patriots": {
+    "Conservatives": 16.788716318600574,
+    "Liberal Democrats": 0.028520118886280678,
+    "Labour": 0.00907125619695626,
+    "Green Party": 0,
+    "Reform UK": 67.87228036445936,
+    "SNP": 0
+   },
+   "red_wall_working_class": {
+    "Conservatives": 9.31429298204882,
+    "Liberal Democrats": 5.434136333374613,
+    "Labour": 31.91026216589607,
+    "Green Party": 1.9589239082773588,
+    "Reform UK": 0.08586524086977151,
+    "SNP": 6.273446320392372
+   },
+   "urban_progressives": {
+    "Conservatives": 1.641992587867878,
+    "Liberal Democrats": 7.4264238542711265,
+    "Labour": 36.95880781067075,
+    "Green Party": 7.728869539903924,
+    "Reform UK": 0.0031885628045604745,
+    "SNP": 13.945253562476244
+   },
+   "green_progressives": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0.010749187968776233,
+    "Labour": 1.6380472373256691,
+    "Green Party": 65.66736351245578,
+    "Reform UK": 0,
+    "SNP": 27.879723488648676
+   },
+   "rural_traditionalists": {
+    "Conservatives": 61.64345028731403,
+    "Liberal Democrats": 3.0575168793189413,
+    "Labour": 2.3045792640334897,
+    "Green Party": 0.004902868193161722,
+    "Reform UK": 5.6480841148455365,
+    "SNP": 0.022879183539707203
+   },
+   "scottish_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 6.238503571954154,
+    "Green Party": 5.483948648763235,
+    "Reform UK": 0,
+    "SNP": 88.27754777928257
+   },
+   "welsh_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 1.6135797795973934,
+    "Green Party": 9.645650151772658,
+    "Reform UK": 0,
+    "SNP": 88.74077006862994
+   },
+   "unionist_hardliners": {
+    "Conservatives": 61.29476959165387,
+    "Liberal Democrats": 0.3557667430405703,
+    "Labour": 0.10668626944333645,
+    "Green Party": 0,
+    "Reform UK": 5.80918162152174,
+    "SNP": 0
+   },
+   "moderate_unionists": {
+    "Conservatives": 81.798135596529,
+    "Liberal Democrats": 0.011554290995818221,
+    "Labour": 0,
+    "Green Party": 0,
+    "Reform UK": 6.572000996864225,
+    "SNP": 0
+   },
+   "republican_left": {
+    "Conservatives": 6.004019183182973,
+    "Liberal Democrats": 5.594865264013923,
+    "Labour": 37.83443313941533,
+    "Green Party": 3.7410772567820447,
+    "Reform UK": 0,
+    "SNP": 3.9920780190471197
+   },
+   "social_democrats": {
+    "Conservatives": 23.219186243741934,
+    "Liberal Democrats": 8.203171357972607,
+    "Labour": 47.39709091845796,
+    "Green Party": 0.6365649212652961,
+    "Reform UK": 0,
+    "SNP": 1.7732077582466659
+   },
+   "cross_community_liberals": {
+    "Conservatives": 16.36751541476311,
+    "Liberal Democrats": 48.98737888863998,
+    "Labour": 19.928730170248013,
+    "Green Party": 0.01617422435914019,
+    "Reform UK": 0.003101736972704715,
+    "SNP": 0.36108464232477794
+   },
+   "tuv_hardliners": {
+    "Conservatives": 5.760036637085724,
+    "Liberal Democrats": 0,
+    "Labour": 0,
+    "Green Party": 0,
+    "Reform UK": 77.12674895784072,
+    "SNP": 0
+   },
+   "labour_heartlands": {
+    "Conservatives": 0.9193406106332244,
+    "Liberal Democrats": 5.0523350199041275,
+    "Labour": 65.51108156115481,
+    "Green Party": 4.194914740621214,
+    "Reform UK": 0,
+    "SNP": 13.172641856374268
+   }
+  },
+  "Wales": {
+   "middle_britons": {
+    "Conservatives": 11.805987065470903,
+    "Liberal Democrats": 11.170693443336626,
+    "Labour": 28.31119093500739,
+    "Green Party": 1.373595388327421,
+    "Reform UK": 0.12593723489627776,
+    "Plaid Cymru": 3.2261455341871046
+   },
+   "well_off_centrists": {
+    "Conservatives": 6.532121042459297,
+    "Liberal Democrats": 66.97735408090765,
+    "Labour": 8.407864374192487,
+    "Green Party": 0.18645734394474608,
+    "Reform UK": 0.006808565373953913,
+    "Plaid Cymru": 0.23267568792917695
+   },
+   "traditionalist_seniors": {
+    "Conservatives": 54.390175065397415,
+    "Liberal Democrats": 1.733188570023384,
+    "Labour": 1.0322154209792593,
+    "Green Party": 0.003950195796052177,
+    "Reform UK": 13.057411022674925,
+    "Plaid Cymru": 0.005753288539314842
+   },
+   "left_behind_patriots": {
+    "Conservatives": 16.676697219856297,
+    "Liberal Democrats": 0.028331758711470697,
+    "Labour": 0.005899772405987974,
+    "Green Party": 0,
+    "Reform UK": 68.01543105494648,
+    "Plaid Cymru": 0
+   },
+   "red_wall_working_class": {
+    "Conservatives": 9.292507491585225,
+    "Liberal Democrats": 5.465041718055073,
+    "Labour": 33.122072911911246,
+    "Green Party": 1.9777737963849196,
+    "Reform UK": 0.08534431713905594,
+    "Plaid Cymru": 4.903084917457219
+   },
+   "urban_progressives": {
+    "Conservatives": 1.6404031650026722,
+    "Liberal Democrats": 7.3947751256080325,
+    "Labour": 39.41686774132493,
+    "Green Party": 7.7056324386265524,
+    "Reform UK": 0.003021594619031986,
+    "Plaid Cymru": 11.22696960222389
+   },
+   "green_progressives": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0.009545676100928838,
+    "Labour": 2.1070658199192325,
+    "Green Party": 57.56807994323394,
+    "Reform UK": 0,
+    "Plaid Cymru": 35.941863447947846
+   },
+   "rural_traditionalists": {
+    "Conservatives": 61.940594026787984,
+    "Liberal Democrats": 2.9981458606433744,
+    "Labour": 2.3128387191653648,
+    "Green Party": 0.007380148623064963,
+    "Reform UK": 5.6382011832363315,
+    "Plaid Cymru": 0.01189887153912013
+   },
+   "scottish_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 9.574261042225226,
+    "Green Party": 6.3796466056604535,
+    "Reform UK": 0,
+    "Plaid Cymru": 84.0460923521143
+   },
+   "welsh_nationalists": {
+    "Conservatives": 0,
+    "Liberal Democrats": 0,
+    "Labour": 1.7461732929511755,
+    "Green Party": 7.471725700725248,
+    "Reform UK": 0,
+    "Plaid Cymru": 90.78210100632354
+   },
+   "unionist_hardliners": {
+    "Conservatives": 61.2452930967111,
+    "Liberal Democrats": 0.362801109741574,
+    "Labour": 0.11084207856715897,
+    "Green Party": 0.0016666666666666666,
+    "Reform UK": 5.71391884035092,
+    "Plaid Cymru": 0.0016066838046272492
+   },
+   "moderate_unionists": {
+    "Conservatives": 82.11358736761196,
+    "Liberal Democrats": 0.021424276582159965,
+    "Labour": 0.0019409937888198755,
+    "Green Party": 0,
+    "Reform UK": 6.653178680965586,
+    "Plaid Cymru": 0
+   },
+   "republican_left": {
+    "Conservatives": 6.153013131241365,
+    "Liberal Democrats": 5.468769642642723,
+    "Labour": 38.475286196038695,
+    "Green Party": 3.6366785404270088,
+    "Reform UK": 0,
+    "Plaid Cymru": 3.3078285852694473
+   },
+   "social_democrats": {
+    "Conservatives": 23.326219188800433,
+    "Liberal Democrats": 8.245538219191918,
+    "Labour": 47.9751180392443,
+    "Green Party": 0.5247057320750169,
+    "Reform UK": 0,
+    "Plaid Cymru": 1.7647501862751058
+   },
+   "cross_community_liberals": {
+    "Conservatives": 16.74379499321976,
+    "Liberal Democrats": 48.76765654115187,
+    "Labour": 19.793833030893257,
+    "Green Party": 0.012842887018944597,
+    "Reform UK": 0,
+    "Plaid Cymru": 0.17779147781244617
+   },
+   "tuv_hardliners": {
+    "Conservatives": 6.247064887102194,
+    "Liberal Democrats": 0,
+    "Labour": 0,
+    "Green Party": 0,
+    "Reform UK": 76.96925976806239,
+    "Plaid Cymru": 0
+   },
+   "labour_heartlands": {
+    "Conservatives": 0.9050715079708335,
+    "Liberal Democrats": 5.088065303167991,
+    "Labour": 69.05415570188653,
+    "Green Party": 4.575402012720129,
+    "Reform UK": 0,
+    "Plaid Cymru": 9.014526756045388
+   }
+  },
+  "Northern Ireland": {
+   "middle_britons": {
+    "Sinn Féin": 11.619297306854714,
+    "DUP": 2.4609443778302165,
+    "Alliance": 17.470530444970567,
+    "UUP": 1.6099339779277118,
+    "SDLP": 23.21066935280532,
+    "TUV": 0.15561857415905234
+   },
+   "well_off_centrists": {
+    "Sinn Féin": 5.207182851661914,
+    "DUP": 1.752157028983112,
+    "Alliance": 47.372446674651684,
+    "UUP": 1.0586172263652314,
+    "SDLP": 7.404442622995254,
+    "TUV": 0.0016684173056931617
+   },
+   "traditionalist_seniors": {
+    "Sinn Féin": 1.5901122991722634,
+    "DUP": 15.013913173602367,
+    "Alliance": 4.746078259243403,
+    "UUP": 35.86336869033649,
+    "SDLP": 6.362814551021522,
+    "TUV": 10.224378814807316
+   },
+   "left_behind_patriots": {
+    "Sinn Féin": 0.053339362056574816,
+    "DUP": 11.13217499906727,
+    "Alliance": 0.17825316523578388,
+    "UUP": 17.62011342287356,
+    "SDLP": 0.2251697506131594,
+    "TUV": 51.27134866487699
+   },
+   "red_wall_working_class": {
+    "Sinn Féin": 15.972033642764865,
+    "DUP": 2.0276765123050877,
+    "Alliance": 10.193523970061294,
+    "UUP": 1.0399676295084208,
+    "SDLP": 25.47796923992182,
+    "TUV": 0.19618443573726146
+   },
+   "urban_progressives": {
+    "Sinn Féin": 10.389956023642016,
+    "DUP": 0.4437219244135472,
+    "Alliance": 9.71279199928117,
+    "UUP": 0.1028742272388498,
+    "SDLP": 22.171995900186968,
+    "TUV": 0.007259985363587629
+   },
+   "green_progressives": {
+    "Sinn Féin": 0.5078828736227773,
+    "DUP": 0,
+    "Alliance": 0.029817407546785073,
+    "UUP": 0,
+    "SDLP": 3.2786881462940536,
+    "TUV": 0
+   },
+   "rural_traditionalists": {
+    "Sinn Féin": 2.414458469514176,
+    "DUP": 17.61749698892961,
+    "Alliance": 7.272956752690184,
+    "UUP": 32.414597215901644,
+    "SDLP": 10.524224645378341,
+    "TUV": 5.527748574272859
+   },
+   "scottish_nationalists": {
+    "Sinn Féin": 0.4919858753017453,
+    "DUP": 0,
+    "Alliance": 0.003937291805400003,
+    "UUP": 0,
+    "SDLP": 38.07467050971699,
+    "TUV": 0
+   },
+   "welsh_nationalists": {
+    "Sinn Féin": 0.12777386834546656,
+    "DUP": 0,
+    "Alliance": 0.0036620165359943103,
+    "UUP": 0,
+    "SDLP": 24.17549009027642,
+    "TUV": 0
+   },
+   "unionist_hardliners": {
+    "Sinn Féin": 0.7745622676082453,
+    "DUP": 82.5625489827419,
+    "Alliance": 0.3116679017159263,
+    "UUP": 6.500810508532517,
+    "SDLP": 1.7278519796486707,
+    "TUV": 2.0344460153734953
+   },
+   "moderate_unionists": {
+    "Sinn Féin": 0.058958155886283586,
+    "DUP": 3.5151322623238794,
+    "Alliance": 0.2003878238665486,
+    "UUP": 88.74388569522046,
+    "SDLP": 1.0951013557504174,
+    "TUV": 3.78269616388004
+   },
+   "republican_left": {
+    "Sinn Féin": 75.94112801438081,
+    "DUP": 0.5015333349939058,
+    "Alliance": 0.7163907529093793,
+    "UUP": 0.06232663596305626,
+    "SDLP": 15.010031180954138,
+    "TUV": 0
+   },
+   "social_democrats": {
+    "Sinn Féin": 15.306976690879685,
+    "DUP": 0.9594407521188761,
+    "Alliance": 8.69816197879083,
+    "UUP": 0.7096501422524972,
+    "SDLP": 69.63302082135083,
+    "TUV": 0.00463821892393321
+   },
+   "cross_community_liberals": {
+    "Sinn Féin": 0.7475769948017047,
+    "DUP": 0.2856904867902063,
+    "Alliance": 82.17731610931988,
+    "UUP": 0.24862960627194633,
+    "SDLP": 11.658451924308915,
+    "TUV": 0
+   },
+   "tuv_hardliners": {
+    "Sinn Féin": 0,
+    "DUP": 1.0054455933623512,
+    "Alliance": 0,
+    "UUP": 5.73836972772764,
+    "SDLP": 0,
+    "TUV": 92.41005351565946
+   },
+   "labour_heartlands": {
+    "Sinn Féin": 9.112267908161702,
+    "DUP": 0.0707872083266782,
+    "Alliance": 14.271431949622785,
+    "UUP": 0.010166108459072601,
+    "SDLP": 43.730983034980056,
+    "TUV": 0.00023918867202449295
+   }
+  }
+ }
+}

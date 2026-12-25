@@ -11,6 +11,7 @@ import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
 import GovernmentTimeline from './GovernmentTimeline';
 import { getElectionWeek } from '@/lib/snapElection';
+import { isDistrictMode } from '@/lib/districts';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
@@ -185,7 +186,8 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       pointHoverRadius: 5, borderDash: dashed ? [5, 4] : [], spanGaps: false };
   }
 
-  const governmentVoteLabel = 'Governing-party vote share';
+  const districtMode = isDistrictMode(state.electoralSystem?.mode);
+  const governmentVoteLabel = districtMode ? 'Governing-party seat share' : 'Governing-party vote share';
   const governmentVoteColour = '#7dd3fc';
   function governmentSegment(colour: string, trackLead = false): NonNullable<ChartDataset<'line'>['segment']> {
     return { borderColor: ({ p0DataIndex, p1DataIndex }) => {
@@ -229,7 +231,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       label: item => {
         const parties = government && item.dataset.label === governmentVoteLabel
           ? governingParties.get(weeks[item.dataIndex].week) : undefined;
-        return `${item.dataset.label}${parties?.length ? ` (${parties.join(' + ')})` : ''} · ${format(item.parsed.y)}`;
+        return `${item.dataset.label}${parties?.length ? ` (${parties.join(' + ')})` : ''} · ${format(item.parsed.y)}${districtMode && item.dataset.label === governmentVoteLabel ? ' of seats' : ''}`;
       },
       afterBody: items => markers.filter(marker => marker.week === weeks[items[0]?.dataIndex]?.week).map(marker => marker.event),
     } } },
@@ -275,7 +277,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         </div>
       )}
       <p className="mt-3 text-sm text-slate-300">
-        {government ? 'Public approval and governing parties’ share of votes cast. Vote share breaks when the governing parties change. Approval breaks when a new government takes office.'
+        {government ? (districtMode ? 'Public approval and governing parties’ share of seats. Seat share breaks when the governing parties change. Approval breaks when a new government takes office.' : 'Public approval and governing parties’ share of votes cast. Vote share breaks when the governing parties change. Approval breaks when a new government takes office.')
           : view === 'Party polling' ? 'Share of votes cast'
             : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
               : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}

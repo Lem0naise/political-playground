@@ -64,6 +64,8 @@ export interface IdeologyDrift {
 
 export interface Candidate {
   id: number;
+  /** Optional place scope (nation or region names). Omitted means contests everywhere. */
+  scope?: string[];
   name: string;
   party: string;
   base_utility_modifier?: number;
@@ -86,6 +88,8 @@ export interface Candidate {
 }
 
 export interface PartyPreset extends PoliticalValues {
+  /** Optional place scope (nation or region names). Omitted means contests everywhere. */
+  scope?: string[];
   party: string;
   name: string;
   colour: string;

@@ -126,6 +126,8 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
   }
 }
 
+const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr'];
+
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
     const country = countries?.[countryName];
@@ -133,9 +135,42 @@ if (districts?.countries) {
       errors.push(`districts.json: unknown country ${countryName}`);
       continue;
     }
+    if (!config || typeof config !== 'object' || Array.isArray(config)) {
+      errors.push(`districts.json: invalid config for ${countryName}`);
+      continue;
+    }
+    if (!Array.isArray(config.districts) || config.districts.length === 0) {
+      errors.push(`districts.json: ${countryName} has no districts array`);
+    }
+    if (!Array.isArray(config.groups) || config.groups.length === 0) {
+      errors.push(`districts.json: ${countryName} has no seat groups array`);
+    }
+    if (config.modes !== undefined) {
+      if (!Array.isArray(config.modes) || config.modes.length === 0) {
+        errors.push(`districts.json: ${countryName} modes must be a non-empty array`);
+      } else {
+        const seenModes = new Set();
+        for (const mode of config.modes) {
+          if (typeof mode !== 'string' || !ELECTION_MODES.includes(mode)) {
+            errors.push(`districts.json: ${countryName} has unknown election mode ${JSON.stringify(mode)}`);
+          }
+          if (seenModes.has(mode)) errors.push(`districts.json: ${countryName} lists duplicate election mode ${mode}`);
+          seenModes.add(mode);
+        }
+        if (!seenModes.has('national-pr')) {
+          errors.push(`districts.json: ${countryName} modes must include national-pr`);
+        }
+        if (seenModes.has('district-fptp') && !(Array.isArray(config.districts) && config.districts.length)) {
+          errors.push(`districts.json: ${countryName} offers district-fptp with no districts`);
+        }
+        if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
+          errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
+        }
+      }
+    }
     const districtIds = new Set();
     const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
-    for (const district of config.districts ?? []) {
+    for (const district of Array.isArray(config.districts) ? config.districts : []) {
       if (!district || typeof district.id !== 'string' || !/^[a-z0-9-]+$/.test(district.id) || districtIds.has(district.id)) {
         errors.push(`districts.json: invalid or duplicate district id in ${countryName}`);
         continue;
@@ -145,6 +180,11 @@ if (districts?.countries) {
       if (typeof district.weight !== 'number' || !Number.isFinite(district.weight) || district.weight <= 0) errors.push(`districts.json: ${countryName}/${district.id} has invalid weight`);
       if (typeof district.path !== 'string' || !district.path.startsWith('M')) errors.push(`districts.json: ${countryName}/${district.id} has invalid path`);
       if (!Array.isArray(district.label) || district.label.length !== 2) errors.push(`districts.json: ${countryName}/${district.id} has invalid label`);
+      for (const field of ['nation', 'region']) {
+        if (district[field] !== undefined && (typeof district[field] !== 'string' || !district[field].trim())) {
+          errors.push(`districts.json: ${countryName}/${district.id} has invalid ${field}`);
+        }
+      }
       const blocs = district.blocs ?? {};
       const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
       if (Object.keys(blocs).length === 0 || Math.abs(blocSum - 1) > 0.01) errors.push(`districts.json: ${countryName}/${district.id} bloc shares must sum to 1`);
@@ -153,13 +193,13 @@ if (districts?.countries) {
       }
     }
     const covered = new Set();
-    for (const group of config.groups ?? []) {
+    for (const group of Array.isArray(config.groups) ? config.groups : []) {
       if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }
       if (!Array.isArray(group.districtIds) || group.districtIds.length === 0) errors.push(`districts.json: ${countryName}/${group.id} has no districts`);
-      for (const districtId of group.districtIds ?? []) {
+      for (const districtId of Array.isArray(group.districtIds) ? group.districtIds : []) {
         if (!districtIds.has(districtId)) errors.push(`districts.json: ${countryName}/${group.id} references unknown district ${districtId}`);
         if (covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} belongs to multiple groups`);
         covered.add(districtId);
@@ -200,6 +240,31 @@ if (parties) {
       const hasValuesArray = Array.isArray(party?.vals) && party.vals.length === 7;
       if (!hasAxes && !hasValuesArray) {
         errors.push(`parties.json: ${listName}[${index}] has invalid values`);
+      }
+      if (party?.scope !== undefined) {
+        if (!Array.isArray(party.scope)
+          || party.scope.some(place => typeof place !== 'string' || !place.trim() || place.trim() !== place)) {
+          errors.push(`parties.json: ${listName}[${index}] scope must be an array of non-empty strings`);
+        } else {
+          const seenPlaces = new Set();
+          for (const place of party.scope) {
+            const key = place.normalize('NFC').toLowerCase();
+            if (seenPlaces.has(key)) errors.push(`parties.json: ${listName}[${index}] repeats scope ${place}`);
+            seenPlaces.add(key);
+          }
+          const config = districts?.countries?.[listName];
+          const knownPlaces = config && Array.isArray(config.districts)
+            ? new Set(config.districts.flatMap(district => [district?.nation, district?.region])
+              .filter(place => typeof place === 'string' && place.trim()))
+            : undefined;
+          if (knownPlaces?.size) {
+            for (const place of party.scope) {
+              if (!knownPlaces.has(place)) {
+                errors.push(`parties.json: ${listName}[${index}] scope ${place} does not match a district nation or region`);
+              }
+            }
+          }
+        }
       }
     }
   }

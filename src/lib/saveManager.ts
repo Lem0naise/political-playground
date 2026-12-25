@@ -13,6 +13,7 @@ import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues, su
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
+import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
 
 export const SAVE_VERSION = '4.3';
 
@@ -262,6 +263,27 @@ function normalizeLocalElections(raw: unknown, country: string): LocalElectionsS
     return { seed: raw.seed, nextRaceWeek: raw.nextRaceWeek, mayors, history, race };
 }
 
+function normalizeScope(raw: unknown): string[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const values = [...new Set(raw.filter((entry): entry is string =>
+        typeof entry === 'string' && entry.trim().length > 0).map(entry => entry.trim()))];
+    return values.length ? values : undefined;
+}
+
+function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
+    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr')) return undefined;
+    const config = getCountryDistricts(country);
+    if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)
+        || !isRecord(raw.seatsByParty) || typeof raw.totalSeats !== 'number' || !Number.isFinite(raw.totalSeats)) return undefined;
+    const knownDistricts = new Set(config.districts.map(district => district.id));
+    const districts = raw.districts.filter((entry): entry is Record<string, unknown> =>
+        isRecord(entry) && typeof entry.districtId === 'string' && knownDistricts.has(entry.districtId)
+        && isRecord(entry.votes) && isRecord(entry.seats) && Array.isArray(entry.winners)
+        && Array.isArray(entry.squeezed) && Array.isArray(entry.race));
+    if (districts.length !== config.districts.length) return undefined;
+    return raw as unknown as GameState['districtResults'];
+}
+
 export function normalizeGameState(raw: unknown): GameState | null {
     if (!isRecord(raw) || typeof raw.country !== 'string' || !raw.country) return null;
 
@@ -284,7 +306,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
             const remaining = Math.min(8, launchPollsRemaining);
             candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
         }
-        return candidate;
+        const scope = normalizeScope(candidate.scope);
+        return scope ? { ...candidate, scope } : (() => { const { scope: _scope, ...rest } = candidate; return rest; })();
     });
 
     const playerCandidate = (raw.playerCandidate as GameState['playerCandidate'])
@@ -381,8 +404,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
         completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
-        electoralSystem: normalizeElectoralSystem(base.electoralSystem),
-        districtResults: isRecord(base.districtResults) ? base.districtResults as unknown as GameState['districtResults'] : undefined,
+        electoralSystem: normalizeElectoralSystem(base.electoralSystem, raw.country),
+        districtResults: normalizeDistrictResults(base.districtResults, raw.country),
         plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)
           && typeof base.plannedLeaderRetirement.partyId === 'number'
           && Number.isSafeInteger(base.plannedLeaderRetirement.partyId)
@@ -487,10 +510,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
     };
 }
 
-function normalizeElectoralSystem(raw: unknown): GameState['electoralSystem'] {
+function normalizeElectoralSystem(raw: unknown, country: string): GameState['electoralSystem'] {
     if (!isRecord(raw)) return { mode: 'national-pr' };
     const mode = raw.mode;
-    const valid: ElectionMode[] = ['national-pr', 'district-fptp', 'district-pr'];
+    const valid: ElectionMode[] = availableElectionModes(country);
     return { mode: valid.includes(mode as ElectionMode) ? mode as ElectionMode : 'national-pr' };
 }
 
@@ -532,6 +555,13 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     const gameState = normalizeGameState(wrapped ? raw.gameState : raw);
     if (!gameState) return null;
     let engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
+    if (engineState?.voterDistricts) {
+        const config = getCountryDistricts(gameState.country);
+        const known = config ? new Set(config.districts.map(district => district.id)) : undefined;
+        if (known && engineState.voterDistricts.some(id => id !== null && !known.has(id))) {
+            engineState = { ...engineState, voterDistricts: undefined };
+        }
+    }
     const { countryData, votingData } = gameState;
     if (countryData.blocs?.length && gameState.pollResults.length) {
         // The saved ballots and assignments describe the displayed poll. A legacy migration can rebuild assignments for future polls.

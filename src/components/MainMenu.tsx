@@ -251,7 +251,7 @@ export default function MainMenu({
               ))}
             </fieldset>
             {!districts && (
-              <p className="mt-2 text-xs text-slate-400">District elections are currently available for Belgium, Israel and Singapore; other countries use the national vote-share system.</p>
+              <p className="mt-2 text-xs text-slate-400">District elections are currently available for Belgium, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
             )}
             {districts && activeMode !== 'national-pr' && (
               <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

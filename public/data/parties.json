@@ -4,53 +4,73 @@
             "id": 0,
             "name": "Rishi Sunak",
             "party": "Conservatives",
-            "prog_cons": 60,
-            "nat_glob": -34,
-            "env_eco": 66,
-            "soc_cap": 61,
-            "pac_mil": -20,
-            "auth_ana": -21,
-            "rel_sec": 1,
-            "colour": "#2563eb"
+            "prog_cons": 45,
+            "nat_glob": -25,
+            "env_eco": 50,
+            "soc_cap": 55,
+            "pac_mil": 20,
+            "auth_ana": -15,
+            "rel_sec": 5,
+            "colour": "#2563eb",
+            "scope": [
+                "England",
+                "Scotland",
+                "Wales"
+            ]
         },
         {
             "id": 1,
             "name": "Ed Davey",
             "party": "Liberal Democrats",
-            "prog_cons": -35,
-            "nat_glob": 31,
-            "env_eco": 12,
-            "soc_cap": 45,
-            "pac_mil": 0,
-            "auth_ana": 33,
-            "rel_sec": 32,
-            "colour": "#ca8a04"
+            "prog_cons": -5,
+            "nat_glob": 55,
+            "env_eco": 20,
+            "soc_cap": 70,
+            "pac_mil": 5,
+            "auth_ana": 50,
+            "rel_sec": 50,
+            "colour": "#ca8a04",
+            "scope": [
+                "England",
+                "Scotland",
+                "Wales"
+            ]
         },
         {
             "id": 2,
             "name": "Keir Starmer",
             "party": "Labour",
-            "prog_cons": -5,
-            "nat_glob": 41,
-            "env_eco": -11,
-            "soc_cap": 14,
-            "pac_mil": 4,
-            "auth_ana": -1,
-            "rel_sec": 74,
-            "colour": "#dc2626"
+            "prog_cons": -25,
+            "nat_glob": 35,
+            "env_eco": -30,
+            "soc_cap": -10,
+            "pac_mil": -5,
+            "auth_ana": 5,
+            "rel_sec": 60,
+            "colour": "#dc2626",
+            "scope": [
+                "England",
+                "Scotland",
+                "Wales"
+            ]
         },
         {
             "id": 3,
-            "name": "Zack Polanski",
+            "name": "Carla Denyer",
             "party": "Green Party",
-            "prog_cons": -37,
-            "nat_glob": 31,
-            "env_eco": -64,
-            "soc_cap": -31,
-            "pac_mil": -10,
-            "auth_ana": 31,
-            "rel_sec": 13,
-            "colour": "#16a34a"
+            "prog_cons": -60,
+            "nat_glob": 35,
+            "env_eco": -85,
+            "soc_cap": -50,
+            "pac_mil": -35,
+            "auth_ana": 50,
+            "rel_sec": 45,
+            "colour": "#16a34a",
+            "scope": [
+                "England",
+                "Scotland",
+                "Wales"
+            ]
         },
         {
             "id": 4,
@@ -63,7 +83,140 @@
             "pac_mil": 90,
             "auth_ana": -42,
             "rel_sec": -3,
-            "colour": "#676b75"
+            "colour": "#676b75",
+            "scope": [
+                "England",
+                "Scotland",
+                "Wales"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "John Swinney",
+            "party": "SNP",
+            "prog_cons": -45,
+            "nat_glob": 45,
+            "env_eco": -50,
+            "soc_cap": -50,
+            "pac_mil": -45,
+            "auth_ana": 30,
+            "rel_sec": 65,
+            "colour": "#facc15",
+            "scope": [
+                "Scotland"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Rhun ap Iorwerth",
+            "party": "Plaid Cymru",
+            "prog_cons": -55,
+            "nat_glob": 35,
+            "env_eco": -55,
+            "soc_cap": -55,
+            "pac_mil": -55,
+            "auth_ana": 35,
+            "rel_sec": 60,
+            "colour": "#059669",
+            "scope": [
+                "Wales"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Mary Lou McDonald",
+            "party": "Sinn F\u00e9in",
+            "prog_cons": -31,
+            "nat_glob": 23,
+            "env_eco": 31,
+            "soc_cap": -22,
+            "pac_mil": 31,
+            "auth_ana": 35,
+            "rel_sec": -24,
+            "colour": "#166534",
+            "scope": [
+                "Northern Ireland"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Gavin Robinson",
+            "party": "DUP",
+            "prog_cons": 61,
+            "nat_glob": -52,
+            "env_eco": 13,
+            "soc_cap": 41,
+            "pac_mil": 31,
+            "auth_ana": 41,
+            "rel_sec": -41,
+            "colour": "#ea580c",
+            "scope": [
+                "Northern Ireland"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Naomi Long",
+            "party": "Alliance",
+            "prog_cons": 4,
+            "nat_glob": 12,
+            "env_eco": 41,
+            "soc_cap": 45,
+            "pac_mil": -25,
+            "auth_ana": 14,
+            "rel_sec": 72,
+            "colour": "#0ea5e9",
+            "scope": [
+                "Northern Ireland"
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Doug Beattie",
+            "party": "UUP",
+            "prog_cons": 51,
+            "nat_glob": -34,
+            "env_eco": 61,
+            "soc_cap": 72,
+            "pac_mil": 15,
+            "auth_ana": -41,
+            "rel_sec": -42,
+            "colour": "#38bdf8",
+            "scope": [
+                "Northern Ireland"
+            ]
+        },
+        {
+            "id": 11,
+            "name": "Colum Eastwood",
+            "party": "SDLP",
+            "prog_cons": -15,
+            "nat_glob": -4,
+            "env_eco": 11,
+            "soc_cap": 12,
+            "pac_mil": -14,
+            "auth_ana": -3,
+            "rel_sec": 12,
+            "colour": "#a855f7",
+            "scope": [
+                "Northern Ireland"
+            ]
+        },
+        {
+            "id": 12,
+            "name": "Jim Allister",
+            "party": "TUV",
+            "prog_cons": 88,
+            "nat_glob": -92,
+            "env_eco": 32,
+            "soc_cap": 48,
+            "pac_mil": 62,
+            "auth_ana": -66,
+            "rel_sec": -58,
+            "colour": "#831843",
+            "scope": [
+                "Northern Ireland"
+            ]
         }
     ],
     "USA": [
@@ -564,7 +717,7 @@
         },
         {
             "id": 1,
-            "name": "Iratxe García",
+            "name": "Iratxe Garc\u00eda",
             "party": "Socialists & Democrats (S&D)",
             "prog_cons": -40,
             "nat_glob": 80,
@@ -577,7 +730,7 @@
         },
         {
             "id": 2,
-            "name": "Valérie Hayer",
+            "name": "Val\u00e9rie Hayer",
             "party": "Renew Europe",
             "prog_cons": -60,
             "nat_glob": 95,
@@ -1360,7 +1513,7 @@
         {
             "id": 3,
             "name": "Sergey Mironov",
-            "party": "A Just Russia — For Truth",
+            "party": "A Just Russia \u2014 For Truth",
             "prog_cons": 30,
             "nat_glob": -60,
             "env_eco": -30,
@@ -1467,8 +1620,8 @@
         },
         {
             "id": 3,
-            "name": "Yves-François Blanchet",
-            "party": "Bloc Québécois",
+            "name": "Yves-Fran\u00e7ois Blanchet",
+            "party": "Bloc Qu\u00e9b\u00e9cois",
             "prog_cons": -20,
             "nat_glob": -90,
             "env_eco": -30,
@@ -1549,7 +1702,7 @@
     "BRAZIL": [
         {
             "id": 0,
-            "name": "Luiz Inácio Lula da Silva",
+            "name": "Luiz In\u00e1cio Lula da Silva",
             "party": "Workers' Party (PT)",
             "prog_cons": -60,
             "nat_glob": 25,
@@ -1562,7 +1715,7 @@
         },
         {
             "id": 1,
-            "name": "Flávio Bolsonaro",
+            "name": "Fl\u00e1vio Bolsonaro",
             "party": "Liberal Party (PL)",
             "prog_cons": 95,
             "nat_glob": -90,
@@ -1575,7 +1728,7 @@
         },
         {
             "id": 2,
-            "name": "Tarcísio de Freitas",
+            "name": "Tarc\u00edsio de Freitas",
             "party": "Republicanos",
             "prog_cons": 30,
             "nat_glob": 10,
@@ -1696,7 +1849,7 @@
     "TURKEY": [
         {
             "id": 0,
-            "name": "Recep Tayyip Erdoğan",
+            "name": "Recep Tayyip Erdo\u011fan",
             "party": "Justice and Development Party",
             "prog_cons": 85,
             "nat_glob": -75,
@@ -1709,7 +1862,7 @@
         },
         {
             "id": 1,
-            "name": "Özgür Özel",
+            "name": "\u00d6zg\u00fcr \u00d6zel",
             "party": "Republican People's Party",
             "prog_cons": -5,
             "nat_glob": -40,
@@ -1722,7 +1875,7 @@
         },
         {
             "id": 2,
-            "name": "Devlet Bahçeli",
+            "name": "Devlet Bah\u00e7eli",
             "party": "MHP",
             "prog_cons": 95,
             "nat_glob": -98,
@@ -1735,7 +1888,7 @@
         },
         {
             "id": 3,
-            "name": "Tülay Hatimoğulları",
+            "name": "T\u00fclay Hatimo\u011fullar\u0131",
             "party": "DEM Party",
             "prog_cons": -70,
             "nat_glob": -60,
@@ -1897,7 +2050,7 @@
         },
         {
             "id": 2,
-            "name": "Sławomir Mentzen",
+            "name": "S\u0142awomir Mentzen",
             "party": "Confederation",
             "prog_cons": 75,
             "nat_glob": -95,
@@ -1910,7 +2063,7 @@
         },
         {
             "id": 3,
-            "name": "Władysław Kosiniak-Kamysz",
+            "name": "W\u0142adys\u0142aw Kosiniak-Kamysz",
             "party": "Third Way",
             "prog_cons": 30,
             "nat_glob": 10,
@@ -1938,7 +2091,7 @@
     "SPAIN": [
         {
             "id": 0,
-            "name": "Pedro Sánchez",
+            "name": "Pedro S\u00e1nchez",
             "party": "PSOE",
             "prog_cons": -45,
             "nat_glob": 60,
@@ -1951,7 +2104,7 @@
         },
         {
             "id": 1,
-            "name": "Alberto Núñez Feijóo",
+            "name": "Alberto N\u00fa\u00f1ez Feij\u00f3o",
             "party": "People's Party",
             "prog_cons": 50,
             "nat_glob": 30,
@@ -2003,7 +2156,7 @@
         },
         {
             "id": 6,
-            "name": "Gabriel Rufián",
+            "name": "Gabriel Rufi\u00e1n",
             "party": "ERC",
             "prog_cons": -60,
             "nat_glob": -95,
@@ -2191,7 +2344,7 @@
         },
         {
             "id": 2,
-            "name": "Jean-Luc Mélenchon",
+            "name": "Jean-Luc M\u00e9lenchon",
             "party": "La France Insoumise",
             "prog_cons": -70,
             "nat_glob": -20,
@@ -2204,7 +2357,7 @@
         },
         {
             "id": 3,
-            "name": "Éric Ciotti",
+            "name": "\u00c9ric Ciotti",
             "party": "The Republicans",
             "prog_cons": 60,
             "nat_glob": 10,
@@ -2243,8 +2396,8 @@
         },
         {
             "id": 6,
-            "name": "Éric Zemmour",
-            "party": "Reconquête",
+            "name": "\u00c9ric Zemmour",
+            "party": "Reconqu\u00eate",
             "prog_cons": 98,
             "nat_glob": -98,
             "env_eco": 60,
@@ -2297,7 +2450,7 @@
         },
         {
             "id": 2,
-            "name": "Dilan Yeşilgöz-Zegerius",
+            "name": "Dilan Ye\u015filg\u00f6z-Zegerius",
             "party": "People's Party for Freedom and Democracy",
             "prog_cons": 20,
             "nat_glob": 50,
@@ -2351,7 +2504,7 @@
         },
         {
             "id": 1,
-            "name": "Xóchitl Gálvez",
+            "name": "X\u00f3chitl G\u00e1lvez",
             "party": "Broad Front for Mexico",
             "prog_cons": 20,
             "nat_glob": 20,
@@ -2364,7 +2517,7 @@
         },
         {
             "id": 2,
-            "name": "Jorge Álvarez Máynez",
+            "name": "Jorge \u00c1lvarez M\u00e1ynez",
             "party": "Citizens' Movement",
             "prog_cons": -30,
             "nat_glob": 10,
@@ -2501,7 +2654,7 @@
         {
             "id": 0,
             "name": "Mary Lou McDonald",
-            "party": "Sinn Féin",
+            "party": "Sinn F\u00e9in",
             "prog_cons": -40,
             "nat_glob": -60,
             "env_eco": -20,
@@ -2526,8 +2679,8 @@
         },
         {
             "id": 2,
-            "name": "Micheál Martin",
-            "party": "Fianna Fáil",
+            "name": "Miche\u00e1l Martin",
+            "party": "Fianna F\u00e1il",
             "prog_cons": 10,
             "nat_glob": 40,
             "env_eco": 20,
@@ -2580,7 +2733,7 @@
         },
         {
             "id": 2,
-            "name": "Jimmie Åkesson",
+            "name": "Jimmie \u00c5kesson",
             "party": "Sweden Democrats",
             "prog_cons": 80,
             "nat_glob": -80,
@@ -2718,7 +2871,7 @@
         },
         {
             "id": 1,
-            "name": "José Antonio Kast",
+            "name": "Jos\u00e9 Antonio Kast",
             "party": "Republican Party",
             "prog_cons": 95,
             "nat_glob": -70,
@@ -2759,7 +2912,7 @@
         },
         {
             "id": 1,
-            "name": "Federico Gutiérrez",
+            "name": "Federico Guti\u00e9rrez",
             "party": "Creemos Colombia",
             "prog_cons": 50,
             "nat_glob": 10,
@@ -3031,7 +3184,7 @@
     "PORTUGAL": [
         {
             "id": 0,
-            "name": "Luís Montenegro",
+            "name": "Lu\u00eds Montenegro",
             "party": "Social Democratic Party",
             "prog_cons": 25,
             "nat_glob": 50,
@@ -3057,7 +3210,7 @@
         },
         {
             "id": 2,
-            "name": "André Ventura",
+            "name": "Andr\u00e9 Ventura",
             "party": "Chega!",
             "prog_cons": 95,
             "nat_glob": -95,
@@ -3083,7 +3236,7 @@
         },
         {
             "id": 4,
-            "name": "Mariana Mortágua",
+            "name": "Mariana Mort\u00e1gua",
             "party": "Left Bloc",
             "prog_cons": -95,
             "nat_glob": 30,
@@ -3098,7 +3251,7 @@
     "HUNGARY": [
         {
             "id": 0,
-            "name": "Viktor Orbán",
+            "name": "Viktor Orb\u00e1n",
             "party": "Fidesz",
             "prog_cons": 90,
             "nat_glob": -85,
@@ -3111,7 +3264,7 @@
         },
         {
             "id": 1,
-            "name": "Péter Magyar",
+            "name": "P\u00e9ter Magyar",
             "party": "Respect and Freedom Party",
             "prog_cons": 10,
             "nat_glob": 40,
@@ -3124,7 +3277,7 @@
         },
         {
             "id": 2,
-            "name": "Klára Dobrev",
+            "name": "Kl\u00e1ra Dobrev",
             "party": "Democratic Coalition",
             "prog_cons": -40,
             "nat_glob": 70,
@@ -3193,7 +3346,7 @@
     "NORWAY": [
         {
             "id": 0,
-            "name": "Jonas Gahr Støre",
+            "name": "Jonas Gahr St\u00f8re",
             "party": "Labour Party",
             "prog_cons": -40,
             "nat_glob": 40,
@@ -3260,7 +3413,7 @@
         },
         {
             "id": 2,
-            "name": "Lars Løkke Rasmussen",
+            "name": "Lars L\u00f8kke Rasmussen",
             "party": "Moderates",
             "prog_cons": 0,
             "nat_glob": 50,
@@ -3342,7 +3495,7 @@
     "URUGUAY": [
         {
             "id": 0,
-            "name": "Yamandú Orsi",
+            "name": "Yamand\u00fa Orsi",
             "party": "Broad Front",
             "prog_cons": -65,
             "nat_glob": 20,
@@ -3368,7 +3521,7 @@
         },
         {
             "id": 2,
-            "name": "Guido Manini Ríos",
+            "name": "Guido Manini R\u00edos",
             "party": "Open Cabildo",
             "prog_cons": 85,
             "nat_glob": -75,
@@ -3381,7 +3534,7 @@
         },
         {
             "id": 3,
-            "name": "Andrés Ojeda",
+            "name": "Andr\u00e9s Ojeda",
             "party": "Colorado Party",
             "prog_cons": 10,
             "nat_glob": 40,
@@ -3409,7 +3562,7 @@
     "YUGOSLAVIA 1990": [
         {
             "id": 0,
-            "name": "Slobodan Milošević",
+            "name": "Slobodan Milo\u0161evi\u0107",
             "party": "Socialist Party of Serbia",
             "prog_cons": 70,
             "nat_glob": -95,
@@ -3422,7 +3575,7 @@
         },
         {
             "id": 1,
-            "name": "Franjo Tuđman",
+            "name": "Franjo Tu\u0111man",
             "party": "Croatian Democratic Union",
             "prog_cons": 90,
             "nat_glob": -90,
@@ -3435,7 +3588,7 @@
         },
         {
             "id": 2,
-            "name": "Ante Marković",
+            "name": "Ante Markovi\u0107",
             "party": "Union of Reform Forces",
             "prog_cons": -20,
             "nat_glob": 85,
@@ -3448,7 +3601,7 @@
         },
         {
             "id": 3,
-            "name": "Milan Kučan",
+            "name": "Milan Ku\u010dan",
             "party": "LCS-Party of Democratic Renewal",
             "prog_cons": -40,
             "nat_glob": 30,
@@ -3461,7 +3614,7 @@
         },
         {
             "id": 4,
-            "name": "Alija Izetbegović",
+            "name": "Alija Izetbegovi\u0107",
             "party": "Party of Democratic Action",
             "prog_cons": 60,
             "nat_glob": -40,
@@ -3502,7 +3655,7 @@
         },
         {
             "id": 2,
-            "name": "Mihhail Kõlvart",
+            "name": "Mihhail K\u00f5lvart",
             "party": "Centre Party",
             "prog_cons": 20,
             "nat_glob": -10,
@@ -3515,7 +3668,7 @@
         },
         {
             "id": 3,
-            "name": "Lauri Läänemets",
+            "name": "Lauri L\u00e4\u00e4nemets",
             "party": "Social Democrats",
             "prog_cons": -60,
             "nat_glob": 70,
@@ -3556,7 +3709,7 @@
         },
         {
             "id": 1,
-            "name": "Andrej Babiš",
+            "name": "Andrej Babi\u0161",
             "party": "ANO 2011",
             "prog_cons": 50,
             "nat_glob": -65,
@@ -3569,7 +3722,7 @@
         },
         {
             "id": 2,
-            "name": "Ivan Bartoš",
+            "name": "Ivan Barto\u0161",
             "party": "Pirate Party",
             "prog_cons": -80,
             "nat_glob": 75,
@@ -3582,7 +3735,7 @@
         },
         {
             "id": 3,
-            "name": "Vít Rakušan",
+            "name": "V\u00edt Raku\u0161an",
             "party": "STAN (Mayors)",
             "prog_cons": -35,
             "nat_glob": 80,
