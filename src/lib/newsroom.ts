@@ -142,18 +142,23 @@ export function partyDissolutionCoverage(
   notice: PartyDissolutionNotice, week: number,
   openingShares: Record<string, number>, blocs: readonly BlocStatistics[] = [],
 ): NewsItem {
-  const { party, leader, voteShare, lowPolls, dissolved } = notice;
+  const { party, leader, voteShare, lowPolls, dissolved, seats, seatMode } = notice;
   const openingShare = openingShares[party];
   const quietExit = voteShare < 0.5 && !(openingShare >= 8);
   const headlines = !dissolved
     ? [`${party} struggles to reach voters`, `Polling slump continues for ${party}`]
     : quietExit ? [`${party} quietly winds down`, `${leader} closes down ${party} after support dwindles`]
       : [`${party} disbands after a prolonged polling slump`, `${leader} announces the end of ${party}`];
-  const latest = voteShare === 0 ? 'The party received no votes in the latest poll.'
-    : voteShare >= 2.95 ? 'The party came in just under 3% in the latest poll.'
-      : `The party polled ${coverageShare(voteShare)} nationally.`;
-  const streak = dissolved ? 'It had been below 3% for at least 15 consecutive polls.'
-    : `It has been below 3% for ${lowPolls} consecutive polls.`;
+  const latest = seatMode
+    ? `The party holds ${seats ?? 0} seats and polled ${coverageShare(voteShare)} nationally.`
+    : voteShare === 0 ? 'The party received no votes in the latest poll.'
+      : voteShare >= 2.95 ? 'The party came in just under 3% in the latest poll.'
+        : `The party polled ${coverageShare(voteShare)} nationally.`;
+  const streak = seatMode
+    ? dissolved ? 'It had been below 3% with no projected seats for at least 15 consecutive polls.'
+      : `It has been below 3% with no projected seats for ${lowPolls} consecutive polls.`
+    : dissolved ? 'It had been below 3% for at least 15 consecutive polls.'
+      : `It has been below 3% for ${lowPolls} consecutive polls.`;
   let context = openingShare >= 8
     ? `It opened the term on ${coverageShare(openingShare)}.` : '';
   if (dissolved && voteShare > 0 && !context) {

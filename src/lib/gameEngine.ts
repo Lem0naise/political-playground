@@ -2208,13 +2208,24 @@ export interface PartyDissolutionNotice {
   voteShare: number;
   lowPolls: number;
   dissolved: boolean;
+  /** Current projected seats when dissolution is seat-gated (district modes). */
+  seats?: number;
+  seatMode?: boolean;
+}
+
+export interface PartyDissolutionContext {
+  /** Candidate ID -> current projected seats. */
+  seatsByParty?: Record<string, number>;
+  /** In district modes, a party needs both low polling and less than one seat. */
+  seatMode?: boolean;
 }
 
 export function checkForPartyDissolution(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
   currentResults: Record<string, number>,
-  governingParties: readonly string[] = []
+  governingParties: readonly string[] = [],
+  context: PartyDissolutionContext = {},
 ): { candidates: Candidate[]; notices: PartyDissolutionNotice[] } {
   let survivingCandidates = [...candidates];
   const notices: PartyDissolutionNotice[] = [];
@@ -2228,6 +2239,14 @@ export function checkForPartyDissolution(
     const voteShare = currentResults[candidate.party];
     if (voteShare === undefined || voteShare >= 3) continue;
 
+    // District elections have many regional parties that poll below 3%
+    // nationally while still holding seats. A party with at least one seat is
+    // not a failing party and must not enter the dissolution gate.
+    const seats = context.seatMode
+      ? context.seatsByParty?.[String(candidate.id)] ?? 0
+      : undefined;
+    if (context.seatMode && (seats ?? 0) >= 1) continue;
+
     let lowPolls = 1;
     for (let i = recentHistory.length - 1; i >= 0; i--) {
       const share = recentHistory[i].percentages[candidate.party];
@@ -2237,9 +2256,15 @@ export function checkForPartyDissolution(
 
     if (lowPolls < 10) continue;
     const dissolved = lowPolls >= 15;
-    if (Math.random() >= (dissolved ? 0.10 : 0.15)) continue;
+    // Seat-gated systems should be cautious: only seatless parties are at
+    // risk, and even then dissolution happens less often than in national PR.
+    const chance = context.seatMode ? (dissolved ? 0.04 : 0.06) : (dissolved ? 0.10 : 0.15);
+    if (Math.random() >= chance) continue;
     if (dissolved) survivingCandidates = survivingCandidates.filter(party => party.id !== candidate.id);
-    notices.push({ party: candidate.party, leader: candidate.name, id: candidate.id, voteShare, lowPolls, dissolved });
+    notices.push({
+      party: candidate.party, leader: candidate.name, id: candidate.id, voteShare, lowPolls, dissolved,
+      ...(context.seatMode ? { seats: seats ?? 0, seatMode: true } : {}),
+    });
   }
 
   return { candidates: survivingCandidates, notices };

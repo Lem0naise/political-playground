@@ -382,7 +382,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   candidates.forEach(advanceIdeologyEffects);
 
   const districtConfig = getCountryDistricts(state.country);
-  const usesDistricts = !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+  const mode = state.electoralSystem?.mode;
+  const districtMode = isDistrictMode(mode);
+  const usesDistricts = !!districtConfig && (districtMode
     || candidates.some(candidate => candidate.scope?.length));
   if (usesDistricts && districtConfig) {
     ensureVoterDistricts(state.country, countryDataAfterTrend);
@@ -464,8 +466,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   if (nextPollNum < electionWeek && !openingFormation && !partyChange) {
     // --- BEGIN: Check for Party Dissolution ---
     if (!state.governmentCollapse) {
+      const dissolutionSeats = districtMode && districtConfig && districtVotes
+        ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id)).seatsByParty
+        : undefined;
       const dissolutionResult = checkForPartyDissolution(
-        activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll
+        activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll,
+        districtMode ? { seatMode: true, seatsByParty: dissolutionSeats } : undefined,
       );
       activeCandidates = dissolutionResult.candidates;
       partyDissolutionNews.push(...dissolutionResult.notices.map(notice =>
@@ -572,10 +578,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     return { ...result, candidate: live?.party === result.candidate.party ? live : result.candidate };
   });
 
-  const mode = state.electoralSystem?.mode;
   // Seat tallies are produced every week so coalition talks and the dot
   // parliament use the current seat projection, not only the final count.
-  const districtResult = isDistrictMode(mode) && districtConfig && districtVotes
+  const districtResult = districtMode && districtConfig && districtVotes
     ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id))
     : undefined;
 
