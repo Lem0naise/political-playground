@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, type ChartDataset, type ChartOptions } from 'chart.js';
-import type { BlocStatistics, GameState, PollingSnapshot } from '@/types/game';
+import type { BlocStatistics, Candidate, GameState, PollingSnapshot } from '@/types/game';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { VALUES } from '@/types/game';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
@@ -38,6 +38,38 @@ function GraphDialog({ children, onClose }: { children: ReactNode; onClose: () =
   );
 }
 
+type ParliamentRow = { candidate: Candidate; percentage: number; seats?: number };
+
+/**
+ * Build ParliamentChart rows for a sitting-parliament snapshot. Parties that
+ * no longer field a candidate are skipped; new parties have no baseline seats
+ * and are omitted. Missing colours fall back inside ParliamentChart.
+ */
+function parliamentRowsFromSeats(
+  seatsByParty: Record<string, number>,
+  sharesByParty: Record<string, number> | undefined,
+  candidates: Candidate[],
+): ParliamentRow[] {
+  const totalSeats = Object.values(seatsByParty).reduce((sum, seats) =>
+    Number.isFinite(seats) && seats > 0 ? sum + Math.round(seats) : sum, 0);
+  if (totalSeats <= 0) return [];
+  const rows: ParliamentRow[] = [];
+  const seenParties = new Set<string>();
+  for (const candidate of candidates) {
+    if (seenParties.has(candidate.party)) continue;
+    const seats = Math.round(seatsByParty[candidate.party] ?? 0);
+    if (!Number.isFinite(seats) || seats <= 0) continue;
+    const share = sharesByParty?.[candidate.party];
+    seenParties.add(candidate.party);
+    rows.push({
+      candidate,
+      seats,
+      percentage: typeof share === 'number' && Number.isFinite(share) ? share : seats / totalSeats * 100,
+    });
+  }
+  return rows;
+}
+
 type GraphProps = { onClose: () => void; state: GameState; initialView?: GraphView };
 
 export default function PollingGraphModal({ open, ...props }: GraphProps & { open: boolean }) {
@@ -48,6 +80,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const [view, setView] = useState(initialView);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
+  const [parliamentView, setParliamentView] = useState<'existing' | 'today'>('existing');
   const analysedBloc = (state.targetingWeeksActive ?? 0) >= 4
     ? state.blocStats?.find(bloc => bloc.blocId === state.targetedBlocId) : undefined;
   const analysedValues = analysedBloc?.memberValues;
@@ -137,7 +170,6 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const parties = [...partyPeaks.keys()].sort((a, b) => (latest?.percentages[b] ?? -1) - (latest?.percentages[a] ?? -1)
     || partyPeaks.get(b)! - partyPeaks.get(a)! || a.localeCompare(b));
   const playerParty = state.playerCandidate?.party;
-  const playerResult = state.pollResults.find(result => result.candidate.is_player);
   const orderedParties = playerParty && parties.includes(playerParty) ? [playerParty, ...parties.filter(party => party !== playerParty)] : parties;
   const visibleParties = (partySelection ?? parties).filter(party => partyPeaks.has(party));
   const allSelected = parties.length > 0 && visibleParties.length === parties.length;
@@ -187,6 +219,46 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   }
 
   const districtMode = isDistrictMode(state.electoralSystem?.mode);
+  const electionSettled = state.phase === 'results'
+    || (state.phase === 'coalition' && state.currentPoll >= getElectionWeek(state));
+  const projectedParliament: ParliamentRow[] = state.pollResults;
+  const sittingBaseline = state.sittingParliament;
+  const previousParliament = districtMode && state.previousElection
+    ? parliamentRowsFromSeats(state.previousElection.seatsByParty, sittingBaseline?.sharesByParty, state.candidates)
+    : [];
+  const openingParliament = sittingBaseline
+    ? parliamentRowsFromSeats(sittingBaseline.seatsByParty, sittingBaseline.sharesByParty, state.candidates)
+    : [];
+  // At results/coalition the freshly elected chamber is the current
+  // parliament. During a campaign the default is the previous election
+  // (district modes), or term 1's opening-poll baseline when no prior
+  // election exists. Saves predating the baseline fall back to the projection.
+  const existingSource: 'results' | 'previous' | 'opening' | 'projection' = electionSettled ? 'results'
+    : previousParliament.length ? 'previous'
+      : openingParliament.length ? 'opening' : 'projection';
+  const existingParliament = existingSource === 'results' ? projectedParliament
+    : existingSource === 'previous' ? previousParliament
+      : existingSource === 'opening' ? openingParliament : projectedParliament;
+  const displayedParliament = view === 'Parliament' && parliamentView === 'today' && !electionSettled
+    ? projectedParliament : existingParliament;
+  const displayedPlayerResult = displayedParliament.find(result => result.candidate.is_player);
+  const parliamentHasSeats = displayedParliament.some(result => result.seats !== undefined);
+  const parliamentDescription = electionSettled
+    ? 'The election has been held; the existing parliament and the election-held-today view both show the newly elected chamber.'
+    : view !== 'Parliament' ? ''
+      : parliamentView === 'today'
+        ? parliamentHasSeats
+          ? 'Each dot represents one seat in the chamber. This projection shows the parliament if an election were held today, based on the latest poll.'
+          : 'Each dot represents roughly 1% of the vote in the latest poll. This projection shows the parliament if an election were held today. Dots are grouped left to right by party ideology.'
+        : existingSource === 'opening'
+          ? parliamentHasSeats
+            ? districtMode
+              ? "Each dot represents one seat in the chamber. Term 1 has no earlier election, so the sitting parliament baseline is taken from the opening poll's district seat allocation."
+              : "Each dot represents one seat in a 100-seat chamber. Term 1 has no earlier election, so the sitting parliament baseline allocates the opening poll's vote shares across 100 seats."
+            : 'Each dot represents roughly 1% of the vote in the opening poll. Dots are grouped left to right by party ideology.'
+          : existingSource === 'previous'
+            ? 'Each dot represents one seat in the chamber. This is the parliament elected at the previous election.'
+            : 'Showing the latest poll projection; no earlier parliament snapshot is recorded for this save.';
   const governmentVoteLabel = districtMode ? 'Governing-party seat share' : 'Governing-party vote share';
   const governmentVoteColour = '#7dd3fc';
   function governmentSegment(colour: string, trackLead = false): NonNullable<ChartDataset<'line'>['segment']> {
@@ -257,12 +329,18 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
           values: VALUES.map(key => analysedValues[key]),
         } : undefined} />
         : view === 'Parliament' ? <>
-          <p className="mt-3 text-sm text-slate-300">
-            {state.pollResults.some(result => result.seats !== undefined)
-              ? 'Each dot represents one seat in the chamber. Dots are grouped left to right by party ideology.'
-              : 'Each dot represents roughly 1% of the vote in the latest poll. Dots are grouped left to right by party ideology.'}
-          </p>
-          {state.pollResults.length ? <div className="mt-4"><ParliamentChart results={state.pollResults} playerResult={playerResult}
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+            <p className="max-w-2xl text-sm text-slate-300">{parliamentDescription}</p>
+            <div role="group" aria-label="Parliament shown" className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={parliamentView === 'existing'}
+                className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
+                onClick={() => setParliamentView('existing')}>Existing parliament</button>
+              <button type="button" aria-pressed={parliamentView === 'today'}
+                className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
+                onClick={() => setParliamentView('today')}>Parliament if election held today</button>
+            </div>
+          </div>
+          {displayedParliament.length ? <div className="mt-4"><ParliamentChart results={displayedParliament} playerResult={displayedPlayerResult}
             incumbentGovernment={state.incumbentGovernment} showLegend /></div>
             : <p className="my-10 text-center text-slate-300" role="status">No polling results yet.</p>}
         </> : <>

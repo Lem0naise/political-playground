@@ -141,7 +141,7 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
                         <span className="shrink-0 font-mono text-slate-200">
                           {formatShare(votes, selectedTotal)}
                           {rawShare !== undefined && Math.abs(rawShare - share) >= 0.05 && (
-                            <span className="ml-1 text-[10px] text-slate-400">from {rawShare.toFixed(1)}%</span>
+                            <span className="ml-1 text-[10px] text-slate-400">pre-squeeze {rawShare.toFixed(1)}%</span>
                           )}
                         </span>
                       </div>

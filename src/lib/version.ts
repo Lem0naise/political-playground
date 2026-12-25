@@ -6,6 +6,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.7.1',
+    date: '2026-12-25',
+    changes: [
+      'The Results Atlas is now the single district results screen: turnout, votes cast, policy text, final standings with votes and poll swing, voter-bloc electorates, biggest changes and regional seat allocation from the old Briefing sheet are all inside Atlas.',
+      'Click a party in the map legend or final standings to highlight the seats it won on the map; click again or press Clear to reset.',
+      'Final standings show each party’s seat swing from the last election and mark new parties; seat totals are saved when a new term begins.',
+      'The Parliament graph defaults to the existing sitting chamber, with a toggle for the parliament if an election were held today.',
+      'Every Singapore planning area now has a distinct local voter-bloc profile, so results no longer repeat identically across a region.',
+      'Constituency results label the pre-squeeze figure clearly and only show it when tactical squeeze changed that party’s share.',
+    ],
+  },
+  {
     version: '5.7.0',
     date: '2026-12-16',
     changes: [

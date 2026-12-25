@@ -6,7 +6,7 @@ Belgium, Israel, Singapore and the United Kingdom can use district elections in 
 
 [districts.json](../src/data/districts.json) is bundled with the app and validated by [validate-data.mjs](../scripts/validate-data.mjs). It is never fetched at runtime. Each country entry contains:
 
-- `mapKind` and `source`: provenance shown in the setup preview and docs. All three current maps are administrative boundaries (`admin`), not legal electoral constituencies.
+- `mapKind` and `source`: provenance shown in the setup preview and docs. The UK map is `official` (ONS Westminster constituency boundaries); Belgium, Israel and Singapore are administrative boundaries (`admin`), not legal electoral constituencies.
 - `districts`: stable district IDs, display names, approximate population weights, a local `blocs` distribution summing to 1, a pre-projected SVG `path`, and a label point.
 - `groups`: seat groups used by district proportional. Belgium and Israel use each district as its own group; Singapore groups its 55 planning areas into five regions, each with a proportional seat allocation.
 
@@ -24,7 +24,11 @@ Districts are not random partitions of the electorate. Each district stores its 
 
 ## Map pipeline and sources
 
+Detailed country READMEs live in [docs/maps/README.md](maps/README.md): [UK FPTP map](maps/uk-fptp.md), [Belgium](maps/belgium.md) and [Singapore](maps/singapore.md). They document exactly which boundaries, weights, bloc profiles and seat tables came from external sources versus hand-curated constants, plus safe regeneration steps.
+
 [build-district-data.py](../scripts/build-district-data.py) is a one-time contributor script (not run in CI). It downloads simplified geoBoundaries boundaries, projects and compacts them into SVG paths, and combines them with the curated population weights and bloc profiles in the script. Output is committed as `src/data/districts.json`.
+
+> **Regeneration note:** `build-district-data.py` updates Belgium, Israel and Singapore inside `src/data/districts.json` and preserves other country entries such as the UK; it does still regenerate all three of its own entries, so back up the file and diff the result. The UK builder merges only its own country entry. See the [map READMEs](maps/README.md) for details.
 
 Current sources (see the `source` field in the data file for exact API URLs and licences):
 

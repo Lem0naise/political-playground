@@ -44,7 +44,7 @@ function useHtmlDarkTheme(): boolean {
   return isDark;
 }
 
-export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBriefing: () => void }) {
+export default function AtlasResultsView() {
   const { state, actions } = useGame();
   const isDark = useHtmlDarkTheme();
 
@@ -53,6 +53,7 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
   const [tab, setTab] = useState<AtlasTab>('map');
   const [mode, setMode] = useState<AtlasColorMode>('winner');
   const [partyKey, setPartyKey] = useState<string | null>(null);
+  const [highlightPartyKey, setHighlightPartyKey] = useState<string | null>(null);
   const [detail, setDetail] = useState<AtlasDetailLevel>('district');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showLabels, setShowLabels] = useState(true);
@@ -78,6 +79,15 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
     if (partyKey && model.partyMap.has(partyKey)) return partyKey;
     return model.defaultSharePartyKey;
   }, [model, partyKey]);
+
+  const activeHighlightKey = useMemo(() => {
+    if (!model || !highlightPartyKey) return null;
+    return model.partyMap.has(highlightPartyKey) ? highlightPartyKey : null;
+  }, [model, highlightPartyKey]);
+
+  const handleToggleHighlightParty = useCallback((key: string) => {
+    setHighlightPartyKey(prev => (prev === key ? null : key));
+  }, []);
 
   // Guard detail level against countries with fewer levels.
   const activeDetail: AtlasDetailLevel = useMemo(() => {
@@ -194,9 +204,6 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
           <h1 className="atlas-title">No results available</h1>
           <p className="atlas-hint">District results are missing for this save.</p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16 }}>
-            <button type="button" className="atlas-btn-primary" style={{ width: 'auto' }} onClick={onSwitchToBriefing}>
-              Open Briefing
-            </button>
             <button type="button" className="atlas-chip" onClick={actions.resetGame}>
               Start a new campaign
             </button>
@@ -262,20 +269,6 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
                 <path d="M15 6l-6 6 6 6" />
               </svg>
             </button>
-            <span className="atlas-eyebrow">Election results</span>
-          </div>
-          <div className="atlas-view-toggle" role="group" aria-label="Results view">
-            <button type="button" aria-pressed="true" title="Map-first results atlas">
-              Atlas
-            </button>
-            <button
-              type="button"
-              aria-pressed="false"
-              title="Switch to the existing results sheet"
-              onClick={onSwitchToBriefing}
-            >
-              Briefing
-            </button>
           </div>
         </div>
         <h1 className="atlas-title">{model.countryTitle}</h1>
@@ -294,6 +287,7 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
         detail={activeDetail}
         mode={mode}
         partyKey={activePartyKey}
+        highlightPartyKey={activeHighlightKey}
         selectedId={selectedId}
         showLabels={showLabels}
         isDark={isDark}
@@ -302,6 +296,7 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
         onSelectUnit={handleSelectUnit}
         onClearSelection={handleClearSelection}
         onToggleLabels={handleToggleLabels}
+        onToggleHighlightParty={handleToggleHighlightParty}
       />
 
       {/* 3. Tabs */}
@@ -333,11 +328,13 @@ export default function AtlasResultsView({ onSwitchToBriefing }: { onSwitchToBri
             activeTab={tab}
             mode={mode}
             partyKey={activePartyKey}
+            highlightPartyKey={activeHighlightKey}
             detail={activeDetail}
             showLabels={showLabels}
             selectedId={selectedId}
             onModeChange={setMode}
             onPartyChange={setPartyKey}
+            onToggleHighlightParty={handleToggleHighlightParty}
             onDetailChange={handleDetailChange}
             onToggleLabels={handleToggleLabels}
             onSelectUnit={handleSelectUnit}

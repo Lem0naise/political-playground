@@ -4,6 +4,8 @@ The UK uses the bundled Westminster constituency map in [src/data/districts.json
 
 ## Sources and provenance
 
+For a full source-to-map README covering downloads, licences, calibration maths, geometry processing and known caveats, see [docs/maps/uk-fptp.md](maps/uk-fptp.md). The summary below records the checked-in data and maintenance rules.
+
 The `countries.UK.source` field records the source used for the checked-in data:
 
 - **Source:** ONS Open Geography Portal, Westminster Parliamentary Constituencies July 2024 Boundaries UK BUC.

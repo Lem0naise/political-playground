@@ -157,7 +157,11 @@ function DistrictDetailBody({ model, unit }: { model: AtlasModel; unit: AtlasDis
                   </span>
                   <span className="atlas-vote-pct">
                     {share.toFixed(1)}%
-                    {showFrom && <small>from {raw.toFixed(1)}%</small>}
+                    {showFrom && (
+                      <small title="First-choice share before tactical squeeze in this election">
+                        pre-squeeze {raw.toFixed(1)}%
+                      </small>
+                    )}
                   </span>
                   <span className="atlas-vote-bar" aria-hidden="true">
                     <i style={{ width: `${clamp(share, 0, 100)}%`, backgroundColor: p.colour }} />
@@ -303,12 +307,6 @@ function AggregateDetailBody({ model, unit }: { model: AtlasModel; unit: AtlasAg
           </ul>
         </>
       )}
-
-      <p className="atlas-fine">
-        {model.isFptp
-          ? `Seats are counted from the ${unit.members.length} ${memberWord} inside this ${unit.level}. The map colour shows the party with the most seats; the shade uses the vote lead across the ${unit.level}.`
-          : `Seats use the regional proportional allocation. The shade uses the vote lead across summed votes.`}
-      </p>
     </>
   );
 }

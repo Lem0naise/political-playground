@@ -3,6 +3,7 @@ import type { GameState } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { formatVotes } from '@/lib/gameEngine';
 import {
   clamp,
   leadText,
@@ -18,12 +19,6 @@ import ParliamentChart from '@/components/ParliamentChart';
 import VoterFlowSankey from '@/components/VoterFlowSankey';
 import type { GraphView } from '@/components/PollingGraphModal';
 
-const MODE_NOTES: Record<AtlasColorMode, string> = {
-  winner: 'Party colour shows who won the seat; deeper shade means a larger lead over second place.',
-  share: 'Share of first-choice votes, before any tactical shifts.',
-  lead: 'Lead over second place, in percentage points, on a single ramp.',
-};
-
 interface AtlasTabsContentProps {
   state: GameState;
   model: AtlasModel;
@@ -33,14 +28,18 @@ interface AtlasTabsContentProps {
   detail: AtlasDetailLevel;
   showLabels: boolean;
   selectedId: string | null;
+  highlightPartyKey: string | null;
   onModeChange: (mode: AtlasColorMode) => void;
   onPartyChange: (partyKey: string) => void;
+  onToggleHighlightParty: (partyKey: string) => void;
   onDetailChange: (detail: AtlasDetailLevel) => void;
   onToggleLabels: () => void;
   onSelectUnit: (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; focusCard?: boolean }) => void;
   onOpenGraph: (view: GraphView) => void;
   onPrimaryAction: () => void;
 }
+
+const pp = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
 
 export default function AtlasTabsContent({
   state,
@@ -51,8 +50,10 @@ export default function AtlasTabsContent({
   detail,
   showLabels,
   selectedId,
+  highlightPartyKey,
   onModeChange,
   onPartyChange,
+  onToggleHighlightParty,
   onDetailChange,
   onToggleLabels,
   onSelectUnit,
@@ -61,6 +62,7 @@ export default function AtlasTabsContent({
 }: AtlasTabsContentProps) {
   const [placesQuery, setPlacesQuery] = useState('');
   const [blocView, setBlocView] = useState<'bloc' | 'party'>('bloc');
+  const [standingsSort, setStandingsSort] = useState<'seats' | 'vote' | 'swing'>('seats');
 
   const partyPickerOrder = useMemo(() => {
     return [...model.parties].sort((a, b) => {
@@ -119,6 +121,20 @@ export default function AtlasTabsContent({
   const unitWords = model.unitWords[detail];
   const topSeatParty = model.seatParties[0];
   const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
+  const outgoingGovernment = state.incumbentGovernment ?? [];
+  const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
+
+  const standings = useMemo(() => {
+    const list = [...model.parties];
+    if (standingsSort === 'vote') {
+      list.sort((a, b) => b.voteShare - a.voteShare || b.seats - a.seats || a.id - b.id);
+    } else if (standingsSort === 'swing') {
+      list.sort((a, b) => b.swing - a.swing || b.voteShare - a.voteShare || a.id - b.id);
+    } else {
+      list.sort((a, b) => b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
+    }
+    return list;
+  }, [model.parties, standingsSort]);
 
   return (
     <>
@@ -161,12 +177,6 @@ export default function AtlasTabsContent({
           </div>
         )}
 
-        <p className="atlas-mode-note">
-          {MODE_NOTES[mode]}
-          {mode === 'winner' && !model.isFptp ? ' Each region shows the party with the most seats there.' : ''}
-          {mode === 'share' && !model.isFptp ? ' District proportional has no tactical shifts.' : ''}
-        </p>
-
         {model.levels.length > 1 && (
           <>
             <hr className="atlas-rule" />
@@ -185,30 +195,14 @@ export default function AtlasTabsContent({
                 </button>
               ))}
             </div>
-            {detail !== 'district' && (
-              <p className="atlas-mode-note">
-                {detail === 'region' ? 'Regions' : 'Nations'} show the party with the most seats here; the shade is the vote lead across their {model.unitWords.district.many}.
-              </p>
-            )}
           </>
         )}
-
-        <p className="atlas-hint">
-          Click a {unitWords.one} for its full result. Use <kbd>arrow keys</kbd> on the map, or search for a place.
-        </p>
 
         <hr className="atlas-rule" />
         <h2 className="atlas-section-label">Display</h2>
         <label className="atlas-check">
           <input type="checkbox" checked={showLabels} onChange={onToggleLabels} />
-          <span>
-            Place names
-            <span className="sub">
-              {detail === 'district'
-                ? `Region names over the map. ${model.unitWords.district.label} appear as you zoom in.`
-                : `${model.unitWords[detail].label} over the map.`}
-            </span>
-          </span>
+          <span>Place names</span>
         </label>
 
         {model.highlights.length > 0 && (
@@ -264,37 +258,133 @@ export default function AtlasTabsContent({
         aria-labelledby="atlas-tab-results"
         hidden={activeTab !== 'results'}
       >
-        <h2 className="atlas-section-label">Final standings</h2>
-        <table className="atlas-res-table">
-          <caption className="atlas-sr-only">Seats and national vote share by party</caption>
-          <thead>
-            <tr>
-              <th scope="col" className="num">#</th>
-              <th scope="col">Party</th>
-              <th scope="col" className="num">Seats</th>
-              <th scope="col" className="num">Share</th>
-            </tr>
-          </thead>
-          <tbody>
-            {model.parties.map((party, idx) => (
-              <tr key={party.key} className={party.isPlayer ? 'is-player' : undefined}>
-                <td className="num">{idx + 1}</td>
-                <th scope="row" title={party.party}>
-                  <i className="sw" style={{ backgroundColor: party.colour }} aria-hidden="true" />
-                  {party.party}
-                  {party.isPlayer && (
-                    <>
-                      {' '}
-                      <span className="atlas-you">You</span>
-                    </>
-                  )}
+        <div className="atlas-results-head">
+          <h2 className="atlas-section-label">Final standings</h2>
+          <label className="atlas-sort">
+            <span>Sort</span>
+            <select
+              value={standingsSort}
+              aria-label="Sort final standings"
+              onChange={event => setStandingsSort(event.target.value as 'seats' | 'vote' | 'swing')}
+            >
+              <option value="seats">Seats</option>
+              <option value="vote">Vote share</option>
+              <option value="swing">Swing</option>
+            </select>
+          </label>
+        </div>
+
+        <p className="atlas-results-summary">
+          {model.turnoutPct.toFixed(1)}% turnout · {formatVotes(model.totalVotes, state.countryData.scale)} votes cast
+          {' · '}Majority {model.majoritySeats} of {model.totalSeats}
+        </p>
+        {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
+
+        <div className="atlas-table-scroll">
+          <table className="atlas-res-table">
+            <caption className="atlas-sr-only">
+              Seats, seat swing from the last election, national vote share and vote swing by party
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className="num">#</th>
+                <th scope="col">Party</th>
+                <th scope="col" className="num">Seats</th>
+                <th scope="col" className="num atlas-th-swing">
+                  Seat swing
+                  <small>{model.previousElection ? 'vs last election' : 'first election'}</small>
                 </th>
-                <td className="num strong">{party.seats}</td>
-                <td className="num">{party.voteShare.toFixed(1)}%</td>
+                <th scope="col" className="num">Share</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {standings.map((party, idx) => {
+                const isOutgoing = outgoingGovernment.includes(party.party);
+                const highlighted = highlightPartyKey === party.key;
+                let swingLabel = '—';
+                let swingClass = 'is-unchanged';
+                let swingTitle = 'No previous election to compare yet';
+                if (model.previousElection) {
+                  if (party.isNewParty) {
+                    swingLabel = 'New';
+                    swingClass = 'is-new';
+                    swingTitle = `New party since the last election · ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`;
+                  } else {
+                    const change = party.seatChange ?? 0;
+                    swingLabel = change > 0 ? `+${change}` : change < 0 ? `−${Math.abs(change)}` : '0';
+                    swingClass = change > 0 ? 'is-gain' : change < 0 ? 'is-loss' : 'is-unchanged';
+                    swingTitle = `${party.party}: ${party.previousSeats ?? 0} at the last election → ${party.seats} now`;
+                  }
+                }
+                const rowClass = [
+                  party.isPlayer ? 'is-player' : '',
+                  isOutgoing ? 'is-outgoing' : '',
+                  highlighted ? 'is-highlighted' : '',
+                ].filter(Boolean).join(' ') || undefined;
+                return (
+                  <tr
+                    key={party.key}
+                    className={`atlas-row-clickable${rowClass ? ` ${rowClass}` : ''}`}
+                    onClick={() => onToggleHighlightParty(party.key)}
+                  >
+                    <td className="num">{idx + 1}</td>
+                    <th scope="row" title={party.party}>
+                      <button
+                        type="button"
+                        className="atlas-party-btn"
+                        aria-pressed={highlighted}
+                        title={`Highlight ${party.party}'s won seats on the map`}
+                        onClick={event => {
+                          event.stopPropagation();
+                          onToggleHighlightParty(party.key);
+                        }}
+                      >
+                        <i className="sw" style={{ backgroundColor: party.colour }} aria-hidden="true" />
+                        <span className="atlas-party-name">{party.party}</span>
+                        {party.isPlayer && <span className="atlas-you">You</span>}
+                        {isOutgoing && <span className="atlas-gov-badge" title="Outgoing government">GOV</span>}
+                      </button>
+                    </th>
+                    <td className="num strong">{party.seats}</td>
+                    <td className={`num atlas-seat-swing ${swingClass}`} title={swingTitle}>{swingLabel}</td>
+                    <td className="num">{party.voteShare.toFixed(1)}%</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <details className="atlas-disclosure atlas-vote-details">
+          <summary>Votes &amp; poll swing</summary>
+          <div className="atlas-table-scroll">
+            <table className="atlas-res-table atlas-res-table-detail">
+              <caption className="atlas-sr-only">Opening poll, final share, votes cast and vote swing by party</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Party</th>
+                  <th scope="col" className="num">Opening</th>
+                  <th scope="col" className="num">Final</th>
+                  <th scope="col" className="num">Votes</th>
+                  <th scope="col" className="num">Swing</th>
+                </tr>
+              </thead>
+              <tbody>
+                {standings.map(party => (
+                  <tr key={party.key} className={party.isPlayer ? 'is-player' : undefined}>
+                    <th scope="row">{party.party}</th>
+                    <td className="num">{party.opening === undefined ? 'New' : `${party.opening.toFixed(1)}%`}</td>
+                    <td className="num">{party.voteShare.toFixed(1)}%</td>
+                    <td className="num">{formatVotes(party.displayedVotes, 1)}</td>
+                    <td className={`num ${party.swing > 0.05 ? 'is-gain' : party.swing < -0.05 ? 'is-loss' : 'is-unchanged'}`}>
+                      {Math.abs(party.swing) < 0.05 ? '—' : pp(party.swing)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         <hr className="atlas-rule" />
         <h2 className="atlas-section-label">Parliament</h2>
@@ -323,6 +413,40 @@ export default function AtlasTabsContent({
             </button>
           )}
         </div>
+
+        {!model.isFptp && model.result.groups.length > 0 && (
+          <details className="atlas-disclosure atlas-region-allocation">
+            <summary>Regional seat allocation</summary>
+            <div className="atlas-table-scroll">
+              <table className="atlas-res-table atlas-res-table-detail">
+                <caption className="atlas-sr-only">Seats won in each region</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Region</th>
+                    <th scope="col" className="num">Seats</th>
+                    <th scope="col">Winners</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {model.result.groups.map(group => {
+                    const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                    const winners = Object.entries(group.seats)
+                      .filter(([, seats]) => seats > 0)
+                      .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                      .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                    return (
+                      <tr key={group.groupId}>
+                        <th scope="row">{definition?.name ?? group.groupId}</th>
+                        <td className="num">{definition?.seats ?? 0}</td>
+                        <td>{winners.join(', ')}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        )}
       </section>
 
       {/* ---------- COALITION TAB ---------- */}
@@ -437,6 +561,9 @@ export default function AtlasTabsContent({
                           {delta !== undefined && Math.abs(delta) >= 0.1 ? ` (${delta > 0 ? '+' : ''}${delta.toFixed(1)})` : ''}
                         </span>
                       </summary>
+                      <p className="atlas-bloc-electorate">
+                        {formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), state.countryData.scale)} eligible voters
+                      </p>
                       <ul className="atlas-bloc-list">
                         {sorted.map(({ candidate, support }) => (
                           <li key={candidate.id} className="atlas-bloc-row">
@@ -494,6 +621,23 @@ export default function AtlasTabsContent({
                     </details>
                   );
                 })}
+
+            {stats && (stats.blocSwings.length > 0 || stats.biggestTurnoutIncrease || stats.biggestTurnoutDecrease) && (
+              <details className="atlas-disclosure atlas-biggest-changes">
+                <summary>Biggest changes</summary>
+                <ul className="atlas-change-list">
+                  {stats.biggestTurnoutIncrease && (
+                    <li>Biggest turnout rise · {stats.biggestTurnoutIncrease.blocName} {pp(stats.biggestTurnoutIncrease.increase * 100)}</li>
+                  )}
+                  {stats.biggestTurnoutDecrease && (
+                    <li>Biggest turnout fall · {stats.biggestTurnoutDecrease.blocName} {pp(-stats.biggestTurnoutDecrease.decrease * 100)}</li>
+                  )}
+                  {stats.blocSwings.slice(0, 5).map(swing => (
+                    <li key={swing.blocId}>{swing.blocName} · {swing.party} {pp(swing.swing)}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </>
         )}
 
@@ -501,6 +645,9 @@ export default function AtlasTabsContent({
           <>
             <hr className="atlas-rule" />
             <h2 className="atlas-section-label">Voter transfer flows</h2>
+            <p className="atlas-fine atlas-transfer-note">
+              How people voted at the start and on election day. Flows below 1% of their original group are omitted.
+            </p>
             <div className="atlas-ink-plate">
               <VoterFlowSankey
                 transfers={stats.voterTransfers}

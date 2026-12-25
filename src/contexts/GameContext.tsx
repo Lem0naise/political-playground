@@ -58,6 +58,7 @@ import { isCampaignPhase, readCampaign } from '@/lib/campaignSaves';
 import { decodeSave, restoreSaveMemory, SAVE_VERSION, type LoadedSave } from '@/lib/saveManager';
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
+import { buildPreviousElection, buildSittingParliament } from '@/lib/electionHistory';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
@@ -319,6 +320,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ...result,
         ...(initialDistrictResult ? { seats: initialDistrictResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
       }));
+      // Term 1 has no earlier election in the simulation; the opening poll's
+      // allocation is the documented sitting-parliament baseline shown until
+      // the player switches the Parliament graph to the live projection.
+      const sittingParliament = buildSittingParliament(
+        state.electoralSystem?.mode, initialResultsWithSeats, initialDistrictResult,
+        { term: 1, openingBaseline: true },
+      );
 
       // Store initial poll results
       const initialResults: Record<string, number> = {};
@@ -360,6 +368,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
         districtResults: initialDistrictResult,
+        previousElection: undefined,
+        sittingParliament,
         activeTrend: state.activeTrend !== undefined ? state.activeTrend : [],
         trendHistory: state.trendHistory || [],
         nextTrendPoll: state.nextTrendPoll !== null && state.nextTrendPoll !== undefined
@@ -704,6 +714,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
 
       const currentPollResults = state.pollResults;
+      // Capture the just-elected parliament before clearing the results; the
+      // next campaign's Parliament graph defaults to this sitting chamber.
+      const sittingParliament = buildSittingParliament(
+        state.electoralSystem?.mode, currentPollResults, state.districtResults,
+        { term: state.campaignTerm ?? 1 },
+      ) ?? state.sittingParliament;
       const initialPolls: Record<string, number> = {};
       currentPollResults.forEach(r => {
         initialPolls[r.candidate.party] = r.percentage;
@@ -830,6 +846,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           : governmentParties[0] ? fillCabinet({}, governmentParties[0]) : undefined,
         governmentMandate: initialMandate,
         districtResults: undefined,
+        previousElection: buildPreviousElection(state) ?? state.previousElection,
+        sittingParliament,
         coalitionTension: undefined, confidenceSupport: undefined,
         currentPoll: 0,
         campaignTerm: (state.campaignTerm ?? 1) + 1,

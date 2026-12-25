@@ -89,6 +89,7 @@ interface AtlasMapStageProps {
   detail: AtlasDetailLevel;
   mode: AtlasColorMode;
   partyKey: string | null;
+  highlightPartyKey: string | null;
   selectedId: string | null;
   showLabels: boolean;
   isDark: boolean;
@@ -97,6 +98,7 @@ interface AtlasMapStageProps {
   onSelectUnit: (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; pan?: boolean; focusCard?: boolean }) => void;
   onClearSelection: (focusMap?: boolean) => void;
   onToggleLabels: () => void;
+  onToggleHighlightParty: (partyKey: string) => void;
 }
 
 function prefersReducedMotion(): boolean {
@@ -183,6 +185,7 @@ export default function AtlasMapStage({
   detail,
   mode,
   partyKey,
+  highlightPartyKey,
   selectedId,
   showLabels,
   isDark,
@@ -191,6 +194,7 @@ export default function AtlasMapStage({
   onSelectUnit,
   onClearSelection,
   onToggleLabels,
+  onToggleHighlightParty,
 }: AtlasMapStageProps) {
   const stageRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -234,6 +238,19 @@ export default function AtlasMapStage({
     [model, detail, selectedId],
   );
   const selectedOverlayD = selectedPaths.join(' ');
+
+  const highlightParty = highlightPartyKey ? model.partyMap.get(highlightPartyKey) : undefined;
+  const highlightDistricts = useMemo(
+    () => (highlightPartyKey
+      ? model.districts.filter(d => d.hasResult && d.winnerId === highlightPartyKey)
+      : []),
+    [model.districts, highlightPartyKey],
+  );
+  const highlightOverlayD = useMemo(
+    () => highlightDistricts.map(d => d.path).join(' '),
+    [highlightDistricts],
+  );
+  const hasPartyHighlight = !!highlightParty && highlightDistricts.length > 0;
 
   const stageSize = useCallback(() => {
     const el = stageRef.current;
@@ -793,7 +810,7 @@ export default function AtlasMapStage({
   const paperRgb = isDark ? PAPER_RGB_DARK : PAPER_RGB_LIGHT;
   const inkRampRgb = isDark ? INK_RAMP_DARK : INK_RAMP_LIGHT;
   const activePartyInfo = partyKey ? model.partyMap.get(partyKey) : undefined;
-  const mapAriaLabel = `Interactive map of ${model.countryTitle}: ${unitsForLevel(model, detail).length} ${unitMany} coloured by ${mode === 'winner' ? 'winner' : mode === 'share' ? `${activePartyInfo?.party ?? 'party'} first-choice vote share` : 'lead over second place'}. Use arrow keys to move between places, plus and minus to zoom, zero to reset.`;
+  const mapAriaLabel = `Interactive map of ${model.countryTitle}: ${unitsForLevel(model, detail).length} ${unitMany} coloured by ${mode === 'winner' ? 'winner' : mode === 'share' ? `${activePartyInfo?.party ?? 'party'} first-choice vote share` : 'lead over second place'}.${hasPartyHighlight && highlightParty ? ` Highlighting ${highlightParty.party} won seats.` : ''} Use arrow keys to move between places, plus and minus to zoom, zero to reset.`;
 
   const searchPlaceholder = model.levels.length > 1
     ? `${model.unitWords.district.label.replace(/s$/, '')} or region`
@@ -808,7 +825,7 @@ export default function AtlasMapStage({
 
       <svg
         ref={svgRef}
-        className="atlas-map-svg"
+        className={`atlas-map-svg${hasPartyHighlight ? ' has-party-highlight' : ''}`}
         tabIndex={0}
         role="img"
         aria-label={mapAriaLabel}
@@ -834,7 +851,7 @@ export default function AtlasMapStage({
             <rect width="0.22" height="1" fill={isDark ? '#6b7b8f' : '#6d7680'} />
           </pattern>
         </defs>
-        <g>
+        <g className="atlas-shapes">
           <AtlasShapes
             model={model}
             detail={detail}
@@ -844,6 +861,15 @@ export default function AtlasMapStage({
             isDark={isDark}
           />
         </g>
+        {hasPartyHighlight && highlightParty && (
+          <g className="atlas-highlight-layer" aria-hidden="true">
+            <path
+              className="atlas-highlight-seats"
+              d={highlightOverlayD}
+              fill={highlightParty.colour}
+            />
+          </g>
+        )}
         <g className="atlas-overlay" aria-hidden="true">
           {selectedOverlayD && (
             detail === 'district' ? (
@@ -867,6 +893,24 @@ export default function AtlasMapStage({
       </p>
 
       <div ref={labelsRef} className="atlas-labels" aria-hidden="true" />
+
+      {highlightParty && (
+        <div className="atlas-highlight-bar" role="status">
+          <i style={{ backgroundColor: highlightParty.colour }} aria-hidden="true" />
+          <span>
+            {highlightParty.short}
+            {highlightParty.isPlayer ? ' · You' : ''}: {highlightDistricts.length}{' '}
+            {highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted
+          </span>
+          <button
+            type="button"
+            onClick={() => onToggleHighlightParty(highlightParty.key)}
+            aria-label={`Clear ${highlightParty.party} highlight`}
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       {/* Floating search combobox */}
       <div className="atlas-search" ref={searchWrapRef} role="search">
@@ -1040,20 +1084,31 @@ export default function AtlasMapStage({
           {mode === 'winner' && (
             <>
               <ul className="atlas-legend-sw">
-                {model.seatParties.map(party => (
-                  <li key={party.key}>
-                    <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
-                    <span>
-                      {party.short}
-                      {party.isPlayer ? (
-                        <>
-                          {' '}
-                          <span className="atlas-you">You</span>
-                        </>
-                      ) : null}
-                    </span>
-                  </li>
-                ))}
+                {model.seatParties.map(party => {
+                  const isActive = highlightPartyKey === party.key;
+                  return (
+                    <li key={party.key}>
+                      <button
+                        type="button"
+                        className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
+                        aria-pressed={isActive}
+                        onClick={() => onToggleHighlightParty(party.key)}
+                        title={`Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`}
+                      >
+                        <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
+                        <span>
+                          {party.short}
+                          {party.isPlayer ? (
+                            <>
+                              {' '}
+                              <span className="atlas-you">You</span>
+                            </>
+                          ) : null}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
               <p className="atlas-grad-title">Lead over second place, in points</p>
               <div
@@ -1069,9 +1124,6 @@ export default function AtlasMapStage({
                 <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
                 <span>+{LEAD_MAX}+</span>
               </div>
-              <p className="atlas-grad-note">
-                Hue shows the winning party; shade shows the lead over second place across {unitMany}.
-              </p>
               <div className="atlas-legend-keys">
                 <span className="atlas-key">
                   <i className="atlas-hatch-sw" aria-hidden="true" />
@@ -1124,9 +1176,6 @@ export default function AtlasMapStage({
                 <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
                 <span>+{LEAD_MAX}+</span>
               </div>
-              <p className="atlas-grad-note">
-                Single ramp: stronger tone means a larger lead over second place.
-              </p>
               <div className="atlas-legend-keys">
                 <span className="atlas-key">
                   <i className="atlas-hatch-sw" aria-hidden="true" />

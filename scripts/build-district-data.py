@@ -6,6 +6,7 @@ noted in the output) and simplified into compact SVG paths. Bloc profiles are
 curated local distributions used by the simulation; district population
 weights approximate real resident populations.
 """
+import hashlib
 import json
 import math
 import re
@@ -96,6 +97,59 @@ SGP_OVERRIDES = {
     "BUKIT TIMAH": {"liberal_intelligentsia": .28, "pap_establishment": .36, "pragmatic_opposition": .22, "heartland_conservatives": .08, "nationalist_populists": .06},
     "DOWNTOWN CORE": {"liberal_intelligentsia": .30, "pap_establishment": .34, "pragmatic_opposition": .24, "heartland_conservatives": .05, "nationalist_populists": .07},
 }
+
+# Every Singapore planning area needs its own local mix. Region bases alone
+# made many estates share identical profiles (and therefore identical vote
+# shares and winners), unlike the UK's individually fitted districts. Rather
+# than pooling tiny per-district voter samples (too noisy for small planning
+# areas), each area starts from its region and shifts towards a local
+# housing/age/opposition-lean character, then receives a small deterministic
+# per-area variation so no two planning areas share a profile.
+SGP_BLOC_ORDER = [
+    "pap_establishment", "pragmatic_opposition", "heartland_conservatives",
+    "liberal_intelligentsia", "nationalist_populists",
+]
+SGP_LOCAL_TRAITS = {
+    "affluent": {"pap_establishment": -.05, "pragmatic_opposition": -.06, "heartland_conservatives": -.04, "liberal_intelligentsia": .13, "nationalist_populists": .02},
+    "mature": {"pap_establishment": -.03, "pragmatic_opposition": .06, "heartland_conservatives": .01, "liberal_intelligentsia": -.03, "nationalist_populists": -.01},
+    "newtown": {"pap_establishment": .02, "pragmatic_opposition": -.01, "heartland_conservatives": .04, "liberal_intelligentsia": -.05, "nationalist_populists": 0},
+    "industrial": {"pap_establishment": .03, "pragmatic_opposition": -.05, "heartland_conservatives": .03, "liberal_intelligentsia": -.05, "nationalist_populists": .04},
+    "coastal": {"pap_establishment": .02, "pragmatic_opposition": -.02, "heartland_conservatives": .04, "liberal_intelligentsia": -.02, "nationalist_populists": -.02},
+    "heartland": {"pap_establishment": .04, "pragmatic_opposition": -.06, "heartland_conservatives": .05, "liberal_intelligentsia": -.02, "nationalist_populists": -.01},
+    "rural": {"pap_establishment": .04, "pragmatic_opposition": -.04, "heartland_conservatives": .05, "liberal_intelligentsia": -.03, "nationalist_populists": -.02},
+}
+SGP_LOCAL_CATEGORIES = {
+    "ANG MO KIO": "heartland", "BEDOK": "heartland", "BISHAN": "heartland",
+    "BOON LAY": "mature", "BUKIT MERAH": "mature", "BUKIT PANJANG": "heartland",
+    "CENTRAL WATER CATCHMENT": "rural", "CHANGI": "industrial", "CHANGI BAY": "coastal",
+    "CHOA CHU KANG": "heartland", "CLEMENTI": "mature", "JURONG EAST": "mature",
+    "KALLANG": "mature", "LIM CHU KANG": "rural", "MANDAI": "rural",
+    "MARINA EAST": "coastal", "MARINA SOUTH": "coastal", "MARINE PARADE": "mature",
+    "MUSEUM": "affluent", "NEWTON": "affluent", "NORTH-EASTERN ISLANDS": "coastal",
+    "NOVENA": "affluent", "OUTRAM": "mature", "PASIR RIS": "heartland",
+    "PAYA LEBAR": "mature", "PIONEER": "industrial", "PUNGGOL": "newtown",
+    "QUEENSTOWN": "mature", "RIVER VALLEY": "affluent", "ROCHOR": "mature",
+    "SELETAR": "coastal", "SEMBAWANG": "heartland", "SERANGOON": "mature",
+    "SIMPANG": "rural", "SINGAPORE RIVER": "coastal", "SOUTHERN ISLANDS": "coastal",
+    "STRAITS VIEW": "coastal", "SUNGEI KADUT": "industrial", "TAMPINES": "heartland",
+    "TENGAH": "newtown", "TOA PAYOH": "mature", "TUAS": "industrial",
+    "WESTERN ISLANDS": "rural", "WESTERN WATER CATCHMENT": "rural",
+    "WOODLANDS": "heartland", "YISHUN": "heartland",
+}
+
+
+def sgp_local_blocs(raw, region):
+    base = SGP_OVERRIDES.get(raw, SGP_REGION_BLOCS[region])
+    if raw in SGP_OVERRIDES:
+        return normalize_blocs(base)
+    trait = SGP_LOCAL_TRAITS[SGP_LOCAL_CATEGORIES.get(raw, "heartland")]
+    digest = hashlib.sha256(f"{region}:{raw}".encode("utf-8")).digest()
+    noise = [digest[i] / 127.5 - 1 for i in range(len(SGP_BLOC_ORDER))]
+    mean = sum(noise) / len(noise)
+    blocs = {}
+    for i, key in enumerate(SGP_BLOC_ORDER):
+        blocs[key] = max(0.01, base.get(key, 0.0) + trait[key] + (noise[i] - mean) * 0.03)
+    return normalize_blocs(blocs)
 
 
 def fetch(iso, level, api_url):
@@ -249,7 +303,7 @@ def build_country(key, geojson, region_geojson=None):
                     break
             if region is None:
                 region = min(region_centres, key=lambda r: (region_centres[r][0] - label[0]) ** 2 + (region_centres[r][1] - label[1]) ** 2)
-            blocs = SGP_OVERRIDES.get(raw, SGP_REGION_BLOCS[region])
+            blocs = sgp_local_blocs(raw, region)
             districts.append({"id": slug(name), "name": name, "weight": weight, "region": region, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
         weights = {r: sum(d["weight"] for d in districts if d["region"] == r) for r in SGP_REGIONS}
         seat_alloc = largest_remainder(weights, 93)
@@ -279,9 +333,16 @@ def main():
         countries[key]["source"] = meta_sources[key]
     out = {"version": 1, "countries": countries}
     target = ROOT / "src/data/districts.json"
+    if target.exists():
+        # Preserve country maps built by other scripts (e.g. the UK builder)
+        # instead of overwriting the whole file with only these three entries.
+        existing = json.loads(target.read_text())
+        merged = dict(existing.get("countries", {}))
+        merged.update(countries)
+        out = {"version": existing.get("version", out["version"]), "countries": merged}
     target.write_text(json.dumps(out, separators=(",", ":")))
     print("Wrote", target, target.stat().st_size, "bytes")
-    for key, data in countries.items():
+    for key, data in out["countries"].items():
         print(key, len(data["districts"]), "districts", sum(g["seats"] for g in data["groups"]), "seats")
 
 

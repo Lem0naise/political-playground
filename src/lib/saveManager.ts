@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -284,6 +284,61 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     return raw as unknown as GameState['districtResults'];
 }
 
+function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
+    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') || !isRecord(raw.seatsByParty)) {
+        return undefined;
+    }
+    const seatsByParty: Record<string, number> = {};
+    for (const [party, seats] of Object.entries(raw.seatsByParty)) {
+        if (typeof party !== 'string' || !party || typeof seats !== 'number' || !Number.isFinite(seats) || seats < 0) continue;
+        seatsByParty[party] = Math.round(seats);
+    }
+    const parties = Array.isArray(raw.parties)
+        ? raw.parties.filter((party): party is string => typeof party === 'string' && party.length > 0)
+        : Object.keys(seatsByParty);
+    const partySet = new Set([...parties, ...Object.keys(seatsByParty)]);
+    if (partySet.size === 0) return undefined;
+    for (const party of partySet) {
+        if (!(party in seatsByParty)) seatsByParty[party] = 0;
+    }
+    return {
+        seatsByParty,
+        parties: [...partySet].sort((a, b) => a.localeCompare(b)),
+        mode: raw.mode,
+        term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
+    };
+}
+
+function normalizeSittingParliament(raw: unknown): SittingParliament | undefined {
+    if (!isRecord(raw) || !isRecord(raw.seatsByParty)) return undefined;
+    if (raw.mode !== 'national-pr' && raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') return undefined;
+    const seatsByParty: Record<string, number> = {};
+    for (const [party, seats] of Object.entries(raw.seatsByParty)) {
+        if (typeof party !== 'string' || !party || typeof seats !== 'number' || !Number.isFinite(seats) || seats < 0) continue;
+        seatsByParty[party] = Math.round(seats);
+    }
+    if (Object.keys(seatsByParty).length === 0) return undefined;
+    const sharesByParty = isRecord(raw.sharesByParty)
+        ? Object.fromEntries(Object.entries(raw.sharesByParty).filter((entry): entry is [string, number] =>
+            typeof entry[0] === 'string' && entry[0].length > 0
+            && typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= 0))
+        : undefined;
+    const parties = Array.isArray(raw.parties)
+        ? raw.parties.filter((party): party is string => typeof party === 'string' && party.length > 0)
+        : Object.keys(seatsByParty);
+    const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
+    if (totalSeats <= 0) return undefined;
+    return {
+        seatsByParty,
+        sharesByParty: sharesByParty && Object.keys(sharesByParty).length ? sharesByParty : undefined,
+        parties: [...new Set([...parties, ...Object.keys(seatsByParty)])].sort((a, b) => a.localeCompare(b)),
+        totalSeats,
+        mode: raw.mode,
+        term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
+        openingBaseline: raw.openingBaseline === true ? true : undefined,
+    };
+}
+
 export function normalizeGameState(raw: unknown): GameState | null {
     if (!isRecord(raw) || typeof raw.country !== 'string' || !raw.country) return null;
 
@@ -406,6 +461,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         localElections: normalizeLocalElections(base.localElections, raw.country),
         electoralSystem: normalizeElectoralSystem(base.electoralSystem, raw.country),
         districtResults: normalizeDistrictResults(base.districtResults, raw.country),
+        previousElection: normalizePreviousElection(base.previousElection),
+        sittingParliament: normalizeSittingParliament(base.sittingParliament),
         plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)
           && typeof base.plannedLeaderRetirement.partyId === 'number'
           && Number.isSafeInteger(base.plannedLeaderRetirement.partyId)

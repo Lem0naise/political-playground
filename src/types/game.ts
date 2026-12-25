@@ -454,6 +454,40 @@ export interface SnapElection {
   reason?: 'leadership-challenge' | 'fresh-mandate' | GovernmentCollapseReason;
 }
 
+/**
+ * Seat totals from the election that formed the current term, kept so the next
+ * election can show each party's seat swing against the last election.
+ */
+export interface PreviousElection {
+  /** Seats won at the previous election by party name (including zero-seat contestants). */
+  seatsByParty: Record<string, number>;
+  /** Every party that contested the previous election. */
+  parties: string[];
+  mode: Exclude<ElectionMode, 'national-pr'>;
+  term?: number;
+}
+
+/**
+ * Baseline parliament shown by the Parliament graph during a campaign.
+ *
+ * Terms after the first record the previous election result. The first term
+ * has no real prior election in the simulation, so it snapshots the opening
+ * poll's allocation (district seats, or a 100-seat largest-remainder allocation of the opening national vote) as a documented baseline.
+ * Party names keep this stable across candidate-ID and roster changes.
+ */
+export interface SittingParliament {
+  /** Seats held by party name at the baseline. */
+  seatsByParty: Record<string, number>;
+  /** Vote shares by party name at the baseline, when recorded. */
+  sharesByParty?: Record<string, number>;
+  parties?: string[];
+  totalSeats: number;
+  mode: ElectionMode;
+  term?: number;
+  /** True when term 1 has no prior election and the opening poll is used. */
+  openingBaseline?: boolean;
+}
+
 export interface GameState {
   country: string;
   countryData: Country;
@@ -487,6 +521,10 @@ export interface GameState {
   localElections?: LocalElectionsState;
   electoralSystem?: ElectoralSystemState;
   districtResults?: DistrictElectionResult;
+  /** Previous election's seat totals, for the next election's seat swing. */
+  previousElection?: PreviousElection;
+  /** Sitting parliament baseline for the Parliament graph during a campaign. */
+  sittingParliament?: SittingParliament;
   phase: 'setup' | 'party-selection' | 'partyMerging' | 'player-selection' | 'campaign' | 'results' | 'coalition';
   pollingHistory: PollingSnapshot[];
   pastPollingTerms?: { polls: PollingSnapshot[]; blocs?: BlocStatistics[][]; term?: number; startWeek?: number }[];

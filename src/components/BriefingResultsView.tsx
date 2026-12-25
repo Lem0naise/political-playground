@@ -25,7 +25,7 @@ function hashString(value: string) {
   return hash >>> 0;
 }
 
-export default function BriefingResultsView({ onOpenAtlas }: { onOpenAtlas?: () => void }) {
+export default function BriefingResultsView() {
   const { state, actions } = useGame();
   const [graphView, setGraphView] = useState<GraphView>();
   const [sort, setSort] = useState<'vote' | 'swing'>('vote');
@@ -95,11 +95,6 @@ export default function BriefingResultsView({ onOpenAtlas }: { onOpenAtlas?: () 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-2 text-white sm:p-4">
       <div className="mx-auto max-w-7xl space-y-3">
-        {onOpenAtlas && (
-          <div className="flex justify-end">
-            <button type="button" className="setup-secondary text-sm" onClick={onOpenAtlas}>Open Atlas</button>
-          </div>
-        )}
         <section className={`${panel} text-center`}>
           <h1 className="campaign-status text-2xl font-bold text-yellow-400 sm:text-3xl">
             {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}

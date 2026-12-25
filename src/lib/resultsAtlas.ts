@@ -1,4 +1,4 @@
-import type { Candidate, GameState, PollResult } from '@/types/game';
+import type { Candidate, GameState, PollResult, PreviousElection } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import type { CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup } from '@/types/districts';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
@@ -38,8 +38,16 @@ export interface AtlasPartyInfo {
   seats: number;
   voteShare: number;
   nationalVotes: number;
+  /** Deterministic display vote total matching the Briefing standings table. */
+  displayedVotes: number;
   opening?: number;
   swing: number;
+  /** Seats won at the previous election, when one is recorded. */
+  previousSeats?: number;
+  /** Net seat change versus the previous election (undefined for new parties or no history). */
+  seatChange?: number;
+  /** True when the party did not contest the previous election. */
+  isNewParty: boolean;
 }
 
 export interface AtlasDistrictUnit {
@@ -167,6 +175,9 @@ export interface AtlasModel {
   needsTalks: boolean;
   rankedResults: PollResult[];
   mandateRanked: PollResult[];
+  totalVotes: number;
+  turnoutPct: number;
+  previousElection: PreviousElection | null;
   highlights: AtlasHighlight[];
   searchItems: AtlasSearchItem[];
 }
@@ -671,12 +682,37 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const mandateRanked = sortResultsByMandate(state.pollResults);
   const pollById = new Map(state.pollResults.map(r => [r.candidate.id, r]));
 
+  const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
+  const turnoutPct = state.countryData.pop ? (totalVotes / state.countryData.pop) * 100 : 0;
+  const scale = state.countryData.scale || 1;
+  // Same deterministic display-vote nudge as the old Briefing standings table,
+  // so the Result tab shows the same vote totals as before the merge.
+  const displayedVoteList = rankedResults.map(r => Math.round(r.votes * scale));
+  for (let i = 1; i < rankedResults.length; i++) {
+    const limit = Math.floor(Math.min(scale / 2, displayedVoteList[i] * 0.00005, displayedVoteList[i - 1] * 0.00005));
+    if (!limit) continue;
+    const offset = hashString(`${state.country}:${state.campaignTerm ?? 1}:${rankedResults[i].candidate.party}:${rankedResults[i].votes}`) % (limit * 2 + 1) - limit;
+    displayedVoteList[i] += offset;
+    displayedVoteList[i - 1] -= offset;
+  }
+  if (displayedVoteList.length) {
+    displayedVoteList[0] += Math.round(totalVotes * scale) - displayedVoteList.reduce((sum, votes) => sum + votes, 0);
+  }
+  const displayedVotesByCandidateId = new Map(rankedResults.map((r, i) => [r.candidate.id, displayedVoteList[i]]));
+
+  const previousElection = state.previousElection ?? null;
+  const previousSeatsByParty = previousElection?.seatsByParty ?? {};
+  const previousParties = new Set(previousElection?.parties ?? []);
+  for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);
+
   const parties: AtlasPartyInfo[] = state.candidates.map(c => {
     const poll = pollById.get(c.id);
     const key = String(c.id);
     const seats = result.seatsByParty[key] ?? poll?.seats ?? 0;
     const voteShare = poll?.percentage ?? 0;
     const opening = state.initialPollResults[c.party];
+    const inPreviousElection = !!previousElection && previousParties.has(c.party);
+    const previousSeats = previousElection && inPreviousElection ? previousSeatsByParty[c.party] ?? 0 : undefined;
     return {
       id: c.id,
       key,
@@ -687,8 +723,12 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       seats,
       voteShare,
       nationalVotes: poll?.votes ?? 0,
+      displayedVotes: displayedVotesByCandidateId.get(c.id) ?? Math.round((poll?.votes ?? 0) * scale),
       opening,
       swing: voteShare - (opening ?? 0),
+      previousSeats,
+      seatChange: previousElection && inPreviousElection ? seats - (previousSeats ?? 0) : undefined,
+      isNewParty: !!previousElection && !inPreviousElection,
     };
   }).sort((a, b) => b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
 
@@ -770,9 +810,18 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     needsTalks,
     rankedResults,
     mandateRanked,
+    totalVotes,
+    turnoutPct,
+    previousElection,
     highlights,
     searchItems,
   };
+}
+
+function hashString(value: string): number {
+  let hash = 2166136261;
+  for (const character of value) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return hash >>> 0;
 }
 
 function minBy<T>(arr: T[], fn: (item: T) => number): T | null {

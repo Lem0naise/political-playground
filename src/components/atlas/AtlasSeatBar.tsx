@@ -7,8 +7,16 @@ interface AtlasSeatBarProps {
 export default function AtlasSeatBar({ model }: AtlasSeatBarProps) {
   const { seatParties, totalSeats, majoritySeats } = model;
 
+  const seatSwingText = (party: AtlasModel['seatParties'][number]) => {
+    if (!model.previousElection) return '';
+    if (party.isNewParty) return ' · New party';
+    if (party.seatChange === undefined) return '';
+    const change = party.seatChange;
+    return change === 0 ? ' · no seat change' : ` · ${change > 0 ? '+' : '−'}${Math.abs(change)} vs last election`;
+  };
+
   const ariaSummary = seatParties.length
-    ? `Seats by party: ${seatParties.map(p => `${p.party} ${p.seats}`).join(', ')}. ${majoritySeats} of ${totalSeats} seats for a majority.`
+    ? `Seats by party: ${seatParties.map(p => `${p.party} ${p.seats}${seatSwingText(p)}`).join(', ')}. ${majoritySeats} of ${totalSeats} seats for a majority.`
     : `No seats recorded yet. ${majoritySeats} of ${totalSeats} seats for a majority.`;
 
   return (
@@ -28,7 +36,7 @@ export default function AtlasSeatBar({ model }: AtlasSeatBarProps) {
                 backgroundColor: party.colour,
                 color: contrast.color,
               }}
-              title={`${party.party}: ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`}
+              title={`${party.party}: ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}${seatSwingText(party)}`}
             >
               {showLabel ? label : null}
             </span>
