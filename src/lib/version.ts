@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.9.1',
+    date: '2026-12-25',
+    changes: [
+      'Simplified the Campaign Desk: removed the edition header and story count, news category labels, stage titles and Current poll pills, left-hand wire spines and masthead diamond markers.',
+      'Retuned the Polls tab to compact single-row standings so party, bar and vote figures line up like the original poll list.',
+    ],
+  },
+  {
     version: '5.9.0',
     date: '2026-12-25',
     changes: [

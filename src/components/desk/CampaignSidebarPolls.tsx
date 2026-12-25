@@ -69,14 +69,19 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
   const turnout = totalVotes > 0 && state.countryData.pop > 0
     ? Math.min(100, (totalVotes / state.countryData.pop) * 100)
     : 0;
-  const hasSeats = sortedResults.some(result => typeof result.seats === 'number');
 
   return (
     <div className="desk-sidebar-stack">
       <div className="desk-sidebar-poll-scale" aria-hidden="true">
-        <span>0%</span>
-        <span>{barCeiling / 2}%</span>
-        <span>{barCeiling}%</span>
+        <span className="desk-sidebar-poll-scale-spacer" />
+        <span className="desk-sidebar-poll-scale-spacer" />
+        <span className="desk-sidebar-poll-scale-spacer" />
+        <span className="desk-sidebar-poll-scale-track">
+          <span>0%</span>
+          <span>{barCeiling / 2}%</span>
+          <span>{barCeiling}%</span>
+        </span>
+        <span className="desk-sidebar-poll-scale-spacer" />
       </div>
 
       <ol className="desk-sidebar-poll-list" aria-label="Poll standings">
@@ -96,43 +101,42 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
               key={candidate.id}
               className={`desk-sidebar-poll-row${candidate.is_player ? ' is-player' : ''}`}
             >
-              <div className="desk-sidebar-poll-head">
-                <span className="desk-sidebar-rank" aria-hidden="true">{index + 1}</span>
-                <span
-                  className="desk-sidebar-dot"
-                  style={{ backgroundColor: candidate.colour }}
-                  aria-hidden="true"
-                />
-                <div className="desk-sidebar-poll-party">
-                  <div className="desk-sidebar-party-line">
-                    <span>{candidate.party}</span>
-                    {inGovernment && (
-                      <span className="desk-sidebar-badge" title="Incumbent Government">GOV</span>
-                    )}
-                    {candidate.is_player && (
-                      <span className="desk-sidebar-badge desk-sidebar-badge-you">You</span>
-                    )}
-                  </div>
-                  <span className="desk-sidebar-leader">{candidate.name}</span>
+              <span className="desk-sidebar-rank" aria-hidden="true">{index + 1}</span>
+              <span
+                className="desk-sidebar-dot"
+                style={{ backgroundColor: candidate.colour }}
+                aria-hidden="true"
+              />
+              <div className="desk-sidebar-poll-party">
+                <div className="desk-sidebar-party-line">
+                  <span>{candidate.party}</span>
+                  {inGovernment && (
+                    <span className="desk-sidebar-badge" title="Incumbent Government">GOV</span>
+                  )}
+                  {candidate.is_player && (
+                    <span className="desk-sidebar-badge desk-sidebar-badge-you">You</span>
+                  )}
                 </div>
-                <div className="desk-sidebar-poll-figures">
-                  <span className="desk-sidebar-pct">{percentage.toFixed(1)}%</span>
-                  <span
-                    className={`desk-sidebar-change${changeClass}`}
-                    title={changeLabel}
-                  >
-                    {hasSwing ? `${change > 0 ? '+' : '−'}${Math.abs(change).toFixed(1)} pp` : '0 pp'}
-                  </span>
-                </div>
+                <span className="desk-sidebar-leader">{candidate.name}</span>
               </div>
-
-              <div className="desk-sidebar-poll-bar-row">
-                <div className="desk-sidebar-poll-bar" aria-hidden="true">
-                  <span
-                    className="desk-sidebar-bar-fill"
-                    style={{ width: `${width}%`, backgroundColor: candidate.colour }}
-                  />
-                </div>
+              <div
+                className="desk-sidebar-poll-bar"
+                role="img"
+                aria-label={`${candidate.party}: ${percentage.toFixed(1)}%`}
+              >
+                <span
+                  className="desk-sidebar-bar-fill"
+                  style={{ width: `${width}%`, backgroundColor: candidate.colour }}
+                />
+              </div>
+              <div className="desk-sidebar-poll-figures">
+                <span className="desk-sidebar-pct">{percentage.toFixed(1)}%</span>
+                <span
+                  className={`desk-sidebar-change${changeClass}`}
+                  title={changeLabel}
+                >
+                  {hasSwing ? `${change > 0 ? '+' : '−'}${Math.abs(change).toFixed(1)} pp` : '0 pp'}
+                </span>
                 {result.seats !== undefined && (
                   <span
                     className="desk-sidebar-seats"
@@ -171,12 +175,6 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
         </button>
         {historyLink}
       </div>
-
-      {hasSeats && (
-        <p className="desk-sidebar-hint">
-          Seat projections are based on the current poll.
-        </p>
-      )}
     </div>
   );
 }

@@ -615,47 +615,6 @@
   }
 }
 
-.desk-edition-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.5rem;
-  padding-bottom: 0.55rem;
-  margin-bottom: 0.85rem;
-  border-bottom: 2px solid var(--site-masthead-rule, #1c2025);
-}
-
-.desk-edition-title {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--desk-ink);
-}
-
-.desk-edition-dot {
-  font-size: 0.78rem;
-  color: var(--desk-muted);
-}
-
-.desk-edition-meta {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--desk-ink-secondary);
-}
-
-.desk-edition-count {
-  margin-left: auto;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--desk-muted);
-}
-
 /* Shared outlet masthead treatments: ink chip vs ruled wordmark */
 .desk-masthead-chip {
   display: inline-flex;
@@ -673,40 +632,12 @@
 .desk-masthead-ruled {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   line-height: 1.3;
   color: var(--desk-ink-secondary);
   white-space: nowrap;
-}
-
-.desk-masthead-dot {
-  display: inline-block;
-  width: 0.35rem;
-  height: 0.35rem;
-  flex-shrink: 0;
-  transform: rotate(45deg);
-}
-
-.desk-dot {
-  font-size: 0.8rem;
-  line-height: 1;
-  color: var(--desk-muted);
-}
-
-.desk-category {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--desk-muted);
-  white-space: nowrap;
-}
-
-.desk-category.is-outcome {
-  color: var(--desk-accent-ink);
 }
 
 .desk-dateline {
@@ -854,28 +785,12 @@
   position: relative;
   display: flex;
   gap: 0.65rem;
-  padding: 0.68rem 0.1rem 0.68rem 0.7rem;
+  padding: 0.68rem 0.1rem;
   min-width: 0;
 }
 
 .desk-wire + .desk-wire {
   border-top: 1px solid var(--desk-border);
-}
-
-.desk-wire-spine {
-  position: absolute;
-  left: 0;
-  top: 0.68rem;
-  bottom: 0.68rem;
-  width: 3px;
-  border-radius: 9999px;
-  opacity: 0.85;
-  filter: saturate(0.85) brightness(0.92);
-}
-
-[data-theme="dark"] .desk-wire-spine {
-  opacity: 0.92;
-  filter: saturate(0.95) brightness(1.06);
 }
 
 .desk-wire-body {
@@ -934,10 +849,6 @@
   overflow: visible;
   text-overflow: clip;
   overflow-wrap: anywhere;
-}
-
-.desk-wire.is-expanded .desk-wire-spine {
-  bottom: 0.68rem;
 }
 
 .desk-wire-toggle {

@@ -1,10 +1,9 @@
 import { useId, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { NewsItem, NewsItemCategory } from '@/types/game';
+import { NewsItem } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
 import { mergerOfferNewsId } from '@/lib/playerPartyPolitics';
 import { contrastWithPaperText, relativeLuminance } from '@/lib/resultsAtlas';
-import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import '../app/campaign-desk.css';
 
 /**
@@ -19,32 +18,6 @@ import '../app/campaign-desk.css';
 const DETAIL_TOGGLE_LIMIT = 56;
 const HEADLINE_TOGGLE_LIMIT = 84;
 const POLLING_ITEM_ID = /^polling-(?:week|trend):\d+:(\d+)$/;
-
-const CATEGORY_LABELS: Record<NewsItemCategory, string> = {
-  policy: 'Policy',
-  'local-election': 'Local',
-  dissolution: 'Dissolution',
-  leadership: 'Leadership',
-  split: 'Split',
-  merger: 'Merger',
-  formation: 'Formation',
-  coalition: 'Coalition',
-  polling: 'Poll',
-  trend: 'Trend',
-  event: 'Event',
-  gaffe: 'Gaffe',
-  boost: 'Boost',
-  government: 'Government',
-  drift: 'Drift',
-  flavor: 'Color',
-  story: 'Story',
-  outcome: 'Outcome',
-  ambient: 'Wire',
-};
-
-function categoryLabel(category: NewsItemCategory | undefined): string {
-  return category ? CATEGORY_LABELS[category] ?? 'Wire' : 'Wire';
-}
 
 /** Pick the preferred masthead ink when it is readable on its own chip, else a safe fallback. */
 function readableOn(background: string, preferred: string): string {
@@ -89,7 +62,6 @@ function OutletMasthead({ paperName, style }: { paperName: string; style: NewsPa
   }
   return (
     <span className="desk-masthead-ruled" style={{ fontFamily: style.headerFont }}>
-      <span className="desk-masthead-dot" style={{ backgroundColor: style.accent }} aria-hidden="true" />
       {name}
     </span>
   );
@@ -113,10 +85,6 @@ function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: Stor
       <span className="desk-lead-rule" style={{ backgroundColor: style.accent }} aria-hidden="true" />
       <div className="desk-lead-meta">
         <OutletMasthead paperName={paperName} style={style} />
-        <span className="desk-dot" aria-hidden="true">·</span>
-        <span className={`desk-category${item.category === 'outcome' ? ' is-outcome' : ''}`}>
-          {categoryLabel(item.category)}
-        </span>
         {badge && (
           <span
             className="desk-badge desk-badge-breaking"
@@ -160,7 +128,6 @@ function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryP
   const bodyId = useId();
   const badge = getPriorityBadge(item.priority);
   const meta = storyMetaFor(item);
-  const category = categoryLabel(item.category);
   const mapCandidateId = onShowOnMap ? pollingCandidateId(item) : null;
   const canExpand = Boolean(meta)
     || (item.detail?.length ?? 0) > DETAIL_TOGGLE_LIMIT
@@ -171,12 +138,9 @@ function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryP
       className={`desk-wire${expanded ? ' is-expanded' : ''}${item.category === 'outcome' ? ' is-outcome' : ''}`}
       aria-label={`${paperName}: ${item.text}`}
     >
-      <span className="desk-wire-spine" style={{ backgroundColor: style.accent }} aria-hidden="true" />
       <div className="desk-wire-body" id={bodyId}>
         <div className="desk-wire-meta">
           <OutletMasthead paperName={paperName} style={style} />
-          <span className="desk-dot" aria-hidden="true">·</span>
-          <span className={`desk-category${item.category === 'outcome' ? ' is-outcome' : ''}`}>{category}</span>
           {badge && (
             <span
               className="desk-badge desk-badge-breaking"
@@ -239,32 +203,15 @@ interface NewsFeedProps {
 
 export default function NewsFeed({ onReviewMerger, onShowOnMap }: NewsFeedProps) {
   const { state } = useGame();
-  const editionTitleId = useId();
   const offer = state.playerPartyPolitics?.merger;
   const offerId = offer?.stage === 'offered' ? mergerOfferNewsId(offer) : undefined;
   const items = state.politicalNews;
   if (items.length === 0) return null;
 
   const [lead, ...wires] = items;
-  const preCampaign = state.currentPoll === 0;
-  const editionDate = campaignDate(
-    campaignWeekAt(state.completedCampaignWeeks, Math.max(1, state.currentPoll))
-  );
 
   return (
-    <section className="desk-edition site-card" aria-labelledby={editionTitleId}>
-      <header className="desk-edition-header">
-        <h2 id={editionTitleId} className="desk-edition-title">
-          {preCampaign ? 'PRE-CAMPAIGN' : 'WEEKLY EDITION'}
-        </h2>
-        <span className="desk-edition-dot" aria-hidden="true">·</span>
-        <span className="desk-edition-meta site-tabular">{editionDate}</span>
-        <span className="desk-edition-dot" aria-hidden="true">·</span>
-        <span className="desk-edition-count site-tabular">
-          {items.length} {items.length === 1 ? 'story' : 'stories'}
-        </span>
-      </header>
-
+    <section className="desk-edition site-card" aria-label="Weekly edition">
       {lead && (
         <LeadStory
           item={lead}

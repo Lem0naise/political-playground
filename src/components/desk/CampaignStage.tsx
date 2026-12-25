@@ -118,14 +118,6 @@ function NationalPrFallback({
       className={`desk-stage${className ? ` ${className}` : ''}`}
       aria-label={`Projected standings, ${modeLabel}`}
     >
-      <div className="desk-stage-head">
-        <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
-        <span className="desk-stage-poll-pill" title="Based on the most recent campaign poll">
-          <span className="desk-stage-poll-dot" aria-hidden="true" />
-          Current poll
-        </span>
-      </div>
-
       <div className="desk-stage-chart-plate">
         <ParliamentChart
           results={rankedResults}
@@ -408,14 +400,6 @@ function DistrictStageContent({
       className={`desk-stage${className ? ` ${className}` : ''}`}
       aria-label={`Projected seats map, ${modeLabel}`}
     >
-      <div className="desk-stage-head">
-        <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
-        <span className="desk-stage-poll-pill" title="If an election were held on the current poll">
-          <span className="desk-stage-poll-dot" aria-hidden="true" />
-          Current poll
-        </span>
-      </div>
-
       <AtlasSeatBar model={model} />
 
       <div className="desk-stage-toolbar">
@@ -549,14 +533,6 @@ function PresidentialStage({
       className={`desk-stage${className ? ` ${className}` : ''}`}
       aria-label="Presidential election projection"
     >
-      <div className="desk-stage-head">
-        <h2 className="desk-stage-title">Presidential election · First round</h2>
-        <span className="desk-stage-poll-pill" title="Based on the most recent campaign poll">
-          <span className="desk-stage-poll-dot" aria-hidden="true" />
-          Current poll
-        </span>
-      </div>
-
       <div className="desk-stage-pr-bar-wrap">
         <div
           className="atlas-seatbar"
@@ -714,18 +690,11 @@ export default function CampaignStage({
 
   if (!state.pollResults.length) {
     const presidential = state.campaignType === 'presidential';
-    const modeLabel = ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
     return (
       <section
         className={`desk-stage${className ? ` ${className}` : ''}`}
         aria-label={presidential ? 'Presidential election projection' : 'Projection stage'}
       >
-        <div className="desk-stage-head">
-          <h2 className="desk-stage-title">
-            {presidential ? 'Presidential election · First round' : `Projected seats · ${modeLabel}`}
-          </h2>
-          <span className="desk-stage-poll-pill">Awaiting poll</span>
-        </div>
         <div className="desk-stage-empty">
           <p className="desk-stage-empty-title">No polling projection yet</p>
           <p className="desk-stage-empty-text">

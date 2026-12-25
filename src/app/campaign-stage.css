@@ -122,51 +122,9 @@ html[data-theme='dark'] .desk-stage {
   outline-offset: 2px;
 }
 
-/* ---------- Header ---------- */
-.desk-stage-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.desk-stage-title {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-  color: var(--ink);
-  min-width: 0;
-}
-
-.desk-stage-poll-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--hair-strong);
-  background: var(--paper-2);
-  color: var(--ink-2);
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.desk-stage-poll-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--gain);
-  flex: 0 0 auto;
-}
-
-/* Reuse AtlasSeatBar with slightly tighter top spacing */
+/* Reuse AtlasSeatBar as the first content inside the stage */
 .desk-stage .atlas-seatbar {
-  margin-top: 10px;
+  margin-top: 0;
   height: 20px;
 }
 
@@ -634,7 +592,7 @@ html[data-theme='dark'] .desk-stage {
 
 /* ---------- National-PR / fallback paper stage ---------- */
 .desk-stage-chart-plate {
-  margin-top: 10px;
+  margin-top: 0;
   padding: 12px 12px 10px;
   border-radius: 10px;
   background: linear-gradient(180deg, #0f172a 0%, #162032 100%);
@@ -721,7 +679,7 @@ html[data-theme='dark'] .desk-stage {
 
 /* ---------- Empty / awaiting polling state ---------- */
 .desk-stage-empty {
-  margin-top: 10px;
+  margin-top: 0;
   border: 1px dashed var(--hair-strong);
   border-radius: 10px;
   background: var(--paper-2);
