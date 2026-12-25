@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import type { RosterMode, SetupParty } from '@/lib/setupParties';
-import type { Candidate } from '@/types/game';
+import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { ELECTION_MODE_LABELS, modeSummary } from '@/lib/districts';
 
@@ -9,6 +9,7 @@ interface Props {
   country: string;
   totalPolls: number;
   electoralMode: ElectionMode;
+  campaignType?: CampaignType;
   mode: RosterMode;
   hasCountryRoster: boolean;
   parties: SetupParty[];
@@ -29,7 +30,7 @@ interface Props {
 }
 
 export default function PlayerSelection({
-  country, totalPolls, electoralMode, mode, hasCountryRoster, parties, candidates, selectedId, onChoose, onUseCountry, onMix, onCreate,
+  country, totalPolls, electoralMode, campaignType = 'parliamentary', mode, hasCountryRoster, parties, candidates, selectedId, onChoose, onUseCountry, onMix, onCreate,
   onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message,
 }: Props) {
   const [search, setSearch] = useState('');
@@ -47,8 +48,19 @@ export default function PlayerSelection({
         <span className="site-badge site-tabular">Step 2 of 2</span>
       </header>
       <section aria-labelledby="choose-party-heading" className="site-card p-5 sm:p-7">
-        <p className="site-accent-text site-tabular text-sm font-semibold">{country} · {totalPolls} weeks · {ELECTION_MODE_LABELS[electoralMode]} ({modeSummary(country, electoralMode)})</p>
-        <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="site-display mt-1 text-3xl focus:outline-none sm:text-4xl">Choose a party</h1>
+        <p className="site-accent-text site-tabular text-sm font-semibold">
+          {country} · {totalPolls} weeks · {campaignType === 'presidential'
+            ? 'Presidential election (two-round national vote)'
+            : `${ELECTION_MODE_LABELS[electoralMode]} (${modeSummary(country, electoralMode)})`}
+        </p>
+        <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="site-display mt-1 text-3xl focus:outline-none sm:text-4xl">
+          {campaignType === 'presidential' ? 'Choose your presidential candidate' : 'Choose a party'}
+        </h1>
+        {campaignType === 'presidential' && (
+          <p className="site-ink-secondary mt-2 text-sm leading-relaxed">
+            Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.
+          </p>
+        )}
 
         <div role="group" aria-label="Which parties should run?" className="mt-4 flex flex-wrap gap-2">
           <button

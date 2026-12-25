@@ -2,6 +2,7 @@ import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
+import { finalizePresidentialElection } from '@/lib/presidentialElection';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
@@ -282,6 +283,7 @@ export function calculatePostElectionStats(
 export function calculateNextPollState(state: GameState, partyOverride?: ReturnType<typeof advancePlayerPartyPolitics>): GameState {
   const nextPollNum = state.currentPoll + 1;
   const electionWeek = getElectionWeek(state);
+  const presidentialCampaign = state.campaignType === 'presidential';
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const globalTrendNews: string[] = [];
   let activeTrends = state.activeTrend;
@@ -292,7 +294,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // drift compounds instead of oscillating back to where it began.
   let trendMomentum = decayTrendMomentum(state.trendMomentum);
   // Work on copies: the engine mutates candidates and voter data in place.
-  const partyStep = partyOverride ?? advancePlayerPartyPolitics(state, nextPollNum);
+  const partyStep: ReturnType<typeof advancePlayerPartyPolitics> = presidentialCampaign
+    ? { politics: state.playerPartyPolitics, news: [] }
+    : (partyOverride ?? advancePlayerPartyPolitics(state, nextPollNum));
   const partyChange = partyStep.change;
   const candidates = (partyChange?.candidates ?? state.candidates).map(cloneCandidate);
   const votingDataRef = state.votingData.map(row => [...row]);
@@ -420,7 +424,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     newPreviousResults[result.candidate.party] = result.percentage;
   });
 
-  const openingFormation = nextPollNum === 2 && !state.incumbentGovernment?.length && !state.governmentCollapse;
+  const openingFormation = !presidentialCampaign && nextPollNum === 2 && !state.incumbentGovernment?.length && !state.governmentCollapse;
 
   // --- BEGIN: Check for AI Leadership Changes ---
   let activeCandidates = candidates;
@@ -440,7 +444,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       parties: partyChange.history.kind === 'breakaway' ? partyChange.history.successors.slice(1) : partyChange.history.successors };
   }
 
-  if (nextPollNum < electionWeek) {
+  if (!presidentialCampaign && nextPollNum < electionWeek) {
     const changes = checkForLeadershipChanges(
       activeCandidates,
       state.initialPollResults,
@@ -463,7 +467,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   // Give the opening mandate to the roster that actually contested its ballot.
   // Structural changes can start once government formation is settled.
-  if (nextPollNum < electionWeek && !openingFormation && !partyChange) {
+  if (!presidentialCampaign && nextPollNum < electionWeek && !openingFormation && !partyChange) {
     // --- BEGIN: Check for Party Dissolution ---
     if (!state.governmentCollapse) {
       const dissolutionSeats = districtMode && districtConfig && districtVotes
@@ -976,7 +980,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     incumbentGovernment: finalIncumbentGovernment, incumbentCabinet, governmentMandate, coalitionTension, confidenceSupport,
   };
   let govPartiesLive = getGovernmentParties(cabinetState);
-  const canReviewCoalition = !state.governmentCollapse && nextPollNum < electionWeek;
+  const canReviewCoalition = !presidentialCampaign && !state.governmentCollapse && nextPollNum < electionWeek;
   confidenceSupport = confidenceSupport.filter(party => !govPartiesLive.includes(party)
     && freshCandidates.some(candidate => candidate.party === party));
   cabinetState = { ...cabinetState, confidenceSupport };
@@ -1036,8 +1040,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     approval: governmentApproval,
     voteShare: shareAtPoll,
     previousLowPolls: state.lowConfidencePolls ?? 0,
-    hasGovernment: hasGovernment && !state.governmentCollapse && !state.snapElection && nextPollNum < electionWeek,
-    governmentVacated: !state.governmentCollapse && nextPollNum < electionWeek
+    hasGovernment: hasGovernment && !presidentialCampaign && !state.governmentCollapse && !state.snapElection && nextPollNum < electionWeek,
+    governmentVacated: !presidentialCampaign && !state.governmentCollapse && nextPollNum < electionWeek
       && (formerLead ? !governmentAtPoll.includes(formerLead) : !hasGovernment && nextPollNum > 2),
   });
   const scheduledElection = confidence.collapse?.reason === 'confidence-lost'
@@ -1077,7 +1081,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     playerPartyChange: partyChange?.history,
   };
   const pollingHistory = [...state.pollingHistory, pollingSnapshot];
-  const partyPolitics = !coalitionEvent && !openingFormation && !partyChange && nextPollNum < finalPoll ? openPlayerPartyPolitics({
+  const partyPolitics = !presidentialCampaign && !coalitionEvent && !openingFormation && !partyChange && nextPollNum < finalPoll ? openPlayerPartyPolitics({
     ...state, candidates: freshCandidates, playerCandidate: syncedPlayerCandidate, currentPoll: nextPollNum,
     pollingHistory, previousPollResults: newPreviousResults, blocStats: newBlocStats, countryData: countryDataAfterTrend,
     votingData: votingDataRef,
@@ -1414,5 +1418,19 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     lastEventWeek: pendingEventContext?.source === 'random' ? nextPollNum : (state.lastEventWeek ?? 0),
     recentEventTitles: recentEventTitles.slice(-EVENT_TITLE_MEMORY)
   };
+  if (presidentialCampaign && !isCampaignWeek) {
+    const presidential = finalizePresidentialElection({
+      country: state.country,
+      results: resultsWithChange,
+      blocStats: newBlocStats,
+      votingData: votingDataRef,
+      countryData: countryDataAfterTrend,
+      candidates: activeCandidates,
+      pollNumber: nextPollNum,
+      approvalVote: approvalEffects.vote,
+      approvalTurnout: approvalEffects.turnout,
+    });
+    if (presidential) return { ...polledState, presidential };
+  }
   return openingFormation && isCampaignWeek ? startGovernmentFormation(polledState) : polledState;
 }

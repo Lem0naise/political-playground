@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.9.0',
+    date: '2026-12-25',
+    changes: [
+      'France can now be played as a standalone Presidential election campaign type: party leaders stand as candidates in a two-round national vote.',
+      'A candidate over 50% wins the presidency in round one; otherwise the top two advance and the runoff is simulated from the actual electorate’s preferences.',
+      'The campaign desk has a dedicated presidential stage with first-round vote shares, the 50% threshold and the live runoff pairing; the result screen shows both rounds and a regional results map.',
+      'Presidential campaigns are saved with the campaign and older saves default to the existing parliamentary campaign types.',
+    ],
+  },
+  {
     version: '5.8.0',
     date: '2026-12-25',
     changes: [

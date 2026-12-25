@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -339,6 +339,70 @@ function normalizeSittingParliament(raw: unknown): SittingParliament | undefined
     };
 }
 
+function normalizePresidentialRegions(raw: unknown): PresidentialRegionBreakdown | undefined {
+    if (!isRecord(raw) || !isRecord(raw.leaders) || !isRecord(raw.shares)) return undefined;
+    const leaders: Record<string, number> = {};
+    for (const [region, id] of Object.entries(raw.leaders)) {
+        if (typeof id === 'number' && Number.isFinite(id)) leaders[region] = id;
+    }
+    const shares: Record<string, Record<string, number>> = {};
+    for (const [region, value] of Object.entries(raw.shares)) {
+        if (!isRecord(value)) continue;
+        const clean: Record<string, number> = {};
+        for (const [candidateId, share] of Object.entries(value)) {
+            if (typeof share === 'number' && Number.isFinite(share)) clean[candidateId] = share;
+        }
+        shares[region] = clean;
+    }
+    return Object.keys(leaders).length ? { leaders, shares } : undefined;
+}
+
+function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRoundResult | undefined {
+    if (!isRecord(raw) || raw.round !== round || !Array.isArray(raw.results)) return undefined;
+    const results: PresidentialResultRow[] = [];
+    for (const entry of raw.results) {
+        if (!isRecord(entry)) continue;
+        if (typeof entry.candidateId !== 'number' || !Number.isFinite(entry.candidateId)
+            || typeof entry.party !== 'string' || typeof entry.leader !== 'string'
+            || typeof entry.colour !== 'string' || typeof entry.votes !== 'number'
+            || typeof entry.percentage !== 'number') continue;
+        results.push({
+            candidateId: entry.candidateId,
+            party: entry.party,
+            leader: entry.leader,
+            colour: entry.colour,
+            isPlayer: entry.isPlayer === true,
+            votes: entry.votes,
+            percentage: entry.percentage,
+        });
+    }
+    if (!results.length) return undefined;
+    const regions = normalizePresidentialRegions(raw.regions);
+    return { round, results, ...(regions ? { regions } : {}) };
+}
+
+function normalizePresidentialState(raw: unknown): PresidentialElectionState | undefined {
+    if (!isRecord(raw)) return undefined;
+    const firstRound = normalizePresidentialRound(raw.firstRound, 1);
+    if (!firstRound || typeof raw.winnerId !== 'number' || !Number.isFinite(raw.winnerId)) return undefined;
+    const secondRound = normalizePresidentialRound(raw.secondRound, 2);
+    const finalistIds = Array.isArray(raw.finalistIds) && raw.finalistIds.length === 2
+        && raw.finalistIds.every(id => typeof id === 'number' && Number.isFinite(id))
+        ? [raw.finalistIds[0], raw.finalistIds[1]] as [number, number]
+        : undefined;
+    return {
+        firstRound,
+        ...(secondRound ? { secondRound } : {}),
+        winnerId: raw.winnerId,
+        ...(finalistIds ? { finalistIds } : {}),
+        runoff: raw.runoff === true || !!secondRound,
+    };
+}
+
+function normalizeCampaignType(raw: unknown): CampaignType {
+    return raw === 'presidential' ? 'presidential' : 'parliamentary';
+}
+
 export function normalizeGameState(raw: unknown): GameState | null {
     if (!isRecord(raw) || typeof raw.country !== 'string' || !raw.country) return null;
 
@@ -460,6 +524,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
         electoralSystem: normalizeElectoralSystem(base.electoralSystem, raw.country),
+        campaignType: normalizeCampaignType(base.campaignType),
+        presidential: normalizePresidentialState(base.presidential),
         districtResults: normalizeDistrictResults(base.districtResults, raw.country),
         previousElection: normalizePreviousElection(base.previousElection),
         sittingParliament: normalizeSittingParliament(base.sittingParliament),

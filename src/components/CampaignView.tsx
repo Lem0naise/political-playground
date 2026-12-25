@@ -52,11 +52,14 @@ export default function CampaignView() {
     ? approval - state.previousApproval
     : 0;
   const leader = state.candidates.find(candidate => candidate.party === governingParties[0]);
-  const roleLabel = state.governmentCollapse
-    ? 'CARETAKER'
-    : !hasGovernment
-      ? 'CAMPAIGN'
-      : roleMeta.label;
+  const presidential = state.campaignType === 'presidential';
+  const roleLabel = presidential
+    ? 'PRESIDENTIAL'
+    : state.governmentCollapse
+      ? 'CARETAKER'
+      : !hasGovernment
+        ? 'CAMPAIGN'
+        : roleMeta.label;
 
   const canViewPollingGraph = state.pollingHistory.length > 0 || !!state.governmentTenures?.length;
   const districtMode = isDistrictMode(state.electoralSystem?.mode);
@@ -160,18 +163,25 @@ export default function CampaignView() {
             <div className="desk-status-main">
               <span
                 className={`desk-status-role${
-                  state.governmentCollapse
-                    ? ' is-caretaker'
-                    : playerRole === 'government'
-                      ? ' is-government'
-                      : playerRole === 'opposition'
-                        ? ' is-opposition'
-                        : ''
+                  presidential
+                    ? ' is-presidential'
+                    : state.governmentCollapse
+                      ? ' is-caretaker'
+                      : playerRole === 'government'
+                        ? ' is-government'
+                        : playerRole === 'opposition'
+                          ? ' is-opposition'
+                          : ''
                 }`}
               >
                 {roleLabel}
               </span>
-              {hasGovernment ? (
+              {presidential ? (
+                <span className="desk-status-leader">
+                  <strong>Two-round national vote</strong>
+                  <span className="desk-status-party">· {state.pollResults.length} candidates</span>
+                </span>
+              ) : hasGovernment ? (
                 <span className="desk-status-leader">
                   <strong>{leaderTitle}: {leader?.name || 'Unknown'}</strong>
                   <span className="desk-status-party">({governingParties[0]})</span>

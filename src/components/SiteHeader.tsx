@@ -25,7 +25,9 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
       return `${state.country} · Coalition talks`;
     }
     if (showSetupStep && state.country) {
-      const mode = ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
+      const mode = state.campaignType === 'presidential'
+        ? 'Presidential election'
+        : ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
       return `${state.country} · ${mode}`;
     }
     return 'Election Simulator';

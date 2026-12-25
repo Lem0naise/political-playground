@@ -5,9 +5,10 @@ import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearc
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
-import type { Country } from '@/types/game';
+import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { availableElectionModes, ELECTION_MODE_DESCRIPTIONS, ELECTION_MODE_LABELS, getCountryDistricts, modeSummary } from '@/lib/districts';
+import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 import DistrictMap from '@/components/DistrictMap';
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   onSelectCountry: (country: string) => void;
   electoralMode: ElectionMode;
   onSelectElectoralMode: (mode: ElectionMode) => void;
+  campaignType: CampaignType;
+  onSelectCampaignType: (type: CampaignType) => void;
   totalPolls: number;
   onChangeLength: (length: number) => void;
   onContinue: () => void;
@@ -32,7 +35,7 @@ interface Props {
 
 export default function MainMenu({
   countries, countryEntries, countriesError, retryCountries, partyCatalogReady, partyCatalogError, retryPartyCatalog,
-  selectedCountry, onSelectCountry, electoralMode, onSelectElectoralMode, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef,
+  selectedCountry, onSelectCountry, electoralMode, onSelectElectoralMode, campaignType, onSelectCampaignType, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef,
 }: Props) {
   const [search, setSearch] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -81,6 +84,8 @@ export default function MainMenu({
   const availableModes = availableElectionModes(selectedCountry);
   const districts = getCountryDistricts(selectedCountry);
   const activeMode = availableModes.includes(electoralMode) ? electoralMode : 'national-pr';
+  const presidentialAvailable = supportsPresidentialCampaign(selectedCountry);
+  const presidential = presidentialAvailable && campaignType === 'presidential';
   const [latest, ...olderCampaigns] = campaigns;
 
   async function resumeCampaign(id: string) {
@@ -239,43 +244,82 @@ export default function MainMenu({
 
         {country && (
           <div className="mt-5 border-t border-[var(--site-border)] pt-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-semibold">How is the election decided?</h3>
-              <span className="site-muted site-tabular text-xs">{modeSummary(selectedCountry, activeMode)}</span>
-            </div>
-            <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-3">
-              <legend className="sr-only">Electoral system</legend>
-              {availableModes.map(mode => (
-                <label key={mode} className="relative block cursor-pointer">
-                  <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
-                    onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
-                  <span className="site-choice-card h-full p-3 text-sm">
-                    <span className="block font-semibold">{ELECTION_MODE_LABELS[mode]}</span>
-                    <span className="site-muted mt-1 block text-xs leading-snug">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
+            {presidentialAvailable && (
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-semibold">What are you electing?</h3>
+                  <span className="site-muted site-tabular text-xs">
+                    {presidential ? 'Two-round national vote' : modeSummary(selectedCountry, activeMode)}
                   </span>
-                </label>
-              ))}
-            </fieldset>
-            {!districts && (
-              <p className="site-muted mt-2.5 text-xs leading-relaxed">District elections are currently available for Belgium, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
+                </div>
+                <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <legend className="sr-only">Campaign type</legend>
+                  <label className="relative block cursor-pointer">
+                    <input type="radio" name="campaign-type" value="parliamentary" checked={!presidential}
+                      onChange={() => onSelectCampaignType('parliamentary')} className="peer sr-only" />
+                    <span className="site-choice-card h-full p-3 text-sm">
+                      <span className="block font-semibold">Parliamentary election</span>
+                      <span className="site-muted mt-1 block text-xs leading-snug">Elect a parliament or chamber using the country’s chosen electoral system.</span>
+                    </span>
+                  </label>
+                  <label className="relative block cursor-pointer">
+                    <input type="radio" name="campaign-type" value="presidential" checked={presidential}
+                      onChange={() => onSelectCampaignType('presidential')} className="peer sr-only" />
+                    <span className="site-choice-card h-full p-3 text-sm">
+                      <span className="block font-semibold">Presidential election</span>
+                      <span className="site-muted mt-1 block text-xs leading-snug">Each party’s leader stands as a candidate in a two-round national vote.</span>
+                    </span>
+                  </label>
+                </fieldset>
+              </div>
             )}
-            {districts && activeMode !== 'national-pr' && (
-              <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <div className="site-ink-plate p-2">
-                  <DistrictMap
-                    districts={districts}
-                    title={`${selectedCountry} districts preview`}
-                    compact
-                    details={Object.fromEntries(districts.districts.map(district => [district.id,
-                      `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
-                        .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
-                  />
+
+            {presidential ? (
+              <p className="site-muted mt-2.5 text-xs leading-relaxed">
+                All voters across {selectedCountry} choose one candidate. A candidate who wins more than 50% in round one becomes president;
+                otherwise the top two advance to a second round. Parliamentary constituencies are not used in this campaign.
+              </p>
+            ) : (
+              <div className={presidentialAvailable ? 'mt-4 border-t border-[var(--site-border)] pt-4' : undefined}>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-semibold">How is the election decided?</h3>
+                  <span className="site-muted site-tabular text-xs">{modeSummary(selectedCountry, activeMode)}</span>
                 </div>
-                <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
-                  <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
-                  <p className="mt-1.5">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
-                  <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
-                </div>
+                <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                  <legend className="sr-only">Electoral system</legend>
+                  {availableModes.map(mode => (
+                    <label key={mode} className="relative block cursor-pointer">
+                      <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
+                        onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
+                      <span className="site-choice-card h-full p-3 text-sm">
+                        <span className="block font-semibold">{ELECTION_MODE_LABELS[mode]}</span>
+                        <span className="site-muted mt-1 block text-xs leading-snug">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+                {!districts && (
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">District elections are currently available for Belgium, France, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
+                )}
+                {districts && activeMode !== 'national-pr' && (
+                  <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <div className="site-ink-plate p-2">
+                      <DistrictMap
+                        districts={districts}
+                        title={`${selectedCountry} districts preview`}
+                        compact
+                        details={Object.fromEntries(districts.districts.map(district => [district.id,
+                          `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                            .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                      />
+                    </div>
+                    <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
+                      <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
+                      <p className="mt-1.5">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                      <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>

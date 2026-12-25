@@ -22,7 +22,7 @@ The simulator models a complex political landscape using a 7-axis ideological mo
 
 ### Electoral systems
 
-Belgium, France, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election.
+Belgium, France, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election, and a separate **Presidential election** campaign type using a two-round national vote; see [Presidential elections](docs/presidential-elections.md).
 
 - **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
 - **District proportional:** multi-member regions allocate seats by vote share using Sainte-Laguë, with a majority of seats required to govern.

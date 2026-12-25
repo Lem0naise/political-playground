@@ -37,27 +37,34 @@ export default function PartyTabPanel({
 
   const governmentParties = getGovernmentParties(state);
   const hasGovernment = governmentParties.length > 0;
+  const presidential = state.campaignType === 'presidential';
   const role = getPlayerRole(state);
-  const roleLabel = state.governmentCollapse && role === 'government'
-    ? 'CARETAKER'
-    : ROLE_META[role].label;
-  const roleClass = state.governmentCollapse
-    ? ''
-    : role === 'government'
-      ? ' is-government'
-      : role === 'opposition'
-        ? ' is-opposition'
-        : '';
-  const isHead = hasGovernment && governmentParties[0] === player.party && !state.governmentCollapse;
+  const roleLabel = presidential
+    ? 'PRESIDENTIAL'
+    : state.governmentCollapse && role === 'government'
+      ? 'CARETAKER'
+      : ROLE_META[role].label;
+  const roleClass = presidential
+    ? ' is-presidential'
+    : state.governmentCollapse
+      ? ''
+      : role === 'government'
+        ? ' is-government'
+        : role === 'opposition'
+          ? ' is-opposition'
+          : '';
+  const isHead = !presidential && hasGovernment && governmentParties[0] === player.party && !state.governmentCollapse;
   const deciding = !!state.pendingPlayerEvent;
   const merger = state.playerPartyPolitics?.merger;
-  const canExploreMerger = !merger && mergerPartners(state).length > 0;
-  const showMergerAction = !!merger || canExploreMerger;
+  const canExploreMerger = !presidential && !merger && mergerPartners(state).length > 0;
+  const showMergerAction = !presidential && (!!merger || canExploreMerger);
   const canAnnounce = canQueueCampaignPolicy(state);
   const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
   const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
   const snapWait = mandateWait(state);
   const canCallSnap = isHead && !deciding && canCallSnapElection(state);
+  // In a presidential election the player leads a party but no parliamentary
+  // government is formed during the campaign; approval/seat figures are absent.
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval

@@ -1,0 +1,556 @@
+/* ==========================================================================
+ * Presidential election results — contained light/dark editorial screen
+ * ========================================================================== */
+
+.presidential {
+  --pres-paper: var(--site-bg, #f3f1eb);
+  --pres-surface: var(--site-surface, #fbfaf6);
+  --pres-muted-bg: var(--site-surface-muted, #efede7);
+  --pres-ink: var(--site-ink, #1c2025);
+  --pres-ink-2: var(--site-ink-secondary, #3e4852);
+  --pres-muted: var(--site-muted, #555f6a);
+  --pres-border: var(--site-border, rgba(28, 32, 37, 0.14));
+  --pres-border-strong: var(--site-border-strong, rgba(28, 32, 37, 0.28));
+  --pres-accent: var(--site-accent, #a61b29);
+  --pres-focus: var(--site-focus, #1f5fd6);
+  --pres-gain: var(--site-success-ink, #145339);
+
+  min-height: 80vh;
+  padding: 1.25rem 0.85rem 2.5rem;
+  background: var(--pres-paper);
+  color: var(--pres-ink);
+  font-family: 'Outfit', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.presidential *,
+.presidential *::before,
+.presidential *::after {
+  box-sizing: border-box;
+}
+
+.presidential button,
+.presidential select {
+  font-family: inherit;
+}
+
+.presidential button:focus-visible,
+.presidential a:focus-visible,
+.presidential select:focus-visible,
+.presidential [tabindex]:focus-visible {
+  outline: 2px solid var(--pres-focus);
+  outline-offset: 2px;
+}
+
+.presidential-shell {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.presidential-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+  padding: 0.5rem 0.25rem 0.25rem;
+}
+
+.presidential-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--pres-accent);
+}
+
+.presidential-title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.presidential-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.8rem;
+  color: var(--pres-ink-2);
+}
+
+.presidential-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--pres-muted);
+}
+
+.presidential-round-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--pres-border-strong);
+  border-radius: 999px;
+  background: var(--pres-surface);
+}
+
+.presidential-round-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--pres-ink-2);
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.presidential-round-tab:hover {
+  color: var(--pres-ink);
+}
+
+.presidential-round-tab[aria-selected='true'] {
+  background: var(--pres-ink);
+  color: var(--pres-paper);
+}
+
+.presidential-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--pres-surface);
+  border: 1px solid var(--pres-border);
+  border-top: 3px solid var(--pres-accent);
+  border-radius: 12px;
+  box-shadow: var(--site-shadow-sm, 0 1px 2px rgba(28, 32, 37, 0.06));
+}
+
+.presidential-hero-monogram {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.presidential-hero-text {
+  min-width: 0;
+}
+
+.presidential-hero-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pres-muted);
+}
+
+.presidential-hero-text h2 {
+  margin: 0;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.presidential-hero-text p:last-child {
+  margin: 0.35rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--pres-ink-2);
+}
+
+.presidential-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1080px) {
+  .presidential-grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  }
+}
+
+.presidential-card {
+  background: var(--pres-surface);
+  border: 1px solid var(--pres-border);
+  border-radius: 12px;
+  padding: 0.95rem;
+  box-shadow: var(--site-shadow-sm, 0 1px 2px rgba(28, 32, 37, 0.06));
+  min-width: 0;
+}
+
+.presidential-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.presidential-card-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.005em;
+}
+
+.presidential-card-sub {
+  margin: 0.18rem 0 0;
+  font-size: 0.72rem;
+  color: var(--pres-muted);
+}
+
+.presidential-summary-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  font-size: 0.72rem;
+  color: var(--pres-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.presidential-summary-stats strong {
+  color: var(--pres-ink);
+  font-weight: 700;
+}
+
+.presidential-table-wrap {
+  overflow-x: auto;
+}
+
+.presidential-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.presidential-table th,
+.presidential-table td {
+  padding: 0.55rem 0.35rem;
+  border-bottom: 1px solid var(--pres-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.presidential-table thead th {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pres-muted);
+  border-bottom-color: var(--pres-border-strong);
+}
+
+.presidential-table td.num,
+.presidential-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.presidential-table td.strong {
+  font-weight: 750;
+}
+
+.presidential-table tr.is-player {
+  background: var(--pres-muted-bg);
+}
+
+.presidential-table tr.is-winner > th,
+.presidential-table tr.is-winner > td {
+  border-bottom-color: var(--pres-border-strong);
+}
+
+.presidential-table tbody th {
+  font-weight: 600;
+  min-width: 150px;
+}
+
+.presidential-table-candidate {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.presidential-monogram {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font-size: 0.65rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.presidential-table-candidate strong {
+  display: block;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.presidential-table-candidate small {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--pres-accent);
+}
+
+.presidential-party {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--pres-ink-2);
+  white-space: normal;
+}
+
+.presidential-party i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.presidential-status {
+  display: inline-block;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--pres-border);
+  border-radius: 999px;
+  padding: 0.14rem 0.45rem;
+  color: var(--pres-muted);
+  white-space: nowrap;
+}
+
+.presidential-status.is-winner {
+  border-color: currentColor;
+  color: var(--pres-gain);
+}
+
+.presidential-status.is-advance {
+  border-color: currentColor;
+  color: var(--pres-accent);
+}
+
+.presidential-card-note {
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--pres-border);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--pres-muted);
+}
+
+.presidential-map-layout {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .presidential-map-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(170px, 0.75fr);
+    align-items: start;
+  }
+}
+
+.presidential-map-stage {
+  min-width: 0;
+}
+
+.presidential-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--site-surface-muted, #efede7);
+  border: 1px solid var(--pres-border);
+  border-radius: 10px;
+}
+
+.presidential-map-region {
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.presidential-map-region:hover {
+  opacity: 0.82;
+}
+
+.presidential-map-caption {
+  margin: 0.35rem 0 0;
+  font-size: 0.68rem;
+  color: var(--pres-muted);
+}
+
+.presidential-region-panel {
+  min-width: 0;
+}
+
+.presidential-region-select {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--pres-muted);
+}
+
+.presidential-region-select select {
+  width: 100%;
+  border: 1px solid var(--pres-border-strong);
+  border-radius: 7px;
+  background: var(--pres-surface);
+  color: var(--pres-ink);
+  padding: 0.4rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.presidential-region-title {
+  margin: 0.7rem 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.presidential-region-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.presidential-region-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.3fr auto;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--pres-ink-2);
+}
+
+.presidential-region-candidate {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.presidential-region-candidate i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.presidential-region-candidate span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.presidential-region-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--pres-muted-bg);
+  overflow: hidden;
+}
+
+.presidential-region-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.presidential-region-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--pres-ink);
+}
+
+.presidential-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.35rem;
+}
+
+.presidential-btn {
+  appearance: none;
+  border: 1px solid var(--pres-ink);
+  border-radius: 8px;
+  background: var(--pres-ink);
+  color: var(--pres-paper);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 0.68rem 1.1rem;
+  cursor: pointer;
+}
+
+.presidential-btn:hover {
+  opacity: 0.9;
+}
+
+.presidential-link {
+  color: var(--pres-ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.presidential-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  text-align: center;
+  min-height: 70vh;
+}
+
+.presidential-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presidential *,
+  .presidential *::before,
+  .presidential *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

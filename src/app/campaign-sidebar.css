@@ -781,6 +781,12 @@
   color: var(--site-amber-ink);
 }
 
+.desk-sidebar-role-pill.is-presidential {
+  color: var(--site-accent-ink, var(--desk-accent-ink));
+  border-color: var(--site-accent, var(--desk-accent));
+  background-color: var(--site-accent-soft, var(--desk-accent-soft));
+}
+
 .desk-sidebar-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));

@@ -5,7 +5,7 @@ import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
 import type { LocalCommand } from '@/types/localElections';
 import { track, type AnalyticsProperties } from '@/lib/analytics';
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
-import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP } from '@/types/game';
+import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP, type CampaignType } from '@/types/game';
 import {
   generateVotingData,
   conductPoll,
@@ -59,6 +59,7 @@ import { decodeSave, restoreSaveMemory, SAVE_VERSION, type LoadedSave } from '@/
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { buildPreviousElection, buildSittingParliament } from '@/lib/electionHistory';
+import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
@@ -76,6 +77,7 @@ interface GameContextType {
   actions: {
     setCountry: (country: string, countryData: Country, totalPolls: number) => void;
     setElectoralMode: (mode: ElectionMode) => void;
+    setCampaignType: (campaignType: CampaignType) => void;
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
     startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
@@ -100,6 +102,7 @@ interface GameContextType {
 type GameAction =
   | { type: 'SET_COUNTRY'; payload: { country: string; countryData: Country; totalPolls: number } }
   | { type: 'SET_ELECTORAL_MODE'; payload: { mode: ElectionMode } }
+  | { type: 'SET_CAMPAIGN_TYPE'; payload: { campaignType: CampaignType } }
   | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: PartyPreset[] } }
   | { type: 'START_CAMPAIGN'; candidateId?: number }
   | { type: 'NEXT_POLL' }
@@ -155,6 +158,7 @@ const initialState: GameState = {
   pendingEventContext: null,
   weeksInGovernment: 0,
   electoralSystem: { mode: 'national-pr' },
+  campaignType: 'parliamentary',
 };
 
 function reduceGame(state: GameState, action: GameAction): GameState {
@@ -223,10 +227,22 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       };
 
     case 'SET_ELECTORAL_MODE': {
+      if (state.campaignType === 'presidential') return state;
       if (!availableElectionModes(state.country).includes(action.payload.mode)) return state;
       if (state.phase !== 'setup' && state.phase !== 'party-selection' && state.phase !== 'player-selection'
         && state.phase !== 'partyMerging') return state;
       return { ...state, electoralSystem: { mode: action.payload.mode } };
+    }
+
+    case 'SET_CAMPAIGN_TYPE': {
+      if (action.payload.campaignType === 'presidential' && !supportsPresidentialCampaign(state.country)) return state;
+      if (state.phase !== 'setup' && state.phase !== 'party-selection' && state.phase !== 'player-selection'
+        && state.phase !== 'partyMerging') return state;
+      return {
+        ...state,
+        campaignType: action.payload.campaignType,
+        ...(action.payload.campaignType === 'presidential' ? { electoralSystem: { mode: 'national-pr' as const } } : {}),
+      };
     }
 
     case 'SET_PARTY_LIST': {
@@ -255,7 +271,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ? state.votingData
         : generateVotingData(state.countryData);
       const districtConfig = getCountryDistricts(state.country);
-      const previewUsesDistricts = !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+      const previewUsesDistricts = state.campaignType !== 'presidential' && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => candidate.scope?.length));
       if (previewUsesDistricts && districtConfig) assignVoterDistricts(state.country, state.countryData);
       const { results } = conductPoll(votingData, candidates, 0, state.countryData, true,
@@ -292,12 +308,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         is_player: candidate.id === playerId,
       }));
 
+      const presidential = state.campaignType === 'presidential';
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
       const { country: countryData, references: blocReferences } = refreshVoterBlocs(
         votingData, state.countryData, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, 1), state.blocReferences,
       );
       const districtConfig = getCountryDistricts(state.country);
-      const useDistricts = !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+      const useDistricts = !presidential && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => candidate.scope?.length));
       if (useDistricts && districtConfig) {
         assignVoterDistricts(state.country, countryData);
@@ -311,7 +328,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout,
         undefined, useDistricts ? districtConfig : undefined
       );
-      const initialDistrictResult = state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
+      const initialDistrictResult = !presidential && state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
         && districtConfig && districtVotes
         ? allocateDistrictSeats(state.electoralSystem.mode, districtConfig, districtVotes,
           candidates.map(candidate => candidate.id))
@@ -369,7 +386,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pollingHistory: [initialPollingSnapshot],
         districtResults: initialDistrictResult,
         previousElection: undefined,
-        sittingParliament,
+        sittingParliament: presidential ? undefined : sittingParliament,
+        presidential: undefined,
+        campaignType: state.campaignType ?? 'parliamentary',
+        electoralSystem: presidential ? { mode: 'national-pr' as const } : state.electoralSystem,
         activeTrend: state.activeTrend !== undefined ? state.activeTrend : [],
         trendHistory: state.trendHistory || [],
         nextTrendPoll: state.nextTrendPoll !== null && state.nextTrendPoll !== undefined
@@ -1035,6 +1055,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     setElectoralMode: useCallback((mode: ElectionMode) => {
       apply({ type: 'SET_ELECTORAL_MODE', payload: { mode } });
+    }, [apply]),
+
+    setCampaignType: useCallback((campaignType: CampaignType) => {
+      apply({ type: 'SET_CAMPAIGN_TYPE', payload: { campaignType } });
     }, [apply]),
 
     setPartyList: useCallback((partyList: string, parties: PartyPreset[]) => {

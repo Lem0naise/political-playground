@@ -520,6 +520,152 @@ function DistrictStageContent({
   );
 }
 
+function PresidentialStage({
+  state,
+  onOpenGraph,
+  className,
+}: {
+  state: GameState;
+  onOpenGraph?: (view: GraphView) => void;
+  className?: string;
+}) {
+  const rankedResults = useMemo(
+    () => [...state.pollResults].sort((a, b) => b.percentage - a.percentage || b.candidate.id - a.candidate.id),
+    [state.pollResults],
+  );
+  const leader = rankedResults[0];
+  const runnerUp = rankedResults[1];
+  const playerResult = rankedResults.find(r => r.candidate.is_player);
+  const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
+  const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
+  const playerDelta = formatDelta(playerResult?.change);
+  const leaderWinsOutright = !!leader && leader.percentage > 50;
+  const barAria = rankedResults
+    .map(r => `${r.candidate.party} ${r.percentage.toFixed(1)}%`)
+    .join(', ');
+
+  return (
+    <section
+      className={`desk-stage${className ? ` ${className}` : ''}`}
+      aria-label="Presidential election projection"
+    >
+      <div className="desk-stage-head">
+        <h2 className="desk-stage-title">Presidential election · First round</h2>
+        <span className="desk-stage-poll-pill" title="Based on the most recent campaign poll">
+          <span className="desk-stage-poll-dot" aria-hidden="true" />
+          Current poll
+        </span>
+      </div>
+
+      <div className="desk-stage-pr-bar-wrap">
+        <div
+          className="atlas-seatbar"
+          role="img"
+          aria-label={`First-round presidential vote share: ${barAria}`}
+        >
+          {rankedResults.map(row => {
+            if (row.percentage <= 0) return null;
+            const colour = row.candidate.colour || '#64748b';
+            const contrast = contrastWithPaperText(colour);
+            const label = `${Math.round(row.percentage)}%`;
+            const showLabel = row.percentage >= label.length * 1.9 + 2.8 && contrast.ratio >= 4.5;
+            return (
+              <span
+                key={row.candidate.id}
+                className="atlas-seat-seg"
+                style={{ width: `${row.percentage}%`, backgroundColor: colour, color: contrast.color }}
+                title={`${row.candidate.party} — ${row.candidate.name}: ${row.percentage.toFixed(1)}%`}
+              >
+                {showLabel ? label : null}
+              </span>
+            );
+          })}
+          <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />
+        </div>
+        <p className="atlas-majority">
+          <strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff
+        </p>
+      </div>
+
+      <div className="desk-stage-stats">
+        {leader && (
+          <div className="desk-stage-stat">
+            <span className="desk-stage-stat-label">First place</span>
+            <span className="desk-stage-stat-value">
+              <i className="desk-stage-swatch" style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
+              <span>{leader.percentage.toFixed(1)}%</span>
+            </span>
+            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
+              {leader.candidate.name} · {leader.candidate.party}
+            </span>
+          </div>
+        )}
+        {playerResult ? (
+          <div className="desk-stage-stat">
+            <span className="desk-stage-stat-label">Your candidate</span>
+            <span className="desk-stage-stat-value">
+              <i className="desk-stage-swatch" style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }} aria-hidden="true" />
+              <span>{playerResult.percentage.toFixed(1)}%</span>
+            </span>
+            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
+              {playerDelta ? playerDelta.text : playerResult.candidate.name}
+            </span>
+          </div>
+        ) : (
+          runnerUp && (
+            <div className="desk-stage-stat">
+              <span className="desk-stage-stat-label">Second place</span>
+              <span className="desk-stage-stat-value">
+                <i className="desk-stage-swatch" style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
+                <span>{runnerUp.percentage.toFixed(1)}%</span>
+              </span>
+              <span className="desk-stage-stat-sub" title={runnerUp.candidate.party}>
+                {runnerUp.candidate.name} · {runnerUp.candidate.party}
+              </span>
+            </div>
+          )
+        )}
+        <div className="desk-stage-stat">
+          <span className="desk-stage-stat-label">Est. turnout</span>
+          <span className="desk-stage-stat-value">{turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}</span>
+          <span className="desk-stage-stat-sub">{rankedResults.length} candidates</span>
+        </div>
+      </div>
+
+      {leader && runnerUp && (
+        <div className="desk-stage-runoff">
+          <span className="desk-stage-runoff-label">
+            {leaderWinsOutright ? 'First-round winner on this poll' : 'Runoff pairing on this poll'}
+          </span>
+          <span className="desk-stage-runoff-pair">
+            <i style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
+            <span>{leader.candidate.party}</span>
+            <small>{leader.percentage.toFixed(1)}%</small>
+            <b aria-hidden="true">vs</b>
+            <i style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
+            <span>{runnerUp.candidate.party}</span>
+            <small>{runnerUp.percentage.toFixed(1)}%</small>
+          </span>
+        </div>
+      )}
+
+      {onOpenGraph && (
+        <div className="desk-stage-graph-actions" role="group" aria-label="Campaign charts">
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Party polling')}>
+            Polling graph
+          </button>
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Ideology map')}>
+            Ideology map
+          </button>
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Voter blocs')}>
+            Voter blocs
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /**
  * Persistent live Projection Stage for the Campaign Desk.
  *
@@ -567,24 +713,31 @@ export default function CampaignStage({
   ]);
 
   if (!state.pollResults.length) {
+    const presidential = state.campaignType === 'presidential';
     const modeLabel = ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
     return (
       <section
         className={`desk-stage${className ? ` ${className}` : ''}`}
-        aria-label="Projection stage"
+        aria-label={presidential ? 'Presidential election projection' : 'Projection stage'}
       >
         <div className="desk-stage-head">
-          <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
+          <h2 className="desk-stage-title">
+            {presidential ? 'Presidential election · First round' : `Projected seats · ${modeLabel}`}
+          </h2>
           <span className="desk-stage-poll-pill">Awaiting poll</span>
         </div>
         <div className="desk-stage-empty">
           <p className="desk-stage-empty-title">No polling projection yet</p>
           <p className="desk-stage-empty-text">
-            Launch the campaign to view live standings and projected seats here.
+            Launch the campaign to view live standings and {presidential ? 'the presidential race' : 'projected seats'} here.
           </p>
         </div>
       </section>
     );
+  }
+
+  if (state.campaignType === 'presidential') {
+    return <PresidentialStage state={state} onOpenGraph={onOpenGraph} className={className} />;
   }
 
   if (model) {

@@ -248,6 +248,12 @@
   background: var(--site-amber-bg, #f9f0df);
 }
 
+.desk-status-role.is-presidential {
+  color: var(--site-accent-ink, #881521);
+  border-color: var(--site-accent, #a61b29);
+  background: var(--site-accent-soft, rgba(166, 27, 41, 0.08));
+}
+
 .desk-status-leader {
   min-width: 0;
   color: var(--site-ink-secondary, #3e4852);

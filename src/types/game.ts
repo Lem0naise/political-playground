@@ -454,6 +454,39 @@ export interface SnapElection {
   reason?: 'leadership-challenge' | 'fresh-mandate' | GovernmentCollapseReason;
 }
 
+export type CampaignType = 'parliamentary' | 'presidential';
+
+export interface PresidentialResultRow {
+  candidateId: number;
+  party: string;
+  leader: string;
+  colour: string;
+  isPlayer: boolean;
+  votes: number;
+  percentage: number;
+}
+
+export interface PresidentialRegionBreakdown {
+  /** Region name -> winning candidate ID. */
+  leaders: Record<string, number>;
+  /** Region name -> candidate ID -> projected share (0–100). */
+  shares: Record<string, Record<string, number>>;
+}
+
+export interface PresidentialRoundResult {
+  round: 1 | 2;
+  results: PresidentialResultRow[];
+  regions?: PresidentialRegionBreakdown;
+}
+
+export interface PresidentialElectionState {
+  firstRound: PresidentialRoundResult;
+  secondRound?: PresidentialRoundResult;
+  winnerId: number;
+  finalistIds?: [number, number];
+  runoff: boolean;
+}
+
 /**
  * Seat totals from the election that formed the current term, kept so the next
  * election can show each party's seat swing against the last election.
@@ -520,6 +553,10 @@ export interface GameState {
   plannedLeaderRetirement?: { partyId: number; leader: string };
   localElections?: LocalElectionsState;
   electoralSystem?: ElectoralSystemState;
+  /** Parliamentary election (existing modes) or a standalone presidential contest. */
+  campaignType?: CampaignType;
+  /** Result snapshot for a presidential campaign. */
+  presidential?: PresidentialElectionState;
   districtResults?: DistrictElectionResult;
   /** Previous election's seat totals, for the next election's seat swing. */
   previousElection?: PreviousElection;
