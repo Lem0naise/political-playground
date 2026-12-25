@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { formatVotes } from '@/lib/gameEngine';
 import { getCountryDistricts } from '@/lib/districts';
 import { contrastWithPaperText, displayCountryName } from '@/lib/resultsAtlas';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
+import { hasSeenReveal, markRevealSeen, prefersReducedMotion } from '@/lib/atlasReveal';
+import {
+  PRESIDENTIAL_REVEAL_SETTLE_MS,
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from '@/lib/presidentialReveal';
 import type { PresidentialRegionBreakdown, PresidentialResultRow } from '@/types/game';
 import '../app/presidential.css';
 
@@ -25,35 +31,68 @@ function winnerBadge(row: PresidentialResultRow, round: RoundNumber, isRunoff: b
   return 'Eliminated';
 }
 
+interface RegionMapProps {
+  config: NonNullable<ReturnType<typeof getCountryDistricts>>;
+  breakdown: PresidentialRegionBreakdown;
+  rows: PresidentialResultRow[];
+  selectedRegion: string | null;
+  revealing: boolean;
+  declaredRegions: ReadonlySet<string>;
+  justDeclaredRegions: ReadonlySet<string>;
+  finalRegion: string | null;
+  onSelectRegion: (region: string) => void;
+}
+
 function RegionMap({
   config,
   breakdown,
   rows,
   selectedRegion,
+  revealing,
+  declaredRegions,
+  justDeclaredRegions,
+  finalRegion,
   onSelectRegion,
-}: {
-  config: NonNullable<ReturnType<typeof getCountryDistricts>>;
-  breakdown: PresidentialRegionBreakdown;
-  rows: PresidentialResultRow[];
-  selectedRegion: string | null;
-  onSelectRegion: (region: string) => void;
-}) {
+}: RegionMapProps) {
   const rowById = new Map(rows.map(row => [row.candidateId, row]));
   const regions = Object.keys(breakdown.leaders).sort((a, b) => a.localeCompare(b));
+  const defaultRegion = regions[0] ?? null;
+  const displayedRegion = selectedRegion ?? defaultRegion;
+  const showPanel = !!displayedRegion && (!revealing || (!!selectedRegion && declaredRegions.has(selectedRegion)));
+  const showPending = revealing && !showPanel;
+  const selectValue = revealing && !selectedRegion ? '' : displayedRegion ?? '';
+
   return (
     <div className="presidential-map-layout">
       <div className="presidential-map-stage">
         <svg
           viewBox="0 0 1000 700"
           role="img"
-          aria-label={`Regional presidential results map for ${regions.length} regions. Use the region selector to inspect a region.`}
-          className="presidential-map-svg"
+          aria-label={`Regional presidential results map for ${regions.length} regions.${revealing ? ' Some regions are awaiting declaration.' : ''} Use the region selector to inspect a region.`}
+          className={`presidential-map-svg${revealing ? ' is-revealing' : ''}`}
         >
           {config.districts.map(district => {
             const region = district.region;
+            const planned = !!region && breakdown.leaders[region] !== undefined;
             const leaderId = region ? breakdown.leaders[region] : undefined;
             const leader = leaderId !== undefined ? rowById.get(leaderId) : undefined;
             const isSelected = !!region && selectedRegion === region;
+            const isDeclared = !!region && declaredRegions.has(region);
+            const isUndeclared = revealing && planned && !isDeclared;
+            const isJustDeclared = revealing && planned && isDeclared && justDeclaredRegions.has(region);
+            const isFinalRegion = isJustDeclared && finalRegion === region;
+            const share = region && leader ? breakdown.shares[region]?.[String(leader.candidateId)] ?? 0 : 0;
+            const title = region
+              ? isUndeclared
+                ? `${region}: Awaiting declaration`
+                : leader
+                  ? `${region}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%`
+                  : undefined
+              : undefined;
+            const classes = ['presidential-map-region'];
+            if (isUndeclared) classes.push('is-undeclared');
+            if (isJustDeclared) classes.push('is-just-declared');
+            if (isFinalRegion) classes.push('is-final-region');
             return (
               <path
                 key={district.id}
@@ -62,33 +101,43 @@ function RegionMap({
                 stroke="rgba(255,255,255,0.7)"
                 strokeWidth={0.5}
                 vectorEffect="non-scaling-stroke"
-                className={region ? 'presidential-map-region' : undefined}
+                className={region ? classes.join(' ') : undefined}
                 aria-label={isSelected && region ? `${region} selected` : undefined}
                 onClick={region ? () => onSelectRegion(region) : undefined}
               >
-                {region && leader ? <title>{`${region}: ${leader.leader} (${leader.party}) — ${(breakdown.shares[region]?.[String(leader.candidateId)] ?? 0).toFixed(1)}%`}</title> : null}
+                {title ? <title>{title}</title> : null}
               </path>
             );
           })}
         </svg>
-        <p className="presidential-map-caption">Click a region to inspect its result.</p>
+        <p className="presidential-map-caption">
+          {revealing ? 'Click a region to reveal and inspect its result.' : 'Click a region to inspect its result.'}
+        </p>
       </div>
       <div className="presidential-region-panel">
         <label className="presidential-region-select">
           <span>Region</span>
           <select
-            value={selectedRegion ?? ''}
-            onChange={event => onSelectRegion(event.target.value)}
+            value={selectValue}
+            onChange={event => {
+              if (event.target.value) onSelectRegion(event.target.value);
+            }}
           >
+            {selectValue === '' && <option value="" disabled>Choose a region</option>}
             {regions.map(region => <option key={region} value={region}>{region}</option>)}
           </select>
         </label>
-        {selectedRegion && (
+        {showPending ? (
+          <div className="presidential-region-pending">
+            <p>Declaring regions…</p>
+            <span>Results appear as each region is declared.</span>
+          </div>
+        ) : displayedRegion && showPanel ? (
           <>
-            <h3 className="presidential-region-title">{selectedRegion}</h3>
+            <h3 className="presidential-region-title">{displayedRegion}</h3>
             <ul className="presidential-region-list">
               {rows
-                .map(row => ({ row, share: breakdown.shares[selectedRegion]?.[String(row.candidateId)] ?? 0 }))
+                .map(row => ({ row, share: breakdown.shares[displayedRegion]?.[String(row.candidateId)] ?? 0 }))
                 .sort((a, b) => b.share - a.share || a.row.candidateId - b.row.candidateId)
                 .slice(0, 5)
                 .map(({ row, share }) => (
@@ -105,7 +154,7 @@ function RegionMap({
                 ))}
             </ul>
           </>
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -120,12 +169,182 @@ export default function PresidentialResultsView() {
   const activeRound: RoundNumber = selectedRound ?? (hasRunoff ? 2 : 1);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
-  const defaultRegion = useMemo(() => {
-    const breakdown = activeRound === 2 ? presidential?.secondRound?.regions : presidential?.firstRound.regions;
-    if (!breakdown) return null;
-    return Object.keys(breakdown.leaders).sort((a, b) => a.localeCompare(b))[0] ?? null;
+  const roundForReveal = useMemo(() => {
+    if (!presidential) return undefined;
+    return activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
   }, [activeRound, presidential]);
-  const region = selectedRegion ?? defaultRegion;
+  const plan = useMemo(
+    () => buildPresidentialRevealPlan(config, roundForReveal?.regions),
+    [config, roundForReveal],
+  );
+  const revealKey = useMemo(
+    () => (presidential ? presidentialRevealKey(state, presidential) : ''),
+    [state, presidential],
+  );
+  const reducedMotion = useMemo(() => prefersReducedMotion(), []);
+
+  // Declaration Night is ephemeral presentation state. A fresh election plays
+  // once per session on the default round; switching round tabs stays settled
+  // and Replay re-runs whichever round is currently on screen.
+  const [reveal, setReveal] = useState<{ active: boolean; run: number }>(() => {
+    const autoPlay = !!presidential
+      && !!plan
+      && !prefersReducedMotion()
+      && !hasSeenReveal(revealKey);
+    return { active: autoPlay, run: autoPlay ? 1 : 0 };
+  });
+  const revealActive = reveal.active;
+  const revealActiveRef = useRef(revealActive);
+  revealActiveRef.current = revealActive;
+
+  const [marks, setMarks] = useState<{
+    declared: ReadonlySet<string>;
+    justDeclared: ReadonlySet<string>;
+  }>(() => ({ declared: new Set(), justDeclared: new Set() }));
+  const [revealAnnouncement, setRevealAnnouncement] = useState('');
+  const replayBtnRef = useRef<HTMLButtonElement>(null);
+  const skipBtnRef = useRef<HTMLButtonElement>(null);
+  const focusSkipOnRunRef = useRef(false);
+  const restoreFocusOnSettleRef = useRef(false);
+  const prevRevealActiveRef = useRef(revealActive);
+
+  const declareRegions = useCallback((regions: string[]) => {
+    if (!regions.length) return;
+    setMarks(prev => {
+      const declared = new Set(prev.declared);
+      const justDeclared = new Set(prev.justDeclared);
+      let changed = false;
+      for (const region of regions) {
+        if (declared.has(region)) continue;
+        declared.add(region);
+        justDeclared.add(region);
+        changed = true;
+      }
+      return changed ? { declared, justDeclared } : prev;
+    });
+  }, []);
+
+  const finishReveal = useCallback(() => {
+    if (!revealActiveRef.current) return;
+    const active = typeof document !== 'undefined' ? document.activeElement as HTMLElement | null : null;
+    restoreFocusOnSettleRef.current = !!active?.classList?.contains('presidential-reveal-skip');
+    revealActiveRef.current = false;
+    setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
+    setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
+    if (plan) {
+      if (revealKey) markRevealSeen(revealKey);
+      setRevealAnnouncement(`All ${plan.steps.length} regions declared.`);
+    }
+  }, [plan, revealKey]);
+  const finishRevealRef = useRef(finishReveal);
+  finishRevealRef.current = finishReveal;
+
+  const handleSelectRegion = useCallback((nextRegion: string) => {
+    if (!nextRegion) return;
+    if (revealActiveRef.current) declareRegions([nextRegion]);
+    setSelectedRegion(nextRegion);
+  }, [declareRegions]);
+
+  const handleRoundChange = useCallback((nextRound: RoundNumber) => {
+    if (revealActiveRef.current) finishRevealRef.current();
+    setSelectedRound(nextRound);
+    setSelectedRegion(null);
+  }, []);
+
+  const handleReplayReveal = useCallback(() => {
+    if (!plan || reducedMotion || revealActiveRef.current) return;
+    setSelectedRegion(null);
+    setMarks({ declared: new Set(), justDeclared: new Set() });
+    focusSkipOnRunRef.current = true;
+    revealActiveRef.current = true;
+    setReveal(prev => ({ active: true, run: prev.run + 1 }));
+  }, [plan, reducedMotion]);
+
+  const handleSkipReveal = useCallback(() => {
+    finishRevealRef.current();
+  }, []);
+
+  // Announce only start and completion; the counter is visual and the map's
+  // regional titles reveal each result once that region is declared.
+  useEffect(() => {
+    if (!revealActive || !plan) return;
+    setRevealAnnouncement(
+      `Declaring presidential results for ${displayCountryName(state.country)}, ${plan.steps.length} regions.`,
+    );
+  }, [revealActive, reveal.run, plan, state.country]);
+
+  // rAF scheduler: 24 regions only, so each declaration can simply update React state.
+  useEffect(() => {
+    if (!revealActive || !plan) return;
+    const startedAt = performance.now();
+    let cursor = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      const elapsed = now - startedAt;
+      const due: string[] = [];
+      while (cursor < plan.steps.length && elapsed >= plan.steps[cursor].atMs) {
+        due.push(plan.steps[cursor].region);
+        cursor += 1;
+      }
+      if (due.length) declareRegions(due);
+      if (cursor >= plan.steps.length && elapsed >= plan.totalMs + PRESIDENTIAL_REVEAL_SETTLE_MS) {
+        finishRevealRef.current();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [revealActive, reveal.run, plan, declareRegions]);
+
+  // A hidden tab completes immediately rather than finishing stale timers later.
+  useEffect(() => {
+    if (!revealActive) return;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') finishRevealRef.current();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    if (document.visibilityState === 'hidden') finishRevealRef.current();
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [revealActive]);
+
+  // Esc skips, unless focus is inside a native form control or dialog.
+  useEffect(() => {
+    if (!revealActive) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.key !== 'Escape') return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[role="dialog"]')) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      finishRevealRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [revealActive]);
+
+  // Replay replaces its button with Skip; move focus there for keyboard users.
+  useEffect(() => {
+    if (!revealActive || !focusSkipOnRunRef.current) return;
+    focusSkipOnRunRef.current = false;
+    skipBtnRef.current?.focus({ preventScroll: true });
+  }, [revealActive, reveal.run]);
+
+  // If Skip disappears under focus as the reveal settles, return focus to Replay
+  // rather than dropping it to <body>. Never steal focus on an unattended reveal.
+  useEffect(() => {
+    const wasActive = prevRevealActiveRef.current;
+    prevRevealActiveRef.current = revealActive;
+    if (!wasActive || revealActive || typeof document === 'undefined') return;
+    const shouldRestore = restoreFocusOnSettleRef.current;
+    restoreFocusOnSettleRef.current = false;
+    if (!shouldRestore) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const id = requestAnimationFrame(() => {
+      if (!revealActiveRef.current) replayBtnRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [revealActive]);
 
   if (!presidential) {
     return (
@@ -136,7 +355,7 @@ export default function PresidentialResultsView() {
     );
   }
 
-  const round = activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
+  const round = roundForReveal ?? presidential.firstRound;
   const rows = round.results;
   const winnerSource = presidential.runoff && presidential.secondRound ? presidential.secondRound.results : presidential.firstRound.results;
   const winner = winnerSource.find(row => row.candidateId === presidential.winnerId) ?? rows[0];
@@ -149,6 +368,7 @@ export default function PresidentialResultsView() {
   const winnerLabel = presidential.runoff ? 'Won the runoff' : 'Won in the first round';
   const winnerContrast = contrastWithPaperText(winner.colour);
   const breakdown = round.regions;
+  const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
 
   return (
     <div className="presidential">
@@ -171,7 +391,7 @@ export default function PresidentialResultsView() {
               role="tab"
               aria-selected={activeRound === 1}
               className="presidential-round-tab"
-              onClick={() => { setSelectedRound(1); setSelectedRegion(null); }}
+              onClick={() => handleRoundChange(1)}
             >
               First round
             </button>
@@ -181,7 +401,7 @@ export default function PresidentialResultsView() {
                 role="tab"
                 aria-selected={activeRound === 2}
                 className="presidential-round-tab"
-                onClick={() => { setSelectedRound(2); setSelectedRegion(null); }}
+                onClick={() => handleRoundChange(2)}
               >
                 Second round
               </button>
@@ -293,14 +513,47 @@ export default function PresidentialResultsView() {
                 <h2 id="presidential-map-heading">Results by region</h2>
                 <p className="presidential-card-sub">Regional winners projected from local voter-bloc results.</p>
               </div>
+              {plan && revealActive && (
+                <div className="presidential-reveal-bar">
+                  <span className="presidential-reveal-count">
+                    <strong>{declaredCount}</strong> of {plan.steps.length} regions declared
+                  </span>
+                  <button
+                    ref={skipBtnRef}
+                    type="button"
+                    className="presidential-reveal-skip"
+                    onClick={handleSkipReveal}
+                  >
+                    Skip
+                  </button>
+                </div>
+              )}
+              {plan && !revealActive && !reducedMotion && (
+                <button
+                  ref={replayBtnRef}
+                  type="button"
+                  className="presidential-replay-btn"
+                  onClick={handleReplayReveal}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" />
+                    <path d="M4 4v4.5h4.5" />
+                  </svg>
+                  <span>Replay declaration</span>
+                </button>
+              )}
             </div>
             {breakdown && config ? (
               <RegionMap
                 config={config}
                 breakdown={breakdown}
                 rows={rows}
-                selectedRegion={region}
-                onSelectRegion={setSelectedRegion}
+                selectedRegion={selectedRegion}
+                revealing={revealActive}
+                declaredRegions={marks.declared}
+                justDeclaredRegions={marks.justDeclared}
+                finalRegion={revealActive ? plan?.lastRegion ?? null : null}
+                onSelectRegion={handleSelectRegion}
               />
             ) : (
               <p className="presidential-card-note">Regional breakdown is not available for this save.</p>
@@ -321,6 +574,8 @@ export default function PresidentialResultsView() {
           </a>
         </footer>
       </div>
+
+      <div className="presidential-sr-only" aria-live="polite" aria-atomic="true">{revealAnnouncement}</div>
     </div>
   );
 }

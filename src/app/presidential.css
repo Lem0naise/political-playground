@@ -14,12 +14,21 @@
   --pres-accent: var(--site-accent, #a61b29);
   --pres-focus: var(--site-focus, #1f5fd6);
   --pres-gain: var(--site-success-ink, #145339);
+  --pres-undeclared: #dfe5e8;
+  --pres-undeclared-seam: rgba(28, 32, 37, 0.14);
+  --pres-reveal-flash: rgba(255, 255, 255, 0.95);
 
   min-height: 80vh;
   padding: 1.25rem 0.85rem 2.5rem;
   background: var(--pres-paper);
   color: var(--pres-ink);
   font-family: 'Outfit', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+[data-theme='dark'] .presidential {
+  --pres-undeclared: #223247;
+  --pres-undeclared-seam: rgba(226, 234, 244, 0.11);
+  --pres-reveal-flash: rgba(248, 250, 252, 0.75);
 }
 
 .presidential *,
@@ -187,6 +196,14 @@
   }
 }
 
+/* Phones/tablets: put the live regional map above the long results table so
+   Declaration Night is visible on arrival rather than below the fold. */
+@media (max-width: 1079px) {
+  .presidential-map-card {
+    order: -1;
+  }
+}
+
 .presidential-card {
   background: var(--pres-surface);
   border: 1px solid var(--pres-border);
@@ -216,6 +233,59 @@
   margin: 0.18rem 0 0;
   font-size: 0.72rem;
   color: var(--pres-muted);
+}
+
+.presidential-reveal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.presidential-reveal-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--pres-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.presidential-reveal-count strong {
+  color: var(--pres-ink);
+  font-weight: 750;
+}
+
+.presidential-reveal-skip,
+.presidential-replay-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--pres-border-strong);
+  border-radius: 999px;
+  background: var(--pres-surface);
+  color: var(--pres-ink);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.presidential-reveal-skip {
+  border-radius: 7px;
+}
+
+.presidential-reveal-skip:hover,
+.presidential-replay-btn:hover {
+  background: var(--pres-muted-bg);
+}
+
+.presidential-replay-btn svg {
+  flex: 0 0 auto;
 }
 
 .presidential-summary-stats {
@@ -392,11 +462,36 @@
 
 .presidential-map-region {
   cursor: pointer;
-  transition: opacity 140ms ease;
+  transition: opacity 140ms ease, fill 180ms ease;
 }
 
 .presidential-map-region:hover {
   opacity: 0.82;
+}
+
+.presidential-map-svg.is-revealing .presidential-map-region.is-undeclared {
+  fill: var(--pres-undeclared);
+  stroke: var(--pres-undeclared-seam);
+  transition: none;
+}
+
+.presidential-map-region.is-just-declared {
+  animation: presidential-declare-flash 340ms ease-out;
+}
+
+.presidential-map-region.is-final-region {
+  animation: presidential-region-finale 380ms ease-out;
+}
+
+@keyframes presidential-declare-flash {
+  0% { stroke: var(--pres-reveal-flash); stroke-width: 1.1px; }
+  100% { stroke: rgba(255, 255, 255, 0.7); stroke-width: 0.5px; }
+}
+
+@keyframes presidential-region-finale {
+  0% { stroke: var(--pres-reveal-flash); stroke-width: 1.5px; }
+  55% { stroke: var(--pres-reveal-flash); stroke-width: 2.2px; }
+  100% { stroke: rgba(255, 255, 255, 0.7); stroke-width: 0.5px; }
 }
 
 .presidential-map-caption {
@@ -426,6 +521,30 @@
   padding: 0.4rem 0.5rem;
   font-size: 0.76rem;
   font-weight: 600;
+}
+
+.presidential-region-pending {
+  margin-top: 0.7rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--pres-border-strong);
+  border-radius: 8px;
+  background: var(--pres-muted-bg);
+}
+
+.presidential-region-pending p {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--pres-ink);
+}
+
+.presidential-region-pending span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--pres-muted);
 }
 
 .presidential-region-title {

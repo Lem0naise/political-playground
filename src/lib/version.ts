@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.11.0',
+    date: '2026-12-25',
+    changes: [
+      'Presidential election results now open with Declaration Night on the regional map: France’s 24 regions declare from widest vote lead to closest in about three seconds, with a live declared-regions counter and Skip control on the map card.',
+      'The presidential reveal follows the default round, keeps First round and Second round tabs settled, and offers Replay declaration for whichever round is on screen; clicking or selecting an undeclared region reveals just that region and its result panel.',
+      'Undeclared presidential regions say “Awaiting declaration” instead of spoiling the result, the region panel waits behind a quiet placeholder, reduced-motion players land on the finished map, and phones/tablets show the map above the results table so the reveal is visible on arrival.',
+    ],
+  },
+  {
     version: '5.10.0',
     date: '2026-12-25',
     changes: [

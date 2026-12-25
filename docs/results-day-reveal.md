@@ -1,18 +1,20 @@
 # Results Day Reveal — "Declaration Night" Design Proposal
 
-**Status:** Implemented in 5.10.0. The presidential regional-map follow-on (Phase 3) remains future work.
-**Scope:** Arrival reveal on the Results Atlas (`src/components/AtlasResultsView.tsx`). Embedded `CampaignStage` (`variant="desk"`) stays untouched and static.
+**Status:** Implemented in 5.10.0 for the Results Atlas and 5.11.0 for the presidential regional map.
+**Scope:** Arrival reveal on the Results Atlas (`src/components/AtlasResultsView.tsx`) and presidential results (`src/components/PresidentialResultsView.tsx`). Embedded `CampaignStage` (`variant="desk"`) stays untouched and static.
 
-### Implemented decisions (5.10.0)
+### Implemented decisions (5.10.0–5.11.0)
 
-- **Pacing:** 0.35s undeclared-paper beat, accelerating safe-seat avalanche, decelerating close-race finale, then a 380ms settle. UK 650 seats lands at ~6.75s and settles at ~7.14s; France 577 at ~6.26s; small chambers and PR region waves finish in ~3.1–3.5s including settle.
+- **Pacing (Results Atlas):** 0.35s undeclared-paper beat, accelerating safe-seat avalanche, decelerating close-race finale, then a 380ms settle. UK 650 seats lands at ~6.75s and settles at ~7.14s; France 577 at ~6.26s; small chambers and PR region waves finish in ~3.1–3.5s including settle.
+- **Presidential regional map (5.11.0):** France’s 24 regions over 577 paths reveal from widest vote lead to closest in ~3.0s plus a 380ms settle (about 3.4s total). The arrival reveal uses the default/active round (Second round when there is a runoff); First/Second round tabs never auto-replay, and Replay sits on the map card for the round currently being viewed. Undeclared regions leave the regional panel behind a quiet `Declaring regions…` placeholder and say `Awaiting declaration` on hover; clicking a region or choosing it in the region selector reveals just that region and opens its panel. On phones/tablets the map card moves above the long results table so the reveal is visible on arrival.
 - **Worth a look:** held until settled with a quiet `Revealing notable races…` placeholder so the closest race is never spoiled.
 - **Inspecting an undeclared seat:** clicking, searching or arrow-selecting it reveals just that seat and opens its card; the rest of the declaration continues. Tooltips say `Awaiting declaration` and reveal no result. In district-PR countries a region’s seats are still counted when that region’s wave lands.
 - **Replay:** quiet `Replay declaration` control in the Map tab only, never in the header or other tabs. Hidden under reduced motion.
 - **Skip:** header `Skip` button and `Esc` (after closing any open search, legend or detail card). Switching tab, changing detail level, highlighting a party or using the primary action also settles cleanly; hiding the tab settles immediately.
 - **Session guard:** the settled election fingerprint is stored in `sessionStorage`; reloads, returning from coalition talks and remounts after settlement land on the final map.
-- **Accessibility:** reduced motion skips the reveal and hides Replay; three `aria-live` milestones (start, majority reached, final result); the live seat bar exposes declared-seat totals; focus moves to the map if Skip disappears while focused.
-- **Implementation:** reveal plan and timing in `src/lib/atlasReveal.ts`; rAF CSS-class scheduler, on-demand reveal and finale pulse in `src/components/atlas/AtlasMapStage.tsx`; live seat bar in `src/components/atlas/AtlasSeatBar.tsx`; ephemeral state, live counter/footer, replay, skip and session guard in `src/components/AtlasResultsView.tsx`; undeclared/declare/pulse tokens and motion in `src/app/atlas.css`. No `GameState` or save-schema changes.
+- **Accessibility (Results Atlas):** reduced motion skips the reveal and hides Replay; three `aria-live` milestones (start, majority reached, final result); the live seat bar exposes declared-seat totals; focus moves to the map if Skip disappears while focused.
+- **Accessibility (Presidential):** the same reduced-motion, Skip/Esc, hidden-tab auto-settle, session guard and focus-return rules apply; `aria-live` announces start and settlement only, and keyboard focus on the region selector or Skip is preserved. Replay focuses Skip; when Skip disappears under focus, focus returns to Replay.
+- **Implementation:** Atlas reveal plan and timing in `src/lib/atlasReveal.ts`; rAF CSS-class scheduler, on-demand reveal and finale pulse in `src/components/atlas/AtlasMapStage.tsx`; live seat bar in `src/components/atlas/AtlasSeatBar.tsx`; ephemeral state, live counter/footer, replay, skip and session guard in `src/components/AtlasResultsView.tsx`; undeclared/declare/pulse tokens and motion in `src/app/atlas.css`. Presidential region plan/fingerprint in `src/lib/presidentialReveal.ts`; state, scheduler, controls, panel placeholder and accessible announcements in `src/components/PresidentialResultsView.tsx`; regional undeclared/declare/pulse styling and mobile ordering in `src/app/presidential.css`. No `GameState` or save-schema changes.
 
 ---
 
@@ -215,7 +217,7 @@ Store seen keys in `sessionStorage` under `'atlas-revealed-elections'` (JSON arr
 | **Coalition formed / returning to Atlas** (`state.coalitionState?.negotiationPhase === 'complete'`) | Never auto-plays reveal; opens directly in settled final state showing the formed coalition. `Replay` remains available if desired. |
 | **No results** (`!model \|\| !state.pollResults.length`) | Existing empty-state fallback renders; reveal never initializes. |
 | **District-PR** (Singapore 55/5 regions, Belgium 11, Israel 15) | Queues by **group** so all polygons in a PR region flip simultaneously; never pretends planning areas won separate FPTP seats. |
-| **Presidential regional map** (`PresidentialResultsView.tsx`) | Out of scope for Phase 1. Later: France has 24 regions over 577 paths (`config.districts`); reveal those 24 regions by vote lead descending in ~3.0 s, and do **not** replay when switching between First round and Second round tabs unless user clicks Replay. |
+| **Presidential regional map** (`PresidentialResultsView.tsx`) | Implemented in 5.11.0: 24 regions over 577 paths reveal by vote lead descending in ~3.0s (plus 0.38s settle) on the active round. Switching round tabs stays settled; Replay re-runs the viewed round. Clicking/selecting an undeclared region reveals just that region and its panel. On phones/tablets the map card sits above the results table. |
 | **User switches tab mid-reveal** | Auto-completes reveal silently so `Results`, `Coalition`, `Blocs`, and `Places` always show consistent final data. |
 | **Browser reload on results screen** | If `electionKey` is already in `sessionStorage`, lands immediately on settled map. No flicker. |
 | **Browser tab hidden** (`visibilitychange`) | Immediately completes the reveal (avoids stalled timers resuming half-done minutes later). |
@@ -241,8 +243,10 @@ Store seen keys in `sessionStorage` under `'atlas-revealed-elections'` (JSON arr
 - Soft fade-in for `Worth a look` highlights once declaration finishes (preventing early closest-race spoilers).
 - Clicking an individual undeclared unit reveals just that unit immediately while opening its detail card.
 
-### Phase 3 — Presidential Follow-On (Optional)
-- Apply the same region-grouped 3 s reveal to `PresidentialResultsView.tsx`'s `RegionMap` (24 regions over 577 paths) using a shared timing helper.
+### Phase 3 — Presidential Follow-On (Implemented in 5.11.0)
+- `src/lib/presidentialReveal.ts` builds the 24-region vote-lead order and browser-session fingerprint, calibrated to ~3.0s plus a 380ms settle.
+- `PresidentialResultsView.tsx` reveals the active/default round, holds back the region panel until a region is declared or selected, reveals one region on demand, keeps round tabs settled, offers Replay on the map card, and announces start/completion.
+- `presidential.css` supplies undeclared/declare/finale styling in light and dark themes and orders the map card above the results table under 1080px so the reveal stays above the fold.
 
 ### Open Questions for the User
 1. **Default pacing:** Does **~6.8 s for UK 650** (and ~3.1–3.4 s for small chambers) feel right, or would you prefer snappier (~4.5 s) or slower (~9 s)?
