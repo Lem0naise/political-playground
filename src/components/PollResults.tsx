@@ -6,6 +6,9 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from './PollingGraphModal';
 import { getIdeologyDescriptors, getComparativeDescriptors } from '@/lib/ideologyProfiler';
 import { UNAFFILIATED_ANALYSIS_ID, type VoterGroupStatistics } from '@/types/game';
+import CampaignSidebarPolls from './desk/CampaignSidebarPolls';
+import CampaignSidebarBlocs from './desk/CampaignSidebarBlocs';
+import '../app/campaign-sidebar.css';
 
 const pollColumns = 'grid gap-x-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[34rem]:grid-cols-[minmax(0,3fr)_minmax(0,4fr)]';
 const barColumns = 'grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 @min-[24rem]:grid-cols-[minmax(0,1fr)_3.5rem]';
@@ -14,10 +17,34 @@ interface PollResultsProps {
   onViewGraph: (view: GraphView) => void;
   canViewGraph: boolean;
   partyActions?: ReactNode;
+  /** Desk variant only: choose standings, blocs, or both. Defaults to 'all'. */
+  section?: 'all' | 'polls' | 'blocs';
+  /** 'plate' keeps the legacy dark marketing plate; 'desk' renders light --site-* panels. */
+  variant?: 'plate' | 'desk';
 }
 
-export default function PollResults({ onViewGraph, canViewGraph, partyActions }: PollResultsProps) {
+export default function PollResults({
+  onViewGraph,
+  canViewGraph,
+  partyActions,
+  section = 'all',
+  variant = 'plate',
+}: PollResultsProps) {
   const { state, actions } = useGame();
+
+  if (variant === 'desk') {
+    return (
+      <div className="desk-sidebar-stack">
+        {(section === 'all' || section === 'polls') && (
+          <CampaignSidebarPolls onOpenGraph={onViewGraph} canViewGraph={canViewGraph} />
+        )}
+        {(section === 'all' || section === 'blocs') && (
+          <CampaignSidebarBlocs onOpenGraph={onViewGraph} canViewGraph={canViewGraph} />
+        )}
+        {partyActions}
+      </div>
+    );
+  }
 
   const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
     <button type="button" className="campaign-graph-link" onClick={() => onViewGraph('Government history')}>

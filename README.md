@@ -22,12 +22,12 @@ The simulator models a complex political landscape using a 7-axis ideological mo
 
 ### Electoral systems
 
-Belgium, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election.
+Belgium, France, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election.
 
 - **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
 - **District proportional:** multi-member regions allocate seats by vote share using Sainte-Laguë, with a majority of seats required to govern.
 
-Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable constituencies, region/nation aggregation, party-share and lead colour modes, and the original results sheet one click away as Briefing. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
+Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable constituencies, region/nation aggregation, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [France](docs/maps/france.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
 
 ---
 

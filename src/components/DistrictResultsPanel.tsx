@@ -44,10 +44,9 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
     colours[district.id] = winner?.colour ?? '#334155';
     const total = Object.values(districtResult.votes).reduce((sum, value) => sum + value, 0);
     const leaderVotes = districtResult.votes[winnerId] ?? 0;
-    const squeezedNames = districtResult.squeezed.map(id => partyOf(String(id))?.party).filter(Boolean);
     details[district.id] = result.mode === 'district-pr'
       ? `${groupResult ? `${config.groups.find(group => group.id === groupId)?.name ?? ''} region` : 'district'}`
-      : `${winner?.party ?? 'No winner'} ${formatShare(leaderVotes, total)}${districtResult.race.length ? ' · tactical race' : ''}${squeezedNames.length ? ` · squeezed: ${squeezedNames.join(', ')}` : ''}`;
+      : `${winner?.party ?? 'No winner'} ${formatShare(leaderVotes, total)}`;
   }
 
   const seatStandings = Object.entries(result.seatsByParty)
@@ -76,7 +75,7 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
       </div>
       <p className="mb-3 text-xs text-slate-300">
         Click a district on the map or choose one below to inspect its full vote breakdown.
-        {result.mode === 'district-fptp' ? ' Colours show the elected member; tactical squeeze moves third-party support to the top two.' : ' Colours show the leading party in each district\'s regional seat allocation.'}
+        {result.mode === 'district-fptp' ? ' Colours show the elected member.' : ' Colours show the leading party in each district\'s regional seat allocation.'}
       </p>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <DistrictMap
@@ -115,18 +114,10 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
                   </ul>
                 </div>
               )}
-              {selectedResult.squeezed.length > 0 && (
-                <p className="mt-2 text-xs text-amber-200">
-                  Tactical squeeze: {selectedResult.squeezed.map(id => partyOf(String(id))?.party ?? id).join(', ')}
-                  {selectedResult.race.length > 0 && ` · close race between ${selectedResult.race.map(id => partyOf(String(id))?.party ?? id).join(' and ')}`}
-                </p>
-              )}
               <ul className="mt-3 space-y-1.5">
                 {selectedOrder.map(([id, votes]) => {
                   const candidate = partyOf(id);
                   const share = selectedTotal > 0 ? votes / selectedTotal * 100 : 0;
-                  const rawVotes = selectedResult.rawVotes?.[id];
-                  const rawShare = rawVotes !== undefined && selectedRawTotal > 0 ? rawVotes / selectedRawTotal * 100 : undefined;
                   const seats = result.mode === 'district-fptp'
                     ? (selectedResult.winners[0] === Number(id) ? 1 : 0)
                     : selectedGroupResult?.seats[id] ?? 0;
@@ -140,9 +131,6 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
                         </span>
                         <span className="shrink-0 font-mono text-slate-200">
                           {formatShare(votes, selectedTotal)}
-                          {rawShare !== undefined && Math.abs(rawShare - share) >= 0.05 && (
-                            <span className="ml-1 text-[10px] text-slate-400">pre-squeeze {rawShare.toFixed(1)}%</span>
-                          )}
                         </span>
                       </div>
                       <div className="mt-0.5 h-1.5 rounded-full bg-slate-700" aria-hidden="true">
@@ -152,6 +140,57 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
                   );
                 })}
               </ul>
+              {(() => {
+                const adjusted = result.mode === 'district-fptp'
+                  ? selectedOrder.flatMap(([id, votes]) => {
+                      const share = selectedTotal > 0 ? votes / selectedTotal * 100 : 0;
+                      const rawVotes = selectedResult.rawVotes?.[id];
+                      const rawShare = rawVotes !== undefined && selectedRawTotal > 0 ? rawVotes / selectedRawTotal * 100 : undefined;
+                      if (rawShare === undefined || Math.abs(rawShare - share) < 0.05) return [];
+                      return [{ id, candidate: partyOf(id), rawShare, share }];
+                    })
+                  : [];
+                const hasAdvanced = selectedResult.squeezed.length > 0 || selectedResult.race.length > 0 || adjusted.length > 0;
+                if (!hasAdvanced) return null;
+                return (
+                  <details className="mt-3 border-t border-slate-700 pt-2 text-xs text-slate-300">
+                    <summary className="cursor-pointer font-semibold text-slate-200">Advanced stats</summary>
+                    <div className="mt-2 space-y-2">
+                      {(selectedResult.squeezed.length > 0 || selectedResult.race.length > 0) && (
+                        <p className="text-amber-200/90">
+                          {selectedResult.squeezed.length > 0
+                            ? `Tactical squeeze: ${selectedResult.squeezed.map(id => partyOf(String(id))?.party ?? id).join(', ')}`
+                            : 'Close tactical race'}
+                          {selectedResult.race.length > 0 && ` · close race between ${selectedResult.race.map(id => partyOf(String(id))?.party ?? id).join(' and ')}`}
+                        </p>
+                      )}
+                      {adjusted.length > 0 && (
+                        <table className="w-full text-left text-[11px]">
+                          <thead className="text-slate-400">
+                            <tr>
+                              <th scope="col" className="py-0.5 font-semibold">Party</th>
+                              <th scope="col" className="py-0.5 text-right font-semibold">First choice</th>
+                              <th scope="col" className="py-0.5 text-right font-semibold">Final</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {adjusted.map(({ id, candidate, rawShare, share }) => (
+                              <tr key={id} className="border-t border-slate-700/60">
+                                <td className="py-1 text-slate-200">
+                                  <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full" style={{ backgroundColor: candidate?.colour }} />
+                                  {candidate?.party ?? `Party ${id}`}
+                                </td>
+                                <td className="py-1 text-right font-mono text-slate-400">{rawShare.toFixed(1)}%</td>
+                                <td className="py-1 text-right font-mono text-slate-100">{share.toFixed(1)}%</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  </details>
+                );
+              })()}
               {selectedDistrict.blocs && (
                 <p className="mt-3 border-t border-slate-700 pt-2 text-[11px] text-slate-400">
                   Local electorate: {Object.entries(selectedDistrict.blocs).filter(([, share]) => share > 0)
@@ -219,7 +258,6 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
             const ordered = Object.entries(districtResult.votes)
               .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
               .slice(0, 4);
-            const squeezed = districtResult.squeezed.map(id => partyOf(String(id))?.party).filter(Boolean);
             const selected = district.id === activeDistrictId;
             return <button type="button" key={district.id} onClick={() => setSelectedDistrictId(district.id)}
               aria-pressed={selected}
@@ -235,7 +273,6 @@ export default function DistrictResultsPanel({ state }: { state: GameState }) {
                   </span>;
                 })}
               </span>
-              {!!squeezed.length && <span className="mt-1 block text-amber-200/80">Tactical squeeze: {squeezed.join(', ')}</span>}
             </button>;
           })}
         </div>

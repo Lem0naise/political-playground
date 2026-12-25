@@ -62,12 +62,9 @@ These components were kept untouched to respect scope and preserve contrast via 
 - `src/components/PartyEditor.tsx`
 - `src/components/PartySelection.tsx`
 - `src/components/PartyMerging.tsx`
-- `src/components/PollResults.tsx`
-- `src/components/LocalElectionsPanel.tsx`
-- `src/components/CampaignDebugMenu.tsx`
 - `src/components/DistrictMap.tsx`
 - `src/components/CoalitionFormation.tsx`
-- `src/components/BriefingResultsView.tsx`
+- `src/components/BriefingResultsView.tsx` (now only used for non-district national vote-share results)
 - `src/components/CabinetView.tsx`
 - `src/components/PolicyAnnouncementDialog.tsx`
 - `src/components/MergerDialog.tsx`
@@ -78,4 +75,6 @@ These components were kept untouched to respect scope and preserve contrast via 
 - `src/components/VoterFlowSankey.tsx`
 - `src/lib/ideologyProfiler.tsx` (inline badges use pastel text classes tuned for dark surfaces; currently wrapped in `.site-ink-plate` in `PlayerSelection.tsx`)
 
-Legacy CSS classes in `src/app/globals.css` (`.setup-primary`, `.setup-secondary`, `.setup-input`, `.campaign-board`, `.campaign-secondary`, `.campaign-graph-link`) are intentionally kept dark-compatible until those subcomponents are migrated.
+Migrated in the Campaign Desk pass: `PollResults.tsx` now supports light `desk` sections, and `LocalElectionsPanel.tsx` and `CampaignDebugMenu.tsx` use `--site-*` paper tokens (their light panels live in the campaign desk, while legacy callers remain supported). `NewsFeed.tsx`, `EventModal.tsx`, `CampaignDeskBar.tsx`, `CampaignStage.tsx` and `CampaignSidebarTabs.tsx` use the editorial Campaign Desk styles in `src/app/campaign-desk.css`, `campaign-stage.css` and `campaign-sidebar.css`; see [Campaign Desk redesign](campaign-loop-redesign.md).
+
+Legacy CSS classes in `src/app/globals.css` (`.setup-primary`, `.setup-secondary`, `.setup-input`, `.campaign-board`, `.campaign-secondary`, `.campaign-graph-link`) are intentionally kept dark-compatible until those subcomponents are migrated. `.news-masonry` has been removed with the Campaign Desk news list.

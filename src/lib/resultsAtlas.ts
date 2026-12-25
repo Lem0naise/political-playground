@@ -199,6 +199,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     region: { one: 'region', many: 'regions', label: 'Regions' },
     nation: { one: 'nation', many: 'nations', label: 'Nations' },
   },
+  FRANCE: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
+    nation: { one: 'nation', many: 'nations', label: 'Nations' },
+  },
   BELGIUM: {
     district: { one: 'province', many: 'provinces', label: 'Provinces' },
   },

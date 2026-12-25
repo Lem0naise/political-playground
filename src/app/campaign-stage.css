@@ -1,0 +1,729 @@
+/* ==========================================================================
+ * Campaign Stage — embedded live Projection Stage for the Campaign Desk.
+ * Scoped strictly under .desk-stage. Provides the Atlas CSS custom properties
+ * for both light and dark themes without adopting .atlas's 100svh takeover grid.
+ * ========================================================================== */
+
+.desk-stage {
+  /* Atlas token mirror (light paper defaults) */
+  --paper: #f7f6f2;
+  --paper-2: #efede7;
+  --paper-3: #e8e5de;
+  --surface: #ffffff;
+  --surface-soft: rgba(255, 255, 255, 0.94);
+  --ink: #1c2025;
+  --ink-2: #4c5762;
+  --ink-3: #5e6772;
+  --hair: rgba(28, 32, 37, 0.13);
+  --hair-strong: rgba(28, 32, 37, 0.3);
+  --canvas: #d8e4e8;
+  --canvas-hi: #dfe9ec;
+  --canvas-lo: #d3e0e5;
+  --canvas-grid: rgba(28, 32, 37, 0.032);
+  --canvas-glow: rgba(255, 255, 255, 0.52);
+  --seam: rgba(255, 255, 255, 0.64);
+  --seam-agg: rgba(28, 32, 37, 0.17);
+  --hover-stroke: rgba(20, 24, 28, 0.78);
+  --halo: #ffffff;
+  --sel-stroke: #14181c;
+  --sel-wash: rgba(15, 22, 30, 0.18);
+  --hatch-bg: #f1efe9;
+  --hatch-line: #6d7680;
+  --lbl-fg: #1c2025;
+  --lbl-shadow: rgba(255, 255, 255, 0.94);
+  --lbl-pill-bg: #14181c;
+  --lbl-pill-fg: #ffffff;
+  --focus: #1f5fd6;
+  --note-bg: rgba(28, 32, 37, 0.045);
+  --note-fg: #4c5762;
+  --attribution-fg: #4c5762;
+  --tooltip-bg: rgba(24, 28, 33, 0.96);
+  --tooltip-fg: #ffffff;
+  --tooltip-sub: rgba(255, 255, 255, 0.8);
+  --gain: #1b6548;
+  --loss: #a61b29;
+  --shadow-card: 0 8px 22px rgba(20, 32, 40, 0.13), 0 1px 2px rgba(20, 32, 40, 0.08);
+  --paper-mix: rgb(244, 242, 236);
+  --ink-ramp-end: rgb(26, 46, 76);
+
+  font-family: 'Outfit', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--site-ink, var(--ink));
+  background: var(--site-surface, var(--paper));
+  border: 1px solid var(--site-border, var(--hair));
+  border-radius: 12px;
+  box-shadow: var(--site-shadow-sm, 0 1px 2px rgba(28, 32, 37, 0.06));
+  padding: 14px 16px 13px;
+  min-width: 0;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] .desk-stage {
+  --paper: #12171e;
+  --paper-2: #1a212b;
+  --paper-3: #232c39;
+  --surface: #18202a;
+  --surface-soft: rgba(22, 29, 38, 0.94);
+  --ink: #eef2f6;
+  --ink-2: #b9c3cf;
+  --ink-3: #929fae;
+  --hair: rgba(226, 234, 244, 0.12);
+  --hair-strong: rgba(226, 234, 244, 0.28);
+  --canvas: #0e141b;
+  --canvas-hi: #141c26;
+  --canvas-lo: #0c1117;
+  --canvas-grid: rgba(226, 234, 244, 0.04);
+  --canvas-glow: rgba(110, 148, 190, 0.12);
+  --seam: rgba(14, 20, 27, 0.65);
+  --seam-agg: rgba(235, 242, 250, 0.16);
+  --hover-stroke: rgba(248, 250, 252, 0.88);
+  --halo: #0b0f15;
+  --sel-stroke: #f8fafc;
+  --sel-wash: rgba(248, 250, 252, 0.12);
+  --hatch-bg: #1c2430;
+  --hatch-line: #6b7b8f;
+  --lbl-fg: #eef2f6;
+  --lbl-shadow: rgba(11, 15, 21, 0.92);
+  --lbl-pill-bg: #f1f5f9;
+  --lbl-pill-fg: #0f172a;
+  --focus: #60a5fa;
+  --note-bg: rgba(226, 234, 244, 0.06);
+  --note-fg: #b9c3cf;
+  --attribution-fg: #99a7b8;
+  --tooltip-bg: rgba(8, 12, 18, 0.96);
+  --tooltip-fg: #f8fafc;
+  --tooltip-sub: rgba(226, 232, 240, 0.78);
+  --gain: #6ee7a8;
+  --loss: #fca5a5;
+  --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --paper-mix: rgb(30, 38, 49);
+  --ink-ramp-end: rgb(142, 189, 238);
+  color-scheme: dark;
+}
+
+.desk-stage *,
+.desk-stage *::before,
+.desk-stage *::after {
+  box-sizing: border-box;
+}
+
+.desk-stage button,
+.desk-stage input,
+.desk-stage select {
+  font-family: inherit;
+}
+
+.desk-stage button:focus-visible,
+.desk-stage input:focus-visible,
+.desk-stage summary:focus-visible,
+.desk-stage svg:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.desk-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.desk-stage-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.desk-stage-poll-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.desk-stage-poll-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gain);
+  flex: 0 0 auto;
+}
+
+/* Reuse AtlasSeatBar with slightly tighter top spacing */
+.desk-stage .atlas-seatbar {
+  margin-top: 10px;
+  height: 20px;
+}
+
+.desk-stage .atlas-majority {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+}
+
+/* ---------- Compact map toolbar ---------- */
+.desk-stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.desk-stage-mode-group,
+.desk-stage-detail-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.desk-stage-chip {
+  appearance: none;
+  border: 1px solid var(--hair-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 9px;
+  min-height: 28px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.desk-stage-chip:hover {
+  background: var(--paper-2);
+}
+
+.desk-stage-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.desk-stage-detail-group {
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.desk-stage-seg {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  min-height: 24px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.desk-stage-seg:hover {
+  color: var(--ink);
+  background: var(--paper-3);
+}
+
+.desk-stage-seg[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.desk-stage-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.desk-stage-party-chip {
+  appearance: none;
+  border: 1px solid var(--hair);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 3px 9px;
+  min-height: 26px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.desk-stage-party-chip:hover {
+  border-color: var(--hair-strong);
+  background: var(--paper-2);
+}
+
+.desk-stage-party-chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.desk-stage-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+/* ---------- Embedded AtlasMapStage overrides ---------- */
+.desk-stage-map-wrap {
+  position: relative;
+  margin-top: 9px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  background: var(--canvas);
+}
+
+.desk-stage .atlas-stage.atlas-stage-desk {
+  grid-area: auto;
+  height: clamp(320px, 44svh, 480px);
+  min-height: 320px;
+  max-height: none;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.desk-stage .atlas-search.is-desk {
+  left: 10px;
+  top: 10px;
+  width: auto;
+  max-width: min(268px, calc(100% - 62px));
+}
+
+.desk-stage .atlas-desk-search-toggle {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--hair);
+  background: var(--surface-soft);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.desk-stage .atlas-desk-search-toggle:hover {
+  background: var(--surface);
+  border-color: var(--hair-strong);
+}
+
+.desk-stage .atlas-search.is-desk .atlas-search-box {
+  height: 34px;
+  width: min(252px, calc(100vw - 96px));
+  padding: 0 9px;
+  border-radius: 9px;
+  gap: 6px;
+}
+
+.desk-stage .atlas-search.is-desk .atlas-search-box input {
+  font-size: 12.5px;
+}
+
+.desk-stage .atlas-search.is-desk .atlas-search-results {
+  top: 39px;
+  max-height: 240px;
+}
+
+.desk-stage .atlas-highlight-bar.is-desk {
+  left: 52px;
+  top: 10px;
+  max-width: calc(100% - 108px);
+  padding: 5px 6px 5px 9px;
+  border-radius: 9px;
+}
+
+.desk-stage .atlas-highlight-bar.is-desk-shifted {
+  left: 10px;
+  top: 50px;
+  max-width: calc(100% - 62px);
+  padding: 5px 6px 5px 9px;
+  border-radius: 9px;
+}
+
+.desk-stage .atlas-controls {
+  right: 10px;
+  top: 10px;
+  transform: none;
+  border-radius: 9px;
+}
+
+.desk-stage .atlas-controls button {
+  width: 32px;
+  height: 32px;
+}
+
+/* Compact 1-row bottom legend bar inside map canvas */
+.desk-stage .atlas-legend-desk {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--hair);
+  background: var(--surface-soft);
+  box-shadow: 0 4px 14px rgba(15, 25, 35, 0.14);
+  color: var(--ink);
+  font-size: 11px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.desk-stage .atlas-legend-desk::-webkit-scrollbar {
+  display: none;
+}
+
+.desk-stage .atlas-legend-desk-sw {
+  display: flex;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.desk-stage .atlas-legend-desk-sw .atlas-legend-party {
+  min-height: 22px;
+  padding: 2px 5px 2px 4px;
+  margin: 0;
+  font-size: 10.5px;
+  gap: 4px;
+}
+
+.desk-stage .atlas-legend-desk-sw i,
+.desk-stage .atlas-legend-desk-label i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.desk-stage .atlas-legend-desk-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.desk-stage .atlas-legend-desk-ramp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.desk-stage .atlas-legend-desk-grad {
+  display: inline-block;
+  width: 48px;
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.desk-stage .atlas-legend-desk-grad.wide {
+  width: 84px;
+}
+
+/* On wide screens let all party swatches wrap instead of hiding behind a scroll. */
+@media (min-width: 1024px) {
+  .desk-stage .atlas-legend-desk {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 4px;
+  }
+
+  .desk-stage .atlas-legend-desk-sw {
+    flex-wrap: wrap;
+    row-gap: 3px;
+  }
+}
+
+/* ---------- Inline unit preview/detail inside stage ---------- */
+.desk-stage-detail {
+  margin-top: 10px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 11px 13px 12px;
+  max-height: 310px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+}
+
+.desk-stage-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.desk-stage-detail-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--ink);
+  outline: none;
+}
+
+.desk-stage-detail-close {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--hair);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.desk-stage-detail-close:hover {
+  background: var(--paper-2);
+}
+
+.desk-stage-detail .atlas-dc-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+}
+
+.desk-stage-detail .atlas-dc-result {
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.desk-stage-detail .atlas-dc-stats {
+  margin-top: 9px;
+}
+
+.desk-stage-detail .atlas-dc-stat {
+  padding: 6px 8px;
+}
+
+.desk-stage-detail .atlas-dc-stat b {
+  font-size: 15px;
+}
+
+.desk-stage-detail .atlas-dc-list-title {
+  margin-top: 11px;
+}
+
+.desk-stage-detail .atlas-dc-blocs {
+  margin-top: 9px;
+  padding-top: 8px;
+  font-size: 11px;
+}
+
+.desk-stage-source {
+  margin: 7px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--attribution-fg);
+}
+
+/* ---------- National-PR / fallback paper stage ---------- */
+.desk-stage-chart-plate {
+  margin-top: 10px;
+  padding: 12px 12px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0f172a 0%, #162032 100%);
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
+.desk-stage-pr-bar-wrap {
+  margin-top: 12px;
+}
+
+.desk-stage-pr-bar-wrap .atlas-seatbar {
+  margin-top: 0;
+}
+
+.desk-stage-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.desk-stage-stat {
+  border-radius: 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.desk-stage-stat-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.desk-stage-stat-value {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-stage-stat-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-stage-stat-sub.is-gain {
+  color: var(--gain);
+  font-weight: 600;
+}
+
+.desk-stage-stat-sub.is-loss {
+  color: var(--loss);
+  font-weight: 600;
+}
+
+.desk-stage-graph-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+}
+
+/* ---------- Empty / awaiting polling state ---------- */
+.desk-stage-empty {
+  margin-top: 10px;
+  border: 1px dashed var(--hair-strong);
+  border-radius: 10px;
+  background: var(--paper-2);
+  padding: 28px 18px;
+  text-align: center;
+}
+
+.desk-stage-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.desk-stage-empty-text {
+  margin: 5px auto 0;
+  max-width: 34ch;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+  .desk-stage .atlas-stage.atlas-stage-desk {
+    height: 360px;
+    min-height: 320px;
+    max-height: 440px;
+  }
+}
+
+@media (max-width: 520px) {
+  .desk-stage {
+    padding: 12px 12px 11px;
+  }
+
+  .desk-stage-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .desk-stage-stats .desk-stage-stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .desk-stage-detail {
+    max-height: 270px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-stage *,
+  .desk-stage *::before,
+  .desk-stage *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

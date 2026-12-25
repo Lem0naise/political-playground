@@ -99,6 +99,12 @@ interface AtlasMapStageProps {
   onClearSelection: (focusMap?: boolean) => void;
   onToggleLabels: () => void;
   onToggleHighlightParty: (partyKey: string) => void;
+  /** Layout variant: full-screen 'atlas' (default) or compact embedded 'desk'. */
+  variant?: 'atlas' | 'desk';
+  /** Root landmark tag. Defaults to 'main' for 'atlas' and 'section' for 'desk'. */
+  as?: 'main' | 'section';
+  /** Copy tense for tooltips and live announcements. Defaults to 'final' for 'atlas' and 'projected' for 'desk'. */
+  tense?: 'final' | 'projected';
 }
 
 function prefersReducedMotion(): boolean {
@@ -115,9 +121,11 @@ function buildTooltipContent(
   mode: AtlasColorMode,
   partyKey: string | null,
   model: AtlasModel,
+  tense: 'final' | 'projected',
 ): { title: string; sub: string } {
+  const isProjected = tense === 'projected';
   if (!unit.hasResult) {
-    return { title: unit.name, sub: 'No result recorded' };
+    return { title: unit.name, sub: isProjected ? 'No projection recorded' : 'No result recorded' };
   }
   const { partyMap, unitWords } = model;
   if (unit.level === 'district') {
@@ -132,7 +140,7 @@ function buildTooltipContent(
       }
       return {
         title: unit.name,
-        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${winner ? ` · ${winner.short} won` : ''}`,
+        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${winner ? ` · ${winner.short} ${isProjected ? 'leads' : 'won'}` : ''}`,
       };
     }
     if (mode === 'lead') {
@@ -140,7 +148,7 @@ function buildTooltipContent(
         title: unit.name,
         sub: runnerUp
           ? `+${leadText(unit.lead)} pts (${leader?.short ?? ''} over ${runnerUp.short})`
-          : `${leader?.short ?? 'Winner'} unopposed`,
+          : `${leader?.short ?? (isProjected ? 'Leader' : 'Winner')} unopposed`,
       };
     }
     const winShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
@@ -176,7 +184,7 @@ function buildTooltipContent(
   const leaderSeats = seatLeader ? unit.seats[seatLeader.key] ?? 0 : 0;
   return {
     title: unit.name,
-    sub: `${seatLeader?.short ?? 'Leader'} most seats (${leaderSeats} of ${unit.totalSeats}) · vote lead +${leadText(unit.lead)} pts`,
+    sub: `${seatLeader?.short ?? 'Leader'} ${isProjected ? 'leads seats' : 'most seats'} (${leaderSeats} of ${unit.totalSeats}) · vote lead +${leadText(unit.lead)} pts`,
   };
 }
 
@@ -195,7 +203,14 @@ export default function AtlasMapStage({
   onClearSelection,
   onToggleLabels,
   onToggleHighlightParty,
+  variant = 'atlas',
+  as,
+  tense,
 }: AtlasMapStageProps) {
+  const isDesk = variant === 'desk';
+  const RootTag = as ?? (isDesk ? 'section' : 'main');
+  const effectiveTense: 'final' | 'projected' = tense ?? (isDesk ? 'projected' : 'final');
+
   const stageRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const patternRef = useRef<SVGPatternElement>(null);
@@ -203,6 +218,7 @@ export default function AtlasMapStage({
   const labelsRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const viewRef = useRef<ViewState | null>(null);
   const fitRef = useRef<ViewState | null>(null);
@@ -221,12 +237,13 @@ export default function AtlasMapStage({
   const [legendOpen, setLegendOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [deskSearchExpanded, setDeskSearchExpanded] = useState(false);
   const [activeOptionIdx, setActiveOptionIdx] = useState(0);
   const [liveMsg, setLiveMsg] = useState('');
 
   // Keep latest props in refs for imperative handlers/labels.
-  const latestRef = useRef({ model, detail, mode, partyKey, selectedId, showLabels });
-  latestRef.current = { model, detail, mode, partyKey, selectedId, showLabels };
+  const latestRef = useRef({ model, detail, mode, partyKey, selectedId, showLabels, effectiveTense, isDesk });
+  latestRef.current = { model, detail, mode, partyKey, selectedId, showLabels, effectiveTense, isDesk };
 
   const shareScale = useMemo(
     () => (mode === 'share' ? computeShareScale(model, detail, partyKey) : 0),
@@ -262,8 +279,9 @@ export default function AtlasMapStage({
   const computeFit = useCallback((): ViewState => {
     const { W, H } = stageSize();
     const b = latestRef.current.model.bounds;
-    const padX = W < 640 ? 0.08 : 0.14;
-    const padY = W < 640 ? 0.1 : 0.1;
+    const desk = latestRef.current.isDesk;
+    const padX = desk ? 0.08 : W < 640 ? 0.08 : 0.14;
+    const padY = desk ? 0.1 : W < 640 ? 0.1 : 0.1;
     const availW = Math.max(0.2, 1 - padX * 2);
     const availH = Math.max(0.2, 1 - padY * 2);
     const scaleX = b.w / availW;
@@ -480,8 +498,9 @@ export default function AtlasMapStage({
     const y0 = v.cy - h / 2;
     const sx = ((unit.anchor.x - x0) / v.w) * W;
     const sy = ((unit.anchor.y - y0) / h) * H;
-    const inSearch = sx < 350 && sy < 74;
-    const inLegend = W >= 1024 && sx < 326 && sy > H - 200;
+    const desk = latestRef.current.isDesk;
+    const inSearch = desk ? sx < 64 && sy < 56 : sx < 350 && sy < 74;
+    const inLegend = desk ? sy > H - 56 : W >= 1024 && sx < 326 && sy > H - 200;
     const outside = sx < 24 || sx > W - 56 || sy < 24 || sy > H - 24;
     if (inSearch || inLegend || outside) {
       animateTo({ cx: unit.anchor.x, cy: unit.anchor.y, w: v.w });
@@ -574,9 +593,9 @@ export default function AtlasMapStage({
     } else {
       const leader = unit.seatLeaderId ? model.partyMap.get(unit.seatLeaderId) : undefined;
       const seats = leader ? unit.seats[leader.key] ?? 0 : 0;
-      setLiveMsg(`${unit.name} selected. ${leader?.party ?? 'Leader'} won the most seats, ${seats} of ${unit.totalSeats}.`);
+      setLiveMsg(`${unit.name} selected. ${leader?.party ?? 'Leader'} ${effectiveTense === 'projected' ? 'currently leads in seats' : 'won the most seats'}, ${seats} of ${unit.totalSeats}.`);
     }
-  }, [selectedId, model, detail]);
+  }, [selectedId, model, detail, effectiveTense]);
 
   // Non-passive wheel zoom on the SVG so page scrolling works elsewhere.
   useEffect(() => {
@@ -596,21 +615,27 @@ export default function AtlasMapStage({
     const onDocDown = (event: MouseEvent) => {
       if (searchWrapRef.current && !searchWrapRef.current.contains(event.target as Node)) {
         setSearchOpen(false);
+        if (isDesk && !searchQuery.trim()) {
+          setDeskSearchExpanded(false);
+        }
       }
     };
     document.addEventListener('mousedown', onDocDown);
     return () => document.removeEventListener('mousedown', onDocDown);
-  }, []);
+  }, [isDesk, searchQuery]);
 
   // Global keyboard shortcuts (L toggles labels, Esc closes layers).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
+      if (target?.closest('[role="dialog"]')) return;
       const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
       if (event.key === 'Escape') {
-        if (searchOpen) {
+        if (searchOpen || (isDesk && deskSearchExpanded)) {
           setSearchOpen(false);
           setSearchQuery('');
+          if (isDesk) setDeskSearchExpanded(false);
           event.stopPropagation();
           return;
         }
@@ -633,7 +658,7 @@ export default function AtlasMapStage({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, legendOpen, selectedId, onClearSelection, onToggleLabels]);
+  }, [searchOpen, deskSearchExpanded, isDesk, legendOpen, selectedId, onClearSelection, onToggleLabels]);
 
   // Pointer handlers (delegated on SVG — zero per-path React listeners).
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
@@ -680,7 +705,7 @@ export default function AtlasMapStage({
     if (event.pointerType !== 'mouse') return;
     const el = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-id]') as Element | null;
     const id = el?.getAttribute('data-id') ?? null;
-    const { model: m, detail: d, mode: cm, partyKey: pk } = latestRef.current;
+    const { model: m, detail: d, mode: cm, partyKey: pk, effectiveTense: t } = latestRef.current;
     if (!id) {
       clearHover();
       return;
@@ -696,7 +721,7 @@ export default function AtlasMapStage({
     const tip = tooltipRef.current;
     const stage = stageRef.current;
     if (unit && tip && stage) {
-      const { title, sub } = buildTooltipContent(unit, cm, pk, m);
+      const { title, sub } = buildTooltipContent(unit, cm, pk, m, t);
       tip.innerHTML = `<strong>${escapeHtml(title)}</strong><span>${escapeHtml(sub)}</span>`;
       const sr = stage.getBoundingClientRect();
       const x = clamp(event.clientX - sr.left, 110, sr.width - 110);
@@ -772,8 +797,9 @@ export default function AtlasMapStage({
   const selectSearchItem = useCallback((item: AtlasSearchItem) => {
     setSearchOpen(false);
     setSearchQuery('');
+    if (isDesk) setDeskSearchExpanded(false);
     onSelectUnit(item.id, { detail: item.level, zoom: true, focusCard: true });
-  }, [onSelectUnit]);
+  }, [isDesk, onSelectUnit]);
 
   const handleSearchKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
     if (!searchOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp') && searchResults.flat.length > 0) {
@@ -816,11 +842,16 @@ export default function AtlasMapStage({
     ? `${model.unitWords.district.label.replace(/s$/, '')} or region`
     : model.unitWords.district.label;
 
+  const showSearchInput = !isDesk || deskSearchExpanded;
   const showSearchDropdown = searchOpen && searchQuery.trim().length > 0;
   let runningIdx = 0;
 
   return (
-    <main className="atlas-stage" ref={stageRef} aria-label="Results atlas map">
+    <RootTag
+      className={`atlas-stage${isDesk ? ' atlas-stage-desk' : ''}`}
+      ref={stageRef}
+      aria-label={isDesk ? 'Projected results map' : 'Results atlas map'}
+    >
       <div className="atlas-canvas-bg" aria-hidden="true" />
 
       <svg
@@ -895,7 +926,10 @@ export default function AtlasMapStage({
       <div ref={labelsRef} className="atlas-labels" aria-hidden="true" />
 
       {highlightParty && (
-        <div className="atlas-highlight-bar" role="status">
+        <div
+          className={`atlas-highlight-bar${isDesk ? (deskSearchExpanded ? ' is-desk-shifted' : ' is-desk') : ''}`}
+          role="status"
+        >
           <i style={{ backgroundColor: highlightParty.colour }} aria-hidden="true" />
           <span>
             {highlightParty.short}
@@ -912,14 +946,33 @@ export default function AtlasMapStage({
         </div>
       )}
 
-      {/* Floating search combobox */}
-      <div className="atlas-search" ref={searchWrapRef} role="search">
+      {/* Floating search combobox (compact toggle button in desk variant) */}
+      <div className={`atlas-search${isDesk ? ' is-desk' : ''}`} ref={searchWrapRef} role="search">
+        {!showSearchInput ? (
+          <button
+            type="button"
+            className="atlas-desk-search-toggle"
+            aria-label={`Search ${model.unitWords.district.many} and regions`}
+            title={`Search ${model.unitWords.district.many}`}
+            onClick={() => {
+              setDeskSearchExpanded(true);
+              setSearchOpen(true);
+              requestAnimationFrame(() => searchInputRef.current?.focus());
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.6-3.6" />
+            </svg>
+          </button>
+        ) : (
         <div className="atlas-search-box">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.6-3.6" />
           </svg>
           <input
+            ref={searchInputRef}
             type="text"
             role="combobox"
             autoComplete="off"
@@ -939,14 +992,20 @@ export default function AtlasMapStage({
             }}
             onKeyDown={handleSearchKeyDown}
           />
-          {searchQuery && (
+          {(searchQuery || isDesk) && (
             <button
               type="button"
               className="atlas-search-clear"
-              aria-label="Clear search"
+              aria-label={searchQuery ? 'Clear search' : 'Close search'}
               onClick={() => {
-                setSearchQuery('');
-                setActiveOptionIdx(0);
+                if (searchQuery) {
+                  setSearchQuery('');
+                  setActiveOptionIdx(0);
+                  searchInputRef.current?.focus();
+                } else if (isDesk) {
+                  setSearchOpen(false);
+                  setDeskSearchExpanded(false);
+                }
               }}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -955,7 +1014,8 @@ export default function AtlasMapStage({
             </button>
           )}
         </div>
-        {showSearchDropdown && (
+        )}
+        {showSearchInput && showSearchDropdown && (
           <div className="atlas-search-results" id="atlas-search-list" role="listbox" aria-label="Search results">
             {searchResults.flat.length === 0 ? (
               <p className="atlas-sr-empty">
@@ -1068,22 +1128,12 @@ export default function AtlasMapStage({
         </button>
       </div>
 
-      {/* Floating legend */}
-      <div className={`atlas-legend${legendOpen ? ' open' : ''}`}>
-        <h2 className="atlas-legend-title">{legendTitle}</h2>
-        <button
-          type="button"
-          className="atlas-legend-head"
-          aria-expanded={legendOpen}
-          onClick={() => setLegendOpen(prev => !prev)}
-        >
-          <span>{legendOpen ? legendTitle : legendShort}</span>
-          <span className="atlas-legend-chev" aria-hidden="true">▾</span>
-        </button>
-        <div className="atlas-legend-body">
+      {/* Floating legend (compact inline strip in desk variant) */}
+      {isDesk ? (
+        <div className="atlas-legend-desk" aria-label={legendTitle}>
           {mode === 'winner' && (
             <>
-              <ul className="atlas-legend-sw">
+              <ul className="atlas-legend-desk-sw">
                 {model.seatParties.map(party => {
                   const isActive = highlightPartyKey === party.key;
                   return (
@@ -1093,112 +1143,195 @@ export default function AtlasMapStage({
                         className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
                         aria-pressed={isActive}
                         onClick={() => onToggleHighlightParty(party.key)}
-                        title={`Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`}
+                        title={`Highlight ${party.party}'s ${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'} on the map`}
                       >
                         <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
-                        <span>
-                          {party.short}
-                          {party.isPlayer ? (
-                            <>
-                              {' '}
-                              <span className="atlas-you">You</span>
-                            </>
-                          ) : null}
-                        </span>
+                        <span>{party.short}</span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              <p className="atlas-grad-title">Lead over second place, in points</p>
-              <div
-                className="atlas-grad"
-                aria-hidden="true"
-                style={{
-                  background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.5))}, ${rgbCss(inkRampRgb)})`,
-                }}
-              />
-              <div className="atlas-grad-ticks" aria-hidden="true">
-                <span>0</span>
-                <span>+{Math.round(LEAD_MAX / 3)}</span>
-                <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
-                <span>+{LEAD_MAX}+</span>
-              </div>
-              <div className="atlas-legend-keys">
-                <span className="atlas-key">
-                  <i className="atlas-hatch-sw" aria-hidden="true" />
-                  No result
-                </span>
-              </div>
+              <span className="atlas-legend-desk-ramp" aria-hidden="true">
+                <small>0</small>
+                <span
+                  className="atlas-legend-desk-grad"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.5))}, ${rgbCss(inkRampRgb)})`,
+                  }}
+                />
+                <small>+{LEAD_MAX}+</small>
+              </span>
             </>
           )}
-
           {mode === 'share' && activePartyInfo && (
             <>
-              <p className="atlas-grad-title">
-                {activePartyInfo.party}
-                {activePartyInfo.isPlayer ? ' · You' : ''} first-choice share, %
-              </p>
-              <div
-                className="atlas-grad"
-                aria-hidden="true"
-                style={{
-                  background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, hexToRgb(activePartyInfo.colour), 0.08))}, ${activePartyInfo.colour})`,
-                }}
-              />
-              <div className="atlas-grad-ticks" aria-hidden="true">
-                {ticksForShareScale(shareScale).map(t => (
-                  <span key={t}>{t}</span>
-                ))}
-              </div>
-              <div className="atlas-legend-keys">
-                <span className="atlas-key">
-                  <i className="atlas-hatch-sw" aria-hidden="true" />
-                  Not on ballot / No result
-                </span>
-              </div>
+              <span className="atlas-legend-desk-label">
+                <i style={{ backgroundColor: activePartyInfo.colour }} aria-hidden="true" />
+                {activePartyInfo.short} share (%)
+              </span>
+              <span className="atlas-legend-desk-ramp" aria-hidden="true">
+                <small>0</small>
+                <span
+                  className="atlas-legend-desk-grad wide"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, hexToRgb(activePartyInfo.colour), 0.08))}, ${activePartyInfo.colour})`,
+                  }}
+                />
+                <small>{ticksForShareScale(shareScale)[3]}%</small>
+              </span>
             </>
           )}
-
           {mode === 'lead' && (
             <>
-              <p className="atlas-grad-title">Lead over second place, in points</p>
-              <div
-                className="atlas-grad"
-                aria-hidden="true"
-                style={{
-                  background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.08))}, ${rgbCss(inkRampRgb)})`,
-                }}
-              />
-              <div className="atlas-grad-ticks" aria-hidden="true">
-                <span>0</span>
-                <span>+{Math.round(LEAD_MAX / 3)}</span>
-                <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
-                <span>+{LEAD_MAX}+</span>
-              </div>
-              <div className="atlas-legend-keys">
-                <span className="atlas-key">
-                  <i className="atlas-hatch-sw" aria-hidden="true" />
-                  No result
-                </span>
-              </div>
+              <span className="atlas-legend-desk-label">Lead over 2nd (pts)</span>
+              <span className="atlas-legend-desk-ramp" aria-hidden="true">
+                <small>0</small>
+                <span
+                  className="atlas-legend-desk-grad wide"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.08))}, ${rgbCss(inkRampRgb)})`,
+                  }}
+                />
+                <small>+{LEAD_MAX}+</small>
+              </span>
             </>
           )}
         </div>
-      </div>
+      ) : (
+        <div className={`atlas-legend${legendOpen ? ' open' : ''}`}>
+          <h2 className="atlas-legend-title">{legendTitle}</h2>
+          <button
+            type="button"
+            className="atlas-legend-head"
+            aria-expanded={legendOpen}
+            onClick={() => setLegendOpen(prev => !prev)}
+          >
+            <span>{legendOpen ? legendTitle : legendShort}</span>
+            <span className="atlas-legend-chev" aria-hidden="true">▾</span>
+          </button>
+          <div className="atlas-legend-body">
+            {mode === 'winner' && (
+              <>
+                <ul className="atlas-legend-sw">
+                  {model.seatParties.map(party => {
+                    const isActive = highlightPartyKey === party.key;
+                    return (
+                      <li key={party.key}>
+                        <button
+                          type="button"
+                          className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
+                          aria-pressed={isActive}
+                          onClick={() => onToggleHighlightParty(party.key)}
+                          title={`Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`}
+                        >
+                          <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
+                          <span>
+                            {party.short}
+                            {party.isPlayer ? (
+                              <>
+                                {' '}
+                                <span className="atlas-you">You</span>
+                              </>
+                            ) : null}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="atlas-grad-title">Lead over second place, in points</p>
+                <div
+                  className="atlas-grad"
+                  aria-hidden="true"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.5))}, ${rgbCss(inkRampRgb)})`,
+                  }}
+                />
+                <div className="atlas-grad-ticks" aria-hidden="true">
+                  <span>0</span>
+                  <span>+{Math.round(LEAD_MAX / 3)}</span>
+                  <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
+                  <span>+{LEAD_MAX}+</span>
+                </div>
+                <div className="atlas-legend-keys">
+                  <span className="atlas-key">
+                    <i className="atlas-hatch-sw" aria-hidden="true" />
+                    No result
+                  </span>
+                </div>
+              </>
+            )}
+
+            {mode === 'share' && activePartyInfo && (
+              <>
+                <p className="atlas-grad-title">
+                  {activePartyInfo.party}
+                  {activePartyInfo.isPlayer ? ' · You' : ''} first-choice share, %
+                </p>
+                <div
+                  className="atlas-grad"
+                  aria-hidden="true"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, hexToRgb(activePartyInfo.colour), 0.08))}, ${activePartyInfo.colour})`,
+                  }}
+                />
+                <div className="atlas-grad-ticks" aria-hidden="true">
+                  {ticksForShareScale(shareScale).map(t => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </div>
+                <div className="atlas-legend-keys">
+                  <span className="atlas-key">
+                    <i className="atlas-hatch-sw" aria-hidden="true" />
+                    Not on ballot / No result
+                  </span>
+                </div>
+              </>
+            )}
+
+            {mode === 'lead' && (
+              <>
+                <p className="atlas-grad-title">Lead over second place, in points</p>
+                <div
+                  className="atlas-grad"
+                  aria-hidden="true"
+                  style={{
+                    background: `linear-gradient(90deg, ${rgbCss(mixRgb(paperRgb, inkRampRgb, 0.08))}, ${rgbCss(inkRampRgb)})`,
+                  }}
+                />
+                <div className="atlas-grad-ticks" aria-hidden="true">
+                  <span>0</span>
+                  <span>+{Math.round(LEAD_MAX / 3)}</span>
+                  <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
+                  <span>+{LEAD_MAX}+</span>
+                </div>
+                <div className="atlas-legend-keys">
+                  <span className="atlas-key">
+                    <i className="atlas-hatch-sw" aria-hidden="true" />
+                    No result
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Attribution */}
-      <div className="atlas-attribution">
-        {model.config.source
-          ? `${model.config.source.source} · ${model.config.source.license}`
-          : null}
-        {model.config.mapKind !== 'official'
-          ? ' · Illustrative administrative boundaries'
-          : ''}
-      </div>
+      {!isDesk && (
+        <div className="atlas-attribution">
+          {model.config.source
+            ? `${model.config.source.source} · ${model.config.source.license}`
+            : null}
+          {model.config.mapKind !== 'official'
+            ? ' · Illustrative administrative boundaries'
+            : ''}
+        </div>
+      )}
 
       <div ref={tooltipRef} className="atlas-tooltip" aria-hidden="true" hidden />
       <div className="atlas-sr-only" aria-live="polite">{liveMsg}</div>
-    </main>
+    </RootTag>
   );
 }

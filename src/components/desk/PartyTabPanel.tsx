@@ -1,0 +1,238 @@
+import { useGame } from '@/contexts/GameContext';
+import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
+import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
+import { isDistrictMode } from '@/lib/districts';
+import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { getIdeologyDescriptors } from '@/lib/ideologyProfiler';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { mergerPartners } from '@/lib/playerPartyPolitics';
+import { getGovernmentParties, getPlayerRole, ROLE_META } from '@/lib/roleEngine';
+import { canCallSnapElection, mandateWait } from '@/lib/snapElection';
+
+export interface PartyTabPanelProps {
+  /** Opens the parent's PolicyAnnouncementDialog. The action is disabled unless a policy can be queued. */
+  onOpenPolicyDialog?: () => void;
+  /** Opens the parent's MergerDialog for an existing offer/agreed merger or to explore partners. */
+  onOpenMergerDialog?: () => void;
+  /** The parent shows its confirmation and calls actions.callElection(). */
+  onCallSnapElection?: () => void;
+}
+
+/**
+ * Player-party hub for the campaign sidebar.
+ * Owns no dialogs or confirmations: parent callbacks open the existing
+ * PolicyAnnouncementDialog / MergerDialog / snap-election confirmation.
+ */
+export default function PartyTabPanel({
+  onOpenPolicyDialog,
+  onOpenMergerDialog,
+  onCallSnapElection,
+}: PartyTabPanelProps) {
+  const { state } = useGame();
+  const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player) ?? null;
+
+  if (!player) {
+    return <p className="desk-sidebar-empty">Select a party to see its platform and campaign actions.</p>;
+  }
+
+  const governmentParties = getGovernmentParties(state);
+  const hasGovernment = governmentParties.length > 0;
+  const role = getPlayerRole(state);
+  const roleLabel = state.governmentCollapse && role === 'government'
+    ? 'CARETAKER'
+    : ROLE_META[role].label;
+  const roleClass = state.governmentCollapse
+    ? ''
+    : role === 'government'
+      ? ' is-government'
+      : role === 'opposition'
+        ? ' is-opposition'
+        : '';
+  const isHead = hasGovernment && governmentParties[0] === player.party && !state.governmentCollapse;
+  const deciding = !!state.pendingPlayerEvent;
+  const merger = state.playerPartyPolitics?.merger;
+  const canExploreMerger = !merger && mergerPartners(state).length > 0;
+  const showMergerAction = !!merger || canExploreMerger;
+  const canAnnounce = canQueueCampaignPolicy(state);
+  const queuedPolicy = getCampaignPolicy(state.pendingPolicyId);
+  const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
+  const snapWait = mandateWait(state);
+  const canCallSnap = isHead && !deciding && canCallSnapElection(state);
+  const approval = state.governmentApproval;
+  const approvalDelta = approval !== undefined && state.previousApproval !== undefined
+    ? approval - state.previousApproval
+    : 0;
+  const governingVoteShare = hasGovernment
+    ? recordedGovernmentVoteShare(state, governmentParties)
+    : undefined;
+  const descriptors = getIdeologyDescriptors(player.vals).slice(0, 4);
+  const showActions = state.currentPoll > 0;
+
+  const policyDisabled = !canAnnounce || !onOpenPolicyDialog;
+  const policyTitle = !canAnnounce
+    ? queuedPolicy
+      ? 'A policy announcement is already scheduled.'
+      : state.policyCooldown
+        ? `Schedule another policy in ${state.policyCooldown} ${state.policyCooldown === 1 ? 'week' : 'weeks'}.`
+        : 'Policies can only be announced during the campaign.'
+    : !onOpenPolicyDialog
+      ? 'Policy announcements are unavailable here.'
+      : undefined;
+
+  const mergerDisabled = !onOpenMergerDialog || (!merger && deciding);
+  const mergerLabel = merger?.stage === 'offered'
+    ? 'Review merger offer'
+    : merger
+      ? 'Merger talks'
+      : 'Explore a merger';
+  const mergerTitle = !onOpenMergerDialog
+    ? 'Merger talks are unavailable here.'
+    : (!merger && deciding)
+      ? 'Resolve this week’s decision before opening merger talks.'
+      : undefined;
+
+  let snapTitle: string | undefined;
+  if (snapWait > 0) {
+    snapTitle = `A discretionary call is available in ${snapWait} polls if time remains in the term.`;
+  } else if (deciding) {
+    snapTitle = 'Resolve this week’s decision before calling an election.';
+  } else if (state.snapElection) {
+    snapTitle = 'A snap election is already scheduled.';
+  } else if (!onCallSnapElection) {
+    snapTitle = 'Calling an election is unavailable here.';
+  } else if (!canCallSnapElection(state)) {
+    snapTitle = 'An early election cannot be called this week.';
+  }
+
+  const headTitle = getHeadOfGovernmentTitle(state.countryData);
+
+  return (
+    <div className="desk-sidebar-party">
+      <div className="desk-sidebar-party-id">
+        <div>
+          <h3 className="desk-sidebar-party-name">{player.party}</h3>
+          <p className="desk-sidebar-party-leader">{player.name}</p>
+        </div>
+        <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
+      </div>
+
+      {hasGovernment && (approval !== undefined || governingVoteShare !== undefined) && (
+        <dl className="desk-sidebar-facts">
+          {approval !== undefined && (
+            <div className="desk-sidebar-fact">
+              <dt>Approval</dt>
+              <dd title="Approval affects the next poll. Low approval can also make some government supporters stay home.">
+                {Math.round(approval)}%
+                {Math.abs(approvalDelta) >= 0.05 && (
+                  <span
+                    className={`desk-sidebar-fact-delta ${approvalDelta > 0 ? 'is-up' : 'is-down'}`}
+                    title={`${approvalDelta > 0 ? 'Up' : 'Down'} ${Math.abs(approvalDelta).toFixed(1)} points from last week`}
+                  >
+                    {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+          {governingVoteShare !== undefined && (
+            <div className="desk-sidebar-fact">
+              <dt>{isDistrictMode(state.electoralSystem?.mode) ? 'Government seat share' : 'Government vote share'}</dt>
+              <dd>{governingVoteShare.toFixed(1)}%</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      <div className="desk-sidebar-ideology">
+        <h3 className="desk-sidebar-ideology-title">Overall view of {player.party}</h3>
+        {descriptors.length > 0 ? (
+          <ol className="desk-sidebar-ideology-list">
+            {descriptors.map((descriptor, idx) => (
+              <li
+                key={descriptor.key}
+                className={`desk-sidebar-ideology-item${idx === 0 ? ' is-first' : idx === 1 ? ' is-second' : ''}`}
+              >
+                {descriptor.desc}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="desk-sidebar-hint">No strong ideological leanings recorded.</p>
+        )}
+      </div>
+
+      {showActions ? (
+        <div className="desk-sidebar-actions-section">
+          <h3 className="desk-sidebar-heading">Party actions</h3>
+          <div className="desk-sidebar-actions">
+            <button
+              type="button"
+              className="desk-sidebar-action-btn is-accent"
+              disabled={policyDisabled}
+              title={policyTitle}
+              onClick={() => {
+                if (canAnnounce) onOpenPolicyDialog?.();
+              }}
+            >
+              Announce a policy
+            </button>
+
+            {queuedPolicy ? (
+              <p role="status" className="desk-sidebar-status">
+                Scheduled for {campaignDate(publicationWeek)} · {queuedPolicy.title}
+              </p>
+            ) : !!state.policyCooldown ? (
+              <p className="desk-sidebar-hint">
+                Schedule another in {state.policyCooldown} {state.policyCooldown === 1 ? 'week' : 'weeks'}.
+              </p>
+            ) : null}
+
+            {isHead && (
+              <button
+                type="button"
+                className="desk-sidebar-action-btn"
+                disabled={!canCallSnap || !onCallSnapElection}
+                title={snapTitle}
+                onClick={() => {
+                  if (canCallSnap) onCallSnapElection?.();
+                }}
+              >
+                Call snap election
+              </button>
+            )}
+            {isHead && snapWait > 0 && (
+              <p className="desk-sidebar-hint">
+                {headTitle} can call a discretionary election in {snapWait} {snapWait === 1 ? 'poll' : 'polls'} if time remains in the term.
+              </p>
+            )}
+
+            {showMergerAction && (
+              <button
+                type="button"
+                className="desk-sidebar-action-btn"
+                disabled={mergerDisabled}
+                title={mergerTitle}
+                onClick={() => {
+                  if (!mergerDisabled) onOpenMergerDialog?.();
+                }}
+              >
+                {mergerLabel}
+              </button>
+            )}
+            {merger && (
+              <p role="status" className="desk-sidebar-status">
+                {merger.stage === 'agreed'
+                  ? `Merger with ${merger.partnerParty} agreed for the next poll.`
+                  : merger.stage === 'offered'
+                    ? `Merger offer from ${merger.partnerParty} open until ${campaignDate(merger.expires)}.`
+                    : `Merger proposal sent to ${merger.partnerParty}.`}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="desk-sidebar-hint">Campaign actions unlock when the campaign launches.</p>
+      )}
+    </div>
+  );
+}

@@ -110,30 +110,6 @@ body:has(.site-page) {
   }
 }
 
-/* Responsive masonry column layout */
-.news-masonry {
-  column-count: 1;
-  column-gap: 0.75rem;
-}
-
-@media (min-width: 640px) {
-  .news-masonry {
-    column-count: 2;
-  }
-}
-
-@media (min-width: 1024px) {
-  .news-masonry {
-    column-count: 3;
-  }
-}
-
-.news-masonry > * {
-  break-inside: avoid;
-  margin-bottom: 0.75rem;
-  display: inline-block;
-  width: 100%;
-}
 /* Respect the user's reduced-motion preference for all decorative motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "country": "FRANCE",
+    "generatedBy": "scripts/generate-france-matrix.mjs",
+    "runs": 30,
+    "note": "Per-bloc party support percentages from an unbiased mock engine poll. Bloc sampling weights were equalised for the probe; values are percentages of the whole bloc including non-voters (row sums equal bloc turnout propensity x 100)."
+  },
+  "matrices": {
+    "France": {
+      "metropolitan_centrists": {
+        "Renaissance": 99.96039,
+        "National Rally": 0,
+        "La France Insoumise": 0,
+        "The Republicans": 0,
+        "Socialist Party": 0.002668,
+        "Communist Party": 0,
+        "Reconquête": 0,
+        "The Ecologists": 0,
+        "Regionalists": 0.036942
+      },
+      "sovereigntist_populists": {
+        "Renaissance": 0,
+        "National Rally": 97.494278,
+        "La France Insoumise": 0,
+        "The Republicans": 0.000449,
+        "Socialist Party": 0,
+        "Communist Party": 0,
+        "Reconquête": 2.505273,
+        "The Ecologists": 0,
+        "Regionalists": 0
+      },
+      "radical_left_youth": {
+        "Renaissance": 0,
+        "National Rally": 0,
+        "La France Insoumise": 97.454125,
+        "The Republicans": 0,
+        "Socialist Party": 0.006259,
+        "Communist Party": 2.537835,
+        "Reconquête": 0,
+        "The Ecologists": 0.001781,
+        "Regionalists": 0
+      },
+      "provincial_conservatives": {
+        "Renaissance": 0.001324,
+        "National Rally": 0.000444,
+        "La France Insoumise": 0,
+        "The Republicans": 99.998232,
+        "Socialist Party": 0,
+        "Communist Party": 0,
+        "Reconquête": 0,
+        "The Ecologists": 0,
+        "Regionalists": 0
+      },
+      "ecological_secularists": {
+        "Renaissance": 0,
+        "National Rally": 0,
+        "La France Insoumise": 0.003562,
+        "The Republicans": 0,
+        "Socialist Party": 0.197836,
+        "Communist Party": 0,
+        "Reconquête": 0,
+        "The Ecologists": 99.798602,
+        "Regionalists": 0
+      },
+      "socialist_heartlands": {
+        "Renaissance": 0.001333,
+        "National Rally": 0,
+        "La France Insoumise": 0.008037,
+        "The Republicans": 0,
+        "Socialist Party": 99.016697,
+        "Communist Party": 0.161528,
+        "Reconquête": 0,
+        "The Ecologists": 0.77173,
+        "Regionalists": 0.040675
+      },
+      "communist_workers": {
+        "Renaissance": 0,
+        "National Rally": 0,
+        "La France Insoumise": 1.658875,
+        "The Republicans": 0,
+        "Socialist Party": 0.286766,
+        "Communist Party": 98.054359,
+        "Reconquête": 0,
+        "The Ecologists": 0,
+        "Regionalists": 0
+      },
+      "far_right_identitarians": {
+        "Renaissance": 0,
+        "National Rally": 0.983605,
+        "La France Insoumise": 0,
+        "The Republicans": 0,
+        "Socialist Party": 0,
+        "Communist Party": 0,
+        "Reconquête": 99.016395,
+        "The Ecologists": 0,
+        "Regionalists": 0
+      },
+      "peripheral_regionalists": {
+        "Renaissance": 0.041019,
+        "National Rally": 0,
+        "La France Insoumise": 0,
+        "The Republicans": 0,
+        "Socialist Party": 0.06924,
+        "Communist Party": 0,
+        "Reconquête": 0,
+        "The Ecologists": 0.000447,
+        "Regionalists": 99.889293
+      }
+    }
+  }
+}

@@ -16,7 +16,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
 
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'national-pr': 'The existing national campaign: the party or coalition with more than 50% of the national vote forms a government.',
-  'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. Tactical squeeze pushes support from third-place parties to the top two. A majority of seats forms a government.',
+  'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
   'district-pr': 'Each region elects several MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë). A majority of seats forms a government.',
 };
 

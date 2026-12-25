@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.8.0',
+    date: '2026-12-25',
+    changes: [
+      'Campaign weeks now use the Campaign Desk: a Lead Story plus wire-style news list, a live projected seat and map stage, compact Polls, Blocs, Party and Local tabs, a status strip, a sticky date/progress/Continue bar and a fixed mobile action bar.',
+      'Weekly decisions appear as a paper-native Decision Card at the top of the news rail, and polling stories link to the map’s party-share view.',
+      'Tactical squeeze is now a background model detail: direct squeeze and pre-squeeze figures moved into a collapsed Advanced stats section in constituency details, and setup copy no longer advertises it.',
+      'France now has 577 Assemblée nationale constituencies for First Past the Post, built from data.gouv.fr boundaries and calibrated to the 2024 legislative election, including overseas and French-abroad seats.',
+    ],
+  },
+  {
     version: '5.7.1',
     date: '2026-12-25',
     changes: [

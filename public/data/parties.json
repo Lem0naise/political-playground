@@ -2406,6 +2406,32 @@
             "auth_ana": -95,
             "rel_sec": -60,
             "colour": "#676b75"
+        },
+        {
+            "id": 7,
+            "name": "Marine Tondelier",
+            "party": "The Ecologists",
+            "prog_cons": -60,
+            "nat_glob": 50,
+            "env_eco": -85,
+            "soc_cap": -35,
+            "pac_mil": -25,
+            "auth_ana": 15,
+            "rel_sec": 85,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 8,
+            "name": "Gilles Simeoni",
+            "party": "Regionalists",
+            "prog_cons": -10,
+            "nat_glob": 10,
+            "env_eco": 15,
+            "soc_cap": 5,
+            "pac_mil": 0,
+            "auth_ana": 35,
+            "rel_sec": 55,
+            "colour": "#14b8a6"
         }
     ],
     "NETHERLANDS": [

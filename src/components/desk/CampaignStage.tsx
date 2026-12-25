@@ -1,0 +1,609 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ELECTION_MODE_LABELS } from '@/lib/districts';
+import {
+  buildAtlasModel,
+  contrastWithPaperText,
+  unitById,
+  type AtlasColorMode,
+  type AtlasDetailLevel,
+  type AtlasModel,
+} from '@/lib/resultsAtlas';
+import type { GameState } from '@/types/game';
+import AtlasSeatBar from '../atlas/AtlasSeatBar';
+import AtlasMapStage from '../atlas/AtlasMapStage';
+import { AggregateDetailBody, DistrictDetailBody } from '../atlas/AtlasDetailPanel';
+import ParliamentChart from '../ParliamentChart';
+import type { GraphView } from '../PollingGraphModal';
+import '../../app/atlas.css';
+import '../../app/campaign-stage.css';
+
+export interface CampaignStageProps {
+  /** Current game state driving live district projections or PR fallback. */
+  state: GameState;
+  /** Optional callback to open PollingGraphModal at a specific view. */
+  onOpenGraph?: (view: GraphView) => void;
+  /** Controlled map color mode ('winner' | 'share' | 'lead'). */
+  mapMode?: AtlasColorMode;
+  onMapModeChange?: (mode: AtlasColorMode) => void;
+  /** Controlled party key (`String(candidate.id)`) used when mode is 'share'. */
+  mapPartyKey?: string | null;
+  onMapPartyKeyChange?: (partyKey: string | null) => void;
+  /** Controlled party key highlighted on the map legend/canvas. */
+  highlightPartyKey?: string | null;
+  onHighlightPartyKeyChange?: (partyKey: string | null) => void;
+  /** Optional extra class names on the root `.desk-stage` element. */
+  className?: string;
+}
+
+const COLOR_MODES: Array<{ id: AtlasColorMode; label: string }> = [
+  { id: 'winner', label: 'Winner' },
+  { id: 'share', label: 'Party share' },
+  { id: 'lead', label: 'Lead' },
+];
+
+function useHtmlDarkTheme(): boolean {
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof document === 'undefined') return false;
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const el = document.documentElement;
+    const sync = () => setIsDark(el.getAttribute('data-theme') === 'dark');
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(el, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return isDark;
+}
+
+function formatDelta(change: number | undefined): { text: string; tone: '' | 'is-gain' | 'is-loss' } | null {
+  if (change === undefined || !Number.isFinite(change)) return null;
+  if (Math.abs(change) < 0.05) return { text: '0.0 pp vs last poll', tone: '' };
+  const sign = change > 0 ? '+' : '−';
+  return {
+    text: `${sign}${Math.abs(change).toFixed(1)} pp vs last poll`,
+    tone: change > 0 ? 'is-gain' : 'is-loss',
+  };
+}
+
+function NationalPrFallback({
+  state,
+  onOpenGraph,
+  className,
+}: {
+  state: GameState;
+  onOpenGraph?: (view: GraphView) => void;
+  className?: string;
+}) {
+  const mode = state.electoralSystem?.mode ?? 'national-pr';
+  const modeLabel = ELECTION_MODE_LABELS[mode];
+  const rankedResults = useMemo(
+    () => [...state.pollResults].sort((a, b) => b.percentage - a.percentage || a.candidate.id - b.candidate.id),
+    [state.pollResults],
+  );
+  const playerResult = useMemo(
+    () => rankedResults.find(r => r.candidate.is_player),
+    [rankedResults],
+  );
+  const leader = rankedResults[0];
+  const runnerUp = rankedResults[1];
+
+  const hasSeats = rankedResults.some(r => r.seats !== undefined);
+  const totalSeats = hasSeats
+    ? rankedResults.reduce((sum, r) => sum + Math.max(0, Math.round(r.seats ?? 0)), 0)
+    : 0;
+  const barTotal = hasSeats && totalSeats > 0 ? totalSeats : 100;
+  const majoritySeats = hasSeats && totalSeats > 0 ? Math.floor(totalSeats / 2) + 1 : 0;
+
+  const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
+  const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
+  const playerDelta = formatDelta(playerResult?.change);
+  const leaderMargin = leader && runnerUp ? leader.percentage - runnerUp.percentage : null;
+
+  const barAriaSummary = rankedResults
+    .map(r => {
+      const value = hasSeats && totalSeats > 0
+        ? `${Math.max(0, Math.round(r.seats ?? 0))} seats`
+        : `${r.percentage.toFixed(1)}%`;
+      return `${r.candidate.party} ${value}`;
+    })
+    .join(', ');
+
+  return (
+    <section
+      className={`desk-stage${className ? ` ${className}` : ''}`}
+      aria-label={`Projected standings, ${modeLabel}`}
+    >
+      <div className="desk-stage-head">
+        <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
+        <span className="desk-stage-poll-pill" title="Based on the most recent campaign poll">
+          <span className="desk-stage-poll-dot" aria-hidden="true" />
+          Current poll
+        </span>
+      </div>
+
+      <div className="desk-stage-chart-plate">
+        <ParliamentChart
+          results={rankedResults}
+          playerResult={playerResult}
+          incumbentGovernment={state.incumbentGovernment}
+          showLegend
+        />
+      </div>
+
+      <div className="desk-stage-pr-bar-wrap">
+        <div
+          className="atlas-seatbar"
+          role="img"
+          aria-label={`Projected ${hasSeats && totalSeats > 0 ? 'seats' : 'vote share'}: ${barAriaSummary}.`}
+        >
+          {rankedResults.map(row => {
+            const value = hasSeats && totalSeats > 0
+              ? Math.max(0, Math.round(row.seats ?? 0))
+              : Math.max(0, row.percentage);
+            if (value <= 0) return null;
+            const pct = (value / barTotal) * 100;
+            const colour = row.candidate.colour || '#64748b';
+            const contrast = contrastWithPaperText(colour);
+            const label = hasSeats && totalSeats > 0 ? String(value) : `${Math.round(row.percentage)}%`;
+            const showLabel = pct >= label.length * 1.9 + 2.8 && contrast.ratio >= 4.5;
+            return (
+              <span
+                key={row.candidate.id}
+                className="atlas-seat-seg"
+                style={{
+                  width: `${pct}%`,
+                  backgroundColor: colour,
+                  color: contrast.color,
+                }}
+                title={`${row.candidate.party}: ${row.percentage.toFixed(1)}%${hasSeats && totalSeats > 0 ? ` (${value} seats)` : ''}`}
+              >
+                {showLabel ? label : null}
+              </span>
+            );
+          })}
+          <span className="atlas-seat-tick" aria-hidden="true" />
+        </div>
+        <p className="atlas-majority">
+          {hasSeats && totalSeats > 0 ? (
+            <>
+              <strong>{majoritySeats}</strong> of {totalSeats} seats for a majority
+            </>
+          ) : (
+            <>
+              Majority threshold: <strong>&gt;50%</strong> of national vote
+            </>
+          )}
+        </p>
+      </div>
+
+      <div className="desk-stage-stats">
+        {leader && (
+          <div className="desk-stage-stat">
+            <span className="desk-stage-stat-label">Leader</span>
+            <span className="desk-stage-stat-value">
+              <i
+                className="desk-stage-swatch"
+                style={{ backgroundColor: leader.candidate.colour || '#64748b' }}
+                aria-hidden="true"
+              />
+              <span>{leader.percentage.toFixed(1)}%</span>
+            </span>
+            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
+              {leader.candidate.party}
+            </span>
+          </div>
+        )}
+
+        {playerResult ? (
+          <div className="desk-stage-stat">
+            <span className="desk-stage-stat-label">Your party</span>
+            <span className="desk-stage-stat-value">
+              <i
+                className="desk-stage-swatch"
+                style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }}
+                aria-hidden="true"
+              />
+              <span>{playerResult.percentage.toFixed(1)}%</span>
+            </span>
+            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
+              {playerDelta ? playerDelta.text : playerResult.candidate.party}
+            </span>
+          </div>
+        ) : (
+          runnerUp && leaderMargin !== null && (
+            <div className="desk-stage-stat">
+              <span className="desk-stage-stat-label">Lead</span>
+              <span className="desk-stage-stat-value">+{leaderMargin.toFixed(1)} pp</span>
+              <span className="desk-stage-stat-sub" title={`Ahead of ${runnerUp.candidate.party}`}>
+                over {runnerUp.candidate.party}
+              </span>
+            </div>
+          )
+        )}
+
+        <div className="desk-stage-stat">
+          <span className="desk-stage-stat-label">Est. turnout</span>
+          <span className="desk-stage-stat-value">
+            {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
+          </span>
+          <span className="desk-stage-stat-sub">
+            {hasSeats && totalSeats > 0 ? `${totalSeats} seats total` : '100-seat projection'}
+          </span>
+        </div>
+      </div>
+
+      {onOpenGraph && (
+        <div className="desk-stage-graph-actions" role="group" aria-label="Campaign charts">
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Party polling')}>
+            Polling graph
+          </button>
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Parliament')}>
+            Parliament
+          </button>
+          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Ideology map')}>
+            Ideology map
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface DistrictStageContentProps {
+  model: AtlasModel;
+  isDark: boolean;
+  mapMode?: AtlasColorMode;
+  onMapModeChange?: (mode: AtlasColorMode) => void;
+  mapPartyKey?: string | null;
+  onMapPartyKeyChange?: (partyKey: string | null) => void;
+  highlightPartyKey?: string | null;
+  onHighlightPartyKeyChange?: (partyKey: string | null) => void;
+  className?: string;
+}
+
+function DistrictStageContent({
+  model,
+  isDark,
+  mapMode,
+  onMapModeChange,
+  mapPartyKey,
+  onMapPartyKeyChange,
+  highlightPartyKey,
+  onHighlightPartyKeyChange,
+  className,
+}: DistrictStageContentProps) {
+  const [internalMode, setInternalMode] = useState<AtlasColorMode>('winner');
+  const [internalPartyKey, setInternalPartyKey] = useState<string | null>(null);
+  const [internalHighlightKey, setInternalHighlightKey] = useState<string | null>(null);
+  const [detail, setDetail] = useState<AtlasDetailLevel>('district');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showLabels, setShowLabels] = useState(true);
+  const [focusMapToken, setFocusMapToken] = useState(0);
+  const [zoomRequest, setZoomRequest] = useState<{
+    id: string;
+    level: AtlasDetailLevel;
+    kind: 'zoom' | 'pan';
+    token: number;
+  } | null>(null);
+
+  const zoomTokenRef = useRef(0);
+  const detailHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  const mode = mapMode ?? internalMode;
+  const setMode = useCallback(
+    (next: AtlasColorMode) => {
+      if (onMapModeChange) onMapModeChange(next);
+      else setInternalMode(next);
+    },
+    [onMapModeChange],
+  );
+
+  const rawPartyKey = mapPartyKey !== undefined ? mapPartyKey : internalPartyKey;
+  const setPartyKey = useCallback(
+    (next: string | null) => {
+      if (onMapPartyKeyChange) onMapPartyKeyChange(next);
+      else setInternalPartyKey(next);
+    },
+    [onMapPartyKeyChange],
+  );
+
+  const rawHighlightKey = highlightPartyKey !== undefined ? highlightPartyKey : internalHighlightKey;
+  const setHighlightKey = useCallback(
+    (next: string | null) => {
+      if (onHighlightPartyKeyChange) onHighlightPartyKeyChange(next);
+      else setInternalHighlightKey(next);
+    },
+    [onHighlightPartyKeyChange],
+  );
+
+  const activePartyKey = useMemo(() => {
+    if (rawPartyKey && model.partyMap.has(rawPartyKey)) return rawPartyKey;
+    return model.defaultSharePartyKey;
+  }, [model, rawPartyKey]);
+
+  const activeHighlightKey = useMemo(() => {
+    if (!rawHighlightKey) return null;
+    return model.partyMap.has(rawHighlightKey) ? rawHighlightKey : null;
+  }, [model, rawHighlightKey]);
+
+  const activeDetail: AtlasDetailLevel = useMemo(
+    () => (model.levels.includes(detail) ? detail : 'district'),
+    [model, detail],
+  );
+
+  const selectedUnit = selectedId ? unitById(model, activeDetail, selectedId) : null;
+
+  const handleToggleHighlightParty = useCallback(
+    (key: string) => {
+      setHighlightKey(activeHighlightKey === key ? null : key);
+    },
+    [activeHighlightKey, setHighlightKey],
+  );
+
+  const handleSelectUnit = useCallback(
+    (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; pan?: boolean; focusCard?: boolean }) => {
+      const targetLevel = opts?.detail && model.levels.includes(opts.detail) ? opts.detail : activeDetail;
+      if (!unitById(model, targetLevel, id)) return;
+      if (targetLevel !== activeDetail) {
+        setDetail(targetLevel);
+      }
+      setSelectedId(id);
+      if (opts?.zoom || opts?.pan) {
+        zoomTokenRef.current += 1;
+        setZoomRequest({
+          id,
+          level: targetLevel,
+          kind: opts.zoom ? 'zoom' : 'pan',
+          token: zoomTokenRef.current,
+        });
+      }
+      if (opts?.focusCard) {
+        requestAnimationFrame(() => detailHeadingRef.current?.focus({ preventScroll: true }));
+      }
+    },
+    [model, activeDetail],
+  );
+
+  const handleClearSelection = useCallback((focusMap = false) => {
+    setSelectedId(null);
+    if (focusMap) setFocusMapToken(t => t + 1);
+  }, []);
+
+  const handleDetailChange = useCallback(
+    (nextLevel: AtlasDetailLevel) => {
+      if (!model.levels.includes(nextLevel) || nextLevel === activeDetail) return;
+      setDetail(nextLevel);
+      if (selectedId) {
+        if (activeDetail === 'district' && nextLevel !== 'district') {
+          const dist = model.districtMap.get(selectedId);
+          const promoted = nextLevel === 'region' ? dist?.region : dist?.nation;
+          setSelectedId(promoted && unitById(model, nextLevel, promoted) ? promoted : null);
+        } else {
+          setSelectedId(null);
+        }
+      }
+    },
+    [model, activeDetail, selectedId],
+  );
+
+  const handleToggleLabels = useCallback(() => {
+    setShowLabels(prev => !prev);
+  }, []);
+
+  const modeLabel = ELECTION_MODE_LABELS[model.mode];
+  const attribution = [
+    model.config.source ? `${model.config.source.source} · ${model.config.source.license}` : '',
+    model.config.mapKind !== 'official' ? 'Illustrative administrative boundaries' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <section
+      className={`desk-stage${className ? ` ${className}` : ''}`}
+      aria-label={`Projected seats map, ${modeLabel}`}
+    >
+      <div className="desk-stage-head">
+        <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
+        <span className="desk-stage-poll-pill" title="If an election were held on the current poll">
+          <span className="desk-stage-poll-dot" aria-hidden="true" />
+          Current poll
+        </span>
+      </div>
+
+      <AtlasSeatBar model={model} />
+
+      <div className="desk-stage-toolbar">
+        <div className="desk-stage-mode-group" role="group" aria-label="Map coloring">
+          {COLOR_MODES.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              className="desk-stage-chip"
+              aria-pressed={mode === item.id}
+              onClick={() => setMode(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {model.levels.length > 1 && (
+          <div className="desk-stage-detail-group" role="group" aria-label="Map detail level">
+            {model.levels.map(level => (
+              <button
+                key={level}
+                type="button"
+                className="desk-stage-seg"
+                aria-pressed={activeDetail === level}
+                onClick={() => handleDetailChange(level)}
+              >
+                {model.unitWords[level].label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {mode === 'share' && model.parties.length > 0 && (
+        <div className="desk-stage-parties" role="group" aria-label="Party for vote share map">
+          {model.parties.map(party => (
+            <button
+              key={party.key}
+              type="button"
+              className="desk-stage-party-chip"
+              aria-pressed={activePartyKey === party.key}
+              onClick={() => setPartyKey(party.key)}
+            >
+              <span className="desk-stage-swatch" style={{ backgroundColor: party.colour }} aria-hidden="true" />
+              <span>{party.short}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="desk-stage-map-wrap">
+        <AtlasMapStage
+          variant="desk"
+          as="section"
+          tense="projected"
+          model={model}
+          detail={activeDetail}
+          mode={mode}
+          partyKey={activePartyKey}
+          highlightPartyKey={activeHighlightKey}
+          selectedId={selectedId}
+          showLabels={showLabels}
+          isDark={isDark}
+          focusMapToken={focusMapToken}
+          zoomRequest={zoomRequest}
+          onSelectUnit={handleSelectUnit}
+          onClearSelection={handleClearSelection}
+          onToggleLabels={handleToggleLabels}
+          onToggleHighlightParty={handleToggleHighlightParty}
+        />
+      </div>
+
+      {selectedUnit && (
+        <article className="desk-stage-detail" aria-labelledby="desk-stage-detail-title">
+          <div className="desk-stage-detail-head">
+            <h3 id="desk-stage-detail-title" className="desk-stage-detail-title" ref={detailHeadingRef} tabIndex={-1}>
+              {selectedUnit.name}
+            </h3>
+            <button
+              type="button"
+              className="desk-stage-detail-close"
+              onClick={() => handleClearSelection(true)}
+              aria-label={`Close ${selectedUnit.name} preview`}
+              title="Close (Esc)"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          {selectedUnit.level === 'district' ? (
+            <DistrictDetailBody model={model} unit={selectedUnit} tense="projected" />
+          ) : (
+            <AggregateDetailBody model={model} unit={selectedUnit} tense="projected" />
+          )}
+        </article>
+      )}
+
+      {attribution && <p className="desk-stage-source">{attribution}</p>}
+    </section>
+  );
+}
+
+/**
+ * Persistent live Projection Stage for the Campaign Desk.
+ *
+ * Renders:
+ * - District modes (when `state.districtResults` produces an atlas model):
+ *   projected `AtlasSeatBar`, Winner / Party share / Lead chips, optional
+ *   detail-level toggle, compact embedded `AtlasMapStage`, and inline projected
+ *   unit preview drawer (with close button and Esc).
+ * - National-PR or missing `districtResults` fallback:
+ *   `ParliamentChart` hemicycle, 100%-scale vote/seat bar with majority tick,
+ *   leader / player / turnout summary stats, and optional chart buttons via
+ *   `onOpenGraph`.
+ * - Empty polling state when `state.pollResults` is empty.
+ */
+export default function CampaignStage({
+  state,
+  onOpenGraph,
+  mapMode,
+  onMapModeChange,
+  mapPartyKey,
+  onMapPartyKeyChange,
+  highlightPartyKey,
+  onHighlightPartyKeyChange,
+  className,
+}: CampaignStageProps) {
+  const isDark = useHtmlDarkTheme();
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const model = useMemo(() => {
+    if (!state.districtResults) return null;
+    return buildAtlasModel(stateRef.current);
+    // Recompute only when fields read by buildAtlasModel change (not on news/tab updates).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    state.country,
+    state.districtResults,
+    state.candidates,
+    state.pollResults,
+    state.countryData,
+    state.campaignTerm,
+    state.previousElection,
+    state.initialPollResults,
+    state.coalitionState,
+  ]);
+
+  if (!state.pollResults.length) {
+    const modeLabel = ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
+    return (
+      <section
+        className={`desk-stage${className ? ` ${className}` : ''}`}
+        aria-label="Projection stage"
+      >
+        <div className="desk-stage-head">
+          <h2 className="desk-stage-title">Projected seats · {modeLabel}</h2>
+          <span className="desk-stage-poll-pill">Awaiting poll</span>
+        </div>
+        <div className="desk-stage-empty">
+          <p className="desk-stage-empty-title">No polling projection yet</p>
+          <p className="desk-stage-empty-text">
+            Launch the campaign to view live standings and projected seats here.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  if (model) {
+    return (
+      <DistrictStageContent
+        model={model}
+        isDark={isDark}
+        mapMode={mapMode}
+        onMapModeChange={onMapModeChange}
+        mapPartyKey={mapPartyKey}
+        onMapPartyKeyChange={onMapPartyKeyChange}
+        highlightPartyKey={highlightPartyKey}
+        onHighlightPartyKeyChange={onHighlightPartyKeyChange}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <NationalPrFallback state={state} onOpenGraph={onOpenGraph} className={className} />
+  );
+}
