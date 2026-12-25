@@ -1,7 +1,18 @@
 # Results Day Reveal — "Declaration Night" Design Proposal
 
-**Status:** Design proposal only. No application source files changed.
-**Scope:** Arrival reveal animation on the Results Atlas (`src/components/AtlasResultsView.tsx`) and optional follow-on for `src/components/PresidentialResultsView.tsx`. Embedded `CampaignStage` (`variant="desk"`) stays untouched and static.
+**Status:** Implemented in 5.10.0. The presidential regional-map follow-on (Phase 3) remains future work.
+**Scope:** Arrival reveal on the Results Atlas (`src/components/AtlasResultsView.tsx`). Embedded `CampaignStage` (`variant="desk"`) stays untouched and static.
+
+### Implemented decisions (5.10.0)
+
+- **Pacing:** 0.35s undeclared-paper beat, accelerating safe-seat avalanche, decelerating close-race finale, then a 380ms settle. UK 650 seats lands at ~6.75s and settles at ~7.14s; France 577 at ~6.26s; small chambers and PR region waves finish in ~3.1–3.5s including settle.
+- **Worth a look:** held until settled with a quiet `Revealing notable races…` placeholder so the closest race is never spoiled.
+- **Inspecting an undeclared seat:** clicking, searching or arrow-selecting it reveals just that seat and opens its card; the rest of the declaration continues. Tooltips say `Awaiting declaration` and reveal no result. In district-PR countries a region’s seats are still counted when that region’s wave lands.
+- **Replay:** quiet `Replay declaration` control in the Map tab only, never in the header or other tabs. Hidden under reduced motion.
+- **Skip:** header `Skip` button and `Esc` (after closing any open search, legend or detail card). Switching tab, changing detail level, highlighting a party or using the primary action also settles cleanly; hiding the tab settles immediately.
+- **Session guard:** the settled election fingerprint is stored in `sessionStorage`; reloads, returning from coalition talks and remounts after settlement land on the final map.
+- **Accessibility:** reduced motion skips the reveal and hides Replay; three `aria-live` milestones (start, majority reached, final result); the live seat bar exposes declared-seat totals; focus moves to the map if Skip disappears while focused.
+- **Implementation:** reveal plan and timing in `src/lib/atlasReveal.ts`; rAF CSS-class scheduler, on-demand reveal and finale pulse in `src/components/atlas/AtlasMapStage.tsx`; live seat bar in `src/components/atlas/AtlasSeatBar.tsx`; ephemeral state, live counter/footer, replay, skip and session guard in `src/components/AtlasResultsView.tsx`; undeclared/declare/pulse tokens and motion in `src/app/atlas.css`. No `GameState` or save-schema changes.
 
 ---
 

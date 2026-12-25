@@ -10,6 +10,15 @@ import {
   type AtlasDetailLevel,
   type AtlasTab,
 } from '@/lib/resultsAtlas';
+import {
+  buildAtlasRevealPlan,
+  electionRevealKey,
+  EMPTY_REVEAL_PROGRESS,
+  hasSeenReveal,
+  markRevealSeen,
+  prefersReducedMotion,
+  type AtlasRevealProgress,
+} from '@/lib/atlasReveal';
 import AtlasSeatBar from './atlas/AtlasSeatBar';
 import AtlasMapStage from './atlas/AtlasMapStage';
 import AtlasTabsContent from './atlas/AtlasTabsContent';
@@ -49,6 +58,29 @@ export default function AtlasResultsView() {
   const isDark = useHtmlDarkTheme();
 
   const model = useMemo(() => buildAtlasModel(state), [state]);
+  const revealPlan = useMemo(() => (model ? buildAtlasRevealPlan(model) : null), [model]);
+  const electionKey = useMemo(() => (model ? electionRevealKey(state, model) : ''), [state, model]);
+  const reducedMotion = useMemo(() => prefersReducedMotion(), []);
+
+  // Declaration Night is ephemeral presentation state: a fresh election plays
+  // once per browser session; returning from coalition talks or reloading after
+  // settling lands directly on final results.
+  const [reveal, setReveal] = useState<{ active: boolean; run: number }>(() => {
+    const autoPlay = !!model
+      && !!revealPlan
+      && !prefersReducedMotion()
+      && state.coalitionState?.negotiationPhase !== 'complete'
+      && !hasSeenReveal(electionKey);
+    return { active: autoPlay, run: autoPlay ? 1 : 0 };
+  });
+  const revealActive = reveal.active;
+  const revealActiveRef = useRef(revealActive);
+  revealActiveRef.current = revealActive;
+  const [revealProgress, setRevealProgress] = useState<AtlasRevealProgress>(EMPTY_REVEAL_PROGRESS);
+  const [revealNow, setRevealNow] = useState<{ districtId: string; token: number } | null>(null);
+  const revealNowTokenRef = useRef(0);
+  const [revealAnnouncement, setRevealAnnouncement] = useState('');
+  const majorityAnnouncedRef = useRef(false);
 
   const [tab, setTab] = useState<AtlasTab>('map');
   const [mode, setMode] = useState<AtlasColorMode>('winner');
@@ -73,6 +105,91 @@ export default function AtlasResultsView() {
   const expandBtnRef = useRef<HTMLButtonElement>(null);
   const tabRefs = useRef<Partial<Record<AtlasTab, HTMLButtonElement | null>>>({});
 
+  // If Skip disappeared under keyboard focus as the reveal settled, land focus
+  // on the map rather than dropping it to <body>.
+  const prevRevealActiveRef = useRef(revealActive);
+  useEffect(() => {
+    const wasActive = prevRevealActiveRef.current;
+    prevRevealActiveRef.current = revealActive;
+    if (!wasActive || revealActive || typeof document === 'undefined') return;
+    const active = document.activeElement;
+    if (!active || active === document.body) setFocusMapToken(token => token + 1);
+  }, [revealActive]);
+
+  const finishReveal = useCallback(() => {
+    if (!revealActiveRef.current) return;
+    revealActiveRef.current = false;
+    setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
+    if (!model) return;
+    const seats: Record<string, number> = {};
+    for (const party of model.seatParties) seats[party.key] = party.seats;
+    setRevealProgress({
+      seats,
+      declaredSeatTotal: model.totalSeats,
+      declaredCount: model.districts.filter(district => district.hasResult).length,
+    });
+    if (electionKey) markRevealSeen(electionKey);
+    const coalitionDone = state.coalitionState?.negotiationPhase === 'complete';
+    const top = model.seatParties[0];
+    const summary = coalitionDone
+      ? 'A coalition has been formed.'
+      : top && top.seats >= model.majoritySeats
+        ? `${top.party} has a majority with ${top.seats} of ${model.totalSeats} seats.`
+        : 'No party has a majority; coalition talks are needed.';
+    setRevealAnnouncement(`All ${model.totalSeats} ${model.unitWords.district.many} declared. ${summary}`);
+  }, [model, electionKey, state.coalitionState?.negotiationPhase]);
+
+  const handleRevealProgress = useCallback((progress: AtlasRevealProgress) => {
+    setRevealProgress(progress);
+  }, []);
+
+  const handleSkipReveal = useCallback(() => {
+    if (!revealActiveRef.current) return;
+    finishReveal();
+    setFocusMapToken(token => token + 1);
+  }, [finishReveal]);
+
+  const handleReplayReveal = useCallback(() => {
+    if (!model || !revealPlan || reducedMotion || revealActiveRef.current) return;
+    setSelectedId(null);
+    setDetail('district');
+    setHighlightPartyKey(null);
+    setRevealNow(null);
+    setRevealProgress(EMPTY_REVEAL_PROGRESS);
+    majorityAnnouncedRef.current = false;
+    revealActiveRef.current = true;
+    setReveal(prev => ({ active: true, run: prev.run + 1 }));
+    setFocusMapToken(token => token + 1);
+  }, [model, revealPlan, reducedMotion]);
+
+  // Three accessible milestones only: start, majority reached, final result.
+  useEffect(() => {
+    if (!revealActive || !model) return;
+    majorityAnnouncedRef.current = false;
+    setRevealAnnouncement(`Declaring results for ${model.countryTitle}, ${model.totalSeats} ${model.unitWords.district.many}.`);
+  }, [revealActive, reveal.run, model]);
+
+  useEffect(() => {
+    if (!revealActive || !model || majorityAnnouncedRef.current) return;
+    const majorityParty = model.seatParties.find(
+      party => (revealProgress.seats[party.key] ?? 0) >= model.majoritySeats,
+    );
+    if (!majorityParty) return;
+    majorityAnnouncedRef.current = true;
+    setRevealAnnouncement(`${majorityParty.party} reaches ${model.majoritySeats} seats, securing a majority.`);
+  }, [revealActive, revealProgress, model]);
+
+  // A hidden tab completes immediately rather than finishing stale timers later.
+  useEffect(() => {
+    if (!revealActive) return;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') finishReveal();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    if (document.visibilityState === 'hidden') finishReveal();
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [revealActive, finishReveal]);
+
   // Resolve active party key cleanly if roster changes.
   const activePartyKey = useMemo(() => {
     if (!model) return null;
@@ -86,8 +203,9 @@ export default function AtlasResultsView() {
   }, [model, highlightPartyKey]);
 
   const handleToggleHighlightParty = useCallback((key: string) => {
+    if (revealActiveRef.current) finishReveal();
     setHighlightPartyKey(prev => (prev === key ? null : key));
-  }, []);
+  }, [finishReveal]);
 
   // Guard detail level against countries with fewer levels.
   const activeDetail: AtlasDetailLevel = useMemo(() => {
@@ -122,6 +240,19 @@ export default function AtlasResultsView() {
       if (!model) return;
       const targetLevel = opts?.detail && model.levels.includes(opts.detail) ? opts.detail : activeDetail;
       if (!unitById(model, targetLevel, id)) return;
+      if (revealActiveRef.current) {
+        if (targetLevel === 'district' && activeDetail === 'district') {
+          // Inspecting an undeclared seat reveals just that seat, not the whole map.
+          const target = unitById(model, 'district', id);
+          if (target?.hasResult) {
+            revealNowTokenRef.current += 1;
+            setRevealNow({ districtId: id, token: revealNowTokenRef.current });
+          }
+        } else {
+          // Region/nation inspection needs aggregate fills that are already settled.
+          finishReveal();
+        }
+      }
       if (targetLevel !== activeDetail) {
         setDetail(targetLevel);
       }
@@ -139,7 +270,7 @@ export default function AtlasResultsView() {
         setFocusHeadingToken(t => t + 1);
       }
     },
-    [model, activeDetail],
+    [model, activeDetail, finishReveal],
   );
 
   const handleClearSelection = useCallback((focusMap = false) => {
@@ -150,6 +281,7 @@ export default function AtlasResultsView() {
   const handleDetailChange = useCallback(
     (nextLevel: AtlasDetailLevel) => {
       if (!model || !model.levels.includes(nextLevel) || nextLevel === activeDetail) return;
+      if (revealActiveRef.current) finishReveal();
       setDetail(nextLevel);
       if (selectedId) {
         if (activeDetail === 'district' && nextLevel !== 'district') {
@@ -161,13 +293,14 @@ export default function AtlasResultsView() {
         }
       }
     },
-    [model, activeDetail, selectedId],
+    [model, activeDetail, selectedId, finishReveal],
   );
 
   const handleTabChange = useCallback((nextTab: AtlasTab) => {
+    if (revealActiveRef.current) finishReveal();
     setTab(nextTab);
     setSelectedId(null);
-  }, []);
+  }, [finishReveal]);
 
   const handleTabKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLElement>) => {
@@ -179,12 +312,13 @@ export default function AtlasResultsView() {
       else if (event.key === 'End') nextIdx = TABS.length - 1;
       if (nextIdx === -1) return;
       event.preventDefault();
+      if (revealActiveRef.current) finishReveal();
       const next = TABS[nextIdx].id;
       setTab(next);
       setSelectedId(null);
       requestAnimationFrame(() => tabRefs.current[next]?.focus());
     },
-    [tab],
+    [tab, finishReveal],
   );
 
   const handleToggleLabels = useCallback(() => {
@@ -193,9 +327,10 @@ export default function AtlasResultsView() {
 
   const handlePrimaryAction = useCallback(() => {
     if (!model) return;
+    if (revealActiveRef.current) finishReveal();
     if (model.needsTalks) actions.startCoalitionFormation();
     else actions.continueCampaign();
-  }, [model, actions]);
+  }, [model, actions, finishReveal]);
 
   if (!model || !state.pollResults.length) {
     return (
@@ -224,14 +359,33 @@ export default function AtlasResultsView() {
   const topSeatParty = model.seatParties[0];
   const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
 
-  const footDotColour = coalition
-    ? coalition.coalitionPartners[0]?.colour ?? '#64748b'
-    : topSeatParty?.colour ?? '#64748b';
-  const footStatusText = coalition
+  const settledFootStatusText = coalition
     ? `Coalition formed · ${coalitionSeats} of ${model.totalSeats} seats (${coalition.currentCoalitionPercentage.toFixed(0)}%)`
     : hasMajority
       ? `${topSeatParty.party} has a majority · ${topSeatParty.seats} of ${model.totalSeats} seats`
       : 'No party has a majority · coalition talks needed';
+
+  const revealMajorityParty = model.seatParties.find(
+    party => (revealProgress.seats[party.key] ?? 0) >= model.majoritySeats,
+  );
+  const declaredLeader = model.seatParties
+    .map(party => ({ party, seats: revealProgress.seats[party.key] ?? 0 }))
+    .filter(entry => entry.seats > 0)
+    .sort((a, b) => b.seats - a.seats)[0]?.party;
+  const revealDeclared = revealProgress.declaredSeatTotal;
+
+  const footDotColour = revealActive
+    ? declaredLeader?.colour ?? 'var(--ink-3)'
+    : coalition
+      ? coalition.coalitionPartners[0]?.colour ?? '#64748b'
+      : topSeatParty?.colour ?? '#64748b';
+  const footStatusText = revealActive
+    ? revealDeclared >= model.totalSeats
+      ? `All ${model.totalSeats} seats declared`
+      : revealMajorityParty
+        ? `${revealMajorityParty.party} reaches ${model.majoritySeats} seats · declaring remaining seats`
+        : `Declaring results · ${revealDeclared} of ${model.totalSeats} seats in`
+    : settledFootStatusText;
 
   const modeLabel = ELECTION_MODE_LABELS[model.mode];
   const dateLabel = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
@@ -278,7 +432,21 @@ export default function AtlasResultsView() {
           <span>{dateLabel}</span>
           {state.snapElection && <span className="atlas-badge">Snap election</span>}
         </p>
-        <AtlasSeatBar model={model} />
+        {revealActive && (
+          <div className="atlas-reveal-bar">
+            <span className="atlas-reveal-count">
+              <strong>{revealDeclared}</strong> of {model.totalSeats} declared
+            </span>
+            <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
+              Skip
+            </button>
+          </div>
+        )}
+        <AtlasSeatBar
+          model={model}
+          declaredCounts={revealActive ? revealProgress.seats : undefined}
+          declaredTotal={revealActive ? revealProgress.declaredSeatTotal : undefined}
+        />
       </header>
 
       {/* 2. Map stage */}
@@ -297,6 +465,13 @@ export default function AtlasResultsView() {
         onClearSelection={handleClearSelection}
         onToggleLabels={handleToggleLabels}
         onToggleHighlightParty={handleToggleHighlightParty}
+        revealPlan={revealPlan}
+        revealRun={reveal.run}
+        revealActive={revealActive}
+        revealNow={revealNow}
+        onRevealProgress={handleRevealProgress}
+        onRevealComplete={finishReveal}
+        onSkipReveal={handleSkipReveal}
       />
 
       {/* 3. Tabs */}
@@ -332,6 +507,9 @@ export default function AtlasResultsView() {
             detail={activeDetail}
             showLabels={showLabels}
             selectedId={selectedId}
+            revealActive={revealActive}
+            canReplayReveal={!!revealPlan && !reducedMotion}
+            onReplayReveal={handleReplayReveal}
             onModeChange={setMode}
             onPartyChange={setPartyKey}
             onToggleHighlightParty={handleToggleHighlightParty}
@@ -385,6 +563,8 @@ export default function AtlasResultsView() {
           </button>
         </div>
       </footer>
+
+      <div className="atlas-sr-only" aria-live="polite" aria-atomic="true">{revealAnnouncement}</div>
 
       <PollingGraphModal
         open={!!graphView}

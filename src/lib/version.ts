@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '5.10.0',
+    date: '2026-12-25',
+    changes: [
+      'Election results now open as Declaration Night: the map starts on undeclared paper, safe seats declare first in an accelerating avalanche and the closest races land last, with the UK seat map taking about 7 seconds and the seat bar counting up live.',
+      'A header counter and Skip button follow the declaration; Escape skips after closing open layers, and switching tabs, detail levels or highlights settles the map cleanly.',
+      'Click, search or arrow-select an undeclared seat to reveal just that seat and open its card; its tooltip says “Awaiting declaration” instead of spoiling the result.',
+      'Worth a look stays behind a quiet placeholder until the map settles, and Replay declaration sits in the Map tab only.',
+      'District proportional chambers declare by region wave rather than pretending planning areas are separate counts, reduced-motion players land on the final map, and returning from coalition talks or remounting after settlement skips the replay.',
+    ],
+  },
+  {
     version: '5.9.1',
     date: '2026-12-25',
     changes: [

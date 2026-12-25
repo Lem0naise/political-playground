@@ -2,10 +2,14 @@ import { contrastWithPaperText, type AtlasModel } from '@/lib/resultsAtlas';
 
 interface AtlasSeatBarProps {
   model: AtlasModel;
+  /** Live Declaration Night counts. Omit to render the settled final bar. */
+  declaredCounts?: Record<string, number>;
+  declaredTotal?: number;
 }
 
-export default function AtlasSeatBar({ model }: AtlasSeatBarProps) {
+export default function AtlasSeatBar({ model, declaredCounts, declaredTotal }: AtlasSeatBarProps) {
   const { seatParties, totalSeats, majoritySeats } = model;
+  const live = declaredCounts !== undefined && declaredTotal !== undefined;
 
   const seatSwingText = (party: AtlasModel['seatParties'][number]) => {
     if (!model.previousElection) return '';
@@ -15,16 +19,29 @@ export default function AtlasSeatBar({ model }: AtlasSeatBarProps) {
     return change === 0 ? ' · no seat change' : ` · ${change > 0 ? '+' : '−'}${Math.abs(change)} vs last election`;
   };
 
-  const ariaSummary = seatParties.length
+  const settledAria = seatParties.length
     ? `Seats by party: ${seatParties.map(p => `${p.party} ${p.seats}${seatSwingText(p)}`).join(', ')}. ${majoritySeats} of ${totalSeats} seats for a majority.`
     : `No seats recorded yet. ${majoritySeats} of ${totalSeats} seats for a majority.`;
+  const liveDeclared = live ? Math.max(0, Math.min(totalSeats, Math.round(declaredTotal ?? 0))) : totalSeats;
+  const ariaSummary = live
+    ? `Declaring results: ${liveDeclared} of ${totalSeats} seats declared. ${majoritySeats} of ${totalSeats} seats for a majority.`
+    : settledAria;
+
+  const segments = live
+    ? seatParties.flatMap(party => {
+        const seats = Math.max(0, Math.round(declaredCounts?.[party.key] ?? 0));
+        return seats > 0 ? [{ party, seats }] : [];
+      })
+    : seatParties.map(party => ({ party, seats: party.seats }));
+  const remaining = live ? Math.max(0, totalSeats - liveDeclared) : 0;
+  const remainingPct = totalSeats > 0 ? (remaining / totalSeats) * 100 : 0;
 
   return (
     <>
-      <div className="atlas-seatbar" role="img" aria-label={ariaSummary}>
-        {seatParties.map(party => {
-          const pct = totalSeats > 0 ? (party.seats / totalSeats) * 100 : 0;
-          const label = String(party.seats);
+      <div className={`atlas-seatbar${live ? ' is-live' : ''}`} role="img" aria-label={ariaSummary}>
+        {segments.map(({ party, seats }) => {
+          const pct = totalSeats > 0 ? (seats / totalSeats) * 100 : 0;
+          const label = String(seats);
           const contrast = contrastWithPaperText(party.colour);
           const showLabel = pct >= label.length * 1.7 + 2.6 && contrast.ratio >= 4.5;
           return (
@@ -36,12 +53,23 @@ export default function AtlasSeatBar({ model }: AtlasSeatBarProps) {
                 backgroundColor: party.colour,
                 color: contrast.color,
               }}
-              title={`${party.party}: ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}${seatSwingText(party)}`}
+              title={
+                live
+                  ? `${party.party}: ${seats} ${seats === 1 ? 'seat' : 'seats'} declared`
+                  : `${party.party}: ${seats} ${seats === 1 ? 'seat' : 'seats'}${seatSwingText(party)}`
+              }
             >
               {showLabel ? label : null}
             </span>
           );
         })}
+        {live && remaining > 0 && (
+          <span
+            className="atlas-seat-rest"
+            style={{ width: `${remainingPct}%` }}
+            title={`${remaining} ${remaining === 1 ? 'seat' : 'seats'} awaiting declaration`}
+          />
+        )}
         <span className="atlas-seat-tick" aria-hidden="true" />
       </div>
       <p className="atlas-majority">

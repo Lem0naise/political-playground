@@ -1,0 +1,232 @@
+import type { GameState } from '@/types/game';
+import type { AtlasAggregateUnit, AtlasDistrictUnit, AtlasModel } from '@/lib/resultsAtlas';
+
+export interface AtlasRevealProgress {
+  /** Seats declared so far, keyed by party key (candidate id string). */
+  seats: Record<string, number>;
+  /** Total seats declared so far. */
+  declaredSeatTotal: number;
+  /** Number of district polygons declared so far (for PR waves this counts members). */
+  declaredCount: number;
+}
+
+export interface AtlasRevealStep {
+  id: string;
+  /** District IDs whose map paths flip at this declaration. */
+  districtIds: string[];
+  /** Seats won in this declaration, keyed by party key. */
+  seats: Record<string, number>;
+  seatsCount: number;
+  /** ms after the reveal starts (includes the opening suspense beat). */
+  atMs: number;
+}
+
+export interface AtlasRevealPlan {
+  steps: AtlasRevealStep[];
+  /** Timestamp of the last declaration (ms from start). */
+  totalMs: number;
+  totalSeats: number;
+  /** Every district path ID initially rendered as undeclared, in reveal order. */
+  districtOrder: string[];
+}
+
+export const EMPTY_REVEAL_PROGRESS: AtlasRevealProgress = Object.freeze({
+  seats: {},
+  declaredSeatTotal: 0,
+  declaredCount: 0,
+});
+
+const REVEAL_STORAGE_KEY = 'atlas-revealed-elections';
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function electionRevealKey(state: GameState, model: AtlasModel): string {
+  return [
+    state.country,
+    state.campaignType ?? 'parliamentary',
+    state.campaignTerm ?? 1,
+    state.completedCampaignWeeks ?? 0,
+    state.currentPoll,
+    model.mode,
+    model.totalSeats,
+    model.seatParties.map(party => `${party.key}:${party.seats}`).join(','),
+  ].join('|');
+}
+
+function readSeenKeys(): string[] {
+  try {
+    const raw = window.sessionStorage.getItem(REVEAL_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function hasSeenReveal(key: string): boolean {
+  if (typeof window === 'undefined') return false;
+  return readSeenKeys().includes(key);
+}
+
+export function markRevealSeen(key: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const keys = readSeenKeys().filter(entry => entry !== key);
+    keys.push(key);
+    window.sessionStorage.setItem(REVEAL_STORAGE_KEY, JSON.stringify(keys.slice(-20)));
+  } catch {
+    // Restricted storage simply means the reveal can play again next visit.
+  }
+}
+
+function revealTimes(count: number): number[] {
+  if (count <= 0) return [];
+  if (count >= 150) {
+    // Large chambers: short suspense beat, accelerating safe-seat avalanche,
+    // then a decelerating close-margin finale. UK 650 lands at ~6.75s.
+    const scale = count / 650;
+    const openCount = Math.max(1, Math.round(count * 0.12));
+    const closeCount = Math.max(1, Math.round(count * 0.09));
+    const midCount = Math.max(0, count - openCount - closeCount);
+    const beat = 350;
+    const openMs = 1000;
+    const midMs = 3300 * scale;
+    const closeMs = 2100 * Math.sqrt(scale);
+    const times: number[] = [];
+    for (let i = 0; i < openCount; i++) {
+      times.push(beat + openMs * ((i + 1) / openCount));
+    }
+    for (let i = 0; i < midCount; i++) {
+      times.push(beat + openMs + midMs * ((i + 1) / midCount));
+    }
+    for (let i = 0; i < closeCount; i++) {
+      const u = (i + 1) / closeCount;
+      times.push(beat + openMs + midMs + closeMs * u * u);
+    }
+    return times;
+  }
+  // Small chambers and PR region waves: legible, quick drops.
+  const step = count <= 8 ? 550 : count <= 12 ? 250 : count <= 15 ? 200 : 250;
+  return Array.from({ length: count }, (_, index) => 350 + step * (index + 1));
+}
+
+interface RevealEntity {
+  id: string;
+  districtIds: string[];
+  seats: Record<string, number>;
+  seatsCount: number;
+  lead: number;
+  weight: number;
+  name: string;
+}
+
+function cleanSeats(raw: Record<string, number>): { seats: Record<string, number>; total: number } {
+  const seats: Record<string, number> = {};
+  let total = 0;
+  for (const [key, value] of Object.entries(raw)) {
+    const count = Math.max(0, Math.round(value));
+    if (count > 0) {
+      seats[key] = count;
+      total += count;
+    }
+  }
+  return { seats, total };
+}
+
+function fpEntity(district: AtlasDistrictUnit): RevealEntity | null {
+  if (!district.hasResult || !district.winnerId) return null;
+  const seats = { [district.winnerId]: 1 };
+  return {
+    id: district.id,
+    districtIds: [district.id],
+    seats,
+    seatsCount: 1,
+    lead: district.lead,
+    weight: district.weight,
+    name: district.name,
+  };
+}
+
+function prRegionEntity(region: AtlasAggregateUnit): RevealEntity | null {
+  if (!region.hasResult || region.totalSeats <= 0) return null;
+  const memberIds = region.members.filter(member => member.hasResult).map(member => member.id);
+  if (!memberIds.length) return null;
+  const { seats, total } = cleanSeats(region.seats);
+  if (total <= 0) return null;
+  return {
+    id: region.id,
+    districtIds: memberIds,
+    seats,
+    seatsCount: total,
+    lead: region.lead,
+    weight: region.totalSeats,
+    name: region.name,
+  };
+}
+
+function prDistrictEntity(district: AtlasDistrictUnit): RevealEntity | null {
+  if (!district.hasResult) return null;
+  const rawSeats = district.groupSeats ?? (district.winnerId ? { [district.winnerId]: 1 } : {});
+  const { seats, total } = cleanSeats(rawSeats);
+  if (total <= 0) return null;
+  return {
+    id: district.id,
+    districtIds: [district.id],
+    seats,
+    seatsCount: total,
+    lead: district.lead,
+    weight: total,
+    name: district.name,
+  };
+}
+
+/**
+ * Build the Declaration Night reveal order from final results.
+ *
+ * FPTP declares individual districts, widest margin first. District-PR
+ * declares whole groups/regions as one wave so seats are never attributed to
+ * planning areas as if they were separate FPTP constituencies.
+ */
+export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null {
+  let entities: RevealEntity[];
+  if (model.isFptp) {
+    entities = model.districts.map(fpEntity).filter((entity): entity is RevealEntity => !!entity);
+  } else {
+    const regionEntities = model.regions
+      .map(prRegionEntity)
+      .filter((entity): entity is RevealEntity => !!entity);
+    if (regionEntities.length >= 2) {
+      entities = regionEntities;
+    } else {
+      entities = model.districts
+        .map(prDistrictEntity)
+        .filter((entity): entity is RevealEntity => !!entity);
+    }
+  }
+  if (!entities.length) return null;
+  entities.sort((a, b) =>
+    b.lead - a.lead
+    || b.weight - a.weight
+    || a.name.localeCompare(b.name)
+    || a.id.localeCompare(b.id));
+
+  const times = revealTimes(entities.length);
+  const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+    id: entity.id,
+    districtIds: entity.districtIds,
+    seats: entity.seats,
+    seatsCount: entity.seatsCount,
+    atMs: times[index],
+  }));
+  const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+  return {
+    steps,
+    totalMs: times[times.length - 1] ?? 0,
+    totalSeats: model.totalSeats || fallbackTotal,
+    districtOrder: steps.flatMap(step => step.districtIds),
+  };
+}

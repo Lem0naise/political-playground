@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { AtlasRevealPlan, AtlasRevealProgress } from '@/lib/atlasReveal';
 import {
   clamp,
   computeShareScale,
@@ -105,6 +106,17 @@ interface AtlasMapStageProps {
   as?: 'main' | 'section';
   /** Copy tense for tooltips and live announcements. Defaults to 'final' for 'atlas' and 'projected' for 'desk'. */
   tense?: 'final' | 'projected';
+  /** Declaration Night reveal plan. Omit for static maps, including the Campaign Desk stage. */
+  revealPlan?: AtlasRevealPlan | null;
+  /** Incrementing token identifying the current reveal run. */
+  revealRun?: number;
+  /** Whether the current reveal run should play. */
+  revealActive?: boolean;
+  /** A district polygon to flip immediately when clicked or selected while awaiting declaration. */
+  revealNow?: { districtId: string; token: number } | null;
+  onRevealProgress?: (progress: AtlasRevealProgress) => void;
+  onRevealComplete?: () => void;
+  onSkipReveal?: () => void;
 }
 
 function prefersReducedMotion(): boolean {
@@ -122,7 +134,9 @@ function buildTooltipContent(
   partyKey: string | null,
   model: AtlasModel,
   tense: 'final' | 'projected',
+  undeclared = false,
 ): { title: string; sub: string } {
+  if (undeclared) return { title: unit.name, sub: 'Awaiting declaration' };
   const isProjected = tense === 'projected';
   if (!unit.hasResult) {
     return { title: unit.name, sub: isProjected ? 'No projection recorded' : 'No result recorded' };
@@ -206,8 +220,16 @@ export default function AtlasMapStage({
   variant = 'atlas',
   as,
   tense,
+  revealPlan = null,
+  revealRun = 0,
+  revealActive = false,
+  revealNow = null,
+  onRevealProgress,
+  onRevealComplete,
+  onSkipReveal,
 }: AtlasMapStageProps) {
   const isDesk = variant === 'desk';
+  const isRevealing = !!revealActive && !!revealRun && !!revealPlan && detail === 'district';
   const RootTag = as ?? (isDesk ? 'section' : 'main');
   const effectiveTense: 'final' | 'projected' = tense ?? (isDesk ? 'projected' : 'final');
 
@@ -215,10 +237,15 @@ export default function AtlasMapStage({
   const svgRef = useRef<SVGSVGElement>(null);
   const patternRef = useRef<SVGPatternElement>(null);
   const hoverLineRef = useRef<SVGPathElement>(null);
+  const pulseRef = useRef<SVGPathElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const revealControllerRef = useRef<{ revealDistrict: (districtId: string) => void } | null>(null);
+  const revealCallbacksRef = useRef({ onRevealProgress, onRevealComplete });
+  revealCallbacksRef.current = { onRevealProgress, onRevealComplete };
+  const lastRevealNowTokenRef = useRef(0);
 
   const viewRef = useRef<ViewState | null>(null);
   const fitRef = useRef<ViewState | null>(null);
@@ -513,6 +540,189 @@ export default function AtlasMapStage({
     if (tooltipRef.current) tooltipRef.current.hidden = true;
   }, []);
 
+  // Declaration Night: one rAF loop toggles precomputed paths by class, so
+  // 650 SVG districts never go through React reconciliation on each tick.
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const clearRevealDom = () => {
+      svg.classList.remove('is-revealing');
+      svg
+        .querySelectorAll<SVGPathElement>('.atlas-shapes .atlas-shape.is-undeclared, .atlas-shapes .atlas-shape.is-just-declared')
+        .forEach(path => path.classList.remove('is-undeclared', 'is-just-declared'));
+      const pulse = pulseRef.current;
+      if (pulse) {
+        pulse.classList.remove('is-pulsing');
+        pulse.setAttribute('d', '');
+      }
+    };
+
+    if (!revealActive || !revealRun || !revealPlan || detail !== 'district') {
+      revealControllerRef.current = null;
+      clearRevealDom();
+      return;
+    }
+
+    const plan = revealPlan;
+    const pathsById = new Map<string, SVGPathElement[]>();
+    svg.querySelectorAll<SVGPathElement>('.atlas-shapes .atlas-shape[data-id]').forEach(path => {
+      const id = path.getAttribute('data-id');
+      if (!id) return;
+      const list = pathsById.get(id) ?? [];
+      list.push(path);
+      pathsById.set(id, list);
+    });
+    if (!pathsById.size) {
+      revealControllerRef.current = null;
+      return;
+    }
+
+    svg.classList.add('is-revealing');
+    for (const paths of pathsById.values()) {
+      for (const path of paths) path.classList.remove('is-just-declared');
+    }
+    const queuedIds = new Set(plan.districtOrder);
+    for (const [id, paths] of pathsById) {
+      const undeclared = queuedIds.has(id);
+      for (const path of paths) {
+        if (undeclared) path.classList.add('is-undeclared');
+        else path.classList.remove('is-undeclared');
+      }
+    }
+
+    const counts: Record<string, number> = {};
+    let declaredSeats = 0;
+    let declaredCount = 0;
+    let lastProgressAt = -Infinity;
+    const declaredDistricts = new Set<string>();
+    const awardedSteps = new Set<number>();
+    const stepIndexByDistrict = new Map<string, number>();
+    plan.steps.forEach((step, index) => {
+      for (const id of step.districtIds) stepIndexByDistrict.set(id, index);
+    });
+    const lastIndex = plan.steps.length - 1;
+    let finalePulsed = false;
+
+    const flushProgress = (force = false) => {
+      const now = performance.now();
+      if (!force && now - lastProgressAt < 90) return;
+      lastProgressAt = now;
+      revealCallbacksRef.current.onRevealProgress?.({
+        seats: { ...counts },
+        declaredSeatTotal: declaredSeats,
+        declaredCount,
+      });
+    };
+
+    const triggerFinalePulse = (stepIndex: number) => {
+      if (finalePulsed) return;
+      finalePulsed = true;
+      const step = plan.steps[stepIndex];
+      const pulse = pulseRef.current;
+      if (!step || !pulse) return;
+      const d = step.districtIds
+        .flatMap(id => pathsById.get(id) ?? [])
+        .map(path => path.getAttribute('d') ?? '')
+        .filter(Boolean)
+        .join(' ');
+      if (!d) return;
+      pulse.setAttribute('d', d);
+      pulse.classList.remove('is-pulsing');
+      void pulse.getBoundingClientRect();
+      pulse.classList.add('is-pulsing');
+    };
+
+    const declareDistrictPath = (id: string): boolean => {
+      if (declaredDistricts.has(id)) return false;
+      declaredDistricts.add(id);
+      declaredCount += 1;
+      const paths = pathsById.get(id);
+      if (paths) {
+        for (const path of paths) {
+          path.classList.remove('is-undeclared');
+          path.classList.add('is-just-declared');
+        }
+      }
+      return true;
+    };
+
+    const awardSeats = (step: typeof plan.steps[number], stepIndex: number): boolean => {
+      if (awardedSteps.has(stepIndex)) return false;
+      awardedSteps.add(stepIndex);
+      let changed = false;
+      for (const [key, rawSeats] of Object.entries(step.seats)) {
+        const seats = Math.max(0, Math.round(rawSeats));
+        if (!seats) continue;
+        counts[key] = (counts[key] ?? 0) + seats;
+        declaredSeats += seats;
+        changed = true;
+      }
+      return changed;
+    };
+
+    // Clicking or searching an undeclared seat reveals just that polygon. A
+    // single-district step can award its seats immediately; a district-PR
+    // region waits for the region wave so seats are never counted piecemeal.
+    revealControllerRef.current = {
+      revealDistrict: (districtId: string) => {
+        const stepIndex = stepIndexByDistrict.get(districtId);
+        if (stepIndex === undefined || awardedSteps.has(stepIndex)) return;
+        if (!declareDistrictPath(districtId)) return;
+        const step = plan.steps[stepIndex];
+        if (step.districtIds.length === 1) {
+          awardSeats(step, stepIndex);
+          if (stepIndex === lastIndex) triggerFinalePulse(stepIndex);
+        }
+        flushProgress(true);
+      },
+    };
+
+    const startedAt = performance.now();
+    let cursor = 0;
+    let raf = 0;
+    const SETTLE_AFTER_FINALE_MS = 380;
+
+    const tick = (now: number) => {
+      const elapsed = now - startedAt;
+      let changed = false;
+      while (cursor < plan.steps.length && elapsed >= plan.steps[cursor].atMs) {
+        const step = plan.steps[cursor];
+        let stepChanged = false;
+        for (const id of step.districtIds) {
+          if (declareDistrictPath(id)) stepChanged = true;
+        }
+        if (awardSeats(step, cursor)) stepChanged = true;
+        if (cursor === lastIndex) triggerFinalePulse(cursor);
+        if (stepChanged) changed = true;
+        cursor += 1;
+      }
+      if (changed) flushProgress();
+      if (cursor >= plan.steps.length && elapsed >= plan.totalMs + SETTLE_AFTER_FINALE_MS) {
+        flushProgress(true);
+        revealControllerRef.current = null;
+        revealCallbacksRef.current.onRevealComplete?.();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      revealControllerRef.current = null;
+      clearRevealDom();
+    };
+  }, [revealActive, revealRun, revealPlan, detail]);
+
+  // On-demand single-seat request from a click, arrow key or search selection.
+  useLayoutEffect(() => {
+    if (!revealNow || !isRevealing) return;
+    if (lastRevealNowTokenRef.current === revealNow.token) return;
+    lastRevealNowTokenRef.current = revealNow.token;
+    revealControllerRef.current?.revealDistrict(revealNow.districtId);
+  }, [revealNow, isRevealing]);
+
   // Init fit & ResizeObserver.
   useEffect(() => {
     const stage = stageRef.current;
@@ -647,6 +857,11 @@ export default function AtlasMapStage({
         if (selectedId) {
           onClearSelection(true);
           event.stopPropagation();
+          return;
+        }
+        if (isRevealing) {
+          onSkipReveal?.();
+          event.stopPropagation();
         }
         return;
       }
@@ -658,7 +873,7 @@ export default function AtlasMapStage({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen, deskSearchExpanded, isDesk, legendOpen, selectedId, onClearSelection, onToggleLabels]);
+  }, [searchOpen, deskSearchExpanded, isDesk, legendOpen, selectedId, onClearSelection, onToggleLabels, isRevealing, onSkipReveal]);
 
   // Pointer handlers (delegated on SVG — zero per-path React listeners).
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
@@ -721,7 +936,8 @@ export default function AtlasMapStage({
     const tip = tooltipRef.current;
     const stage = stageRef.current;
     if (unit && tip && stage) {
-      const { title, sub } = buildTooltipContent(unit, cm, pk, m, t);
+      const undeclared = !!el && el.classList.contains('is-undeclared');
+      const { title, sub } = buildTooltipContent(unit, cm, pk, m, t, undeclared);
       tip.innerHTML = `<strong>${escapeHtml(title)}</strong><span>${escapeHtml(sub)}</span>`;
       const sr = stage.getBoundingClientRect();
       const x = clamp(event.clientX - sr.left, 110, sr.width - 110);
@@ -743,9 +959,10 @@ export default function AtlasMapStage({
       // ignore if already released
     }
     if (!drag.moved && drag.pressedId) {
+      clearHover();
       onSelectUnit(drag.pressedId, { pan: true });
     }
-  }, [onSelectUnit]);
+  }, [clearHover, onSelectUnit]);
 
   const handlePointerLeave = useCallback(() => {
     if (!dragRef.current) clearHover();
@@ -856,7 +1073,7 @@ export default function AtlasMapStage({
 
       <svg
         ref={svgRef}
-        className={`atlas-map-svg${hasPartyHighlight ? ' has-party-highlight' : ''}`}
+        className={`atlas-map-svg${hasPartyHighlight && !isRevealing ? ' has-party-highlight' : ''}${isRevealing ? ' is-revealing' : ''}`}
         tabIndex={0}
         role="img"
         aria-label={mapAriaLabel}
@@ -892,7 +1109,7 @@ export default function AtlasMapStage({
             isDark={isDark}
           />
         </g>
-        {hasPartyHighlight && highlightParty && (
+        {hasPartyHighlight && highlightParty && !isRevealing && (
           <g className="atlas-highlight-layer" aria-hidden="true">
             <path
               className="atlas-highlight-seats"
@@ -915,6 +1132,7 @@ export default function AtlasMapStage({
               </>
             )
           )}
+          <path ref={pulseRef} className="atlas-reveal-pulse" d="" />
         </g>
         <path ref={hoverLineRef} className="atlas-hoverline" d="" aria-hidden="true" />
       </svg>

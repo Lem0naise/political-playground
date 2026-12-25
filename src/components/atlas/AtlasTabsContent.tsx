@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import type { GameState } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
@@ -29,6 +29,11 @@ interface AtlasTabsContentProps {
   showLabels: boolean;
   selectedId: string | null;
   highlightPartyKey: string | null;
+  /** True while Declaration Night is still revealing the map. */
+  revealActive?: boolean;
+  /** Whether the Map tab should offer Replay once settled. */
+  canReplayReveal?: boolean;
+  onReplayReveal?: () => void;
   onModeChange: (mode: AtlasColorMode) => void;
   onPartyChange: (partyKey: string) => void;
   onToggleHighlightParty: (partyKey: string) => void;
@@ -41,7 +46,7 @@ interface AtlasTabsContentProps {
 
 const pp = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
 
-export default function AtlasTabsContent({
+function AtlasTabsContent({
   state,
   model,
   activeTab,
@@ -51,6 +56,9 @@ export default function AtlasTabsContent({
   showLabels,
   selectedId,
   highlightPartyKey,
+  revealActive = false,
+  canReplayReveal = false,
+  onReplayReveal,
   onModeChange,
   onPartyChange,
   onToggleHighlightParty,
@@ -146,7 +154,18 @@ export default function AtlasTabsContent({
         aria-labelledby="atlas-tab-map"
         hidden={activeTab !== 'map'}
       >
-        <h2 className="atlas-section-label">Colour the map by</h2>
+        <div className="atlas-map-head">
+          <h2 className="atlas-section-label">Colour the map by</h2>
+          {canReplayReveal && !revealActive && onReplayReveal && (
+            <button type="button" className="atlas-replay-btn" onClick={onReplayReveal}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" />
+                <path d="M4 4v4.5h4.5" />
+              </svg>
+              <span>Replay declaration</span>
+            </button>
+          )}
+        </div>
         <div className="atlas-chips" role="group" aria-label="Map colour mode">
           <button type="button" className="atlas-chip" aria-pressed={mode === 'winner'} onClick={() => onModeChange('winner')}>
             Winner
@@ -209,19 +228,23 @@ export default function AtlasTabsContent({
           <>
             <hr className="atlas-rule" />
             <h2 className="atlas-section-label">Worth a look</h2>
-            <div>
-              {model.highlights.map(item => (
-                <button
-                  key={`${item.title}:${item.id}`}
-                  type="button"
-                  className="atlas-look"
-                  onClick={() => onSelectUnit(item.id, { detail: 'district', zoom: true, focusCard: true })}
-                >
-                  <span className="atlas-look-title">{item.title}</span>
-                  <span className="atlas-look-meta">{item.meta}</span>
-                </button>
-              ))}
-            </div>
+            {revealActive ? (
+              <p className="atlas-look-pending">Revealing notable races…</p>
+            ) : (
+              <div>
+                {model.highlights.map(item => (
+                  <button
+                    key={`${item.title}:${item.id}`}
+                    type="button"
+                    className="atlas-look"
+                    onClick={() => onSelectUnit(item.id, { detail: 'district', zoom: true, focusCard: true })}
+                  >
+                    <span className="atlas-look-title">{item.title}</span>
+                    <span className="atlas-look-meta">{item.meta}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         )}
 
@@ -747,3 +770,5 @@ export default function AtlasTabsContent({
     </>
   );
 }
+
+export default memo(AtlasTabsContent);
