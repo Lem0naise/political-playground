@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Candidate } from '@/types/game';
 import { VALUES } from '@/types/game';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 interface ResultRow {
   candidate: Candidate;
@@ -16,21 +15,101 @@ interface Props {
   showLegend?: boolean;
 }
 
-interface Dot {
+interface PartyPath {
+  id: number;
   party: string;
   colour: string;
-  x: number;
-  y: number;
-  r: number;
-  incumbent: boolean;
+  seats: number;
+  percentage: number;
+  d: string;
 }
 
-const CHAMBER_WIDTH = 720;
-const CHAMBER_HEIGHT = 430;
-const CENTRE_X = CHAMBER_WIDTH / 2;
-const BASELINE_Y = 380;
-const INNER_RADIUS = 70;
-const OUTER_RADIUS = 330;
+const W = 300;
+const R = 146;
+const CX = 150;
+const CY = 152;
+
+/** Rows of dots for a hemicycle: the fewest rows that hold every seat. */
+function hemicycleRows(n: number) {
+  const IN = n < 60 ? 0.5 : 0.44;
+  let k = 1;
+  let r: number[] = [];
+  let d = 0.3;
+  let capacity: number[] = [];
+  for (;;) {
+    d = k > 1 ? (1 - IN) / (k - 1) : 0.3;
+    r = Array.from({ length: k }, (_, i) => k > 1 ? IN + i * d : 1);
+    capacity = r.map(x => Math.floor(Math.PI * x / d) + 1);
+    if (capacity.reduce((sum, value) => sum + value, 0) >= n || k > 60) break;
+    k++;
+  }
+  const total = r.reduce((sum, value) => sum + value, 0);
+  const out = r.map(x => Math.floor(n * x / total));
+  let left = n - out.reduce((sum, value) => sum + value, 0);
+  for (let i = k - 1; left > 0; i = (i + k - 1) % k) {
+    out[i]++;
+    left--;
+  }
+  const gap = Math.min(
+    k > 1 ? (1 - IN) / (k - 1) : 0.3,
+    ...r.map((x, i) => out[i] > 1 ? Math.PI * x / (out[i] - 1) : 9),
+  );
+  return { r, out, dot: Math.min(0.42 * gap, 0.06) };
+}
+
+/**
+ * One path per party, with dots filled left to right across rows. Sorting the
+ * dots by angle first and then taking each party's seats in order keeps every
+ * party as one contiguous ideological wedge rather than repeating bands.
+ */
+function dots(P: Array<{ id: number; colour: string; seats: number; percentage: number; party: string }>, n: number): PartyPath[] {
+  const { r, out, dot } = hemicycleRows(n);
+  const k = R / (1 + 2 * dot);
+  const points: Array<[number, number]> = [];
+  for (let i = 0; i < r.length; i++) {
+    for (let j = 0; j < out[i]; j++) {
+      const a = out[i] > 1 ? j / (out[i] - 1) : 0.5;
+      points.push([a, r[i]]);
+    }
+  }
+  points.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let at = 0;
+  const q = dot * k;
+  const f = (value: number) => value.toFixed(2);
+  return P.map(party => {
+    let d = '';
+    for (let j = 0; j < party.seats; j++) {
+      const [a, radius] = points[at++];
+      const t = Math.PI * (1 - a);
+      const x = CX + Math.cos(t) * radius * k;
+      const y = CY - Math.sin(t) * radius * k;
+      d += `M${f(x - q)} ${f(y - q)}a${f(q)} ${f(q)} 0 1 0 ${f(2 * q)} 0a${f(q)} ${f(q)} 0 1 0 ${f(-2 * q)} 0`;
+    }
+    return {
+      ...party,
+      d,
+    };
+  });
+}
+
+/** For very large chambers: one contiguous block per party, as wide as its share. */
+function blocks(P: Array<{ id: number; colour: string; seats: number; percentage: number; party: string }>, n: number): PartyPath[] {
+  let start = 0;
+  const at = (a: number, radius: number) => {
+    const t = Math.PI * (1 - a);
+    return `${(CX + Math.cos(t) * radius).toFixed(2)} ${(CY - Math.sin(t) * radius).toFixed(2)}`;
+  };
+  const inner = R * 0.42;
+  return P.map(party => {
+    const a = start / n;
+    start += party.seats;
+    const b = start / n;
+    return {
+      ...party,
+      d: `M${at(a, R)}A${R} ${R} 0 0 1 ${at(b, R)}L${at(b, inner)}A${inner} ${inner} 0 0 0 ${at(a, inner)}Z`,
+    };
+  });
+}
 
 function dotAllocation(results: ResultRow[]) {
   const hasSeats = results.some(result => result.seats !== undefined);
@@ -59,141 +138,112 @@ function dotAllocation(results: ResultRow[]) {
   return { hasSeats, total, counts };
 }
 
-function allocateRows(totalDots: number, rows: number) {
-  const radii = Array.from({ length: rows }, (_, index) =>
-    INNER_RADIUS + (OUTER_RADIUS - INNER_RADIUS) * (rows === 1 ? 1 : index / (rows - 1)));
-  const weights = radii.map(radius => radius);
-  const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
-  const raw = weights.map(weight => totalDots * weight / weightSum);
-  const counts = raw.map(value => Math.max(1, Math.floor(value)));
-  let assigned = counts.reduce((sum, count) => sum + count, 0);
-  if (assigned > totalDots) {
-    let excess = assigned - totalDots;
-    while (excess > 0) {
-      const index = counts.map((count, i) => ({ count, i })).filter(entry => entry.count > 1)
-        .sort((a, b) => (raw[b.i] - b.count) - (raw[a.i] - a.count))[0];
-      if (!index) break;
-      counts[index.i] -= 1;
-      assigned -= 1;
-      excess -= 1;
-    }
-  } else if (assigned < totalDots) {
-    let remaining = totalDots - assigned;
-    const order = [...raw.keys()].sort((a, b) => (raw[b] - counts[b]) - (raw[a] - counts[a]));
-    let cursor = 0;
-    while (remaining > 0) {
-      const index = order[cursor % order.length];
-      counts[index] += 1;
-      remaining -= 1;
-      cursor += 1;
-    }
-  }
-  return radii.map((radius, index) => ({ radius, count: counts[index] }));
-}
+export default function ParliamentChart({ results, playerResult, showLegend = false }: Props) {
+  const [activeId, setActiveId] = useState<number | null>(null);
 
-export default function ParliamentChart({ results, playerResult, incumbentGovernment, showLegend = false }: Props) {
-  const reducedMotion = useReducedMotion();
+  // Same left/right ordering as the original ideological chart: 70% economic
+  // axis + 30% social axis, with a stable name tie-break.
   const sortedData = useMemo(() => {
     const social = VALUES.indexOf('prog_cons');
     const economic = VALUES.indexOf('soc_cap');
     const position = ({ candidate }: ResultRow) => 0.7 * candidate.vals[economic] + 0.3 * candidate.vals[social];
-    return [...results].sort((a, b) => position(a) - position(b));
+    return [...results].sort((a, b) => position(a) - position(b) || a.candidate.party.localeCompare(b.candidate.party));
   }, [results]);
 
   const allocation = useMemo(() => dotAllocation(sortedData), [sortedData]);
-  const dots = useMemo<Dot[]>(() => {
-    const totalDots = allocation.total;
-    if (totalDots <= 0) return [];
-    const rows = Math.max(2, Math.min(16, Math.round(Math.sqrt(totalDots) * 0.55)));
-    const rowLayout = allocateRows(totalDots, rows);
-    const dotRadius = totalDots > 300 ? 3.4 : totalDots > 110 ? 4.4 : totalDots > 60 ? 5.2 : 6;
-    const ordered: Array<{ party: string; colour: string; incumbent: boolean }> = [];
-    for (const row of sortedData) {
-      const count = allocation.counts.get(row.candidate.id) ?? 0;
-      for (let i = 0; i < count; i++) {
-        ordered.push({
-          party: row.candidate.party,
-          colour: row.candidate.colour || '#94a3b8',
-          incumbent: incumbentGovernment?.includes(row.candidate.party) ?? false,
-        });
-      }
-    }
-    const positioned: Dot[] = [];
-    let cursor = 0;
-    for (const { radius, count } of rowLayout) {
-      for (let i = 0; i < count && cursor < ordered.length; i++, cursor++) {
-        const angle = count === 1 ? Math.PI / 2 : Math.PI - (i / (count - 1)) * Math.PI;
-        positioned.push({
-          ...ordered[cursor],
-          x: CENTRE_X + radius * Math.cos(angle),
-          y: BASELINE_Y - radius * Math.sin(angle),
-          r: dotRadius,
-        });
-      }
-    }
-    return positioned;
-  }, [sortedData, allocation, incumbentGovernment]);
+
+  const parties = useMemo(() => sortedData
+    .map(row => ({
+      id: row.candidate.id,
+      party: row.candidate.party,
+      colour: row.candidate.colour || '#94a3b8',
+      seats: allocation.counts.get(row.candidate.id) ?? 0,
+      percentage: row.percentage,
+    }))
+    .filter(party => party.seats > 0), [sortedData, allocation]);
+
+  const paths = useMemo(() => allocation.total > 1000 ? blocks(parties, allocation.total) : dots(parties, allocation.total),
+    [parties, allocation.total]);
 
   const hasSeats = allocation.hasSeats;
-  const leader = playerResult
-    ? hasSeats ? `${playerResult.seats ?? 0} seats` : `${playerResult.percentage.toFixed(1)}%`
-    : hasSeats ? `${allocation.total} seats` : '100%';
-  const leaderLabel = playerResult ? (hasSeats ? 'Your seats' : 'Your share') : (hasSeats ? 'Total seats' : 'Vote share');
+  const majority = Math.floor(allocation.total / 2) + 1;
+  const activeParty = activeId === null ? undefined : paths.find(party => party.id === activeId);
+
+  const firstLine = activeParty
+    ? hasSeats ? String(activeParty.seats) : `${activeParty.percentage.toFixed(1)}%`
+    : hasSeats ? String(allocation.total)
+      : playerResult ? `${playerResult.percentage.toFixed(1)}%` : '100%';
+  const secondLine = activeParty
+    ? activeParty.party
+    : hasSeats ? 'seats'
+      : playerResult ? 'your vote share' : 'vote share';
+  const thirdLine = activeParty
+    ? hasSeats ? `${(activeParty.seats / Math.max(1, allocation.total) * 100).toFixed(1)}% of seats` : 'vote share'
+    : hasSeats ? `majority: ${majority}`
+      : '1 dot ≈ 1%';
+
+  const ariaLabel = hasSeats
+    ? `Parliament diagram: ${paths.map(party => `${party.party} ${party.seats}`).join(', ')}`
+    : `Vote-share diagram: ${parties.map(party => `${party.party} ${party.percentage.toFixed(1)}%`).join(', ')}`;
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-lg">
         <svg
-          viewBox={`0 0 ${CHAMBER_WIDTH} ${CHAMBER_HEIGHT}`}
+          viewBox={`0 0 ${W} 168`}
           role="img"
-          aria-label={hasSeats
-            ? `Parliament chamber with ${allocation.total} seats represented by dots`
-            : 'Parliament chamber with 100 dots showing vote share'}
-          className={`mx-auto block w-full ${reducedMotion ? '' : 'transition-opacity'}`}
+          aria-label={ariaLabel}
+          className="mx-auto block w-full touch-manipulation"
         >
-          <title>{hasSeats ? 'Parliament seat dots' : 'Parliament vote-share dots'}</title>
-          {dots.map((dot, index) => (
-            <circle
-              key={`${dot.party}:${index}`}
-              cx={dot.x}
-              cy={dot.y}
-              r={dot.r}
-              fill={dot.colour}
-              stroke={dot.incumbent ? '#ffffff' : 'rgba(15,23,42,0.7)'}
-              strokeWidth={dot.incumbent ? 1.4 : 0.6}
-            >
-              <title>{dot.party}</title>
-            </circle>
+          <title>{hasSeats ? `Parliament: ${allocation.total} seats` : 'Vote share'}</title>
+          {paths.map(party => (
+            <path
+              key={party.id}
+              d={party.d}
+              fill={party.colour}
+              stroke="transparent"
+              strokeWidth={1.5}
+              className={`cursor-pointer transition-opacity duration-150 ${activeId !== null && activeId !== party.id ? 'opacity-20' : 'opacity-100'}`}
+              onPointerEnter={() => setActiveId(party.id)}
+              onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
+              onClick={() => setActiveId(previous => previous === party.id ? null : party.id)}
+            />
           ))}
-          <text
-            x={CENTRE_X}
-            y={BASELINE_Y + 24}
-            textAnchor="middle"
-            className="fill-slate-200"
-            style={{ fontSize: 28, fontWeight: 900 }}
-          >
-            {leader}
+          <path className="stroke-slate-500" d={`M${CX} 0V8`} strokeWidth={1.2} fill="none" aria-hidden="true" />
+          <text x={CX} y={121} textAnchor="middle" className="pointer-events-none fill-slate-100"
+            style={{ fontSize: hasSeats ? 22 : 18, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+            {firstLine}
           </text>
-          <text
-            x={CENTRE_X}
-            y={BASELINE_Y + 40}
-            textAnchor="middle"
-            className="fill-slate-500"
-            style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase' }}
-          >
-            {leaderLabel}
+          <text x={CX} y={136} textAnchor="middle" className="pointer-events-none fill-slate-300"
+            style={{ fontSize: 11, fontWeight: 600 }}>
+            {secondLine}
+          </text>
+          <text x={CX} y={150} textAnchor="middle" className="pointer-events-none fill-slate-500"
+            style={{ fontSize: 10 }}>
+            {thirdLine}
           </text>
         </svg>
       </div>
       {showLegend && (
-        <ul className="mx-auto mt-2 flex max-w-3xl flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-slate-300">
-          {sortedData.filter(row => (allocation.counts.get(row.candidate.id) ?? 0) > 0).map(row => (
-            <li key={row.candidate.id} className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ backgroundColor: row.candidate.colour }} />
-              {row.candidate.party}
-              <span className="font-mono text-slate-400">
-                {hasSeats ? `${allocation.counts.get(row.candidate.id)} seats` : `${row.percentage.toFixed(1)}%`}
-              </span>
+        <ul className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-300" aria-label="Parties in ideological order">
+          {parties.map(party => (
+            <li key={party.id}>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-inherit hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-yellow-300"
+                onPointerEnter={() => setActiveId(party.id)}
+                onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
+                onFocus={() => setActiveId(party.id)}
+                onBlur={() => setActiveId(previous => previous === party.id ? null : previous)}
+                onClick={() => setActiveId(previous => previous === party.id ? null : party.id)}
+                aria-pressed={activeId === party.id}
+              >
+                <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ backgroundColor: party.colour }} />
+                {party.party}
+                <span className="font-mono text-slate-400">
+                  {hasSeats ? `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}` : `${party.percentage.toFixed(1)}%`}
+                </span>
+              </button>
             </li>
           ))}
         </ul>
