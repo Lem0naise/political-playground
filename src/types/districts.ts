@@ -85,6 +85,13 @@ export interface DistrictGroup {
   /** Seat allocation method. Defaults to sainte-lague. */
   allocation?: SeatAllocationMethod;
   /**
+   * Optional first divisor for modified Sainte-Laguë (e.g. 1.2 in Sweden or
+   * 1.4 in Norway). When set with `sainte-lague`, a party's first seat divides
+   * its vote by this value; later seats divide by 3, 5, 7, ... as usual.
+   * Defaults to 1 (classic Sainte-Laguë).
+   */
+  firstDivisor?: number;
+  /**
    * Minimum share of valid votes (percentage, 0–100) a list needs to win
    * seats in this group. Omitted means no threshold. Applied before seat
    * allocation; parties below it keep their votes in the valid-vote total but
@@ -199,6 +206,49 @@ export interface CompensatoryPrConfig {
   maxRemainderSeats?: number;
 }
 
+/**
+ * Two-tier district seats plus national leveling seats (for example Sweden's
+ * Riksdag and Norway's Storting). `groups[]` hold the fixed district seats
+ * (one group per district); `levelingSeats` are allocated nationally and then
+ * placed into the district groups.
+ */
+export interface LevelingConfig {
+  /** Fixed chamber size: sum(groups[].seats) + levelingSeats. */
+  totalSeats: number;
+  /** Nationwide leveling / adjustment seats allocated above district seats. */
+  levelingSeats: number;
+  /** National threshold percentage (inclusive) on all valid votes. */
+  thresholdPercent: number;
+  /** Modified Sainte-Laguë first divisor used for national and placement calculations. */
+  firstDivisor: number;
+  /**
+   * Optional per-district eligibility exception: a party below the national
+   * threshold may win that district's fixed seats if it reaches this share of
+   * district votes (Sweden's 12% rule). Such a party receives no leveling seats.
+   */
+  districtThresholdPercent?: number;
+  /**
+   * How fixed seats beyond a party's national entitlement are handled:
+   * - `return-surplus`: return lowest-quotient fixed seats and redistribute
+   *   them to under-represented parties in the same district (Sweden).
+   * - `exclude-overhang`: keep the district seats, exclude the party from the
+   *   national allocation and recalculate among the remaining parties (Norway).
+   */
+  overhang: 'return-surplus' | 'exclude-overhang';
+  /**
+   * How leveling seats are placed into district groups:
+   * - `comparison-number`: each party places its seats in the districts where
+   *   its next odd-number comparison number is highest (Sweden).
+   * - `weighted-quotient`: one leveling seat per district, awarded by weighted
+   *   mandate quotient (Norway; requires `onePerDistrict`).
+   */
+  placement: 'comparison-number' | 'weighted-quotient';
+  /** True when every district must receive exactly one leveling seat (Norway). */
+  onePerDistrict?: boolean;
+  /** Optional Atlas tier labels (district/fixed vs leveling seats). */
+  tierLabels?: { first: string; second: string };
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -215,6 +265,11 @@ export interface CountryDistricts {
   semiLinked?: SemiLinkedConfig;
   /** Rules for the compensatory-pr mode. */
   compensatoryPr?: CompensatoryPrConfig;
+  /**
+   * District seats plus national leveling seats for `district-pr` (Sweden,
+   * Norway). Requires one single-district group per district.
+   */
+  leveling?: LevelingConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
   /**
@@ -285,9 +340,11 @@ export interface DistrictElectionResult {
   seatsByParty: Record<string, number>;
   /** Mixed-member mode: seats won on party lists by candidate ID. */
   listSeatsByParty?: Record<string, number>;
-  /** Mixed-member mode: constituency seats actually seated by candidate ID. */
+  /** Mixed-member mode: constituency seats seated; leveling-seat mode: fixed district seats by candidate ID. */
   constituencySeatsByParty?: Record<string, number>;
   /** Compensatory-pr mode: national list (compensatory) seats by candidate ID. */
   nationalListSeatsByParty?: Record<string, number>;
+  /** Leveling-seat mode: national leveling adjustments won by candidate ID. */
+  levelingSeatsByParty?: Record<string, number>;
   totalSeats: number;
 }
