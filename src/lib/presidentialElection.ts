@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -31,6 +31,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   MEXICO: 'plurality',
   'SOUTH KOREA': 'plurality',
   TAIWAN: 'plurality',
+  CHILE: 'two-round',
 };
 
 /**
@@ -208,6 +209,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
   }
+  if (country === 'CHILE') {
+    return 'Each party’s leader stands in a direct two-round vote. A candidate who wins more than 50% of valid votes becomes president in round one; otherwise the top two contest a runoff and the candidate with the most votes wins.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -222,6 +226,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
+  }
+  if (country === 'CHILE') {
+    return 'All voters across Chile choose one candidate in a direct national vote. A candidate who wins more than 50% of valid votes in round one becomes president; blank and null ballots count as not cast. If no candidate clears that bar, the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. Chile’s 16 regions are reporting units, not an electoral college, and no regional map is used in this campaign. Each party’s leader stands as its presidential candidate; a running mate, primaries, nomination patronage and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'POLAND') {
     return 'All voters across Poland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. The 16 voivodeships on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
@@ -241,6 +248,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
+  }
+  if (country === 'CHILE') {
+    return 'Each party’s leader stands as its presidential candidate in Chile’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. No running mate, primary, nomination patronage, eligibility test or term-limit enforcement is modelled.';
   }
   if (country === 'POLAND') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a runoff.';
@@ -917,12 +927,13 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * Two-round countries (France, Brazil, Turkey, Poland and Indonesia) use this
+ * Two-round countries (France, Brazil, Turkey, Poland, Indonesia and Chile) use this
  * path: a candidate over 50% wins in round one, otherwise the top two advance
  * and the runoff is simulated from the actual electorate's preferences between
  * them. Indonesia additionally requires its configured provincial spread
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces and Poland its 16 voivodeships as map layers.
+ * Chile has no district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

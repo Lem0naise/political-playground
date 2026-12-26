@@ -231,21 +231,22 @@ export default function PresidentialResultsView() {
   // Fresh two-round / contingent results reveal the first round on arrival.
   // The second stage is strictly manual: it starts when the player selects the
   // second-round tab. Reduced-motion and already-seen results land settled.
-  const [activeRound, setActiveRound] = useState<RoundNumber>(() => {
-    if (!hasRunoff) return 1;
-    if (reducedMotion) return 2;
-    if (!hasSeenReveal(firstRevealKey)) return 1;
-    if (!hasSeenReveal(secondRevealKey)) return 1;
-    return 2;
-  });
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-
   const planForRound = useCallback((round: RoundNumber) => {
     if (!presidential) return null;
     const result = round === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
     const roundBreakdown = isElectoralCollege ? result?.states : result?.regions;
     return buildPresidentialRevealPlan(config, roundBreakdown);
   }, [config, isElectoralCollege, presidential]);
+  const [activeRound, setActiveRound] = useState<RoundNumber>(() => {
+    if (!hasRunoff) return 1;
+    if (reducedMotion) return 2;
+    // National-only results (no map or reveal plan) open settled on the final round.
+    if (!planForRound(1) && !planForRound(2)) return 2;
+    if (!hasSeenReveal(firstRevealKey)) return 1;
+    if (!hasSeenReveal(secondRevealKey)) return 1;
+    return 2;
+  });
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const plan = useMemo(() => planForRound(activeRound), [planForRound, activeRound]);
   const currentRevealKey = activeRound === 2 ? secondRevealKey : firstRevealKey;
 
@@ -541,6 +542,9 @@ export default function PresidentialResultsView() {
   const unitSummary = summarizePresidentialUnits(highlightRound.results, highlightBreakdown);
   const withdrawnPlayer = state.presidentialWithdrawals?.find(withdrawal => withdrawal.isPlayer);
   const highlightUnitLabel = (unit: string) => presidentialMapUnitLabel(config, unit);
+  const mapHeading = isElectoralCollege
+    ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
+    : breakdown ? `Results by ${unitWord.one}` : 'National result';
   return (
     <div className="presidential">
       <div className="presidential-shell">
@@ -884,11 +888,7 @@ export default function PresidentialResultsView() {
           <section className="presidential-card presidential-map-card" aria-labelledby="presidential-map-heading">
             <div className="presidential-card-head">
               <div>
-                <h2 id="presidential-map-heading">
-                  {isElectoralCollege
-                    ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
-                    : `Results by ${unitWord.one}`}
-                </h2>
+                <h2 id="presidential-map-heading">{mapHeading}</h2>
               </div>
               {plan && revealActive && (
                 <div className="presidential-reveal-bar">
@@ -935,9 +935,11 @@ export default function PresidentialResultsView() {
               />
             ) : (
               <p className="presidential-card-note">
-                {isElectoralCollege
-                  ? 'State breakdown is not available for this save.'
-                  : `${unitWord.one === 'region' ? 'Regional' : unitWord.label} breakdown is not available for this save.`}
+                {!config
+                  ? `${displayCountryName(state.country)} has no regional map in this campaign. The presidency is decided by the national popular vote, and results are reported nationally.`
+                  : isElectoralCollege
+                    ? 'State breakdown is not available for this save.'
+                    : `${unitWord.one === 'region' ? 'Regional' : unitWord.label} breakdown is not available for this save.`}
               </p>
             )}
           </section>
