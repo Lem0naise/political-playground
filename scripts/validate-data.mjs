@@ -258,7 +258,6 @@ if (districts?.countries) {
         if (seenModes.has('compensatory-pr') && !config.compensatoryPr) {
           errors.push(`districts.json: ${countryName} offers compensatory-pr without compensatoryPr rules`);
         }
-        }
       }
     }
     if (config.modeInfo !== undefined) {
