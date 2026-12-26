@@ -15,6 +15,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
   'district-pr': 'District proportional',
   'district-block': 'Block vote',
   'parallel-mixed': 'Parallel mixed-member',
+  'mixed-member-pr': 'Mixed-member proportional',
 };
 
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
@@ -23,6 +24,7 @@ export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with any configured vote thresholds applied before seats are allocated. A majority of seats forms a government.',
   'district-block': 'Districts elect one or more MPs as a block. The highest-polling party in each district takes every seat there, whether the district is single-member or multi-member. A majority of seats forms a government.',
   'parallel-mixed': 'Voters elect single-member districts by first past the post and multi-member areas by party-list proportional representation on separate tiers. Seats from the two tiers are added together with no compensation; a majority of seats forms a government.',
+  'mixed-member-pr': 'Voters elect single-member constituency MPs and a party-list vote decides the chamber’s proportional makeup. Constituency winners are seated only within their party’s proportional entitlement; there are no overhang or balance seats.',
 };
 
 /** Winner-take-all seats per district (1 unless the division elects a team/block). */
@@ -41,11 +43,13 @@ export function availableElectionModes(country: string): ElectionMode[] {
   return config.modes?.length ? config.modes : ['national-pr', 'district-fptp', 'district-pr'];
 }
 
-/** True when district-PR is one nationwide list spanning all map districts. */
+/** True when district-PR includes a nationwide list spanning all map districts. */
 export function isNationalListMode(country: string, mode: ElectionMode | undefined): boolean {
   if (mode !== 'district-pr') return false;
   const config = getCountryDistricts(country);
-  if (!config || config.groups.length !== 1) return false;
+  if (!config) return false;
+  if (config.nationalList) return true;
+  if (config.groups.length !== 1) return false;
   const group = config.groups[0];
   return config.districts.length > 1 && group.districtIds.length === config.districts.length;
 }
@@ -123,9 +127,13 @@ export function districtAllowsParty(
   return scope.some(place => place === district.nation || place === district.region);
 }
 
-
 export function isDistrictMode(mode: ElectionMode | undefined): mode is Exclude<ElectionMode, 'national-pr'> {
-  return mode === 'district-fptp' || mode === 'district-pr' || mode === 'district-block' || mode === 'parallel-mixed';
+  return mode === 'district-fptp' || mode === 'district-pr' || mode === 'district-block'
+    || mode === 'parallel-mixed' || mode === 'mixed-member-pr';
+}
+
+export function isMixedMemberMode(mode: ElectionMode | undefined): boolean {
+  return mode === 'mixed-member-pr';
 }
 
 export function districtSeatCount(country: string, mode: ElectionMode): number {
@@ -135,6 +143,7 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (mode === 'district-block') {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
+  if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
   const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
   return mode === 'parallel-mixed' ? districts.districts.length + prSeats : prSeats;
 }
@@ -155,6 +164,11 @@ export function modeSummary(country: string, mode: ElectionMode): string {
   }
   if (mode === 'district-block') {
     return `${districtSeatCount(country, mode)} seats across ${config?.districts.length ?? 0} districts · winner takes all`;
+  }
+  if (mode === 'mixed-member-pr') {
+    const seats = config?.mixedMember?.totalSeats ?? 0;
+    const listCount = config?.groups.length ?? 0;
+    return `${seats} seats · ${config?.districts.length ?? 0} single-member districts + ${listCount} list ${listCount === 1 ? 'region' : 'regions'}`;
   }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {

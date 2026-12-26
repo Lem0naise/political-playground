@@ -1,4 +1,10 @@
-export type ElectionMode = 'national-pr' | 'district-fptp' | 'district-pr' | 'district-block' | 'parallel-mixed';
+export type ElectionMode =
+  | 'national-pr'
+  | 'district-fptp'
+  | 'district-pr'
+  | 'district-block'
+  | 'parallel-mixed'
+  | 'mixed-member-pr';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 
@@ -18,12 +24,29 @@ export interface DistrictDefinition {
   label: [number, number];
 }
 
+/**
+ * Majority bonus applied to a district-PR group (for example the Italian
+ * Chamber's 42% / 70-seat / 220-seat cap rule).
+ */
+export interface MajorityBonusRule {
+  /** National vote share (percent) the leading list needs for the bonus. */
+  thresholdPct: number;
+  /** Extra seats reserved for the leading qualifying list and taken from this group's pool. */
+  seats: number;
+  /** Maximum total seats for the bonus winner across `capGroupIds`, excluding overseas groups. */
+  capSeats: number;
+  /** Groups summed to measure national votes / ranking. Defaults to the bonus group. */
+  voteGroupIds?: string[];
+  /** Groups whose seats count toward `capSeats`. Defaults to the bonus group. */
+  capGroupIds?: string[];
+}
+
 export interface DistrictGroup {
   id: string;
   name: string;
   districtIds: string[];
   seats: number;
-  /** Highest-averages seat allocation method. Defaults to sainte-lague. */
+  /** Seat allocation method. Defaults to sainte-lague. */
   allocation?: SeatAllocationMethod;
   /**
    * Minimum share of valid votes (percentage, 0–100) a list needs to win
@@ -32,9 +55,13 @@ export interface DistrictGroup {
    * win no seats.
    */
   threshold?: number;
+  /** Groups summed to measure the threshold vote. Defaults to this group. */
+  thresholdVoteGroupIds?: string[];
+  /** Optional majority bonus applied when allocating this group's seats. */
+  majorityBonus?: MajorityBonusRule;
 }
 
-export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt';
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder';
 
 export interface ElectionModeInfo {
   label?: string;
@@ -49,14 +76,39 @@ export interface DistrictThresholds {
   coalition?: number;
 }
 
+/**
+ * Fixed-size mixed-member proportional rules (for example the Bundestag after
+ * the 2023 reform): single-member constituency winners are seated only within
+ * their party's proportional second-vote entitlement. Seats are allocated by
+ * highest averages among eligible parties, then distributed across the list
+ * groups (Länder) before constituency winners are covered in each group.
+ */
+export interface MixedMemberConfig {
+  /** Fixed chamber size, including both constituency and list seats. */
+  totalSeats: number;
+  /** National list-vote threshold percentage (inclusive). Defaults to 5. */
+  thresholdPercent?: number;
+  /** Constituency wins that also qualify a party (inclusive). Defaults to 3. */
+  thresholdConstituencyWins?: number;
+  /**
+   * Distribute each party's seats across groups (Länder) before covering
+   * constituency winners. Defaults to true when groups cover every district.
+   */
+  regionalLists?: boolean;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
   modes?: ElectionMode[];
   /** Country-specific electoral system labels and copy. */
   modeInfo?: Partial<Record<ElectionMode, ElectionModeInfo>>;
-  /** Optional national vote-share threshold applied before district-PR allocation. */
+  /** Optional national vote-share thresholds applied before district-PR allocation. */
   thresholds?: DistrictThresholds;
+  /** Rules for the mixed-member-pr mode. */
+  mixedMember?: MixedMemberConfig;
+  /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
+  nationalList?: boolean;
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];
@@ -74,12 +126,16 @@ export interface DistrictResult {
   votes: Record<string, number>;
   /** Raw votes before tactical squeeze, when available. */
   rawVotes?: Record<string, number>;
+  /** Second-vote tallies in mixed-member modes, when recorded. */
+  secondVotes?: Record<string, number>;
   /** Candidates affected by tactical squeeze, or empty in district PR. */
   squeezed: number[];
   /** Top two candidates when the race is close enough to be a squeeze race. */
   race: number[];
-  /** Winning party/candidate. In district-block a single winner takes every seat in the district. */
+  /** Seated winners. In mixed-member mode an unseated first-vote winner is omitted. */
   winners: number[];
+  /** First-vote constituency winner in mixed-member mode, even if not seated. */
+  firstVoteWinner?: number;
   /** Seats awarded. In district-block, the winning candidate receives district.seats (default 1). */
   seats: Record<string, number>;
 }
@@ -88,6 +144,10 @@ export interface DistrictGroupResult {
   groupId: string;
   votes: Record<string, number>;
   seats: Record<string, number>;
+  /** Mixed-member mode: seats won from the group/Land list. */
+  listSeats?: Record<string, number>;
+  /** Mixed-member mode: constituency winners seated in the group/Land. */
+  constituencySeats?: Record<string, number>;
 }
 
 export interface DistrictElectionResult {
@@ -95,5 +155,9 @@ export interface DistrictElectionResult {
   districts: DistrictResult[];
   groups: DistrictGroupResult[];
   seatsByParty: Record<string, number>;
+  /** Mixed-member mode: seats won on party lists by candidate ID. */
+  listSeatsByParty?: Record<string, number>;
+  /** Mixed-member mode: constituency seats actually seated by candidate ID. */
+  constituencySeatsByParty?: Record<string, number>;
   totalSeats: number;
 }
