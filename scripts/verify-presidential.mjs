@@ -31,6 +31,8 @@ import {
 import {
   finalizePresidentialElection,
   presidentialDeclaredShares,
+  presidentialFirstRoundInfo,
+  presidentialFirstRoundStatus,
   presidentialDistrictUnitKey,
   presidentialMapUnitKey,
   presidentialMapUnitLabel,
@@ -376,6 +378,35 @@ assert(presidentialMapUnitLabel(districtConfig, 'a') === 'Alpha', 'district labe
 assert(presidentialMapUnitKey(nationConfig.districts[0], districtBreakdown, nationConfig) === undefined,
   'nation-keyed districts should not match a district-keyed breakdown');
 
+// Optional first-round win rule (Argentina model): default stays >50%, while
+// a configured rule uses strict outright threshold plus inclusive minimum with
+// a strictly greater lead over the runner-up.
+const defaultFirstRound = presidentialFirstRoundInfo(undefined);
+assert(!defaultFirstRound.custom && defaultFirstRound.outrightPercent === 50
+  && defaultFirstRound.minimumPercent === undefined && defaultFirstRound.leadPercent === undefined,
+  'missing first-round rule must keep the generic >50% threshold');
+assert(!presidentialFirstRoundStatus(50, 40, undefined).met
+  && presidentialFirstRoundStatus(50.1, 40, undefined).met,
+  'default first-round threshold must remain strictly more than 50%');
+const customFirstRoundRule = { outrightPercent: 45, minimumPercent: 40, leadPercent: 10 };
+const customFirstRound = presidentialFirstRoundInfo({ presidentialFirstRound: customFirstRoundRule });
+assert(customFirstRound.custom && customFirstRound.outrightPercent === 45
+  && customFirstRound.minimumPercent === 40 && customFirstRound.leadPercent === 10,
+  'custom first-round info should expose outright, minimum and lead thresholds');
+const firstRoundExact45 = presidentialFirstRoundStatus(45, 38, customFirstRoundRule);
+assert(!firstRoundExact45.outright && !firstRoundExact45.leadQualified && !firstRoundExact45.met,
+  'exact 45% with a 7-point lead must not win outright');
+const firstRoundOver45 = presidentialFirstRoundStatus(45.1, 44, customFirstRoundRule);
+assert(firstRoundOver45.outright && firstRoundOver45.met,
+  'more than 45% must win outright regardless of lead');
+const firstRoundLead = presidentialFirstRoundStatus(40, 29.9, customFirstRoundRule);
+assert(!firstRoundLead.outright && firstRoundLead.leadQualified && firstRoundLead.met,
+  'at least 40% with a lead above 10 points must qualify');
+assert(!presidentialFirstRoundStatus(40, 30, customFirstRoundRule).met
+  && !presidentialFirstRoundStatus(40, 30.1, customFirstRoundRule).met
+  && !presidentialFirstRoundStatus(39.9, 20, customFirstRoundRule).met,
+  'exact 40%+10pt, 9.9pt lead and 39.9% must not qualify');
+
 // 2. Seeded realistic finalize: the first-round campaign projection matches the
 //    finalized snapshot, and a runoff sample also carries a valid regional layer.
 let sawRunoff = false;
@@ -470,6 +501,7 @@ console.log('  Live race bars: empty start, declared-region shares, weighted con
 console.log('  Candidate highlights: closest/biggest unit, per-candidate best unit, wins and closest win/miss');
 console.log('  Withdrawals: 5% threshold, 10-poll pressure, 15-poll exit, optional endorsement, player protected, 2-candidate guard');
 console.log('  Framework: plurality system mapping/labels and district/nation presidential map units');
+console.log('  Optional first-round rule: default >50%; custom >45% or >=40% with >10pt lead boundaries');
 console.log('  Seeded French finalize: campaign helper matches snapshot; runoff regions valid; national vote elects winner');
 console.log('Assertions passed.');
 `;

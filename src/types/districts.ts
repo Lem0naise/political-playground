@@ -132,6 +132,22 @@ export interface PresidentialSpreadRule {
 }
 
 /**
+ * Optional first-round win rule for a two-round presidential election.
+ * Omitted means the generic text requires strictly more than 50% of the
+ * national vote. Argentina's Constitution arts. 97–98 and Código Electoral
+ * Nacional art. 149 use more than 45% of valid affirmative votes, or at least
+ * 40% with a lead of more than 10 percentage points over the runner-up.
+ */
+export interface PresidentialFirstRoundRule {
+  /** Strictly more than this share (%) of valid affirmative votes wins outright. */
+  outrightPercent: number;
+  /** At least this share (%) also wins when paired with leadPercent. */
+  minimumPercent?: number;
+  /** Strictly greater lead over the runner-up in percentage points (used with minimumPercent). */
+  leadPercent?: number;
+}
+
+/**
  * Fixed-size mixed-member proportional rules (for example the Bundestag after
  * the 2023 reform): single-member constituency winners are seated only within
  * their party's proportional second-vote entitlement. Seats are allocated by
@@ -289,6 +305,11 @@ export interface CountryDistricts {
    * otherwise the top two advance to a runoff.
    */
   presidentialSpread?: PresidentialSpreadRule;
+  /**
+   * Optional first-round win rule for a two-round presidential campaign.
+   * Omitted means a candidate must win more than 50% of the national vote.
+   */
+  presidentialFirstRound?: PresidentialFirstRoundRule;
   source?: { source: string; url: string; license: string; note?: string; mapNote?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

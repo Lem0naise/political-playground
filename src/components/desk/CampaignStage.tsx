@@ -12,6 +12,8 @@ import {
 } from '@/lib/resultsAtlas';
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
 import {
+  presidentialFirstRoundInfo,
+  presidentialFirstRoundStatus,
   presidentialSpreadInfo,
   presidentialSpreadStatus,
   presidentialSystemForCountry,
@@ -512,6 +514,7 @@ function PresidentialStage({
   const plural = presidentialSystemForCountry(state.country) === 'plurality';
   const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
   const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
+  const firstRoundInfo = useMemo(() => presidentialFirstRoundInfo(config), [config]);
   const playerDelta = formatDelta(playerResult?.change);
   const barAria = rankedResults
     .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
@@ -521,10 +524,13 @@ function PresidentialStage({
     const breakdown = projectPresidentialRegions(state.country, state.blocStats, rows);
     return breakdown ? { breakdown, rows } : null;
   }, [state.country, state.pollResults, state.blocStats]);
-  const leaderWinsOutright = !!leader && leader.percentage > 50 && (
+  const firstRoundStatus = leader
+    ? presidentialFirstRoundStatus(leader.percentage, runnerUp?.percentage, config?.presidentialFirstRound)
+    : undefined;
+  const leaderWinsOutright = !!firstRoundStatus?.met && (
     !spreadInfo
     || (!!regionalProjection
-      && presidentialSpreadStatus(regionalProjection.breakdown, leader.candidate.id, spreadInfo).met)
+      && presidentialSpreadStatus(regionalProjection.breakdown, leader!.candidate.id, spreadInfo).met)
   );
 
   return (
@@ -555,15 +561,17 @@ function PresidentialStage({
               </span>
             );
           })}
-          {!plural && <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />}
+          {!plural && <span className="atlas-seat-tick" style={{ left: `${firstRoundInfo.outrightPercent}%` }} aria-hidden="true" />}
         </div>
         <p className="atlas-majority">
           {plural ? (
             <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
           ) : spreadInfo ? (
             <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
+          ) : firstRoundInfo.minimumPercent !== undefined && firstRoundInfo.leadPercent !== undefined ? (
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> of valid affirmative votes wins in round one, or <strong>at least {firstRoundInfo.minimumPercent}%</strong> with a lead of <strong>more than {firstRoundInfo.leadPercent} percentage points</strong> over the runner-up; otherwise the top two advance to a runoff</>
           ) : (
-            <><strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff</>
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> wins in round one, otherwise the top two advance to a runoff</>
           )}
         </p>
       </div>

@@ -43,8 +43,45 @@ import {
   modeSummary,
   thresholdPercentLabel,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  getEngineState,
+  resetEngineState,
+  setEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
 import { buildAtlasModel } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import {
+  checkForPresidentialWithdrawals,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialFirstRoundInfo,
+  presidentialFirstRoundStatus,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  presidentialUnitCount,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -456,12 +493,501 @@ badGroups.districtResults = {
 assert(normalizeGameState(badGroups)?.districtResults === undefined,
   'inconsistent Argentina group seat total should be dropped during save normalization');
 
+
+// 9. Presidential election mode: two-round national vote using Argentina's
+//    Constitution arts. 97-98 and CEN arts. 148-151 first-round thresholds:
+//    >45% of valid affirmative votes, or >=40% with a lead >10 percentage
+//    points over the runner-up. Map layer: the same 24 districts (23 provinces
+//    plus CABA), which legally are the Chamber's multi-member districts; the
+//    presidential ballot itself is a single national district (CEN art. 148).
+assert(supportsPresidentialCampaign('ARGENTINA'), 'ARGENTINA should offer the presidential campaign type');
+assert(presidentialSystemForCountry('ARGENTINA') === 'two-round', 'ARGENTINA presidential system must be two-round');
+assert(presidentialSystemLabel('ARGENTINA') === 'Two-round national vote', 'ARGENTINA presidential system label mismatch');
+assert(presidentialUnitCount(config) === 24, 'ARGENTINA presidential projection should resolve 24 units');
+assert(config.presidentialUnit === 'district', 'ARGENTINA presidentialUnit must be district');
+assert(config.presidentialUnitLabels?.one === 'district' && config.presidentialUnitLabels?.many === 'districts',
+  'ARGENTINA presidentialUnitLabels should be district/districts');
+assert(JSON.stringify(config.presidentialFirstRound) === JSON.stringify({ outrightPercent: 45, minimumPercent: 40, leadPercent: 10 }),
+  'ARGENTINA first-round rule must be >45% or >=40% with >10-point lead: got ' + JSON.stringify(config.presidentialFirstRound));
+const argFirstRoundInfo = presidentialFirstRoundInfo(config);
+assert(argFirstRoundInfo.custom && argFirstRoundInfo.outrightPercent === 45
+  && argFirstRoundInfo.minimumPercent === 40 && argFirstRoundInfo.leadPercent === 10,
+  'ARGENTINA first-round info should expose 45/40/10 thresholds');
+assert(/more than 45%/.test(argFirstRoundInfo.conditionText)
+  && /at least 40%/.test(argFirstRoundInfo.conditionText)
+  && /more than 10 percentage points/.test(argFirstRoundInfo.conditionText),
+  'ARGENTINA condition copy should state >45% and >=40% with >10-point lead');
+assert(/>45%/.test(argFirstRoundInfo.shortText) && /40%/.test(argFirstRoundInfo.shortText)
+  && /10 pt lead/.test(argFirstRoundInfo.shortText),
+  'ARGENTINA short rule copy mismatch: ' + argFirstRoundInfo.shortText);
+const argStatusExact45 = presidentialFirstRoundStatus(45, 38, config.presidentialFirstRound);
+assert(!argStatusExact45.outright && !argStatusExact45.leadQualified && !argStatusExact45.met
+  && Math.abs(argStatusExact45.lead - 7) < 1e-9,
+  'exact 45% with a 7-point lead must fail both first-round conditions');
+const argStatusOver45 = presidentialFirstRoundStatus(45.1, 40, config.presidentialFirstRound);
+assert(argStatusOver45.outright && argStatusOver45.met, 'more than 45% must win outright even with a small lead');
+const argStatus40Lead = presidentialFirstRoundStatus(40, 29.9, config.presidentialFirstRound);
+assert(!argStatus40Lead.outright && argStatus40Lead.leadQualified && argStatus40Lead.met,
+  'at least 40% with more than a 10-point lead must win');
+assert(!presidentialFirstRoundStatus(40, 30, config.presidentialFirstRound).met,
+  'exact 40% with exactly a 10-point lead must not win');
+assert(!presidentialFirstRoundStatus(40, 30.1, config.presidentialFirstRound).met,
+  '40% with a 9.9-point lead must not win');
+assert(!presidentialFirstRoundStatus(39.9, 20, config.presidentialFirstRound).met,
+  'below 40% must not win through the lead branch even with a huge lead');
+assert(!presidentialFirstRoundStatus(45, 35, config.presidentialFirstRound).met,
+  'exact 45% with exactly a 10-point lead must fail both branches');
+// Blank and spoilt ballots are excluded from the affirmative-valid denominator
+// in law (Constitution arts. 97-98; CEN art. 149). The game has no blank/null
+// ballot rows: result percentages are already shares of valid candidate votes.
+assert(!presidentialFirstRoundStatus(45, 38, config.presidentialFirstRound).met,
+  'exact 45% must remain below the strict >45% threshold under the modelled denominator');
+
+const argSummary = presidentialCampaignSummary('ARGENTINA');
+assert(/Two-round national vote/.test(argSummary) && /45%/.test(argSummary)
+  && /40%/.test(argSummary) && /10 pt lead/.test(argSummary),
+  'ARGENTINA campaign summary should include the 45/40/10 rule: ' + argSummary);
+const argCard = presidentialCampaignCardDescription('ARGENTINA');
+assert(/more than 45%/.test(argCard) && /at least 40%/.test(argCard)
+  && /more than 10 percentage points/.test(argCard) && /runoff/.test(argCard),
+  'ARGENTINA campaign card should explain both first-round conditions and runoff: ' + argCard);
+const argExplainer = presidentialCampaignExplainer('ARGENTINA');
+assert(/more than 45%/.test(argExplainer) && /at least 40%/.test(argExplainer)
+  && /more than 10 percentage points/.test(argExplainer) && /second round within 30 days/.test(argExplainer)
+  && /Blank and spoilt ballots/.test(argExplainer) && /Vice-President/.test(argExplainer)
+  && /24 districts/.test(argExplainer) && /Parliamentary seats are not used/.test(argExplainer),
+  'ARGENTINA explainer should cover rule, blank ballots, ticket abstraction, 24 districts and parliament');
+const argCandidateExplainer = presidentialCandidateExplainer('ARGENTINA');
+assert(/more than 45%/.test(argCandidateExplainer) && /at least 40%/.test(argCandidateExplainer)
+  && /more than 10 percentage points/.test(argCandidateExplainer) && /runoff/.test(argCandidateExplainer),
+  'ARGENTINA candidate explainer should explain the first-round rule');
+assert(!presidentialFirstRoundInfo(undefined).custom
+  && presidentialFirstRoundInfo(undefined).outrightPercent === 50,
+  'countries without presidentialFirstRound must keep the generic >50% rule');
+
+// CNE 2025 district weights cover all 24 units and sum to 1.
+const argWeights = presidentialRegionWeights('ARGENTINA');
+assert(argWeights, 'ARGENTINA presidential weights should resolve');
+const argWeightKeys = Object.keys(argWeights);
+assert(argWeightKeys.length === 24, 'ARGENTINA presidential weights should cover 24 districts, found ' + argWeightKeys.length);
+assert(argWeightKeys.every(key => districtById.has(key)), 'ARGENTINA presidential weights should use district IDs');
+const argWeightSum = argWeightKeys.reduce((sum, key) => sum + argWeights[key], 0);
+assert(Math.abs(argWeightSum - 1) < 1e-9, 'ARGENTINA presidential weights should sum to 1, got ' + argWeightSum);
+assert(Math.abs(argWeights.caba - 2520249 / 35987634) < 1e-12
+  && Math.abs(argWeights['buenos-aires'] - 13353974 / 35987634) < 1e-12,
+  'ARGENTINA presidential weights should match the CNE 2025 district electorates');
+const argDistrictNames = new Set(config.districts.map(district => district.name));
+
+const argCountry = countries.ARGENTINA;
+const argPresets = parties.ARGENTINA ?? [];
+assert(argCountry && argCountry.hos && Array.isArray(argPresets) && argPresets.length === 4,
+  'ARGENTINA country definition and four-party roster are required for the presidential fixture');
+
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+seedRandom(20261024);
+resetEngineState();
+const argCandidates = argPresets.map((party, index) => createCandidate(
+  index + 1,
+  party.name,
+  party.party,
+  party.prog_cons,
+  party.nat_glob,
+  party.env_eco,
+  party.soc_cap,
+  party.pac_mil,
+  party.auth_ana,
+  party.rel_sec,
+  party.colour,
+  party.swing,
+  party.nascent_penalty,
+  party.scope,
+));
+const argVotingData = generateVotingData(argCountry);
+assignVoterDistricts('ARGENTINA', argCountry);
+const argPoll = conductPoll(
+  argVotingData,
+  argCandidates,
+  1,
+  argCountry,
+  false,
+  undefined,
+  undefined,
+  undefined,
+  config,
+  { recordChoices: true },
+);
+assert(argPoll.blocStats?.length, 'ARGENTINA presidential fixture poll should include bloc statistics');
+const argBaseEngine = getEngineState();
+
+function setArgEngine(overrides) {
+  const snapshot = argBaseEngine;
+  setEngineState({
+    lastChoices: snapshot.lastChoices ? [...snapshot.lastChoices] : null,
+    initialChoices: snapshot.initialChoices ? [...snapshot.initialChoices] : null,
+    voterBlocIds: snapshot.voterBlocIds ? [...snapshot.voterBlocIds] : null,
+    voterBlocIntentions: snapshot.voterBlocIntentions ? [...snapshot.voterBlocIntentions] : null,
+    voterBlocOrigins: snapshot.voterBlocOrigins ? [...snapshot.voterBlocOrigins] : null,
+    voterDistricts: snapshot.voterDistricts ? [...snapshot.voterDistricts] : null,
+    voterAttachments: snapshot.voterAttachments ? [...snapshot.voterAttachments] : null,
+    openingStreaks: snapshot.openingStreaks ? [...snapshot.openingStreaks] : null,
+    initialPartyNames: snapshot.initialPartyNames ? { ...snapshot.initialPartyNames } : undefined,
+    highestCandidateId: snapshot.highestCandidateId,
+    ...(overrides ?? {}),
+  });
+}
+
+function checkArgBreakdown(label, breakdown, rows) {
+  assert(breakdown, label + ': district breakdown is missing');
+  const regions = Object.keys(breakdown.leaders);
+  assert(regions.length === 24, label + ': expected 24 district units, found ' + regions.length);
+  assert(new Set(regions).size === 24, label + ': district keys must be unique');
+  assert(regions.every(region => districtById.has(region) && breakdown.shares[region]),
+    label + ': leaders and shares must cover all 24 districts');
+  const profiles = new Set(regions.map(region => Object.values(breakdown.shares[region])
+    .map(value => value.toFixed(1)).join('/')));
+  assert(profiles.size > 1, label + ': district share profiles should vary by local bloc composition');
+  for (const region of regions) {
+    const shares = breakdown.shares[region];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      label + ': ' + region + ' has an invalid share');
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, label + ': ' + region + ' shares sum to ' + sum + ', expected ~100');
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[region] === bestId,
+      label + ': ' + region + ' leader ' + breakdown.leaders[region] + ' does not match top share ' + bestId);
+  }
+  for (const row of rows) {
+    let aggregated = 0;
+    for (const region of regions) {
+      aggregated += (argWeights[region] ?? 0) * (breakdown.shares[region]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(aggregated - row.percentage) < 0.05,
+      label + ': ' + row.party + ' weighted district average ' + aggregated.toFixed(3)
+      + ' differs from national ' + row.percentage.toFixed(3));
+  }
+  const units = presidentialMapUnits(config, breakdown);
+  assert(units.length === 24, label + ': map units should be 24 districts, found ' + units.length);
+  assert(units.every(unit => districtById.get(unit.key)?.name === unit.name),
+    label + ': map units should carry the district names');
+  assert(new Set(units.map(unit => unit.key)).size === 24
+    && new Set(units.map(unit => unit.name)).size === 24,
+    label + ': map unit keys and names should be unique');
+  assert(units.every(unit => argDistrictNames.has(unit.name)),
+    label + ': map unit names should be district names');
+  for (const district of config.districts) {
+    assert(presidentialDistrictUnitKey(district, config) === district.id,
+      district.id + ' presidential district key should be its district ID');
+    assert(presidentialMapUnitKey(district, breakdown, config) === district.id,
+      district.id + ' map key should resolve to its district ID');
+    assert(presidentialMapUnitLabel(config, district.id) === district.name,
+      district.id + ' map label should match its district name');
+  }
+}
+
+const argCampaignRows = toPresidentialResultRows(argPoll.results);
+const argCampaignProjection = projectPresidentialRegions('ARGENTINA', argPoll.blocStats, argCampaignRows);
+checkArgBreakdown('campaign projection', argCampaignProjection, argCampaignRows);
+
+setArgEngine();
+const argFinalized = finalizePresidentialElection({
+  country: 'ARGENTINA',
+  results: argPoll.results,
+  blocStats: argPoll.blocStats,
+  votingData: argVotingData.map(row => [...row]),
+  countryData: argCountry,
+  candidates: argCandidates,
+  pollNumber: 1,
+});
+assert(argFinalized, 'ARGENTINA presidential finalize should return a result');
+assert(argFinalized.system === 'two-round', 'ARGENTINA result must record the two-round system');
+assert(argFinalized.runoff === false || argFinalized.runoff === true, 'ARGENTINA runoff flag should be boolean');
+checkArgBreakdown('seeded first round', argFinalized.firstRound.regions, argFinalized.firstRound.results);
+assert(JSON.stringify(argFinalized.firstRound.regions) === JSON.stringify(argCampaignProjection),
+  'ARGENTINA campaign district projection should match finalized first-round projection');
+if (argFinalized.runoff) {
+  assert(argFinalized.secondRound, 'ARGENTINA seeded runoff should include a second round');
+  checkArgBreakdown('seeded runoff', argFinalized.secondRound.regions, argFinalized.secondRound.results);
+} else {
+  const argSeededSorted = [...argFinalized.firstRound.results].sort((a, b) =>
+    b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+  assert(argFinalized.winnerId === argSeededSorted[0].candidateId,
+    'ARGENTINA first-round winner should be the national vote leader');
+}
+
+const argPlan = buildPresidentialRevealPlan(config, argFinalized.firstRound.regions);
+assert(argPlan, 'ARGENTINA presidential result should build a reveal plan');
+assert(argPlan.steps.length === 24 && argPlan.regionOrder.length === 24,
+  'ARGENTINA presidential reveal should have 24 district steps, found ' + argPlan.steps.length);
+assert(new Set(argPlan.regionOrder).size === 24
+  && argPlan.regionOrder.every(region => districtById.has(region)),
+  'ARGENTINA presidential reveal should declare each of the 24 districts once');
+assert(argPlan.steps.every((step, index) => step.region === argPlan.regionOrder[index]
+  && step.atMs >= 0 && (index === 0 || step.atMs >= argPlan.steps[index - 1].atMs)),
+  'ARGENTINA presidential reveal steps should be chronological');
+assert(argPlan.lastRegion === argPlan.regionOrder[23] && argPlan.totalMs === argPlan.steps[23].atMs,
+  'ARGENTINA presidential reveal total/last district mismatch');
+const argRevealKey = presidentialRevealKey(
+  { country: 'ARGENTINA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 1 },
+  argFinalized,
+);
+assert(argRevealKey.startsWith('presidential|ARGENTINA|') && argRevealKey.includes(argFinalized.runoff ? '|runoff' : '|first'),
+  'ARGENTINA presidential reveal key mismatch: ' + argRevealKey);
+
+function finalizeArgFixture(entries, options) {
+  const results = entries.map(entry => {
+    const candidate = argCandidates.find(item => item.id === entry.candidateId);
+    assert(candidate, 'unknown ARGENTINA fixture candidate ' + entry.candidateId);
+    return { candidate, votes: Math.round(entry.percentage * 100), percentage: entry.percentage };
+  });
+  const fallbackChoices = argVotingData[0].map((_, index) =>
+    argCandidates[index % argCandidates.length].id);
+  setArgEngine({ lastChoices: (options && options.firstChoices) ?? fallbackChoices });
+  return finalizePresidentialElection({
+    country: 'ARGENTINA',
+    results,
+    blocStats: argPoll.blocStats,
+    votingData: argVotingData.map(row => [...row]),
+    countryData: argCountry,
+    candidates: argCandidates,
+    pollNumber: 10,
+    districtConfig: config,
+  });
+}
+
+function argShares(percentages) {
+  return percentages.map((percentage, index) => ({
+    candidateId: argCandidates[index].id,
+    percentage,
+  }));
+}
+
+function assertArgOutcome(label, entries, expected) {
+  const result = finalizeArgFixture(entries);
+  assert(result, label + ': fixture should finalize');
+  assert(result.system === 'two-round', label + ': system should be two-round');
+  assert(result.runoff === expected.runoff, label + ': runoff should be ' + expected.runoff + ', got ' + result.runoff);
+  const sorted = [...entries].sort((a, b) =>
+    b.percentage - a.percentage || Math.round(b.percentage * 100) - Math.round(a.percentage * 100)
+    || a.candidateId - b.candidateId);
+  if (expected.runoff) {
+    assert(result.secondRound && result.secondRound.round === 2 && result.secondRound.results.length === 2,
+      label + ': runoff should contain both finalists');
+    assert(JSON.stringify(result.finalistIds) === JSON.stringify([sorted[0].candidateId, sorted[1].candidateId]),
+      label + ': finalistIds should be the top two by percentage, got ' + JSON.stringify(result.finalistIds));
+    assert(result.winnerId === result.secondRound.results[0].candidateId
+      || result.secondRound.results.some(row => row.candidateId === result.winnerId),
+      label + ': runoff winner should be one of the finalists');
+  } else {
+    assert(result.winnerId === expected.winnerId,
+      label + ': winner should be ' + expected.winnerId + ', got ' + result.winnerId);
+    assert(result.secondRound === undefined && result.finalistIds === undefined,
+      label + ': first-round winner must not carry runoff fields');
+  }
+  return result;
+}
+
+// Exact first-round threshold fixtures (blank/null excluded as modelled).
+assertArgOutcome('exact 45% with 7-point lead', argShares([45, 38, 10, 7]), { runoff: true });
+assertArgOutcome('44.9% with 9.9-point lead', argShares([44.9, 35, 12.1, 8]), { runoff: true });
+assertArgOutcome('40% with exactly 10.0-point lead', argShares([40, 30, 20, 10]), { runoff: true });
+assertArgOutcome('40% with 10.1-point lead', argShares([40, 29.9, 20.1, 10]), { runoff: false, winnerId: 1 });
+assertArgOutcome('40% with 9.9-point lead', argShares([40, 30.1, 19.9, 10]), { runoff: true });
+assertArgOutcome('39.9% below minimum', argShares([39.9, 20.1, 20, 20]), { runoff: true });
+assertArgOutcome('exact 45% with 11-point lead (>=40 branch)', argShares([45, 34, 11, 10]), { runoff: false, winnerId: 1 });
+assertArgOutcome('45.1% outright with 5.1-point lead', argShares([45.1, 40, 9.9, 5]), { runoff: false, winnerId: 1 });
+assertArgOutcome('exact 45% with exactly 10.0-point lead', argShares([45, 35, 20, 0]), { runoff: true });
+
+// Two-candidate and one-candidate cases (generic framework guards).
+const argTwoCandidate = assertArgOutcome(
+  'two-candidate race',
+  [argCandidates[0], argCandidates[1]].map((candidate, index) => ({
+    candidateId: candidate.id,
+    percentage: index === 0 ? 55 : 45,
+  })),
+  { runoff: false, winnerId: argCandidates[0].id },
+);
+assert(argTwoCandidate.firstRound.results.length === 2, 'two-candidate fixture should retain two rows');
+const argOneCandidate = assertArgOutcome(
+  'one-candidate race',
+  [{ candidateId: argCandidates[1].id, percentage: 5 }],
+  { runoff: false, winnerId: argCandidates[1].id },
+);
+assert(argOneCandidate.firstRound.results.length === 1, 'one-candidate fixture should retain one row');
+
+// Runoff fixture: exact 44.9%/35% triggers a runoff with transfers and a
+// second-round district projection anchored to the national runoff result.
+const argRunoffResult = assertArgOutcome(
+  'runoff fixture',
+  argShares([44.9, 35, 12.1, 8]),
+  { runoff: true },
+);
+assert(argRunoffResult.secondRound?.regions, 'ARGENTINA runoff should include a district breakdown');
+checkArgBreakdown('runoff fixture round 2', argRunoffResult.secondRound.regions, argRunoffResult.secondRound.results);
+const argRunoffTransfers = argRunoffResult.secondRound.transfers;
+assert(Array.isArray(argRunoffTransfers) && argRunoffTransfers.length > 0,
+  'ARGENTINA runoff should record voter transfers');
+const argTransferTotal = argRunoffTransfers.reduce((sum, entry) => sum + entry.count, 0);
+assert(argTransferTotal === argVotingData[0].length,
+  'ARGENTINA runoff transfers should cover every voter, got ' + argTransferTotal);
+const argFinalistSet = new Set(argRunoffResult.finalistIds);
+assert(argRunoffTransfers.every(entry => entry.count > 0
+  && (entry.fromCandidateId === null || argCandidates.some(candidate => candidate.id === entry.fromCandidateId))
+  && (entry.toCandidateId === null || argFinalistSet.has(entry.toCandidateId))),
+  'ARGENTINA runoff transfers should reference valid candidates/finalists');
+assert(argRunoffTransfers.some(entry => entry.fromCandidateId !== null
+  && !argFinalistSet.has(entry.fromCandidateId) && entry.toCandidateId !== null),
+  'ARGENTINA eliminated-candidate voters should flow into runoff finalists');
+const argRunoffPlan = buildPresidentialRevealPlan(config, argRunoffResult.secondRound.regions);
+assert(argRunoffPlan && argRunoffPlan.steps.length === 24,
+  'ARGENTINA runoff reveal plan should declare 24 districts');
+const argRunoffDeclared = presidentialDeclaredShares(
+  argRunoffResult.secondRound.regions,
+  Object.keys(argRunoffResult.secondRound.regions.leaders),
+  argWeights,
+);
+for (const row of argRunoffResult.secondRound.results) {
+  assert(Math.abs(argRunoffDeclared[row.candidateId] - row.percentage) < 0.05,
+    'ARGENTINA runoff declared shares should converge for ' + row.party
+    + ': got ' + argRunoffDeclared[row.candidateId] + ', expected ' + row.percentage);
+}
+assert(Object.keys(presidentialDeclaredShares(argRunoffResult.secondRound.regions, [], argWeights)).length === 0,
+  'ARGENTINA declared shares should start empty');
+
+// Argentina withdrawal framework and presidential save round-trip.
+const argWithdrawCandidates = argCandidates.map(candidate => ({ ...candidate }));
+const argLowPercentages = {
+  [argCandidates[0].party]: 32,
+  [argCandidates[1].party]: 32,
+  [argCandidates[2].party]: 32,
+  [argCandidates[3].party]: 4,
+};
+const argLowHistory = Array.from({ length: 14 }, (_, index) => ({
+  week: index + 1,
+  percentages: { ...argLowPercentages },
+}));
+const argWithdrawal = checkForPresidentialWithdrawals(
+  argWithdrawCandidates,
+  argLowHistory,
+  { ...argLowPercentages },
+  () => 0,
+);
+assert(argWithdrawal.notices.length === 1 && argWithdrawal.notices[0].withdrawn === true
+  && argWithdrawal.notices[0].party === argCandidates[3].party,
+  'ARGENTINA low-polling AI candidate should withdraw after 15 polls');
+assert(argWithdrawal.candidates.length === 3
+  && !argWithdrawal.candidates.some(candidate => candidate.id === argCandidates[3].id),
+  'ARGENTINA withdrawal should remove the withdrawing candidate');
+
+const argPresidentialSave = {
+  country: 'ARGENTINA',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 10,
+  countryData: argCountry,
+  candidates: argCandidates.map((candidate, index) => ({ ...candidate, is_player: index === 0 })),
+  playerCandidate: { ...argCandidates[0], is_player: true },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: fullResult,
+  presidential: argRunoffResult,
+  presidentialWithdrawals: [{
+    candidateId: argCandidates[3].id,
+    party: argCandidates[3].party,
+    leader: argCandidates[3].name,
+    colour: argCandidates[3].colour,
+    week: 3,
+    voteShare: 4.2,
+    endorsement: {
+      candidateId: argCandidates[0].id,
+      party: argCandidates[0].party,
+      leader: argCandidates[0].name,
+    },
+  }],
+};
+const argNormalized = normalizeGameState(JSON.parse(JSON.stringify(argPresidentialSave)));
+assert(argNormalized, 'valid ARGENTINA presidential save should normalize');
+assert(argNormalized.campaignType === 'presidential', 'ARGENTINA presidential campaignType must survive');
+assert(argNormalized.electoralSystem?.mode === 'national-pr',
+  'ARGENTINA presidential saves should force the national ballot');
+assert(argNormalized.districtResults === undefined,
+  'ARGENTINA presidential saves should drop parliamentary district residue');
+assert(argNormalized.previousElection === undefined && argNormalized.sittingParliament === undefined,
+  'ARGENTINA presidential saves should drop parliamentary term artifacts');
+assert(argNormalized.presidential?.system === 'two-round',
+  'ARGENTINA presidential two-round system should survive save normalization');
+assert(argNormalized.presidential?.runoff === true && !!argNormalized.presidential?.secondRound,
+  'ARGENTINA presidential runoff should survive save normalization');
+assert(argNormalized.presidential?.winnerId === argRunoffResult.winnerId,
+  'ARGENTINA presidential winner should survive save normalization');
+assert(argNormalized.presidential?.finalistIds?.length === 2,
+  'ARGENTINA presidential finalist ids should survive save normalization');
+assert(Object.keys(argNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 24
+  && Object.keys(argNormalized.presidential?.secondRound?.regions?.leaders ?? {}).length === 24,
+  'ARGENTINA presidential first- and second-round 24-district breakdowns should survive');
+assert(JSON.stringify(argNormalized.presidential?.firstRound.regions) === JSON.stringify(argRunoffResult.firstRound.regions),
+  'ARGENTINA first-round district shares should survive unchanged');
+assert(JSON.stringify(argNormalized.presidential?.secondRound?.regions) === JSON.stringify(argRunoffResult.secondRound.regions),
+  'ARGENTINA runoff district shares should survive unchanged');
+assert(JSON.stringify(argNormalized.presidential?.secondRound?.transfers) === JSON.stringify(argRunoffResult.secondRound.transfers),
+  'ARGENTINA runoff transfers should survive unchanged');
+assert(argNormalized.presidentialWithdrawals?.length === 1
+  && argNormalized.presidentialWithdrawals[0].week === 3
+  && argNormalized.presidentialWithdrawals[0].endorsement?.candidateId === argCandidates[0].id,
+  'ARGENTINA withdrawal record should survive save normalization');
+const argNormalizedAgain = normalizeGameState(JSON.parse(JSON.stringify(argNormalized)));
+assert(argNormalizedAgain?.campaignType === 'presidential'
+  && argNormalizedAgain.presidential?.system === 'two-round'
+  && argNormalizedAgain.presidential?.runoff === true
+  && Object.keys(argNormalizedAgain.presidential?.firstRound.regions?.leaders ?? {}).length === 24,
+  'ARGENTINA presidential save should round-trip cleanly');
+const argLegacySave = JSON.parse(JSON.stringify(argPresidentialSave));
+delete argLegacySave.presidential.system;
+const argLegacyNormalized = normalizeGameState(argLegacySave);
+assert(argLegacyNormalized?.presidential?.system === 'two-round',
+  'legacy ARGENTINA presidential saves without system should default to two-round');
+const argWinnerResult = assertArgOutcome(
+  'first-round winner save fixture',
+  argShares([45.1, 40, 9.9, 5]),
+  { runoff: false, winnerId: 1 },
+);
+const argWinnerSave = {
+  ...JSON.parse(JSON.stringify(argPresidentialSave)),
+  presidential: argWinnerResult,
+};
+delete argWinnerSave.presidentialWithdrawals;
+const argWinnerNormalized = normalizeGameState(argWinnerSave);
+assert(argWinnerNormalized?.presidential?.runoff === false
+  && argWinnerNormalized.presidential?.system === 'two-round'
+  && argWinnerNormalized.presidential?.winnerId === argCandidates[0].id
+  && argWinnerNormalized.presidential?.secondRound === undefined
+  && argWinnerNormalized.presidential?.finalistIds === undefined,
+  'ARGENTINA first-round winner save should normalize without runoff fields');
+
 console.log('Argentina district verification');
 console.log('  ' + config.districts.length + ' districts · ' + config.groups.length
   + ' D’Hondt groups · ' + totalSeats + ' seats · 3% district threshold approximation');
 console.log('  Apportionment: Buenos Aires 70 · CABA 25 · Córdoba 18 · Santa Fe 19 · Tierra del Fuego 5');
 console.log('  Full 257-seat fixture: ' + ids.map(id => 'party ' + id + ' ' + (fullResult.seatsByParty[String(id)] ?? 0)).join(' · '));
 console.log('  Threshold fixture: 2.9% excluded in Buenos Aires despite >3% pooled national vote; 25% Córdoba wins; no-threshold control awards BA seats');
+console.log('  Presidential: two-round national vote (>45% or >=40% with >10-point lead), 24 district units, 24-step reveal, runoff transfers and save round-trip.');
 console.log('  Electorate total: ' + totalElectorate + ' (CNE 2025 district padrón)');
 console.log('Assertions passed: 24 districts, 257 seats, Ley 22.847 apportionment, upright map, D’Hondt/threshold edges, mandate helpers, Atlas and save round-trip.');
 `;

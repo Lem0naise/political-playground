@@ -221,6 +221,40 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.presidentialFirstRound !== undefined) {
+      const firstRound = config.presidentialFirstRound;
+      if (!firstRound || typeof firstRound !== 'object' || Array.isArray(firstRound)) {
+        errors.push(`districts.json: ${countryName} presidentialFirstRound must be an object`);
+      } else {
+        for (const key of Object.keys(firstRound)) {
+          if (!['outrightPercent', 'minimumPercent', 'leadPercent'].includes(key)) {
+            errors.push(`districts.json: ${countryName} presidentialFirstRound has unknown key ${key}`);
+          }
+        }
+        if (typeof firstRound.outrightPercent !== 'number' || !Number.isFinite(firstRound.outrightPercent)
+          || firstRound.outrightPercent <= 0 || firstRound.outrightPercent > 100) {
+          errors.push(`districts.json: ${countryName} presidentialFirstRound.outrightPercent must be a percentage in (0, 100]`);
+        }
+        if (firstRound.minimumPercent !== undefined
+          && (typeof firstRound.minimumPercent !== 'number' || !Number.isFinite(firstRound.minimumPercent)
+            || firstRound.minimumPercent <= 0 || firstRound.minimumPercent > 100)) {
+          errors.push(`districts.json: ${countryName} presidentialFirstRound.minimumPercent must be a percentage in (0, 100]`);
+        }
+        if (firstRound.leadPercent !== undefined
+          && (typeof firstRound.leadPercent !== 'number' || !Number.isFinite(firstRound.leadPercent)
+            || firstRound.leadPercent < 0 || firstRound.leadPercent > 100)) {
+          errors.push(`districts.json: ${countryName} presidentialFirstRound.leadPercent must be between 0 and 100`);
+        }
+        if ((firstRound.minimumPercent === undefined) !== (firstRound.leadPercent === undefined)) {
+          errors.push(`districts.json: ${countryName} presidentialFirstRound minimumPercent and leadPercent must be provided together`);
+        }
+        if (typeof firstRound.outrightPercent === 'number' && typeof firstRound.minimumPercent === 'number'
+          && Number.isFinite(firstRound.outrightPercent) && Number.isFinite(firstRound.minimumPercent)
+          && firstRound.minimumPercent > firstRound.outrightPercent) {
+          errors.push(`districts.json: ${countryName} presidentialFirstRound.minimumPercent must not exceed outrightPercent`);
+        }
+      }
+    }
     if (config.modes !== undefined) {
       if (!Array.isArray(config.modes) || config.modes.length === 0) {
         errors.push(`districts.json: ${countryName} modes must be a non-empty array`);

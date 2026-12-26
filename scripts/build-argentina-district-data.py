@@ -265,6 +265,16 @@ def build_entry() -> dict:
     return {
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
+        'presidentialUnit': 'district',
+        'presidentialUnitLabels': {
+            'one': 'district',
+            'many': 'districts',
+        },
+        'presidentialFirstRound': {
+            'outrightPercent': 45,
+            'minimumPercent': 40,
+            'leadPercent': 10,
+        },
         'source': {
             'source': (
                 'Administrative provinces from geoBoundaries ARG ADM1 (Wikimedia Commons); '
@@ -281,7 +291,10 @@ def build_entry() -> dict:
                 'threshold with group threshold 3 (3% of valid votes cast in the district). Weights are official '
                 'CNE 2025 district electorates. Local blocs map 26 Oct 2025 DINE district vote totals to the five '
                 'game blocs by a documented party-family heuristic; a 1% floor is applied where no list mapped '
-                'to a bloc. Not an official demographic or polling profile.'
+                'to a bloc. Not an official demographic or polling profile. Presidential campaigns are a single '
+                'nationwide district (CEN art. 148); the same 24 provincial districts serve only as a projection '
+                'layer under Constitution arts. 97-98 / CEN art. 149 first-round rule (>45% of valid affirmative '
+                'votes, or at least 40% with a lead of more than 10 percentage points over the runner-up).'
             ),
         },
         'modeInfo': {
@@ -317,6 +330,9 @@ def main() -> None:
     assert len(entry['districts']) == 24 and len(entry['groups']) == 24 and total_seats == 257
     assert all(group['districtIds'] == [district['id']] for group, district in zip(entry['groups'], entry['districts']))
     assert all(group['allocation'] == 'd-hondt' and group['threshold'] == 3 for group in entry['groups'])
+    assert entry['presidentialUnit'] == 'district'
+    assert entry['presidentialUnitLabels'] == {'one': 'district', 'many': 'districts'}
+    assert entry['presidentialFirstRound'] == {'outrightPercent': 45, 'minimumPercent': 40, 'leadPercent': 10}
     assert all(0 < value < 1 for district in entry['districts'] for value in district['blocs'].values())
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
 
