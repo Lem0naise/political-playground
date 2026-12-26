@@ -332,6 +332,20 @@ function AtlasTabsContent({
             {model.thresholdSummary} — lists below the threshold win no seats.
           </p>
         )}
+        {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
+          <p className="atlas-fine atlas-threshold-note">
+            National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
+              ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
+              : 'no threshold'}
+            {model.config.parallelMixed.maxTotalSeats !== undefined
+              ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
+              : ''}
+            {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
+              ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
+              : ''}
+            . Below-threshold parties keep any district seats they win.
+          </p>
+        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
         <div className="atlas-table-scroll">
@@ -505,7 +519,7 @@ function AtlasTabsContent({
                 : model.nationalList
                   ? 'National seat allocation'
                   : model.isParallelMixed
-                    ? 'PR block seat allocation (party-list)'
+                    ? `${model.prRegionNoun} seat allocation (party-list)`
                     : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
@@ -556,7 +570,7 @@ function AtlasTabsContent({
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">
                     {model.nationalList ? 'Seats won nationally' : model.isParallelMixed
-                      ? 'Party-list seats won in each PR block'
+                      ? `Party-list seats won in each ${model.prRegionNoun}`
                       : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
                   </caption>
                   <thead>

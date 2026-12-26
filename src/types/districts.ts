@@ -97,6 +97,24 @@ export interface MixedMemberConfig {
   regionalLists?: boolean;
 }
 
+/**
+ * National-pool rules for `parallel-mixed` (for example Mexico's Chamber of
+ * Deputies: one ballot for 300 district seats and a 200-seat national PR pool
+ * distributed across five circumscriptions with a 3% threshold and per-party
+ * 300-seat / 8-point overrepresentation caps). Omit `nationalPr` to keep the
+ * default per-group PR allocation used by Japan.
+ */
+export interface ParallelMixedConfig {
+  /** Allocate the PR tier from one national pool and distribute it across groups. */
+  nationalPr?: boolean;
+  /** National PR threshold percentage on all valid votes (inclusive). */
+  thresholdPercent?: number;
+  /** Maximum total seats a party may hold across both tiers. */
+  maxTotalSeats?: number;
+  /** Maximum overrepresentation in chamber percentage points above national vote share. */
+  maxOverrepresentationPoints?: number;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -107,6 +125,8 @@ export interface CountryDistricts {
   thresholds?: DistrictThresholds;
   /** Rules for the mixed-member-pr mode. */
   mixedMember?: MixedMemberConfig;
+  /** Rules for the national-pool variant of parallel-mixed. */
+  parallelMixed?: ParallelMixedConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
   /**

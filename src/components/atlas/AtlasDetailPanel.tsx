@@ -52,7 +52,7 @@ export function DistrictDetailBody({
     unit.kind ?? blockSub,
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
-    model.isParallelMixed && unit.groupName ? `PR block: ${unit.groupName}` : '',
+    model.isParallelMixed && unit.groupName ? `${model.prRegionNoun}: ${unit.groupName}` : '',
     !isFptp && !model.isParallelMixed && !mixedMember && unit.groupName && unit.groupName !== unit.name
       ? model.nationalList ? `${unit.groupName} national list` : `${unit.groupName} region`
       : '',
@@ -89,14 +89,23 @@ export function DistrictDetailBody({
       ? partyMap.get(prSeatsSorted[0][0])
       : winner;
   const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
-  const prMethod = prGroup?.allocation === 'sainte-lague' ? 'Sainte-Laguë' : 'D’Hondt';
+  const prMethod = prGroup?.allocation === 'hare-largest-remainder'
+    ? 'Hare quota with largest remainders'
+    : prGroup?.allocation === 'sainte-lague' ? 'Sainte-Laguë' : 'D’Hondt';
+  const parallelRules = model.isParallelMixed ? model.config.parallelMixed : undefined;
+  const nationalPrPool = parallelRules?.nationalPr === true;
+  const prRuleNote = [
+    parallelRules?.thresholdPercent !== undefined ? `${thresholdPercentLabel(parallelRules.thresholdPercent)} national threshold` : '',
+    parallelRules?.maxOverrepresentationPoints !== undefined ? `${parallelRules.maxOverrepresentationPoints}-point overrepresentation cap` : '',
+    parallelRules?.maxTotalSeats !== undefined ? `${parallelRules.maxTotalSeats}-seat ceiling` : '',
+  ].filter(Boolean).join(' · ');
   const prSeatList = prSeatsSorted.length > 0 ? (
     <>
       <h3 className="atlas-dc-list-title">
         {model.nationalList
           ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
           : model.isParallelMixed
-            ? `${isProjected ? 'Projected' : 'Elected'} PR block seats (party-list)`
+            ? `${isProjected ? 'Projected' : 'Elected'} ${model.prRegionNoun} seats (party-list)`
             : isProjected ? 'Projected seats' : 'Seats'}
       </h3>
       <ul className="atlas-dc-votes">
@@ -204,8 +213,9 @@ export function DistrictDetailBody({
           </div>
           {model.isParallelMixed && prTotalSeats > 0 && (
             <p className="atlas-dc-note">
-              Separate PR block ({unit.groupName ?? unit.region}): {prTotalSeats} party-list {prTotalSeats === 1 ? 'seat' : 'seats'} allocated by {prMethod}.
-              {prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the block.` : ''}
+              {nationalPrPool
+                ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
+                : `Separate ${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}.${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the block.` : ''}`}
             </p>
           )}
           {model.isParallelMixed && prSeatList}

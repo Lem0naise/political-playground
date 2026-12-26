@@ -208,6 +208,297 @@ function allocateLargestRemainder(
   return allocation;
 }
 
+export interface NationalPrRules {
+  /** National PR threshold percentage on all valid votes (inclusive). */
+  thresholdPercent?: number;
+  /** Maximum total seats a party may hold across both tiers. */
+  maxTotalSeats?: number;
+  /** Maximum overrepresentation in chamber percentage points above national vote share. */
+  maxOverrepresentationPoints?: number;
+  /** Single-member district seats in the chamber (used for the 8-point cap base). */
+  totalMrSeats: number;
+  /** PR seats to allocate nationally (normally the sum of group seats). */
+  prSeats: number;
+}
+
+export interface NationalPrAllocation {
+  /** Parties eligible for PR seats after the national threshold. */
+  eligible: number[];
+  /** Parties whose PR entitlement was reduced by a representation cap. */
+  capped: number[];
+  /** Final national PR seats by candidate ID (positive entries only). */
+  nationalPr: Record<string, number>;
+}
+
+/**
+ * National PR pool allocation used by Mexico's Chamber of Deputies
+ * (CPEUM arts. 52-54; LGIPE arts. 15-20):
+ * 1. Parties below the national threshold of all valid votes are excluded.
+ * 2. National valid votes of eligible parties ("votación nacional emitida")
+ *    are apportioned by natural quota and largest remainder among all PR seats.
+ * 3. Per-party caps: no more than `maxTotalSeats` (300) across both tiers and
+ *    no more than its national vote share plus `maxOverrepresentationPoints`
+ *    (8 points) of the chamber, unless its district wins alone already exceed
+ *    that percentage (the constitutional exception). Excess PR seats are
+ *    removed and the remaining seats are re-apportioned among the other
+ *    eligible parties by natural quota and largest remainder using only their
+ *    effective votes (LGIPE art. 18.1).
+ */
+export function allocateNationalPrSeats(
+  nationalVotes: Record<string, number>,
+  mrWins: Record<string, number>,
+  candidateIds: number[],
+  rules: NationalPrRules,
+): NationalPrAllocation {
+  const votesOf = (id: number): number => {
+    const value = nationalVotes[String(id)];
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+  };
+  const prSeats = Math.max(0, Math.floor(rules.prSeats));
+  const totalMrSeats = Math.max(0, Math.floor(rules.totalMrSeats));
+  const totalValid = candidateIds.reduce((sum, id) => sum + votesOf(id), 0);
+  const threshold = rules.thresholdPercent ?? 0;
+  let eligible = candidateIds.filter(id => votesOf(id) > 0
+    && (threshold <= 0 || votesOf(id) * 100 >= threshold * totalValid - 1e-9));
+  // Defensive fallback shared with the other threshold implementations: if
+  // every party misses the threshold, positive-vote parties still fill seats.
+  if (!eligible.length) eligible = candidateIds.filter(id => votesOf(id) > 0);
+  if (!eligible.length || prSeats <= 0) return { eligible, capped: [], nationalPr: {} };
+
+  const emittedVotes = eligible.reduce((sum, id) => sum + votesOf(id), 0);
+  if (emittedVotes <= 0) return { eligible, capped: [], nationalPr: {} };
+  const totalChamber = totalMrSeats + prSeats;
+  const allowedPr: Record<string, number> = {};
+  for (const id of eligible) {
+    const sharePct = votesOf(id) / emittedVotes * 100;
+    const mr = Math.max(0, Math.round(mrWins[String(id)] ?? 0));
+    let allowedTotal = Number.POSITIVE_INFINITY;
+    if (rules.maxTotalSeats !== undefined && Number.isFinite(rules.maxTotalSeats)) {
+      allowedTotal = Math.min(allowedTotal, Math.max(0, Math.floor(rules.maxTotalSeats)));
+    }
+    const overrep = rules.maxOverrepresentationPoints;
+    if (overrep !== undefined && Number.isFinite(overrep) && totalChamber > 0) {
+      const mrPct = mr * 100 / totalChamber;
+      // CPEUM art. 54 V: the overrepresentation limit does not apply to a
+      // party whose district wins alone already exceed vote share + margin.
+      if (mrPct <= sharePct + overrep + 1e-9) {
+        allowedTotal = Math.min(allowedTotal, Math.floor(totalChamber * (sharePct + overrep) / 100 + 1e-9));
+      }
+    }
+    allowedPr[String(id)] = Number.isFinite(allowedTotal)
+      ? Math.max(0, Math.min(prSeats, allowedTotal - mr))
+      : prSeats;
+  }
+
+  const nationalPr: Record<string, number> = {};
+  const capped: number[] = [];
+  let pool = [...eligible];
+  let seatsLeft = prSeats;
+  while (pool.length > 0 && seatsLeft > 0) {
+    const allocation = allocateLargestRemainder(nationalVotes, pool, seatsLeft);
+    const violators = pool.filter(id => (allocation[String(id)] ?? 0) > (allowedPr[String(id)] ?? 0));
+    if (!violators.length) {
+      for (const id of pool) {
+        const count = allocation[String(id)] ?? 0;
+        if (count > 0) nationalPr[String(id)] = count;
+      }
+      seatsLeft = 0;
+      break;
+    }
+    for (const id of violators) {
+      const fixed = allowedPr[String(id)] ?? 0;
+      if (fixed > 0) nationalPr[String(id)] = fixed;
+      capped.push(id);
+      seatsLeft -= fixed;
+    }
+    const violated = new Set(violators);
+    pool = pool.filter(id => !violated.has(id));
+  }
+  // Only reachable if every eligible party is capped below its entitlement
+  // (e.g. a one-party chamber): fill residual seats by Hare so the tier is
+  // never left short. In ordinary multi-party contests this branch is unused.
+  if (seatsLeft > 0) {
+    const residual = allocateLargestRemainder(nationalVotes, eligible, seatsLeft);
+    for (const id of eligible) {
+      const count = residual[String(id)] ?? 0;
+      if (count > 0) nationalPr[String(id)] = (nationalPr[String(id)] ?? 0) + count;
+    }
+  }
+  for (const [key, count] of Object.entries(nationalPr)) {
+    if (count <= 0) delete nationalPr[key];
+  }
+  return { eligible, capped: [...new Set(capped)], nationalPr };
+}
+
+/**
+ * Distribute final national PR seats across the configured groups
+ * (circumscriptions) for national-pool parallel-mixed elections:
+ * capped parties spread seats by their own group votes (LGIPE art. 17.3);
+ * the remaining parties use per-group natural quotas on effective votes
+ * (arts. 18.2 / 19), with leftover seats assigned by remainder votes in
+ * descending national-vote order so every group keeps its exact seat total.
+ */
+function allocateNationalParallelMixedGroups(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  nationalVotes: Record<string, number>,
+  outcome: NationalPrAllocation,
+): DistrictGroupResult[] {
+  const zeroVotes = (): Record<string, number> =>
+    Object.fromEntries(candidateIds.map(id => [String(id), 0])) as Record<string, number>;
+  const groups = districts.groups;
+  const groupVotes = new Map<string, Record<string, number>>();
+  for (const group of groups) {
+    const votes = zeroVotes();
+    for (const districtId of group.districtIds) {
+      const districtVotes = votesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) {
+        const value = districtVotes[String(id)];
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0) votes[String(id)] += value;
+      }
+    }
+    groupVotes.set(group.id, votes);
+  }
+  const capacity = new Map(groups.map(group => [group.id, Math.max(0, Math.floor(group.seats))]));
+  const remainingCapacity = new Map(capacity);
+  const used = new Map(groups.map(group => [group.id, zeroVotes()]));
+  const placedByParty = new Map<number, number>(candidateIds.map(id => [id, 0]));
+  const place = (groupId: string, id: number) => {
+    const seats = used.get(groupId)!;
+    seats[String(id)] = (seats[String(id)] ?? 0) + 1;
+    placedByParty.set(id, (placedByParty.get(id) ?? 0) + 1);
+    remainingCapacity.set(groupId, (remainingCapacity.get(groupId) ?? 0) - 1);
+  };
+  const entitlement = new Map<number, number>();
+  for (const id of outcome.eligible) entitlement.set(id, outcome.nationalPr[String(id)] ?? 0);
+  const cappedSet = new Set(outcome.capped);
+
+  // 1) Capped parties: own distribution cociente and remainder votes.
+  const cappedOrder = [...cappedSet].sort((a, b) =>
+    (nationalVotes[String(b)] ?? 0) - (nationalVotes[String(a)] ?? 0) || a - b);
+  for (const id of cappedOrder) {
+    let need = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+    if (need <= 0) continue;
+    const entries = groups.map((group, index) => ({
+      groupId: group.id, index, votes: groupVotes.get(group.id)?.[String(id)] ?? 0,
+    }));
+    const totalPartyVotes = entries.reduce((sum, entry) => sum + entry.votes, 0);
+    const remainders: Array<{ groupId: string; remainder: number; votes: number; index: number }> = [];
+    if (totalPartyVotes > 0) {
+      const quota = totalPartyVotes / need;
+      for (const entry of entries) {
+        const exact = entry.votes / quota;
+        const room = remainingCapacity.get(entry.groupId) ?? 0;
+        const base = Math.min(room, Math.floor(exact + 1e-9));
+        for (let seat = 0; seat < base; seat++) place(entry.groupId, id);
+        need -= base;
+        remainders.push({ groupId: entry.groupId, remainder: entry.votes - base * quota, votes: entry.votes, index: entry.index });
+      }
+    } else {
+      for (const entry of entries) remainders.push({ groupId: entry.groupId, remainder: 0, votes: 0, index: entry.index });
+    }
+    remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.index - b.index);
+    let guard = need * Math.max(1, groups.length) + groups.length;
+    while (need > 0 && guard > 0) {
+      let assigned = false;
+      for (const entry of remainders) {
+        if (need <= 0) break;
+        if ((remainingCapacity.get(entry.groupId) ?? 0) > 0) {
+          place(entry.groupId, id);
+          need -= 1;
+          assigned = true;
+        }
+      }
+      guard -= 1;
+      if (!assigned) break;
+    }
+  }
+
+  // 2) Non-capped parties: group quotas on effective votes.
+  const pool = outcome.eligible.filter(id => !cappedSet.has(id) && (entitlement.get(id) ?? 0) > 0);
+  const remainderVotes = new Map<string, Map<number, number>>();
+  for (const group of groups) {
+    const pending = remainingCapacity.get(group.id) ?? 0;
+    const votes = groupVotes.get(group.id)!;
+    const rem = new Map<number, number>();
+    const effective = pool.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+    if (pending > 0 && effective > 0) {
+      const cociente = effective / pending;
+      for (const id of pool) {
+        const value = votes[String(id)] ?? 0;
+        const exact = value / cociente;
+        const room = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+        const base = Math.max(0, Math.min(room, pending, Math.floor(exact + 1e-9)));
+        for (let seat = 0; seat < base; seat++) place(group.id, id);
+        rem.set(id, value - base * cociente);
+      }
+    } else {
+      for (const id of pool) rem.set(id, votes[String(id)] ?? 0);
+    }
+    remainderVotes.set(group.id, rem);
+  }
+  const groupMissing = new Map<string, number>();
+  for (const group of groups) {
+    const cap = capacity.get(group.id) ?? 0;
+    const usedCount = Object.values(used.get(group.id)!).reduce((sum, count) => sum + count, 0);
+    groupMissing.set(group.id, Math.max(0, cap - usedCount));
+  }
+  const partyOrder = [...pool].sort((a, b) =>
+    (nationalVotes[String(b)] ?? 0) - (nationalVotes[String(a)] ?? 0) || a - b);
+  for (const id of partyOrder) {
+    let missing = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+    if (missing <= 0) continue;
+    const orderedGroups = groups.map((group, index) => ({
+      groupId: group.id,
+      index,
+      remainder: remainderVotes.get(group.id)?.get(id) ?? 0,
+      votes: groupVotes.get(group.id)?.[String(id)] ?? 0,
+    })).sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.index - b.index);
+    while (missing > 0) {
+      let assigned = false;
+      for (const entry of orderedGroups) {
+        if (missing <= 0) break;
+        if ((groupMissing.get(entry.groupId) ?? 0) > 0) {
+          place(entry.groupId, id);
+          groupMissing.set(entry.groupId, (groupMissing.get(entry.groupId) ?? 0) - 1);
+          missing -= 1;
+          assigned = true;
+        }
+      }
+      if (!assigned) break;
+    }
+  }
+  // Defensive fill for a pathological distribution where eligible votes exist
+  // but some group seats remain: every group still reports its configured
+  // seat total so saved chambers are complete. With zero valid votes no seat
+  // is awarded (matching the other allocation modes).
+  if (outcome.eligible.length > 0) {
+    for (const group of groups) {
+      let missing = groupMissing.get(group.id) ?? 0;
+      if (missing <= 0) continue;
+      const votes = groupVotes.get(group.id)!;
+      const voters = candidateIds
+        .filter(id => (votes[String(id)] ?? 0) > 0 || outcome.eligible.includes(id))
+        .sort((a, b) => (votes[String(b)] ?? 0) - (votes[String(a)] ?? 0) || a - b);
+      const order = voters.length ? voters : candidateIds;
+      let index = 0;
+      while (missing > 0 && order.length > 0) {
+        const id = order[index % order.length];
+        place(group.id, id);
+        groupMissing.set(group.id, missing - 1);
+        missing -= 1;
+        index += 1;
+      }
+    }
+  }
+  return groups.map(group => ({
+    groupId: group.id,
+    votes: groupVotes.get(group.id)!,
+    seats: positiveRecord(used.get(group.id)!),
+  }));
+}
+
 function allocateByMethod(
   votes: Record<string, number>,
   candidateIds: number[],
@@ -658,13 +949,48 @@ export function allocateDistrictSeats(
     const districtResults = allocateWinnerTakeAllDistrictResults(
       districts, votesByDistrict, candidateIds, addSeats, () => 1,
     );
-    const groups = allocateDistrictPrGroups(districts, votesByDistrict, candidateIds, coalitionIds, addSeats);
+    const prSeats = districts.groups.reduce((sum, group) => sum + Math.max(0, Math.floor(group.seats)), 0);
+    const parallel = districts.parallelMixed;
+    let groups: DistrictGroupResult[];
+    if (parallel?.nationalPr) {
+      // One national PR pool (Mexico): raw district votes form the national
+      // party vote, then seats are distributed across the configured groups.
+      const nationalVotes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+      for (const district of districts.districts) {
+        const votes = votesByDistrict.get(district.id) ?? {};
+        for (const id of candidateIds) {
+          const value = votes[String(id)];
+          if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+            nationalVotes[String(id)] += value;
+          }
+        }
+      }
+      const mrWins: Record<string, number> = {};
+      for (const result of districtResults) {
+        for (const [key, count] of Object.entries(result.seats)) {
+          if (count > 0) mrWins[key] = (mrWins[key] ?? 0) + count;
+        }
+      }
+      const outcome = allocateNationalPrSeats(nationalVotes, mrWins, candidateIds, {
+        thresholdPercent: parallel.thresholdPercent,
+        maxTotalSeats: parallel.maxTotalSeats,
+        maxOverrepresentationPoints: parallel.maxOverrepresentationPoints,
+        totalMrSeats: districts.districts.length,
+        prSeats,
+      });
+      groups = allocateNationalParallelMixedGroups(
+        districts, votesByDistrict, candidateIds, nationalVotes, outcome,
+      );
+      for (const group of groups) addSeats(group.seats);
+    } else {
+      groups = allocateDistrictPrGroups(districts, votesByDistrict, candidateIds, coalitionIds, addSeats);
+    }
     return {
       mode,
       districts: districtResults,
       groups,
       seatsByParty,
-      totalSeats: districts.districts.length + districts.groups.reduce((sum, group) => sum + group.seats, 0),
+      totalSeats: districts.districts.length + prSeats,
     };
   }
 

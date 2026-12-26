@@ -249,6 +249,37 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.parallelMixed !== undefined) {
+      const parallel = config.parallelMixed;
+      if (!parallel || typeof parallel !== 'object' || Array.isArray(parallel)) {
+        errors.push(`districts.json: ${countryName} parallelMixed must be an object`);
+      } else {
+        for (const key of Object.keys(parallel)) {
+          if (!['nationalPr', 'thresholdPercent', 'maxTotalSeats', 'maxOverrepresentationPoints'].includes(key)) {
+            errors.push(`districts.json: ${countryName} parallelMixed has unknown key ${key}`);
+          }
+        }
+        if (parallel.nationalPr !== undefined && typeof parallel.nationalPr !== 'boolean') {
+          errors.push(`districts.json: ${countryName} parallelMixed.nationalPr must be a boolean`);
+        }
+        if (parallel.thresholdPercent !== undefined
+          && (typeof parallel.thresholdPercent !== 'number' || !Number.isFinite(parallel.thresholdPercent)
+            || parallel.thresholdPercent < 0 || parallel.thresholdPercent > 100)) {
+          errors.push(`districts.json: ${countryName} parallelMixed.thresholdPercent must be between 0 and 100`);
+        }
+        if (parallel.maxTotalSeats !== undefined
+          && (!Number.isInteger(parallel.maxTotalSeats) || parallel.maxTotalSeats <= 0)) {
+          errors.push(`districts.json: ${countryName} parallelMixed.maxTotalSeats must be a positive integer`);
+        }
+        if (parallel.maxOverrepresentationPoints !== undefined
+          && (typeof parallel.maxOverrepresentationPoints !== 'number'
+            || !Number.isFinite(parallel.maxOverrepresentationPoints)
+            || parallel.maxOverrepresentationPoints < 0
+            || parallel.maxOverrepresentationPoints > 100)) {
+          errors.push(`districts.json: ${countryName} parallelMixed.maxOverrepresentationPoints must be between 0 and 100`);
+        }
+      }
+    }
     if (config.thresholds !== undefined) {
       const thresholds = config.thresholds;
       if (!thresholds || typeof thresholds !== 'object' || Array.isArray(thresholds)) {
