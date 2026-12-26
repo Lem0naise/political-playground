@@ -404,12 +404,14 @@ assert(supportsPresidentialCampaign('INDONESIA'), 'Indonesia should support pres
 assert(supportsPresidentialCampaign('MEXICO'), 'Mexico should support presidential campaigns');
 assert(supportsPresidentialCampaign('SOUTH KOREA'), 'South Korea should support presidential campaigns');
 assert(supportsPresidentialCampaign('TAIWAN'), 'Taiwan should support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 9 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Indonesia, Mexico, South Korea and Taiwan');
+assert(supportsPresidentialCampaign('CZECHIA'), 'Czechia should support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 10 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CZECHIA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Indonesia, Mexico, South Korea, Taiwan and Czechia');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
 assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
 assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should use the two-round system');
+assert(presidentialSystemForCountry('CZECHIA') === 'two-round', 'Czechia should use the two-round system');
 assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia should use the two-round system');
 assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should use single-round plurality');
 assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should use single-round plurality');
