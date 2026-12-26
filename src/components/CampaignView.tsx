@@ -19,6 +19,7 @@ import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import {
+  presidentialCampaignSummary,
   presidentialSystemForCountry,
   presidentialSystemLabel,
   usElectoralCollegeSummary,

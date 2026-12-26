@@ -4,7 +4,8 @@ export type ElectionMode =
   | 'district-pr'
   | 'district-block'
   | 'parallel-mixed'
-  | 'mixed-member-pr';
+  | 'mixed-member-pr'
+  | 'semi-linked-mixed';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 
@@ -127,6 +128,27 @@ export interface ParallelMixedConfig {
   maxOverrepresentationPoints?: number;
 }
 
+/**
+ * Semi-linked mixed-member rules (for example South Korea's National Assembly):
+ * single-member constituencies elect FPTP MPs, while a separate nationwide
+ * party-list tier distributes a fixed number of PR seats using a linkage
+ * percentage applied to each qualifying party's seat deficit. Unlike the
+ * fixed-size mixed-member-pr mode, constituency winners always keep their
+ * seats and the PR chamber tier is capped at `prSeats`.
+ */
+export interface SemiLinkedConfig {
+  /** Fixed chamber size, including constituency and PR list seats. */
+  totalSeats: number;
+  /** Party-list PR seats allocated nationwide. */
+  prSeats: number;
+  /** Percentage (0–100) of each party's seat deficit converted into linked seats. Defaults to 50. */
+  linkagePercent?: number;
+  /** Optional national PR vote threshold percentage (inclusive). Omitted or 0 = no threshold. */
+  thresholdPercent?: number;
+  /** Optional alternative qualification: constituency wins (inclusive). Omitted or 0 = no alternative. */
+  thresholdConstituencyWins?: number;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -139,6 +161,8 @@ export interface CountryDistricts {
   mixedMember?: MixedMemberConfig;
   /** Rules for the national-pool variant of parallel-mixed. */
   parallelMixed?: ParallelMixedConfig;
+  /** Rules for the semi-linked-mixed mode. */
+  semiLinked?: SemiLinkedConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
   /**
@@ -158,7 +182,7 @@ export interface CountryDistricts {
    * otherwise the top two advance to a runoff.
    */
   presidentialSpread?: PresidentialSpreadRule;
-  source?: { source: string; url: string; license: string; note?: string };
+  source?: { source: string; url: string; license: string; note?: string; mapNote?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];
 }

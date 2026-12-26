@@ -16,6 +16,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
   'district-block': 'Block vote',
   'parallel-mixed': 'Parallel mixed-member',
   'mixed-member-pr': 'Mixed-member proportional',
+  'semi-linked-mixed': 'Semi-linked mixed-member',
 };
 
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
@@ -25,6 +26,7 @@ export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'district-block': 'Districts elect one or more MPs as a block. The highest-polling party in each district takes every seat there, whether the district is single-member or multi-member. A majority of seats forms a government.',
   'parallel-mixed': 'Voters elect single-member districts by first past the post and multi-member areas by party-list proportional representation on separate tiers. Seats from the two tiers are added together with no compensation; a majority of seats forms a government.',
   'mixed-member-pr': 'Voters elect single-member constituency MPs and a party-list vote decides the chamber’s proportional makeup. Constituency winners are seated only within their party’s proportional entitlement; there are no overhang or balance seats.',
+  'semi-linked-mixed': 'Voters elect single-member constituencies by first past the post and a separate nationwide party-list tier allocates PR seats using a linkage percentage applied to each party’s seat deficit. Constituency winners keep their seats, and the PR allocation is adjusted or topped up to the fixed PR seat total; a majority of seats forms a government.',
 };
 
 /** Winner-take-all seats per district (1 unless the division elects a team/block). */
@@ -129,11 +131,15 @@ export function districtAllowsParty(
 
 export function isDistrictMode(mode: ElectionMode | undefined): mode is Exclude<ElectionMode, 'national-pr'> {
   return mode === 'district-fptp' || mode === 'district-pr' || mode === 'district-block'
-    || mode === 'parallel-mixed' || mode === 'mixed-member-pr';
+    || mode === 'parallel-mixed' || mode === 'mixed-member-pr' || mode === 'semi-linked-mixed';
 }
 
 export function isMixedMemberMode(mode: ElectionMode | undefined): boolean {
   return mode === 'mixed-member-pr';
+}
+
+export function isSemiLinkedMode(mode: ElectionMode | undefined): boolean {
+  return mode === 'semi-linked-mixed';
 }
 
 export function districtSeatCount(country: string, mode: ElectionMode): number {
@@ -144,6 +150,7 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
   if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
+  if (mode === 'semi-linked-mixed') return districts.semiLinked?.totalSeats ?? 0;
   const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
   return mode === 'parallel-mixed' ? districts.districts.length + prSeats : prSeats;
 }
@@ -169,6 +176,13 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     const seats = config?.mixedMember?.totalSeats ?? 0;
     const listCount = config?.groups.length ?? 0;
     return `${seats} seats · ${config?.districts.length ?? 0} single-member districts + ${listCount} list ${listCount === 1 ? 'region' : 'regions'}`;
+  }
+  if (mode === 'semi-linked-mixed') {
+    const linked = config?.semiLinked;
+    const seats = linked?.totalSeats ?? 0;
+    const prSeats = linked?.prSeats ?? 0;
+    const linkage = linked?.linkagePercent ?? 50;
+    return `${seats} seats · ${config?.districts.length ?? 0} constituency FPTP + ${prSeats} national PR list${linkage ? ` (${linkage}% linkage)` : ''}`;
   }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {

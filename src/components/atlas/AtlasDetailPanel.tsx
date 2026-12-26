@@ -211,6 +211,12 @@ export function DistrictDetailBody({
               <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
             </div>
           </div>
+          {model.isSemiLinked && model.config.semiLinked && (
+            <p className="atlas-dc-note">
+              Constituency seat. The separate nationwide PR list allocates {model.config.semiLinked.prSeats} seats across all {model.config.districts.length} constituencies
+              with {model.config.semiLinked.linkagePercent ?? 50}% linkage to seat deficits; list seats are not assigned to this constituency.
+            </p>
+          )}
           {model.isParallelMixed && prTotalSeats > 0 && (
             <p className="atlas-dc-note">
               {nationalPrPool
@@ -415,6 +421,14 @@ export function AggregateDetailBody({
           <span>{leader ? `${leader.short} seats` : 'top seats'}</span>
         </div>
       </div>
+
+      {model.isSemiLinked && model.config.semiLinked && (
+        <p className="atlas-dc-note">
+          {unit.level === 'region'
+            ? `These are constituency seats won in this region only. ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide across all ${model.config.districts.length} constituencies and are not attributed to regions.`
+            : `Constituency seats only; ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide.`}
+        </p>
+      )}
 
       {seatsSorted.length > 0 && (
         <>

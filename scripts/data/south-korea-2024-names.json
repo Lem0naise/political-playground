@@ -1,0 +1,2038 @@
+{
+  "source": "Official constituency codes/names from NEC 22nd National Assembly election (2024) and English display names adapted from the Wikipedia \"2024 South Korean legislative election\" results-by-constituency table (CC BY-SA 4.0).",
+  "note": "Display name prefixes the province/metropolitan region so all 254 constituency labels are unique; region_en is the 17-region grouping used by the bundled 2024 boundary map.",
+  "districts": [
+    {
+      "sgg_code": "2110101",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "종로구",
+      "region_en": "Seoul",
+      "name_en": "Jongno",
+      "name": "Seoul Jongno"
+    },
+    {
+      "sgg_code": "2110201",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "중구성동구을",
+      "region_en": "Seoul",
+      "name_en": "Jung-Seongdong B",
+      "name": "Seoul Jung-Seongdong B"
+    },
+    {
+      "sgg_code": "2110301",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "용산구",
+      "region_en": "Seoul",
+      "name_en": "Yongsan",
+      "name": "Seoul Yongsan"
+    },
+    {
+      "sgg_code": "2110402",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "중구성동구갑",
+      "region_en": "Seoul",
+      "name_en": "Jung-Seongdong A",
+      "name": "Seoul Jung-Seongdong A"
+    },
+    {
+      "sgg_code": "2110501",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "광진구갑",
+      "region_en": "Seoul",
+      "name_en": "Gwangjin A",
+      "name": "Seoul Gwangjin A"
+    },
+    {
+      "sgg_code": "2110502",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "광진구을",
+      "region_en": "Seoul",
+      "name_en": "Gwangjin B",
+      "name": "Seoul Gwangjin B"
+    },
+    {
+      "sgg_code": "2110601",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "동대문구갑",
+      "region_en": "Seoul",
+      "name_en": "Dongdaemun A",
+      "name": "Seoul Dongdaemun A"
+    },
+    {
+      "sgg_code": "2110602",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "동대문구을",
+      "region_en": "Seoul",
+      "name_en": "Dongdaemun B",
+      "name": "Seoul Dongdaemun B"
+    },
+    {
+      "sgg_code": "2110701",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "중랑구갑",
+      "region_en": "Seoul",
+      "name_en": "Jungnang A",
+      "name": "Seoul Jungnang A"
+    },
+    {
+      "sgg_code": "2110702",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "중랑구을",
+      "region_en": "Seoul",
+      "name_en": "Jungnang B",
+      "name": "Seoul Jungnang B"
+    },
+    {
+      "sgg_code": "2110801",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "성북구갑",
+      "region_en": "Seoul",
+      "name_en": "Seongbuk A",
+      "name": "Seoul Seongbuk A"
+    },
+    {
+      "sgg_code": "2110802",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "성북구을",
+      "region_en": "Seoul",
+      "name_en": "Seongbuk B",
+      "name": "Seoul Seongbuk B"
+    },
+    {
+      "sgg_code": "2110901",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강북구갑",
+      "region_en": "Seoul",
+      "name_en": "Gangbuk A",
+      "name": "Seoul Gangbuk A"
+    },
+    {
+      "sgg_code": "2110902",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강북구을",
+      "region_en": "Seoul",
+      "name_en": "Gangbuk B",
+      "name": "Seoul Gangbuk B"
+    },
+    {
+      "sgg_code": "2111001",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "도봉구갑",
+      "region_en": "Seoul",
+      "name_en": "Dobong A",
+      "name": "Seoul Dobong A"
+    },
+    {
+      "sgg_code": "2111002",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "도봉구을",
+      "region_en": "Seoul",
+      "name_en": "Dobong B",
+      "name": "Seoul Dobong B"
+    },
+    {
+      "sgg_code": "2111101",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "노원구갑",
+      "region_en": "Seoul",
+      "name_en": "Nowon A",
+      "name": "Seoul Nowon A"
+    },
+    {
+      "sgg_code": "2111102",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "노원구을",
+      "region_en": "Seoul",
+      "name_en": "Nowon B",
+      "name": "Seoul Nowon B"
+    },
+    {
+      "sgg_code": "2111201",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "은평구갑",
+      "region_en": "Seoul",
+      "name_en": "Eunpyeong A",
+      "name": "Seoul Eunpyeong A"
+    },
+    {
+      "sgg_code": "2111202",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "은평구을",
+      "region_en": "Seoul",
+      "name_en": "Eunpyeong B",
+      "name": "Seoul Eunpyeong B"
+    },
+    {
+      "sgg_code": "2111301",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "서대문구갑",
+      "region_en": "Seoul",
+      "name_en": "Seodaemun A",
+      "name": "Seoul Seodaemun A"
+    },
+    {
+      "sgg_code": "2111302",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "서대문구을",
+      "region_en": "Seoul",
+      "name_en": "Seodaemun B",
+      "name": "Seoul Seodaemun B"
+    },
+    {
+      "sgg_code": "2111401",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "마포구갑",
+      "region_en": "Seoul",
+      "name_en": "Mapo A",
+      "name": "Seoul Mapo A"
+    },
+    {
+      "sgg_code": "2111402",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "마포구을",
+      "region_en": "Seoul",
+      "name_en": "Mapo B",
+      "name": "Seoul Mapo B"
+    },
+    {
+      "sgg_code": "2111501",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "양천구갑",
+      "region_en": "Seoul",
+      "name_en": "Yangcheon A",
+      "name": "Seoul Yangcheon A"
+    },
+    {
+      "sgg_code": "2111502",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "양천구을",
+      "region_en": "Seoul",
+      "name_en": "Yangcheon B",
+      "name": "Seoul Yangcheon B"
+    },
+    {
+      "sgg_code": "2111601",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강서구갑",
+      "region_en": "Seoul",
+      "name_en": "Gangseo A",
+      "name": "Seoul Gangseo A"
+    },
+    {
+      "sgg_code": "2111602",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강서구을",
+      "region_en": "Seoul",
+      "name_en": "Gangseo B",
+      "name": "Seoul Gangseo B"
+    },
+    {
+      "sgg_code": "2111603",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강서구병",
+      "region_en": "Seoul",
+      "name_en": "Gangseo C",
+      "name": "Seoul Gangseo C"
+    },
+    {
+      "sgg_code": "2111701",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "구로구갑",
+      "region_en": "Seoul",
+      "name_en": "Guro A",
+      "name": "Seoul Guro A"
+    },
+    {
+      "sgg_code": "2111702",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "구로구을",
+      "region_en": "Seoul",
+      "name_en": "Guro B",
+      "name": "Seoul Guro B"
+    },
+    {
+      "sgg_code": "2111801",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "금천구",
+      "region_en": "Seoul",
+      "name_en": "Geumcheon",
+      "name": "Seoul Geumcheon"
+    },
+    {
+      "sgg_code": "2111901",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "영등포구갑",
+      "region_en": "Seoul",
+      "name_en": "Yeongdeungpo A",
+      "name": "Seoul Yeongdeungpo A"
+    },
+    {
+      "sgg_code": "2111902",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "영등포구을",
+      "region_en": "Seoul",
+      "name_en": "Yeongdeungpo B",
+      "name": "Seoul Yeongdeungpo B"
+    },
+    {
+      "sgg_code": "2112001",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "동작구갑",
+      "region_en": "Seoul",
+      "name_en": "Dongjak A",
+      "name": "Seoul Dongjak A"
+    },
+    {
+      "sgg_code": "2112002",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "동작구을",
+      "region_en": "Seoul",
+      "name_en": "Dongjak B",
+      "name": "Seoul Dongjak B"
+    },
+    {
+      "sgg_code": "2112101",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "관악구갑",
+      "region_en": "Seoul",
+      "name_en": "Gwanak A",
+      "name": "Seoul Gwanak A"
+    },
+    {
+      "sgg_code": "2112102",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "관악구을",
+      "region_en": "Seoul",
+      "name_en": "Gwanak B",
+      "name": "Seoul Gwanak B"
+    },
+    {
+      "sgg_code": "2112201",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "서초구갑",
+      "region_en": "Seoul",
+      "name_en": "Seocho A",
+      "name": "Seoul Seocho A"
+    },
+    {
+      "sgg_code": "2112202",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "서초구을",
+      "region_en": "Seoul",
+      "name_en": "Seocho B",
+      "name": "Seoul Seocho B"
+    },
+    {
+      "sgg_code": "2112301",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강남구갑",
+      "region_en": "Seoul",
+      "name_en": "Gangnam A",
+      "name": "Seoul Gangnam A"
+    },
+    {
+      "sgg_code": "2112302",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강남구을",
+      "region_en": "Seoul",
+      "name_en": "Gangnam B",
+      "name": "Seoul Gangnam B"
+    },
+    {
+      "sgg_code": "2112303",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강남구병",
+      "region_en": "Seoul",
+      "name_en": "Gangnam C",
+      "name": "Seoul Gangnam C"
+    },
+    {
+      "sgg_code": "2112401",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "송파구갑",
+      "region_en": "Seoul",
+      "name_en": "Songpa A",
+      "name": "Seoul Songpa A"
+    },
+    {
+      "sgg_code": "2112402",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "송파구을",
+      "region_en": "Seoul",
+      "name_en": "Songpa B",
+      "name": "Seoul Songpa B"
+    },
+    {
+      "sgg_code": "2112403",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "송파구병",
+      "region_en": "Seoul",
+      "name_en": "Songpa C",
+      "name": "Seoul Songpa C"
+    },
+    {
+      "sgg_code": "2112501",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강동구갑",
+      "region_en": "Seoul",
+      "name_en": "Gangdong A",
+      "name": "Seoul Gangdong A"
+    },
+    {
+      "sgg_code": "2112502",
+      "sido_ko": "서울특별시",
+      "sgg_ko": "강동구을",
+      "region_en": "Seoul",
+      "name_en": "Gangdong B",
+      "name": "Seoul Gangdong B"
+    },
+    {
+      "sgg_code": "2260201",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "서구동구",
+      "region_en": "Busan",
+      "name_en": "Seo-Dong",
+      "name": "Busan Seo-Dong"
+    },
+    {
+      "sgg_code": "2260401",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "중구영도구",
+      "region_en": "Busan",
+      "name_en": "Jung-Yeongdo",
+      "name": "Busan Jung-Yeongdo"
+    },
+    {
+      "sgg_code": "2260501",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "부산진구갑",
+      "region_en": "Busan",
+      "name_en": "Busanjin A",
+      "name": "Busan Busanjin A"
+    },
+    {
+      "sgg_code": "2260502",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "부산진구을",
+      "region_en": "Busan",
+      "name_en": "Busanjin B",
+      "name": "Busan Busanjin B"
+    },
+    {
+      "sgg_code": "2260601",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "동래구",
+      "region_en": "Busan",
+      "name_en": "Dongnae",
+      "name": "Busan Dongnae"
+    },
+    {
+      "sgg_code": "2260703",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "남구",
+      "region_en": "Busan",
+      "name_en": "Nam",
+      "name": "Busan Nam"
+    },
+    {
+      "sgg_code": "2260802",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "북구갑",
+      "region_en": "Busan",
+      "name_en": "Buk A",
+      "name": "Busan Buk A"
+    },
+    {
+      "sgg_code": "2260803",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "북구을",
+      "region_en": "Busan",
+      "name_en": "Buk B",
+      "name": "Busan Buk B"
+    },
+    {
+      "sgg_code": "2260902",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "해운대구갑",
+      "region_en": "Busan",
+      "name_en": "Haeundae A",
+      "name": "Busan Haeundae A"
+    },
+    {
+      "sgg_code": "2260903",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "해운대구을",
+      "region_en": "Busan",
+      "name_en": "Haeundae B",
+      "name": "Busan Haeundae B"
+    },
+    {
+      "sgg_code": "2261002",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "기장군",
+      "region_en": "Busan",
+      "name_en": "Gijang",
+      "name": "Busan Gijang"
+    },
+    {
+      "sgg_code": "2261101",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "사하구갑",
+      "region_en": "Busan",
+      "name_en": "Saha A",
+      "name": "Busan Saha A"
+    },
+    {
+      "sgg_code": "2261102",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "사하구을",
+      "region_en": "Busan",
+      "name_en": "Saha B",
+      "name": "Busan Saha B"
+    },
+    {
+      "sgg_code": "2261201",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "금정구",
+      "region_en": "Busan",
+      "name_en": "Geumjeong",
+      "name": "Busan Geumjeong"
+    },
+    {
+      "sgg_code": "2261302",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "강서구",
+      "region_en": "Busan",
+      "name_en": "Gangseo",
+      "name": "Busan Gangseo"
+    },
+    {
+      "sgg_code": "2261401",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "연제구",
+      "region_en": "Busan",
+      "name_en": "Yeonje",
+      "name": "Busan Yeonje"
+    },
+    {
+      "sgg_code": "2261501",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "수영구",
+      "region_en": "Busan",
+      "name_en": "Suyeong",
+      "name": "Busan Suyeong"
+    },
+    {
+      "sgg_code": "2261601",
+      "sido_ko": "부산광역시",
+      "sgg_ko": "사상구",
+      "region_en": "Busan",
+      "name_en": "Sasang",
+      "name": "Busan Sasang"
+    },
+    {
+      "sgg_code": "2270203",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "동구군위군갑",
+      "region_en": "Daegu",
+      "name_en": "Dong-Gunwi A",
+      "name": "Daegu Dong-Gunwi A"
+    },
+    {
+      "sgg_code": "2270204",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "동구군위군을",
+      "region_en": "Daegu",
+      "name_en": "Dong-Gunwi B",
+      "name": "Daegu Dong-Gunwi B"
+    },
+    {
+      "sgg_code": "2270301",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "서구",
+      "region_en": "Daegu",
+      "name_en": "Seo",
+      "name": "Daegu Seo"
+    },
+    {
+      "sgg_code": "2270401",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "중구남구",
+      "region_en": "Daegu",
+      "name_en": "Jung-Nam",
+      "name": "Daegu Jung-Nam"
+    },
+    {
+      "sgg_code": "2270501",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "북구갑",
+      "region_en": "Daegu",
+      "name_en": "Buk A",
+      "name": "Daegu Buk A"
+    },
+    {
+      "sgg_code": "2270502",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "북구을",
+      "region_en": "Daegu",
+      "name_en": "Buk B",
+      "name": "Daegu Buk B"
+    },
+    {
+      "sgg_code": "2270601",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "수성구갑",
+      "region_en": "Daegu",
+      "name_en": "Suseong A",
+      "name": "Daegu Suseong A"
+    },
+    {
+      "sgg_code": "2270602",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "수성구을",
+      "region_en": "Daegu",
+      "name_en": "Suseong B",
+      "name": "Daegu Suseong B"
+    },
+    {
+      "sgg_code": "2270701",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "달서구갑",
+      "region_en": "Daegu",
+      "name_en": "Dalseo A",
+      "name": "Daegu Dalseo A"
+    },
+    {
+      "sgg_code": "2270702",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "달서구을",
+      "region_en": "Daegu",
+      "name_en": "Dalseo B",
+      "name": "Daegu Dalseo B"
+    },
+    {
+      "sgg_code": "2270703",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "달서구병",
+      "region_en": "Daegu",
+      "name_en": "Dalseo C",
+      "name": "Daegu Dalseo C"
+    },
+    {
+      "sgg_code": "2270801",
+      "sido_ko": "대구광역시",
+      "sgg_ko": "달성군",
+      "region_en": "Daegu",
+      "name_en": "Dalseong",
+      "name": "Daegu Dalseong"
+    },
+    {
+      "sgg_code": "2280101",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "중구강화군옹진군",
+      "region_en": "Incheon",
+      "name_en": "Jung-Ganghwa-Ongjin",
+      "name": "Incheon Jung-Ganghwa-Ongjin"
+    },
+    {
+      "sgg_code": "2280301",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "동구미추홀구갑",
+      "region_en": "Incheon",
+      "name_en": "Dong-Michuhol A",
+      "name": "Incheon Dong-Michuhol A"
+    },
+    {
+      "sgg_code": "2280302",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "동구미추홀구을",
+      "region_en": "Incheon",
+      "name_en": "Dong-Michuhol B",
+      "name": "Incheon Dong-Michuhol B"
+    },
+    {
+      "sgg_code": "2280402",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "연수구갑",
+      "region_en": "Incheon",
+      "name_en": "Yeonsu A",
+      "name": "Incheon Yeonsu A"
+    },
+    {
+      "sgg_code": "2280403",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "연수구을",
+      "region_en": "Incheon",
+      "name_en": "Yeonsu B",
+      "name": "Incheon Yeonsu B"
+    },
+    {
+      "sgg_code": "2280501",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "남동구갑",
+      "region_en": "Incheon",
+      "name_en": "Namdong A",
+      "name": "Incheon Namdong A"
+    },
+    {
+      "sgg_code": "2280502",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "남동구을",
+      "region_en": "Incheon",
+      "name_en": "Namdong B",
+      "name": "Incheon Namdong B"
+    },
+    {
+      "sgg_code": "2280601",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "부평구갑",
+      "region_en": "Incheon",
+      "name_en": "Bupyeong A",
+      "name": "Incheon Bupyeong A"
+    },
+    {
+      "sgg_code": "2280602",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "부평구을",
+      "region_en": "Incheon",
+      "name_en": "Bupyeong B",
+      "name": "Incheon Bupyeong B"
+    },
+    {
+      "sgg_code": "2280701",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "계양구갑",
+      "region_en": "Incheon",
+      "name_en": "Gyeyang A",
+      "name": "Incheon Gyeyang A"
+    },
+    {
+      "sgg_code": "2280702",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "계양구을",
+      "region_en": "Incheon",
+      "name_en": "Gyeyang B",
+      "name": "Incheon Gyeyang B"
+    },
+    {
+      "sgg_code": "2280802",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "서구갑",
+      "region_en": "Incheon",
+      "name_en": "Seo A",
+      "name": "Incheon Seo A"
+    },
+    {
+      "sgg_code": "2280803",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "서구을",
+      "region_en": "Incheon",
+      "name_en": "Seo B",
+      "name": "Incheon Seo B"
+    },
+    {
+      "sgg_code": "2280804",
+      "sido_ko": "인천광역시",
+      "sgg_ko": "서구병",
+      "region_en": "Incheon",
+      "name_en": "Seo C",
+      "name": "Incheon Seo C"
+    },
+    {
+      "sgg_code": "2290101",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "동구남구을",
+      "region_en": "Gwangju",
+      "name_en": "Dong-Nam B",
+      "name": "Gwangju Dong-Nam B"
+    },
+    {
+      "sgg_code": "2290201",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "서구갑",
+      "region_en": "Gwangju",
+      "name_en": "Seo A",
+      "name": "Gwangju Seo A"
+    },
+    {
+      "sgg_code": "2290202",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "서구을",
+      "region_en": "Gwangju",
+      "name_en": "Seo B",
+      "name": "Gwangju Seo B"
+    },
+    {
+      "sgg_code": "2290302",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "동구남구갑",
+      "region_en": "Gwangju",
+      "name_en": "Dong-Nam A",
+      "name": "Gwangju Dong-Nam A"
+    },
+    {
+      "sgg_code": "2290401",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "북구갑",
+      "region_en": "Gwangju",
+      "name_en": "Buk A",
+      "name": "Gwangju Buk A"
+    },
+    {
+      "sgg_code": "2290402",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "북구을",
+      "region_en": "Gwangju",
+      "name_en": "Buk B",
+      "name": "Gwangju Buk B"
+    },
+    {
+      "sgg_code": "2290501",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "광산구갑",
+      "region_en": "Gwangju",
+      "name_en": "Gwangsan A",
+      "name": "Gwangju Gwangsan A"
+    },
+    {
+      "sgg_code": "2290502",
+      "sido_ko": "광주광역시",
+      "sgg_ko": "광산구을",
+      "region_en": "Gwangju",
+      "name_en": "Gwangsan B",
+      "name": "Gwangju Gwangsan B"
+    },
+    {
+      "sgg_code": "2300101",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "동구",
+      "region_en": "Daejeon",
+      "name_en": "Dong",
+      "name": "Daejeon Dong"
+    },
+    {
+      "sgg_code": "2300201",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "중구",
+      "region_en": "Daejeon",
+      "name_en": "Jung",
+      "name": "Daejeon Jung"
+    },
+    {
+      "sgg_code": "2300301",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "서구갑",
+      "region_en": "Daejeon",
+      "name_en": "Seo A",
+      "name": "Daejeon Seo A"
+    },
+    {
+      "sgg_code": "2300302",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "서구을",
+      "region_en": "Daejeon",
+      "name_en": "Seo B",
+      "name": "Daejeon Seo B"
+    },
+    {
+      "sgg_code": "2300402",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "유성구갑",
+      "region_en": "Daejeon",
+      "name_en": "Yuseong A",
+      "name": "Daejeon Yuseong A"
+    },
+    {
+      "sgg_code": "2300403",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "유성구을",
+      "region_en": "Daejeon",
+      "name_en": "Yuseong B",
+      "name": "Daejeon Yuseong B"
+    },
+    {
+      "sgg_code": "2300501",
+      "sido_ko": "대전광역시",
+      "sgg_ko": "대덕구",
+      "region_en": "Daejeon",
+      "name_en": "Daedeok",
+      "name": "Daejeon Daedeok"
+    },
+    {
+      "sgg_code": "2310101",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "중구",
+      "region_en": "Ulsan",
+      "name_en": "Jung",
+      "name": "Ulsan Jung"
+    },
+    {
+      "sgg_code": "2310201",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "남구갑",
+      "region_en": "Ulsan",
+      "name_en": "Nam A",
+      "name": "Ulsan Nam A"
+    },
+    {
+      "sgg_code": "2310202",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "남구을",
+      "region_en": "Ulsan",
+      "name_en": "Nam B",
+      "name": "Ulsan Nam B"
+    },
+    {
+      "sgg_code": "2310301",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "동구",
+      "region_en": "Ulsan",
+      "name_en": "Dong",
+      "name": "Ulsan Dong"
+    },
+    {
+      "sgg_code": "2310401",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "북구",
+      "region_en": "Ulsan",
+      "name_en": "Buk",
+      "name": "Ulsan Buk"
+    },
+    {
+      "sgg_code": "2310501",
+      "sido_ko": "울산광역시",
+      "sgg_ko": "울주군",
+      "region_en": "Ulsan",
+      "name_en": "Ulju",
+      "name": "Ulsan Ulju"
+    },
+    {
+      "sgg_code": "2410101",
+      "sido_ko": "경기도",
+      "sgg_ko": "수원시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Suwon A",
+      "name": "Gyeonggi Suwon A"
+    },
+    {
+      "sgg_code": "2410201",
+      "sido_ko": "경기도",
+      "sgg_ko": "수원시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Suwon B",
+      "name": "Gyeonggi Suwon B"
+    },
+    {
+      "sgg_code": "2410202",
+      "sido_ko": "경기도",
+      "sgg_ko": "수원시무",
+      "region_en": "Gyeonggi",
+      "name_en": "Suwon E",
+      "name": "Gyeonggi Suwon E"
+    },
+    {
+      "sgg_code": "2410301",
+      "sido_ko": "경기도",
+      "sgg_ko": "수원시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Suwon C",
+      "name": "Gyeonggi Suwon C"
+    },
+    {
+      "sgg_code": "2410401",
+      "sido_ko": "경기도",
+      "sgg_ko": "수원시정",
+      "region_en": "Gyeonggi",
+      "name_en": "Suwon D",
+      "name": "Gyeonggi Suwon D"
+    },
+    {
+      "sgg_code": "2410501",
+      "sido_ko": "경기도",
+      "sgg_ko": "성남시수정구",
+      "region_en": "Gyeonggi",
+      "name_en": "Sujeong, Seongnam",
+      "name": "Gyeonggi Sujeong, Seongnam"
+    },
+    {
+      "sgg_code": "2410601",
+      "sido_ko": "경기도",
+      "sgg_ko": "성남시중원구",
+      "region_en": "Gyeonggi",
+      "name_en": "Jungwon, Seongnam",
+      "name": "Gyeonggi Jungwon, Seongnam"
+    },
+    {
+      "sgg_code": "2410701",
+      "sido_ko": "경기도",
+      "sgg_ko": "성남시분당구갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Bundang A, Seongnam",
+      "name": "Gyeonggi Bundang A, Seongnam"
+    },
+    {
+      "sgg_code": "2410702",
+      "sido_ko": "경기도",
+      "sgg_ko": "성남시분당구을",
+      "region_en": "Gyeonggi",
+      "name_en": "Bundang B, Seongnam",
+      "name": "Gyeonggi Bundang B, Seongnam"
+    },
+    {
+      "sgg_code": "2410801",
+      "sido_ko": "경기도",
+      "sgg_ko": "의정부시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Uijeongbu A",
+      "name": "Gyeonggi Uijeongbu A"
+    },
+    {
+      "sgg_code": "2410802",
+      "sido_ko": "경기도",
+      "sgg_ko": "의정부시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Uijeongbu B",
+      "name": "Gyeonggi Uijeongbu B"
+    },
+    {
+      "sgg_code": "2410901",
+      "sido_ko": "경기도",
+      "sgg_ko": "안양시만안구",
+      "region_en": "Gyeonggi",
+      "name_en": "Manan, Anyang",
+      "name": "Gyeonggi Manan, Anyang"
+    },
+    {
+      "sgg_code": "2411001",
+      "sido_ko": "경기도",
+      "sgg_ko": "안양시동안구갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Dongan A, Anyang",
+      "name": "Gyeonggi Dongan A, Anyang"
+    },
+    {
+      "sgg_code": "2411002",
+      "sido_ko": "경기도",
+      "sgg_ko": "안양시동안구을",
+      "region_en": "Gyeonggi",
+      "name_en": "Dongan B, Anyang",
+      "name": "Gyeonggi Dongan B, Anyang"
+    },
+    {
+      "sgg_code": "2411401",
+      "sido_ko": "경기도",
+      "sgg_ko": "광명시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Gwangmyeong A",
+      "name": "Gyeonggi Gwangmyeong A"
+    },
+    {
+      "sgg_code": "2411402",
+      "sido_ko": "경기도",
+      "sgg_ko": "광명시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Gwangmyeong B",
+      "name": "Gyeonggi Gwangmyeong B"
+    },
+    {
+      "sgg_code": "2411501",
+      "sido_ko": "경기도",
+      "sgg_ko": "평택시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Pyeongtaek A",
+      "name": "Gyeonggi Pyeongtaek A"
+    },
+    {
+      "sgg_code": "2411502",
+      "sido_ko": "경기도",
+      "sgg_ko": "평택시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Pyeongtaek B",
+      "name": "Gyeonggi Pyeongtaek B"
+    },
+    {
+      "sgg_code": "2411503",
+      "sido_ko": "경기도",
+      "sgg_ko": "평택시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Pyeongtaek C",
+      "name": "Gyeonggi Pyeongtaek C"
+    },
+    {
+      "sgg_code": "2411603",
+      "sido_ko": "경기도",
+      "sgg_ko": "동두천시양주시연천군갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Dongducheon-Yangju-Yeoncheon A",
+      "name": "Gyeonggi Dongducheon-Yangju-Yeoncheon A"
+    },
+    {
+      "sgg_code": "2411702",
+      "sido_ko": "경기도",
+      "sgg_ko": "동두천시양주시연천군을",
+      "region_en": "Gyeonggi",
+      "name_en": "Dongducheon-Yangju-Yeoncheon B",
+      "name": "Gyeonggi Dongducheon-Yangju-Yeoncheon B"
+    },
+    {
+      "sgg_code": "2411803",
+      "sido_ko": "경기도",
+      "sgg_ko": "안산시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Ansan A",
+      "name": "Gyeonggi Ansan A"
+    },
+    {
+      "sgg_code": "2411804",
+      "sido_ko": "경기도",
+      "sgg_ko": "안산시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Ansan B",
+      "name": "Gyeonggi Ansan B"
+    },
+    {
+      "sgg_code": "2411903",
+      "sido_ko": "경기도",
+      "sgg_ko": "안산시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Ansan C",
+      "name": "Gyeonggi Ansan C"
+    },
+    {
+      "sgg_code": "2412001",
+      "sido_ko": "경기도",
+      "sgg_ko": "고양시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Goyang A",
+      "name": "Gyeonggi Goyang A"
+    },
+    {
+      "sgg_code": "2412002",
+      "sido_ko": "경기도",
+      "sgg_ko": "고양시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Goyang B",
+      "name": "Gyeonggi Goyang B"
+    },
+    {
+      "sgg_code": "2412101",
+      "sido_ko": "경기도",
+      "sgg_ko": "고양시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Goyang C",
+      "name": "Gyeonggi Goyang C"
+    },
+    {
+      "sgg_code": "2412201",
+      "sido_ko": "경기도",
+      "sgg_ko": "고양시정",
+      "region_en": "Gyeonggi",
+      "name_en": "Goyang D",
+      "name": "Gyeonggi Goyang D"
+    },
+    {
+      "sgg_code": "2412401",
+      "sido_ko": "경기도",
+      "sgg_ko": "의왕시과천시",
+      "region_en": "Gyeonggi",
+      "name_en": "Uiwang-Gwacheon",
+      "name": "Gyeonggi Uiwang-Gwacheon"
+    },
+    {
+      "sgg_code": "2412501",
+      "sido_ko": "경기도",
+      "sgg_ko": "구리시",
+      "region_en": "Gyeonggi",
+      "name_en": "Guri",
+      "name": "Gyeonggi Guri"
+    },
+    {
+      "sgg_code": "2412601",
+      "sido_ko": "경기도",
+      "sgg_ko": "남양주시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Namyangju A",
+      "name": "Gyeonggi Namyangju A"
+    },
+    {
+      "sgg_code": "2412602",
+      "sido_ko": "경기도",
+      "sgg_ko": "남양주시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Namyangju B",
+      "name": "Gyeonggi Namyangju B"
+    },
+    {
+      "sgg_code": "2412603",
+      "sido_ko": "경기도",
+      "sgg_ko": "남양주시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Namyangju C",
+      "name": "Gyeonggi Namyangju C"
+    },
+    {
+      "sgg_code": "2412701",
+      "sido_ko": "경기도",
+      "sgg_ko": "오산시",
+      "region_en": "Gyeonggi",
+      "name_en": "Osan",
+      "name": "Gyeonggi Osan"
+    },
+    {
+      "sgg_code": "2412901",
+      "sido_ko": "경기도",
+      "sgg_ko": "시흥시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Siheung A",
+      "name": "Gyeonggi Siheung A"
+    },
+    {
+      "sgg_code": "2412902",
+      "sido_ko": "경기도",
+      "sgg_ko": "시흥시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Siheung B",
+      "name": "Gyeonggi Siheung B"
+    },
+    {
+      "sgg_code": "2413002",
+      "sido_ko": "경기도",
+      "sgg_ko": "군포시",
+      "region_en": "Gyeonggi",
+      "name_en": "Gunpo",
+      "name": "Gyeonggi Gunpo"
+    },
+    {
+      "sgg_code": "2413102",
+      "sido_ko": "경기도",
+      "sgg_ko": "하남시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Hanam A",
+      "name": "Gyeonggi Hanam A"
+    },
+    {
+      "sgg_code": "2413103",
+      "sido_ko": "경기도",
+      "sgg_ko": "하남시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Hanam B",
+      "name": "Gyeonggi Hanam B"
+    },
+    {
+      "sgg_code": "2413202",
+      "sido_ko": "경기도",
+      "sgg_ko": "파주시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Paju A",
+      "name": "Gyeonggi Paju A"
+    },
+    {
+      "sgg_code": "2413203",
+      "sido_ko": "경기도",
+      "sgg_ko": "파주시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Paju B",
+      "name": "Gyeonggi Paju B"
+    },
+    {
+      "sgg_code": "2413301",
+      "sido_ko": "경기도",
+      "sgg_ko": "여주시양평군",
+      "region_en": "Gyeonggi",
+      "name_en": "Yeoju-Yangpyeong",
+      "name": "Gyeonggi Yeoju-Yangpyeong"
+    },
+    {
+      "sgg_code": "2413401",
+      "sido_ko": "경기도",
+      "sgg_ko": "이천시",
+      "region_en": "Gyeonggi",
+      "name_en": "Icheon",
+      "name": "Gyeonggi Icheon"
+    },
+    {
+      "sgg_code": "2413501",
+      "sido_ko": "경기도",
+      "sgg_ko": "용인시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Yongin A",
+      "name": "Gyeonggi Yongin A"
+    },
+    {
+      "sgg_code": "2413602",
+      "sido_ko": "경기도",
+      "sgg_ko": "용인시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Yongin C",
+      "name": "Gyeonggi Yongin C"
+    },
+    {
+      "sgg_code": "2413701",
+      "sido_ko": "경기도",
+      "sgg_ko": "용인시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Yongin B",
+      "name": "Gyeonggi Yongin B"
+    },
+    {
+      "sgg_code": "2413702",
+      "sido_ko": "경기도",
+      "sgg_ko": "용인시정",
+      "region_en": "Gyeonggi",
+      "name_en": "Yongin D",
+      "name": "Gyeonggi Yongin D"
+    },
+    {
+      "sgg_code": "2413801",
+      "sido_ko": "경기도",
+      "sgg_ko": "안성시",
+      "region_en": "Gyeonggi",
+      "name_en": "Anseong",
+      "name": "Gyeonggi Anseong"
+    },
+    {
+      "sgg_code": "2413902",
+      "sido_ko": "경기도",
+      "sgg_ko": "김포시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Gimpo A",
+      "name": "Gyeonggi Gimpo A"
+    },
+    {
+      "sgg_code": "2413903",
+      "sido_ko": "경기도",
+      "sgg_ko": "김포시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Gimpo B",
+      "name": "Gyeonggi Gimpo B"
+    },
+    {
+      "sgg_code": "2414002",
+      "sido_ko": "경기도",
+      "sgg_ko": "광주시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Gwangju A",
+      "name": "Gyeonggi Gwangju A"
+    },
+    {
+      "sgg_code": "2414003",
+      "sido_ko": "경기도",
+      "sgg_ko": "광주시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Gwangju B",
+      "name": "Gyeonggi Gwangju B"
+    },
+    {
+      "sgg_code": "2414102",
+      "sido_ko": "경기도",
+      "sgg_ko": "포천시가평군",
+      "region_en": "Gyeonggi",
+      "name_en": "Pocheon-Gapyeong",
+      "name": "Gyeonggi Pocheon-Gapyeong"
+    },
+    {
+      "sgg_code": "2414801",
+      "sido_ko": "경기도",
+      "sgg_ko": "화성시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Hwaseong A",
+      "name": "Gyeonggi Hwaseong A"
+    },
+    {
+      "sgg_code": "2414802",
+      "sido_ko": "경기도",
+      "sgg_ko": "화성시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Hwaseong C",
+      "name": "Gyeonggi Hwaseong C"
+    },
+    {
+      "sgg_code": "2414901",
+      "sido_ko": "경기도",
+      "sgg_ko": "화성시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Hwaseong B",
+      "name": "Gyeonggi Hwaseong B"
+    },
+    {
+      "sgg_code": "2414902",
+      "sido_ko": "경기도",
+      "sgg_ko": "화성시정",
+      "region_en": "Gyeonggi",
+      "name_en": "Hwaseong D",
+      "name": "Gyeonggi Hwaseong D"
+    },
+    {
+      "sgg_code": "2415001",
+      "sido_ko": "경기도",
+      "sgg_ko": "부천시을",
+      "region_en": "Gyeonggi",
+      "name_en": "Bucheon B",
+      "name": "Gyeonggi Bucheon B"
+    },
+    {
+      "sgg_code": "2415101",
+      "sido_ko": "경기도",
+      "sgg_ko": "부천시병",
+      "region_en": "Gyeonggi",
+      "name_en": "Bucheon C",
+      "name": "Gyeonggi Bucheon C"
+    },
+    {
+      "sgg_code": "2415201",
+      "sido_ko": "경기도",
+      "sgg_ko": "부천시갑",
+      "region_en": "Gyeonggi",
+      "name_en": "Bucheon A",
+      "name": "Gyeonggi Bucheon A"
+    },
+    {
+      "sgg_code": "2430101",
+      "sido_ko": "충청북도",
+      "sgg_ko": "청주시상당구",
+      "region_en": "North Chungcheong",
+      "name_en": "Sangdang, Cheongju",
+      "name": "North Chungcheong Sangdang, Cheongju"
+    },
+    {
+      "sgg_code": "2430202",
+      "sido_ko": "충청북도",
+      "sgg_ko": "청주시흥덕구",
+      "region_en": "North Chungcheong",
+      "name_en": "Heungdeok, Cheongju",
+      "name": "North Chungcheong Heungdeok, Cheongju"
+    },
+    {
+      "sgg_code": "2430301",
+      "sido_ko": "충청북도",
+      "sgg_ko": "충주시",
+      "region_en": "North Chungcheong",
+      "name_en": "Chungju",
+      "name": "North Chungcheong Chungju"
+    },
+    {
+      "sgg_code": "2430401",
+      "sido_ko": "충청북도",
+      "sgg_ko": "제천시단양군",
+      "region_en": "North Chungcheong",
+      "name_en": "Jecheon-Danyang",
+      "name": "North Chungcheong Jecheon-Danyang"
+    },
+    {
+      "sgg_code": "2430601",
+      "sido_ko": "충청북도",
+      "sgg_ko": "청주시청원구",
+      "region_en": "North Chungcheong",
+      "name_en": "Cheongwon, Cheongju",
+      "name": "North Chungcheong Cheongwon, Cheongju"
+    },
+    {
+      "sgg_code": "2430701",
+      "sido_ko": "충청북도",
+      "sgg_ko": "보은군옥천군영동군괴산군",
+      "region_en": "North Chungcheong",
+      "name_en": "Boeun-Okcheon-Yeongdong-Goesan",
+      "name": "North Chungcheong Boeun-Okcheon-Yeongdong-Goesan"
+    },
+    {
+      "sgg_code": "2431002",
+      "sido_ko": "충청북도",
+      "sgg_ko": "증평군진천군음성군",
+      "region_en": "North Chungcheong",
+      "name_en": "Jeungpyeong-Jincheon-Eumseong",
+      "name": "North Chungcheong Jeungpyeong-Jincheon-Eumseong"
+    },
+    {
+      "sgg_code": "2431401",
+      "sido_ko": "충청북도",
+      "sgg_ko": "청주시서원구",
+      "region_en": "North Chungcheong",
+      "name_en": "Seowon, Cheongju",
+      "name": "North Chungcheong Seowon, Cheongju"
+    },
+    {
+      "sgg_code": "2440202",
+      "sido_ko": "충청남도",
+      "sgg_ko": "공주시부여군청양군",
+      "region_en": "South Chungcheong",
+      "name_en": "Gongju-Buyeo-Cheongyang",
+      "name": "South Chungcheong Gongju-Buyeo-Cheongyang"
+    },
+    {
+      "sgg_code": "2440301",
+      "sido_ko": "충청남도",
+      "sgg_ko": "보령시서천군",
+      "region_en": "South Chungcheong",
+      "name_en": "Boryeong-Seocheon",
+      "name": "South Chungcheong Boryeong-Seocheon"
+    },
+    {
+      "sgg_code": "2440402",
+      "sido_ko": "충청남도",
+      "sgg_ko": "아산시갑",
+      "region_en": "South Chungcheong",
+      "name_en": "Asan A",
+      "name": "South Chungcheong Asan A"
+    },
+    {
+      "sgg_code": "2440403",
+      "sido_ko": "충청남도",
+      "sgg_ko": "아산시을",
+      "region_en": "South Chungcheong",
+      "name_en": "Asan B",
+      "name": "South Chungcheong Asan B"
+    },
+    {
+      "sgg_code": "2440501",
+      "sido_ko": "충청남도",
+      "sgg_ko": "서산시태안군",
+      "region_en": "South Chungcheong",
+      "name_en": "Seosan-Taean",
+      "name": "South Chungcheong Seosan-Taean"
+    },
+    {
+      "sgg_code": "2440901",
+      "sido_ko": "충청남도",
+      "sgg_ko": "논산시계룡시금산군",
+      "region_en": "South Chungcheong",
+      "name_en": "Nonsan-Gyeryong-Geumsan",
+      "name": "South Chungcheong Nonsan-Gyeryong-Geumsan"
+    },
+    {
+      "sgg_code": "2441301",
+      "sido_ko": "충청남도",
+      "sgg_ko": "홍성군예산군",
+      "region_en": "South Chungcheong",
+      "name_en": "Hongseong-Yesan",
+      "name": "South Chungcheong Hongseong-Yesan"
+    },
+    {
+      "sgg_code": "2441601",
+      "sido_ko": "충청남도",
+      "sgg_ko": "당진시",
+      "region_en": "South Chungcheong",
+      "name_en": "Dangjin",
+      "name": "South Chungcheong Dangjin"
+    },
+    {
+      "sgg_code": "2441701",
+      "sido_ko": "충청남도",
+      "sgg_ko": "천안시을",
+      "region_en": "South Chungcheong",
+      "name_en": "Cheonan B",
+      "name": "South Chungcheong Cheonan B"
+    },
+    {
+      "sgg_code": "2441801",
+      "sido_ko": "충청남도",
+      "sgg_ko": "천안시갑",
+      "region_en": "South Chungcheong",
+      "name_en": "Cheonan A",
+      "name": "South Chungcheong Cheonan A"
+    },
+    {
+      "sgg_code": "2441802",
+      "sido_ko": "충청남도",
+      "sgg_ko": "천안시병",
+      "region_en": "South Chungcheong",
+      "name_en": "Cheonan C",
+      "name": "South Chungcheong Cheonan C"
+    },
+    {
+      "sgg_code": "2460101",
+      "sido_ko": "전라남도",
+      "sgg_ko": "목포시",
+      "region_en": "South Jeolla",
+      "name_en": "Mokpo",
+      "name": "South Jeolla Mokpo"
+    },
+    {
+      "sgg_code": "2460201",
+      "sido_ko": "전라남도",
+      "sgg_ko": "여수시갑",
+      "region_en": "South Jeolla",
+      "name_en": "Yeosu A",
+      "name": "South Jeolla Yeosu A"
+    },
+    {
+      "sgg_code": "2460202",
+      "sido_ko": "전라남도",
+      "sgg_ko": "여수시을",
+      "region_en": "South Jeolla",
+      "name_en": "Yeosu B",
+      "name": "South Jeolla Yeosu B"
+    },
+    {
+      "sgg_code": "2460403",
+      "sido_ko": "전라남도",
+      "sgg_ko": "순천시광양시곡성군구례군갑",
+      "region_en": "South Jeolla",
+      "name_en": "Suncheon-Gwangyang-Gokseong-Gurye A",
+      "name": "South Jeolla Suncheon-Gwangyang-Gokseong-Gurye A"
+    },
+    {
+      "sgg_code": "2460601",
+      "sido_ko": "전라남도",
+      "sgg_ko": "나주시화순군",
+      "region_en": "South Jeolla",
+      "name_en": "Naju-Hwasun",
+      "name": "South Jeolla Naju-Hwasun"
+    },
+    {
+      "sgg_code": "2460702",
+      "sido_ko": "전라남도",
+      "sgg_ko": "순천시광양시곡성군구례군을",
+      "region_en": "South Jeolla",
+      "name_en": "Suncheon-Gwangyang-Gokseong-Gurye B",
+      "name": "South Jeolla Suncheon-Gwangyang-Gokseong-Gurye B"
+    },
+    {
+      "sgg_code": "2461501",
+      "sido_ko": "전라남도",
+      "sgg_ko": "고흥군보성군장흥군강진군",
+      "region_en": "South Jeolla",
+      "name_en": "Goheung-Boseong-Jangheung-Gangjin",
+      "name": "South Jeolla Goheung-Boseong-Jangheung-Gangjin"
+    },
+    {
+      "sgg_code": "2461801",
+      "sido_ko": "전라남도",
+      "sgg_ko": "해남군완도군진도군",
+      "region_en": "South Jeolla",
+      "name_en": "Haenam-Wando-Jindo",
+      "name": "South Jeolla Haenam-Wando-Jindo"
+    },
+    {
+      "sgg_code": "2462101",
+      "sido_ko": "전라남도",
+      "sgg_ko": "영암군무안군신안군",
+      "region_en": "South Jeolla",
+      "name_en": "Yeongam-Muan-Sinan",
+      "name": "South Jeolla Yeongam-Muan-Sinan"
+    },
+    {
+      "sgg_code": "2462202",
+      "sido_ko": "전라남도",
+      "sgg_ko": "담양군함평군영광군장성군",
+      "region_en": "South Jeolla",
+      "name_en": "Damyang-Hampyeong-Yeonggwang-Jangseong",
+      "name": "South Jeolla Damyang-Hampyeong-Yeonggwang-Jangseong"
+    },
+    {
+      "sgg_code": "2470101",
+      "sido_ko": "경상북도",
+      "sgg_ko": "포항시북구",
+      "region_en": "North Gyeongsang",
+      "name_en": "Buk, Pohang",
+      "name": "North Gyeongsang Buk, Pohang"
+    },
+    {
+      "sgg_code": "2470201",
+      "sido_ko": "경상북도",
+      "sgg_ko": "포항시남구울릉군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Nam, Pohang-Ulleung",
+      "name": "North Gyeongsang Nam, Pohang-Ulleung"
+    },
+    {
+      "sgg_code": "2470401",
+      "sido_ko": "경상북도",
+      "sgg_ko": "경주시",
+      "region_en": "North Gyeongsang",
+      "name_en": "Gyeongju",
+      "name": "North Gyeongsang Gyeongju"
+    },
+    {
+      "sgg_code": "2470501",
+      "sido_ko": "경상북도",
+      "sgg_ko": "김천시",
+      "region_en": "North Gyeongsang",
+      "name_en": "Gimcheon",
+      "name": "North Gyeongsang Gimcheon"
+    },
+    {
+      "sgg_code": "2470601",
+      "sido_ko": "경상북도",
+      "sgg_ko": "안동시예천군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Andong-Yecheon",
+      "name": "North Gyeongsang Andong-Yecheon"
+    },
+    {
+      "sgg_code": "2470701",
+      "sido_ko": "경상북도",
+      "sgg_ko": "구미시갑",
+      "region_en": "North Gyeongsang",
+      "name_en": "Gumi A",
+      "name": "North Gyeongsang Gumi A"
+    },
+    {
+      "sgg_code": "2470702",
+      "sido_ko": "경상북도",
+      "sgg_ko": "구미시을",
+      "region_en": "North Gyeongsang",
+      "name_en": "Gumi B",
+      "name": "North Gyeongsang Gumi B"
+    },
+    {
+      "sgg_code": "2470803",
+      "sido_ko": "경상북도",
+      "sgg_ko": "영주시영양군봉화군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Yeongju-Yeongyang-Bonghwa",
+      "name": "North Gyeongsang Yeongju-Yeongyang-Bonghwa"
+    },
+    {
+      "sgg_code": "2470901",
+      "sido_ko": "경상북도",
+      "sgg_ko": "영천시청도군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Yeongcheon-Cheongdo",
+      "name": "North Gyeongsang Yeongcheon-Cheongdo"
+    },
+    {
+      "sgg_code": "2471002",
+      "sido_ko": "경상북도",
+      "sgg_ko": "상주시문경시",
+      "region_en": "North Gyeongsang",
+      "name_en": "Sangju-Mungyeong",
+      "name": "North Gyeongsang Sangju-Mungyeong"
+    },
+    {
+      "sgg_code": "2471302",
+      "sido_ko": "경상북도",
+      "sgg_ko": "경산시",
+      "region_en": "North Gyeongsang",
+      "name_en": "Gyeongsan",
+      "name": "North Gyeongsang Gyeongsan"
+    },
+    {
+      "sgg_code": "2471701",
+      "sido_ko": "경상북도",
+      "sgg_ko": "고령군성주군칠곡군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Goryeong-Seongju-Chilgok",
+      "name": "North Gyeongsang Goryeong-Seongju-Chilgok"
+    },
+    {
+      "sgg_code": "2471903",
+      "sido_ko": "경상북도",
+      "sgg_ko": "의성군청송군영덕군울진군",
+      "region_en": "North Gyeongsang",
+      "name_en": "Uiseong-Cheongsong-Yeongdeok-Uljin",
+      "name": "North Gyeongsang Uiseong-Cheongsong-Yeongdeok-Uljin"
+    },
+    {
+      "sgg_code": "2480301",
+      "sido_ko": "경상남도",
+      "sgg_ko": "진주시갑",
+      "region_en": "South Gyeongsang",
+      "name_en": "Jinju A",
+      "name": "South Gyeongsang Jinju A"
+    },
+    {
+      "sgg_code": "2480302",
+      "sido_ko": "경상남도",
+      "sgg_ko": "진주시을",
+      "region_en": "South Gyeongsang",
+      "name_en": "Jinju B",
+      "name": "South Gyeongsang Jinju B"
+    },
+    {
+      "sgg_code": "2480501",
+      "sido_ko": "경상남도",
+      "sgg_ko": "통영시고성군",
+      "region_en": "South Gyeongsang",
+      "name_en": "Tongyeong-Goseong",
+      "name": "South Gyeongsang Tongyeong-Goseong"
+    },
+    {
+      "sgg_code": "2480702",
+      "sido_ko": "경상남도",
+      "sgg_ko": "사천시남해군하동군",
+      "region_en": "South Gyeongsang",
+      "name_en": "Sacheon-Namhae-Hadong",
+      "name": "South Gyeongsang Sacheon-Namhae-Hadong"
+    },
+    {
+      "sgg_code": "2480801",
+      "sido_ko": "경상남도",
+      "sgg_ko": "김해시갑",
+      "region_en": "South Gyeongsang",
+      "name_en": "Gimhae A",
+      "name": "South Gyeongsang Gimhae A"
+    },
+    {
+      "sgg_code": "2480802",
+      "sido_ko": "경상남도",
+      "sgg_ko": "김해시을",
+      "region_en": "South Gyeongsang",
+      "name_en": "Gimhae B",
+      "name": "South Gyeongsang Gimhae B"
+    },
+    {
+      "sgg_code": "2480901",
+      "sido_ko": "경상남도",
+      "sgg_ko": "밀양시의령군함안군창녕군",
+      "region_en": "South Gyeongsang",
+      "name_en": "Miryang-Uiryeong-Haman-Changnyeong",
+      "name": "South Gyeongsang Miryang-Uiryeong-Haman-Changnyeong"
+    },
+    {
+      "sgg_code": "2481001",
+      "sido_ko": "경상남도",
+      "sgg_ko": "거제시",
+      "region_en": "South Gyeongsang",
+      "name_en": "Geoje",
+      "name": "South Gyeongsang Geoje"
+    },
+    {
+      "sgg_code": "2481402",
+      "sido_ko": "경상남도",
+      "sgg_ko": "양산시갑",
+      "region_en": "South Gyeongsang",
+      "name_en": "Yangsan A",
+      "name": "South Gyeongsang Yangsan A"
+    },
+    {
+      "sgg_code": "2481403",
+      "sido_ko": "경상남도",
+      "sgg_ko": "양산시을",
+      "region_en": "South Gyeongsang",
+      "name_en": "Yangsan B",
+      "name": "South Gyeongsang Yangsan B"
+    },
+    {
+      "sgg_code": "2481901",
+      "sido_ko": "경상남도",
+      "sgg_ko": "산청군함양군거창군합천군",
+      "region_en": "South Gyeongsang",
+      "name_en": "Sancheong-Hamyang-Geochang-Hapcheon",
+      "name": "South Gyeongsang Sancheong-Hamyang-Geochang-Hapcheon"
+    },
+    {
+      "sgg_code": "2482101",
+      "sido_ko": "경상남도",
+      "sgg_ko": "창원시의창구",
+      "region_en": "South Gyeongsang",
+      "name_en": "Uichang, Changwon",
+      "name": "South Gyeongsang Uichang, Changwon"
+    },
+    {
+      "sgg_code": "2482201",
+      "sido_ko": "경상남도",
+      "sgg_ko": "창원시성산구",
+      "region_en": "South Gyeongsang",
+      "name_en": "Seongsan, Changwon",
+      "name": "South Gyeongsang Seongsan, Changwon"
+    },
+    {
+      "sgg_code": "2482301",
+      "sido_ko": "경상남도",
+      "sgg_ko": "창원시마산합포구",
+      "region_en": "South Gyeongsang",
+      "name_en": "Masanhappo, Changwon",
+      "name": "South Gyeongsang Masanhappo, Changwon"
+    },
+    {
+      "sgg_code": "2482401",
+      "sido_ko": "경상남도",
+      "sgg_ko": "창원시마산회원구",
+      "region_en": "South Gyeongsang",
+      "name_en": "Masanhoewon, Changwon",
+      "name": "South Gyeongsang Masanhoewon, Changwon"
+    },
+    {
+      "sgg_code": "2482501",
+      "sido_ko": "경상남도",
+      "sgg_ko": "창원시진해구",
+      "region_en": "South Gyeongsang",
+      "name_en": "Jinhae, Changwon",
+      "name": "South Gyeongsang Jinhae, Changwon"
+    },
+    {
+      "sgg_code": "2490101",
+      "sido_ko": "제주특별자치도",
+      "sgg_ko": "제주시갑",
+      "region_en": "Jeju",
+      "name_en": "Jeju A",
+      "name": "Jeju Jeju A"
+    },
+    {
+      "sgg_code": "2490102",
+      "sido_ko": "제주특별자치도",
+      "sgg_ko": "제주시을",
+      "region_en": "Jeju",
+      "name_en": "Jeju B",
+      "name": "Jeju Jeju B"
+    },
+    {
+      "sgg_code": "2490201",
+      "sido_ko": "제주특별자치도",
+      "sgg_ko": "서귀포시",
+      "region_en": "Jeju",
+      "name_en": "Seogwipo",
+      "name": "Jeju Seogwipo"
+    },
+    {
+      "sgg_code": "2510101",
+      "sido_ko": "세종특별자치시",
+      "sgg_ko": "세종특별자치시갑",
+      "region_en": "Sejong",
+      "name_en": "Sejong A",
+      "name": "Sejong Sejong A"
+    },
+    {
+      "sgg_code": "2510102",
+      "sido_ko": "세종특별자치시",
+      "sgg_ko": "세종특별자치시을",
+      "region_en": "Sejong",
+      "name_en": "Sejong B",
+      "name": "Sejong Sejong B"
+    },
+    {
+      "sgg_code": "2520101",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "춘천시철원군화천군양구군갑",
+      "region_en": "Gangwon",
+      "name_en": "Chuncheon-Cheorwon-Hwacheon-Yanggu A",
+      "name": "Gangwon Chuncheon-Cheorwon-Hwacheon-Yanggu A"
+    },
+    {
+      "sgg_code": "2520102",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "춘천시철원군화천군양구군을",
+      "region_en": "Gangwon",
+      "name_en": "Chuncheon-Cheorwon-Hwacheon-Yanggu B",
+      "name": "Gangwon Chuncheon-Cheorwon-Hwacheon-Yanggu B"
+    },
+    {
+      "sgg_code": "2520201",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "원주시갑",
+      "region_en": "Gangwon",
+      "name_en": "Wonju A",
+      "name": "Gangwon Wonju A"
+    },
+    {
+      "sgg_code": "2520202",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "원주시을",
+      "region_en": "Gangwon",
+      "name_en": "Wonju B",
+      "name": "Gangwon Wonju B"
+    },
+    {
+      "sgg_code": "2520301",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "강릉시",
+      "region_en": "Gangwon",
+      "name_en": "Gangneung",
+      "name": "Gangwon Gangneung"
+    },
+    {
+      "sgg_code": "2520401",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "동해시태백시삼척시정선군",
+      "region_en": "Gangwon",
+      "name_en": "Donghae-Taebaek-Samcheok-Jeongseon",
+      "name": "Gangwon Donghae-Taebaek-Samcheok-Jeongseon"
+    },
+    {
+      "sgg_code": "2520801",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "속초시인제군고성군양양군",
+      "region_en": "Gangwon",
+      "name_en": "Sokcho-Goseong-Yangyang-Inje",
+      "name": "Gangwon Sokcho-Goseong-Yangyang-Inje"
+    },
+    {
+      "sgg_code": "2521401",
+      "sido_ko": "강원특별자치도",
+      "sgg_ko": "홍천군횡성군영월군평창군",
+      "region_en": "Gangwon",
+      "name_en": "Hongcheon-Hoengseong-Yeongwol-Pyeongchang",
+      "name": "Gangwon Hongcheon-Hoengseong-Yeongwol-Pyeongchang"
+    },
+    {
+      "sgg_code": "2530101",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "전주시갑",
+      "region_en": "North Jeolla",
+      "name_en": "Jeonju A",
+      "name": "North Jeolla Jeonju A"
+    },
+    {
+      "sgg_code": "2530102",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "전주시을",
+      "region_en": "North Jeolla",
+      "name_en": "Jeonju B",
+      "name": "North Jeolla Jeonju B"
+    },
+    {
+      "sgg_code": "2530201",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "전주시병",
+      "region_en": "North Jeolla",
+      "name_en": "Jeonju C",
+      "name": "North Jeolla Jeonju C"
+    },
+    {
+      "sgg_code": "2530301",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "군산시김제시부안군갑",
+      "region_en": "North Jeolla",
+      "name_en": "Gunsan-Gimje-Buan A",
+      "name": "North Jeolla Gunsan-Gimje-Buan A"
+    },
+    {
+      "sgg_code": "2530501",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "익산시갑",
+      "region_en": "North Jeolla",
+      "name_en": "Iksan A",
+      "name": "North Jeolla Iksan A"
+    },
+    {
+      "sgg_code": "2530502",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "익산시을",
+      "region_en": "North Jeolla",
+      "name_en": "Iksan B",
+      "name": "North Jeolla Iksan B"
+    },
+    {
+      "sgg_code": "2530701",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "정읍시고창군",
+      "region_en": "North Jeolla",
+      "name_en": "Jeongeup-Gochang",
+      "name": "North Jeolla Jeongeup-Gochang"
+    },
+    {
+      "sgg_code": "2530801",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "남원시장수군임실군순창군",
+      "region_en": "North Jeolla",
+      "name_en": "Namwon-Jangsu-Imsil-Sunchang",
+      "name": "North Jeolla Namwon-Jangsu-Imsil-Sunchang"
+    },
+    {
+      "sgg_code": "2530901",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "군산시김제시부안군을",
+      "region_en": "North Jeolla",
+      "name_en": "Gunsan-Gimje-Buan B",
+      "name": "North Jeolla Gunsan-Gimje-Buan B"
+    },
+    {
+      "sgg_code": "2531001",
+      "sido_ko": "전북특별자치도",
+      "sgg_ko": "완주군진안군무주군",
+      "region_en": "North Jeolla",
+      "name_en": "Wanju-Jinan-Muju",
+      "name": "North Jeolla Wanju-Jinan-Muju"
+    }
+  ]
+}

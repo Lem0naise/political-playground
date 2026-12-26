@@ -1,0 +1,34 @@
+{
+  "source": "2024 (22nd) National Assembly proportional-representation election official party votes and allocated seats, via National Election Commission results as tabulated on Wikipedia (CC BY-SA 4.0). Used as a deterministic reference fixture.",
+  "validPrVotes": 28344519,
+  "totalSeats": 300,
+  "prSeats": 46,
+  "seatAllocatingParties": [
+    {
+      "party": "People Future Party",
+      "votes": 10395264,
+      "districtSeats": 0,
+      "prSeats": 18
+    },
+    {
+      "party": "Democratic Alliance",
+      "votes": 7567459,
+      "districtSeats": 0,
+      "prSeats": 14
+    },
+    {
+      "party": "Rebuilding Korea Party",
+      "votes": 6874278,
+      "districtSeats": 0,
+      "prSeats": 12
+    },
+    {
+      "party": "Reform Party",
+      "votes": 1025775,
+      "districtSeats": 1,
+      "prSeats": 2
+    }
+  ],
+  "nonSeatAllocatingDistrictWinners": 2,
+  "note": "Under the 2020-2024 statutory 3% / 5-constituency-win rules (threshold clauses struck down 29 Jan 2026), People Future 18, Democratic Alliance 14, Rebuilding Korea 12 and Reform 2. The two other constituency winners (Progressive Party and New Future) were not seat-allocating parties, so the linked formula base was 300 - 2 = 298; Reform had one constituency seat."
+}

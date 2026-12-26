@@ -199,6 +199,7 @@ export default function PresidentialResultsView() {
       : { one: 'region', many: 'regions', label: 'Region' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
   const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
+  const unitAdjective = isElectoralCollege ? 'state' : unitWord.one === 'region' ? 'regional' : unitWord.one;
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
     [state, presidential],
@@ -559,7 +560,7 @@ export default function PresidentialResultsView() {
             <span className="presidential-hero-monogram" aria-hidden="true">…</span>
             <div className="presidential-hero-text">
               <p className="presidential-hero-kicker">Declaration Night</p>
-              <h2>Declaring the {isElectoralCollege || config?.presidentialUnitLabels ? `${unitWord.one} ` : 'regional '}results…</h2>
+              <h2>Declaring the {unitAdjective} results…</h2>
               <p>
                 {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                 The result will be announced when every {unitWord.one} has reported.
@@ -629,7 +630,9 @@ export default function PresidentialResultsView() {
               <>
             <div className="presidential-table-wrap">
               <table className="presidential-table">
-                <caption className="presidential-sr-only">{roundLabel} results by candidate</caption>
+                <caption className="presidential-sr-only">
+                  {isPlurality ? `${roundLabel} results by candidate` : `${roundLabel} presidential results by candidate`}
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col">Candidate</th>
@@ -654,7 +657,14 @@ export default function PresidentialResultsView() {
                 </thead>
                 <tbody>
                   {rows.map(row => {
-                    const status = winnerBadge(row, activeRound, presidential.runoff, isElectoralCollege ? 'electoral-college' : isPlurality ? 'plurality' : 'two-round', presidential.finalistIds, presidential.winnerId);
+                    const status = winnerBadge(
+                      row,
+                      activeRound,
+                      presidential.runoff,
+                      presidentialSystemForResult(presidential, state.country),
+                      presidential.finalistIds,
+                      presidential.winnerId,
+                    );
                     const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
                     const firstShare = firstPercentById.get(row.candidateId);
                     const swing = firstShare !== undefined ? row.percentage - firstShare : undefined;
