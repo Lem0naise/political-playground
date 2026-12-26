@@ -14,6 +14,7 @@ import {
   presidentialDeclaredShares,
   presidentialMapUnits,
   presidentialRegionWeights,
+  presidentialSpreadInfo,
   presidentialSystemForResult,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
@@ -197,6 +198,7 @@ export default function PresidentialResultsView() {
         }
       : { one: 'region', many: 'regions', label: 'Region' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
+  const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
     [state, presidential],
@@ -728,6 +730,11 @@ export default function PresidentialResultsView() {
             {isElectoralCollege && presidential.runoff && activeRound === 2 && (
               <p className="presidential-card-note">
                 Contingent election result: {winner.leader} ({winner.party}) won {winnerDelegations} state delegations and the presidency.
+              </p>
+            )}
+            {!isElectoralCollege && spreadInfo && presidential.runoff && activeRound === 1 && presidential.secondRound && (
+              <p className="presidential-card-note">
+                No ticket met both first-round conditions: {spreadInfo.conditionText}. The top two advanced to the second round.
               </p>
             )}
               </>

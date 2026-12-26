@@ -77,6 +77,18 @@ export interface DistrictThresholds {
 }
 
 /**
+ * Optional first-round vote-spread requirement for a two-round presidential
+ * election (for example Indonesia's 20% in more than half of the provinces).
+ * Threshold shares are inclusive: a region at exactly thresholdPercent counts.
+ */
+export interface PresidentialSpreadRule {
+  /** Minimum vote share (percentage, inclusive) in each qualifying region. */
+  thresholdPercent: number;
+  /** Minimum number of presidential regions that must meet thresholdPercent. */
+  minRegions: number;
+}
+
+/**
  * Fixed-size mixed-member proportional rules (for example the Bundestag after
  * the 2023 reform): single-member constituency winners are seated only within
  * their party's proportional second-vote entitlement. Seats are allocated by
@@ -119,6 +131,13 @@ export interface CountryDistricts {
   presidentialUnit?: 'region' | 'district' | 'nation';
   /** Optional display words for presidential map units. Defaults region/regions. */
   presidentialUnitLabels?: { one: string; many: string };
+  /**
+   * Optional first-round regional-spread requirement for a two-round
+   * presidential campaign. When present, a candidate must beat 50% nationally
+   * and meet thresholdPercent in at least minRegions presidential units;
+   * otherwise the top two advance to a runoff.
+   */
+  presidentialSpread?: PresidentialSpreadRule;
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

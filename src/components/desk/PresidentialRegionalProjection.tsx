@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { getCountryDistricts } from '@/lib/districts';
-import { presidentialMapUnitKey, presidentialMapUnitLabel } from '@/lib/presidentialElection';
+import {
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialSpreadInfo,
+} from '@/lib/presidentialElection';
 import type { PresidentialRegionBreakdown, PresidentialResultRow } from '@/types/game';
 
 interface PresidentialRegionalProjectionProps {
@@ -33,6 +37,7 @@ export default function PresidentialRegionalProjection({
 
   const unitWord = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
+  const spreadInfo = presidentialSpreadInfo(config);
   const selectedRows = selectedRegion
     ? rows
         .map(row => ({

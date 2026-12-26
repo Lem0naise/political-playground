@@ -310,12 +310,14 @@ assert(supportsPresidentialCampaign('POLAND'), 'Poland should support presidenti
 assert(supportsPresidentialCampaign('USA'), 'USA should support presidential campaigns');
 assert(supportsPresidentialCampaign('BRAZIL'), 'Brazil should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 5 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey and Poland');
+assert(supportsPresidentialCampaign('INDONESIA'), 'Indonesia should support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 6 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland and Indonesia');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
 assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
 assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should use the two-round system');
+assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia should use the two-round system');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);

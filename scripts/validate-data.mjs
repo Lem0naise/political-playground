@@ -176,6 +176,40 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.presidentialSpread !== undefined) {
+      const spread = config.presidentialSpread;
+      if (!spread || typeof spread !== 'object' || Array.isArray(spread)) {
+        errors.push(`districts.json: ${countryName} presidentialSpread must be an object`);
+      } else {
+        for (const key of Object.keys(spread)) {
+          if (key !== 'thresholdPercent' && key !== 'minRegions') {
+            errors.push(`districts.json: ${countryName} presidentialSpread has unknown key ${key}`);
+          }
+        }
+        if (typeof spread.thresholdPercent !== 'number' || !Number.isFinite(spread.thresholdPercent)
+          || spread.thresholdPercent <= 0 || spread.thresholdPercent > 100) {
+          errors.push(`districts.json: ${countryName} presidentialSpread.thresholdPercent must be a percentage in (0, 100]`);
+        }
+        if (!Number.isInteger(spread.minRegions) || spread.minRegions <= 0) {
+          errors.push(`districts.json: ${countryName} presidentialSpread.minRegions must be a positive integer`);
+        }
+        if (Array.isArray(config.districts) && config.districts.length && Number.isInteger(spread.minRegions)
+          && spread.minRegions > 0) {
+          const units = new Set();
+          for (const district of config.districts) {
+            if (!district || typeof district !== 'object') continue;
+            let key;
+            if (config.presidentialUnit === 'district') key = district.id;
+            else if (config.presidentialUnit === 'nation') key = district.nation;
+            else key = district.region || district.id || district.name;
+            if (typeof key === 'string' && key) units.add(key);
+          }
+          if (units.size && spread.minRegions > units.size) {
+            errors.push(`districts.json: ${countryName} presidentialSpread.minRegions (${spread.minRegions}) exceeds its ${units.size} presidential units`);
+          }
+        }
+      }
+    }
     if (config.modes !== undefined) {
       if (!Array.isArray(config.modes) || config.modes.length === 0) {
         errors.push(`districts.json: ${countryName} modes must be a non-empty array`);

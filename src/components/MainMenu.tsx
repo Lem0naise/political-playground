@@ -312,7 +312,7 @@ export default function MainMenu({
                   ))}
                 </fieldset>
                 {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, Brazil, Canada, France, Germany, India, Israel, Italy, Japan, the Netherlands, Poland, Singapore, Spain, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, Brazil, Canada, France, Germany, India, Indonesia, Israel, Italy, Japan, the Netherlands, Poland, Singapore, Spain, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
                 )}
                 {districts && activeMode !== 'national-pr' && (
                   <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

@@ -234,6 +234,11 @@ export function DistrictDetailBody({
               Lists below {thresholdPercentLabel(unit.groupThreshold)} of valid votes in this {model.unitWords.district.one} are excluded from seat allocation.
             </p>
           )}
+          {!model.nationalList && !isFptp && model.thresholdSummary && (
+            <p className="atlas-dc-note">
+              {model.thresholdSummary}. Lists below the threshold win no seats and their votes are not transferred.
+            </p>
+          )}
           {prSeatList}
         </>
       )}
