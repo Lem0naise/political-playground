@@ -8,6 +8,11 @@ national threshold. The 2027 election apportionment is set by Government Decree
 968/2026 (5 November 2026, in force 6 November 2026 - 30 April 2027): 199 seats
 across the 12 mainland districts plus Åland's fixed single seat.
 
+The same 13 vaalipiirit are configured as presidential map/projection units
+(presidentialUnit 'district', labels vaalipiiri/vaalipiirit): Finland's
+presidential election is a single nationwide constituency whose votes are
+counted by vaalipiiri before the Helsinki district committee combines them.
+
 Geometry comes from Statistics Finland's open WFS municipality and electoral
 district layers (kunta4500k_2026 and vaalipiiri4500k_2026, EPSG:3067, CC BY 4.0).
 The 13 districts are rebuilt by dissolving the 308 municipalities according to
@@ -360,6 +365,11 @@ def build_entry() -> dict:
     return {
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
+        'presidentialUnit': 'district',
+        'presidentialUnitLabels': {
+            'one': 'vaalipiiri',
+            'many': 'vaalipiirit',
+        },
         'source': {
             'source': (
                 'Statistics Finland municipality-based statistical units (kunta4500k_2026 and '
@@ -417,6 +427,8 @@ def main() -> None:
     )
     assert len(entry['districts']) == 13 and len(entry['groups']) == 13 and total_seats == 200
     assert entry['modes'] == ['district-pr', 'national-pr']
+    assert entry['presidentialUnit'] == 'district'
+    assert entry['presidentialUnitLabels'] == {'one': 'vaalipiiri', 'many': 'vaalipiirit'}
     assert all(group['allocation'] == 'd-hondt' for group in entry['groups'])
     assert all(group['districtIds'] == [district['id']] for group, district in zip(entry['groups'], entry['districts']))
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])

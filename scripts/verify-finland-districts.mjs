@@ -20,6 +20,8 @@ if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   allocateDistrictSeats,
   mandateScores,
@@ -38,6 +40,26 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 import { buildAtlasModel, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import { conductPoll, createCandidate, generateVotingData, resetEngineState } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  summarizePresidentialUnits,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import { buildPresidentialRevealPlan, presidentialRevealKey } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -447,12 +469,372 @@ badSave.districtResults = { ...fullResult, totalSeats: 199 };
 assert(normalizeGameState(badSave)?.districtResults === undefined,
   'inconsistent Finland totalSeats should be dropped during save normalization');
 
+// 9. Presidential election mode: two-round national vote over the 13
+//    vaalipiirit, setup copy, projection, reveal plan and saves.
+assert(supportsPresidentialCampaign('FINLAND'), 'Finland should offer the presidential campaign type');
+assert(presidentialSystemForCountry('FINLAND') === 'two-round', 'Finland presidential system should be two-round');
+assert(presidentialSystemLabel('FINLAND') === 'Two-round national vote', 'Finland presidential system label mismatch');
+assert(/Two-round national vote/.test(presidentialCampaignSummary('FINLAND')),
+  'Finland presidential summary should mention the two-round national vote');
+const finlandCard = presidentialCampaignCardDescription('FINLAND');
+assert(/two-round/i.test(finlandCard) && /50%/.test(finlandCard),
+  'Finland presidential card should describe the two-round 50% rule');
+const finlandExplainer = presidentialCampaignExplainer('FINLAND');
+assert(/more than 50%/.test(finlandExplainer) && /valid \\(approved\\) votes/.test(finlandExplainer)
+  && /two weeks later/.test(finlandExplainer),
+  'Finland presidential explainer should describe the valid-vote 50% threshold and two-week runoff');
+assert(/13 vaalipiirit/.test(finlandExplainer) && /do not elect the president/.test(finlandExplainer),
+  'Finland presidential explainer should explain the 13 projection units are not an electoral college');
+assert(/fourth Sunday of January/.test(finlandExplainer) && /six years/.test(finlandExplainer)
+  && /prime minister/.test(finlandExplainer) && /foreign policy/.test(finlandExplainer),
+  'Finland presidential explainer should describe timing and president/prime minister roles');
+const finlandCandidateCopy = presidentialCandidateExplainer('FINLAND');
+assert(/more than 50%/.test(finlandCandidateCopy) && /20,000/.test(finlandCandidateCopy),
+  'Finland candidate explainer should describe the 50% rule and real nomination threshold');
+assert(config.presidentialUnit === 'district',
+  \`Finland presidentialUnit should be district, found \${JSON.stringify(config.presidentialUnit)}\`);
+assert(config.presidentialUnitLabels?.one === 'vaalipiiri' && config.presidentialUnitLabels?.many === 'vaalipiirit',
+  \`Finland presidentialUnitLabels should be vaalipiiri/vaalipiirit, found \${JSON.stringify(config.presidentialUnitLabels)}\`);
+
+const verifyRoot = process.env.FINLAND_VERIFY_ROOT;
+const finlandCountries = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/countries.json'), 'utf8'));
+const finlandPartyCatalog = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/parties.json'), 'utf8'));
+const finlandCountry = finlandCountries.FINLAND;
+const finlandPresets = finlandPartyCatalog.FINLAND ?? [];
+assert(finlandCountry && finlandPresets.length === 4,
+  'Finland country and four-party roster should be loaded for presidential fixtures');
+const finlandCandidates = finlandPresets.map((party, index) => createCandidate(
+  index,
+  party.name,
+  party.party,
+  party.prog_cons,
+  party.nat_glob,
+  party.env_eco,
+  party.soc_cap,
+  party.pac_mil,
+  party.auth_ana,
+  party.rel_sec,
+  party.colour,
+  party.swing,
+  party.nascent_penalty,
+));
+const finlandFixtureParties = finlandCandidates.map(candidate => candidate.party);
+const finlandSharesToPollResults = shares => shares.map((percentage, index) => ({
+  candidate: finlandCandidates[index],
+  votes: Math.round(percentage * 10000),
+  percentage,
+}));
+const finlandBlocProfiles = [
+  [42, 30, 18, 10],
+  [28, 36, 14, 22],
+  [35, 22, 25, 18],
+];
+const finlandFixtureBlocStats = (finlandCountry.blocs ?? []).map((bloc, index) => {
+  const profile = finlandBlocProfiles[index % finlandBlocProfiles.length];
+  const percentages = Object.fromEntries(
+    finlandFixtureParties.map((party, partyIndex) => [party, profile[partyIndex]]),
+  );
+  return {
+    blocId: bloc.id,
+    blocName: bloc.id,
+    week: 1,
+    weight: bloc.weight,
+    size: 1000,
+    percentages,
+    leadingParty: finlandFixtureParties[0],
+    leadingPercentage: profile[0],
+    turnout: 0.9,
+    expectedVoters: 1000,
+    actualVoters: 900,
+    electorate: 1000,
+  };
+});
+
+function seedFinlandRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const finlandWeights = presidentialRegionWeights('FINLAND');
+assert(finlandWeights, 'Finland presidential region weights should resolve');
+const finlandWeightRegions = Object.keys(finlandWeights);
+assert(finlandWeightRegions.length === 13, \`expected 13 weighted vaalipiirit, found \${finlandWeightRegions.length}\`);
+const finlandWeightSum = finlandWeightRegions.reduce((sum, districtId) => sum + finlandWeights[districtId], 0);
+assert(Math.abs(finlandWeightSum - 1) < 1e-9, \`Finland presidential weights should sum to 1, got \${finlandWeightSum}\`);
+assert(finlandWeightRegions.every(districtId => districtIds.has(districtId)),
+  'Finland presidential weights should use the 13 district ids');
+assert(Math.abs(finlandWeights.helsinki - 546375 / 4540437) < 1e-12,
+  'Helsinki presidential weight should use the 2023 elector count');
+assert(Math.abs(finlandWeights.aland - 28236 / 4540437) < 1e-12,
+  'Åland presidential weight should use the 2023 elector count');
+
+function checkFinlandPresidentialBreakdown(label, breakdown, rows) {
+  assert(breakdown, \`\${label}: vaalipiiri breakdown is missing\`);
+  const regions = Object.keys(breakdown.leaders);
+  assert(regions.length === 13, \`\${label}: expected 13 vaalipiirit, found \${regions.length}\`);
+  assert(regions.every(region => districtIds.has(region) && breakdown.shares[region]),
+    \`\${label}: leaders and shares must cover the 13 district ids\`);
+  const profiles = new Set(regions.map(region => Object.values(breakdown.shares[region])
+    .map(value => value.toFixed(1)).join('/')));
+  assert(profiles.size > 1, \`\${label}: vaalipiiri share profiles are identical\`);
+  for (const region of regions) {
+    const shares = breakdown.shares[region];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      \`\${label}: \${region} has an invalid share\`);
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, \`\${label}: \${region} shares sum to \${sum}, expected ~100\`);
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[region] === bestId,
+      \`\${label}: \${region} leader \${breakdown.leaders[region]} does not match top share \${bestId}\`);
+  }
+  for (const row of rows) {
+    let aggregated = 0;
+    for (const region of regions) {
+      aggregated += (finlandWeights[region] ?? 0) * (breakdown.shares[region]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(aggregated - row.percentage) < 0.05,
+      \`\${label}: \${row.party} weighted vaalipiiri average \${aggregated.toFixed(3)} differs from national \${row.percentage.toFixed(3)}\`);
+  }
+}
+
+// 9a. First-round majority fixture: strictly over 50% wins without a runoff.
+const finlandMajorityPollResults = finlandSharesToPollResults([52, 24, 16, 8]);
+const finlandMajorityRows = toPresidentialResultRows(finlandMajorityPollResults);
+const finlandMajorityProjection = projectPresidentialRegions('FINLAND', finlandFixtureBlocStats, finlandMajorityRows);
+checkFinlandPresidentialBreakdown('majority fixture projection', finlandMajorityProjection, finlandMajorityRows);
+const finlandMajorityFinal = finalizePresidentialElection({
+  country: 'FINLAND',
+  results: finlandMajorityPollResults,
+  blocStats: finlandFixtureBlocStats,
+  votingData: [],
+  countryData: finlandCountry,
+  candidates: finlandCandidates,
+  pollNumber: 1,
+});
+assert(finlandMajorityFinal, 'Finland majority fixture should finalize');
+assert(finlandMajorityFinal.system === 'two-round' && finlandMajorityFinal.runoff === false,
+  'Finland majority fixture should record a first-round two-round win without a runoff');
+assert(!finlandMajorityFinal.secondRound, 'Finland majority fixture should not include a second round');
+assert(finlandMajorityFinal.winnerId === finlandCandidates[0].id,
+  'Finland majority fixture should elect the over-50% candidate');
+checkFinlandPresidentialBreakdown('majority fixture final', finlandMajorityFinal.firstRound.regions, finlandMajorityFinal.firstRound.results);
+
+// 9b. Exact 50% is not a majority: the top two advance to a runoff.
+seedFinlandRandom(2026);
+resetEngineState();
+const finlandSmallCountry = { ...finlandCountry, pop: 1200, scale: 1 };
+const finlandVotingData = generateVotingData(finlandSmallCountry);
+const finlandExactHalfPollResults = finlandSharesToPollResults([50, 26, 14, 10]);
+const finlandExactHalfFinal = finalizePresidentialElection({
+  country: 'FINLAND',
+  results: finlandExactHalfPollResults,
+  blocStats: finlandFixtureBlocStats,
+  votingData: finlandVotingData,
+  countryData: finlandSmallCountry,
+  candidates: finlandCandidates,
+  pollNumber: 1,
+});
+assert(finlandExactHalfFinal, 'Finland exact-50% fixture should finalize');
+assert(finlandExactHalfFinal.system === 'two-round' && finlandExactHalfFinal.runoff === true,
+  'Exactly 50% should not win round one under Finnish law (strictly more than half required)');
+assert(finlandExactHalfFinal.secondRound, 'Exact-50% fixture should include a second round');
+assert(finlandExactHalfFinal.finalistIds?.[0] === finlandCandidates[0].id
+  && finlandExactHalfFinal.finalistIds?.[1] === finlandCandidates[1].id,
+  \`Finland exact-50% finalists should be the top two, got \${JSON.stringify(finlandExactHalfFinal.finalistIds)}\`);
+
+// 9c. Plurality fixture: top two advance and the runoff carries transfers.
+seedFinlandRandom(2030);
+resetEngineState();
+const finlandRunoffVotingData = generateVotingData(finlandSmallCountry);
+conductPoll(finlandRunoffVotingData, finlandCandidates, 1, finlandSmallCountry, false, undefined, undefined, undefined, config);
+const finlandRunoffPollResults = finlandSharesToPollResults([39, 35, 16, 10]);
+const finlandRunoffFinal = finalizePresidentialElection({
+  country: 'FINLAND',
+  results: finlandRunoffPollResults,
+  blocStats: finlandFixtureBlocStats,
+  votingData: finlandRunoffVotingData,
+  countryData: finlandSmallCountry,
+  candidates: finlandCandidates,
+  pollNumber: 1,
+});
+assert(finlandRunoffFinal, 'Finland runoff fixture should finalize');
+assert(finlandRunoffFinal.system === 'two-round' && finlandRunoffFinal.runoff === true,
+  'Finland no-majority fixture should trigger a two-round runoff');
+assert(finlandRunoffFinal.secondRound, 'Finland runoff fixture should include a second round');
+assert(finlandRunoffFinal.finalistIds?.length === 2
+  && finlandRunoffFinal.finalistIds[0] === finlandCandidates[0].id
+  && finlandRunoffFinal.finalistIds[1] === finlandCandidates[1].id,
+  \`Finland runoff finalists should be the top two first-round candidates, got \${JSON.stringify(finlandRunoffFinal.finalistIds)}\`);
+assert(finlandRunoffFinal.secondRound.results.length === 2, 'Finland runoff should have two finalists');
+const finlandSecondSum = finlandRunoffFinal.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(finlandSecondSum - 100) < 0.05,
+  \`Finland runoff shares should sum to 100, got \${finlandSecondSum}\`);
+const finlandRunoffWinner = [...finlandRunoffFinal.secondRound.results].sort((a, b) =>
+  b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId)[0];
+assert(finlandRunoffFinal.winnerId === finlandRunoffWinner.candidateId,
+  'Finland runoff winner should be the second-round vote leader');
+checkFinlandPresidentialBreakdown('runoff fixture first round', finlandRunoffFinal.firstRound.regions, finlandRunoffFinal.firstRound.results);
+checkFinlandPresidentialBreakdown('runoff fixture second round', finlandRunoffFinal.secondRound.regions, finlandRunoffFinal.secondRound.results);
+const finlandCampaignProjection = projectPresidentialRegions(
+  'FINLAND',
+  finlandFixtureBlocStats,
+  toPresidentialResultRows(finlandRunoffPollResults),
+);
+assert(JSON.stringify(finlandCampaignProjection) === JSON.stringify(finlandRunoffFinal.firstRound.regions),
+  'Finland campaign projection should match the finalized first-round vaalipiiri breakdown');
+const finlandTransfers = finlandRunoffFinal.secondRound.transfers;
+assert(Array.isArray(finlandTransfers) && finlandTransfers.length > 0, 'Finland runoff transfers are missing');
+const finlandFinalists = new Set(finlandRunoffFinal.finalistIds);
+const finlandCandidateIds = new Set(finlandCandidates.map(candidate => candidate.id));
+assert(finlandTransfers.every(entry => entry.count > 0
+  && (entry.fromCandidateId === null || finlandCandidateIds.has(entry.fromCandidateId))
+  && (entry.toCandidateId === null || finlandFinalists.has(entry.toCandidateId))),
+  'Finland runoff transfers reference invalid candidates');
+const finlandTransferTotal = finlandTransfers.reduce((sum, entry) => sum + entry.count, 0);
+assert(finlandTransferTotal === finlandRunoffVotingData[0].length,
+  \`Finland runoff transfers should cover every voter (got \${finlandTransferTotal}, expected \${finlandRunoffVotingData[0].length})\`);
+assert(finlandTransfers.some(entry => entry.fromCandidateId !== null && !finlandFinalists.has(entry.fromCandidateId)
+  && entry.toCandidateId !== null),
+  'Finland eliminated first-round voters should flow into a runoff finalist');
+
+// 9d. Map units, highlights, Declaration Night reveal plan and live race shares.
+const finlandUnits = presidentialMapUnits(config, finlandRunoffFinal.firstRound.regions);
+assert(finlandUnits.length === 13, \`expected 13 vaalipiiri map units, found \${finlandUnits.length}\`);
+assert(new Set(finlandUnits.map(unit => unit.key)).size === 13, 'vaalipiiri map units must be unique');
+assert(finlandUnits.every(unit => unit.name === EXPECTED_NAMES[unit.key] && unit.electoralVotes === undefined),
+  'Finland map units should use district display names with no electoral votes');
+assert(presidentialMapUnitLabel(config, 'helsinki') === 'Helsinki',
+  'Finland map label should read the district display name');
+for (const district of config.districts) {
+  assert(presidentialMapUnitKey(district, finlandRunoffFinal.firstRound.regions, config) === district.id,
+    \`\${district.id} should map to its own presidential unit\`);
+}
+const finlandSummary = summarizePresidentialUnits(
+  finlandRunoffFinal.firstRound.results,
+  finlandRunoffFinal.firstRound.regions,
+);
+assert(finlandSummary && finlandSummary.byCandidate.every(candidate => candidate.totalUnits === 13),
+  'Finland unit highlights should cover the 13 vaalipiirit');
+const finlandMajorityPlan = buildPresidentialRevealPlan(config, finlandMajorityProjection);
+assert(finlandMajorityPlan && finlandMajorityPlan.steps.length === 13,
+  \`expected a 13-step Declaration Night plan, found \${finlandMajorityPlan?.steps.length ?? 0}\`);
+assert(finlandMajorityPlan.regionOrder.length === 13 && new Set(finlandMajorityPlan.regionOrder).size === 13,
+  'Declaration Night should declare all 13 vaalipiirit exactly once');
+assert(finlandMajorityPlan.regionOrder.every(region => region in finlandMajorityProjection.leaders),
+  'Declaration Night order should use vaalipiiri keys');
+assert(finlandMajorityPlan.steps.every((step, index) =>
+  index === 0 || step.atMs > finlandMajorityPlan.steps[index - 1].atMs),
+  'Declaration Night step times should increase');
+assert(finlandMajorityPlan.totalMs === finlandMajorityPlan.steps[12].atMs
+  && finlandMajorityPlan.lastRegion === finlandMajorityPlan.steps[12].region,
+  'Declaration Night total duration and last region should match the final step');
+const finlandRunoffPlan = buildPresidentialRevealPlan(config, finlandRunoffFinal.secondRound.regions);
+assert(finlandRunoffPlan && finlandRunoffPlan.steps.length === 13,
+  'runoff Declaration Night plan should also have 13 vaalipiiri steps');
+assert(finlandRunoffPlan.regionOrder.every(region => districtIds.has(region)),
+  'Finland reveal steps should map onto the 13 district paths');
+assert(presidentialRevealKey(
+  { country: 'FINLAND', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  finlandMajorityFinal,
+) !== presidentialRevealKey(
+  { country: 'FINLAND', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  finlandRunoffFinal,
+), 'Finland reveal fingerprints should distinguish results');
+const finlandDeclared = presidentialDeclaredShares(
+  finlandRunoffFinal.secondRound.regions,
+  finlandRunoffPlan.regionOrder,
+  finlandWeights,
+);
+for (const row of finlandRunoffFinal.secondRound.results) {
+  assert(Math.abs((finlandDeclared[row.candidateId] ?? 0) - row.percentage) < 0.05,
+    \`Finland fully declared share for \${row.leader} should converge to national share\`);
+}
+
+// 9e. Presidential snapshot save round-trip and legacy system default.
+const finlandPresidentialSave = {
+  country: 'FINLAND',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 4,
+  countryData: {
+    vals: finlandCountry.vals,
+    pop: finlandCountry.pop,
+    scale: finlandCountry.scale,
+    headOfGovernmentTitle: finlandCountry.headOfGovernmentTitle ?? 'Prime Minister',
+  },
+  candidates: finlandCandidates.map((candidate, index) => ({
+    id: candidate.id,
+    party: candidate.party,
+    name: candidate.name,
+    colour: candidate.colour,
+    vals: [...candidate.vals],
+    is_player: index === 0,
+  })),
+  playerCandidate: {
+    id: finlandCandidates[0].id,
+    party: finlandCandidates[0].party,
+    name: finlandCandidates[0].name,
+    colour: finlandCandidates[0].colour,
+    vals: [...finlandCandidates[0].vals],
+    is_player: true,
+  },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: fullResult,
+  presidential: finlandRunoffFinal,
+};
+const finlandNormalized = normalizeGameState(finlandPresidentialSave);
+assert(finlandNormalized, 'Finland presidential snapshot should normalize');
+assert(finlandNormalized.campaignType === 'presidential',
+  'Finland presidential campaign type should survive save normalization');
+assert(finlandNormalized.electoralSystem?.mode === 'national-pr',
+  'Finland presidential save must force national-pr');
+assert(finlandNormalized.districtResults === undefined,
+  'Finland presidential save must clear district results');
+assert(finlandNormalized.presidential?.system === 'two-round',
+  'Finland presidential system should round-trip');
+assert(finlandNormalized.presidential?.runoff === true && finlandNormalized.presidential.secondRound,
+  'Finland runoff round should round-trip');
+assert(finlandNormalized.presidential?.winnerId === finlandRunoffFinal.winnerId,
+  'Finland presidential winner should round-trip');
+assert(finlandNormalized.presidential?.finalistIds?.length === 2,
+  'Finland presidential finalist ids should round-trip');
+assert(Object.keys(finlandNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 13,
+  'Finland first-round vaalipiiri breakdown should round-trip');
+assert(Object.keys(finlandNormalized.presidential?.secondRound?.regions?.leaders ?? {}).length === 13,
+  'Finland runoff vaalipiiri breakdown should round-trip');
+assert(finlandNormalized.presidential?.firstRound.regions?.shares.helsinki !== undefined,
+  'Finland snapshot should retain vaalipiiri shares keyed by district id');
+assert(JSON.stringify(finlandNormalized.presidential?.firstRound.regions)
+  === JSON.stringify(finlandRunoffFinal.firstRound.regions),
+  'Finland first-round vaalipiiri shares should survive unchanged');
+const legacyFinlandSave = structuredClone(finlandPresidentialSave);
+delete legacyFinlandSave.presidential.system;
+const legacyFinlandNormalized = normalizeGameState(legacyFinlandSave);
+assert(legacyFinlandNormalized?.presidential?.system === 'two-round',
+  'Legacy Finland presidential snapshots without system should default to two-round');
+
 console.log('Finland district verification');
 console.log(\`  \${config.districts.length} vaalipiirit · \${config.groups.length} D'Hondt groups · \${totalSeats} Eduskunta seats · no threshold\`);
 console.log(\`  Official 2027 apportionment: Helsinki 23 · Uusimaa 37 · Varsinais-Suomi 18 · Häme 13 · Åland 1 · Lapland 6 (total 200, majority 101)\`);
 console.log(\`  Full 200-seat fixture: \${ids.map(id => \`party \${id} \${fullResult.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
 console.log(\`  No-threshold fixture: 2.9% party wins \${lowResult.seatsByParty['5'] ?? 0} seats (Uusimaa \${uusimaaLow?.seats['5'] ?? 0})\`);
-console.log('  Assertions passed: 13 districts/groups, 2027 apportionment, 200 seats, D’Hondt, no threshold, upright map, Atlas, save round-trip.');
+console.log('  Presidential: two-round national vote over the 13 vaalipiirit; strict >50% valid-vote rule, runoff and transfers, 13-step reveal, save round-trip.');
+console.log('  Assertions passed: 13 districts/groups, 2027 apportionment, 200 seats, D’Hondt, no threshold, upright map, Atlas, presidential mode, save round-trip.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'finland-districts-'));
@@ -469,7 +851,11 @@ try {
     `--outfile=${bundle}`,
     `--alias:@=${path.join(root, 'src')}`,
   ], { cwd: root, stdio: 'pipe' });
-  execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [bundle], {
+    cwd: root,
+    stdio: 'inherit',
+    env: { ...process.env, FINLAND_VERIFY_ROOT: root },
+  });
 } catch (error) {
   if (error?.stderr?.length) console.error(String(error.stderr));
   if (error?.stdout?.length) console.error(String(error.stdout));
