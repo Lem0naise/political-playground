@@ -2,6 +2,7 @@ import type { PollResult } from '@/types/game';
 import type {
   CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally, ElectionMode,
 } from '@/types/districts';
+import { districtSeatsAtStake } from '@/lib/districts';
 
 // Tactical-voting constants adapted from Electland. A third party below the
 // district's second place by more than the floor loses support to the top two.
@@ -124,14 +125,17 @@ export function allocateDistrictSeats(
     }
   };
 
-  if (mode === 'district-fptp') {
+  if (mode === 'district-fptp' || mode === 'district-block') {
     for (const district of districts.districts) {
       const raw = votesByDistrict.get(district.id) ?? {};
       const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
       const ordered = rankedCandidates(votes, candidateIds);
       const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
       const winner = hasPositiveVote ? ordered[0] : undefined;
-      const seats = winner === undefined ? {} : { [String(winner)]: 1 };
+      // district-fptp is always single-member; district-block awards the
+      // district's configured seats (default 1) to its winning party.
+      const seatCount = mode === 'district-block' ? districtSeatsAtStake(district) : 1;
+      const seats = winner === undefined ? {} : { [String(winner)]: seatCount };
       addSeats(seats);
       districtResults.push({
         districtId: district.id,
@@ -175,8 +179,18 @@ export function allocateDistrictSeats(
     districts: districtResults,
     groups: groupResults,
     seatsByParty,
-    totalSeats: mode === 'district-fptp' ? districts.districts.length : districts.groups.reduce((sum, group) => sum + group.seats, 0),
+    totalSeats: mode === 'district-pr'
+      ? districts.groups.reduce((sum, group) => sum + group.seats, 0)
+      : determineWinnerTakeAllSeats(mode, districts),
   };
+}
+
+function determineWinnerTakeAllSeats(
+  mode: Exclude<ElectionMode, 'national-pr' | 'district-pr'>,
+  districts: CountryDistricts,
+): number {
+  if (mode === 'district-fptp') return districts.districts.length;
+  return districts.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
 }
 
 export function hasSeatResults(results: PollResult[]): boolean {

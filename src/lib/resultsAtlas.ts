@@ -57,6 +57,11 @@ export interface AtlasDistrictUnit {
   name: string;
   nation?: string;
   region?: string;
+  kind?: string;
+  /** Total winner-take-all seats at stake in this district (1 for SMCs/FPTP). */
+  seatsAtStake: number;
+  /** Seats awarded to winnerId in this district (1 for FPTP; district.seats in block mode). */
+  winnerSeats: number;
   groupId?: string;
   groupName?: string;
   weight: number;
@@ -153,6 +158,8 @@ export interface AtlasModel {
   result: DistrictElectionResult;
   mode: DistrictElectionResult['mode'];
   isFptp: boolean;
+  /** Multi-member winner-take-all block voting (SMC/GRC model). */
+  isBlockVote: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
   hasRawVotes: boolean;
@@ -215,8 +222,7 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     district: { one: 'district', many: 'districts', label: 'Districts' },
   },
   SINGAPORE: {
-    district: { one: 'planning area', many: 'planning areas', label: 'Planning areas' },
-    region: { one: 'region', many: 'regions', label: 'Regions' },
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
   },
   USA: {
     district: { one: 'state', many: 'states', label: 'States' },
@@ -478,6 +484,10 @@ function buildDistrictUnit(
   } else {
     winnerId = leaderId;
   }
+  const isWinnerTakeAll = result.mode === 'district-fptp' || result.mode === 'district-block';
+  const winnerSeats = isWinnerTakeAll && res && res.winners[0] !== undefined
+    ? res.seats[String(res.winners[0])] ?? 1
+    : 0;
 
   const hasResult = !!res && totalVotes > 0 && !!winnerId;
 
@@ -487,6 +497,9 @@ function buildDistrictUnit(
     name: def.name,
     nation: def.nation,
     region: def.region,
+    kind: def.kind,
+    seatsAtStake: def.seats && Number.isInteger(def.seats) && def.seats > 0 ? def.seats : 1,
+    winnerSeats,
     groupId: group?.id,
     groupName: group?.name,
     weight: def.weight,
@@ -545,7 +558,7 @@ function buildAggregateUnit(
       rawVotes[k] = (rawVotes[k] ?? 0) + (m.rawTotalVotes * s) / 100;
     }
     if (isFptp && m.winnerId) {
-      seats[m.winnerId] = (seats[m.winnerId] ?? 0) + 1;
+      seats[m.winnerId] = (seats[m.winnerId] ?? 0) + (m.winnerSeats || 1);
     }
   }
 
@@ -612,7 +625,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const result = state.districtResults;
   if (!config || !result) return null;
 
-  const isFptp = result.mode === 'district-fptp';
+  const isFptp = result.mode === 'district-fptp' || result.mode === 'district-block';
+  const isBlockVote = result.mode === 'district-block';
   const nationalList = isNationalListMode(state.country, result.mode);
   const resultById = new Map(result.districts.map(d => [d.districtId, d]));
   const groupByDistrict = new Map<string, DistrictGroup>();
@@ -792,7 +806,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       name: d.name,
       norm: normalizeText(d.name),
       level: 'district',
-      meta: d.region ?? d.nation ?? unitWords.district.label,
+      meta: d.kind ?? d.region ?? d.nation ?? unitWords.district.label,
     });
   }
   for (const r of regions) {
@@ -821,6 +835,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     result,
     mode: result.mode,
     isFptp,
+    isBlockVote,
     nationalList,
     hasRawVotes,
     bounds,

@@ -41,7 +41,13 @@ export function DistrictDetailBody({
   const isProjected = tense === 'projected';
   const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
+  const winnerSeats = unit.winnerSeats > 0 ? unit.winnerSeats : 1;
+  const multiSeatWin = winnerSeats > 1;
+  const blockSub = model.isBlockVote && !unit.kind
+    ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · winner takes all`
+    : '';
   const sub = [
+    unit.kind ?? blockSub,
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
     !isFptp && unit.groupName && unit.groupName !== unit.name
@@ -98,8 +104,12 @@ export function DistrictDetailBody({
           <p className="atlas-dc-result">
             <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
             {isProjected
-              ? `${winner.party} currently leads this seat.`
-              : `${winner.party} wins the seat.`}
+              ? multiSeatWin
+                ? `${winner.party} currently leads and would take all ${winnerSeats} seats.`
+                : `${winner.party} currently leads this seat.`
+              : multiSeatWin
+                ? `${winner.party} wins all ${winnerSeats} seats${unit.kind?.includes('GRC') ? ' in this GRC' : ''}.`
+                : `${winner.party} wins the seat.`}
             {winner.isPlayer && (
               <>
                 {' '}
@@ -182,6 +192,7 @@ export function DistrictDetailBody({
               if (!p) return null;
               const share = unit.shares[id] ?? 0;
               const wonSeat = isFptp && unit.winnerId === id;
+              const seatLabel = `${winnerSeats} ${winnerSeats === 1 ? 'seat' : 'seats'}`;
               return (
                 <li key={id} className="atlas-vote">
                   <span className="atlas-vote-name">
@@ -189,7 +200,7 @@ export function DistrictDetailBody({
                     <span>
                       {p.party}
                       {p.isPlayer ? ' · You' : ''}
-                      {wonSeat ? (isProjected ? ' · projected winner' : ' · 1 seat') : ''}
+                      {wonSeat ? (isProjected ? ` · projected winner · ${seatLabel}` : ` · ${seatLabel}`) : ''}
                     </span>
                   </span>
                   <span className="atlas-vote-pct">{share.toFixed(1)}%</span>

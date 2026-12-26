@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""One-time builder for src/data/districts.json.
+"""One-time builder for the Belgium and Israel entries in src/data/districts.json.
 
 Boundaries are fetched from geoBoundaries (licensed CC BY 4.0 / ODbL / PD as
 noted in the output) and simplified into compact SVG paths. Bloc profiles are
 curated local distributions used by the simulation; district population
-weights approximate real resident populations.
+weights approximate real resident populations. Singapore is built separately
+from official GE2025 electoral boundaries by build-singapore-district-data.py.
 """
 import hashlib
 import json
@@ -315,18 +316,17 @@ def build_country(key, geojson, region_geojson=None):
 
 
 def main():
+    # Singapore is now built from official GE2025 electoral boundaries by
+    # build-singapore-district-data.py. This legacy script only regenerates
+    # Belgium and Israel and preserves every other country entry, including
+    # Singapore, in src/data/districts.json.
     countries = {}
-    for key, (iso, level, api) in SOURCES.items():
-        if key == "SINGAPORE_REGIONS":
-            continue
+    for key in ["BELGIUM", "ISRAEL"]:
+        iso, level, api = SOURCES[key]
         geo = fetch(iso, level, api)
-        if key == "SINGAPORE":
-            regions = fetch("SGP", "ADM1", SOURCES["SINGAPORE_REGIONS"][2])
-            countries[key] = build_country(key, geo, regions)
-        else:
-            countries[key] = build_country(key, geo)
+        countries[key] = build_country(key, geo)
     meta_sources = {}
-    for key in ["BELGIUM", "ISRAEL", "SINGAPORE"]:
+    for key in ["BELGIUM", "ISRAEL"]:
         iso, level = SOURCES[key][:2]
         url = f"https://www.geoboundaries.org/api/current/gbOpen/{iso}/{level}/"
         meta_sources[key] = {"source": "geoBoundaries", "url": url, "license": "See geoBoundaries metadata (CC BY 4.0 / ODbL / CC0 / Public Domain)"}
@@ -334,8 +334,7 @@ def main():
     out = {"version": 1, "countries": countries}
     target = ROOT / "src/data/districts.json"
     if target.exists():
-        # Preserve country maps built by other scripts (e.g. the UK builder)
-        # instead of overwriting the whole file with only these three entries.
+        # Preserve country maps built by other scripts (e.g. UK, France and Singapore).
         existing = json.loads(target.read_text())
         merged = dict(existing.get("countries", {}))
         merged.update(countries)
