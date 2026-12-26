@@ -166,6 +166,8 @@ export interface AtlasModel {
   isBlockVote: boolean;
   /** Parallel mixed-member: district FPTP plus separate block PR seats. */
   isParallelMixed: boolean;
+  /** Noun for the parallel-mixed PR tier area ("PR block" or "PR circumscription"). */
+  prRegionNoun: string;
   /** Fixed-size mixed-member proportional mode. */
   mixedMember: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
@@ -227,6 +229,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   INDIA: 'India',
   CANADA: 'Canada',
   INDONESIA: 'Indonesia',
+  MEXICO: 'Mexico',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -297,6 +300,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     district: { one: 'dapil', many: 'dapil', label: 'Electoral districts (dapil)' },
     region: { one: 'province', many: 'provinces', label: 'Provinces' },
     nation: { one: 'nation', many: 'nations', label: 'Nations' },
+  },
+  MEXICO: {
+    district: { one: 'district', many: 'districts', label: 'Districts' },
+    region: { one: 'circumscription', many: 'circumscriptions', label: 'Circumscriptions' },
+    nation: { one: 'state', many: 'states', label: 'States' },
   },
 };
 
@@ -658,11 +666,21 @@ function buildAggregateUnit(
       if (count > 0) seats[k] = add ? (seats[k] ?? 0) + count : count;
     }
   };
-  if (isParallelMixed || !isFptp) {
+  if (isParallelMixed) {
+    // National-pool/parallel mixed PR seats belong to the PR-tier groups, not
+    // to smaller nation aggregates (for example Mexico's states or Japan's
+    // prefectures): only the matching region group adds its PR seats on top of
+    // district winners.
     if (groupMatch) {
-      addGroupSeats(groupMatch.seats, isParallelMixed);
+      addGroupSeats(groupMatch.seats, true);
     } else if (derivedSeats) {
-      addGroupSeats(derivedSeats, isParallelMixed);
+      addGroupSeats(derivedSeats, true);
+    }
+  } else if (!isFptp) {
+    if (groupMatch) {
+      addGroupSeats(groupMatch.seats, false);
+    } else if (derivedSeats) {
+      addGroupSeats(derivedSeats, false);
     } else {
       // Composite regions/nations without a single matching group sum their
       // members' distinct group allocations (one group per province, etc.).
@@ -675,7 +693,7 @@ function buildAggregateUnit(
           if (count > 0) combined[k] = (combined[k] ?? 0) + count;
         }
       }
-      addGroupSeats(combined, isParallelMixed);
+      addGroupSeats(combined, false);
     }
   }
 
@@ -736,6 +754,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   if (!config || !result) return null;
 
   const isParallelMixed = result.mode === 'parallel-mixed';
+  const prRegionNoun = state.country === 'MEXICO' ? 'PR circumscription' : 'PR block';
   const isBlockVote = result.mode === 'district-block';
   const mixedMember = result.mode === 'mixed-member-pr';
   const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed;
@@ -996,6 +1015,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     isFptp,
     isBlockVote,
     isParallelMixed,
+    prRegionNoun,
     mixedMember,
     nationalList,
     nationalListThreshold,

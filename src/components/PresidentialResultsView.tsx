@@ -629,7 +629,7 @@ export default function PresidentialResultsView() {
               <>
             <div className="presidential-table-wrap">
               <table className="presidential-table">
-                <caption className="presidential-sr-only">{roundLabel} presidential results by candidate</caption>
+                <caption className="presidential-sr-only">{roundLabel} results by candidate</caption>
                 <thead>
                   <tr>
                     <th scope="col">Candidate</th>
@@ -654,7 +654,7 @@ export default function PresidentialResultsView() {
                 </thead>
                 <tbody>
                   {rows.map(row => {
-                    const status = winnerBadge(row, activeRound, presidential.runoff, isElectoralCollege ? 'electoral-college' : 'two-round', presidential.finalistIds, presidential.winnerId);
+                    const status = winnerBadge(row, activeRound, presidential.runoff, isElectoralCollege ? 'electoral-college' : isPlurality ? 'plurality' : 'two-round', presidential.finalistIds, presidential.winnerId);
                     const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
                     const firstShare = firstPercentById.get(row.candidateId);
                     const swing = firstShare !== undefined ? row.percentage - firstShare : undefined;
