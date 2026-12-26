@@ -17,7 +17,7 @@ import { cloneCandidate, conductPoll } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'TURKEY'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -667,9 +667,10 @@ function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): Pre
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * France uses the two-round system: a candidate over 50% wins in round one,
- * otherwise the top two advance and the runoff is simulated directly from the
- * actual electorate's preferences between those two candidates.
+ * France and Turkey use the two-round system: a candidate over 50% wins in
+ * round one, otherwise the top two advance and the runoff is simulated
+ * directly from the actual electorate's preferences between those two
+ * candidates.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

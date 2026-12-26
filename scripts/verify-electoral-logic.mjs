@@ -308,9 +308,11 @@ assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
 assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
 assert(supportsPresidentialCampaign('USA'), 'USA should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 2 && PRESIDENTIAL_COUNTRIES.includes('USA'), 'PRESIDENTIAL_COUNTRIES should include France and USA');
+assert(PRESIDENTIAL_COUNTRIES.length === 3 && PRESIDENTIAL_COUNTRIES.includes('USA')
+  && PRESIDENTIAL_COUNTRIES.includes('TURKEY'), 'PRESIDENTIAL_COUNTRIES should include France, USA and Turkey');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
+assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);

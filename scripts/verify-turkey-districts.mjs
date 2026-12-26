@@ -27,6 +27,7 @@ if (reference.meta?.chamber !== 600 || reference.provinces.length !== 81) fail('
 if (reference.meta?.thresholdPercent !== 7) fail('reference threshold should be 7%');
 
 const harness = `
+import { readFileSync } from 'node:fs';
 import {
   allocateDistrictSeats,
   mandateScores,
@@ -34,6 +35,32 @@ import {
   mandateShareForParties,
   sortResultsByMandate,
 } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
+import {
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 import {
   availableElectionModes,
   districtSeatCount,
@@ -54,6 +81,10 @@ import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/sav
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
+
+const turkeyCountry = JSON.parse(
+  readFileSync(${JSON.stringify(path.join(root, 'public/data/countries.json'))}, 'utf8'),
+).TURKEY;
 
 // Official 27 February 2026 YSK Decision No. 2026/109 apportionment
 // (Resmî Gazete 3 March 2026, based on 31 December 2025 TÜİK population).
@@ -148,6 +179,10 @@ const BLOC_IDS = [
 const config = getCountryDistricts('TURKEY');
 assert(config, 'TURKEY is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', \`expected admin mapKind for ilçe-derived geometry, found \${config.mapKind}\`);
+assert(config.presidentialUnit === 'nation',
+  \`expected presidentialUnit nation for provinces, found \${config.presidentialUnit}\`);
+assert(config.presidentialUnitLabels?.one === 'province' && config.presidentialUnitLabels?.many === 'provinces',
+  'expected presidentialUnitLabels province/provinces');
 assert(config.districts.length === 87, \`expected 87 electoral districts, found \${config.districts.length}\`);
 assert(config.groups.length === 87, \`expected 87 seat groups, found \${config.groups.length}\`);
 assert(Object.keys(APPORTIONMENT_2026).length === 87, 'reference apportionment must cover 87 districts');
@@ -657,13 +692,347 @@ wrongPartyTotal.districtResults = {
 assert(normalizeGameState(wrongPartyTotal)?.districtResults === undefined,
   'party seat total not summing to 600 should be dropped during save normalization');
 
+// 10. Presidential election: directly elected two-round national vote projected
+// onto 81 provinces over the 87 Assembly district geometries.
+assert(supportsPresidentialCampaign('TURKEY'), 'Turkey should support presidential campaigns');
+assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey presidential system must be two-round');
+assert(presidentialSystemLabel('TURKEY') === 'Two-round national vote',
+  'Turkey presidential label should be two-round, got ' + presidentialSystemLabel('TURKEY'));
+assert(presidentialCampaignSummary('TURKEY') === 'Two-round national vote',
+  'Turkey presidential summary should be two-round, got ' + presidentialCampaignSummary('TURKEY'));
+assert(/two-round/.test(presidentialCampaignCardDescription('TURKEY')),
+  'Turkey presidential card should describe the two-round vote');
+assert(/more than 50%/.test(presidentialCampaignExplainer('TURKEY'))
+  && /second round/.test(presidentialCampaignExplainer('TURKEY')),
+  'Turkey presidential explainer should state more than 50% and the second round');
+assert(/more than 50%/.test(presidentialCandidateExplainer('TURKEY'))
+  && /runoff/.test(presidentialCandidateExplainer('TURKEY')),
+  'Turkey presidential candidate explainer should state the 50% threshold and runoff');
+
+const turkeyWeights = presidentialRegionWeights('TURKEY');
+assert(turkeyWeights, 'Turkey presidential province weights should be defined');
+const turkeyProvinces = Object.keys(turkeyWeights);
+assert(turkeyProvinces.length === 81, 'expected 81 weighted provinces, got ' + turkeyProvinces.length);
+assert(new Set(turkeyProvinces).size === 81, 'province weight keys must be unique');
+const turkeyWeightSum = turkeyProvinces.reduce((sum, province) => sum + turkeyWeights[province], 0);
+assert(Math.abs(turkeyWeightSum - 1) < 1e-9, 'Turkey province weights should sum to 1');
+assert(new Set(config.districts.map(district => presidentialDistrictUnitKey(district, config))).size === 81,
+  'the 87 district paths must map to exactly 81 province units');
+assert(config.districts.every(district => presidentialDistrictUnitKey(district, config) === district.nation),
+  'every Turkey district must key its presidential unit by province');
+for (const [province, memberIds] of [
+  ['İstanbul', ['istanbul-1', 'istanbul-2', 'istanbul-3']],
+  ['Ankara', ['ankara-1', 'ankara-2', 'ankara-3']],
+  ['Bursa', ['bursa-1', 'bursa-2']],
+  ['İzmir', ['izmir-1', 'izmir-2']],
+]) {
+  const memberWeight = memberIds.reduce((sum, id) => sum + districtById.get(id).weight, 0);
+  assert(Math.abs(turkeyWeights[province] - memberWeight / totalWeight) < 1e-12,
+    province + ' province weight should aggregate all member districts');
+}
+
+const turkeyParties = [
+  'Justice and Development Party',
+  "Republican People's Party",
+  'MHP',
+  'DEM Party',
+];
+const turkeyCandidateVals = [
+  [85, -75, 50, 0, 40, -85, -80],
+  [-5, -40, 10, -10, 10, 30, 85],
+  [95, -98, 80, 40, 95, -90, -60],
+  [-70, -60, -50, -95, -85, 85, 90],
+];
+const turkeyCandidates = turkeyParties.map((party, index) => ({
+  id: index + 1,
+  name: 'Leader ' + (index + 1),
+  party,
+  colour: ['#ea580c', '#dc2626', '#ab4444', '#9333ea'][index],
+  vals: turkeyCandidateVals[index],
+  is_player: index === 0,
+}));
+function turkeyPollResults(percentages) {
+  return percentages.map((percentage, index) => ({
+    candidate: turkeyCandidates[index],
+    votes: Math.round(percentage * 10000),
+    percentage,
+  }));
+}
+const turkeyBlocRows = [
+  [52, 17, 20, 11],
+  [18, 52, 8, 22],
+  [38, 12, 40, 10],
+  [10, 18, 6, 66],
+  [20, 38, 18, 24],
+];
+function turkeyBlocStats() {
+  assert(turkeyCountry.blocs && turkeyCountry.blocs.length === BLOC_IDS.length,
+    'Turkey country should define the five country blocs');
+  return turkeyCountry.blocs.map((bloc, index) => {
+    const row = turkeyBlocRows[index % turkeyBlocRows.length];
+    const percentages = {};
+    turkeyParties.forEach((party, partyIndex) => { percentages[party] = row[partyIndex]; });
+    let leaderIndex = 0;
+    for (let i = 1; i < row.length; i++) {
+      if (row[i] > row[leaderIndex]) leaderIndex = i;
+    }
+    return {
+      blocId: bloc.id,
+      blocName: bloc.id,
+      week: 1,
+      weight: bloc.weight,
+      size: 1000,
+      percentages,
+      leadingParty: turkeyParties[leaderIndex],
+      leadingPercentage: row[leaderIndex],
+      turnout: 0.9,
+      expectedVoters: 1000,
+      actualVoters: 900,
+      electorate: 1000,
+    };
+  });
+}
+
+const turkeyFixtureResults = turkeyPollResults([38, 30, 18, 14]);
+const turkeyFixtureRows = toPresidentialResultRows(turkeyFixtureResults);
+const turkeyProjection = projectPresidentialRegions('TURKEY', turkeyBlocStats(), turkeyFixtureRows);
+assert(turkeyProjection, 'Turkey presidential projection should resolve');
+const turkeyProjectionProvinces = Object.keys(turkeyProjection.leaders);
+assert(turkeyProjectionProvinces.length === 81,
+  'projection should have 81 provinces, got ' + turkeyProjectionProvinces.length);
+assert(Object.keys(turkeyProjection.shares).length === 81, 'projection should have shares for 81 provinces');
+assert(new Set(Object.values(turkeyProjection.leaders)).size > 1, 'projection should produce regional variation in leaders');
+const turkeyProfiles = new Set(turkeyProjectionProvinces.map(province =>
+  Object.values(turkeyProjection.shares[province]).map(value => value.toFixed(1)).join('/')));
+assert(turkeyProfiles.size > 1, 'projection should produce distinct province share profiles');
+for (const province of turkeyProjectionProvinces) {
+  const shares = turkeyProjection.shares[province];
+  assert(shares, 'missing projected shares for ' + province);
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    province + ' has an invalid projected share');
+  const sum = values.reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01, province + ' projected shares should sum to 100, got ' + sum);
+  let bestId = turkeyFixtureRows[0].candidateId;
+  let bestValue = -Infinity;
+  for (const row of turkeyFixtureRows) {
+    const value = shares[String(row.candidateId)] ?? 0;
+    if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+      bestValue = value;
+      bestId = row.candidateId;
+    }
+  }
+  assert(turkeyProjection.leaders[province] === bestId, province + ' leader should match its top projected share');
+}
+for (const row of turkeyFixtureRows) {
+  let aggregated = 0;
+  for (const province of turkeyProvinces) {
+    aggregated += turkeyWeights[province] * (turkeyProjection.shares[province]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'weighted province average for ' + row.party + ' should match national share ' + row.percentage + ', got ' + aggregated);
+}
+
+const turkeyBreakdown = { leaders: turkeyProjection.leaders, shares: turkeyProjection.shares };
+const turkeyMapUnits = presidentialMapUnits(config, turkeyBreakdown);
+assert(turkeyMapUnits.length === 81, 'map should expose 81 province units over 87 paths, got ' + turkeyMapUnits.length);
+assert(new Set(turkeyMapUnits.map(unit => unit.key)).size === 81, 'province map units should be unique');
+assert(turkeyMapUnits.some(unit => unit.key === 'İstanbul' && unit.name === 'İstanbul'),
+  'province map should expose İstanbul once');
+assert(turkeyMapUnits.some(unit => unit.key === 'Ankara' && unit.name === 'Ankara'),
+  'province map should expose Ankara once');
+for (const district of config.districts) {
+  assert(presidentialMapUnitKey(district, turkeyBreakdown, config) === district.nation,
+    district.id + ' map path should resolve to its province');
+  assert(presidentialMapUnitLabel(config, district.nation) === district.nation,
+    district.nation + ' map label should be its province name');
+}
+assert(config.districts.filter(district =>
+  presidentialMapUnitKey(district, turkeyBreakdown, config) === 'İstanbul').length === 3,
+  'İstanbul province should map all three district geometries to one unit');
+
+const declaredNone = presidentialDeclaredShares(turkeyProjection, [], turkeyWeights);
+assert(Object.keys(declaredNone).length === 0, 'no declared provinces should yield no race shares');
+const declaredAll = presidentialDeclaredShares(turkeyProjection, turkeyProvinces, turkeyWeights);
+for (const row of turkeyFixtureRows) {
+  assert(Math.abs(declaredAll[row.candidateId] - row.percentage) < 0.05,
+    'all 81 declared provinces should converge on the national share for ' + row.party);
+}
+const declaredTwice = presidentialDeclaredShares(turkeyProjection, [turkeyProvinces[0], turkeyProvinces[0]], turkeyWeights);
+const declaredOnce = presidentialDeclaredShares(turkeyProjection, [turkeyProvinces[0]], turkeyWeights);
+for (const row of turkeyFixtureRows) {
+  assert(Math.abs(declaredTwice[row.candidateId] - declaredOnce[row.candidateId]) < 1e-12,
+    'duplicate declared provinces must not double count race shares');
+}
+
+const turkeyPlan = buildPresidentialRevealPlan(config, turkeyProjection);
+assert(turkeyPlan, 'Turkey presidential Declaration Night plan should build');
+assert(turkeyPlan.steps.length === 81, 'expected 81 province reveal steps, got ' + turkeyPlan.steps.length);
+assert(turkeyPlan.regionOrder.length === 81 && new Set(turkeyPlan.regionOrder).size === 81,
+  'reveal plan should declare all 81 provinces once');
+assert(turkeyProvinces.every(province => turkeyPlan.regionOrder.includes(province)),
+  'reveal plan should include every projected province');
+assert(turkeyPlan.totalMs > 0 && turkeyPlan.steps.every((step, index) =>
+  index === 0 || step.atMs > turkeyPlan.steps[index - 1].atMs),
+  'reveal steps should be scheduled in increasing time order');
+assert(turkeyPlan.lastRegion === turkeyPlan.regionOrder[80], 'reveal last province should be the final step');
+
+const turkeyCountryData = { ...turkeyCountry, pop: 1200 };
+const noRunoff = finalizePresidentialElection({
+  country: 'TURKEY',
+  results: turkeyPollResults([52, 26, 12, 10]),
+  blocStats: turkeyBlocStats(),
+  votingData: [],
+  countryData: turkeyCountryData,
+  candidates: turkeyCandidates,
+  pollNumber: 10,
+});
+assert(noRunoff, 'over-50% fixture should finalize a first-round winner');
+assert(noRunoff.system === 'two-round', 'Turkey presidential result should record two-round');
+assert(noRunoff.runoff === false && !noRunoff.secondRound,
+  'a candidate over 50% in round one should win without a runoff');
+assert(noRunoff.winnerId === 1, 'the first-round majority candidate should win');
+assert(noRunoff.firstRound.regions && Object.keys(noRunoff.firstRound.regions.leaders).length === 81,
+  'finalized first round should carry an 81-province breakdown');
+for (const shares of Object.values(noRunoff.firstRound.regions.shares)) {
+  assert(Math.abs(Object.values(shares).reduce((sum, value) => sum + value, 0) - 100) < 0.01,
+    'finalized province shares should sum to 100');
+}
+assert(JSON.stringify(projectPresidentialRegions('TURKEY', turkeyBlocStats(), toPresidentialResultRows(turkeyPollResults([52, 26, 12, 10]))))
+  === JSON.stringify(noRunoff.firstRound.regions),
+  'campaign projection helper should match the finalized first-round breakdown');
+
+const originalRandom = Math.random;
+let runoffRandomState = 0x5eed1234 >>> 0;
+Math.random = () => {
+  runoffRandomState = (Math.imul(runoffRandomState, 1664525) + 1013904223) >>> 0;
+  return runoffRandomState / 4294967296;
+};
+let runoffFinalized;
+try {
+  resetEngineState();
+  const votingData = generateVotingData(turkeyCountryData);
+  runoffFinalized = finalizePresidentialElection({
+    country: 'TURKEY',
+    results: turkeyPollResults([38, 30, 18, 14]),
+    blocStats: turkeyBlocStats(),
+    votingData,
+    countryData: turkeyCountryData,
+    candidates: turkeyCandidates,
+    pollNumber: 10,
+  });
+} finally {
+  Math.random = originalRandom;
+}
+assert(runoffFinalized, 'two-round fixture should finalize a runoff');
+assert(runoffFinalized.system === 'two-round' && runoffFinalized.runoff === true,
+  'a first round with no majority should trigger a runoff');
+assert(JSON.stringify(runoffFinalized.finalistIds) === JSON.stringify([1, 2]),
+  'the top two first-round candidates should advance, got ' + JSON.stringify(runoffFinalized.finalistIds));
+assert(runoffFinalized.secondRound && runoffFinalized.secondRound.results.length === 2,
+  'runoff should contain exactly two finalists');
+const runoffShareSum = runoffFinalized.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(runoffShareSum - 100) < 0.01, 'runoff shares should sum to 100, got ' + runoffShareSum);
+assert(runoffFinalized.secondRound.results.every(row => row.votes > 0),
+  'both runoff finalists should receive votes');
+const runoffSorted = [...runoffFinalized.secondRound.results].sort((a, b) =>
+  b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+assert(runoffFinalized.winnerId === runoffSorted[0].candidateId,
+  'the runoff national vote leader should become President');
+assert(runoffFinalized.secondRound.regions
+  && Object.keys(runoffFinalized.secondRound.regions.leaders).length === 81,
+  'runoff should carry its own 81-province breakdown');
+for (const [province, shares] of Object.entries(runoffFinalized.secondRound.regions.shares)) {
+  const sum = Object.values(shares).reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01, 'runoff ' + province + ' shares should sum to 100, got ' + sum);
+}
+for (const row of runoffFinalized.secondRound.results) {
+  let aggregated = 0;
+  for (const province of turkeyProvinces) {
+    aggregated += turkeyWeights[province]
+      * (runoffFinalized.secondRound.regions.shares[province]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'runoff weighted province average for ' + row.party + ' should match national share');
+}
+
+// Presidential save round-trip: force national-pr, clear parliamentary
+// artifacts, preserve 81 provinces (including split-province aggregation).
+const presidentialSave = structuredClone(rawSave);
+presidentialSave.campaignType = 'presidential';
+presidentialSave.electoralSystem = { mode: 'district-pr' };
+presidentialSave.districtResults = uniformResult;
+presidentialSave.previousElection = { mode: 'district-pr', seatsByParty: { '1': 300 }, parties: ['Party 1'] };
+presidentialSave.sittingParliament = { seatsByParty: { '1': 300 }, totalSeats: 600, mode: 'district-pr' };
+presidentialSave.presidential = noRunoff;
+const normalizedPresidential = normalizeGameState(presidentialSave);
+assert(normalizedPresidential && normalizedPresidential.campaignType === 'presidential',
+  'Turkey presidential save should normalize');
+assert(normalizedPresidential.electoralSystem?.mode === 'national-pr',
+  'Turkey presidential save must force national-pr');
+assert(normalizedPresidential.districtResults === undefined,
+  'Turkey presidential save must clear district results');
+assert(normalizedPresidential.previousElection === undefined && normalizedPresidential.sittingParliament === undefined,
+  'Turkey presidential save must clear parliamentary election artifacts');
+assert(normalizedPresidential.presidential?.system === 'two-round',
+  'Turkey presidential system should round-trip as two-round');
+assert(normalizedPresidential.presidential.runoff === false && normalizedPresidential.presidential.winnerId === 1,
+  'no-runoff presidential result should round-trip');
+const savedRegions = normalizedPresidential.presidential.firstRound.regions;
+assert(savedRegions && Object.keys(savedRegions.leaders).length === 81
+  && Object.keys(savedRegions.shares).length === 81,
+  'saved presidential round should preserve 81 province units');
+for (const province of turkeyProvinces) {
+  assert(savedRegions.leaders[province] !== undefined && savedRegions.shares[province] !== undefined,
+    'saved presidential breakdown missing province ' + province);
+}
+assert(savedRegions.leaders['İstanbul'] !== undefined
+  && Math.abs(Object.values(savedRegions.shares['İstanbul']).reduce((sum, value) => sum + value, 0) - 100) < 0.01,
+  'saved breakdown should aggregate the three İstanbul districts into one province unit');
+assert(JSON.stringify(normalizedPresidential.presidential.firstRound.regions)
+  === JSON.stringify(noRunoff.firstRound.regions),
+  'province breakdown should round-trip unchanged');
+assert(presidentialMapUnits(config, savedRegions).length === 81,
+  'map units from a saved breakdown should remain 81 provinces');
+for (const row of normalizedPresidential.presidential.firstRound.results) {
+  let aggregated = 0;
+  for (const province of turkeyProvinces) {
+    aggregated += turkeyWeights[province] * (savedRegions.shares[province]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'saved weighted province average for ' + row.party + ' should match national share');
+}
+
+const legacyPresidentialSave = structuredClone(presidentialSave);
+delete legacyPresidentialSave.presidential.system;
+assert(normalizeGameState(legacyPresidentialSave)?.presidential?.system === 'two-round',
+  'legacy Turkey presidential saves should default to two-round');
+
+const runoffSave = structuredClone(presidentialSave);
+runoffSave.presidential = runoffFinalized;
+const normalizedRunoff = normalizeGameState(runoffSave);
+assert(normalizedRunoff?.presidential?.runoff === true
+  && normalizedRunoff.presidential.system === 'two-round',
+  'Turkey runoff presidential save should round-trip');
+assert(normalizedRunoff.presidential.secondRound?.results.length === 2
+  && Object.keys(normalizedRunoff.presidential.secondRound.regions?.leaders ?? {}).length === 81,
+  'runoff save should preserve two finalists and 81 province units');
+assert(normalizedRunoff.presidential.finalistIds?.[0] === 1
+  && normalizedRunoff.presidential.finalistIds?.[1] === 2,
+  'runoff save should preserve finalist IDs');
+const turkeyRevealState = { country: 'TURKEY', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 };
+assert(presidentialRevealKey(turkeyRevealState, runoffFinalized)
+  !== presidentialRevealKey(turkeyRevealState, noRunoff),
+  'Turkey reveal keys should distinguish runoff and first-round results');
+
 console.log('Turkey district verification');
 console.log(\`  \${config.districts.length} electoral districts · \${Object.keys(seatsByProvince).length} provinces · 7 geographic regions · \${totalSeats} Assembly seats · 7% national threshold\`);
 console.log(\`  YSK 2026/109 apportionment: İstanbul 96 (35/25/36) · Ankara 37 (13/11/13) · Bursa 21 (11/10) · İzmir 28 (14/14) · Bayburt 1\`);
 console.log(\`  Uniform 600-seat fixture: \${ids.map(id => \`party \${id} \${uniformResult.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
 console.log('  Threshold fixtures: exact 7% included; 6.9% and 4.9% excluded; 20% local / 1.2% national excluded; zero-vote and all-below guards; no vote transfer.');
 console.log(\`  Map: north-up Albers conic, \${pathChars} path chars; Atlas 7 regions / 81 provinces sum to 600; save round-trip preserves 87 districts and 87 groups.\`);
-console.log('Assertions passed: 87 districts, 81 provinces, 600 seats, 2026 YSK apportionment, 7% threshold, D’Hondt, Atlas, reveal, save.');
+console.log('  Presidential two-round: 81 province units over 87 paths, 100% shares, weighted national match, 81-step reveal, over-50% and runoff fixtures, save round-trip.');
+console.log('Assertions passed: 87 districts, 81 provinces, 600 seats, 2026 YSK apportionment, 7% threshold, D’Hondt, Atlas, reveal, presidential, save.');
 `;
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'turkey-districts-'));
 try {

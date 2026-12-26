@@ -373,6 +373,8 @@ def build_entry() -> dict:
 
     return {
         'mapKind': 'admin',
+        'presidentialUnit': 'nation',
+        'presidentialUnitLabels': {'one': 'province', 'many': 'provinces'},
         'modes': ['district-pr', 'national-pr'],
         'thresholds': {'party': 7, 'coalition': 7},
         'source': {
@@ -433,6 +435,8 @@ def main() -> None:
     )
     assert len(entry['districts']) == TOTAL_DISTRICTS and len(entry['groups']) == TOTAL_DISTRICTS
     assert seats == TOTAL_SEATS and len(provinces) == TOTAL_PROVINCES
+    assert entry['presidentialUnit'] == 'nation'
+    assert entry['presidentialUnitLabels'] == {'one': 'province', 'many': 'provinces'}
     assert all(group['districtIds'] == [district['id']] for group, district in zip(entry['groups'], entry['districts']))
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
 
