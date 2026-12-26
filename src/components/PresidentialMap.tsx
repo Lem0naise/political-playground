@@ -56,7 +56,7 @@ export default function PresidentialMap({
         className={`${svgClassName}${revealing ? ' is-revealing' : ''}`}
       >
         {config.districts.map(district => {
-          const key = presidentialMapUnitKey(district, breakdown);
+          const key = presidentialMapUnitKey(district, breakdown, config);
           const planned = !!key && breakdown.leaders[key] !== undefined;
           const leaderId = key ? breakdown.leaders[key] : undefined;
           const leader = leaderId !== undefined ? rowById.get(leaderId) : undefined;
@@ -73,7 +73,7 @@ export default function PresidentialMap({
             : isUndeclared
               ? `${label}: Awaiting declaration`
               : leader
-                ? `${label}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%${ev !== undefined ? ` · ${ev} electoral votes` : ''}`
+                ? `${label}: ${leader.leader} — ${share.toFixed(1)}%${ev !== undefined ? ` · ${ev} electoral votes` : ''}`
                 : undefined;
           const classes = [unitClassName];
           if (isSelected) classes.push('is-selected');

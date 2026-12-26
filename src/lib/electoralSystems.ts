@@ -208,12 +208,378 @@ function allocateLargestRemainder(
   return allocation;
 }
 
+export interface NationalPrRules {
+  /** National PR threshold percentage on all valid votes (inclusive). */
+  thresholdPercent?: number;
+  /** Maximum total seats a party may hold across both tiers. */
+  maxTotalSeats?: number;
+  /** Maximum overrepresentation in chamber percentage points above national vote share. */
+  maxOverrepresentationPoints?: number;
+  /** Single-member district seats in the chamber (used for the 8-point cap base). */
+  totalMrSeats: number;
+  /** PR seats to allocate nationally (normally the sum of group seats). */
+  prSeats: number;
+}
+
+export interface NationalPrAllocation {
+  /** Parties eligible for PR seats after the national threshold. */
+  eligible: number[];
+  /** Parties whose PR entitlement was reduced by a representation cap. */
+  capped: number[];
+  /** Final national PR seats by candidate ID (positive entries only). */
+  nationalPr: Record<string, number>;
+}
+
+/**
+ * National PR pool allocation used by Mexico's Chamber of Deputies
+ * (CPEUM arts. 52-54; LGIPE arts. 15-20):
+ * 1. Parties below the national threshold of all valid votes are excluded.
+ * 2. National valid votes of eligible parties ("votación nacional emitida")
+ *    are apportioned by natural quota and largest remainder among all PR seats.
+ * 3. Per-party caps: no more than `maxTotalSeats` (300) across both tiers and
+ *    no more than its national vote share plus `maxOverrepresentationPoints`
+ *    (8 points) of the chamber, unless its district wins alone already exceed
+ *    that percentage (the constitutional exception). Excess PR seats are
+ *    removed and the remaining seats are re-apportioned among the other
+ *    eligible parties by natural quota and largest remainder using only their
+ *    effective votes (LGIPE art. 18.1).
+ */
+export function allocateNationalPrSeats(
+  nationalVotes: Record<string, number>,
+  mrWins: Record<string, number>,
+  candidateIds: number[],
+  rules: NationalPrRules,
+): NationalPrAllocation {
+  const votesOf = (id: number): number => {
+    const value = nationalVotes[String(id)];
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+  };
+  const prSeats = Math.max(0, Math.floor(rules.prSeats));
+  const totalMrSeats = Math.max(0, Math.floor(rules.totalMrSeats));
+  const totalValid = candidateIds.reduce((sum, id) => sum + votesOf(id), 0);
+  const threshold = rules.thresholdPercent ?? 0;
+  let eligible = candidateIds.filter(id => votesOf(id) > 0
+    && (threshold <= 0 || votesOf(id) * 100 >= threshold * totalValid - 1e-9));
+  // Defensive fallback shared with the other threshold implementations: if
+  // every party misses the threshold, positive-vote parties still fill seats.
+  if (!eligible.length) eligible = candidateIds.filter(id => votesOf(id) > 0);
+  if (!eligible.length || prSeats <= 0) return { eligible, capped: [], nationalPr: {} };
+
+  const emittedVotes = eligible.reduce((sum, id) => sum + votesOf(id), 0);
+  if (emittedVotes <= 0) return { eligible, capped: [], nationalPr: {} };
+  const totalChamber = totalMrSeats + prSeats;
+  const allowedPr: Record<string, number> = {};
+  for (const id of eligible) {
+    const sharePct = votesOf(id) / emittedVotes * 100;
+    const mr = Math.max(0, Math.round(mrWins[String(id)] ?? 0));
+    let allowedTotal = Number.POSITIVE_INFINITY;
+    if (rules.maxTotalSeats !== undefined && Number.isFinite(rules.maxTotalSeats)) {
+      allowedTotal = Math.min(allowedTotal, Math.max(0, Math.floor(rules.maxTotalSeats)));
+    }
+    const overrep = rules.maxOverrepresentationPoints;
+    if (overrep !== undefined && Number.isFinite(overrep) && totalChamber > 0) {
+      const mrPct = mr * 100 / totalChamber;
+      // CPEUM art. 54 V: the overrepresentation limit does not apply to a
+      // party whose district wins alone already exceed vote share + margin.
+      if (mrPct <= sharePct + overrep + 1e-9) {
+        allowedTotal = Math.min(allowedTotal, Math.floor(totalChamber * (sharePct + overrep) / 100 + 1e-9));
+      }
+    }
+    allowedPr[String(id)] = Number.isFinite(allowedTotal)
+      ? Math.max(0, Math.min(prSeats, allowedTotal - mr))
+      : prSeats;
+  }
+
+  const nationalPr: Record<string, number> = {};
+  const capped: number[] = [];
+  let pool = [...eligible];
+  let seatsLeft = prSeats;
+  while (pool.length > 0 && seatsLeft > 0) {
+    const allocation = allocateLargestRemainder(nationalVotes, pool, seatsLeft);
+    const violators = pool.filter(id => (allocation[String(id)] ?? 0) > (allowedPr[String(id)] ?? 0));
+    if (!violators.length) {
+      for (const id of pool) {
+        const count = allocation[String(id)] ?? 0;
+        if (count > 0) nationalPr[String(id)] = count;
+      }
+      seatsLeft = 0;
+      break;
+    }
+    for (const id of violators) {
+      const fixed = allowedPr[String(id)] ?? 0;
+      if (fixed > 0) nationalPr[String(id)] = fixed;
+      capped.push(id);
+      seatsLeft -= fixed;
+    }
+    const violated = new Set(violators);
+    pool = pool.filter(id => !violated.has(id));
+  }
+  // Only reachable if every eligible party is capped below its entitlement
+  // (e.g. a one-party chamber): fill residual seats by Hare so the tier is
+  // never left short. In ordinary multi-party contests this branch is unused.
+  if (seatsLeft > 0) {
+    const residual = allocateLargestRemainder(nationalVotes, eligible, seatsLeft);
+    for (const id of eligible) {
+      const count = residual[String(id)] ?? 0;
+      if (count > 0) nationalPr[String(id)] = (nationalPr[String(id)] ?? 0) + count;
+    }
+  }
+  for (const [key, count] of Object.entries(nationalPr)) {
+    if (count <= 0) delete nationalPr[key];
+  }
+  return { eligible, capped: [...new Set(capped)], nationalPr };
+}
+
+/**
+ * Distribute final national PR seats across the configured groups
+ * (circumscriptions) for national-pool parallel-mixed elections:
+ * capped parties spread seats by their own group votes (LGIPE art. 17.3);
+ * the remaining parties use per-group natural quotas on effective votes
+ * (arts. 18.2 / 19), with leftover seats assigned by remainder votes in
+ * descending national-vote order so every group keeps its exact seat total.
+ */
+function allocateNationalParallelMixedGroups(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  nationalVotes: Record<string, number>,
+  outcome: NationalPrAllocation,
+): DistrictGroupResult[] {
+  const zeroVotes = (): Record<string, number> =>
+    Object.fromEntries(candidateIds.map(id => [String(id), 0])) as Record<string, number>;
+  const groups = districts.groups;
+  const groupVotes = new Map<string, Record<string, number>>();
+  for (const group of groups) {
+    const votes = zeroVotes();
+    for (const districtId of group.districtIds) {
+      const districtVotes = votesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) {
+        const value = districtVotes[String(id)];
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0) votes[String(id)] += value;
+      }
+    }
+    groupVotes.set(group.id, votes);
+  }
+  const capacity = new Map(groups.map(group => [group.id, Math.max(0, Math.floor(group.seats))]));
+  const remainingCapacity = new Map(capacity);
+  const used = new Map(groups.map(group => [group.id, zeroVotes()]));
+  const placedByParty = new Map<number, number>(candidateIds.map(id => [id, 0]));
+  const place = (groupId: string, id: number) => {
+    const seats = used.get(groupId)!;
+    seats[String(id)] = (seats[String(id)] ?? 0) + 1;
+    placedByParty.set(id, (placedByParty.get(id) ?? 0) + 1);
+    remainingCapacity.set(groupId, (remainingCapacity.get(groupId) ?? 0) - 1);
+  };
+  const entitlement = new Map<number, number>();
+  for (const id of outcome.eligible) entitlement.set(id, outcome.nationalPr[String(id)] ?? 0);
+  const cappedSet = new Set(outcome.capped);
+
+  // 1) Capped parties: own distribution cociente and remainder votes.
+  const cappedOrder = [...cappedSet].sort((a, b) =>
+    (nationalVotes[String(b)] ?? 0) - (nationalVotes[String(a)] ?? 0) || a - b);
+  for (const id of cappedOrder) {
+    let need = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+    if (need <= 0) continue;
+    const entries = groups.map((group, index) => ({
+      groupId: group.id, index, votes: groupVotes.get(group.id)?.[String(id)] ?? 0,
+    }));
+    const totalPartyVotes = entries.reduce((sum, entry) => sum + entry.votes, 0);
+    const remainders: Array<{ groupId: string; remainder: number; votes: number; index: number }> = [];
+    if (totalPartyVotes > 0) {
+      const quota = totalPartyVotes / need;
+      for (const entry of entries) {
+        const exact = entry.votes / quota;
+        const room = remainingCapacity.get(entry.groupId) ?? 0;
+        const base = Math.min(room, Math.floor(exact + 1e-9));
+        for (let seat = 0; seat < base; seat++) place(entry.groupId, id);
+        need -= base;
+        remainders.push({ groupId: entry.groupId, remainder: entry.votes - base * quota, votes: entry.votes, index: entry.index });
+      }
+    } else {
+      for (const entry of entries) remainders.push({ groupId: entry.groupId, remainder: 0, votes: 0, index: entry.index });
+    }
+    remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.index - b.index);
+    let guard = need * Math.max(1, groups.length) + groups.length;
+    while (need > 0 && guard > 0) {
+      let assigned = false;
+      for (const entry of remainders) {
+        if (need <= 0) break;
+        if ((remainingCapacity.get(entry.groupId) ?? 0) > 0) {
+          place(entry.groupId, id);
+          need -= 1;
+          assigned = true;
+        }
+      }
+      guard -= 1;
+      if (!assigned) break;
+    }
+  }
+
+  // 2) Non-capped parties: group quotas on effective votes.
+  const pool = outcome.eligible.filter(id => !cappedSet.has(id) && (entitlement.get(id) ?? 0) > 0);
+  const remainderVotes = new Map<string, Map<number, number>>();
+  for (const group of groups) {
+    const pending = remainingCapacity.get(group.id) ?? 0;
+    const votes = groupVotes.get(group.id)!;
+    const rem = new Map<number, number>();
+    const effective = pool.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+    if (pending > 0 && effective > 0) {
+      const cociente = effective / pending;
+      for (const id of pool) {
+        const value = votes[String(id)] ?? 0;
+        const exact = value / cociente;
+        const room = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+        const base = Math.max(0, Math.min(room, pending, Math.floor(exact + 1e-9)));
+        for (let seat = 0; seat < base; seat++) place(group.id, id);
+        rem.set(id, value - base * cociente);
+      }
+    } else {
+      for (const id of pool) rem.set(id, votes[String(id)] ?? 0);
+    }
+    remainderVotes.set(group.id, rem);
+  }
+  const groupMissing = new Map<string, number>();
+  for (const group of groups) {
+    const cap = capacity.get(group.id) ?? 0;
+    const usedCount = Object.values(used.get(group.id)!).reduce((sum, count) => sum + count, 0);
+    groupMissing.set(group.id, Math.max(0, cap - usedCount));
+  }
+  const partyOrder = [...pool].sort((a, b) =>
+    (nationalVotes[String(b)] ?? 0) - (nationalVotes[String(a)] ?? 0) || a - b);
+  for (const id of partyOrder) {
+    let missing = Math.max(0, (entitlement.get(id) ?? 0) - (placedByParty.get(id) ?? 0));
+    if (missing <= 0) continue;
+    const orderedGroups = groups.map((group, index) => ({
+      groupId: group.id,
+      index,
+      remainder: remainderVotes.get(group.id)?.get(id) ?? 0,
+      votes: groupVotes.get(group.id)?.[String(id)] ?? 0,
+    })).sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.index - b.index);
+    while (missing > 0) {
+      let assigned = false;
+      for (const entry of orderedGroups) {
+        if (missing <= 0) break;
+        if ((groupMissing.get(entry.groupId) ?? 0) > 0) {
+          place(entry.groupId, id);
+          groupMissing.set(entry.groupId, (groupMissing.get(entry.groupId) ?? 0) - 1);
+          missing -= 1;
+          assigned = true;
+        }
+      }
+      if (!assigned) break;
+    }
+  }
+  // Defensive fill for a pathological distribution where eligible votes exist
+  // but some group seats remain: every group still reports its configured
+  // seat total so saved chambers are complete. With zero valid votes no seat
+  // is awarded (matching the other allocation modes).
+  if (outcome.eligible.length > 0) {
+    for (const group of groups) {
+      let missing = groupMissing.get(group.id) ?? 0;
+      if (missing <= 0) continue;
+      const votes = groupVotes.get(group.id)!;
+      const voters = candidateIds
+        .filter(id => (votes[String(id)] ?? 0) > 0 || outcome.eligible.includes(id))
+        .sort((a, b) => (votes[String(b)] ?? 0) - (votes[String(a)] ?? 0) || a - b);
+      const order = voters.length ? voters : candidateIds;
+      let index = 0;
+      while (missing > 0 && order.length > 0) {
+        const id = order[index % order.length];
+        place(group.id, id);
+        groupMissing.set(group.id, missing - 1);
+        missing -= 1;
+        index += 1;
+      }
+    }
+  }
+  return groups.map(group => ({
+    groupId: group.id,
+    votes: groupVotes.get(group.id)!,
+    seats: positiveRecord(used.get(group.id)!),
+  }));
+}
+
+/** Droop quota: floor(valid votes / (seats + 1)) + 1, disregarding fractions. */
+export function droopQuota(totalVotes: number, seats: number): number {
+  if (!(totalVotes > 0) || seats <= 0) return 0;
+  return Math.floor(totalVotes / (seats + 1) + 1e-9) + 1;
+}
+
+/**
+ * Droop quota with largest-remainder seats by surplus votes (South African
+ * Schedule 1A regional and provincial allocation). Each positive list first
+ * receives floor(votes / quota) seats; remaining seats go in sequence of the
+ * highest surplus (votes minus quota times seats already awarded). Ties break
+ * by votes then lower candidate ID. If an undersized pool leaves more seats
+ * than positive lists, the remainder is filled by highest averages so the
+ * chamber still fills deterministically.
+ */
+export function allocateDroopLargestRemainder(
+  votes: Record<string, number>,
+  candidateIds: number[],
+  seats: number,
+): Record<string, number> {
+  const allocation: Record<string, number> = {};
+  if (seats <= 0) return allocation;
+  const eligible = [...new Set(candidateIds)].filter(id => (votes[String(id)] ?? 0) > 0);
+  if (!eligible.length) return allocation;
+  const total = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+  if (!(total > 0)) return allocation;
+  const quota = droopQuota(total, seats);
+  if (quota <= 0) return allocation;
+  let assigned = 0;
+  for (const id of eligible) {
+    const value = votes[String(id)] ?? 0;
+    const base = Math.min(seats, Math.floor(value / quota + 1e-9));
+    allocation[String(id)] = base;
+    assigned += base;
+  }
+  let remaining = seats - assigned;
+  if (remaining <= 0) return allocation;
+  const ranked = eligible.map(id => {
+    const value = votes[String(id)] ?? 0;
+    const base = allocation[String(id)] ?? 0;
+    return { id, value, surplus: value - base * quota };
+  }).sort((a, b) =>
+    b.surplus - a.surplus || b.value - a.value || a.id - b.id);
+  for (const entry of ranked) {
+    if (remaining <= 0) break;
+    allocation[String(entry.id)] = (allocation[String(entry.id)] ?? 0) + 1;
+    remaining -= 1;
+  }
+  // Defensive completion for degenerate tiny electorates with fewer positive
+  // lists than remaining seats: continue by highest averages.
+  while (remaining > 0) {
+    let best: number | undefined;
+    let bestQuotient = -1;
+    for (const id of eligible) {
+      const value = votes[String(id)] ?? 0;
+      const won = allocation[String(id)] ?? 0;
+      const quotient = value / (won + 1);
+      if (quotient > bestQuotient + 1e-12
+        || (Math.abs(quotient - bestQuotient) <= 1e-12 && (best === undefined
+          || value > (votes[String(best)] ?? 0)
+          || (value === (votes[String(best)] ?? 0) && id < best)))) {
+        best = id;
+        bestQuotient = quotient;
+      }
+    }
+    if (best === undefined) break;
+    allocation[String(best)] = (allocation[String(best)] ?? 0) + 1;
+    remaining -= 1;
+  }
+  return positiveRecord(allocation);
+}
+
 function allocateByMethod(
   votes: Record<string, number>,
   candidateIds: number[],
   seats: number,
   method: SeatAllocationMethod = 'sainte-lague',
 ): Record<string, number> {
+  if (method === 'droop-largest-remainder') {
+    return allocateDroopLargestRemainder(votes, candidateIds, seats);
+  }
   return method === 'hare-largest-remainder'
     ? allocateLargestRemainder(votes, candidateIds, seats)
     : allocateHighestAverages(votes, candidateIds, seats, method);
@@ -248,6 +614,13 @@ function allocateHighestAveragesByKey(
     allocation[best] += 1;
   }
   return allocation;
+}
+
+/** Human-readable highest-averages / quota method label for results copy. */
+export function allocationMethodLabel(method: SeatAllocationMethod | undefined): string {
+  if (method === 'hare-largest-remainder') return 'Hare quota · largest remainder';
+  if (method === 'd-hondt') return 'D’Hondt';
+  return 'Sainte-Laguë';
 }
 
 function positiveRecord(record: Record<string, number>): Record<string, number> {
@@ -480,16 +853,243 @@ export function allocateMixedMemberSeats(
   };
 }
 
+/**
+ * Highest-remainders allocation over arbitrary string keys. Quotas are
+ * proportional to `weights`; integer seats go first and remaining seats go to
+ * the largest fractional remainders, breaking ties by `tieVotes` then key.
+ */
+function allocateLargestRemainderByKeys(
+  weights: Record<string, number>,
+  keys: string[],
+  seats: number,
+  tieVotes: Record<string, number>,
+): Record<string, number> {
+  const allocation: Record<string, number> = {};
+  if (seats <= 0 || keys.length === 0) return allocation;
+  const total = keys.reduce((sum, key) => sum + Math.max(0, weights[key] ?? 0), 0);
+  if (total <= 0) return allocation;
+  const entries = keys.map(key => {
+    const value = Math.max(0, weights[key] ?? 0);
+    const exact = seats * value / total;
+    const base = Math.min(seats, Math.floor(exact + 1e-9));
+    return { key, base, remainder: Math.max(0, exact - base), votes: tieVotes[key] ?? 0 };
+  });
+  let assigned = entries.reduce((sum, entry) => sum + entry.base, 0);
+  if (assigned > seats) {
+    // Guard against floating-point floors nudging several near-integers up.
+    const ordered = [...entries].sort((a, b) => a.remainder - b.remainder || a.votes - b.votes
+      || Number(b.key) - Number(a.key));
+    for (let index = 0; index < assigned - seats && index < ordered.length; index++) {
+      if (ordered[index].base > 0) ordered[index].base -= 1;
+    }
+    assigned = entries.reduce((sum, entry) => sum + entry.base, 0);
+  }
+  for (const entry of entries) allocation[entry.key] = entry.base;
+  let remaining = seats - assigned;
+  const order = [...entries].sort((a, b) => b.remainder - a.remainder || b.votes - a.votes
+    || Number(a.key) - Number(b.key));
+  let index = 0;
+  while (remaining > 0 && order.length > 0) {
+    const entry = order[index % order.length];
+    allocation[entry.key] = (allocation[entry.key] ?? 0) + 1;
+    remaining -= 1;
+    index += 1;
+  }
+  return allocation;
+}
+
+/**
+ * Semi-linked mixed-member allocation (e.g. South Korea's National Assembly).
+ *
+ * 1. Single-member constituencies elect one FPTP winner each with tactical squeeze.
+ * 2. A separate nationwide party-list vote (the raw district projection, or
+ *    `secondTallies` when supplied) is aggregated across all districts.
+ * 3. Qualifying parties get linked seats from the statutory formula:
+ *      raw = ((totalSeats - constituency winners from non-qualifying parties)
+ *             * party PR vote share - party constituency wins) * linkagePercent / 100
+ *    rounded half-up, with values below 1 treated as 0. PR vote share is the
+ *    party's share among qualifying (seat-allocating) parties, as under
+ *    Article 189(3) of the Public Official Election Act.
+ * 4. If linked seats sum below prSeats, the balance is distributed by PR vote
+ *    share (Hare largest remainder). If they exceed prSeats, seats are scaled
+ *    down to prSeats in proportion to each party's linked seats. If a party did
+ *    not qualify (e.g. below threshold and fewer constituency wins), its
+ *    constituency winners stay seated but its votes are excluded from the
+ *    linked calculation and its winners reduce the base used in step 3.
+ *
+ * Constituency winners always keep their seats; only the fixed PR tier is
+ * allocated by this formula. Zero-vote parties never receive seats.
+ */
+export function allocateSemiLinkedMixedSeats(
+  districts: CountryDistricts,
+  tallies: DistrictTally[],
+  candidateIds: number[],
+  secondTallies?: DistrictTally[],
+): DistrictElectionResult {
+  const rules = districts.semiLinked;
+  if (!rules) {
+    return {
+      mode: 'semi-linked-mixed',
+      districts: districts.districts.map(district => ({
+        districtId: district.id,
+        votes: {},
+        squeezed: [],
+        race: [],
+        winners: [],
+        seats: {},
+      })),
+      groups: [],
+      seatsByParty: {},
+      listSeatsByParty: {},
+      constituencySeatsByParty: {},
+      totalSeats: 0,
+    };
+  }
+  const totalSeats = Math.max(0, Math.floor(rules.totalSeats));
+  const prSeats = Math.max(0, Math.floor(rules.prSeats));
+  const linkageRatio = Math.max(0, Math.min(100, rules.linkagePercent ?? 50)) / 100;
+  const firstTallies = sanitizeTallies(tallies, candidateIds, districts);
+  const listTallies = secondTallies ? sanitizeTallies(secondTallies, candidateIds, districts) : firstTallies;
+  const candidateKeys = candidateIds.map(id => String(id));
+  const zeroVotes = () => Object.fromEntries(candidateKeys.map(key => [key, 0])) as Record<string, number>;
+  const seatsByParty: Record<string, number> = {};
+  const addSeats = (seats: Record<string, number>) => {
+    for (const [partyId, count] of Object.entries(seats)) {
+      seatsByParty[partyId] = (seatsByParty[partyId] ?? 0) + count;
+    }
+  };
+
+  const districtResults = allocateWinnerTakeAllDistrictResults(
+    districts, firstTallies, candidateIds, addSeats, () => 1,
+  );
+  const districtWins = new Map<number, number>();
+  const constituencySeatsByParty: Record<string, number> = {};
+  for (const result of districtResults) {
+    const winner = result.winners[0];
+    if (winner === undefined) continue;
+    districtWins.set(winner, (districtWins.get(winner) ?? 0) + 1);
+    constituencySeatsByParty[String(winner)] = (constituencySeatsByParty[String(winner)] ?? 0) + 1;
+  }
+
+  const nationalVotes = zeroVotes();
+  for (const district of districts.districts) {
+    const votes = listTallies.get(district.id) ?? {};
+    for (const key of candidateKeys) nationalVotes[key] += votes[key] ?? 0;
+  }
+  const totalPrVotes = Object.values(nationalVotes).reduce((sum, count) => sum + count, 0);
+  const thresholdPercent = rules.thresholdPercent !== undefined && Number.isFinite(rules.thresholdPercent)
+    && rules.thresholdPercent > 0 ? rules.thresholdPercent : undefined;
+  const thresholdConstituencyWins = rules.thresholdConstituencyWins !== undefined
+    && Number.isFinite(rules.thresholdConstituencyWins) && rules.thresholdConstituencyWins >= 1
+    ? Math.floor(rules.thresholdConstituencyWins) : undefined;
+
+  const qualifying = new Set<number>();
+  for (const id of candidateIds) {
+    const votes = nationalVotes[String(id)] ?? 0;
+    const wins = districtWins.get(id) ?? 0;
+    if (thresholdPercent === undefined && thresholdConstituencyWins === undefined) {
+      // No eligibility barrier in force: any party with a PR vote or a
+      // constituency win is a seat-allocating party.
+      if (votes > 0 || wins > 0) qualifying.add(id);
+      continue;
+    }
+    const aboveThreshold = thresholdPercent !== undefined && votes > 0 && totalPrVotes > 0
+      && votes * 100 >= thresholdPercent * totalPrVotes - 1e-9;
+    const enoughWins = thresholdConstituencyWins !== undefined && wins >= thresholdConstituencyWins;
+    if (aboveThreshold || enoughWins) qualifying.add(id);
+  }
+  const eligibleIds = candidateIds.filter(id => (nationalVotes[String(id)] ?? 0) > 0 && qualifying.has(id));
+  const eligibleTotal = eligibleIds.reduce((sum, id) => sum + (nationalVotes[String(id)] ?? 0), 0);
+  let nonEligibleDistrictWins = 0;
+  for (const [id, wins] of districtWins) {
+    if (!qualifying.has(id)) nonEligibleDistrictWins += wins;
+  }
+  const baseSeats = Math.max(0, totalSeats - nonEligibleDistrictWins);
+
+  const prSeatsByParty: Record<string, number> = {};
+  if (eligibleIds.length > 0 && eligibleTotal > 0 && prSeats > 0) {
+    const linked: Record<number, number> = {};
+    let linkedTotal = 0;
+    for (const id of eligibleIds) {
+      const share = (nationalVotes[String(id)] ?? 0) / eligibleTotal;
+      const raw = (baseSeats * share - (districtWins.get(id) ?? 0)) * linkageRatio;
+      let rounded = Math.floor(raw + 0.5 + 1e-9);
+      if (rounded < 1) rounded = 0;
+      linked[id] = rounded;
+      linkedTotal += rounded;
+    }
+    const allocation: Record<number, number> = Object.fromEntries(eligibleIds.map(id => [id, linked[id] ?? 0]));
+    if (linkedTotal < prSeats) {
+      const residual = allocateLargestRemainderByKeys(
+        nationalVotes, eligibleIds.map(String), prSeats - linkedTotal, nationalVotes,
+      );
+      for (const id of eligibleIds) allocation[id] += residual[String(id)] ?? 0;
+    } else if (linkedTotal > prSeats) {
+      const linkedWeights = Object.fromEntries(eligibleIds.map(id => [String(id), linked[id] ?? 0]));
+      const adjusted = allocateLargestRemainderByKeys(
+        linkedWeights, eligibleIds.map(String), prSeats, nationalVotes,
+      );
+      for (const id of eligibleIds) allocation[id] = adjusted[String(id)] ?? 0;
+    }
+    for (const id of eligibleIds) {
+      const seats = allocation[id] ?? 0;
+      if (seats > 0) prSeatsByParty[String(id)] = seats;
+    }
+  }
+  const listSeatsByParty = positiveRecord(prSeatsByParty);
+  for (const [key, count] of Object.entries(listSeatsByParty)) {
+    seatsByParty[key] = (seatsByParty[key] ?? 0) + count;
+  }
+  const groupId = districts.groups[0]?.id ?? 'national-pr';
+  const groupResults: DistrictGroupResult[] = [{
+    groupId,
+    votes: nationalVotes,
+    seats: listSeatsByParty,
+  }];
+  return {
+    mode: 'semi-linked-mixed',
+    districts: districtResults,
+    groups: groupResults,
+    seatsByParty: positiveRecord(seatsByParty),
+    listSeatsByParty,
+    constituencySeatsByParty: positiveRecord(constituencySeatsByParty),
+    totalSeats,
+  };
+}
+
 function allocateWinnerTakeAllDistrictResults(
   districts: CountryDistricts,
   votesByDistrict: Map<string, Record<string, number>>,
   candidateIds: number[],
   addSeats: (seats: Record<string, number>) => void,
   seatCountFor: (district: CountryDistricts['districts'][number]) => number,
+  honorSntv = false,
 ): DistrictResult[] {
   const districtResults: DistrictResult[] = [];
   for (const district of districts.districts) {
     const raw = votesByDistrict.get(district.id) ?? {};
+    if (honorSntv && district.method === 'sntv') {
+      // Single non-transferable vote: no tactical squeeze; the top `seats`
+      // candidates with positive votes win one seat each.
+      const seatCount = Math.max(1, Math.floor(seatCountFor(district)));
+      const ordered = rankedCandidates(raw, candidateIds);
+      const elected = ordered
+        .filter(id => (raw[String(id)] ?? 0) > 0)
+        .slice(0, seatCount);
+      const seats: Record<string, number> = {};
+      for (const id of elected) seats[String(id)] = 1;
+      addSeats(seats);
+      districtResults.push({
+        districtId: district.id,
+        votes: { ...raw },
+        rawVotes: raw,
+        squeezed: [],
+        race: [],
+        winners: elected,
+        seats,
+      });
+      continue;
+    }
     const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
     const ordered = rankedCandidates(votes, candidateIds);
     const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
@@ -621,6 +1221,12 @@ export function allocateDistrictSeats(
   if (mode === 'mixed-member-pr') {
     return allocateMixedMemberSeats(districts, tallies, candidateIds, secondTallies);
   }
+  if (mode === 'semi-linked-mixed') {
+    return allocateSemiLinkedMixedSeats(districts, tallies, candidateIds, secondTallies);
+  }
+  if (mode === 'compensatory-pr') {
+    return allocateCompensatoryPrSeats(districts, tallies, candidateIds, secondTallies);
+  }
   const coalitionIds = new Set(candidates.flatMap(candidate =>
     typeof candidate === 'number' || !candidate.coalition ? [] : [candidate.id]));
   const votesByDistrict = tallyPerDistrict(tallies, candidateIds, districts);
@@ -652,19 +1258,57 @@ export function allocateDistrictSeats(
   }
 
   if (mode === 'parallel-mixed') {
-    // Parallel mixed-member majoritarian: district FPTP seats and PR group
-    // seats are elected on separate tiers and simply added. The party-list
-    // tier aggregates the unsqueezed local vote projection.
+    // Parallel mixed-member majoritarian: district seats and PR group seats
+    // are elected on separate tiers and simply added. Single-member districts
+    // use FPTP with tactical squeeze; SNTV districts elect their top `seats`
+    // candidates with one non-transferable vote each. The party-list tier
+    // aggregates the unsqueezed local vote projection.
     const districtResults = allocateWinnerTakeAllDistrictResults(
-      districts, votesByDistrict, candidateIds, addSeats, () => 1,
+      districts, votesByDistrict, candidateIds, addSeats, district => districtSeatsAtStake(district), true,
     );
-    const groups = allocateDistrictPrGroups(districts, votesByDistrict, candidateIds, coalitionIds, addSeats);
+    const prSeats = districts.groups.reduce((sum, group) => sum + Math.max(0, Math.floor(group.seats)), 0);
+    const districtSeats = districts.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
+    const parallel = districts.parallelMixed;
+    let groups: DistrictGroupResult[];
+    if (parallel?.nationalPr) {
+      // One national PR pool (Mexico): raw district votes form the national
+      // party vote, then seats are distributed across the configured groups.
+      const nationalVotes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+      for (const district of districts.districts) {
+        const votes = votesByDistrict.get(district.id) ?? {};
+        for (const id of candidateIds) {
+          const value = votes[String(id)];
+          if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+            nationalVotes[String(id)] += value;
+          }
+        }
+      }
+      const mrWins: Record<string, number> = {};
+      for (const result of districtResults) {
+        for (const [key, count] of Object.entries(result.seats)) {
+          if (count > 0) mrWins[key] = (mrWins[key] ?? 0) + count;
+        }
+      }
+      const outcome = allocateNationalPrSeats(nationalVotes, mrWins, candidateIds, {
+        thresholdPercent: parallel.thresholdPercent,
+        maxTotalSeats: parallel.maxTotalSeats,
+        maxOverrepresentationPoints: parallel.maxOverrepresentationPoints,
+        totalMrSeats: districts.districts.length,
+        prSeats,
+      });
+      groups = allocateNationalParallelMixedGroups(
+        districts, votesByDistrict, candidateIds, nationalVotes, outcome,
+      );
+      for (const group of groups) addSeats(group.seats);
+    } else {
+      groups = allocateDistrictPrGroups(districts, votesByDistrict, candidateIds, coalitionIds, addSeats);
+    }
     return {
       mode,
       districts: districtResults,
       groups,
       seatsByParty,
-      totalSeats: districts.districts.length + districts.groups.reduce((sum, group) => sum + group.seats, 0),
+      totalSeats: districtSeats + prSeats,
     };
   }
 
@@ -689,6 +1333,209 @@ export function allocateDistrictSeats(
     groups,
     seatsByParty,
     totalSeats: districts.groups.reduce((sum, group) => sum + group.seats, 0),
+  };
+}
+
+/**
+ * South African-style two-tier compensatory list PR (Schedule 1A of the
+ * Electoral Act 73 of 1998):
+ * 1. Regional list seats in each province/group are allocated by Droop quota
+ *    and largest remainder from the regional ballot.
+ * 2. Parties' overall entitlements for the whole chamber pool both ballots
+ *    (when no separate national ballot tallies are supplied, the same local
+ *    projection is used for both). The Droop quota uses
+ *    totalSeats + 1 - independent seats (independents are not modelled).
+ * 3. Initial floors are topped up by up to `maxRemainderSeats` (5) largest
+ *    remainders, then remaining seats by the highest average votes per seat
+ *    already awarded.
+ * 4. A party's national list seats are its overall entitlement minus its
+ *    regional seats. If regional seats ever exceed entitlement (overhang,
+ *    which Schedule 1A does not address and the 2024 election did not
+ *    produce), the overhang party keeps its regional seats and the other
+ *    parties' national seats are scaled by largest remainder so the chamber
+ *    stays at its fixed size.
+ */
+export function allocateCompensatoryPrSeats(
+  districts: CountryDistricts,
+  tallies: DistrictTally[],
+  candidateIds: number[],
+  secondTallies?: DistrictTally[],
+): DistrictElectionResult {
+  const cfg = districts.compensatoryPr;
+  const totalSeats = Math.max(0, Math.floor(cfg?.totalSeats ?? 0));
+  const regionalVotesByDistrict = sanitizeTallies(tallies, candidateIds, districts);
+  const nationalVotesByDistrict = secondTallies
+    ? sanitizeTallies(secondTallies, candidateIds, districts)
+    : regionalVotesByDistrict;
+  const zeroVotes = () => Object.fromEntries(candidateIds.map(id => [String(id), 0])) as Record<string, number>;
+
+  const districtResults: DistrictResult[] = districts.districts.map(district => {
+    const votes = regionalVotesByDistrict.get(district.id) ?? {};
+    const ordered = rankedCandidates(votes, candidateIds);
+    const hasVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
+    return {
+      districtId: district.id,
+      votes,
+      squeezed: [],
+      race: [],
+      winners: hasVote ? [ordered[0]] : [],
+      seats: {},
+    };
+  });
+
+  const regionalSeatsByParty: Record<string, number> = {};
+  const groups: DistrictGroupResult[] = districts.groups.map(group => {
+    const groupVotes = zeroVotes();
+    for (const districtId of group.districtIds) {
+      const districtVotes = regionalVotesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) groupVotes[String(id)] += districtVotes[String(id)] ?? 0;
+    }
+    const groupTotal = totalVotes(groupVotes);
+    const seats = totalSeats > 0 && groupTotal > 0
+      ? allocateDroopLargestRemainder(groupVotes, candidateIds, group.seats)
+      : {};
+    for (const [key, count] of Object.entries(seats)) {
+      regionalSeatsByParty[key] = (regionalSeatsByParty[key] ?? 0) + count;
+    }
+    return { groupId: group.id, votes: groupVotes, seats };
+  });
+
+  const regionalTotals = zeroVotes();
+  const nationalTotals = zeroVotes();
+  for (const district of districts.districts) {
+    const regional = regionalVotesByDistrict.get(district.id) ?? {};
+    const national = nationalVotesByDistrict.get(district.id) ?? {};
+    for (const id of candidateIds) {
+      regionalTotals[String(id)] += regional[String(id)] ?? 0;
+      nationalTotals[String(id)] += national[String(id)] ?? 0;
+    }
+  }
+  const bothVotes = zeroVotes();
+  for (const id of candidateIds) {
+    bothVotes[String(id)] = (regionalTotals[String(id)] ?? 0) + (nationalTotals[String(id)] ?? 0);
+  }
+  const totalBothVotes = totalVotes(bothVotes);
+  const nationalListSeatsByParty: Record<string, number> = {};
+  const seatsByParty: Record<string, number> = {};
+  for (const [key, count] of Object.entries(regionalSeatsByParty)) seatsByParty[key] = count;
+
+  if (totalSeats > 0 && totalBothVotes > 0) {
+    const positiveIds = candidateIds.filter(id => (bothVotes[String(id)] ?? 0) > 0);
+    const quota = droopQuota(totalBothVotes, totalSeats);
+    const overall: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+    let assigned = 0;
+    if (quota > 0) {
+      for (const id of positiveIds) {
+        const key = String(id);
+        const base = Math.min(totalSeats, Math.floor((bothVotes[key] ?? 0) / quota + 1e-9));
+        overall[key] = base;
+        assigned += base;
+      }
+    }
+    let remaining = Math.max(0, totalSeats - assigned);
+    if (remaining > 0 && positiveIds.length > 0) {
+      const maxRemainder = Math.max(0, Math.floor(cfg?.maxRemainderSeats ?? 5));
+      const ranked = positiveIds.map(id => {
+        const key = String(id);
+        const value = bothVotes[key] ?? 0;
+        return { id: key, value, remainder: value - (overall[key] ?? 0) * quota };
+      }).sort((a, b) =>
+        b.remainder - a.remainder || b.value - a.value || Number(a.id) - Number(b.id));
+      const secondCount = Math.min(remaining, maxRemainder, ranked.length);
+      for (let index = 0; index < secondCount; index++) {
+        overall[ranked[index].id] += 1;
+        remaining -= 1;
+      }
+      // Highest average number of votes per seat already awarded (Schedule 1A
+      // item 6(c)); parties with no seat yet cannot have a votes-per-seat
+      // average and do not compete in this stage.
+      let guard = totalSeats + 8;
+      while (remaining > 0 && guard-- > 0) {
+        let best: string | undefined;
+        let bestAverage = -1;
+        let bestVotes = -1;
+        for (const [key, value] of Object.entries(bothVotes)) {
+          if (value <= 0) continue;
+          const won = overall[key] ?? 0;
+          if (won <= 0) continue;
+          const average = value / won;
+          if (average > bestAverage + 1e-12
+            || (Math.abs(average - bestAverage) <= 1e-12 && (best === undefined
+              || value > bestVotes
+              || (value === bestVotes && Number(key) < Number(best))))) {
+            best = key;
+            bestAverage = average;
+            bestVotes = value;
+          }
+        }
+        if (best === undefined) {
+          // Degenerate case: no party received an initial or remainder seat.
+          const fallback = [...positiveIds].sort((a, b) =>
+            (bothVotes[String(b)] ?? 0) - (bothVotes[String(a)] ?? 0) || a - b)[0];
+          if (fallback === undefined) break;
+          best = String(fallback);
+        }
+        overall[best] = (overall[best] ?? 0) + 1;
+        remaining -= 1;
+      }
+    }
+
+    const rawNational: Record<string, number> = {};
+    let hasOverhang = false;
+    for (const id of candidateIds) {
+      const key = String(id);
+      const raw = (overall[key] ?? 0) - (regionalSeatsByParty[key] ?? 0);
+      if (raw < 0) hasOverhang = true;
+      rawNational[key] = Math.max(0, raw);
+    }
+    const sumRegional = Object.values(regionalSeatsByParty).reduce((sum, count) => sum + count, 0);
+    const targetNational = Math.max(0, totalSeats - sumRegional);
+    const positiveRaw = candidateIds
+      .map(id => String(id))
+      .filter(key => (rawNational[key] ?? 0) > 0);
+    const rawSum = positiveRaw.reduce((sum, key) => sum + (rawNational[key] ?? 0), 0);
+    if (!hasOverhang || rawSum <= targetNational) {
+      for (const key of positiveRaw) {
+        nationalListSeatsByParty[key] = rawNational[key];
+      }
+    } else if (targetNational > 0 && rawSum > 0) {
+      // Overhang: keep regional seats fixed and reduce other parties'
+      // national seats proportionally by largest remainder to the available
+      // national list pool so the chamber stays at its fixed size.
+      const exact = new Map(positiveRaw.map(key => [key, (rawNational[key] ?? 0) * targetNational / rawSum]));
+      const floorTotal = positiveRaw.reduce((sum, key) => sum + Math.floor(exact.get(key)! + 1e-9), 0);
+      for (const key of positiveRaw) {
+        const base = Math.floor(exact.get(key)! + 1e-9);
+        if (base > 0) nationalListSeatsByParty[key] = base;
+      }
+      let remainingNat = targetNational - floorTotal;
+      const ranked = positiveRaw.map(key => ({
+        key,
+        fraction: exact.get(key)! - Math.floor(exact.get(key)! + 1e-9),
+        votes: bothVotes[key] ?? 0,
+      })).sort((a, b) =>
+        b.fraction - a.fraction || b.votes - a.votes || Number(a.key) - Number(b.key));
+      let index = 0;
+      while (remainingNat > 0 && ranked.length > 0) {
+        const key = ranked[index % ranked.length].key;
+        nationalListSeatsByParty[key] = (nationalListSeatsByParty[key] ?? 0) + 1;
+        remainingNat -= 1;
+        index += 1;
+      }
+    }
+  }
+
+  for (const [key, count] of Object.entries(nationalListSeatsByParty)) {
+    if (count > 0) seatsByParty[key] = (seatsByParty[key] ?? 0) + count;
+  }
+
+  return {
+    mode: 'compensatory-pr',
+    districts: districtResults,
+    groups,
+    seatsByParty: positiveRecord(seatsByParty),
+    nationalListSeatsByParty: positiveRecord(nationalListSeatsByParty),
+    totalSeats,
   };
 }
 

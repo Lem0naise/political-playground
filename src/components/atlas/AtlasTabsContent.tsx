@@ -142,6 +142,10 @@ function AtlasTabsContent({
         if (u.region && normalizeText(u.region).includes(q)) return true;
         if (u.nation && normalizeText(u.nation).includes(q)) return true;
         if (u.kind && normalizeText(u.kind).includes(q)) return true;
+        if (u.winnerIds.some(id => {
+          const party = model.partyMap.get(id);
+          return !!party && normalizeText(party.party).includes(q);
+        })) return true;
         const w = u.winnerId ? model.partyMap.get(u.winnerId) : undefined;
         if (w && normalizeText(w.party).includes(q)) return true;
       }
@@ -150,6 +154,7 @@ function AtlasTabsContent({
   }, [placesAll, placesQuery, model.partyMap]);
 
   const unitWords = model.unitWords[detail];
+  const semiLinked = model.isSemiLinked ? model.config.semiLinked : undefined;
   const topSeatParty = model.seatParties[0];
   const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
   const outgoingGovernment = state.incumbentGovernment ?? [];
@@ -285,7 +290,9 @@ function AtlasTabsContent({
           </p>
         )}
         {model.config.mapKind !== 'official' && (
-          <p className="atlas-fine">Administrative geometry simplified for the game; map areas are not legal electoral constituencies — see docs for boundary provenance.</p>
+          <p className="atlas-fine">
+            {model.config.source?.mapNote ?? 'Administrative geometry simplified for the game; boundaries are approximate — see docs for boundary provenance and constituency status.'}
+          </p>
         )}
 
         <details className="atlas-disclosure">
@@ -323,6 +330,9 @@ function AtlasTabsContent({
         <p className="atlas-results-summary">
           {model.turnoutPct.toFixed(1)}% turnout · {formatVotes(model.totalVotes, state.countryData.scale)} votes cast
           {' · '}Majority {model.majoritySeats} of {model.totalSeats}
+          {model.isSemiLinked && semiLinked
+            ? ` · ${model.config.districts.length} constituencies + ${semiLinked.prSeats} national PR list seats`
+            : ''}
           {model.nationalList && model.nationalListThreshold !== undefined
             ? ` · ${model.nationalListThreshold}% national list threshold`
             : ''}
@@ -330,6 +340,32 @@ function AtlasTabsContent({
         {model.thresholdSummary && (
           <p className="atlas-fine atlas-threshold-note">
             {model.thresholdSummary} — lists below the threshold win no seats.
+          </p>
+        )}
+        {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
+          <p className="atlas-fine atlas-threshold-note">
+            National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
+              ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
+              : 'no threshold'}
+            {model.config.parallelMixed.maxTotalSeats !== undefined
+              ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
+              : ''}
+            {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
+              ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
+              : ''}
+            . Below-threshold parties keep any district seats they win.
+          </p>
+        )}
+        {model.isSemiLinked && semiLinked && (
+          <p className="atlas-fine atlas-threshold-note">
+            Semi-linked PR list: {semiLinked.prSeats} seats are allocated nationwide with {semiLinked.linkagePercent ?? 50}% linkage to each qualifying party&rsquo;s seat deficit
+            (formula based on the {semiLinked.totalSeats}-seat chamber). No statutory PR vote threshold or constituency-win alternative is in force after the Constitutional Court&rsquo;s
+            29 January 2026 ruling; parties with no PR votes win no list seats. Constituency winners keep their seats.
+          </p>
+        )}
+        {model.compensatorySummary && (
+          <p className="atlas-fine atlas-threshold-note">
+            {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
           </p>
         )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
@@ -396,7 +432,7 @@ function AtlasTabsContent({
                         className="atlas-party-btn"
                         aria-pressed={highlighted}
                         title={model.isFptp || model.mixedMember
-                          ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : 'won seats'} on the map`
+                          ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : 'won seats'} on the map`
                           : model.nationalList
                             ? `Highlight ${unitWords.many} where ${party.short} led the local vote`
                             : `Highlight ${unitWords.many} where ${party.short} leads the seat allocation`}
@@ -497,16 +533,20 @@ function AtlasTabsContent({
           )}
         </div>
 
-        {(!model.isFptp || model.isParallelMixed) && model.result.groups.length > 0 && (
+        {(!model.isFptp || model.isParallelMixed || model.isSemiLinked) && model.result.groups.length > 0 && (
           <details className="atlas-disclosure atlas-region-allocation">
             <summary>
               {model.mixedMember
                 ? 'Direct and list seats by Land'
-                : model.nationalList
-                  ? 'National seat allocation'
-                  : model.isParallelMixed
-                    ? 'PR block seat allocation (party-list)'
-                    : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
+                : model.isCompensatoryPr
+                  ? 'Regional and national list seat allocation'
+                  : model.nationalList
+                    ? 'National seat allocation'
+                    : model.isParallelMixed
+                      ? (model.prNationalList ? 'National party-list seat allocation' : `${model.prRegionNoun} seat allocation (party-list)`)
+                      : model.isSemiLinked
+                        ? 'National PR list seat allocation (semi-linked)'
+                        : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
@@ -555,14 +595,18 @@ function AtlasTabsContent({
               ) : (
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">
-                    {model.nationalList ? 'Seats won nationally' : model.isParallelMixed
-                      ? 'Party-list seats won in each PR block'
-                      : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
+                    {model.isCompensatoryPr
+                      ? 'Regional list seats by province'
+                      : model.nationalList ? 'Seats won nationally' : model.isSemiLinked
+                        ? 'Party-list seats won nationwide under the semi-linked formula'
+                        : model.isParallelMixed
+                          ? (model.prNationalList ? 'Party-list seats won nationally' : `Party-list seats won in each ${model.prRegionNoun}`)
+                          : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
-                      <th scope="col" className="num">Seats</th>
+                      <th scope="col">{model.nationalList || model.isParallelMixed || model.isSemiLinked ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
+                      <th scope="col" className="num">{model.isCompensatoryPr ? 'Regional seats' : 'Seats'}</th>
                       {model.config.groups.some(entry => entry.threshold !== undefined) && (
                         <th scope="col" className="num">Threshold</th>
                       )}
@@ -592,7 +636,45 @@ function AtlasTabsContent({
                   </tbody>
                 </table>
               )}
+              {model.isSemiLinked && semiLinked && (
+                <p className="atlas-fine atlas-threshold-note">
+                  Linked seats = round((({semiLinked.totalSeats} &minus; constituency winners from non-qualifying parties) &times; qualifying PR vote share &minus; party constituency seats) &times; {(semiLinked.linkagePercent ?? 50) / 100}).
+                  If linked seats exceed {semiLinked.prSeats}, they are scaled down to {semiLinked.prSeats} in proportion to linked seats; if below, the balance is allocated by PR vote share.
+                  The map and list show {model.config.districts.length} FPTP constituency seats plus {semiLinked.prSeats} national PR list seats = {semiLinked.totalSeats}.
+                </p>
+              )}
             </div>
+            {model.isCompensatoryPr && (
+              <div className="atlas-table-scroll">
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">National compensatory list seats</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">National list</th>
+                      <th scope="col" className="num">Seats</th>
+                      <th scope="col">Seats by party</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(() => {
+                      const nationalSeats = model.result.nationalListSeatsByParty ?? {};
+                      const total = Object.values(nationalSeats).reduce((sum, seats) => sum + seats, 0);
+                      const breakdown = Object.entries(nationalSeats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr>
+                          <th scope="row">National compensatory list</th>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ')}</td>
+                        </tr>
+                      );
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </details>
         )}
       </section>
@@ -827,6 +909,11 @@ function AtlasTabsContent({
             ? `Showing ${filteredPlaces.length} of ${placesAll.length}`
             : `${placesAll.length} ${unitWords.many}${detail === 'district' ? ' · A–Z' : ''}`}
         </p>
+        {detail === 'region' && model.hasSntv && (
+          <p className="atlas-fine">
+            Counties and cities cover the 73 regional constituencies; the 6 indigenous SNTV seats and 34 national party-list seats are elected nationwide.
+          </p>
+        )}
 
         {filteredPlaces.length === 0 ? (
           <p className="atlas-places-empty">
@@ -856,6 +943,11 @@ function AtlasTabsContent({
                   // National-list PR: a district is a local vote snapshot,
                   // not a separate seat. Say so explicitly.
                   meta = `${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}% local vote · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+                } else if (unit.method === 'sntv') {
+                  const elected = unit.winnerIds
+                    .map(id => model.partyMap.get(id)?.short)
+                    .filter((name): name is string => !!name);
+                  meta = `${elected.length} elected (1 seat each): ${elected.join(', ') || '—'} · top vote ${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}%`;
                 } else if (!model.isFptp) {
                   // District-PR: the polygon sits in a multi-member group.
                   // Name the local vote leader and the group's seat leader

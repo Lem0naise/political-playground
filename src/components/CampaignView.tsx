@@ -19,7 +19,9 @@ import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import {
+  presidentialCampaignSummary,
   presidentialSystemForCountry,
+  presidentialSystemLabel,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type { AtlasColorMode } from '@/lib/resultsAtlas';
@@ -206,6 +208,7 @@ export default function CampaignView() {
             onHighlightPartyKeyChange={setStageHighlightPartyKey}
           />
 
+          {!presidential && (
           <div className="desk-status" role="group" aria-label="Campaign status">
             <div className="desk-status-main">
               <span
@@ -228,7 +231,7 @@ export default function CampaignView() {
                   <strong>
                     {presidentialSystemForCountry(state.country) === 'electoral-college'
                       ? `Electoral College · ${usElectoralInfo.majority} to win`
-                      : 'Two-round national vote'}
+                      : presidentialSystemLabel(state.country)}
                   </strong>
                   <span className="desk-status-party">· {state.pollResults.length} candidates</span>
                 </span>
@@ -279,6 +282,7 @@ export default function CampaignView() {
               </div>
             )}
           </div>
+          )}
 
           <CampaignSidebarTabs
             onOpenGraph={setGraphView}

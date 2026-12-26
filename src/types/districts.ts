@@ -4,7 +4,9 @@ export type ElectionMode =
   | 'district-pr'
   | 'district-block'
   | 'parallel-mixed'
-  | 'mixed-member-pr';
+  | 'mixed-member-pr'
+  | 'semi-linked-mixed'
+  | 'compensatory-pr';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 
@@ -18,11 +20,27 @@ export interface DistrictDefinition {
   kind?: string;
   /** Winner-take-all seats awarded to the district winner in district-block mode. Defaults to 1. */
   seats?: number;
+  /**
+   * Intra-district seat rule. Defaults to `fptp`: one seat to the highest
+   * polling candidate. `sntv` is single non-transferable vote in a multi-member
+   * district: each voter casts one vote and the top `seats` candidates win one
+   * seat each (used by Taiwan's indigenous constituencies in parallel-mixed).
+   */
+  method?: DistrictMethod;
+  /**
+   * Optional presidential map/projection unit override for non-geographic
+   * districts whose `region` is omitted or unsuitable (for example Taiwan's
+   * nationwide indigenous constituencies, anchored to a county/city only for
+   * the presidential map). Does not change the district's legislative region.
+   */
+  presidentialMapRegion?: string;
   /** Local share of each country bloc. Shares for a district sum to 1. */
   blocs: Record<string, number>;
   path: string;
   label: [number, number];
 }
+
+export type DistrictMethod = 'fptp' | 'sntv';
 
 /**
  * Majority bonus applied to a district-PR group (for example the Italian
@@ -61,7 +79,7 @@ export interface DistrictGroup {
   majorityBonus?: MajorityBonusRule;
 }
 
-export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder';
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder';
 
 export interface ElectionModeInfo {
   label?: string;
@@ -74,6 +92,18 @@ export interface DistrictThresholds {
   party: number;
   /** Nationwide vote share (%) a coalition list needs; defaults to party. */
   coalition?: number;
+}
+
+/**
+ * Optional first-round vote-spread requirement for a two-round presidential
+ * election (for example Indonesia's 20% in more than half of the provinces).
+ * Threshold shares are inclusive: a region at exactly thresholdPercent counts.
+ */
+export interface PresidentialSpreadRule {
+  /** Minimum vote share (percentage, inclusive) in each qualifying region. */
+  thresholdPercent: number;
+  /** Minimum number of presidential regions that must meet thresholdPercent. */
+  minRegions: number;
 }
 
 /**
@@ -97,6 +127,60 @@ export interface MixedMemberConfig {
   regionalLists?: boolean;
 }
 
+/**
+ * National-pool rules for `parallel-mixed` (for example Mexico's Chamber of
+ * Deputies: one ballot for 300 district seats and a 200-seat national PR pool
+ * distributed across five circumscriptions with a 3% threshold and per-party
+ * 300-seat / 8-point overrepresentation caps). Omit `nationalPr` to keep the
+ * default per-group PR allocation used by Japan.
+ */
+export interface ParallelMixedConfig {
+  /** Allocate the PR tier from one national pool and distribute it across groups. */
+  nationalPr?: boolean;
+  /** National PR threshold percentage on all valid votes (inclusive). */
+  thresholdPercent?: number;
+  /** Maximum total seats a party may hold across both tiers. */
+  maxTotalSeats?: number;
+  /** Maximum overrepresentation in chamber percentage points above national vote share. */
+  maxOverrepresentationPoints?: number;
+}
+
+/**
+ * Semi-linked mixed-member rules (for example South Korea's National Assembly):
+ * single-member constituencies elect FPTP MPs, while a separate nationwide
+ * party-list tier distributes a fixed number of PR seats using a linkage
+ * percentage applied to each qualifying party's seat deficit. Unlike the
+ * fixed-size mixed-member-pr mode, constituency winners always keep their
+ * seats and the PR chamber tier is capped at `prSeats`.
+ */
+export interface SemiLinkedConfig {
+  /** Fixed chamber size, including constituency and PR list seats. */
+  totalSeats: number;
+  /** Party-list PR seats allocated nationwide. */
+  prSeats: number;
+  /** Percentage (0–100) of each party's seat deficit converted into linked seats. Defaults to 50. */
+  linkagePercent?: number;
+  /** Optional national PR vote threshold percentage (inclusive). Omitted or 0 = no threshold. */
+  thresholdPercent?: number;
+  /** Optional alternative qualification: constituency wins (inclusive). Omitted or 0 = no alternative. */
+  thresholdConstituencyWins?: number;
+}
+
+/**
+ * Two-tier compensatory list PR (for example South Africa's National Assembly):
+ * regional seats are allocated inside each group by Droop quota and largest
+ * remainder, while the overall chamber entitlement is allocated to parties from
+ * both ballots and reduced by their regional seats to give the national list.
+ */
+export interface CompensatoryPrConfig {
+  /** Fixed chamber size, including regional and national list seats. */
+  totalSeats: number;
+  /** National compensatory list seats. Sum of group seats is the regional tier. */
+  nationalListSeats: number;
+  /** Maximum national seats awarded by largest remainder before highest averages. Defaults to 5. */
+  maxRemainderSeats?: number;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -107,9 +191,32 @@ export interface CountryDistricts {
   thresholds?: DistrictThresholds;
   /** Rules for the mixed-member-pr mode. */
   mixedMember?: MixedMemberConfig;
+  /** Rules for the national-pool variant of parallel-mixed. */
+  parallelMixed?: ParallelMixedConfig;
+  /** Rules for the semi-linked-mixed mode. */
+  semiLinked?: SemiLinkedConfig;
+  /** Rules for the compensatory-pr mode. */
+  compensatoryPr?: CompensatoryPrConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
-  source?: { source: string; url: string; license: string; note?: string };
+  /**
+   * Field used to aggregate districts into presidential map/projection units.
+   * Defaults to 'region' (France regions, Poland voivodeships, Indonesian
+   * provinces, etc.). 'district' uses each district itself (e.g. Brazil's 27
+   * states); 'nation' groups by district.nation (e.g. Mexico's states or
+   * Turkey's provinces).
+   */
+  presidentialUnit?: 'region' | 'district' | 'nation';
+  /** Optional display words for presidential map units. Defaults region/regions. */
+  presidentialUnitLabels?: { one: string; many: string };
+  /**
+   * Optional first-round regional-spread requirement for a two-round
+   * presidential campaign. When present, a candidate must beat 50% nationally
+   * and meet thresholdPercent in at least minRegions presidential units;
+   * otherwise the top two advance to a runoff.
+   */
+  presidentialSpread?: PresidentialSpreadRule;
+  source?: { source: string; url: string; license: string; note?: string; mapNote?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];
 }
@@ -132,7 +239,10 @@ export interface DistrictResult {
   squeezed: number[];
   /** Top two candidates when the race is close enough to be a squeeze race. */
   race: number[];
-  /** Seated winners. In mixed-member mode an unseated first-vote winner is omitted. */
+  /**
+   * Seated winners. In mixed-member mode an unseated first-vote winner is
+   * omitted. SNTV districts list every elected candidate (one seat each).
+   */
   winners: number[];
   /** First-vote constituency winner in mixed-member mode, even if not seated. */
   firstVoteWinner?: number;
@@ -159,5 +269,7 @@ export interface DistrictElectionResult {
   listSeatsByParty?: Record<string, number>;
   /** Mixed-member mode: constituency seats actually seated by candidate ID. */
   constituencySeatsByParty?: Record<string, number>;
+  /** Compensatory-pr mode: national list (compensatory) seats by candidate ID. */
+  nationalListSeatsByParty?: Record<string, number>;
   totalSeats: number;
 }

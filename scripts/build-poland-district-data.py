@@ -293,6 +293,8 @@ def build_entry() -> dict:
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
         'thresholds': {'party': 5, 'coalition': 8},
+        'presidentialUnit': 'region',
+        'presidentialUnitLabels': {'one': 'voivodeship', 'many': 'voivodeships'},
         'source': {
             'source': 'geoBoundaries POL ADM2 (OpenStreetMap / Wambacher, 2017); 41 Sejm okręgi grouped by powiat per the Election Code; PKW 2023 apportionment and results reference',
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/POL/ADM2/',

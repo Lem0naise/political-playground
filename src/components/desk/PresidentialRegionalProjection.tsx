@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
 import { getCountryDistricts } from '@/lib/districts';
+import {
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialSpreadInfo,
+} from '@/lib/presidentialElection';
 import type { PresidentialRegionBreakdown, PresidentialResultRow } from '@/types/game';
 
 interface PresidentialRegionalProjectionProps {
@@ -30,6 +35,9 @@ export default function PresidentialRegionalProjection({
 
   if (!config || !regions.length) return null;
 
+  const unitWord = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
+  const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
+  const spreadInfo = presidentialSpreadInfo(config);
   const selectedRows = selectedRegion
     ? rows
         .map(row => ({
@@ -40,23 +48,21 @@ export default function PresidentialRegionalProjection({
         .slice(0, 5)
     : [];
 
-  const leaderParties = new Set(
+  const leaderNames = new Set(
     regions
-      .map(region => rowById.get(breakdown.leaders[region])?.party)
-      .filter((party): party is string => !!party),
+      .map(region => rowById.get(breakdown.leaders[region])?.leader)
+      .filter((name): name is string => !!name),
   );
-  const mapAria = `Regional presidential projection map for ${regions.length} regions. `
-    + `${leaderParties.size} ${leaderParties.size === 1 ? 'party leads' : 'parties lead'} across the regions. `
-    + 'Use the region selector or list to inspect projected shares.';
+  const mapAria = `${unitLabel} presidential projection map for ${regions.length} ${unitWord.many}. `
+    + `${leaderNames.size} ${leaderNames.size === 1 ? 'candidate leads' : 'candidates lead'} across the ${unitWord.many}. `
+    + `Use the ${unitWord.one} selector or list to inspect projected shares.`;
 
   return (
     <section className="desk-stage-regions" aria-labelledby="desk-stage-regions-title">
       <div className="desk-stage-regions-head">
-        <h3 id="desk-stage-regions-title" className="desk-stage-regions-title">Regional projection</h3>
-        <p className="desk-stage-regions-sub">
-          Projected from each region&rsquo;s local voter-bloc mix on this poll.
-          The national popular vote still elects the President.
-        </p>
+        <h3 id="desk-stage-regions-title" className="desk-stage-regions-title">
+          {unitLabel === 'Region' ? 'Regional projection' : `${unitLabel} projection`}
+        </h3>
       </div>
 
       <div className="desk-stage-regions-layout">
@@ -68,7 +74,8 @@ export default function PresidentialRegionalProjection({
             className="desk-stage-regions-svg"
           >
             {config.districts.map(district => {
-              const region = district.region;
+              const region = presidentialMapUnitKey(district, breakdown, config);
+              const regionLabel = region ? presidentialMapUnitLabel(config, region) : district.name;
               const leaderId = region ? breakdown.leaders[region] : undefined;
               const leader = leaderId !== undefined ? rowById.get(leaderId) : undefined;
               const share = region && leader
@@ -76,9 +83,9 @@ export default function PresidentialRegionalProjection({
                 : 0;
               const isSelected = !!region && selectedRegion === region;
               const title = region && leader
-                ? `${region}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%`
+                ? `${regionLabel}: ${leader.leader} — ${share.toFixed(1)}%`
                 : region
-                  ? `${region}: no projection`
+                  ? `${regionLabel}: no projection`
                   : undefined;
               return (
                 <path
@@ -96,28 +103,25 @@ export default function PresidentialRegionalProjection({
               );
             })}
           </svg>
-          <p className="desk-stage-regions-caption">
-            Click a region on the map or pick one below to inspect its top candidates.
-          </p>
         </div>
 
         <div className="desk-stage-regions-panel">
           <label className="desk-stage-regions-select">
-            <span>Inspect region</span>
+            <span>Inspect {unitWord.one}</span>
             <select
               value={selectedRegion ?? ''}
               onChange={event => setSelectedRegion(event.target.value || null)}
             >
-              <option value="">All regions</option>
+              <option value="">All {unitWord.many}</option>
               {regions.map(region => (
-                <option key={region} value={region}>{region}</option>
+                <option key={region} value={region}>{presidentialMapUnitLabel(config, region)}</option>
               ))}
             </select>
           </label>
 
           {selectedRegion && selectedRows.length > 0 && (
             <div className="desk-stage-region-detail">
-              <h4 className="desk-stage-region-detail-title">{selectedRegion}</h4>
+              <h4 className="desk-stage-region-detail-title">{presidentialMapUnitLabel(config, selectedRegion)}</h4>
               <ul className="desk-stage-region-detail-list">
                 {selectedRows.map(({ row, share }) => (
                   <li key={row.candidateId} className="desk-stage-region-detail-row">
@@ -135,19 +139,20 @@ export default function PresidentialRegionalProjection({
             </div>
           )}
 
-          <ul className="desk-stage-regions-list" aria-label="Regional leaders on this poll">
+          <ul className="desk-stage-regions-list" aria-label={`Leading candidate in each ${unitWord.one} on this poll`}>
             {regions.map(region => {
               const leaderId = breakdown.leaders[region];
               const leader = rowById.get(leaderId);
               const share = breakdown.shares[region]?.[String(leaderId)] ?? 0;
               const isSelected = selectedRegion === region;
+              const regionLabel = presidentialMapUnitLabel(config, region);
               return (
                 <li key={region}>
                   <button
                     type="button"
                     className="desk-stage-region-item"
                     aria-pressed={isSelected}
-                    title={leader ? `${region}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%` : region}
+                    title={leader ? `${regionLabel}: ${leader.leader} — ${share.toFixed(1)}%` : regionLabel}
                     onClick={() => setSelectedRegion(isSelected ? null : region)}
                   >
                     <i
@@ -156,9 +161,9 @@ export default function PresidentialRegionalProjection({
                       aria-hidden="true"
                     />
                     <span className="desk-stage-region-text">
-                      <span className="desk-stage-region-name">{region}</span>
+                      <span className="desk-stage-region-name">{regionLabel}</span>
                       <span className="desk-stage-region-leader">
-                        {leader ? `${leader.party} · ${leader.leader}` : 'No projection'}
+                        {leader ? leader.leader : 'No projection'}
                       </span>
                     </span>
                     <span className="desk-stage-region-pct">{share.toFixed(1)}%</span>

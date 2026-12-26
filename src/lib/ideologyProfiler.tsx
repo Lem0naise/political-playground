@@ -94,7 +94,45 @@ const COLOR_MAP: Record<string, string> = {
   'state atheism': 'text-purple-400 drop-shadow-[0_0_8px_rgba(192,132,252,0.5)]',
 };
 
-export function getIdeologyDescriptors(vals: number[]): Array<{ key: string, desc: string, color: string }> {
+// Darker ink palette for light paper surfaces (party selection cards in light mode).
+const PAPER_COLOR_MAP: Record<string, string> = {
+  'radical progressive': 'text-blue-700',
+  progressive: 'text-blue-700',
+  conservative: 'text-red-700',
+  'ultra-conservative': 'text-red-800',
+
+  ultranationalist: 'text-red-700',
+  nationalist: 'text-red-700',
+  globalist: 'text-blue-700',
+  internationalist: 'text-blue-800',
+
+  environmentalist: 'text-green-700',
+  'pro-growth': 'text-yellow-700',
+  'anti-environmentalist': 'text-amber-700',
+
+  'far-left': 'text-red-700',
+  'left-wing': 'text-red-700',
+  'centre-left': 'text-orange-700',
+  'centre-right': 'text-sky-700',
+  'pro-market': 'text-blue-700',
+  'laissez-faire capitalistic': 'text-purple-700',
+
+  pacifist: 'text-teal-700',
+  hawkish: 'text-red-700',
+  'ultra-militarist': 'text-red-800',
+
+  totalitarian: 'text-red-800',
+  authoritarian: 'text-red-700',
+  libertarian: 'text-yellow-700',
+  anarchist: 'text-green-700',
+
+  theocratic: 'text-yellow-700',
+  religious: 'text-yellow-700',
+  secular: 'text-blue-700',
+  'state atheism': 'text-purple-700',
+};
+
+export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 'dark'): Array<{ key: string, desc: string, color: string }> {
   const descriptors: Array<{ key: string, desc: string, color: string }> = [];
   let orderTemplate: number[] = [];
   VALUES.forEach((key, idx) => {
@@ -119,7 +157,7 @@ export function getIdeologyDescriptors(vals: number[]): Array<{ key: string, des
         descriptors.push({
           key,
           desc,
-          color: COLOR_MAP[desc] || 'text-slate-300'
+          color: (tone === 'paper' ? PAPER_COLOR_MAP : COLOR_MAP)[desc] || (tone === 'paper' ? 'text-slate-600' : 'text-slate-300')
         });
         orderTemplate.push(Math.abs(val));
       }
@@ -139,8 +177,8 @@ export function getIdeologyDescriptors(vals: number[]): Array<{ key: string, des
   return sortedDescriptors;
 }
 
-export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 'card') {
-  const descriptors = getIdeologyDescriptors(vals);
+export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 'card', tone: 'dark' | 'paper' = 'dark') {
+  const descriptors = getIdeologyDescriptors(vals, tone);
   // Remove duplicates and nulls, keep order
   const seen = new Set<string>();
   const filtered = descriptors.filter(d => {
@@ -150,7 +188,7 @@ export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 
   });
   const shown = filtered.length > 0
     ? filtered
-    : [{ key: 'centrist', desc: 'centrist', color: 'text-slate-300' }];
+    : [{ key: 'centrist', desc: 'centrist', color: tone === 'paper' ? 'text-slate-600' : 'text-slate-300' }];
 
   if (variant === 'inline') {
     return (

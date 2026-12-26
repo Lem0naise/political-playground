@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { electionModeLabel } from '@/lib/districts';
+import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
@@ -11,9 +11,14 @@ import {
   type AtlasModel,
 } from '@/lib/resultsAtlas';
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
-import { projectPresidentialRegions, toPresidentialResultRows } from '@/lib/presidentialElection';
+import {
+  presidentialSpreadInfo,
+  presidentialSpreadStatus,
+  presidentialSystemForCountry,
+  projectPresidentialRegions,
+  toPresidentialResultRows,
+} from '@/lib/presidentialElection';
 import type { GameState } from '@/types/game';
-import { presidentialSystemForCountry } from '@/lib/presidentialElection';
 import AtlasSeatBar from '../atlas/AtlasSeatBar';
 import AtlasMapStage from '../atlas/AtlasMapStage';
 import { AggregateDetailBody, DistrictDetailBody } from '../atlas/AtlasDetailPanel';
@@ -512,18 +517,23 @@ function PresidentialStage({
   const leader = rankedResults[0];
   const runnerUp = rankedResults[1];
   const playerResult = rankedResults.find(r => r.candidate.is_player);
-  const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
-  const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
+  const plural = presidentialSystemForCountry(state.country) === 'plurality';
+  const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
+  const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
   const playerDelta = formatDelta(playerResult?.change);
-  const leaderWinsOutright = !!leader && leader.percentage > 50;
   const barAria = rankedResults
-    .map(r => `${r.candidate.party} ${r.percentage.toFixed(1)}%`)
+    .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
     .join(', ');
   const regionalProjection = useMemo(() => {
     const rows = toPresidentialResultRows(state.pollResults);
     const breakdown = projectPresidentialRegions(state.country, state.blocStats, rows);
     return breakdown ? { breakdown, rows } : null;
   }, [state.country, state.pollResults, state.blocStats]);
+  const leaderWinsOutright = !!leader && leader.percentage > 50 && (
+    !spreadInfo
+    || (!!regionalProjection
+      && presidentialSpreadStatus(regionalProjection.breakdown, leader.candidate.id, spreadInfo).met)
+  );
 
   return (
     <section
@@ -534,7 +544,7 @@ function PresidentialStage({
         <div
           className="atlas-seatbar"
           role="img"
-          aria-label={`First-round presidential vote share: ${barAria}`}
+          aria-label={`${plural ? 'Presidential' : 'First-round presidential'} vote share: ${barAria}`}
         >
           {rankedResults.map(row => {
             if (row.percentage <= 0) return null;
@@ -547,80 +557,59 @@ function PresidentialStage({
                 key={row.candidate.id}
                 className="atlas-seat-seg"
                 style={{ width: `${row.percentage}%`, backgroundColor: colour, color: contrast.color }}
-                title={`${row.candidate.party} — ${row.candidate.name}: ${row.percentage.toFixed(1)}%`}
+                title={`${row.candidate.name} (${row.candidate.party}): ${row.percentage.toFixed(1)}%`}
               >
                 {showLabel ? label : null}
               </span>
             );
           })}
-          <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />
+          {!plural && <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />}
         </div>
         <p className="atlas-majority">
-          <strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff
+          {plural ? (
+            <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+          ) : spreadInfo ? (
+            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
+          ) : (
+            <><strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff</>
+          )}
         </p>
       </div>
 
-      <div className="desk-stage-stats">
+      <div className="desk-stage-podium">
         {leader && (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">First place</span>
-            <span className="desk-stage-stat-value">
-              <i className="desk-stage-swatch" style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
-              <span>{leader.percentage.toFixed(1)}%</span>
-            </span>
-            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
-              {leader.candidate.name} · {leader.candidate.party}
-            </span>
+          <div className={`desk-stage-podium-row is-leader${playerResult?.candidate.id === leader.candidate.id ? ' is-player' : ''}`}>
+            <span className="desk-stage-podium-rank">1</span>
+            <i className="desk-stage-swatch" style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
+            <span className="desk-stage-podium-name">{leader.candidate.name}</span>
+            <span className="desk-stage-podium-party">{leader.candidate.party}</span>
+            <span className="desk-stage-podium-pct">{leader.percentage.toFixed(1)}%</span>
           </div>
         )}
-        {playerResult ? (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Your candidate</span>
-            <span className="desk-stage-stat-value">
-              <i className="desk-stage-swatch" style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }} aria-hidden="true" />
-              <span>{playerResult.percentage.toFixed(1)}%</span>
-            </span>
-            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
-              {playerDelta ? playerDelta.text : playerResult.candidate.name}
-            </span>
+        {runnerUp && (
+          <div className={`desk-stage-podium-row${playerResult?.candidate.id === runnerUp.candidate.id ? ' is-player' : ''}`}>
+            <span className="desk-stage-podium-rank">2</span>
+            <i className="desk-stage-swatch" style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
+            <span className="desk-stage-podium-name">{runnerUp.candidate.name}</span>
+            <span className="desk-stage-podium-party">{runnerUp.candidate.party}</span>
+            <span className="desk-stage-podium-pct">{runnerUp.percentage.toFixed(1)}%</span>
           </div>
-        ) : (
-          runnerUp && (
-            <div className="desk-stage-stat">
-              <span className="desk-stage-stat-label">Second place</span>
-              <span className="desk-stage-stat-value">
-                <i className="desk-stage-swatch" style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
-                <span>{runnerUp.percentage.toFixed(1)}%</span>
-              </span>
-              <span className="desk-stage-stat-sub" title={runnerUp.candidate.party}>
-                {runnerUp.candidate.name} · {runnerUp.candidate.party}
-              </span>
-            </div>
-          )
         )}
-        <div className="desk-stage-stat">
-          <span className="desk-stage-stat-label">Est. turnout</span>
-          <span className="desk-stage-stat-value">{turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}</span>
-          <span className="desk-stage-stat-sub">{rankedResults.length} candidates</span>
-        </div>
+        {playerResult && leader && runnerUp
+          && playerResult.candidate.id !== leader.candidate.id
+          && playerResult.candidate.id !== runnerUp.candidate.id && (
+          <div className="desk-stage-podium-row is-player is-yours">
+            <span className="desk-stage-podium-tag">Your candidate</span>
+            <i className="desk-stage-swatch" style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }} aria-hidden="true" />
+            <span className="desk-stage-podium-name">{playerResult.candidate.name}</span>
+            <span className="desk-stage-podium-party">{playerResult.candidate.party}</span>
+            {playerDelta && (
+              <span className={`desk-stage-podium-delta${playerDelta.tone ? ` ${playerDelta.tone}` : ''}`}>{playerDelta.text}</span>
+            )}
+            <span className="desk-stage-podium-pct">{playerResult.percentage.toFixed(1)}%</span>
+          </div>
+        )}
       </div>
-
-      {leader && runnerUp && (
-        <div className="desk-stage-runoff">
-          <span className="desk-stage-runoff-label">
-            {leaderWinsOutright ? 'First-round winner on this poll' : 'Runoff pairing on this poll'}
-          </span>
-          <span className="desk-stage-runoff-pair">
-            <i style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
-            <span>{leader.candidate.party}</span>
-            <small>{leader.percentage.toFixed(1)}%</small>
-            <b aria-hidden="true">vs</b>
-            <i style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
-            <span>{runnerUp.candidate.party}</span>
-            <small>{runnerUp.percentage.toFixed(1)}%</small>
-          </span>
-        </div>
-      )}
 
       {regionalProjection && (
         <PresidentialRegionalProjection

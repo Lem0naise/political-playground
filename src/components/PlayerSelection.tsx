@@ -5,6 +5,7 @@ import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { electionModeLabel, modeSummary, sanitizePartyScope } from '@/lib/districts';
 import { presidentialCampaignSummary, presidentialCandidateExplainer } from '@/lib/presidentialElection';
+import { useTheme } from '@/lib/theme';
 
 interface Props {
   country: string;
@@ -35,9 +36,12 @@ export default function PlayerSelection({
   onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message,
 }: Props) {
   const [search, setSearch] = useState('');
+  const { theme } = useTheme();
+  const tone = theme === 'dark' ? 'dark' : 'paper';
   const selected = parties.find(party => party.draftId === selectedId);
   const query = search.trim().toLowerCase();
   const showSearch = parties.length > 10;
+  const presidential = campaignType === 'presidential';
   const visibleParties = parties
     .map((party, index) => ({
       party,
@@ -130,9 +134,11 @@ export default function PlayerSelection({
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-base font-bold">
                           <span aria-hidden="true" className="mr-1.5 inline-block size-2.5 rounded-full border border-[var(--site-border-strong)]" style={{ backgroundColor: party.colour }} />
-                          {party.party}
+                          {presidential ? party.name : party.party}
                         </span>
-                        <span className="site-ink-secondary mt-0.5 block break-words text-sm">Led by {party.name}</span>
+                        <span className="site-ink-secondary mt-0.5 block break-words text-sm">
+                          {presidential ? party.party : `Led by ${party.name}`}
+                        </span>
                         {!!scope?.length && (
                           <span className="site-muted mt-0.5 block text-xs">
                             Contests {scope.join(' and ')} only
@@ -145,8 +151,8 @@ export default function PlayerSelection({
                     </label>
                     {candidate && (
                       <div className="mb-1.5 px-3.5">
-                        <div className="site-ink-plate inline-flex max-w-full rounded-md px-2 py-0.5">
-                          {getIdeologyProfile(candidate.vals, 'inline')}
+                        <div className="party-ideology-chip inline-flex max-w-full rounded-md px-2 py-0.5">
+                          {getIdeologyProfile(candidate.vals, 'inline', tone)}
                         </div>
                       </div>
                     )}
@@ -163,10 +169,14 @@ export default function PlayerSelection({
 
         <div className="sticky bottom-0 z-10 mt-6 flex flex-col gap-2.5 rounded-b-xl border-t border-[var(--site-border-strong)] bg-[var(--site-surface)] px-4 py-3 shadow-[0_-6px_20px_-14px_rgba(28,32,37,0.2)] sm:flex-row sm:items-center sm:justify-between">
           <p className="site-ink-secondary text-sm">
-            {selected ? <>You’ll lead <strong className="text-[var(--site-ink)]">{selected.party}</strong>.</> : 'Select a party to start.'}
+            {selected ? (
+              presidential
+                ? <>You’ll stand as <strong className="text-[var(--site-ink)]">{selected.name}</strong>.</>
+                : <>You’ll lead <strong className="text-[var(--site-ink)]">{selected.party}</strong>.</>
+            ) : (presidential ? 'Select a candidate to start.' : 'Select a party to start.')}
           </p>
           <button type="button" className="site-btn-primary" disabled={!selected || Boolean(activeTool)} onClick={onStart}>
-            {selected ? `Start campaign as ${selected.party}` : 'Start campaign'}
+            {selected ? `Start campaign as ${presidential ? selected.name : selected.party}` : 'Start campaign'}
           </button>
         </div>
       </section>

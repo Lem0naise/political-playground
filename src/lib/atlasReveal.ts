@@ -146,13 +146,25 @@ function cleanSeats(raw: Record<string, number>): { seats: Record<string, number
 
 function fpEntity(district: AtlasDistrictUnit): RevealEntity | null {
   if (!district.hasResult || !district.winnerId) return null;
-  const seatsCount = district.winnerSeats > 0 ? district.winnerSeats : 1;
-  const seats = { [district.winnerId]: seatsCount };
+  let seats: Record<string, number> = {};
+  let total = 0;
+  for (const [key, count] of Object.entries(district.winnerSeatCounts)) {
+    const clean = Math.max(0, Math.round(count));
+    if (clean > 0) {
+      seats[key] = clean;
+      total += clean;
+    }
+  }
+  if (total <= 0) {
+    const seatsCount = district.winnerSeats > 0 ? district.winnerSeats : 1;
+    seats = { [district.winnerId]: seatsCount };
+    total = seatsCount;
+  }
   return {
     id: district.id,
     districtIds: [district.id],
     seats,
-    seatsCount,
+    seatsCount: total,
     lead: district.lead,
     weight: district.weight,
     name: district.name,
@@ -242,6 +254,60 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
     };
   }
 
+  if (model.isCompensatoryPr) {
+    // Two-tier compensatory PR: declare each province's regional list seats,
+    // then award the national compensatory list seats as a final national wave.
+    const groupById = new Map(model.result.groups.map(group => [group.groupId, group]));
+    const provincial: RevealEntity[] = [];
+    for (const district of model.districts) {
+      const groupResult = district.groupId ? groupById.get(district.groupId) : undefined;
+      const { seats, total } = cleanSeats(groupResult?.seats ?? {});
+      if (total <= 0) continue;
+      provincial.push({
+        id: district.id,
+        districtIds: [district.id],
+        seats,
+        seatsCount: total,
+        lead: district.lead,
+        weight: district.weight,
+        name: district.name,
+      });
+    }
+    provincial.sort((a, b) =>
+      b.weight - a.weight
+      || a.name.localeCompare(b.name)
+      || a.id.localeCompare(b.id));
+    const entities: RevealEntity[] = [...provincial];
+    const national = cleanSeats(model.result.nationalListSeatsByParty ?? {});
+    if (national.total > 0) {
+      entities.push({
+        id: 'national-list',
+        districtIds: [],
+        seats: national.seats,
+        seatsCount: national.total,
+        lead: 0,
+        weight: national.total,
+        name: 'National list',
+      });
+    }
+    if (!entities.length) return null;
+    const times = revealTimes(entities.length);
+    const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+      id: entity.id,
+      districtIds: entity.districtIds,
+      seats: entity.seats,
+      seatsCount: entity.seatsCount,
+      atMs: times[index],
+    }));
+    const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || fallbackTotal,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
   if (model.isParallelMixed) {
     // Parallel mixed: declare the 289 single-member winners first, then add
     // the 11 proportional-block waves as separate party-list seat awards.
@@ -272,6 +338,53 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
       });
     }
     prEntities.sort((a, b) => b.seatsCount - a.seatsCount || a.name.localeCompare(b.name));
+    const entities = [...districtEntities, ...prEntities];
+    if (!entities.length) return null;
+    const times = revealTimes(entities.length);
+    const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+      id: entity.id,
+      districtIds: entity.districtIds,
+      seats: entity.seats,
+      seatsCount: entity.seatsCount,
+      atMs: times[index],
+    }));
+    const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || fallbackTotal,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
+  if (model.isSemiLinked) {
+    // Semi-linked mixed-member: declare the 254 FPTP constituency winners,
+    // then award the nationwide 46-seat PR list as a single final wave.
+    const districtEntities = model.districts
+      .map(fpEntity)
+      .filter((entity): entity is RevealEntity => !!entity)
+      .sort((a, b) =>
+        b.lead - a.lead
+        || b.weight - a.weight
+        || a.name.localeCompare(b.name)
+        || a.id.localeCompare(b.id));
+    const prEntities: RevealEntity[] = [];
+    const prGroup = model.result.groups[0];
+    if (prGroup) {
+      const { seats, total } = cleanSeats(prGroup.seats);
+      if (total > 0) {
+        const definition = model.config.groups.find(group => group.id === prGroup.groupId);
+        prEntities.push({
+          id: `pr:${prGroup.groupId}`,
+          districtIds: [],
+          seats,
+          seatsCount: total,
+          lead: 0,
+          weight: total,
+          name: definition?.name ?? 'National PR list',
+        });
+      }
+    }
     const entities = [...districtEntities, ...prEntities];
     if (!entities.length) return null;
     const times = revealTimes(entities.length);

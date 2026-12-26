@@ -306,11 +306,24 @@ assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
 
 // 8. USA presidential Electoral College projection, contingent election, reveal and saves.
 assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
+assert(supportsPresidentialCampaign('POLAND'), 'Poland should support presidential campaigns');
 assert(supportsPresidentialCampaign('USA'), 'USA should support presidential campaigns');
+assert(supportsPresidentialCampaign('BRAZIL'), 'Brazil should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 2 && PRESIDENTIAL_COUNTRIES.includes('USA'), 'PRESIDENTIAL_COUNTRIES should include France and USA');
+assert(supportsPresidentialCampaign('INDONESIA'), 'Indonesia should support presidential campaigns');
+assert(supportsPresidentialCampaign('MEXICO'), 'Mexico should support presidential campaigns');
+assert(supportsPresidentialCampaign('SOUTH KOREA'), 'South Korea should support presidential campaigns');
+assert(supportsPresidentialCampaign('TAIWAN'), 'Taiwan should support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 9 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Indonesia, Mexico, South Korea and Taiwan');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
+assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
+assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should use the two-round system');
+assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia should use the two-round system');
+assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should use single-round plurality');
+assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should use single-round plurality');
+assert(presidentialSystemForCountry('TAIWAN') === 'plurality', 'Taiwan should use single-round plurality');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);
@@ -475,6 +488,39 @@ franceDefaultSystem.presidential = {
 };
 const franceDefaultNormalized = normalizeGameState(franceDefaultSystem);
 assert(franceDefaultNormalized?.presidential?.system === 'two-round', 'legacy France presidential saves should default to two-round');
+const franceRunoffTransferSave = structuredClone(rawSave);
+franceRunoffTransferSave.candidates = [candidate(1, 'Alpha', { is_player: true }), candidate(2, 'Beta')];
+franceRunoffTransferSave.playerCandidate = franceRunoffTransferSave.candidates[0];
+franceRunoffTransferSave.presidential = {
+  system: 'two-round',
+  firstRound: { round: 1, results: [
+    { candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 60, percentage: 60 },
+    { candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#445566', isPlayer: false, votes: 40, percentage: 40 },
+  ] },
+  secondRound: {
+    round: 2,
+    results: [
+      { candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#445566', isPlayer: false, votes: 60, percentage: 60 },
+      { candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 40, percentage: 40 },
+    ],
+    transfers: [
+      { fromCandidateId: 1, toCandidateId: 2, count: 35 },
+      { fromCandidateId: 1, toCandidateId: 1, count: 25 },
+      { fromCandidateId: null, toCandidateId: 2, count: 5 },
+      { fromCandidateId: 2, toCandidateId: 2, count: 35 },
+      { fromCandidateId: 'bad', toCandidateId: 1, count: 9 },
+    ],
+  },
+  winnerId: 2,
+  finalistIds: [1, 2],
+  runoff: true,
+};
+const franceRunoffNormalized = normalizeGameState(franceRunoffTransferSave);
+assert(franceRunoffNormalized?.presidential?.secondRound?.transfers?.length === 4,
+  'runoff transfer matrix should round-trip and drop malformed entries');
+assert(franceRunoffNormalized.presidential.secondRound.transfers.some(entry =>
+  entry.fromCandidateId === null && entry.toCandidateId === 2 && entry.count === 5),
+  'abstention runoff flows should preserve null candidate ids');
 
 // 9. Presidential saves bypass caretaker/coalition recovery.
 const presidentialState = { campaignType: 'presidential', phase: 'campaign', currentPoll: 5 };

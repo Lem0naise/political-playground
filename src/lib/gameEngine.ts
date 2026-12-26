@@ -1743,17 +1743,21 @@ export function conductPoll(
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
   districtConfig?: CountryDistricts,
+  options?: { recordChoices?: boolean },
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   signals: AmbientSignals;
   districtVotes?: Array<{ districtId: string; votes: Record<string, number> }>;
+  /** Per-voter candidate id (-1 for abstention) when options.recordChoices is true. */
+  voterChoices?: number[];
 } {
   // Reset results for this poll
   const pollResults: number[] = new Array(candidates.length).fill(0);
   let notVoted = 0;
   const voterCount = data[0]?.length || 0;
+  const recordedChoices = options?.recordChoices ? new Array<number>(voterCount).fill(-1) : undefined;
   // Ensure loyalty memory exists for current electorate size
   ensureLastChoices(voterCount);
   if (!isMock) {
@@ -1873,9 +1877,11 @@ export function conductPoll(
     if (choice !== null) {
       pollResults[choice]++;
       if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
+      if (recordedChoices) recordedChoices[voterIndex] = candidates[choice].id;
     } else {
       notVoted++;
       if (nextChoices) nextChoices[voterIndex] = -1;
+      if (recordedChoices) recordedChoices[voterIndex] = -1;
     }
   }
 
@@ -2016,7 +2022,14 @@ export function conductPoll(
       };
     });
   }
-  return { results, blocStats, unaffiliatedVoters, signals: voterDynamics.signals, districtVotes };
+  return {
+    results,
+    blocStats,
+    unaffiliatedVoters,
+    signals: voterDynamics.signals,
+    districtVotes,
+    ...(recordedChoices ? { voterChoices: recordedChoices } : {}),
+  };
 }
 
 // Helper to initialize electorate once at game start

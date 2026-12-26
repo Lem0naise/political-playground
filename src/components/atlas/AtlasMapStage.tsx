@@ -150,8 +150,18 @@ function buildTooltipContent(
     const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
     const localLeader = leader ?? winner ?? firstVoteWinner;
     const localShare = localLeader ? unit.shares[localLeader.key] ?? 0 : 0;
+    const sntvWinners = unit.method === 'sntv'
+      ? unit.winnerIds.map(key => partyMap.get(key)?.short).filter((name): name is string => !!name)
+      : [];
+    const sntvText = unit.method === 'sntv'
+      ? sntvWinners.length
+        ? `${sntvWinners.length} elected (1 seat each): ${sntvWinners.join(', ')}`
+        : 'no candidates elected'
+      : '';
     const closeRace = winner
-      ? model.isBlockVote && unit.winnerSeats > 1
+      ? unit.method === 'sntv'
+        ? sntvText
+        : model.isBlockVote && unit.winnerSeats > 1
         ? `${winner.short} ${isProjected ? 'leads for' : 'won'} ${unit.winnerSeats} seats`
         : model.mixedMember
           ? `${winner.short} ${isProjected ? 'leads' : 'elected'}`
@@ -159,7 +169,9 @@ function buildTooltipContent(
             ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
             : model.nationalList
               ? `${winner.short} leads local vote`
-              : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+              : model.isCompensatoryPr
+                ? `${winner.short} leads regional list seats`
+                : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
       : '';
     const blockClause = model.isBlockVote && winner
       ? ` · ${winner.short} ${isProjected ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}`
@@ -195,6 +207,12 @@ function buildTooltipContent(
       return {
         title: unit.name,
         sub: `${winner.short} ${localShare.toFixed(1)}% first vote${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''} · ${isProjected ? 'projected MP' : 'elected MP'}`,
+      };
+    }
+    if (unit.method === 'sntv') {
+      return {
+        title: unit.name,
+        sub: `${localLeader?.short ?? ''} ${localShare.toFixed(1)}% top vote · ${sntvText}${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''}`,
       };
     }
     return {
@@ -324,11 +342,12 @@ export default function AtlasMapStage({
   const highlightParty = highlightPartyKey ? model.partyMap.get(highlightPartyKey) : undefined;
   const highlightDistricts = useMemo(
     () => (highlightPartyKey
-      ? model.districts.filter(d => d.hasResult && d.winnerId === highlightPartyKey)
+      ? model.districts.filter(d => d.hasResult && (d.winnerSeatCounts[highlightPartyKey] ?? 0) > 0)
       : []),
     [model.districts, highlightPartyKey],
   );
-  const highlightSeats = highlightDistricts.reduce((sum, district) => sum + (district.winnerSeats || 1), 0);
+  const highlightSeats = highlightDistricts.reduce((sum, district) =>
+    sum + (highlightPartyKey ? district.winnerSeatCounts[highlightPartyKey] ?? 0 : 0), 0);
   const highlightOverlayD = useMemo(
     () => highlightDistricts.map(d => d.path).join(' '),
     [highlightDistricts],
@@ -422,12 +441,18 @@ export default function AtlasMapStage({
           let count = 0;
           const limit = zoom >= 2.05 ? 45 : 60;
           for (const dist of m.byWeight) {
-            if (dist.id === selId) continue;
+            if (dist.id === selId || dist.method === 'sntv') continue;
             if (count >= limit) break;
             if (tryPlace(dist.anchor.x, dist.anchor.y, dist.name, 'atlas-lbl-district', 5.6, zoom >= 2.05 ? 14 : 16)) {
               count++;
             }
           }
+        }
+        // Nationwide SNTV constituencies are shown in labelled inset panels
+        // and keep their names visible at every zoom level.
+        for (const dist of m.districts) {
+          if (dist.method !== 'sntv') continue;
+          tryPlace(dist.anchor.x, dist.anchor.y, dist.name, 'atlas-lbl-district', 5.6, 14);
         }
       }
     }
@@ -848,7 +873,17 @@ export default function AtlasMapStage({
           : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} won the first vote with ${localShare.toFixed(1)} percent, but no MP is seated here because the party's second-vote entitlement is exhausted.`);
       } else if (!model.isFptp && !model.nationalList) {
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
-        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
+        if (model.isCompensatoryPr) {
+          const regionalTotal = Object.values(unit.groupSeats ?? {}).reduce((sum, count) => sum + count, 0);
+          setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads regional list seats here with ${seats} of ${regionalTotal}.`);
+        } else {
+          setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
+        }
+      } else if (unit.method === 'sntv') {
+        const elected = unit.winnerIds
+          .map(id => model.partyMap.get(id)?.party)
+          .filter((name): name is string => !!name);
+        setLiveMsg(`${unit.name} selected. ${elected.length ? `${elected.length} elected with one seat each: ${elected.join(', ')}.` : 'No candidates were elected.'} Top vote: ${localLeader?.party ?? 'none'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
       } else {
         const blockSeats = model.isBlockVote && winner && unit.winnerSeats > 0
           ? ` ${winner.party} ${effectiveTense === 'projected' ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}.`
@@ -1120,13 +1155,17 @@ export default function AtlasMapStage({
   const inkRampRgb = isDark ? INK_RAMP_DARK : INK_RAMP_LIGHT;
   const activePartyInfo = partyKey ? model.partyMap.get(partyKey) : undefined;
   const hasMissingResult = model.districts.some(district => !district.hasResult);
-  const winnerAria = model.isFptp
+  const winnerAria = model.hasSntv
+    ? `district winners in single-member constituencies and the top elected members in multi-member SNTV constituencies`
+    : model.isFptp
     ? `each ${model.unitWords.district.one} winner`
     : model.mixedMember
       ? `each elected constituency MP (uncovered first-vote winners are hatched)`
       : model.nationalList
         ? 'the local vote leader'
-        : 'the seat-allocation leader';
+        : model.isCompensatoryPr
+          ? 'the regional list seat leader'
+          : 'the seat-allocation leader';
   const highlightAria = hasPartyHighlight && highlightParty
     ? model.isFptp
       ? ` Highlighting ${highlightParty.party} won seats.`
@@ -1237,7 +1276,7 @@ export default function AtlasMapStage({
             {highlightParty.short}
             {highlightParty.isPlayer ? ' · You' : ''}
             {model.isFptp
-              ? `: ${highlightSeats} ${highlightSeats === 1 ? 'seat' : 'seats'} highlighted`
+              ? `: ${highlightSeats} ${model.isSemiLinked ? 'constituency ' : ''}${highlightSeats === 1 ? 'seat' : 'seats'} highlighted`
               : model.mixedMember
                 ? `: ${highlightDistricts.length} constituency ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
                 : model.nationalList
@@ -1452,7 +1491,7 @@ export default function AtlasMapStage({
                         aria-pressed={isActive}
                         onClick={() => onToggleHighlightParty(party.key)}
                         title={model.isFptp || model.mixedMember
-                          ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
+                          ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : `${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                           : model.nationalList
                             ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                             : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}
@@ -1536,7 +1575,7 @@ export default function AtlasMapStage({
                           aria-pressed={isActive}
                           onClick={() => onToggleHighlightParty(party.key)}
                           title={model.isFptp || model.mixedMember
-                            ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
+                            ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                             : model.nationalList
                               ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                               : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}

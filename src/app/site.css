@@ -789,3 +789,48 @@
     font-weight: 700;
   }
 }
+
+/* Party selection ideology chip follows the active light/dark theme. */
+.party-ideology-chip {
+  background-color: var(--site-surface-muted);
+  border: 1px solid var(--site-border);
+  color: var(--site-ink);
+}
+
+[data-theme="dark"] .party-ideology-chip {
+  background-color: var(--site-plate-bg);
+  border-color: var(--site-plate-border);
+  color: #f1f5f9;
+}
+
+/* Theme-aware roster picker option (Parties from other countries). */
+.party-roster-option {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--site-border-strong);
+  background-color: var(--site-surface);
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  color: var(--site-ink);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.party-roster-option:hover {
+  background-color: var(--site-surface-muted);
+  border-color: var(--site-ink-secondary);
+}
+
+.party-roster-option[aria-pressed="true"] {
+  background-color: var(--site-selected-bg);
+  border-color: var(--site-selected-border);
+  box-shadow: inset 3px 0 0 var(--site-selected-accent);
+}
+
+.party-roster-option:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}

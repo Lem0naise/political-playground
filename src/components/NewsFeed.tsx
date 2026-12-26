@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { NewsItem } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
@@ -15,7 +15,6 @@ import '../app/campaign-desk.css';
  * what the reducer decided — mastheads never reshuffle between weeks.
  */
 
-const HEADLINE_TOGGLE_LIMIT = 84;
 const POLLING_ITEM_ID = /^polling-(?:week|trend):\d+:(\d+)$/;
 
 /** Pick the preferred masthead ink when it is readable on its own chip, else a safe fallback. */
@@ -24,14 +23,6 @@ function readableOn(background: string, preferred: string): string {
   const fgLum = relativeLuminance(preferred);
   const ratio = (Math.max(bgLum, fgLum) + 0.05) / (Math.min(bgLum, fgLum) + 0.05);
   return ratio >= 4.5 ? preferred : contrastWithPaperText(background).color;
-}
-
-function storyMetaFor(item: NewsItem): string | null {
-  if (!item.storyTitle) return null;
-  const progress = item.storyWeek !== undefined && item.storyTotalWeeks !== undefined
-    ? `Pt ${item.storyWeek}/${item.storyTotalWeeks}`
-    : '';
-  return [item.storyTitle, progress].filter(Boolean).join(' · ');
 }
 
 function pollingCandidateId(item: NewsItem): number | null {
@@ -76,7 +67,6 @@ interface StoryProps {
 
 function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryProps) {
   const badge = getPriorityBadge(item.priority);
-  const meta = storyMetaFor(item);
   const mapCandidateId = onShowOnMap ? pollingCandidateId(item) : null;
 
   return (
@@ -110,7 +100,6 @@ function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: Stor
           {item.detail}
         </p>
       )}
-      {meta && <p className="desk-story-meta">{meta}</p>}
       {onReviewMerger && (
         <div className="desk-merger-row">
           <button type="button" className="site-btn-action desk-merger-btn" onClick={onReviewMerger}>
@@ -124,16 +113,27 @@ function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: Stor
 
 function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryProps) {
   const [expanded, setExpanded] = useState(false);
+  const [overflowing, setOverflowing] = useState(false);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const detailRef = useRef<HTMLParagraphElement>(null);
 
   const bodyId = useId();
   const badge = getPriorityBadge(item.priority);
-  const meta = storyMetaFor(item);
   const mapCandidateId = onShowOnMap ? pollingCandidateId(item) : null;
-  // A short detail can still be clipped by the single-line preview on narrow
-  // screens, so it stays expandable wherever detail text exists.
-  const canExpand = Boolean(meta)
-    || Boolean(item.detail?.trim())
-    || item.text.length > HEADLINE_TOGGLE_LIMIT;
+  useEffect(() => {
+    if (expanded) return;
+    const measure = () => {
+      const headline = headlineRef.current;
+      const detail = detailRef.current;
+      const headlineClipped = !!headline && headline.scrollHeight > headline.clientHeight + 1;
+      const detailClipped = !!detail && detail.scrollWidth > detail.clientWidth + 1;
+      setOverflowing(headlineClipped || detailClipped);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [expanded, item.text, item.detail, style.style, style.bodyFont, style.headlineFont]);
+  const canExpand = overflowing;
 
   return (
     <article
@@ -159,17 +159,17 @@ function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryP
           )}
         </div>
         <h3
+          ref={headlineRef}
           className={`desk-wire-headline${style.style === 'tabloid' ? ' is-tabloid' : ''}`}
           style={{ fontFamily: style.headlineFont }}
         >
           {item.text}
         </h3>
         {item.detail && (
-          <p className="desk-wire-detail" style={{ fontFamily: style.bodyFont }} title={item.detail}>
+          <p ref={detailRef} className="desk-wire-detail" style={{ fontFamily: style.bodyFont }} title={item.detail}>
             {item.detail}
           </p>
         )}
-        {expanded && meta && <p className="desk-story-meta">{meta}</p>}
         {onReviewMerger && (
           <div className="desk-merger-row">
             <button type="button" className="site-btn-action desk-merger-btn" onClick={onReviewMerger}>

@@ -1655,7 +1655,10 @@
             "pac_mil": -20,
             "auth_ana": 20,
             "rel_sec": 95,
-            "colour": "#06b6d4"
+            "colour": "#06b6d4",
+            "scope": [
+                "Quebec"
+            ]
         },
         {
             "id": 4,

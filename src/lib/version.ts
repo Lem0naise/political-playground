@@ -6,6 +6,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.0.0',
+    date: '2026-12-26',
+    changes: [
+      'Nine new district electoral systems and maps: India Lok Sabha (543 FPTP constituencies), Brazil Chamber of Deputies (513 seats across 27 states), Canada House of Commons (343 ridings FPTP), Indonesia DPR (580 seats across 84 dapil with a 4% national threshold), Mexico Chamber of Deputies (500 seats: 300 district FPTP + 200 national-pool PR), South Korea National Assembly (300 seats: 254 FPTP + 46 semi-linked nationwide PR), South Africa National Assembly (400 seats: 200 regional + 200 compensatory national list seats), Turkey Grand National Assembly (600 seats across 87 districts with a 7% threshold) and Taiwan Legislative Yuan (113 seats: 73 FPTP + 6 indigenous SNTV + 34 Hare/5% party-list).',
+      'Seven new presidential election modes alongside France and the USA: Poland (two-round, 16 voivodeship units), Brazil (two-round, 27 states), Indonesia (two-round with the >50% and ≥20% in 20+ provinces spread rule), Turkey (two-round, 81 provinces), Mexico (single-round plurality, 32 states), South Korea (single-round plurality, 17 regions) and Taiwan (single-round plurality, 22 counties/cities). Each has setup copy, campaign projection, Declaration Night reveal, results and save normalization.',
+      'Presidential elections are person-first and spoiler-free: Declaration Night replaces the winner hero/results with a neutral declaring state until the reveal settles, shows live two-finalist vote bars growing from 0% in French runoffs with a 50% marker, adds a Swing column and second-round voter-flow Sankey below the results, and widens the results/map layout.',
+      'General UI and theme cleanup: light-mode party ideology chips and the cross-country roster picker follow the active theme; the presidential stage is a compact top-two race list with your candidate below when outside the top two; analyst reports sit under the analysed voter bloc; your party is highlighted in bloc support rows; redundant presidential status/meta/hero/result/map/story labels and empty Read more buttons were removed; the decision card “How will you respond?” heading was dropped.',
+      'Added a Ko-fi support link beside the Discord footer link, saved the instant-runoff/Australia House feasibility evaluation, and wired all 20 country verifiers into npm run verify.',
+    ],
+  },
+  {
+    version: '6.1.1',
+    date: '2026-12-26',
+    changes: [
+      'Presidential elections are now person-first: setup cards, campaign stage stats and runoff pairings, sidebar polls/blocs, state/region breakdowns and map labels show the candidate name instead of using the party as the primary identity.',
+      'Declaration Night no longer spoils the result: while a presidential reveal is running, the winner hero and results table/summary hide behind a neutral declaring placeholder and return only when the reveal settles (or is skipped). This applies to both French rounds and the US general/contingent elections.',
+      'Two-candidate French runoff declarations now show live vote bars for both finalists growing from 0% as each region reports, with a 50% marker beside the revealing region map, so the result suspense builds until the final regions land.',
+      'Second-round results now put each finalist’s swing vs round one into the results table and add a voter-flow Sankey showing how first-round voters split between the finalists and abstention; the presidential results layout is wider for the map and results cards.',
+      'General copy and layout cleanup: light-mode party ideology chips and the cross-country roster picker follow the active theme, the presidential stage is a compact top-two race list (with your candidate below when outside the top two), analyst reports sit directly beneath the analysed voter bloc, your party is highlighted in bloc support rows, redundant presidential status/meta/hero/result/map/story labels were removed, empty Read more buttons were removed, and the “How will you respond?” decision heading was dropped.',
+    ],
+  },
+  {
     version: '6.1.0',
     date: '2026-12-26',
     changes: [

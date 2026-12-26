@@ -30,7 +30,14 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
 import {
   finalizePresidentialElection,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
   presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemForResult,
+  presidentialSystemLabel,
   projectPresidentialRegions,
   toPresidentialResultRows,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
@@ -153,6 +160,75 @@ const fixtureBlocStats = (country.blocs ?? []).map((bloc, index) => {
 const fixtureProjection = projectPresidentialRegions('FRANCE', fixtureBlocStats, fixtureRows);
 checkBreakdown('fixture', fixtureProjection, fixtureRows);
 
+// Live Declaration Night race shares start at zero and converge on the
+// national percentages once every weighted region has reported.
+const emptyDeclared = presidentialDeclaredShares(fixtureProjection, [], weights);
+assert(Object.keys(emptyDeclared).length === 0, 'no declared regions should yield no race shares');
+const fixtureRegions = Object.keys(fixtureProjection.leaders);
+const firstRegion = fixtureRegions[0];
+const secondRegion = fixtureRegions[1];
+const oneRegion = presidentialDeclaredShares(fixtureProjection, [firstRegion], weights);
+for (const row of fixtureRows) {
+  const expected = fixtureProjection.shares[firstRegion][String(row.candidateId)];
+  assert(Math.abs(oneRegion[row.candidateId] - expected) < 1e-9,
+    \`single declared region should show \${row.party} at \${expected}%, got \${oneRegion[row.candidateId]}\`);
+}
+const allDeclared = presidentialDeclaredShares(fixtureProjection, fixtureRegions, weights);
+for (const row of fixtureRows) {
+  assert(Math.abs(allDeclared[row.candidateId] - row.percentage) < 0.05,
+    \`fully declared race share for \${row.party} should converge to \${row.percentage}%, got \${allDeclared[row.candidateId]}\`);
+}
+const declaredTwice = presidentialDeclaredShares(
+  fixtureProjection,
+  [firstRegion, firstRegion, secondRegion],
+  weights,
+);
+const declaredOnce = presidentialDeclaredShares(fixtureProjection, [firstRegion, secondRegion], weights);
+for (const row of fixtureRows) {
+  assert(Math.abs(declaredTwice[row.candidateId] - declaredOnce[row.candidateId]) < 1e-12,
+    'duplicate declared region keys must not double-count race shares');
+}
+const fallbackEqual = presidentialDeclaredShares(
+  { shares: { North: { '1': 60, '2': 40 }, South: { '1': 40, '2': 60 } } },
+  ['North', 'South'],
+);
+assert(Math.abs(fallbackEqual[1] - 50) < 1e-9 && Math.abs(fallbackEqual[2] - 50) < 1e-9,
+  'race shares without region weights should average regions equally');
+assert(Object.keys(presidentialDeclaredShares({ shares: {} }, ['missing'])).length === 0,
+  'declared region without shares should be ignored');
+
+// Generic presidential framework: plurality systems and configurable map units.
+assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should map to plurality');
+assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should map to plurality');
+assert(presidentialSystemForCountry('TAIWAN') === 'plurality', 'Taiwan should map to plurality');
+assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should map to two-round');
+assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'Brazil should map to two-round');
+assert(presidentialSystemForResult({ system: 'plurality' }, 'FRANCE') === 'plurality',
+  'saved plurality system should survive normalization');
+assert(presidentialSystemLabel('plurality').includes('Single-round'), 'plurality label should be distinct');
+assert(!presidentialSystemLabel('plurality').includes('Two-round'), 'plurality label must not mention two rounds');
+const nationConfig = {
+  mapKind: 'synthetic',
+  presidentialUnit: 'nation',
+  districts: [{ id: 'a', name: 'Alpha', region: 'North', nation: 'Nation A', blocs: {}, path: 'M0 0Z', label: [0, 0], weight: 1 }],
+  groups: [],
+};
+const nationBreakdown = { leaders: { 'Nation A': 1 }, shares: { 'Nation A': { '1': 100 } } };
+assert(presidentialDistrictUnitKey(nationConfig.districts[0], nationConfig) === 'Nation A',
+  'nation presidential unit should group districts by nation');
+assert(presidentialMapUnitKey(nationConfig.districts[0], nationBreakdown, nationConfig) === 'Nation A',
+  'nation-keyed map unit should resolve against breakdown leaders');
+assert(presidentialMapUnitLabel(nationConfig, 'Nation A') === 'Nation A', 'nation label should return the nation name');
+const districtConfig = { ...nationConfig, presidentialUnit: 'district' };
+const districtBreakdown = { leaders: { a: 1 }, shares: { a: { '1': 100 } } };
+assert(presidentialDistrictUnitKey(districtConfig.districts[0], districtConfig) === 'a',
+  'district presidential unit should use district ids');
+assert(presidentialMapUnitKey(districtConfig.districts[0], districtBreakdown, districtConfig) === 'a',
+  'district-keyed map unit should resolve against breakdown leaders');
+assert(presidentialMapUnitLabel(districtConfig, 'a') === 'Alpha', 'district label should use district display name');
+assert(presidentialMapUnitKey(nationConfig.districts[0], districtBreakdown, nationConfig) === undefined,
+  'nation-keyed districts should not match a district-keyed breakdown');
+
 // 2. Seeded realistic finalize: the first-round campaign projection matches the
 //    finalized snapshot, and a runoff sample also carries a valid regional layer.
 let sawRunoff = false;
@@ -218,6 +294,20 @@ for (const seed of [1, 42, 98765]) {
     assert(finalized.winnerId === secondSorted[0].candidateId,
       \`seed \${seed}: runoff winner should be the national runoff leader\`);
     assert(finalized.finalistIds?.length === 2, \`seed \${seed}: runoff should record two finalists\`);
+    const transfers = finalized.secondRound.transfers;
+    assert(Array.isArray(transfers) && transfers.length > 0, \`seed \${seed}: runoff transfers are missing\`);
+    const finalists = new Set(finalized.finalistIds);
+    const candidateIds = new Set(candidates.map(candidate => candidate.id));
+    assert(transfers.every(entry => entry.count > 0
+      && (entry.fromCandidateId === null || candidateIds.has(entry.fromCandidateId))
+      && (entry.toCandidateId === null || finalists.has(entry.toCandidateId))),
+      \`seed \${seed}: runoff transfers reference invalid candidates\`);
+    const totalFlow = transfers.reduce((sum, entry) => sum + entry.count, 0);
+    assert(totalFlow === data[0].length,
+      \`seed \${seed}: runoff transfers should cover every voter (got \${totalFlow}, expected \${data[0].length})\`);
+    assert(transfers.some(entry => entry.fromCandidateId !== null && !finalists.has(entry.fromCandidateId)
+      && entry.toCandidateId !== null),
+      \`seed \${seed}: eliminated first-round voters should flow into a runoff finalist\`);
   }
 }
 assert(sawRunoff, 'expected at least one seeded sample to reach the two-round runoff');
@@ -225,6 +315,8 @@ assert(sawRunoff, 'expected at least one seeded sample to reach the two-round ru
 console.log('Presidential regional projection verification');
 console.log('  Fixture: local bloc mix yields distinct regional leaders/profiles, shares total 100');
 console.log('  Weighted regional aggregation matches national vote shares');
+console.log('  Live race bars: empty start, declared-region shares, weighted convergence, duplicate/missing guards');
+console.log('  Framework: plurality system mapping/labels and district/nation presidential map units');
 console.log('  Seeded French finalize: campaign helper matches snapshot; runoff regions valid; national vote elects winner');
 console.log('Assertions passed.');
 `;

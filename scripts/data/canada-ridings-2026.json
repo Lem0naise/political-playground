@@ -1,0 +1,2082 @@
+{
+  "source": "Elections Canada, Canada's Federal Electoral Districts (343 list, names as of 16 September 2026 after Bill C-25) and 45th General Election official results table 11 (electors, 28 April 2025).",
+  "representationOrder": "2023 Representation Order (proclaimed 22 September 2023; in effect for the 45th general election, 28 April 2025)",
+  "namesAsOf": "2026-09-16",
+  "totalSeats": 343,
+  "majority": 172,
+  "apportionment": {
+    "Newfoundland and Labrador": 7,
+    "Prince Edward Island": 4,
+    "Nova Scotia": 11,
+    "New Brunswick": 10,
+    "Quebec": 78,
+    "Ontario": 122,
+    "Manitoba": 14,
+    "Saskatchewan": 14,
+    "Alberta": 37,
+    "British Columbia": 43,
+    "Yukon": 1,
+    "Northwest Territories": 1,
+    "Nunavut": 1
+  },
+  "ridings": [
+    {
+      "code": "10001",
+      "name": "Avalon",
+      "region": "Newfoundland and Labrador",
+      "electors": 70859
+    },
+    {
+      "code": "10002",
+      "name": "Cape Spear—Mount Pearl—Paradise",
+      "region": "Newfoundland and Labrador",
+      "electors": 69828
+    },
+    {
+      "code": "10003",
+      "name": "Coast of Bays—Central—Notre Dame",
+      "region": "Newfoundland and Labrador",
+      "electors": 64095
+    },
+    {
+      "code": "10004",
+      "name": "Labrador",
+      "region": "Newfoundland and Labrador",
+      "electors": 20027
+    },
+    {
+      "code": "10005",
+      "name": "Long Range Mountains",
+      "region": "Newfoundland and Labrador",
+      "electors": 71680
+    },
+    {
+      "code": "10006",
+      "name": "St. John's East",
+      "region": "Newfoundland and Labrador",
+      "electors": 66394
+    },
+    {
+      "code": "10007",
+      "name": "The Eastern Peninsulas",
+      "region": "Newfoundland and Labrador",
+      "electors": 64709
+    },
+    {
+      "code": "11001",
+      "name": "Cardigan",
+      "region": "Prince Edward Island",
+      "electors": 32251
+    },
+    {
+      "code": "11002",
+      "name": "Charlottetown",
+      "region": "Prince Edward Island",
+      "electors": 28003
+    },
+    {
+      "code": "11003",
+      "name": "Egmont",
+      "region": "Prince Edward Island",
+      "electors": 31387
+    },
+    {
+      "code": "11004",
+      "name": "Malpeque",
+      "region": "Prince Edward Island",
+      "electors": 33088
+    },
+    {
+      "code": "12001",
+      "name": "Acadie—Annapolis",
+      "region": "Nova Scotia",
+      "electors": 67446
+    },
+    {
+      "code": "12002",
+      "name": "Cape Breton—Canso—Antigonish",
+      "region": "Nova Scotia",
+      "electors": 64665
+    },
+    {
+      "code": "12003",
+      "name": "Central Nova",
+      "region": "Nova Scotia",
+      "electors": 67801
+    },
+    {
+      "code": "12004",
+      "name": "Cumberland—Colchester",
+      "region": "Nova Scotia",
+      "electors": 70762
+    },
+    {
+      "code": "12005",
+      "name": "Dartmouth—Cole Harbour",
+      "region": "Nova Scotia",
+      "electors": 83877
+    },
+    {
+      "code": "12006",
+      "name": "Halifax",
+      "region": "Nova Scotia",
+      "electors": 72377
+    },
+    {
+      "code": "12007",
+      "name": "Halifax West—Peggy's Cove",
+      "region": "Nova Scotia",
+      "electors": 76003
+    },
+    {
+      "code": "12008",
+      "name": "Kings—Hants",
+      "region": "Nova Scotia",
+      "electors": 82243
+    },
+    {
+      "code": "12009",
+      "name": "Sackville—Bedford—Preston",
+      "region": "Nova Scotia",
+      "electors": 80508
+    },
+    {
+      "code": "12010",
+      "name": "South Shore—St. Margarets",
+      "region": "Nova Scotia",
+      "electors": 70712
+    },
+    {
+      "code": "12011",
+      "name": "Sydney—Glace Bay",
+      "region": "Nova Scotia",
+      "electors": 68679
+    },
+    {
+      "code": "13001",
+      "name": "Acadie—Bathurst",
+      "region": "New Brunswick",
+      "electors": 69444
+    },
+    {
+      "code": "13002",
+      "name": "Beauséjour",
+      "region": "New Brunswick",
+      "electors": 77871
+    },
+    {
+      "code": "13003",
+      "name": "Fredericton—Oromocto",
+      "region": "New Brunswick",
+      "electors": 66852
+    },
+    {
+      "code": "13004",
+      "name": "Fundy Royal",
+      "region": "New Brunswick",
+      "electors": 63195
+    },
+    {
+      "code": "13005",
+      "name": "Madawaska—Restigouche",
+      "region": "New Brunswick",
+      "electors": 59312
+    },
+    {
+      "code": "13006",
+      "name": "Miramichi—Grand Lake",
+      "region": "New Brunswick",
+      "electors": 52312
+    },
+    {
+      "code": "13007",
+      "name": "Moncton—Dieppe",
+      "region": "New Brunswick",
+      "electors": 68246
+    },
+    {
+      "code": "13008",
+      "name": "Saint John—Kennebecasis",
+      "region": "New Brunswick",
+      "electors": 65035
+    },
+    {
+      "code": "13009",
+      "name": "New Brunswick Southwest",
+      "region": "New Brunswick",
+      "electors": 68013
+    },
+    {
+      "code": "13010",
+      "name": "Tobique—Mactaquac",
+      "region": "New Brunswick",
+      "electors": 54064
+    },
+    {
+      "code": "24001",
+      "name": "Abitibi—Baie-James—Nunavik—Eeyou",
+      "region": "Quebec",
+      "electors": 66061
+    },
+    {
+      "code": "24002",
+      "name": "Abitibi—Témiscamingue",
+      "region": "Quebec",
+      "electors": 82144
+    },
+    {
+      "code": "24003",
+      "name": "Ahuntsic-Cartierville",
+      "region": "Quebec",
+      "electors": 76573
+    },
+    {
+      "code": "24004",
+      "name": "Alfred-Pellan",
+      "region": "Quebec",
+      "electors": 88300
+    },
+    {
+      "code": "24005",
+      "name": "Argenteuil—Papineau—Des Collines",
+      "region": "Quebec",
+      "electors": 92957
+    },
+    {
+      "code": "24006",
+      "name": "Beauce",
+      "region": "Quebec",
+      "electors": 89069
+    },
+    {
+      "code": "24007",
+      "name": "Vallée-du-Haut-Saint-Laurent",
+      "region": "Quebec",
+      "electors": 103422
+    },
+    {
+      "code": "24008",
+      "name": "Beauport—Limoilou",
+      "region": "Quebec",
+      "electors": 90513
+    },
+    {
+      "code": "24009",
+      "name": "Bécancour—Nicolet—Saurel—Alnôbak",
+      "region": "Quebec",
+      "electors": 82292
+    },
+    {
+      "code": "24010",
+      "name": "Bellechasse—Les Etchemins—Lévis",
+      "region": "Quebec",
+      "electors": 91884
+    },
+    {
+      "code": "24011",
+      "name": "Beloeil—Chambly",
+      "region": "Quebec",
+      "electors": 91379
+    },
+    {
+      "code": "24012",
+      "name": "Berthier—Maskinongé",
+      "region": "Quebec",
+      "electors": 92625
+    },
+    {
+      "code": "24013",
+      "name": "Bourassa",
+      "region": "Quebec",
+      "electors": 65762
+    },
+    {
+      "code": "24014",
+      "name": "Brome—Missisquoi",
+      "region": "Quebec",
+      "electors": 100653
+    },
+    {
+      "code": "24015",
+      "name": "Brossard—Saint-Lambert",
+      "region": "Quebec",
+      "electors": 87028
+    },
+    {
+      "code": "24016",
+      "name": "Charlesbourg—Haute-Saint-Charles",
+      "region": "Quebec",
+      "electors": 90724
+    },
+    {
+      "code": "24017",
+      "name": "Châteauguay—Les Jardins-de-Napierville",
+      "region": "Quebec",
+      "electors": 91599
+    },
+    {
+      "code": "24018",
+      "name": "Chicoutimi—Le Fjord",
+      "region": "Quebec",
+      "electors": 75229
+    },
+    {
+      "code": "24019",
+      "name": "Compton—Stanstead",
+      "region": "Quebec",
+      "electors": 92790
+    },
+    {
+      "code": "24020",
+      "name": "Côte-du-Sud—Rivière-du-Loup—Kataskomiq—Témiscouata",
+      "region": "Quebec",
+      "electors": 95882
+    },
+    {
+      "code": "24021",
+      "name": "Côte-Nord—Kawawachikamach—Nitassinan",
+      "region": "Quebec",
+      "electors": 71289
+    },
+    {
+      "code": "24022",
+      "name": "Dorval—Lachine—LaSalle",
+      "region": "Quebec",
+      "electors": 80468
+    },
+    {
+      "code": "24023",
+      "name": "Drummond",
+      "region": "Quebec",
+      "electors": 88171
+    },
+    {
+      "code": "24024",
+      "name": "Gaspésie—Les Îles-de-la-Madeleine—Listuguj",
+      "region": "Quebec",
+      "electors": 95760
+    },
+    {
+      "code": "24025",
+      "name": "Gatineau",
+      "region": "Quebec",
+      "electors": 85183
+    },
+    {
+      "code": "24026",
+      "name": "Hochelaga—Rosemont-Est",
+      "region": "Quebec",
+      "electors": 79314
+    },
+    {
+      "code": "24027",
+      "name": "Honoré-Mercier",
+      "region": "Quebec",
+      "electors": 77770
+    },
+    {
+      "code": "24028",
+      "name": "Hull—Aylmer",
+      "region": "Quebec",
+      "electors": 74942
+    },
+    {
+      "code": "24029",
+      "name": "Joliette—Manawan",
+      "region": "Quebec",
+      "electors": 89829
+    },
+    {
+      "code": "24030",
+      "name": "Jonquière—Hébertville—Pays-des-Bleuets",
+      "region": "Quebec",
+      "electors": 75860
+    },
+    {
+      "code": "24031",
+      "name": "La Pointe-de-l'Île",
+      "region": "Quebec",
+      "electors": 83342
+    },
+    {
+      "code": "24032",
+      "name": "La Prairie—Atateken",
+      "region": "Quebec",
+      "electors": 92660
+    },
+    {
+      "code": "24033",
+      "name": "Lac-Saint-Jean",
+      "region": "Quebec",
+      "electors": 75686
+    },
+    {
+      "code": "24034",
+      "name": "Lac-Saint-Louis",
+      "region": "Quebec",
+      "electors": 86164
+    },
+    {
+      "code": "24035",
+      "name": "LaSalle—Émard—Verdun",
+      "region": "Quebec",
+      "electors": 82042
+    },
+    {
+      "code": "24036",
+      "name": "Laurentides—Labelle",
+      "region": "Quebec",
+      "electors": 82215
+    },
+    {
+      "code": "24037",
+      "name": "Laurier—Sainte-Marie",
+      "region": "Quebec",
+      "electors": 82797
+    },
+    {
+      "code": "24038",
+      "name": "Laval—Les Îles",
+      "region": "Quebec",
+      "electors": 87010
+    },
+    {
+      "code": "24039",
+      "name": "Les Pays-d'en-Haut",
+      "region": "Quebec",
+      "electors": 95508
+    },
+    {
+      "code": "24040",
+      "name": "Lévis—Lotbinière",
+      "region": "Quebec",
+      "electors": 92237
+    },
+    {
+      "code": "24041",
+      "name": "Longueuil—Charles-LeMoyne—Greenfield Park",
+      "region": "Quebec",
+      "electors": 81931
+    },
+    {
+      "code": "24042",
+      "name": "Longueuil—Saint-Hubert",
+      "region": "Quebec",
+      "electors": 86591
+    },
+    {
+      "code": "24043",
+      "name": "Louis-Hébert",
+      "region": "Quebec",
+      "electors": 79695
+    },
+    {
+      "code": "24044",
+      "name": "Louis-Saint-Laurent—Akiawenhrahk",
+      "region": "Quebec",
+      "electors": 91866
+    },
+    {
+      "code": "24045",
+      "name": "Marc-Aurèle-Fortin",
+      "region": "Quebec",
+      "electors": 83139
+    },
+    {
+      "code": "24046",
+      "name": "Mégantic—L'Érable—Lotbinière",
+      "region": "Quebec",
+      "electors": 84972
+    },
+    {
+      "code": "24047",
+      "name": "Mirabel",
+      "region": "Quebec",
+      "electors": 82613
+    },
+    {
+      "code": "24048",
+      "name": "Mount Royal",
+      "region": "Quebec",
+      "electors": 77303
+    },
+    {
+      "code": "24049",
+      "name": "Mont-Saint-Bruno—L'Acadie",
+      "region": "Quebec",
+      "electors": 88845
+    },
+    {
+      "code": "24050",
+      "name": "Montcalm",
+      "region": "Quebec",
+      "electors": 93551
+    },
+    {
+      "code": "24051",
+      "name": "Montmorency—Charlevoix",
+      "region": "Quebec",
+      "electors": 83455
+    },
+    {
+      "code": "24052",
+      "name": "Notre-Dame-de-Grâce—Westmount",
+      "region": "Quebec",
+      "electors": 80279
+    },
+    {
+      "code": "24053",
+      "name": "Outremont",
+      "region": "Quebec",
+      "electors": 76592
+    },
+    {
+      "code": "24054",
+      "name": "Papineau",
+      "region": "Quebec",
+      "electors": 72069
+    },
+    {
+      "code": "24055",
+      "name": "Pierre-Boucher—Les Patriotes—Verchères",
+      "region": "Quebec",
+      "electors": 82835
+    },
+    {
+      "code": "24056",
+      "name": "Pierrefonds—Dollard",
+      "region": "Quebec",
+      "electors": 83229
+    },
+    {
+      "code": "24057",
+      "name": "Pontiac—Kitigan Zibi",
+      "region": "Quebec",
+      "electors": 85977
+    },
+    {
+      "code": "24058",
+      "name": "Saint-Augustin—Portneuf—Jacques-Cartier",
+      "region": "Quebec",
+      "electors": 88570
+    },
+    {
+      "code": "24059",
+      "name": "Québec Centre",
+      "region": "Quebec",
+      "electors": 82857
+    },
+    {
+      "code": "24060",
+      "name": "Repentigny",
+      "region": "Quebec",
+      "electors": 89929
+    },
+    {
+      "code": "24061",
+      "name": "Richmond—Arthabaska—des-Sources",
+      "region": "Quebec",
+      "electors": 90756
+    },
+    {
+      "code": "24062",
+      "name": "Rimouski-Neigette—Mitis—Matapédia—Les Basques",
+      "region": "Quebec",
+      "electors": 84254
+    },
+    {
+      "code": "24063",
+      "name": "Rivière-des-Mille-Îles",
+      "region": "Quebec",
+      "electors": 84606
+    },
+    {
+      "code": "24064",
+      "name": "Rivière-du-Nord",
+      "region": "Quebec",
+      "electors": 93725
+    },
+    {
+      "code": "24065",
+      "name": "Rosemont—La Petite-Patrie",
+      "region": "Quebec",
+      "electors": 83229
+    },
+    {
+      "code": "24066",
+      "name": "Saint-Hyacinthe—Bagot—Acton",
+      "region": "Quebec",
+      "electors": 84618
+    },
+    {
+      "code": "24067",
+      "name": "Saint-Jean",
+      "region": "Quebec",
+      "electors": 93678
+    },
+    {
+      "code": "24068",
+      "name": "Saint-Laurent",
+      "region": "Quebec",
+      "electors": 74250
+    },
+    {
+      "code": "24069",
+      "name": "Saint-Léonard—Saint-Michel",
+      "region": "Quebec",
+      "electors": 72428
+    },
+    {
+      "code": "24070",
+      "name": "Saint-Maurice—Champlain",
+      "region": "Quebec",
+      "electors": 96348
+    },
+    {
+      "code": "24071",
+      "name": "Shefford",
+      "region": "Quebec",
+      "electors": 96387
+    },
+    {
+      "code": "24072",
+      "name": "Sherbrooke",
+      "region": "Quebec",
+      "electors": 91260
+    },
+    {
+      "code": "24073",
+      "name": "Terrebonne",
+      "region": "Quebec",
+      "electors": 89966
+    },
+    {
+      "code": "24074",
+      "name": "Thérèse-De Blainville",
+      "region": "Quebec",
+      "electors": 90085
+    },
+    {
+      "code": "24075",
+      "name": "Trois-Rivières",
+      "region": "Quebec",
+      "electors": 91717
+    },
+    {
+      "code": "24076",
+      "name": "Vaudreuil",
+      "region": "Quebec",
+      "electors": 95475
+    },
+    {
+      "code": "24077",
+      "name": "Ville-Marie—Le Sud-Ouest—Île-des-Sœurs",
+      "region": "Quebec",
+      "electors": 82037
+    },
+    {
+      "code": "24078",
+      "name": "Vimy",
+      "region": "Quebec",
+      "electors": 84434
+    },
+    {
+      "code": "35001",
+      "name": "Ajax",
+      "region": "Ontario",
+      "electors": 98246
+    },
+    {
+      "code": "35002",
+      "name": "Algonquin—Renfrew—Pembroke",
+      "region": "Ontario",
+      "electors": 93133
+    },
+    {
+      "code": "35003",
+      "name": "Aurora—Oak Ridges—Richmond Hill",
+      "region": "Ontario",
+      "electors": 90016
+    },
+    {
+      "code": "35004",
+      "name": "Barrie South—Innisfil",
+      "region": "Ontario",
+      "electors": 99737
+    },
+    {
+      "code": "35005",
+      "name": "Barrie—Springwater—Oro-Medonte",
+      "region": "Ontario",
+      "electors": 93580
+    },
+    {
+      "code": "35006",
+      "name": "Bay of Quinte",
+      "region": "Ontario",
+      "electors": 94044
+    },
+    {
+      "code": "35007",
+      "name": "Beaches—East York",
+      "region": "Ontario",
+      "electors": 82102
+    },
+    {
+      "code": "35008",
+      "name": "Bowmanville—Oshawa North",
+      "region": "Ontario",
+      "electors": 102318
+    },
+    {
+      "code": "35009",
+      "name": "Brampton Centre",
+      "region": "Ontario",
+      "electors": 67013
+    },
+    {
+      "code": "35010",
+      "name": "Brampton—Chinguacousy Park",
+      "region": "Ontario",
+      "electors": 70674
+    },
+    {
+      "code": "35011",
+      "name": "Brampton East",
+      "region": "Ontario",
+      "electors": 75257
+    },
+    {
+      "code": "35012",
+      "name": "Brampton North—Caledon",
+      "region": "Ontario",
+      "electors": 70012
+    },
+    {
+      "code": "35013",
+      "name": "Brampton South",
+      "region": "Ontario",
+      "electors": 69038
+    },
+    {
+      "code": "35014",
+      "name": "Brampton West",
+      "region": "Ontario",
+      "electors": 66711
+    },
+    {
+      "code": "35015",
+      "name": "Brantford—Brant South",
+      "region": "Ontario",
+      "electors": 103074
+    },
+    {
+      "code": "35016",
+      "name": "Bruce—Grey—Owen Sound",
+      "region": "Ontario",
+      "electors": 96300
+    },
+    {
+      "code": "35017",
+      "name": "Burlington",
+      "region": "Ontario",
+      "electors": 102695
+    },
+    {
+      "code": "35018",
+      "name": "Burlington North—Milton West",
+      "region": "Ontario",
+      "electors": 95825
+    },
+    {
+      "code": "35019",
+      "name": "Cambridge",
+      "region": "Ontario",
+      "electors": 94289
+    },
+    {
+      "code": "35020",
+      "name": "Carleton",
+      "region": "Ontario",
+      "electors": 106504
+    },
+    {
+      "code": "35021",
+      "name": "Chatham-Kent—Leamington",
+      "region": "Ontario",
+      "electors": 107156
+    },
+    {
+      "code": "35022",
+      "name": "Davenport",
+      "region": "Ontario",
+      "electors": 93839
+    },
+    {
+      "code": "35023",
+      "name": "Don Valley North",
+      "region": "Ontario",
+      "electors": 77608
+    },
+    {
+      "code": "35024",
+      "name": "Don Valley West",
+      "region": "Ontario",
+      "electors": 86895
+    },
+    {
+      "code": "35025",
+      "name": "Dufferin—Caledon",
+      "region": "Ontario",
+      "electors": 99794
+    },
+    {
+      "code": "35026",
+      "name": "Eglinton—Lawrence",
+      "region": "Ontario",
+      "electors": 86901
+    },
+    {
+      "code": "35027",
+      "name": "Elgin—St. Thomas—London South",
+      "region": "Ontario",
+      "electors": 95033
+    },
+    {
+      "code": "35028",
+      "name": "Essex",
+      "region": "Ontario",
+      "electors": 110489
+    },
+    {
+      "code": "35029",
+      "name": "Etobicoke Centre",
+      "region": "Ontario",
+      "electors": 98795
+    },
+    {
+      "code": "35030",
+      "name": "Etobicoke—Lakeshore",
+      "region": "Ontario",
+      "electors": 93945
+    },
+    {
+      "code": "35031",
+      "name": "Etobicoke North",
+      "region": "Ontario",
+      "electors": 76238
+    },
+    {
+      "code": "35032",
+      "name": "Flamborough—Glanbrook—Brant North",
+      "region": "Ontario",
+      "electors": 87881
+    },
+    {
+      "code": "35033",
+      "name": "Guelph",
+      "region": "Ontario",
+      "electors": 92031
+    },
+    {
+      "code": "35034",
+      "name": "Haldimand—Norfolk",
+      "region": "Ontario",
+      "electors": 99764
+    },
+    {
+      "code": "35035",
+      "name": "Haliburton—Kawartha Lakes",
+      "region": "Ontario",
+      "electors": 104455
+    },
+    {
+      "code": "35036",
+      "name": "Hamilton Centre",
+      "region": "Ontario",
+      "electors": 92179
+    },
+    {
+      "code": "35037",
+      "name": "Hamilton East—Stoney Creek",
+      "region": "Ontario",
+      "electors": 98661
+    },
+    {
+      "code": "35038",
+      "name": "Hamilton Mountain",
+      "region": "Ontario",
+      "electors": 89205
+    },
+    {
+      "code": "35039",
+      "name": "Hamilton West—Ancaster—Dundas",
+      "region": "Ontario",
+      "electors": 94542
+    },
+    {
+      "code": "35040",
+      "name": "Hastings—Lennox and Addington—Tyendinaga",
+      "region": "Ontario",
+      "electors": 93716
+    },
+    {
+      "code": "35041",
+      "name": "Humber River—Black Creek",
+      "region": "Ontario",
+      "electors": 70557
+    },
+    {
+      "code": "35042",
+      "name": "Huron—Bruce",
+      "region": "Ontario",
+      "electors": 92420
+    },
+    {
+      "code": "35043",
+      "name": "Kanata",
+      "region": "Ontario",
+      "electors": 95641
+    },
+    {
+      "code": "35044",
+      "name": "Kapuskasing—Timmins—Mushkegowuk",
+      "region": "Ontario",
+      "electors": 76004
+    },
+    {
+      "code": "35045",
+      "name": "Kenora—Kiiwetinoong",
+      "region": "Ontario",
+      "electors": 45420
+    },
+    {
+      "code": "35046",
+      "name": "Kingston and the Islands",
+      "region": "Ontario",
+      "electors": 108014
+    },
+    {
+      "code": "35047",
+      "name": "King—Vaughan",
+      "region": "Ontario",
+      "electors": 96019
+    },
+    {
+      "code": "35048",
+      "name": "Kitchener Centre",
+      "region": "Ontario",
+      "electors": 86447
+    },
+    {
+      "code": "35049",
+      "name": "Kitchener—Conestoga",
+      "region": "Ontario",
+      "electors": 84469
+    },
+    {
+      "code": "35050",
+      "name": "Kitchener South—Hespeler",
+      "region": "Ontario",
+      "electors": 86781
+    },
+    {
+      "code": "35051",
+      "name": "Lanark—Frontenac",
+      "region": "Ontario",
+      "electors": 89989
+    },
+    {
+      "code": "35052",
+      "name": "Leeds—Grenville—Thousand Islands—Rideau Lakes",
+      "region": "Ontario",
+      "electors": 91042
+    },
+    {
+      "code": "35053",
+      "name": "London Centre",
+      "region": "Ontario",
+      "electors": 89727
+    },
+    {
+      "code": "35054",
+      "name": "London—Fanshawe",
+      "region": "Ontario",
+      "electors": 93354
+    },
+    {
+      "code": "35055",
+      "name": "London West",
+      "region": "Ontario",
+      "electors": 86827
+    },
+    {
+      "code": "35056",
+      "name": "Markham—Stouffville",
+      "region": "Ontario",
+      "electors": 89529
+    },
+    {
+      "code": "35057",
+      "name": "Markham—Thornhill",
+      "region": "Ontario",
+      "electors": 79714
+    },
+    {
+      "code": "35058",
+      "name": "Markham—Unionville",
+      "region": "Ontario",
+      "electors": 84154
+    },
+    {
+      "code": "35059",
+      "name": "Middlesex—London",
+      "region": "Ontario",
+      "electors": 95239
+    },
+    {
+      "code": "35060",
+      "name": "Milton East—Halton Hills South",
+      "region": "Ontario",
+      "electors": 90990
+    },
+    {
+      "code": "35061",
+      "name": "Mississauga Centre",
+      "region": "Ontario",
+      "electors": 88592
+    },
+    {
+      "code": "35062",
+      "name": "Mississauga East—Cooksville",
+      "region": "Ontario",
+      "electors": 86223
+    },
+    {
+      "code": "35063",
+      "name": "Mississauga—Erin Mills",
+      "region": "Ontario",
+      "electors": 90543
+    },
+    {
+      "code": "35064",
+      "name": "Mississauga—Lakeshore",
+      "region": "Ontario",
+      "electors": 95220
+    },
+    {
+      "code": "35065",
+      "name": "Mississauga—Malton",
+      "region": "Ontario",
+      "electors": 81871
+    },
+    {
+      "code": "35066",
+      "name": "Mississauga—Streetsville",
+      "region": "Ontario",
+      "electors": 87180
+    },
+    {
+      "code": "35067",
+      "name": "Nepean",
+      "region": "Ontario",
+      "electors": 94129
+    },
+    {
+      "code": "35068",
+      "name": "Newmarket—Aurora",
+      "region": "Ontario",
+      "electors": 88805
+    },
+    {
+      "code": "35069",
+      "name": "York—South Simcoe",
+      "region": "Ontario",
+      "electors": 97255
+    },
+    {
+      "code": "35070",
+      "name": "Niagara Falls—Niagara-on-the-Lake",
+      "region": "Ontario",
+      "electors": 91058
+    },
+    {
+      "code": "35071",
+      "name": "Niagara South",
+      "region": "Ontario",
+      "electors": 113955
+    },
+    {
+      "code": "35072",
+      "name": "Niagara West",
+      "region": "Ontario",
+      "electors": 93414
+    },
+    {
+      "code": "35073",
+      "name": "Nipissing—Timiskaming",
+      "region": "Ontario",
+      "electors": 84973
+    },
+    {
+      "code": "35074",
+      "name": "Northumberland—Clarke",
+      "region": "Ontario",
+      "electors": 95368
+    },
+    {
+      "code": "35075",
+      "name": "Oakville East",
+      "region": "Ontario",
+      "electors": 83892
+    },
+    {
+      "code": "35076",
+      "name": "Oakville West",
+      "region": "Ontario",
+      "electors": 81132
+    },
+    {
+      "code": "35077",
+      "name": "Orléans",
+      "region": "Ontario",
+      "electors": 103193
+    },
+    {
+      "code": "35078",
+      "name": "Oshawa",
+      "region": "Ontario",
+      "electors": 104837
+    },
+    {
+      "code": "35079",
+      "name": "Ottawa Centre",
+      "region": "Ontario",
+      "electors": 105823
+    },
+    {
+      "code": "35080",
+      "name": "Ottawa South",
+      "region": "Ontario",
+      "electors": 96956
+    },
+    {
+      "code": "35081",
+      "name": "Ottawa—Vanier—Gloucester",
+      "region": "Ontario",
+      "electors": 99345
+    },
+    {
+      "code": "35082",
+      "name": "Ottawa West—Nepean",
+      "region": "Ontario",
+      "electors": 95412
+    },
+    {
+      "code": "35083",
+      "name": "Oxford",
+      "region": "Ontario",
+      "electors": 100501
+    },
+    {
+      "code": "35084",
+      "name": "Parry Sound—Muskoka",
+      "region": "Ontario",
+      "electors": 91006
+    },
+    {
+      "code": "35085",
+      "name": "Perth—Wellington",
+      "region": "Ontario",
+      "electors": 90478
+    },
+    {
+      "code": "35086",
+      "name": "Peterborough",
+      "region": "Ontario",
+      "electors": 107119
+    },
+    {
+      "code": "35087",
+      "name": "Pickering—Brooklin",
+      "region": "Ontario",
+      "electors": 101706
+    },
+    {
+      "code": "35088",
+      "name": "Prescott—Russell—Cumberland",
+      "region": "Ontario",
+      "electors": 94910
+    },
+    {
+      "code": "35089",
+      "name": "Richmond Hill South",
+      "region": "Ontario",
+      "electors": 93862
+    },
+    {
+      "code": "35090",
+      "name": "Sarnia—Lambton—Bkejwanong",
+      "region": "Ontario",
+      "electors": 107133
+    },
+    {
+      "code": "35091",
+      "name": "Sault Ste. Marie—Algoma",
+      "region": "Ontario",
+      "electors": 96688
+    },
+    {
+      "code": "35092",
+      "name": "Scarborough—Agincourt",
+      "region": "Ontario",
+      "electors": 84229
+    },
+    {
+      "code": "35093",
+      "name": "Scarborough Centre—Don Valley East",
+      "region": "Ontario",
+      "electors": 78512
+    },
+    {
+      "code": "35094",
+      "name": "Scarborough—Guildwood—Rouge Park",
+      "region": "Ontario",
+      "electors": 84845
+    },
+    {
+      "code": "35095",
+      "name": "Scarborough North",
+      "region": "Ontario",
+      "electors": 78591
+    },
+    {
+      "code": "35096",
+      "name": "Scarborough Southwest",
+      "region": "Ontario",
+      "electors": 86452
+    },
+    {
+      "code": "35097",
+      "name": "Scarborough—Woburn",
+      "region": "Ontario",
+      "electors": 71167
+    },
+    {
+      "code": "35098",
+      "name": "Simcoe—Grey",
+      "region": "Ontario",
+      "electors": 95606
+    },
+    {
+      "code": "35099",
+      "name": "Simcoe North",
+      "region": "Ontario",
+      "electors": 97780
+    },
+    {
+      "code": "35100",
+      "name": "Spadina—Harbourfront",
+      "region": "Ontario",
+      "electors": 82164
+    },
+    {
+      "code": "35101",
+      "name": "St. Catharines",
+      "region": "Ontario",
+      "electors": 97096
+    },
+    {
+      "code": "35102",
+      "name": "Stormont—Dundas—Glengarry",
+      "region": "Ontario",
+      "electors": 97432
+    },
+    {
+      "code": "35103",
+      "name": "Sudbury",
+      "region": "Ontario",
+      "electors": 88956
+    },
+    {
+      "code": "35104",
+      "name": "Sudbury East—Manitoulin—Nickel Belt",
+      "region": "Ontario",
+      "electors": 86550
+    },
+    {
+      "code": "35105",
+      "name": "Taiaiako'n—Parkdale—High Park",
+      "region": "Ontario",
+      "electors": 92829
+    },
+    {
+      "code": "35106",
+      "name": "Thornhill",
+      "region": "Ontario",
+      "electors": 98136
+    },
+    {
+      "code": "35107",
+      "name": "Thunder Bay—Rainy River",
+      "region": "Ontario",
+      "electors": 65953
+    },
+    {
+      "code": "35108",
+      "name": "Thunder Bay—Superior North",
+      "region": "Ontario",
+      "electors": 67546
+    },
+    {
+      "code": "35109",
+      "name": "Toronto Centre",
+      "region": "Ontario",
+      "electors": 92863
+    },
+    {
+      "code": "35110",
+      "name": "Toronto—Danforth",
+      "region": "Ontario",
+      "electors": 82673
+    },
+    {
+      "code": "35111",
+      "name": "Toronto—St. Paul's",
+      "region": "Ontario",
+      "electors": 97650
+    },
+    {
+      "code": "35112",
+      "name": "University—Rosedale",
+      "region": "Ontario",
+      "electors": 95884
+    },
+    {
+      "code": "35113",
+      "name": "Vaughan—Woodbridge",
+      "region": "Ontario",
+      "electors": 95716
+    },
+    {
+      "code": "35114",
+      "name": "Waterloo",
+      "region": "Ontario",
+      "electors": 87283
+    },
+    {
+      "code": "35115",
+      "name": "Wellington—Halton Hills North",
+      "region": "Ontario",
+      "electors": 88161
+    },
+    {
+      "code": "35116",
+      "name": "Whitby",
+      "region": "Ontario",
+      "electors": 94712
+    },
+    {
+      "code": "35117",
+      "name": "Willowdale",
+      "region": "Ontario",
+      "electors": 79526
+    },
+    {
+      "code": "35118",
+      "name": "Windsor—Tecumseh—Lakeshore",
+      "region": "Ontario",
+      "electors": 106151
+    },
+    {
+      "code": "35119",
+      "name": "Windsor West",
+      "region": "Ontario",
+      "electors": 95075
+    },
+    {
+      "code": "35120",
+      "name": "North York",
+      "region": "Ontario",
+      "electors": 75704
+    },
+    {
+      "code": "35121",
+      "name": "York—Durham",
+      "region": "Ontario",
+      "electors": 100468
+    },
+    {
+      "code": "35122",
+      "name": "York South—Weston—Etobicoke",
+      "region": "Ontario",
+      "electors": 78311
+    },
+    {
+      "code": "46001",
+      "name": "Brandon—Souris",
+      "region": "Manitoba",
+      "electors": 67504
+    },
+    {
+      "code": "46002",
+      "name": "Churchill—Keewatinook Aski",
+      "region": "Manitoba",
+      "electors": 50006
+    },
+    {
+      "code": "46003",
+      "name": "Elmwood—Transcona",
+      "region": "Manitoba",
+      "electors": 71888
+    },
+    {
+      "code": "46004",
+      "name": "Kildonan—St. Paul",
+      "region": "Manitoba",
+      "electors": 77758
+    },
+    {
+      "code": "46005",
+      "name": "Portage—Lisgar",
+      "region": "Manitoba",
+      "electors": 68152
+    },
+    {
+      "code": "46006",
+      "name": "Provencher",
+      "region": "Manitoba",
+      "electors": 74061
+    },
+    {
+      "code": "46007",
+      "name": "Riding Mountain",
+      "region": "Manitoba",
+      "electors": 64799
+    },
+    {
+      "code": "46008",
+      "name": "St. Boniface—St. Vital",
+      "region": "Manitoba",
+      "electors": 76021
+    },
+    {
+      "code": "46009",
+      "name": "Selkirk—Interlake—Eastman",
+      "region": "Manitoba",
+      "electors": 77468
+    },
+    {
+      "code": "46010",
+      "name": "Winnipeg Centre",
+      "region": "Manitoba",
+      "electors": 64577
+    },
+    {
+      "code": "46011",
+      "name": "Winnipeg North",
+      "region": "Manitoba",
+      "electors": 58893
+    },
+    {
+      "code": "46012",
+      "name": "Winnipeg South",
+      "region": "Manitoba",
+      "electors": 64611
+    },
+    {
+      "code": "46013",
+      "name": "Winnipeg South Centre",
+      "region": "Manitoba",
+      "electors": 71485
+    },
+    {
+      "code": "46014",
+      "name": "Winnipeg West",
+      "region": "Manitoba",
+      "electors": 74069
+    },
+    {
+      "code": "47001",
+      "name": "Battlefords—Lloydminster—Meadow Lake",
+      "region": "Saskatchewan",
+      "electors": 60057
+    },
+    {
+      "code": "47002",
+      "name": "Carlton Trail—Eagle Creek",
+      "region": "Saskatchewan",
+      "electors": 62947
+    },
+    {
+      "code": "47003",
+      "name": "Desnethé—Missinippi—Churchill River",
+      "region": "Saskatchewan",
+      "electors": 25125
+    },
+    {
+      "code": "47004",
+      "name": "Moose Jaw—Lake Centre—Lanigan",
+      "region": "Saskatchewan",
+      "electors": 63114
+    },
+    {
+      "code": "47005",
+      "name": "Prince Albert",
+      "region": "Saskatchewan",
+      "electors": 63528
+    },
+    {
+      "code": "47006",
+      "name": "Regina—Lewvan",
+      "region": "Saskatchewan",
+      "electors": 61753
+    },
+    {
+      "code": "47007",
+      "name": "Regina—Qu'Appelle",
+      "region": "Saskatchewan",
+      "electors": 65317
+    },
+    {
+      "code": "47008",
+      "name": "Regina—Wascana",
+      "region": "Saskatchewan",
+      "electors": 63446
+    },
+    {
+      "code": "47009",
+      "name": "Saskatoon South",
+      "region": "Saskatchewan",
+      "electors": 69288
+    },
+    {
+      "code": "47010",
+      "name": "Saskatoon East",
+      "region": "Saskatchewan",
+      "electors": 65656
+    },
+    {
+      "code": "47011",
+      "name": "Saskatoon West",
+      "region": "Saskatchewan",
+      "electors": 64347
+    },
+    {
+      "code": "47012",
+      "name": "Souris—Moose Mountain",
+      "region": "Saskatchewan",
+      "electors": 56166
+    },
+    {
+      "code": "47013",
+      "name": "Swift Current—Grasslands—Kindersley",
+      "region": "Saskatchewan",
+      "electors": 56100
+    },
+    {
+      "code": "47014",
+      "name": "Yorkton—Melville",
+      "region": "Saskatchewan",
+      "electors": 56542
+    },
+    {
+      "code": "48001",
+      "name": "Airdrie—Cochrane",
+      "region": "Alberta",
+      "electors": 95076
+    },
+    {
+      "code": "48002",
+      "name": "Battle River—Crowfoot",
+      "region": "Alberta",
+      "electors": 87578
+    },
+    {
+      "code": "48003",
+      "name": "Bow River",
+      "region": "Alberta",
+      "electors": 85571
+    },
+    {
+      "code": "48004",
+      "name": "Calgary Centre",
+      "region": "Alberta",
+      "electors": 92309
+    },
+    {
+      "code": "48005",
+      "name": "Calgary Confederation",
+      "region": "Alberta",
+      "electors": 93071
+    },
+    {
+      "code": "48006",
+      "name": "Calgary Crowfoot",
+      "region": "Alberta",
+      "electors": 92358
+    },
+    {
+      "code": "48007",
+      "name": "Calgary East",
+      "region": "Alberta",
+      "electors": 90001
+    },
+    {
+      "code": "48008",
+      "name": "Calgary Heritage",
+      "region": "Alberta",
+      "electors": 93515
+    },
+    {
+      "code": "48009",
+      "name": "Calgary McKnight",
+      "region": "Alberta",
+      "electors": 76258
+    },
+    {
+      "code": "48010",
+      "name": "Calgary Midnapore",
+      "region": "Alberta",
+      "electors": 100409
+    },
+    {
+      "code": "48011",
+      "name": "Calgary Nose Hill",
+      "region": "Alberta",
+      "electors": 89425
+    },
+    {
+      "code": "48012",
+      "name": "Calgary Shepard",
+      "region": "Alberta",
+      "electors": 91069
+    },
+    {
+      "code": "48013",
+      "name": "Calgary Signal Hill",
+      "region": "Alberta",
+      "electors": 93742
+    },
+    {
+      "code": "48014",
+      "name": "Calgary Skyview",
+      "region": "Alberta",
+      "electors": 82111
+    },
+    {
+      "code": "48015",
+      "name": "Edmonton Centre",
+      "region": "Alberta",
+      "electors": 87067
+    },
+    {
+      "code": "48016",
+      "name": "Edmonton Gateway",
+      "region": "Alberta",
+      "electors": 77277
+    },
+    {
+      "code": "48017",
+      "name": "Edmonton Griesbach",
+      "region": "Alberta",
+      "electors": 87071
+    },
+    {
+      "code": "48018",
+      "name": "Edmonton Manning",
+      "region": "Alberta",
+      "electors": 82238
+    },
+    {
+      "code": "48019",
+      "name": "Edmonton Northwest",
+      "region": "Alberta",
+      "electors": 85387
+    },
+    {
+      "code": "48020",
+      "name": "Edmonton Riverbend",
+      "region": "Alberta",
+      "electors": 86361
+    },
+    {
+      "code": "48021",
+      "name": "Edmonton Southeast",
+      "region": "Alberta",
+      "electors": 72286
+    },
+    {
+      "code": "48022",
+      "name": "Edmonton Strathcona",
+      "region": "Alberta",
+      "electors": 83404
+    },
+    {
+      "code": "48023",
+      "name": "Edmonton West",
+      "region": "Alberta",
+      "electors": 84946
+    },
+    {
+      "code": "48024",
+      "name": "Foothills",
+      "region": "Alberta",
+      "electors": 97153
+    },
+    {
+      "code": "48025",
+      "name": "Fort McMurray—Cold Lake",
+      "region": "Alberta",
+      "electors": 80326
+    },
+    {
+      "code": "48026",
+      "name": "Grande Prairie",
+      "region": "Alberta",
+      "electors": 84961
+    },
+    {
+      "code": "48027",
+      "name": "Lakeland",
+      "region": "Alberta",
+      "electors": 81581
+    },
+    {
+      "code": "48028",
+      "name": "Leduc—Wetaskiwin",
+      "region": "Alberta",
+      "electors": 90284
+    },
+    {
+      "code": "48029",
+      "name": "Lethbridge",
+      "region": "Alberta",
+      "electors": 95504
+    },
+    {
+      "code": "48030",
+      "name": "Medicine Hat—Cardston—Warner",
+      "region": "Alberta",
+      "electors": 80711
+    },
+    {
+      "code": "48031",
+      "name": "Parkland",
+      "region": "Alberta",
+      "electors": 95600
+    },
+    {
+      "code": "48032",
+      "name": "Peace River—Westlock",
+      "region": "Alberta",
+      "electors": 82772
+    },
+    {
+      "code": "48033",
+      "name": "Ponoka—Didsbury",
+      "region": "Alberta",
+      "electors": 92020
+    },
+    {
+      "code": "48034",
+      "name": "Red Deer",
+      "region": "Alberta",
+      "electors": 88407
+    },
+    {
+      "code": "48035",
+      "name": "Sherwood Park—Fort Saskatchewan",
+      "region": "Alberta",
+      "electors": 105059
+    },
+    {
+      "code": "48036",
+      "name": "St. Albert—Sturgeon River",
+      "region": "Alberta",
+      "electors": 100651
+    },
+    {
+      "code": "48037",
+      "name": "Yellowhead",
+      "region": "Alberta",
+      "electors": 94098
+    },
+    {
+      "code": "59001",
+      "name": "Abbotsford—South Langley",
+      "region": "British Columbia",
+      "electors": 84536
+    },
+    {
+      "code": "59002",
+      "name": "Burnaby Central",
+      "region": "British Columbia",
+      "electors": 84744
+    },
+    {
+      "code": "59003",
+      "name": "Burnaby North—Seymour",
+      "region": "British Columbia",
+      "electors": 89939
+    },
+    {
+      "code": "59004",
+      "name": "Cariboo—Prince George—Omineca",
+      "region": "British Columbia",
+      "electors": 93553
+    },
+    {
+      "code": "59005",
+      "name": "Chilliwack—Hope",
+      "region": "British Columbia",
+      "electors": 97390
+    },
+    {
+      "code": "59006",
+      "name": "Cloverdale—Langley City",
+      "region": "British Columbia",
+      "electors": 83267
+    },
+    {
+      "code": "59007",
+      "name": "Columbia—Kootenay—Southern Rockies",
+      "region": "British Columbia",
+      "electors": 98030
+    },
+    {
+      "code": "59008",
+      "name": "Coquitlam—Port Coquitlam",
+      "region": "British Columbia",
+      "electors": 83272
+    },
+    {
+      "code": "59009",
+      "name": "Courtenay—Alberni",
+      "region": "British Columbia",
+      "electors": 108515
+    },
+    {
+      "code": "59010",
+      "name": "Cowichan—Malahat—Langford",
+      "region": "British Columbia",
+      "electors": 105698
+    },
+    {
+      "code": "59011",
+      "name": "Delta",
+      "region": "British Columbia",
+      "electors": 85862
+    },
+    {
+      "code": "59012",
+      "name": "Esquimalt—Saanich—Sooke",
+      "region": "British Columbia",
+      "electors": 99386
+    },
+    {
+      "code": "59013",
+      "name": "Fleetwood—Port Kells",
+      "region": "British Columbia",
+      "electors": 76806
+    },
+    {
+      "code": "59014",
+      "name": "Kamloops—Shuswap—Central Rockies",
+      "region": "British Columbia",
+      "electors": 92788
+    },
+    {
+      "code": "59015",
+      "name": "Kamloops—Thompson—Nicola",
+      "region": "British Columbia",
+      "electors": 90012
+    },
+    {
+      "code": "59016",
+      "name": "Kelowna",
+      "region": "British Columbia",
+      "electors": 84374
+    },
+    {
+      "code": "59017",
+      "name": "Langley Township—Fraser Heights",
+      "region": "British Columbia",
+      "electors": 93162
+    },
+    {
+      "code": "59018",
+      "name": "Mission—Matsqui—Abbotsford",
+      "region": "British Columbia",
+      "electors": 85337
+    },
+    {
+      "code": "59019",
+      "name": "Nanaimo—Ladysmith",
+      "region": "British Columbia",
+      "electors": 102856
+    },
+    {
+      "code": "59020",
+      "name": "New Westminster—Burnaby—Maillardville",
+      "region": "British Columbia",
+      "electors": 83525
+    },
+    {
+      "code": "59021",
+      "name": "North Island—Powell River",
+      "region": "British Columbia",
+      "electors": 110017
+    },
+    {
+      "code": "59022",
+      "name": "North Vancouver—Capilano",
+      "region": "British Columbia",
+      "electors": 88977
+    },
+    {
+      "code": "59023",
+      "name": "Okanagan Lake West—South Kelowna",
+      "region": "British Columbia",
+      "electors": 90095
+    },
+    {
+      "code": "59024",
+      "name": "Pitt Meadows—Maple Ridge",
+      "region": "British Columbia",
+      "electors": 94031
+    },
+    {
+      "code": "59025",
+      "name": "Port Moody—Coquitlam",
+      "region": "British Columbia",
+      "electors": 89103
+    },
+    {
+      "code": "59026",
+      "name": "Prince George—Peace River—Northern Rockies",
+      "region": "British Columbia",
+      "electors": 89016
+    },
+    {
+      "code": "59027",
+      "name": "Richmond Centre—Marpole",
+      "region": "British Columbia",
+      "electors": 80777
+    },
+    {
+      "code": "59028",
+      "name": "Richmond East—Steveston",
+      "region": "British Columbia",
+      "electors": 84011
+    },
+    {
+      "code": "59029",
+      "name": "Saanich—Gulf Islands",
+      "region": "British Columbia",
+      "electors": 102890
+    },
+    {
+      "code": "59030",
+      "name": "Similkameen—South Okanagan—West Kootenay",
+      "region": "British Columbia",
+      "electors": 95816
+    },
+    {
+      "code": "59031",
+      "name": "Skeena—Bulkley Valley",
+      "region": "British Columbia",
+      "electors": 69983
+    },
+    {
+      "code": "59032",
+      "name": "South Surrey—White Rock",
+      "region": "British Columbia",
+      "electors": 92041
+    },
+    {
+      "code": "59033",
+      "name": "Surrey Centre",
+      "region": "British Columbia",
+      "electors": 71528
+    },
+    {
+      "code": "59034",
+      "name": "Surrey Newton",
+      "region": "British Columbia",
+      "electors": 64971
+    },
+    {
+      "code": "59035",
+      "name": "Vancouver Centre",
+      "region": "British Columbia",
+      "electors": 86246
+    },
+    {
+      "code": "59036",
+      "name": "Vancouver East",
+      "region": "British Columbia",
+      "electors": 91705
+    },
+    {
+      "code": "59037",
+      "name": "Vancouver Fraserview—South Burnaby",
+      "region": "British Columbia",
+      "electors": 84489
+    },
+    {
+      "code": "59038",
+      "name": "Vancouver Granville",
+      "region": "British Columbia",
+      "electors": 86823
+    },
+    {
+      "code": "59039",
+      "name": "Vancouver Kingsway",
+      "region": "British Columbia",
+      "electors": 80608
+    },
+    {
+      "code": "59040",
+      "name": "Vancouver Quadra",
+      "region": "British Columbia",
+      "electors": 81957
+    },
+    {
+      "code": "59041",
+      "name": "Vernon—Lake Country—Monashee",
+      "region": "British Columbia",
+      "electors": 92921
+    },
+    {
+      "code": "59042",
+      "name": "Victoria",
+      "region": "British Columbia",
+      "electors": 102322
+    },
+    {
+      "code": "59043",
+      "name": "West Vancouver—Sunshine Coast—Sea to Sky Country",
+      "region": "British Columbia",
+      "electors": 90706
+    },
+    {
+      "code": "60001",
+      "name": "Yukon",
+      "region": "Yukon",
+      "electors": 31392
+    },
+    {
+      "code": "61001",
+      "name": "Northwest Territories",
+      "region": "Northwest Territories",
+      "electors": 30497
+    },
+    {
+      "code": "62001",
+      "name": "Nunavut",
+      "region": "Nunavut",
+      "electors": 21912
+    }
+  ]
+}

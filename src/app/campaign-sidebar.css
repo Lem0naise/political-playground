@@ -1445,3 +1445,33 @@
     transition: none !important;
   }
 }
+
+/* Compact bloc meta line and in-card analyst report */
+.desk-sidebar-bloc-meta .desk-sidebar-bloc-turnout {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: inherit;
+}
+
+.desk-sidebar-bloc-meta-sep {
+  color: var(--desk-muted);
+}
+
+.desk-sidebar-bloc-analysis {
+  margin-top: 0.35rem;
+}
+
+.desk-sidebar-bloc-support-name.is-player {
+  color: var(--desk-accent-ink);
+  font-weight: 800;
+}
+
+.desk-sidebar-bloc-support-name.is-player > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}

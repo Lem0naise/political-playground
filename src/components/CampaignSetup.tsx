@@ -342,16 +342,14 @@ export default function CampaignSetup() {
 
   const activeTool = tool === 'mix' ? (
     catalog.data ? (
-      <div className="site-ink-plate p-1">
-        <PartySelection
-          country={state.country}
-          catalog={catalog.data} checkedLists={checkedLists}
-          onToggle={key => setCheckedLists(previous => previous.includes(key)
-            ? previous.filter(entry => entry !== key) : [...previous, key])}
-          onApply={() => replaceRoster(checkedLists, 'mix')}
-          onClose={() => closeTool()}
-        />
-      </div>
+      <PartySelection
+        country={state.country}
+        catalog={catalog.data} checkedLists={checkedLists}
+        onToggle={key => setCheckedLists(previous => previous.includes(key)
+          ? previous.filter(entry => entry !== key) : [...previous, key])}
+        onApply={() => replaceRoster(checkedLists, 'mix')}
+        onClose={() => closeTool()}
+      />
     ) : (
       <div className="site-card-muted flex flex-wrap items-center gap-3 p-4 text-sm">
         <p role={catalog.error ? 'alert' : 'status'}>{catalog.error ?? 'Loading party rosters…'}</p>
