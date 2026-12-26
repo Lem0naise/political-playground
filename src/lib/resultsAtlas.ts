@@ -155,6 +155,8 @@ export interface AtlasModel {
   isFptp: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
+  /** National-list qualifying threshold as a percentage of valid votes, when configured. */
+  nationalListThreshold: number | undefined;
   hasRawVotes: boolean;
   bounds: AtlasBounds;
   districts: AtlasDistrictUnit[];
@@ -619,6 +621,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
 
   const isFptp = result.mode === 'district-fptp';
   const nationalList = isNationalListMode(state.country, result.mode);
+  const nationalListThreshold = nationalList ? config.groups[0]?.threshold : undefined;
   const resultById = new Map(result.districts.map(d => [d.districtId, d]));
   const groupByDistrict = new Map<string, DistrictGroup>();
   for (const group of config.groups) {
@@ -848,6 +851,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     mode: result.mode,
     isFptp,
     nationalList,
+    nationalListThreshold,
     hasRawVotes,
     bounds,
     districts,

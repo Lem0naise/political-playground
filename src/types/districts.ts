@@ -21,6 +21,12 @@ export interface DistrictGroup {
   seats: number;
   /** Highest-averages seat allocation method. Defaults to sainte-lague. */
   allocation?: SeatAllocationMethod;
+  /**
+   * Minimum share of valid votes (percentage, 0–100) a list needs to win
+   * seats in this group. Omitted means no threshold. Applied before highest
+   * averages; parties below it keep their votes out of the qualifying pool.
+   */
+  threshold?: number;
 }
 
 export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt';

@@ -213,7 +213,9 @@ if (districts?.countries) {
     const covered = new Set();
     for (const group of Array.isArray(config.groups) ? config.groups : []) {
       if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1
-        || (group.allocation !== undefined && !['sainte-lague', 'd-hondt'].includes(group.allocation))) {
+        || (group.allocation !== undefined && !['sainte-lague', 'd-hondt'].includes(group.allocation))
+        || (group.threshold !== undefined && (typeof group.threshold !== 'number' || !Number.isFinite(group.threshold)
+          || group.threshold <= 0 || group.threshold >= 100))) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }

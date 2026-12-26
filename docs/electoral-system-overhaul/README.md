@@ -1,0 +1,134 @@
+# Electoral system overhaul — central notes
+
+This is the shared working log for adding real-world district electoral systems and maps to *The Political Playground*. Each country branch adds its own implementation notes, sources, pitfalls and verification steps under its country heading below. Keep cross-country lessons in the relevant sections and move truly generic findings into **Shared lessons** when you notice them.
+
+## Shared baseline (before these branches)
+
+- Bundled district data lives in `src/data/districts.json`, typed by `src/types/districts.ts` (`CountryDistricts`, `DistrictDefinition`, `DistrictGroup`, `ElectionMode`). It is bundled at build time and validated by `scripts/validate-data.mjs`.
+- Existing modes: `national-pr`, `district-fptp` (one FPTP seat per district, tactical squeeze) and `district-pr` (D’Hondt or Sainte-Laguë per `groups[]`, including single nationwide-list groups). See `src/lib/electoralSystems.ts`.
+- `src/lib/districts.ts` currently holds mode labels/descriptions, mode summaries and district/scope helpers. New real-world systems that do not fit the three baseline modes need explicit, backwards-compatible type/engine/UI/save support — do not fake a system with misleading copy.
+- Polling: `conductPoll` in `src/lib/gameEngine.ts` projects district votes from local bloc mixes and per-bloc support; `assignVoterDistricts` assigns each voter to a district conditioned on bloc. Seat results are attached to poll results and stored in `districtResults`.
+- Results UI (`src/lib/resultsAtlas.ts`, `Atlas*`, `CampaignStage`, `BriefingResultsView`, coalition/government mandate helpers) must all understand any new allocation shape. Majority/coalition checks must go through `mandateShareForParties` / `mandateShareForCandidate` / `mandateScores`.
+- Saves: `src/lib/saveManager.ts` normalises `electoralSystem`/`districtResults`; keep new persisted fields optional and defaulted for old saves.
+
+## Shared lessons / pitfalls
+
+Add generic gotchas discovered while building any of these countries here (or ask the lead to lift them from your section).
+
+- **North must be up in SVG.** SVG y grows downward. Any latitude-based projection must negate y (the USA Albers builder does `y = -projectedY` before fitting) and verifiers should assert northern places have lower label y than southern places.
+- **Geometry provenance matters.** Fetch GeoJSON via the GeoBoundaries API metadata (`simplifiedGeometryGeoJSON`) or another documented source; cache downloads under `/tmp/opencode/geo/`, not in the repo. Record exact source URL, licence and whether geometry is official electoral boundaries or administrative approximation. Never hand-edit generated geometry — put source/derivation in a builder script.
+- **Merge only your country.** Builders should read existing `src/data/districts.json`, replace only the target country key, preserve every other country/top-level field, and write atomically. Keep `mapKind` honest (`official` only for real electoral boundaries, otherwise `admin`).
+- **Blocs must match `public/data/countries.json`.** Every district `blocs` map must use only bloc IDs defined for that country, be positive where relevant, and sum to `1` within tolerance. Weights must be positive and plausible; groups' `districtIds` must cover districts and seat totals must match the real chamber size.
+- **Scopes need exact place names.** Party `scope` entries only work when they equal a district `nation` or `region` string for that country. If regional parties should be restricted (e.g. Catalonia, Scotland), make district place names match the scope values exactly. Remember foreign scopes are meant to be ignored (the French/mixed-roster fix on the other branch; avoid relying on foreign scopes).
+- **Don’t invent results, but do document approximations.** If a real system needs district-level results you cannot source, use curated/calibrated bloc profiles and say so clearly in the country map doc and central notes. Keep labels, unit words (`ATLAS_UNIT_LABELS` in `resultsAtlas.ts`), majority thresholds and seat totals aligned with the real system.
+- **New modes/fields need full plumbing.** If you extend `ElectionMode` or `CountryDistricts`/`DistrictElectionResult`, check every switch/record/UI consumer (`districts.ts`, `electoralSystems.ts`, `gameEngine.ts`, `reducerLogic.ts`, `resultsAtlas.ts`, CampaignStage/Atlas/Briefing/CoalitionFormation, `saveManager.ts`, `scripts/validate-data.mjs`, `scripts/verify-electoral-logic.mjs`). Keep old saves and existing countries working.
+- **Write a deterministic country verifier.** Use esbuild-bundled TypeScript like `scripts/verify-uk-districts.mjs` / `verify-usa-districts.mjs`; assert counts, seat totals, allocation edge cases (thresholds, ties, zero-vote districts), map orientation and save round-trip where relevant. Run it directly; the lead wires it into `package.json` when integrating separate PRs.
+- **Avoid version/package churn in country branches.** Do not bump `package.json`/`package-lock.json` or edit `src/lib/version.ts`; the lead reconciles version/changelog/verify-script wiring across the separate PRs. Update `docs/maps/<country>.md`, `docs/maps/README.md` and `docs/district-elections.md` as needed.
+- **Browser-verify the actual setup → campaign → results flow** in addition to `npm run validate:data`, `npm run verify`, `npm run typecheck`, `npm run build`; report any UI copy that still says “seats” incorrectly, missing unit words, or modes not appearing in setup.
+
+---
+
+## Germany
+
+Target real-world system: Bundestag, 630 seats from 2025 reform — personalised proportional representation (MMP): 299 constituency first-vote FPTP winners plus party-list seats allocated proportionally by second-vote/Land lists; 5% threshold (or 3 constituency wins); no overhang/balance seats under the 630 cap. Research current rules and sources before coding.
+
+### Implementation notes
+
+_To be completed by the Germany branch._
+
+### Problems / tips
+
+_To be completed by the Germany branch._
+
+---
+
+## Spain
+
+Target real-world system: Congress of Deputies, 350 seats, 52 multi-member constituencies (50 provinces + Ceuta/Melilla), D’Hondt highest averages per constituency with a 3% constituency threshold; seat apportionment by population. Lower chamber only unless clearly documented.
+
+### Implementation notes
+
+_To be completed by the Spain branch._
+
+### Problems / tips
+
+_To be completed by the Spain branch._
+
+---
+
+## Italy
+
+Target real-world system: Chamber of Deputies, 400 seats. **Check the law in force as of December 2026** (the 2017 Rosatellum mixed system vs the newer 2026 reform reported as a proportional system with a majority bonus) and implement the current real-world Chamber system, or clearly document why a specific contained version is used. Research current official sources before coding.
+
+### Implementation notes
+
+_To be completed by the Italy branch._
+
+### Problems / tips
+
+_To be completed by the Italy branch._
+
+---
+
+## Japan
+
+Target real-world system: House of Representatives, 465 seats — 289 single-member districts by FPTP plus 176 proportional-representation seats from 11 regional blocks (parallel mixed system, not compensatory). Voters cast a district vote and a party vote; research threshold/list rules current for the next general election.
+
+### Implementation notes
+
+_To be completed by the Japan branch._
+
+### Problems / tips
+
+_To be completed by the Japan branch._
+
+---
+
+## Poland
+
+Target real-world system: Sejm, 460 seats from 41 multi-member constituencies allocated by D’Hondt, with 5% party / 8% coalition thresholds (lower chamber; Senate is separate unless documented otherwise). Seat allocation must reflect the real apportionment.
+
+### Implementation notes
+
+_To be completed by the Poland branch._
+
+### Problems / tips
+
+_To be completed by the Poland branch._
+
+---
+
+## Israel
+
+Target real-world system: Knesset, 120 seats, one nationwide constituency, proportional representation by party list using the Bader–Ofer/D’Hondt highest-averages method with a 3.25% threshold. The existing 15-district map/PR split should be corrected to a national-list allocation (the map may remain as a visual/regional breakdown if clearly labelled).
+
+### Implementation notes
+
+- Researched the current Knesset rules (CEC guide updated September 2026, Knesset Elections Law §§81–82, IDI/apolitit explainers): 120 seats, one nationwide constituency, closed party lists, 3.25% threshold of all valid votes, Bader–Ofer/D’Hondt highest averages. `countries.ISRAEL` now has one group `israel` spanning all 15 districts with `seats: 120`, `allocation: "d-hondt"`, `threshold: 3.25`, plus `modes: ["district-pr", "national-pr"]` and `modeInfo["district-pr"]` labelled **Knesset national list PR** (61-seat majority; description and summary explicitly say the districts are a regional breakdown, not separate constituencies). The old 15 single-district PR groups (largest-remainder metadata in `build-district-data.py`) were removed, so no leftover district seat allocation exists.
+- Added generic optional `threshold?: number` (percentage of valid votes) to `DistrictGroup` in `src/types/districts.ts`. `allocateDistrictSeats` in `src/lib/electoralSystems.ts` filters eligible lists using the threshold as a share of all valid votes in the group (including votes for lists below the threshold; boundary is inclusive at 3.25%), then runs the existing highest-averages loop over qualifying lists only. Behaviour with no threshold is unchanged for every other country. Edge case: if every positive list misses the threshold, allocation defensively falls back to all positive lists so the chamber still fills; this cannot happen with the 8-party roster.
+- `scripts/validate-data.mjs` now accepts and validates group `threshold` (finite, >0 and <100). `scripts/build-district-data.py` writes the new national-list group, mode copy and source `note`; `src/data/districts.json` was updated for `ISRAEL` only (geometry unchanged). Eight-party Knesset roster in `public/data/parties.json` already fits and was left unchanged.
+- Save compatibility: result shape is unchanged (threshold lives in config, so no persisted schema bump). `normalizeDistrictResults` now rejects results for modes no longer offered, migrates legacy Israel 15-group district-PR saves by reallocating their saved district votes under the national-list rules, and drops retired Israel FPTP district results. New Israel national-list saves round-trip with `totalSeats: 120`.
+- UI/Atlas: `resultsAtlas.ts` exposes `nationalListThreshold`; `winnerModeNoun` keeps **local vote leader** for national-list modes. Fixed the Atlas Map-tab colour chip (previously hard-coded “Winner”) to use the country-appropriate noun, added threshold copy to the selected-district card and Results summary, and made place-list rows say “local vote” for national lists. Setup preview copy now says seats come from a nationwide list and districts are a local breakdown; admin-map caption no longer implies seat boundaries. Declaration Night already handles national lists (districts by local lead, national allocation in the final wave; no separate district seats).
+- New deterministic verifier `scripts/verify-israel-districts.mjs` checks 15 districts, one 120-seat D’Hondt group with 3.25% threshold, modes/labels, north-up map orientation/bounds, official 2022 CEC votes (Meretz/Balad/others excluded; pure D’Hondt 120 seats), exact threshold boundary (3.25% qualifies, 3.24% excluded), D’Hondt vs Sainte-Laguë, no district-level seats, new/legacy save normalization and Atlas model labels. Docs added/updated: `docs/maps/israel.md` (new, with sources/licence/derivation/limitations), `docs/maps/README.md`, `docs/district-elections.md` and the Israel sections here. `package.json`/version/changelog wiring left to the lead.
+
+### Problems / tips
+
+- **Surplus-vote agreements are intentionally not modelled.** Israel lets two lists sign a pre-election agreement so they compete for surplus seats as one list when both pass the threshold. The game has no pact mechanic and rosters can be mixed/merged, so no pairs are invented. Using official 2022 CEC totals, pure Bader–Ofer/D’Hondt yields Likud 31 / Labor 5 instead of the real 32 / 4 (the Likud–Religious Zionism pact moved one seat). Documented in `docs/maps/israel.md` and in the verifier fixture. The statutory equal-quota lottery tie-break is also replaced by the deterministic votes-then-ID tie-break.
+- **Threshold denominator matters.** Threshold is a share of all valid votes cast for lists (including below-threshold lists), not a share of qualifying votes. Filtering must happen before seat allocation, and below-threshold votes are discarded (not transferred). Exact boundary uses `>= threshold - 1e-9` so a list on exactly 3.25% qualifies despite floating-point rounding.
+- **Don’t add a separate ElectionMode for Israel.** The existing `district-pr` mode already supports one national group (`isNationalListMode`), threshold and national-list UI/reveal/save plumbing. Keeping the map as 15 admin districts in that model preserves the existing `VOTER_DISTRICTS`/bloc projection and avoids new save/mandate branches. Removing `district-fptp` from Israel’s `modes` is the honest fix; old FPTP saves safely fall back to `national-pr`.
+- **Map is regional flavour, not electoral geography.** The 15 geoBoundaries `ISR-ADM2` polygons are administrative subdistricts; no Knesset district boundaries exist because the whole country is one constituency. Weights (total 114) and five-bloc profiles are curated game constants and not calibrated to CEC results; say so in docs rather than implying district-level real results.
+- **Legacy data gotcha:** the old `build-district-data.py` computed Israel groups with `largest_remainder(weights, 120)`; updating the script is needed as well as the JSON, and running that script regenerates Belgium and Singapore too. The `/tmp/opencode/geo/` geoBoundaries cache was absent for ISR, so the JSON entry was updated targeted without touching geometry, and the builder was updated for future rebuilds.
+
+---
+
+## Singapore
+
+Target real-world system: Parliament, 97 elected seats as of GE2025 — 15 Single Member Constituencies (FPTP) and 18 Group Representation Constituencies (GRCs: eight 4-member and ten 5-member), where the winning party team takes every seat in the GRC (block voting); voters elect a team/party in GRCs. Replace the current 55 planning-area pseudo-FPTP abstraction with a proper SMC/GRC model using real boundaries/divisions if feasible, or document the closest honest map approximation.
+
+### Implementation notes
+
+_To be completed by the Singapore branch._
+
+### Problems / tips
+
+_To be completed by the Singapore branch._
