@@ -1031,3 +1031,156 @@
     gap: 0.05rem;
   }
 }
+
+/* Presidential post-election analytics: blocs, transfers, graphs, withdrawals */
+.presidential-bloc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.65rem;
+}
+
+.presidential-bloc {
+  border: 1px solid var(--pres-border);
+  border-radius: 9px;
+  padding: 0.65rem 0.75rem;
+  background: var(--pres-surface);
+  min-width: 0;
+}
+
+.presidential-bloc > summary {
+  cursor: pointer;
+  color: var(--pres-ink);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.presidential-bloc > summary strong {
+  color: var(--pres-ink);
+}
+
+.presidential-bloc .presidential-card-note {
+  margin-top: 0.45rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 0.7rem;
+}
+
+.presidential-support-list {
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+}
+
+.presidential-support-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 0.85fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+}
+
+.presidential-support-name {
+  color: var(--pres-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presidential-support-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--pres-muted-bg);
+  overflow: hidden;
+}
+
+.presidential-support-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.presidential-support-pct {
+  color: var(--pres-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.presidential-analytics-block {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--pres-border);
+}
+
+.presidential-analytics-block h3 {
+  margin: 0 0 0.35rem;
+  color: var(--pres-ink);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.presidential-change-list {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: grid;
+  gap: 0.25rem;
+  color: var(--pres-ink-2);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.presidential-change-list strong {
+  color: var(--pres-ink);
+}
+
+.presidential-spread-note {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--pres-border);
+}
+
+.presidential-spread-note .presidential-card-note {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.presidential-flow-plate {
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+}
+
+.presidential-graph-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.presidential-chip {
+  appearance: none;
+  border: 1px solid var(--pres-border-strong);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  background: var(--pres-surface);
+  color: var(--pres-ink-2);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.presidential-chip:hover {
+  color: var(--pres-ink);
+  background: var(--pres-muted-bg);
+}
+
+@media (max-width: 560px) {
+  .presidential-support-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .presidential-support-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

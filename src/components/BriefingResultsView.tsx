@@ -128,6 +128,7 @@ export default function BriefingResultsView() {
           {outgoing.length > 0 && <p className="site-muted mt-2 text-xs">GOV marks parties in the outgoing government.</p>}
           <p className="site-ink-secondary mt-2 text-sm">
             <strong className="site-tabular">{turnout.toFixed(1)}%</strong> turnout · {formatVotes(totalVotes, scale)} votes cast
+            {' '}· Majority 51 of 100 seats
           </p>
           {electionPolicy && <p className="site-muted mt-2 text-sm">{electionPolicy.text}</p>}
           <div className="paper-actions">
@@ -239,12 +240,18 @@ export default function BriefingResultsView() {
               const startingTurnout = state.initialBlocStats?.find(initial => initial.blocId === bloc.blocId)?.turnout;
               const turnoutChange = startingTurnout === undefined ? undefined : (bloc.turnout - startingTurnout) * 100;
               return (
-                <details key={bloc.blocId} className="paper-disclosure">
+                <details key={bloc.blocId} className="paper-disclosure" open>
                   <summary>
                     <strong>{bloc.blocName}</strong> · {(bloc.weight * 100).toFixed(1)}% of electorate · {(bloc.turnout * 100).toFixed(1)}% turnout
                     {turnoutChange !== undefined && Math.abs(turnoutChange) >= 0.05 && ` (${points(turnoutChange)})`}
                   </summary>
-                  <p className="site-muted mt-2 text-xs">{formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), scale)} eligible voters</p>
+                  <p className="site-muted mt-2 text-xs">
+                    {formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), scale)} eligible voters
+                    {' '}· {formatVotes(bloc.actualVoters, scale)} voted (expected {formatVotes(bloc.expectedVoters, scale)})
+                    {bloc.poorFitShare !== undefined && bloc.poorFitShare >= 0.005
+                      ? ` · ${(bloc.poorFitShare * 100).toFixed(1)}% poor fit`
+                      : ''}
+                  </p>
                   <ul className="paper-support-list">
                     {ranked.map(({ candidate }) => ({ candidate, support: bloc.percentages[candidate.party] ?? 0 }))
                       .sort((a, b) => b.support - a.support)
@@ -262,14 +269,28 @@ export default function BriefingResultsView() {
               </details>
             ))}
             {stats && (stats.blocSwings.length > 0 || stats.biggestTurnoutIncrease || stats.biggestTurnoutDecrease) && (
-              <details className="paper-disclosure paper-disclosure-rule">
+              <details className="paper-disclosure paper-disclosure-rule" open>
                 <summary>Biggest changes</summary>
                 <ul className="paper-change-list">
                   {stats.biggestTurnoutIncrease && <li>Biggest turnout rise · {stats.biggestTurnoutIncrease.blocName} {points(stats.biggestTurnoutIncrease.increase * 100)}</li>}
                   {stats.biggestTurnoutDecrease && <li>Biggest turnout fall · {stats.biggestTurnoutDecrease.blocName} {points(-stats.biggestTurnoutDecrease.decrease * 100)}</li>}
-                  {stats.blocSwings.slice(0, 5).map(swing => <li key={swing.blocId}>{swing.blocName} · {swing.party} {points(swing.swing)}</li>)}
+                  {stats.blocSwings.map(swing => <li key={swing.blocId}>{swing.blocName} · {swing.party} {points(swing.swing)}</li>)}
                 </ul>
               </details>
+            )}
+            {!!stats?.partyBlocSupport?.length && (
+              <div className="mt-4">
+                <h3 className="site-muted text-sm font-semibold">Party strongholds by bloc</h3>
+                <p className="site-muted mb-2 text-xs">Each party’s strongest and weakest bloc support among all bloc members, including non-voters.</p>
+                <ul className="paper-change-list">
+                  {stats.partyBlocSupport.map(item => (
+                    <li key={item.party}>
+                      <strong>{item.party}</strong> · strongest {item.strongestBlocName} {item.strongestBlocPercentage.toFixed(1)}%
+                      {' '}· weakest {item.weakestBlocName} {item.weakestBlocPercentage.toFixed(1)}%
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </section>
         )}

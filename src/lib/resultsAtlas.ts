@@ -49,6 +49,8 @@ export interface AtlasPartyInfo {
   seatChange?: number;
   /** True when the party did not contest the previous election. */
   isNewParty: boolean;
+  /** Seat split for mixed/parallel/semi-linked/compensatory systems (first and second tier). */
+  tierSeats?: { first: number; second: number };
 }
 
 export interface AtlasDistrictUnit {
@@ -215,6 +217,10 @@ export interface AtlasModel {
   needsTalks: boolean;
   /** National vote-share threshold summary for district-PR, when configured. */
   thresholdSummary: string | null;
+  /** Labels for the two-tier seat breakdown on mixed/two-tier systems. */
+  tierLabels?: { first: string; second: string };
+  /** Country vote-count scale factor used to display raw vote totals. */
+  scale: number;
   rankedResults: PollResult[];
   mandateRanked: PollResult[];
   totalVotes: number;
@@ -953,6 +959,34 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop ? (totalVotes / state.countryData.pop) * 100 : 0;
   const scale = state.countryData.scale || 1;
+  const tierLabels: AtlasModel['tierLabels'] = result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
+    ? { first: 'Constituency', second: 'List' }
+    : result.mode === 'parallel-mixed'
+      ? { first: 'District', second: 'PR' }
+      : result.mode === 'compensatory-pr'
+        ? { first: 'Regional', second: 'National' }
+        : undefined;
+  const tierSeatsByParty = new Map<string, { first: number; second: number }>();
+  if (tierLabels) {
+    const addTier = (source: Record<string, number> | undefined, slot: 'first' | 'second') => {
+      for (const [key, value] of Object.entries(source ?? {})) {
+        if (!Number.isFinite(value) || value <= 0) continue;
+        const entry = tierSeatsByParty.get(key) ?? { first: 0, second: 0 };
+        entry[slot] += Math.round(value);
+        tierSeatsByParty.set(key, entry);
+      }
+    };
+    if (result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed') {
+      addTier(result.constituencySeatsByParty, 'first');
+      addTier(result.listSeatsByParty, 'second');
+    } else if (result.mode === 'parallel-mixed') {
+      for (const district of result.districts) addTier(district.seats, 'first');
+      for (const group of result.groups) addTier(group.seats, 'second');
+    } else if (result.mode === 'compensatory-pr') {
+      for (const group of result.groups) addTier(group.seats, 'first');
+      addTier(result.nationalListSeatsByParty, 'second');
+    }
+  }
   // Same deterministic display-vote nudge as the old Briefing standings table,
   // so the Result tab shows the same vote totals as before the merge.
   const displayedVoteList = rankedResults.map(r => Math.round(r.votes * scale));
@@ -1018,6 +1052,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       previousSeats,
       seatChange: previousElection && inPreviousElection ? seats - (previousSeats ?? 0) : undefined,
       isNewParty: !!previousElection && !inPreviousElection,
+      ...(tierLabels ? { tierSeats: tierSeatsByParty.get(key) ?? { first: 0, second: 0 } } : {}),
     };
   }).sort((a, b) => b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
 
@@ -1127,6 +1162,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     majoritySeats,
     needsTalks,
     thresholdSummary,
+    ...(tierLabels ? { tierLabels } : {}),
+    scale,
     rankedResults,
     mandateRanked,
     totalVotes,

@@ -1604,6 +1604,15 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
   });
   if (!presidential) return state;
 
+  const postElectionStats = calculatePostElectionStats(
+    results,
+    state.initialPollResults,
+    state.initialBlocStats,
+    poll.blocStats,
+  );
+  const transfers = getVoterTransferMatrix(remaining).filter(entry => entry.percentage >= 1.0);
+  if (transfers.length) postElectionStats.voterTransfers = transfers;
+
   const withdrawnPlayer = { ...player, withdrawn: true };
   const withdrawal: PresidentialWithdrawal = {
     candidateId: player.id,
@@ -1639,6 +1648,7 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     }],
     blocStats: poll.blocStats ?? state.blocStats,
     unaffiliatedVoters: poll.unaffiliatedVoters ?? state.unaffiliatedVoters,
+    postElectionStats,
     presidential,
     presidentialWithdrawals: [...(state.presidentialWithdrawals ?? []), withdrawal],
     pendingPolicyId: undefined,
