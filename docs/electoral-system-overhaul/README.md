@@ -156,6 +156,13 @@ Target real-world system: Sejm, 460 seats from 41 multi-member constituencies al
 - **Geometry caveats:** the 2017 OSM layer predates the karkonoski rename and is simplified; `mapKind: admin` is intentional. Overseas/ship votes assigned to okręg 19 in real law are noted but have no separate polygon or weight. Do not mark the map `official` without replacing geometry with a PKW/official boundary source.
 - **Threshold UI/config edge cases:** custom/mixed Polish rosters default to 5% party lists (no party editor toggle for coalition status), and `thresholds` only applies to `district-pr`; keep `coalition` flags boolean and only use them with a configured coalition threshold, as enforced by `validate-data.mjs`.
 
+### Presidential election mode
+
+- **Two-round national vote:** Poland is now listed in `PRESIDENTIAL_COUNTRIES` and uses the existing `two-round` presidential system (Constitution Art. 127; Election Code Dz.U. 2026.1261 Division V, checked 26 Dec 2026): over 50% of valid votes wins round one, otherwise the top two meet in a simulated runoff. The party leader stands as the candidate, as in the France/US model; no separate second-round campaign.
+- **16 voivodeship units over 41 paths:** `countries.POLAND` sets `presidentialUnit: "region"` and `presidentialUnitLabels: { one: "voivodeship", many: "voivodeships" }`, preserved by `scripts/build-poland-district-data.py`. Campaign projection, results map/selector and Declaration Night use the 16 voivodeships grouped from the 41 okręgi paths, with 16 reveal steps; the national popular vote still decides the presidency and projected shares aggregate back to it.
+- **Shared fixes:** `verify-electoral-logic.mjs` now expects `PRESIDENTIAL_COUNTRIES` to contain France, Poland and USA; `PresidentialResultsView` uses the configured unit label for pending Declaration Night hero copy and the final live-region announcement instead of always saying “regional”/“regions”. Poland presidential explainers mention the single nationwide constituency, 50% round-one rule, two-week runoff and that the 16 voivodeships are projection-only.
+- **Verification/limitations:** `scripts/verify-poland-districts.mjs` adds Poland presidential coverage (support/system/setup copy, 16 voivodeship map units, projection sum 100 and weighted national match, majority and runoff finalize fixtures, 16-step reveal plan, normalized snapshot round-trip and legacy system default). Limitations: the real presidential election is administered through 49 constituency commissions (not the 16 voivodeships or 41 Sejm okręgi), and candidate registration, age/term limits and the 2025 candidate field are not modelled. See `docs/presidential-elections.md#poland` and the appended note in `docs/maps/poland.md`.
+
 ---
 
 ## Israel

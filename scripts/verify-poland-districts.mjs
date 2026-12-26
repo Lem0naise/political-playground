@@ -20,6 +20,8 @@ if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   allocateDistrictSeats,
   mandateScores,
@@ -36,9 +38,31 @@ import {
   isNationalListMode,
   modeSummary,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
 import { buildAtlasModel } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { setupPartyFromCandidate } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialDeclaredShares,
+  presidentialMapUnitKey,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -355,13 +379,304 @@ assert(normalized.candidates.find(candidate => candidate.id === 2)?.coalition ==
 assert(setupPartyFromCandidate(normalized.candidates.find(candidate => candidate.id === 1)).coalition === true,
   'setupPartyFromCandidate should preserve the coalition flag');
 
+// 10. Presidential election mode: two-round national vote, 16 voivodeship
+//     projection/map units over the 41 parliamentary paths, reveal and saves.
+assert(supportsPresidentialCampaign('POLAND'), 'Poland should offer the presidential campaign type');
+assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland presidential system should be two-round');
+assert(/Two-round national vote/.test(presidentialCampaignSummary('POLAND')),
+  'Poland presidential summary should mention the two-round national vote');
+const polandPresidentialExplainer = presidentialCampaignExplainer('POLAND');
+assert(/more than 50%/.test(polandPresidentialExplainer) && /second round/.test(polandPresidentialExplainer),
+  'Poland presidential explainer should describe the 50% threshold and runoff');
+assert(/16 voivodeships/.test(polandPresidentialExplainer),
+  'Poland presidential explainer should mention the 16 voivodeship projection units');
+assert(config.presidentialUnit === 'region',
+  \`Poland presidentialUnit should be region, found \${JSON.stringify(config.presidentialUnit)}\`);
+assert(config.presidentialUnitLabels?.one === 'voivodeship' && config.presidentialUnitLabels?.many === 'voivodeships',
+  \`Poland presidentialUnitLabels should be voivodeship/voivodeships, found \${JSON.stringify(config.presidentialUnitLabels)}\`);
+
+const verifyRoot = process.env.POLAND_VERIFY_ROOT;
+const polandCountries = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/countries.json'), 'utf8'));
+const polandPartyCatalog = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/parties.json'), 'utf8'));
+const polandCountry = polandCountries.POLAND;
+const polandPresets = polandPartyCatalog.POLAND ?? [];
+assert(polandCountry && polandPresets.length === 5,
+  'Poland country and five-party roster should be loaded for presidential fixtures');
+const polandCandidates = polandPresets.map((party, index) => createCandidate(
+  index,
+  party.name,
+  party.party,
+  party.prog_cons,
+  party.nat_glob,
+  party.env_eco,
+  party.soc_cap,
+  party.pac_mil,
+  party.auth_ana,
+  party.rel_sec,
+  party.colour,
+  party.swing,
+  party.nascent_penalty,
+));
+const polandFixtureParties = polandCandidates.map(candidate => candidate.party);
+const polandSharesToPollResults = shares => shares.map((percentage, index) => ({
+  candidate: polandCandidates[index],
+  votes: Math.round(percentage * 10000),
+  percentage,
+}));
+const polandBlocProfiles = [
+  [40, 30, 15, 9, 6],
+  [25, 38, 12, 15, 10],
+  [32, 24, 22, 10, 12],
+];
+const polandFixtureBlocStats = (polandCountry.blocs ?? []).map((bloc, index) => {
+  const profile = polandBlocProfiles[index % polandBlocProfiles.length];
+  const percentages = Object.fromEntries(
+    polandFixtureParties.map((party, partyIndex) => [party, profile[partyIndex]]),
+  );
+  return {
+    blocId: bloc.id,
+    blocName: bloc.id,
+    week: 1,
+    weight: bloc.weight,
+    size: 1000,
+    percentages,
+    leadingParty: polandFixtureParties[0],
+    leadingPercentage: profile[0],
+    turnout: 0.9,
+    expectedVoters: 1000,
+    actualVoters: 900,
+    electorate: 1000,
+  };
+});
+
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const polandWeights = presidentialRegionWeights('POLAND');
+assert(polandWeights, 'Poland presidential region weights should resolve');
+const polandWeightRegions = Object.keys(polandWeights);
+assert(polandWeightRegions.length === 16, \`expected 16 weighted voivodeships, found \${polandWeightRegions.length}\`);
+const polandWeightSum = polandWeightRegions.reduce((sum, region) => sum + polandWeights[region], 0);
+assert(Math.abs(polandWeightSum - 1) < 1e-9, \`Poland region weights should sum to 1, got \${polandWeightSum}\`);
+const polandRegions = new Set(config.districts.map(district => district.region));
+assert(polandRegions.size === 16, 'Poland districts should cover 16 distinct voivodeships');
+assert(polandWeightRegions.every(region => polandRegions.has(region)),
+  'Poland presidential weights should use the 16 voivodeship names');
+
+function checkPolandBreakdown(label, breakdown, rows) {
+  assert(breakdown, \`\${label}: voivodeship breakdown is missing\`);
+  const regions = Object.keys(breakdown.leaders);
+  assert(regions.length === 16, \`\${label}: expected 16 voivodeships, found \${regions.length}\`);
+  assert(regions.every(region => polandRegions.has(region) && breakdown.shares[region]),
+    \`\${label}: leaders and shares must cover the 16 voivodeships\`);
+  const profiles = new Set(regions.map(region => Object.values(breakdown.shares[region])
+    .map(value => value.toFixed(1)).join('/')));
+  assert(profiles.size > 1, \`\${label}: voivodeship share profiles are identical\`);
+  for (const region of regions) {
+    const shares = breakdown.shares[region];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      \`\${label}: \${region} has an invalid share\`);
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, \`\${label}: \${region} shares sum to \${sum}, expected ~100\`);
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[region] === bestId,
+      \`\${label}: \${region} leader \${breakdown.leaders[region]} does not match top share \${bestId}\`);
+  }
+  for (const row of rows) {
+    let aggregated = 0;
+    for (const region of regions) {
+      aggregated += (polandWeights[region] ?? 0) * (breakdown.shares[region]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(aggregated - row.percentage) < 0.05,
+      \`\${label}: \${row.party} weighted voivodeship average \${aggregated.toFixed(3)} differs from national \${row.percentage.toFixed(3)}\`);
+  }
+}
+
+// 10a. Majority fixture: over 50% in round one wins outright, no runoff.
+const polandMajorityShares = [52, 24, 12, 7, 5];
+const polandMajorityPollResults = polandSharesToPollResults(polandMajorityShares);
+const polandMajorityRows = toPresidentialResultRows(polandMajorityPollResults);
+const polandMajorityProjection = projectPresidentialRegions(
+  'POLAND',
+  polandFixtureBlocStats,
+  polandMajorityRows,
+);
+checkPolandBreakdown('majority fixture projection', polandMajorityProjection, polandMajorityRows);
+const polandMajorityFinal = finalizePresidentialElection({
+  country: 'POLAND',
+  results: polandMajorityPollResults,
+  blocStats: polandFixtureBlocStats,
+  votingData: [],
+  countryData: polandCountry,
+  candidates: polandCandidates,
+  pollNumber: 1,
+});
+assert(polandMajorityFinal, 'Poland majority fixture should finalize');
+assert(polandMajorityFinal.system === 'two-round' && polandMajorityFinal.runoff === false,
+  'Poland majority fixture should record a first-round two-round win without a runoff');
+assert(!polandMajorityFinal.secondRound, 'Poland majority fixture should not include a second round');
+assert(polandMajorityFinal.winnerId === polandCandidates[0].id,
+  'Poland majority fixture should elect the over-50% candidate');
+checkPolandBreakdown('majority fixture final', polandMajorityFinal.firstRound.regions, polandMajorityFinal.firstRound.results);
+
+// 10b. Plurality fixture: no majority, top two advance, runoff elects winner.
+seedRandom(2026);
+resetEngineState();
+const polandSmallCountry = { ...polandCountry, pop: 1200, scale: 1 };
+const polandVotingData = generateVotingData(polandSmallCountry);
+const polandRunoffShares = [39, 35, 13, 8, 5];
+const polandRunoffPollResults = polandSharesToPollResults(polandRunoffShares);
+const polandRunoffFinal = finalizePresidentialElection({
+  country: 'POLAND',
+  results: polandRunoffPollResults,
+  blocStats: polandFixtureBlocStats,
+  votingData: polandVotingData,
+  countryData: polandSmallCountry,
+  candidates: polandCandidates,
+  pollNumber: 1,
+});
+assert(polandRunoffFinal, 'Poland runoff fixture should finalize');
+assert(polandRunoffFinal.system === 'two-round' && polandRunoffFinal.runoff === true,
+  'Poland no-majority fixture should trigger a two-round runoff');
+assert(polandRunoffFinal.secondRound, 'Poland runoff fixture should include a second round');
+assert(polandRunoffFinal.finalistIds?.length === 2
+  && polandRunoffFinal.finalistIds[0] === polandCandidates[0].id
+  && polandRunoffFinal.finalistIds[1] === polandCandidates[1].id,
+  \`Poland runoff finalists should be the top two first-round candidates, got \${JSON.stringify(polandRunoffFinal.finalistIds)}\`);
+assert(polandRunoffFinal.secondRound.results.length === 2, 'Poland runoff should have two finalists');
+const polandSecondSum = polandRunoffFinal.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(polandSecondSum - 100) < 0.05,
+  \`Poland runoff shares should sum to 100, got \${polandSecondSum}\`);
+const polandRunoffWinner = [...polandRunoffFinal.secondRound.results].sort((a, b) =>
+  b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId)[0];
+assert(polandRunoffFinal.winnerId === polandRunoffWinner.candidateId,
+  'Poland runoff winner should be the second-round vote leader');
+checkPolandBreakdown('runoff fixture first round', polandRunoffFinal.firstRound.regions, polandRunoffFinal.firstRound.results);
+checkPolandBreakdown('runoff fixture second round', polandRunoffFinal.secondRound.regions, polandRunoffFinal.secondRound.results);
+
+// 10c. Map units, Declaration Night reveal plan and live race shares.
+const polandUnits = presidentialMapUnits(config, polandRunoffFinal.firstRound.regions);
+assert(polandUnits.length === 16, \`expected 16 voivodeship map units, found \${polandUnits.length}\`);
+assert(new Set(polandUnits.map(unit => unit.key)).size === 16, 'voivodeship map units must be unique');
+assert(polandUnits.every(unit => polandRegions.has(unit.name) && unit.name === unit.key
+  && unit.electoralVotes === undefined),
+  'Poland map units should be the 16 voivodeships with no electoral votes');
+for (const district of config.districts) {
+  assert(presidentialMapUnitKey(district, polandRunoffFinal.firstRound.regions, config) === district.region,
+    \`\${district.id} should map to its \${district.region} presidential unit\`);
+}
+const polandMajorityPlan = buildPresidentialRevealPlan(config, polandMajorityProjection);
+assert(polandMajorityPlan && polandMajorityPlan.steps.length === 16,
+  \`expected a 16-step Declaration Night plan, found \${polandMajorityPlan?.steps.length ?? 0}\`);
+assert(polandMajorityPlan.regionOrder.length === 16 && new Set(polandMajorityPlan.regionOrder).size === 16,
+  'Declaration Night should declare all 16 voivodeships exactly once');
+assert(polandMajorityPlan.regionOrder.every(region => region in polandMajorityProjection.leaders),
+  'Declaration Night order should use voivodeship keys');
+assert(polandMajorityPlan.steps.every((step, index) =>
+  index === 0 || step.atMs > polandMajorityPlan.steps[index - 1].atMs),
+  'Declaration Night step times should increase');
+assert(polandMajorityPlan.totalMs === polandMajorityPlan.steps[15].atMs
+  && polandMajorityPlan.lastRegion === polandMajorityPlan.steps[15].region,
+  'Declaration Night total duration and last region should match the final step');
+const polandRunoffPlan = buildPresidentialRevealPlan(config, polandRunoffFinal.secondRound.regions);
+assert(polandRunoffPlan && polandRunoffPlan.steps.length === 16,
+  'runoff Declaration Night plan should also have 16 voivodeship steps');
+assert(presidentialRevealKey(
+  { country: 'POLAND', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  polandMajorityFinal,
+) !== presidentialRevealKey(
+  { country: 'POLAND', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  polandRunoffFinal,
+), 'Poland reveal fingerprints should distinguish results');
+const polandDeclared = presidentialDeclaredShares(
+  polandRunoffFinal.secondRound.regions,
+  polandRunoffPlan.regionOrder,
+  polandWeights,
+);
+for (const row of polandRunoffFinal.secondRound.results) {
+  assert(Math.abs((polandDeclared[row.candidateId] ?? 0) - row.percentage) < 0.05,
+    \`Poland fully declared share for \${row.leader} should converge to national share\`);
+}
+
+// 10d. Presidential snapshot save round-trip.
+const polandPresidentialSave = {
+  country: 'POLAND',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 4,
+  countryData: {
+    vals: polandCountry.vals,
+    pop: polandCountry.pop,
+    scale: polandCountry.scale,
+    headOfGovernmentTitle: polandCountry.headOfGovernmentTitle ?? 'Prime Minister',
+  },
+  candidates: polandCandidates.map((candidate, index) => ({
+    id: candidate.id,
+    party: candidate.party,
+    name: candidate.name,
+    colour: candidate.colour,
+    vals: [...candidate.vals],
+    is_player: index === 0,
+  })),
+  playerCandidate: {
+    id: polandCandidates[0].id,
+    party: polandCandidates[0].party,
+    name: polandCandidates[0].name,
+    colour: polandCandidates[0].colour,
+    vals: [...polandCandidates[0].vals],
+    is_player: true,
+  },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: saveResult,
+  presidential: polandRunoffFinal,
+};
+const polandNormalized = normalizeGameState(polandPresidentialSave);
+assert(polandNormalized, 'Poland presidential snapshot should normalize');
+assert(polandNormalized.campaignType === 'presidential', 'Poland presidential campaign type should survive save normalization');
+assert(polandNormalized.electoralSystem?.mode === 'national-pr', 'Poland presidential save must force national-pr');
+assert(polandNormalized.districtResults === undefined, 'Poland presidential save must clear district results');
+assert(polandNormalized.presidential?.system === 'two-round', 'Poland presidential system should round-trip');
+assert(polandNormalized.presidential?.runoff === true && polandNormalized.presidential.secondRound,
+  'Poland runoff round should round-trip');
+assert(polandNormalized.presidential?.winnerId === polandRunoffFinal.winnerId,
+  'Poland presidential winner should round-trip');
+assert(Object.keys(polandNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 16,
+  'Poland first-round voivodeship breakdown should round-trip');
+assert(Object.keys(polandNormalized.presidential?.secondRound?.regions?.leaders ?? {}).length === 16,
+  'Poland runoff voivodeship breakdown should round-trip');
+assert(polandNormalized.presidential?.firstRound.regions?.shares['Masovian Voivodeship'] !== undefined,
+  'Poland snapshot should retain named voivodeship shares');
+const legacyPolandSave = structuredClone(polandPresidentialSave);
+delete legacyPolandSave.presidential.system;
+const legacyPolandNormalized = normalizeGameState(legacyPolandSave);
+assert(legacyPolandNormalized?.presidential?.system === 'two-round',
+  'Legacy Poland presidential snapshots without system should default to two-round');
+
 console.log('Poland district verification');
 console.log(\`  \${config.districts.length} okręgi · \${config.groups.length} D'Hondt groups · \${totalSeats} Sejm seats · 5% / 8% national thresholds\`);
 console.log(\`  Full fixture (460 seats): \${ids.map(id => \`party \${id} \${fullResult.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
 console.log(\`  4.9% party fixture: party 5 excluded · total \${sumSeats(belowResult.seatsByParty)} seats\`);
 console.log(\`  6% coalition fixture: coalition excluded, 6% party included · total \${sumSeats(coalitionResult.seatsByParty)} seats\`);
 console.log('  Atlas: 16 voivodeships sum to 460; save round-trip preserves coalition flags and 41 groups.');
-console.log('Assertions passed: 41 okręgi, 460 seats, D’Hondt, 5%/8% thresholds, edge cases, upright map.');
+console.log('  Presidential: two-round national vote; 16 voivodeship map/projection/reveal units; snapshot save round-trip.');
+console.log('Assertions passed: 41 okręgi, 460 seats, D’Hondt, 5%/8% thresholds, edge cases, upright map, Poland presidential mode.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'poland-districts-'));
@@ -378,7 +693,11 @@ try {
     `--outfile=${bundle}`,
     `--alias:@=${path.join(root, 'src')}`,
   ], { cwd: root, stdio: 'pipe' });
-  execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [bundle], {
+    cwd: root,
+    stdio: 'inherit',
+    env: { ...process.env, POLAND_VERIFY_ROOT: root },
+  });
 } catch (error) {
   if (error?.status) process.exitCode = error.status;
   else {

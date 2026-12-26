@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -130,6 +130,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'POLAND') {
+    return 'All voters across Poland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. The 16 voivodeships on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
   return `All voters across ${displayCountryName(country)} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
 }
 
@@ -140,6 +143,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
+  }
+  if (country === 'POLAND') {
+    return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a runoff.';
   }
   return 'Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.';
 }
@@ -691,11 +697,11 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * France, Brazil and Turkey use the two-round system: a candidate over 50%
- * wins in round one, otherwise the top two advance and the runoff is simulated
- * directly from the actual electorate's preferences between those two
- * candidates. Brazil uses its 27 states and Turkey its 81 provinces as the
- * presidential map layer.
+ * Two-round countries (France, Brazil, Turkey and Poland) use this path: a
+ * candidate over 50% wins in round one, otherwise the top two advance and the
+ * runoff is simulated from the actual electorate's preferences between them.
+ * Brazil uses its 27 states, Turkey its 81 provinces and Poland its 16
+ * voivodeships as the presidential map layer.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two
