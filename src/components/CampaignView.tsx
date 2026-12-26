@@ -19,6 +19,7 @@ import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import {
+  presidentialCampaignSummary,
   presidentialSystemForCountry,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
@@ -228,7 +229,7 @@ export default function CampaignView() {
                   <strong>
                     {presidentialSystemForCountry(state.country) === 'electoral-college'
                       ? `Electoral College · ${usElectoralInfo.majority} to win`
-                      : 'Two-round national vote'}
+                      : presidentialCampaignSummary(state.country)}
                   </strong>
                   <span className="desk-status-party">· {state.pollResults.length} candidates</span>
                 </span>

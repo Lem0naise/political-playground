@@ -307,10 +307,14 @@ assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
 // 8. USA presidential Electoral College projection, contingent election, reveal and saves.
 assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
 assert(supportsPresidentialCampaign('USA'), 'USA should support presidential campaigns');
+assert(supportsPresidentialCampaign('SOUTH KOREA'), 'South Korea should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 2 && PRESIDENTIAL_COUNTRIES.includes('USA'), 'PRESIDENTIAL_COUNTRIES should include France and USA');
+assert(PRESIDENTIAL_COUNTRIES.length === 3 && PRESIDENTIAL_COUNTRIES.includes('FRANCE')
+  && PRESIDENTIAL_COUNTRIES.includes('SOUTH KOREA') && PRESIDENTIAL_COUNTRIES.includes('USA'),
+  'PRESIDENTIAL_COUNTRIES should include France, South Korea and USA');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
+assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should use single-round plurality');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);

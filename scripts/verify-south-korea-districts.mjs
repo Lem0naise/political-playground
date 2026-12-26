@@ -50,6 +50,23 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import { buildSittingParliament } from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import { buildPresidentialRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 
 function assert(condition, message) {
@@ -93,6 +110,10 @@ assert(config.semiLinked.thresholdPercent === undefined && config.semiLinked.thr
   'no statutory PR threshold/constituency-win barrier is in force after 29 Jan 2026');
 assert(config.districts.length === 254, \`expected 254 constituencies, found \${config.districts.length}\`);
 assert(config.groups.length === 1, \`expected one national PR group, found \${config.groups.length}\`);
+assert(config.presidentialUnit === 'region',
+  'South Korea presidential mode should aggregate the 254 districts into 17 regions');
+assert(config.presidentialUnitLabels?.one === 'region' && config.presidentialUnitLabels?.many === 'regions',
+  'South Korea presidential unit labels should be region/regions');
 const nationalGroup = config.groups[0];
 assert(nationalGroup.id === 'national-pr' && nationalGroup.seats === 46 && nationalGroup.name === 'National PR list',
   'national PR group should be national-pr with 46 seats');
@@ -493,12 +514,181 @@ assert(plan.steps[plan.steps.length - 1].id === 'pr:national-pr'
   && plan.steps[plan.steps.length - 1].seatsCount === 46,
   'final reveal wave should award the 46 national PR list seats without re-declaring districts');
 
+// ---- Presidential election mode (single-round plurality) ------------------
+assert(supportsPresidentialCampaign('SOUTH KOREA'), 'South Korea should offer the presidential campaign type');
+assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality',
+  'South Korea presidential system should be single-round plurality');
+assert(presidentialSystemLabel('SOUTH KOREA').includes('Single-round'),
+  'South Korea presidential system label should describe the single round');
+assert(!presidentialSystemLabel('SOUTH KOREA').includes('Two-round'),
+  'South Korea presidential system label must not mention two rounds');
+assert(presidentialCampaignSummary('SOUTH KOREA') === 'Single-round national vote · most votes wins',
+  'South Korea setup summary should describe single-round plurality');
+assert(/single nationwide vote/.test(presidentialCampaignCardDescription('SOUTH KOREA')),
+  'South Korea campaign card should describe a single nationwide vote');
+assert(/no runoff/.test(presidentialCampaignExplainer('SOUTH KOREA')),
+  'South Korea explainer should state there is no runoff');
+assert(/single round/.test(presidentialCandidateExplainer('SOUTH KOREA')),
+  'South Korea candidate explainer should describe a single round');
+
+const koreaWeights = presidentialRegionWeights('SOUTH KOREA');
+assert(koreaWeights, 'South Korea presidential region weights should exist');
+assert(Object.keys(koreaWeights).length === 17,
+  \`expected 17 South Korea presidential projection units, found \${Object.keys(koreaWeights).length}\`);
+const koreaWeightSum = Object.values(koreaWeights).reduce((sum, value) => sum + value, 0);
+assert(Math.abs(koreaWeightSum - 1) < 1e-9,
+  \`South Korea presidential weights should sum to 1, got \${koreaWeightSum}\`);
+
+const presidentialFixtureCandidates = [
+  candidate(1, 'Alpha', { is_player: true, name: 'Alpha leader' }),
+  candidate(2, 'Beta'),
+  candidate(3, 'Gamma'),
+];
+const presidentialFixtureRows = [
+  { candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 4100, percentage: 41 },
+  { candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#223344', isPlayer: false, votes: 3400, percentage: 34 },
+  { candidateId: 3, party: 'Gamma', leader: 'Gamma leader', colour: '#334455', isPlayer: false, votes: 2500, percentage: 25 },
+];
+const presidentialPollResults = presidentialFixtureCandidates.map((candidateEntry, index) => ({
+  candidate: candidateEntry,
+  votes: presidentialFixtureRows[index].votes,
+  percentage: presidentialFixtureRows[index].percentage,
+}));
+const presidentialBlocStats = COUNTRY_BLOCS.map((blocId, index) => ({
+  blocId,
+  blocName: blocId,
+  week: 1,
+  weight: 1 / COUNTRY_BLOCS.length,
+  size: 1000,
+  percentages: {
+    Alpha: index === 0 ? 48 : index === 1 ? 35 : index === 2 ? 25 : index === 3 ? 22 : 30,
+    Beta: index === 0 ? 32 : index === 1 ? 40 : index === 2 ? 45 : index === 3 ? 30 : 35,
+    Gamma: index === 0 ? 20 : index === 1 ? 25 : index === 2 ? 30 : index === 3 ? 48 : 35,
+  },
+  leadingParty: 'Alpha',
+  leadingPercentage: 48,
+  turnout: 0.8,
+  expectedVoters: 1000,
+  actualVoters: 800,
+  electorate: 1000,
+}));
+
+const koreaCampaignProjection = projectPresidentialRegions(
+  'SOUTH KOREA',
+  presidentialBlocStats,
+  toPresidentialResultRows(presidentialPollResults),
+);
+assert(koreaCampaignProjection, 'South Korea campaign projection should exist with bloc data');
+const koreaProjectionRegions = Object.keys(koreaCampaignProjection.leaders);
+assert(koreaProjectionRegions.length === 17,
+  \`expected 17 South Korea projection regions, found \${koreaProjectionRegions.length}\`);
+for (const region of koreaProjectionRegions) {
+  const shares = koreaCampaignProjection.shares[region];
+  assert(shares, \`South Korea projection is missing shares for \${region}\`);
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    \`South Korea projection has an invalid share in \${region}\`);
+  const sum = values.reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01,
+    \`South Korea \${region} projected shares sum to \${sum}, expected 100\`);
+}
+for (const row of presidentialFixtureRows) {
+  let aggregated = 0;
+  for (const region of koreaProjectionRegions) {
+    aggregated += (koreaWeights[region] ?? 0) * (koreaCampaignProjection.shares[region]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    \`South Korea \${row.party} weighted regional projection \${aggregated.toFixed(3)} differs from national \${row.percentage.toFixed(3)}\`);
+}
+
+const pluralityResult = finalizePresidentialElection({
+  country: 'SOUTH KOREA',
+  results: presidentialPollResults,
+  blocStats: presidentialBlocStats,
+  votingData: [],
+  countryData,
+  candidates: presidentialFixtureCandidates,
+  pollNumber: 10,
+});
+assert(pluralityResult, 'South Korea plurality finalize should return a result');
+assert(pluralityResult.system === 'plurality', 'South Korea finalize system should be plurality');
+assert(pluralityResult.runoff === false, 'South Korea plurality winner below 50% must not trigger a runoff');
+assert(pluralityResult.secondRound === undefined && !Object.hasOwn(pluralityResult, 'secondRound'),
+  'South Korea plurality result must not carry a second round');
+assert(pluralityResult.winnerId === 1, 'South Korea plurality winner should be the highest vote candidate');
+assert(pluralityResult.firstRound.results[0].candidateId === 1
+  && pluralityResult.firstRound.results[0].percentage < 50,
+  'plurality fixture should elect a winner with less than 50% of the vote');
+assert(JSON.stringify(pluralityResult.firstRound.regions) === JSON.stringify(koreaCampaignProjection),
+  'South Korea finalized regions should match the campaign projection');
+
+const koreaPresidentialUnits = presidentialMapUnits(config, pluralityResult.firstRound.regions);
+assert(koreaPresidentialUnits.length === 17,
+  \`expected 17 South Korea presidential map units, found \${koreaPresidentialUnits.length}\`);
+assert(new Set(koreaPresidentialUnits.map(unit => unit.key)).size === 17,
+  'South Korea presidential map units should be unique regions');
+assert(koreaPresidentialUnits.every(unit => typeof unit.name === 'string' && unit.name.length > 0),
+  'South Korea presidential map units should have names');
+const firstDistrict = config.districts[0];
+assert(presidentialMapUnitKey(firstDistrict, pluralityResult.firstRound.regions, config) === firstDistrict.region,
+  'South Korea presidential map key should group a constituency into its region');
+assert(presidentialMapUnitLabel(config, firstDistrict.region) === firstDistrict.region,
+  'South Korea presidential map unit label should be the region name');
+const koreaPresidentialPlan = buildPresidentialRevealPlan(config, pluralityResult.firstRound.regions);
+assert(koreaPresidentialPlan, 'South Korea presidential reveal plan should build');
+assert(koreaPresidentialPlan.steps.length === 17,
+  \`expected 17-step South Korea presidential reveal, found \${koreaPresidentialPlan.steps.length}\`);
+assert(koreaPresidentialPlan.regionOrder.length === 17,
+  'South Korea presidential reveal should order all 17 regions');
+assert(koreaPresidentialPlan.totalMs > 0, 'South Korea presidential reveal should have a positive duration');
+assert(koreaPresidentialPlan.regionOrder.every(region => Object.hasOwn(koreaWeights, region)),
+  'South Korea presidential reveal should only declare the 17 regions');
+
+const presidentialSave = structuredClone(rawSave);
+presidentialSave.campaignType = 'presidential';
+presidentialSave.candidates = presidentialFixtureCandidates.map(entry => ({ ...entry }));
+presidentialSave.playerCandidate = presidentialSave.candidates[0];
+presidentialSave.electoralSystem = { mode: 'semi-linked-mixed' };
+presidentialSave.districtResults = uniform;
+presidentialSave.presidential = pluralityResult;
+presidentialSave.pollResults = presidentialPollResults.map((row, index) => ({
+  ...row,
+  change: 0,
+}));
+const normalizedPresidential = normalizeGameState(presidentialSave);
+assert(normalizedPresidential, 'valid South Korea presidential save should normalize');
+assert(normalizedPresidential.campaignType === 'presidential',
+  'South Korea presidential campaign type should survive save normalization');
+assert(normalizedPresidential.electoralSystem?.mode === 'national-pr',
+  'South Korea presidential save should force national-pr');
+assert(normalizedPresidential.districtResults === undefined,
+  'South Korea presidential save should clear district results');
+assert(normalizedPresidential.previousElection === undefined && normalizedPresidential.sittingParliament === undefined,
+  'South Korea presidential save should clear parliamentary artifacts');
+assert(normalizedPresidential.presidential?.system === 'plurality',
+  'South Korea plurality system should round-trip in saves');
+assert(normalizedPresidential.presidential?.runoff === false
+  && normalizedPresidential.presidential?.secondRound === undefined,
+  'South Korea plurality save should not gain a runoff or second round');
+assert(normalizedPresidential.presidential?.winnerId === 1,
+  'South Korea plurality winner should round-trip');
+assert(Object.keys(normalizedPresidential.presidential?.firstRound.regions?.leaders ?? {}).length === 17,
+  'South Korea presidential save should keep all 17 regional units');
+assert(JSON.stringify(normalizedPresidential.presidential?.firstRound.regions)
+  === JSON.stringify(pluralityResult.firstRound.regions),
+  'South Korea regional breakdown should round-trip unchanged');
+const legacyPresidentialSave = structuredClone(presidentialSave);
+delete legacyPresidentialSave.presidential.system;
+assert(normalizeGameState(legacyPresidentialSave)?.presidential?.system === 'plurality',
+  'South Korea presidential saves without a system should default to plurality');
+
 console.log('South Korea district verification');
 console.log(\`  \${config.districts.length} constituencies · 17 regions · \${config.semiLinked.prSeats} national PR seats · \${uniform.totalSeats} total seats\`);
 console.log(\`  Uniform fixture: 254 constituency seats + 46 adjusted PR seats (party 1 254, party 2 23, party 3 15, party 4 8)\`);
 console.log('  Residual and adjusted linked fixtures, 3% / 2.9% boundary, 5-win alternative, half-up rounding and zero-vote guard passed.');
 console.log('  Official 2024 PR reference reproduced: People Future 18, Democratic Alliance 14, Rebuilding Korea 12, Reform 2.');
 console.log('  Save round-trip/rejection, mandate helpers and Atlas model (17 regions / 254 constituency seats / 46-seat final reveal wave) passed.');
+console.log('  Presidential plurality mode: single-round winner below 50% (no runoff), 17 projection units, 17-step reveal, save round-trip passed.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'south-korea-districts-'));

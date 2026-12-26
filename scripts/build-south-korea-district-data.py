@@ -414,6 +414,10 @@ def main() -> None:
             "prSeats": 46,
             "linkagePercent": 50,
         },
+        # Presidential mode: single nationwide plurality round projected onto
+        # the 17 province/metropolitan groupings for the map/reveal display.
+        "presidentialUnit": "region",
+        "presidentialUnitLabels": {"one": "region", "many": "regions"},
         "source": {
             "source": "OhmyNews 2024_22_elec_map (254 constituencies dissolved from KOSTAT/VWorld administrative-dong boundaries); NEC 22nd National Assembly election counting results (data.go.kr 15025527) for 2024 electorate and local vote shares; English names adapted from Wikipedia",
             "url": "https://github.com/OhmyNews/2024_22_elec_map",
