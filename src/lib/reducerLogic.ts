@@ -87,7 +87,7 @@ import { successorCabinet, successorGovernment, successorLocalAffiliations } fro
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { allocateDistrictSeats, comparePollResults } from '@/lib/electoralSystems';
-import { getCountryDistricts, isDistrictMode } from '@/lib/districts';
+import { getCountryDistricts, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 
 export { substituteNewsVariables };
 
@@ -298,7 +298,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ? { politics: state.playerPartyPolitics, news: [] }
     : (partyOverride ?? advancePlayerPartyPolitics(state, nextPollNum));
   const partyChange = partyStep.change;
-  const candidates = (partyChange?.candidates ?? state.candidates).map(cloneCandidate);
+  const candidates = (partyChange?.candidates ?? state.candidates).map(candidate => {
+    const cloned = cloneCandidate(candidate);
+    const scope = sanitizePartyScope(cloned.scope, state.country, state.campaignType);
+    if (scope) cloned.scope = scope;
+    else delete cloned.scope;
+    return cloned;
+  });
   const votingDataRef = state.votingData.map(row => [...row]);
   const originalGovernment = getGovernmentParties(state);
   const governmentAtPoll = partyChange ? successorGovernment(originalGovernment, partyChange.names) : originalGovernment;
@@ -388,8 +394,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const districtConfig = getCountryDistricts(state.country);
   const mode = state.electoralSystem?.mode;
   const districtMode = isDistrictMode(mode);
-  const usesDistricts = !!districtConfig && (districtMode
-    || candidates.some(candidate => candidate.scope?.length));
+  // Presidential campaigns are always one nationwide ballot, and party scopes
+  // only count when they apply to this country's districts.
+  const usesDistricts = !!districtConfig && !presidentialCampaign && (districtMode
+    || candidates.some(candidate => hasApplicableScope(candidate, state.country, state.campaignType)));
   if (usesDistricts && districtConfig) {
     ensureVoterDistricts(state.country, countryDataAfterTrend);
   }

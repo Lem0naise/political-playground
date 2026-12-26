@@ -3,7 +3,7 @@ import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import type { RosterMode, SetupParty } from '@/lib/setupParties';
 import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { electionModeLabel, modeSummary } from '@/lib/districts';
+import { electionModeLabel, modeSummary, sanitizePartyScope } from '@/lib/districts';
 
 interface Props {
   country: string;
@@ -38,7 +38,11 @@ export default function PlayerSelection({
   const query = search.trim().toLowerCase();
   const showSearch = parties.length > 10;
   const visibleParties = parties
-    .map((party, index) => ({ party, candidate: candidates[index] }))
+    .map((party, index) => ({
+      party,
+      candidate: candidates[index],
+      scope: sanitizePartyScope(party.scope, country, campaignType),
+    }))
     .filter(({ party }) => !showSearch || `${party.party} ${party.name}`.toLowerCase().includes(query));
 
   return (
@@ -112,7 +116,7 @@ export default function PlayerSelection({
             <fieldset className="mt-3 min-w-0">
               <legend className="sr-only">Party to lead</legend>
               <div className="grid gap-2.5 sm:grid-cols-2">
-                {visibleParties.map(({ party, candidate }) => (
+                {visibleParties.map(({ party, candidate, scope }) => (
                   <div
                     key={party.draftId}
                     className="site-choice-card justify-between"
@@ -128,9 +132,9 @@ export default function PlayerSelection({
                           {party.party}
                         </span>
                         <span className="site-ink-secondary mt-0.5 block break-words text-sm">Led by {party.name}</span>
-                        {!!party.scope?.length && (
+                        {!!scope?.length && (
                           <span className="site-muted mt-0.5 block text-xs">
-                            Contests {party.scope.join(' and ')} only
+                            Contests {scope.join(' and ')} only
                           </span>
                         )}
                         {candidate?.poll_percentage !== undefined && (

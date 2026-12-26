@@ -31,7 +31,20 @@ import {
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
 import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
-import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  districtAllowsParty,
+  getCountryDistricts,
+  hasApplicableScope,
+  sanitizePartyScope,
+} from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import { finalizePresidentialElection } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -153,7 +166,7 @@ const candidate = (id, party, extra = {}) => ({
 const rawSave = {
   country: 'FRANCE', phase: 'campaign', totalPolls: 10, currentPoll: 3, countryData,
   candidates: [
-    candidate(1, 'Alpha', { is_player: true, launchPollsRemaining: 4, scope: [' France ', 'France', ''] }),
+    candidate(1, 'Alpha', { is_player: true, launchPollsRemaining: 4, scope: [' Bretagne ', 'England', 'Bretagne', ''] }),
     candidate(2, 'Beta'),
   ],
   playerCandidate: { id: 1, party: 'Alpha', name: 'Alpha leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0] },
@@ -168,9 +181,47 @@ assert(normalized.electoralSystem?.mode === 'national-pr', 'presidential save mu
 assert(normalized.districtResults === undefined, 'presidential save must clear district results');
 assert(normalized.playerCandidate === normalized.candidates[0], 'playerCandidate must resolve to normalized roster entry');
 assert((normalized.playerCandidate?.nascent_penalty ?? 0) > 0, 'legacy launchPollsRemaining should migrate to nascent penalty');
-assert(JSON.stringify(normalized.playerCandidate?.scope) === JSON.stringify(['France']),
-  \`scope should be trimmed/deduped, got \${JSON.stringify(normalized.playerCandidate?.scope)}\`);
-assert(normalized.candidates.every(candidate => candidate.scope === undefined || candidate.scope.length <= 1), 'scope normalized');
+assert(normalized.playerCandidate?.scope === undefined,
+  \`presidential save should drop even valid domestic scopes, got \${JSON.stringify(normalized.playerCandidate?.scope)}\`);
+assert(normalized.candidates.every(candidate => candidate.scope === undefined), 'presidential saves have no scopes');
+
+// Foreign scopes are dropped in France, while valid UK scopes survive in UK.
+const franceParliamentarySave = structuredClone(rawSave);
+franceParliamentarySave.campaignType = 'parliamentary';
+franceParliamentarySave.electoralSystem = { mode: 'national-pr' };
+delete franceParliamentarySave.districtResults;
+franceParliamentarySave.candidates = [
+  candidate(1, 'Conservatives', { is_player: true, scope: ['England', 'Scotland', 'Wales'] }),
+  candidate(2, 'Renaissance', { scope: [' Bretagne ', 'Bretagne', 'England', ''] }),
+  candidate(3, 'Unknown', { scope: ['Atlantis'] }),
+];
+const franceParliamentary = normalizeGameState(franceParliamentarySave);
+assert(franceParliamentary, 'valid France parliamentary save should normalize');
+assert(franceParliamentary.candidates[0].scope === undefined,
+  'foreign UK scope must be removed in a France save');
+assert(JSON.stringify(franceParliamentary.candidates[1].scope) === JSON.stringify(['Bretagne']),
+  'valid domestic French scope should be trimmed/deduped and kept');
+assert(franceParliamentary.candidates[2].scope === undefined,
+  'scope matching no French district place must be removed');
+
+const ukScopedSave = structuredClone(rawSave);
+ukScopedSave.country = 'UK';
+ukScopedSave.campaignType = 'parliamentary';
+ukScopedSave.electoralSystem = { mode: 'district-fptp' };
+delete ukScopedSave.districtResults;
+ukScopedSave.candidates = [
+  candidate(1, 'Conservatives', { is_player: true, scope: [' England ', 'Scotland', 'Wales', 'England', ''] }),
+  candidate(2, 'SNP', { scope: ['Scotland'] }),
+  candidate(3, 'Plaid Cymru', { scope: ['Wales'] }),
+];
+const ukScoped = normalizeGameState(ukScopedSave);
+assert(ukScoped, 'valid UK parliamentary save should normalize');
+assert(JSON.stringify(ukScoped.candidates[0].scope) === JSON.stringify(['England', 'Scotland', 'Wales']),
+  'UK-wide scope should be trimmed/deduped and preserved in UK');
+assert(JSON.stringify(ukScoped.candidates[1].scope) === JSON.stringify(['Scotland']),
+  'SNP Scotland scope must survive UK save normalization');
+assert(JSON.stringify(ukScoped.candidates[2].scope) === JSON.stringify(['Wales']),
+  'Plaid Cymru Wales scope must survive UK save normalization');
 
 const duplicateIds = structuredClone(rawSave);
 duplicateIds.candidates[1].id = 1;
@@ -242,11 +293,97 @@ const presidentialState = { campaignType: 'presidential', phase: 'campaign', cur
 assert(recoverCaretaker(presidentialState) === presidentialState, 'recoverCaretaker must skip presidential campaigns');
 assert(restoreCoalitionState(presidentialState) === presidentialState, 'restoreCoalitionState must skip presidential campaigns');
 
+// 9. Scope sanitization and district eligibility helpers.
+const franceConfig = getCountryDistricts('FRANCE');
+const ukConfig = getCountryDistricts('UK');
+assert(franceConfig && ukConfig, 'France and UK district configs should exist');
+assert(sanitizePartyScope(['England', 'Scotland', 'Wales'], 'FRANCE', 'presidential') === undefined,
+  'presidential campaigns ignore all scopes');
+assert(sanitizePartyScope(['England', 'Scotland', 'Wales'], 'FRANCE', 'parliamentary') === undefined,
+  'foreign scopes are irrelevant in France');
+assert(JSON.stringify(sanitizePartyScope([' Bretagne ', 'Bretagne', 'England', ''], 'FRANCE', 'parliamentary'))
+  === JSON.stringify(['Bretagne']), 'French scope keeps only domestic places');
+assert(JSON.stringify(sanitizePartyScope([' England ', 'Scotland', 'Wales', 'England'], 'UK', 'parliamentary'))
+  === JSON.stringify(['England', 'Scotland', 'Wales']), 'UK scope is trimmed/deduped and preserved');
+assert(sanitizePartyScope(['Scotland'], 'UK', 'presidential') === undefined,
+  'presidential mode clears even valid UK scopes');
+assert(!hasApplicableScope({ scope: ['England', 'Scotland', 'Wales'] }, 'FRANCE', 'parliamentary'),
+  'UK party has no applicable scope in France');
+assert(!hasApplicableScope({ scope: ['Bretagne'] }, 'FRANCE', 'presidential'),
+  'presidential candidates never have an applicable scope');
+assert(hasApplicableScope({ scope: ['Bretagne'] }, 'FRANCE', 'parliamentary'),
+  'French regional scope applies in French parliamentary mode');
+assert(hasApplicableScope({ scope: ['Scotland'] }, 'UK', 'parliamentary'),
+  'SNP scope applies in UK parliamentary mode');
+assert(!hasApplicableScope({ scope: ['Scotland'] }, 'FRANCE', 'parliamentary'),
+  'SNP scope does not apply in France');
+const franceDistrict = franceConfig.districts[0];
+assert(districtAllowsParty(franceDistrict, { scope: ['England', 'Scotland', 'Wales'] }, franceConfig),
+  'districtAllowsParty treats a foreign-only scope as unscoped');
+assert(!districtAllowsParty({ nation: 'England' }, { scope: ['Scotland'] }, ukConfig),
+  'SNP must not contest English districts in UK');
+assert(districtAllowsParty({ nation: 'Scotland' }, { scope: ['Scotland'] }, ukConfig),
+  'SNP still contests Scottish districts in UK');
+assert(districtAllowsParty({ nation: 'Wales' }, { scope: ['Wales'] }, ukConfig),
+  'Plaid Cymru still contests Welsh districts in UK');
+
+// 10. French presidential fixture: Georgian-style unscoped parties and
+// UK-scoped parties both get real votes, even when a district config is passed.
+let seed = 0x5eed1234;
+Math.random = () => {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+};
+const franceFixtureCountry = { pop: 800, scale: 1000, vals, blocs: [] };
+resetEngineState();
+const votingData = generateVotingData(franceFixtureCountry);
+assignVoterDistricts('FRANCE', franceFixtureCountry);
+const fixtureCandidates = [
+  createCandidate(1, 'Georgian Dream leader', 'Georgian Dream', 10, -5, 5, 0, 0, 5, 0, '#111111'),
+  createCandidate(2, 'Unity leader', 'Unity - National Movement', -5, 5, -5, 0, 0, -5, 0, '#222222'),
+  createCandidate(3, 'Conservative leader', 'Conservatives', 15, -10, 10, 5, 5, 10, 5, '#333333', undefined, undefined, ['England', 'Scotland', 'Wales']),
+  createCandidate(4, 'Green leader', 'Green Party', -10, 10, -10, -5, -5, -10, -5, '#444444', undefined, undefined, ['England', 'Scotland', 'Wales']),
+];
+// Passing France's district config here mirrors the old usesDistricts path
+// that zeroed scoped foreign parties in every French district.
+const detailedPoll = conductPoll(votingData, fixtureCandidates, 1, franceFixtureCountry, false, undefined, undefined, undefined, franceConfig);
+const scopedRows = detailedPoll.results.filter(row => row.candidate.scope?.length);
+assert(scopedRows.length === 2, 'fixture should include two UK-scoped parties');
+for (const row of scopedRows) {
+  assert(row.votes > 0 && row.percentage > 0,
+    'foreign-scoped party should not be zeroed in France: ' + row.candidate.party + ' got ' + row.votes);
+}
+const detailedShareSum = detailedPoll.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(detailedShareSum - 100) < 0.05, 'poll percentages should sum to 100, got ' + detailedShareSum);
+const detailedVoteSum = detailedPoll.results.reduce((sum, row) => sum + row.votes, 0);
+assert(detailedVoteSum > 0, 'poll votes should be nonzero');
+const finalized = finalizePresidentialElection({
+  country: 'FRANCE', results: detailedPoll.results, blocStats: detailedPoll.blocStats,
+  votingData, countryData: franceFixtureCountry, candidates: fixtureCandidates, pollNumber: 1,
+});
+assert(finalized && finalized.firstRound.results.length === 4,
+  'presidential finalize should return four first-round rows');
+for (const row of finalized.firstRound.results) {
+  assert(row.votes > 0 && row.percentage > 0, 'presidential first round should give nonzero votes to ' + row.party);
+}
+const firstRoundSum = finalized.firstRound.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(firstRoundSum - 100) < 0.05,
+  'presidential first-round shares should sum to 100, got ' + firstRoundSum);
+if (finalized.secondRound) {
+  for (const row of finalized.secondRound.results) {
+    assert(row.votes > 0 && row.percentage > 0, 'presidential runoff should give nonzero votes to ' + row.party);
+  }
+  const secondRoundSum = finalized.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
+  assert(Math.abs(secondRoundSum - 100) < 0.05,
+    'presidential runoff shares should sum to 100, got ' + secondRoundSum);
+}
+
 console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
+console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('Assertions passed.');
 `;
 
