@@ -146,13 +146,25 @@ function cleanSeats(raw: Record<string, number>): { seats: Record<string, number
 
 function fpEntity(district: AtlasDistrictUnit): RevealEntity | null {
   if (!district.hasResult || !district.winnerId) return null;
-  const seatsCount = district.winnerSeats > 0 ? district.winnerSeats : 1;
-  const seats = { [district.winnerId]: seatsCount };
+  let seats: Record<string, number> = {};
+  let total = 0;
+  for (const [key, count] of Object.entries(district.winnerSeatCounts)) {
+    const clean = Math.max(0, Math.round(count));
+    if (clean > 0) {
+      seats[key] = clean;
+      total += clean;
+    }
+  }
+  if (total <= 0) {
+    const seatsCount = district.winnerSeats > 0 ? district.winnerSeats : 1;
+    seats = { [district.winnerId]: seatsCount };
+    total = seatsCount;
+  }
   return {
     id: district.id,
     districtIds: [district.id],
     seats,
-    seatsCount,
+    seatsCount: total,
     lead: district.lead,
     weight: district.weight,
     name: district.name,

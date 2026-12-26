@@ -325,10 +325,29 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
                 && (typeof firstVoteWinner !== 'number' || !Number.isSafeInteger(firstVoteWinner) || firstVoteWinner < 0))) {
             return undefined;
         }
-        if (isBlock) {
+        const isSntv = definition.method === 'sntv';
+        if (isSntv) {
+            const seatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            const seatKeys = Object.keys(seats).filter(key => (seats[key] ?? 0) > 0).sort();
+            const winnerKeys = [...new Set(winners.map(String))].sort();
+            if (seatTotal > districtSeatsAtStake(definition)
+                || Object.values(seats).some(count => !Number.isInteger(count) || count < 0 || count > 1)
+                || winners.length !== new Set(winners).size
+                || seatKeys.length !== winnerKeys.length
+                || seatKeys.some((key, index) => key !== winnerKeys[index])) {
+                return undefined;
+            }
+        } else if (isBlock) {
             const districtSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
             const stake = districtSeatsAtStake(definition);
             if (districtSeatTotal !== 0 && districtSeatTotal !== stake) return undefined;
+        } else if (raw.mode === 'parallel-mixed' || raw.mode === 'mixed-member-pr') {
+            const districtSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            if (districtSeatTotal > districtSeatsAtStake(definition)
+                || Object.values(seats).some(count => !Number.isInteger(count) || count < 0)
+                || (districtSeatTotal === 1 && (winners.length !== 1 || seats[String(winners[0])] !== 1))) {
+                return undefined;
+            }
         }
         districts.push({
             districtId: definition.id,
@@ -445,15 +464,30 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
             groupSeatTotal += groupTotal;
             groups.push({ groupId: definition.id, votes, seats });
         }
+        const districtSeatTotal = config.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
         const expectedTotal = raw.mode === 'parallel-mixed'
-            ? config.districts.length + expectedGroupSeats
+            ? districtSeatTotal + expectedGroupSeats
             : expectedGroupSeats;
         if (raw.totalSeats !== expectedTotal || groupSeatTotal !== expectedGroupSeats) return undefined;
     }
 
     const partySeatTotal = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
-    if (raw.mode === 'district-pr' || raw.mode === 'parallel-mixed' || raw.mode === 'mixed-member-pr') {
+    const summedDistrictSeats = districts.reduce((sum, entry) =>
+        sum + Object.values(entry.seats).reduce((districtSum, count) => districtSum + count, 0), 0);
+    const summedGroupSeats = groups.reduce((sum, entry) =>
+        sum + Object.values(entry.seats).reduce((groupSum, count) => groupSum + count, 0), 0);
+    if (raw.mode === 'district-pr' || raw.mode === 'mixed-member-pr') {
         if (partySeatTotal !== raw.totalSeats) return undefined;
+    } else if (raw.mode === 'parallel-mixed') {
+        // Taiwan's SNTV districts can leave a seat unfilled if fewer candidates
+        // receive votes; otherwise every configured seat must be accounted for.
+        const hasSntv = config.districts.some(district => district.method === 'sntv');
+        if (hasSntv) {
+            if (partySeatTotal !== summedDistrictSeats + summedGroupSeats) return undefined;
+            if (summedDistrictSeats + summedGroupSeats > raw.totalSeats) return undefined;
+        } else if (partySeatTotal !== raw.totalSeats) {
+            return undefined;
+        }
     } else if (partySeatTotal > raw.totalSeats) return undefined;
 
     const listSeatsByParty = raw.listSeatsByParty === undefined ? undefined : numericRecord(raw.listSeatsByParty);

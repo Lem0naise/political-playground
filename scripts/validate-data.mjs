@@ -290,6 +290,15 @@ if (districts?.countries) {
       if (district.seats !== undefined && (!Number.isInteger(district.seats) || district.seats < 1)) {
         errors.push(`districts.json: ${countryName}/${district.id} has invalid seats`);
       }
+      if (district.method !== undefined && district.method !== 'fptp' && district.method !== 'sntv') {
+        errors.push(`districts.json: ${countryName}/${district.id} has invalid method ${JSON.stringify(district.method)}`);
+      }
+      if (district.method === 'sntv' && (!Number.isInteger(district.seats) || district.seats < 1)) {
+        errors.push(`districts.json: ${countryName}/${district.id} sntv district must declare positive integer seats`);
+      }
+      if (district.method === 'sntv' && Array.isArray(config.modes) && !config.modes.includes('parallel-mixed')) {
+        errors.push(`districts.json: ${countryName}/${district.id} sntv district requires parallel-mixed mode`);
+      }
       const blocs = district.blocs ?? {};
       const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
       if (Object.keys(blocs).length === 0 || Math.abs(blocSum - 1) > 0.01) errors.push(`districts.json: ${countryName}/${district.id} bloc shares must sum to 1`);

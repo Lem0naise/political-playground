@@ -142,6 +142,10 @@ function AtlasTabsContent({
         if (u.region && normalizeText(u.region).includes(q)) return true;
         if (u.nation && normalizeText(u.nation).includes(q)) return true;
         if (u.kind && normalizeText(u.kind).includes(q)) return true;
+        if (u.winnerIds.some(id => {
+          const party = model.partyMap.get(id);
+          return !!party && normalizeText(party.party).includes(q);
+        })) return true;
         const w = u.winnerId ? model.partyMap.get(u.winnerId) : undefined;
         if (w && normalizeText(w.party).includes(q)) return true;
       }
@@ -505,7 +509,7 @@ function AtlasTabsContent({
                 : model.nationalList
                   ? 'National seat allocation'
                   : model.isParallelMixed
-                    ? 'PR block seat allocation (party-list)'
+                    ? (model.prNationalList ? 'National party-list seat allocation' : 'PR block seat allocation (party-list)')
                     : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
@@ -555,13 +559,15 @@ function AtlasTabsContent({
               ) : (
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">
-                    {model.nationalList ? 'Seats won nationally' : model.isParallelMixed
-                      ? 'Party-list seats won in each PR block'
-                      : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
+                    {model.nationalList
+                      ? 'Seats won nationally'
+                      : model.isParallelMixed
+                        ? (model.prNationalList ? 'Party-list seats won nationally' : 'Party-list seats won in each PR block')
+                        : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
+                      <th scope="col">{model.nationalList || (model.isParallelMixed && model.prNationalList) ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
                       <th scope="col" className="num">Seats</th>
                       {model.config.groups.some(entry => entry.threshold !== undefined) && (
                         <th scope="col" className="num">Threshold</th>
@@ -827,6 +833,11 @@ function AtlasTabsContent({
             ? `Showing ${filteredPlaces.length} of ${placesAll.length}`
             : `${placesAll.length} ${unitWords.many}${detail === 'district' ? ' · A–Z' : ''}`}
         </p>
+        {detail === 'region' && model.hasSntv && (
+          <p className="atlas-fine">
+            Counties and cities cover the 73 regional constituencies; the 6 indigenous SNTV seats and 34 national party-list seats are elected nationwide.
+          </p>
+        )}
 
         {filteredPlaces.length === 0 ? (
           <p className="atlas-places-empty">
@@ -856,6 +867,11 @@ function AtlasTabsContent({
                   // National-list PR: a district is a local vote snapshot,
                   // not a separate seat. Say so explicitly.
                   meta = `${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}% local vote · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+                } else if (unit.method === 'sntv') {
+                  const elected = unit.winnerIds
+                    .map(id => model.partyMap.get(id)?.short)
+                    .filter((name): name is string => !!name);
+                  meta = `${elected.length} elected (1 seat each): ${elected.join(', ') || '—'} · top vote ${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}%`;
                 } else if (!model.isFptp) {
                   // District-PR: the polygon sits in a multi-member group.
                   // Name the local vote leader and the group's seat leader
