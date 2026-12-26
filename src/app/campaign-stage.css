@@ -764,6 +764,188 @@ html[data-theme='dark'] .desk-stage {
   letter-spacing: 0.05em;
 }
 
+/* ---------- US Electoral College stage (50-state map + EV bar) ---------- */
+.desk-us-stage-map {
+  margin-top: 10px;
+}
+
+.desk-us-map-svg {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 32svh, 330px);
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+}
+
+.desk-us-map-state {
+  cursor: pointer;
+  transition: opacity 140ms ease, stroke 140ms ease;
+}
+
+.desk-us-map-state:hover {
+  opacity: 0.82;
+}
+
+.desk-us-map-state.is-selected {
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+}
+
+.desk-us-ev-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 11px;
+  margin: 9px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--hair);
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-us-ev-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.desk-us-ev-list li.is-player {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.desk-us-ev-list i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.desk-us-ev-list strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.desk-us-ev-list small {
+  color: var(--ink-3);
+  font-size: 10px;
+}
+
+.desk-us-state-panel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  gap: 7px;
+}
+
+.desk-us-state-select {
+  display: grid;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.desk-us-state-select select {
+  width: 100%;
+  border: 1px solid var(--hair-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.desk-us-state-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.desk-us-state-meta {
+  margin: -3px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.desk-us-state-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.desk-us-state-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.2fr auto;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.desk-us-state-party {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.desk-us-state-party i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.desk-us-state-party span {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.desk-us-state-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.desk-us-state-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.desk-us-state-pct {
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-us-state-pending {
+  margin: 0;
+  padding: 10px;
+  border: 1px dashed var(--hair-strong);
+  border-radius: 8px;
+  background: var(--paper-2);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
 /* ---------- Inline unit preview/detail inside stage ---------- */
 .desk-stage-detail {
   margin-top: 10px;

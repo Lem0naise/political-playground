@@ -18,6 +18,11 @@ export const CHANGELOG: ChangelogEntry[] = [
       'French presidential results on Declaration Night now reveal the first round region by region and stay on the settled first round; selecting the Second round tab manually launches the runoff reveal before settling on the winner. Skip, Replay, round tabs and reduced-motion behaviour remain intact.',
       'French presidential campaigns now show a live Regional projection map and leader list on the Campaign Desk, using the same local voter-bloc model as results night; the national popular vote still elects the President.',
       'Party scope restrictions from another country are now ignored when rosters are mixed across countries, and presidential ballots are always nationwide: UK parties running in a French presidential election now receive real vote shares instead of being excluded from every district. Save loading and setup previews repair foreign scopes while keeping valid domestic scopes in their own country.',
+      'The United States now offers a **Presidential election** campaign type alongside the 435-seat House and 50-seat Senate modes.',
+      'US presidential general elections use the Electoral College on the existing 50-state map: each state awards its 2020 House apportionment seats plus two Senate seats to its top candidate, for 535 electoral votes and 268 to win (DC and territories remain outside the 50-state map).',
+      'When no candidate reaches 268 electoral votes, the top two advance to a contingent election decided by the 50 state delegations (26 to win), with a deterministic state-share tie-break.',
+      'The Campaign Desk shows a live state electoral-vote map, 268-seat bar and EV standings for US presidential campaigns; results include state winners, electoral votes, the contingent-election map and Declaration Night reveal across the 50 states.',
+      'Save normalization forces national vote mode, clears district/parliament artifacts and preserves state electoral-vote breakdowns for US presidential campaigns, while France two-round and all parliamentary modes keep their existing behaviour.',
     ],
   },
   {

@@ -405,6 +405,15 @@
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
 }
 
+.presidential-ev-cell small {
+  display: block;
+  margin-top: 0.08rem;
+  font-size: 0.62rem;
+  font-weight: 550;
+  color: var(--pres-muted);
+  white-space: nowrap;
+}
+
 .presidential-status {
   display: inline-block;
   font-size: 0.64rem;
@@ -468,6 +477,18 @@
 
 .presidential-map-region:hover {
   opacity: 0.82;
+}
+
+.presidential-map-region.is-selected {
+  stroke: var(--pres-ink);
+  stroke-width: 1.6px;
+}
+
+.presidential-region-meta {
+  margin: -0.35rem 0 0.55rem;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--pres-muted);
 }
 
 .presidential-map-svg.is-revealing .presidential-map-region.is-undeclared {

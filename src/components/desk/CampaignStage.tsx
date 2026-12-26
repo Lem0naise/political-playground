@@ -13,10 +13,12 @@ import {
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
 import { projectPresidentialRegions, toPresidentialResultRows } from '@/lib/presidentialElection';
 import type { GameState } from '@/types/game';
+import { presidentialSystemForCountry } from '@/lib/presidentialElection';
 import AtlasSeatBar from '../atlas/AtlasSeatBar';
 import AtlasMapStage from '../atlas/AtlasMapStage';
 import { AggregateDetailBody, DistrictDetailBody } from '../atlas/AtlasDetailPanel';
 import ParliamentChart from '../ParliamentChart';
+import UsPresidentialStage from './UsPresidentialStage';
 import type { GraphView } from '../PollingGraphModal';
 import '../../app/atlas.css';
 import '../../app/campaign-stage.css';
@@ -679,15 +681,16 @@ export default function CampaignStage({
 
   if (!state.pollResults.length) {
     const presidential = state.campaignType === 'presidential';
+    const electoralCollege = presidential && presidentialSystemForCountry(state.country) === 'electoral-college';
     return (
       <section
         className={`desk-stage${className ? ` ${className}` : ''}`}
-        aria-label={presidential ? 'Presidential election projection' : 'Projection stage'}
+        aria-label={presidential ? (electoralCollege ? 'Electoral College projection' : 'Presidential election projection') : 'Projection stage'}
       >
         <div className="desk-stage-empty">
           <p className="desk-stage-empty-title">No polling projection yet</p>
           <p className="desk-stage-empty-text">
-            Launch the campaign to view live standings and {presidential ? 'the presidential race' : 'projected seats'} here.
+            Launch the campaign to view live standings and {presidential ? (electoralCollege ? 'the Electoral College map' : 'the presidential race') : 'projected seats'} here.
           </p>
         </div>
       </section>
@@ -695,6 +698,9 @@ export default function CampaignStage({
   }
 
   if (state.campaignType === 'presidential') {
+    if (presidentialSystemForCountry(state.country) === 'electoral-college') {
+      return <UsPresidentialStage state={state} className={className} />;
+    }
     return <PresidentialStage state={state} onOpenGraph={onOpenGraph} className={className} />;
   }
 

@@ -18,6 +18,10 @@ import { getElectionWeek, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
 import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
+import {
+  presidentialSystemForCountry,
+  usElectoralCollegeSummary,
+} from '@/lib/presidentialElection';
 import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 export default function CampaignView() {
@@ -54,6 +58,7 @@ export default function CampaignView() {
     : 0;
   const leader = state.candidates.find(candidate => candidate.party === governingParties[0]);
   const presidential = state.campaignType === 'presidential';
+  const usElectoralInfo = usElectoralCollegeSummary();
   const roleLabel = presidential
     ? 'PRESIDENTIAL'
     : state.governmentCollapse
@@ -220,7 +225,11 @@ export default function CampaignView() {
               </span>
               {presidential ? (
                 <span className="desk-status-leader">
-                  <strong>Two-round national vote</strong>
+                  <strong>
+                    {presidentialSystemForCountry(state.country) === 'electoral-college'
+                      ? `Electoral College · ${usElectoralInfo.majority} to win`
+                      : 'Two-round national vote'}
+                  </strong>
                   <span className="desk-status-party">· {state.pollResults.length} candidates</span>
                 </span>
               ) : hasGovernment ? (

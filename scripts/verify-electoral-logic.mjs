@@ -44,7 +44,23 @@ import {
   generateVotingData,
   resetEngineState,
 } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
-import { finalizePresidentialElection } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  PRESIDENTIAL_COUNTRIES,
+  buildPresidentialResultRows,
+  finalizePresidentialElection,
+  presidentialMapUnitKey,
+  presidentialMapUnits,
+  presidentialSystemForCountry,
+  projectElectoralCollegeStates,
+  supportsPresidentialCampaign,
+  usElectoralCollegeSummary,
+  US_ELECTORAL_COLLEGE_MAJORITY,
+  US_ELECTORAL_COLLEGE_TOTAL,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -288,7 +304,179 @@ senateBadCount.districtResults.seatsByParty = { '1': 51 };
 assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
   'USA Senate FPTP seat totals must not exceed totalSeats');
 
-// 8. Presidential saves bypass caretaker/coalition recovery.
+// 8. USA presidential Electoral College projection, contingent election, reveal and saves.
+assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
+assert(supportsPresidentialCampaign('USA'), 'USA should support presidential campaigns');
+assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 2 && PRESIDENTIAL_COUNTRIES.includes('USA'), 'PRESIDENTIAL_COUNTRIES should include France and USA');
+assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
+assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
+const electoralSummary = usElectoralCollegeSummary();
+assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
+  'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);
+assert(electoralSummary.majority === US_ELECTORAL_COLLEGE_MAJORITY && electoralSummary.majority === 268,
+  'USA Electoral College majority should be 268, got ' + electoralSummary.majority);
+
+const usConfig = getCountryDistricts('USA');
+assert(usConfig && usConfig.districts.length === 50 && usConfig.groups.length === 50, 'USA needs 50 state districts and groups');
+const usBlocIds = ['maga_populists', 'progressive_urbanites', 'suburban_moderates', 'libertarian_disrupters', 'traditionalist_minorities'];
+const usCandidate = (id, party) => ({
+  id, party, name: party + ' leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0], is_player: id === 1,
+});
+const usParties = ['Alpha', 'Beta', 'Gamma'];
+const usPollResults = [34, 33, 33].map((percentage, index) => ({
+  candidate: usCandidate(index + 1, usParties[index]),
+  votes: Math.round(percentage * 100),
+  percentage,
+}));
+const usBlocStats = (rows) => usBlocIds.map((blocId, blocIndex) => ({
+  blocId, blocName: blocId, size: 100, weight: 0.2, leadingParty: 'Alpha', leadingPercentage: 20,
+  expectedVoters: 100, actualVoters: 100, turnout: 1,
+  percentages: Object.fromEntries(usParties.map((party, partyIndex) => [party, rows[partyIndex]?.[blocIndex] ?? 0])),
+}));
+
+// Majority fixture: Alpha sweeps enough state blocs to clear 268 EVs.
+const majorityBlocs = usBlocStats([
+  [55, 15, 30, 35, 40],
+  [25, 50, 40, 25, 35],
+  [20, 35, 30, 40, 25],
+]);
+const majorityProjection = projectElectoralCollegeStates('USA', majorityBlocs, usPollResults);
+assert(majorityProjection, 'USA Electoral College projection must resolve');
+assert(majorityProjection.unit === 'electoral-votes', 'general election state breakdown unit mismatch');
+assert(majorityProjection.totalUnits === 535 && majorityProjection.majorityUnits === 268, 'EV totals/majority mismatch');
+assert(Object.keys(majorityProjection.leaders).length === 50, 'all 50 states should have a projected winner');
+assert(majorityProjection.electoralVotes.alabama === 9, 'Alabama should have 9 electoral votes (7 House + 2 Senate)');
+assert(majorityProjection.electoralVotes.california === 54, 'California should have 54 electoral votes (52 House + 2 Senate)');
+assert(majorityProjection.electoralVotes.texas === 40, 'Texas should have 40 electoral votes (38 House + 2 Senate)');
+assert(majorityProjection.electoralVotes.wyoming === 3, 'Wyoming should have 3 electoral votes (1 House + 2 Senate)');
+const evSum = Object.values(majorityProjection.electoralVotes).reduce((sum, value) => sum + value, 0);
+assert(evSum === 535, 'state electoral votes must sum to 535, got ' + evSum);
+for (const district of usConfig.districts) {
+  const shares = majorityProjection.shares[district.id];
+  assert(shares, 'missing state shares for ' + district.id);
+  const shareSum = Object.values(shares).reduce((sum, value) => sum + value, 0);
+  assert(Math.abs(shareSum - 100) < 0.01, district.id + ' shares should sum to 100, got ' + shareSum);
+  const leaderId = majorityProjection.leaders[district.id];
+  for (const [candidateId, share] of Object.entries(shares)) {
+    assert(share <= (shares[String(leaderId)] ?? 0) + 0.000001,
+      district.id + ' leader must have the highest share');
+  }
+  assert(presidentialMapUnitKey(district, majorityProjection) === district.id,
+    'USA map key should follow the state district id');
+}
+const majorityResult = finalizePresidentialElection({
+  country: 'USA', results: usPollResults, blocStats: majorityBlocs, votingData: [],
+  countryData: { vals, pop: 35000, scale: 1, hos: 'President' }, candidates: usPollResults.map(row => row.candidate), pollNumber: 10,
+});
+assert(majorityResult?.system === 'electoral-college', 'USA result must record the electoral-college system');
+assert(majorityResult.runoff === false, 'a 268+ EV winner should be elected without a contingent round');
+assert(majorityResult.winnerId === 1, 'Alpha should win the majority fixture');
+assert(majorityResult.firstRound.states?.leaders.california !== undefined, 'first round should retain state results');
+const firstRowsEv = majorityResult.firstRound.results.reduce((sum, row) => sum + (row.electoralVotes ?? 0), 0);
+assert(firstRowsEv === 535, 'candidate electoral-vote totals should sum to 535, got ' + firstRowsEv);
+assert(majorityResult.firstRound.results.find(row => row.candidateId === 1)?.electoralVotes > 268,
+  'winning row should carry its electoral-vote total');
+assert(buildPresidentialResultRows(usPollResults).length === 3, 'row builder should keep every candidate');
+
+// Deterministic tie fixture: equal support everywhere picks the lower candidate ID.
+const tieBlocs = usBlocStats([
+  [50, 50, 0, 50, 50], [50, 50, 0, 50, 50], [50, 50, 0, 50, 50],
+]);
+const tieProjection = projectElectoralCollegeStates('USA', tieBlocs, usPollResults);
+assert(tieProjection && Object.values(tieProjection.leaders).every(id => id === 1),
+  'equal state shares must resolve deterministically to the lower candidate ID');
+
+// Contingent fixture: no candidate reaches 268, so the top two meet in the House
+// contingent election and state delegations decide the winner.
+const contingentBlocs = usBlocStats([
+  [62, 28, 17, 16, 16],
+  [27, 23, 33, 67, 72],
+  [11, 48, 50, 17, 12],
+]);
+const contingentProjection = projectElectoralCollegeStates('USA', contingentBlocs, usPollResults);
+assert(contingentProjection, 'contingent fixture should project');
+assert(Object.values(contingentProjection.totals).every(total => total < 268),
+  'contingent fixture must not have an EV majority, got ' + JSON.stringify(contingentProjection.totals));
+const contingentResult = finalizePresidentialElection({
+  country: 'USA', results: usPollResults, blocStats: contingentBlocs, votingData: [],
+  countryData: { vals, pop: 35000, scale: 1, hos: 'President' }, candidates: usPollResults.map(row => row.candidate), pollNumber: 10,
+});
+assert(contingentResult?.system === 'electoral-college' && contingentResult.runoff === true,
+  'no EV majority should trigger a contingent election');
+assert(contingentResult.secondRound?.states?.unit === 'state-delegations', 'second round should use state delegations');
+assert(contingentResult.secondRound.states.totalUnits === 50 && contingentResult.secondRound.states.majorityUnits === 26,
+  'contingent election should have 50 state delegations and a 26-delegation majority');
+assert(contingentResult.finalistIds?.length === 2 && contingentResult.finalistIds.includes(3) && contingentResult.finalistIds.includes(1),
+  'top two electoral-vote finishers should advance, got ' + JSON.stringify(contingentResult.finalistIds));
+const delegationTotal = Object.values(contingentResult.secondRound.states.totals).reduce((sum, value) => sum + value, 0);
+assert(delegationTotal === 50, 'state delegation votes must sum to 50, got ' + delegationTotal);
+assert(Object.keys(contingentResult.secondRound.states.leaders).length === 50,
+  'all 50 state delegations should cast a vote');
+assert(Object.values(contingentResult.secondRound.states.leaders).every(id => contingentResult.finalistIds.includes(id)),
+  'state delegation winners must be one of the two finalists');
+assert(contingentResult.winnerId === 1 && contingentResult.secondRound.states.totals['1'] === 33,
+  'fixture should resolve to Alpha with 33 state delegations');
+assert(contingentResult.secondRound.results.reduce((sum, row) => sum + row.votes, 0) === 50,
+  'contingent result rows should total 50 state delegations');
+const secondShareSum = contingentResult.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
+assert(Math.abs(secondShareSum - 100) < 0.01, 'contingent result rows should total 100%');
+
+const usUnits = presidentialMapUnits(usConfig, majorityProjection);
+assert(usUnits.length === 50 && usUnits[0].name <= usUnits[usUnits.length - 1].name, 'state map units should be sorted and complete');
+const usPlan = buildPresidentialRevealPlan(usConfig, majorityResult.firstRound.states);
+assert(usPlan && usPlan.steps.length === 50 && usPlan.regionOrder.length === 50 && usPlan.totalMs > 0,
+  'USA Declaration Night plan should cover all 50 states');
+const usPlanContingent = buildPresidentialRevealPlan(usConfig, contingentResult.secondRound.states);
+assert(usPlanContingent && usPlanContingent.steps.length === 50,
+  'contingent Declaration Night plan should cover all 50 states');
+const revealState = { country: 'USA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 };
+assert(presidentialRevealKey(revealState, contingentResult) !== presidentialRevealKey(revealState, majorityResult),
+  'USA reveal keys should distinguish different results');
+
+// USA presidential saves force national-pr, clear district artifacts and keep state EV data.
+const usaPresidentialSave = structuredClone(rawSave);
+usaPresidentialSave.country = 'USA';
+usaPresidentialSave.candidates = [candidate(1, 'Alpha', { is_player: true }), candidate(2, 'Beta'), candidate(3, 'Gamma')];
+usaPresidentialSave.playerCandidate = usaPresidentialSave.candidates[0];
+usaPresidentialSave.campaignType = 'presidential';
+usaPresidentialSave.electoralSystem = { mode: 'district-fptp' };
+usaPresidentialSave.districtResults = { mode: 'district-fptp', districts: [], groups: [], seatsByParty: {}, totalSeats: 0 };
+usaPresidentialSave.previousElection = { mode: 'district-fptp', seatsByParty: { Alpha: 50 }, parties: ['Alpha'] };
+usaPresidentialSave.sittingParliament = { seatsByParty: { Alpha: 50 }, totalSeats: 50, mode: 'district-fptp' };
+usaPresidentialSave.presidential = contingentResult;
+const usaNormalized = normalizeGameState(usaPresidentialSave);
+assert(usaNormalized?.campaignType === 'presidential', 'USA presidential campaign type should survive');
+assert(usaNormalized.electoralSystem?.mode === 'national-pr', 'USA presidential save must force national-pr');
+assert(usaNormalized.districtResults === undefined, 'USA presidential save must clear district results');
+assert(usaNormalized.previousElection === undefined && usaNormalized.sittingParliament === undefined,
+  'USA presidential save must clear parliament/election artifacts');
+assert(usaNormalized.presidential?.system === 'electoral-college', 'USA presidential system should round-trip');
+assert(usaNormalized.presidential.firstRound.states?.leaders.california !== undefined,
+  'USA presidential state leaders should round-trip');
+assert(usaNormalized.presidential.firstRound.states?.electoralVotes.california === 54,
+  'USA presidential state electoral votes should round-trip');
+assert(usaNormalized.presidential.firstRound.results.every(row => typeof row.electoralVotes === 'number'),
+  'USA row electoral-vote totals should round-trip');
+assert(usaNormalized.presidential.secondRound?.states?.unit === 'state-delegations'
+  && usaNormalized.presidential.secondRound.states.totals['1'] === 33,
+  'USA contingent election should round-trip');
+const usaBadStates = structuredClone(usaPresidentialSave);
+usaBadStates.presidential.firstRound.states = { ...usaBadStates.presidential.firstRound.states, unit: 'broken' };
+const usaBadNormalized = normalizeGameState(usaBadStates);
+assert(usaBadNormalized?.presidential?.firstRound.states === undefined
+  && usaBadNormalized.presidential.firstRound.results.length === 3,
+  'malformed state breakdown should be dropped without losing candidate rows');
+const franceDefaultSystem = structuredClone(rawSave);
+franceDefaultSystem.presidential = {
+  firstRound: { round: 1, results: [{ candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 60, percentage: 60 }] },
+  winnerId: 1,
+  runoff: false,
+};
+const franceDefaultNormalized = normalizeGameState(franceDefaultSystem);
+assert(franceDefaultNormalized?.presidential?.system === 'two-round', 'legacy France presidential saves should default to two-round');
+
+// 9. Presidential saves bypass caretaker/coalition recovery.
 const presidentialState = { campaignType: 'presidential', phase: 'campaign', currentPoll: 5 };
 assert(recoverCaretaker(presidentialState) === presidentialState, 'recoverCaretaker must skip presidential campaigns');
 assert(restoreCoalitionState(presidentialState) === presidentialState, 'restoreCoalitionState must skip presidential campaigns');
@@ -384,6 +572,7 @@ console.log('  prepareCountry clamping, cabinet continuity, merged local slate o
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
+console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');
 console.log('Assertions passed.');
 `;
 

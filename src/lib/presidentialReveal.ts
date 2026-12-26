@@ -1,5 +1,6 @@
 import type { CountryDistricts } from '@/types/districts';
-import type { GameState, PresidentialElectionState, PresidentialRegionBreakdown, PresidentialRoundResult } from '@/types/game';
+import type { GameState, PresidentialElectionState, PresidentialRegionBreakdown, PresidentialRoundResult, PresidentialStateBreakdown } from '@/types/game';
+import { presidentialMapUnitKey } from '@/lib/presidentialElection';
 
 export interface PresidentialRevealStep {
   region: string;
@@ -33,12 +34,20 @@ function roundSummary(round: PresidentialRoundResult | undefined): string {
   return round.results.map(row => `${row.candidateId}:${Math.round(row.votes)}`).join(',');
 }
 
+function stateSummary(round: PresidentialRoundResult | undefined): string {
+  if (!round?.states) return '';
+  return Object.entries(round.states.leaders)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([state, candidateId]) => `${state}:${candidateId}`)
+    .join(',');
+}
+
 /** Browser-session fingerprint: a settled presidential result does not replay on remount. */
 export function presidentialRevealKey(
   state: Pick<GameState, 'country' | 'campaignTerm' | 'completedCampaignWeeks' | 'currentPoll'>,
   presidential: PresidentialElectionState,
 ): string {
-  return [
+  const parts = [
     'presidential',
     state.country,
     state.campaignTerm ?? 1,
@@ -48,26 +57,44 @@ export function presidentialRevealKey(
     presidential.winnerId,
     roundSummary(presidential.firstRound),
     roundSummary(presidential.secondRound),
-  ].join('|');
+  ];
+  if (presidential.firstRound.states || presidential.secondRound?.states) {
+    parts.push(
+      presidential.system ?? 'electoral-college',
+      stateSummary(presidential.firstRound),
+      stateSummary(presidential.secondRound),
+      roundStateTotals(presidential.firstRound.states),
+      roundStateTotals(presidential.secondRound?.states),
+    );
+  }
+  return parts.join('|');
+}
+
+function roundStateTotals(states: PresidentialStateBreakdown | undefined): string {
+  if (!states) return '';
+  return Object.entries(states.totals)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([candidateId, total]) => `${candidateId}:${total}`)
+    .join(',');
 }
 
 /**
- * Build the regional Declaration Night order for one presidential round.
+ * Build the Declaration Night reveal order for one presidential round.
  *
- * Regions are declared from widest vote lead over the runner-up to closest, so
- * the most competitive region lands last. The map geometry supplies all paths
- * belonging to each region; no extra per-constituency data is invented.
+ * Regions or states are declared from widest vote lead over the runner-up to
+ * closest, so the most competitive unit lands last. The map geometry supplies
+ * all paths belonging to each unit; no extra per-constituency data is invented.
  */
 export function buildPresidentialRevealPlan(
   config: CountryDistricts | undefined,
-  breakdown: PresidentialRegionBreakdown | undefined,
+  breakdown: PresidentialRegionBreakdown | PresidentialStateBreakdown | undefined,
 ): PresidentialRevealPlan | null {
   if (!config || !breakdown) return null;
   const pathCounts = new Map<string, number>();
   for (const district of config.districts) {
-    const region = district.region;
-    if (!region || breakdown.leaders[region] === undefined) continue;
-    pathCounts.set(region, (pathCounts.get(region) ?? 0) + 1);
+    const key = presidentialMapUnitKey(district, breakdown);
+    if (!key || breakdown.leaders[key] === undefined) continue;
+    pathCounts.set(key, (pathCounts.get(key) ?? 0) + 1);
   }
   if (!pathCounts.size) return null;
 
