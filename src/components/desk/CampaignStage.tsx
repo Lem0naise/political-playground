@@ -4,6 +4,7 @@ import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
   contrastWithPaperText,
+  displayCountryName,
   unitById,
   winnerModeNoun,
   type AtlasColorMode,
@@ -603,13 +604,18 @@ function PresidentialStage({
         )}
       </div>
 
-      {regionalProjection && (
+      {regionalProjection ? (
         <PresidentialRegionalProjection
           country={state.country}
           breakdown={regionalProjection.breakdown}
           rows={regionalProjection.rows}
         />
-      )}
+      ) : !config ? (
+        <p className="desk-stage-national-note">
+          National-only projection: presidential elections in {displayCountryName(state.country)} are decided by
+          the national popular vote, and no regional map is available for this country.
+        </p>
+      ) : null}
     </section>
   );
 }
