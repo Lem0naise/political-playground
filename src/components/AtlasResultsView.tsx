@@ -538,7 +538,6 @@ export default function AtlasResultsView() {
             partyKey={activePartyKey}
             highlightPartyKey={activeHighlightKey}
             detail={activeDetail}
-            showLabels={showLabels}
             selectedId={selectedId}
             revealActive={revealActive}
             canReplayReveal={!!revealPlan && !reducedMotion}
@@ -547,7 +546,6 @@ export default function AtlasResultsView() {
             onPartyChange={setPartyKey}
             onToggleHighlightParty={handleToggleHighlightParty}
             onDetailChange={handleDetailChange}
-            onToggleLabels={handleToggleLabels}
             onSelectUnit={handleSelectUnit}
             onOpenGraph={setGraphView}
           />

@@ -1030,6 +1030,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
           : Object.keys(state.sittingParliament.seatsByParty),
         mode: state.sittingParliament.mode,
         term: state.sittingParliament.term,
+        ...(state.sittingParliament.districtHolders ? { districtHolders: state.sittingParliament.districtHolders } : {}),
       } satisfies PreviousElection
     : null;
   const previousElection = state.previousElection ?? sittingBaseline;

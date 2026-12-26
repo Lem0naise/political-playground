@@ -560,6 +560,8 @@ export interface PreviousElection {
   parties: string[];
   mode: Exclude<ElectionMode, 'national-pr'>;
   term?: number;
+  /** Party holding each district seat in the sitting parliament, keyed by district ID. */
+  districtHolders?: Record<string, string>;
 }
 
 /**
@@ -581,6 +583,8 @@ export interface SittingParliament {
   term?: number;
   /** True when term 1 has no prior election and the opening poll is used. */
   openingBaseline?: boolean;
+  /** Party holding each district seat at the baseline, keyed by district ID. */
+  districtHolders?: Record<string, string>;
 }
 
 export interface GameState {

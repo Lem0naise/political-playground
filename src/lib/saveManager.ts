@@ -583,6 +583,17 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     };
 }
 
+function normalizeDistrictHolders(raw: unknown): Record<string, string> | undefined {
+    if (!isRecord(raw)) return undefined;
+    const holders: Record<string, string> = {};
+    for (const [districtId, party] of Object.entries(raw)) {
+        if (typeof districtId === 'string' && districtId.length > 0 && typeof party === 'string' && party.length > 0) {
+            holders[districtId] = party;
+        }
+    }
+    return Object.keys(holders).length ? holders : undefined;
+}
+
 function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
     if (!isRecord(raw) || !isDistrictResultMode(raw.mode) || !isRecord(raw.seatsByParty)) {
         return undefined;
@@ -600,11 +611,13 @@ function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
     for (const party of partySet) {
         if (!(party in seatsByParty)) seatsByParty[party] = 0;
     }
+    const districtHolders = normalizeDistrictHolders(raw.districtHolders);
     return {
         seatsByParty,
         parties: [...partySet].sort((a, b) => a.localeCompare(b)),
         mode: raw.mode,
         term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
+        ...(districtHolders ? { districtHolders } : {}),
     };
 }
 
@@ -627,6 +640,7 @@ function normalizeSittingParliament(raw: unknown): SittingParliament | undefined
         : Object.keys(seatsByParty);
     const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
     if (totalSeats <= 0) return undefined;
+    const districtHolders = normalizeDistrictHolders(raw.districtHolders);
     return {
         seatsByParty,
         sharesByParty: sharesByParty && Object.keys(sharesByParty).length ? sharesByParty : undefined,
@@ -635,6 +649,7 @@ function normalizeSittingParliament(raw: unknown): SittingParliament | undefined
         mode: raw.mode,
         term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
         openingBaseline: raw.openingBaseline === true ? true : undefined,
+        ...(districtHolders ? { districtHolders } : {}),
     };
 }
 

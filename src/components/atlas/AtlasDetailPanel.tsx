@@ -45,6 +45,10 @@ export function DistrictDetailBody({
   const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
   const firstVoteWinner = unit.firstVoteWinnerId ? partyMap.get(unit.firstVoteWinnerId) : undefined;
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
+  const holderPartyName = model.previousElection?.districtHolders?.[unit.id];
+  const holderParty = holderPartyName
+    ? model.parties.find(party => party.party === holderPartyName)
+    : undefined;
   const winnerSeats = unit.winnerSeats > 0 ? unit.winnerSeats : 1;
   const multiSeatWin = winnerSeats > 1;
   const isSntv = unit.method === 'sntv';
@@ -180,7 +184,7 @@ export function DistrictDetailBody({
   return (
     <>
       {sub && <p className="atlas-dc-sub">{sub}</p>}
-      {unit.hasResult && (
+      {unit.hasResult && !isProjected && (
         <p className="atlas-dc-note">
           {formatVotes(unit.totalVotes, model.scale)} votes counted locally
           {unit.rawTotalVotes > 0 && Math.abs(unit.rawTotalVotes - unit.totalVotes) > 0.5
@@ -211,16 +215,18 @@ export function DistrictDetailBody({
               </>
             )}
           </p>
-          <div className="atlas-dc-stats">
-            <div className="atlas-dc-stat">
-              <b>{winnerShare.toFixed(1)}%</b>
-              <span>{isProjected ? 'projected first-vote share' : 'winning first-vote share'}</span>
+          {!isProjected && (
+            <div className="atlas-dc-stats">
+              <div className="atlas-dc-stat">
+                <b>{winnerShare.toFixed(1)}%</b>
+                <span>{isProjected ? 'projected first-vote share' : 'winning first-vote share'}</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>+{leadStatText(unit.lead)}</b>
+                <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+              </div>
             </div>
-            <div className="atlas-dc-stat">
-              <b>+{leadStatText(unit.lead)}</b>
-              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
-            </div>
-          </div>
+          )}
         </>
       ) : isSntv ? (
         <>
@@ -243,20 +249,22 @@ export function DistrictDetailBody({
               );
             })}
           </p>
-          <div className="atlas-dc-stats">
-            <div className="atlas-dc-stat">
-              <b>{winnerShare.toFixed(1)}%</b>
-              <span>{isProjected ? 'projected top vote share' : 'top vote share'}</span>
+          {!isProjected && (
+            <div className="atlas-dc-stats">
+              <div className="atlas-dc-stat">
+                <b>{winnerShare.toFixed(1)}%</b>
+                <span>{isProjected ? 'projected top vote share' : 'top vote share'}</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>+{leadStatText(unit.lead)}</b>
+                <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>{seatedWinnerIds.length} / {unit.seatsAtStake}</b>
+                <span>seats filled</span>
+              </div>
             </div>
-            <div className="atlas-dc-stat">
-              <b>+{leadStatText(unit.lead)}</b>
-              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
-            </div>
-            <div className="atlas-dc-stat">
-              <b>{seatedWinnerIds.length} / {unit.seatsAtStake}</b>
-              <span>seats filled</span>
-            </div>
-          </div>
+          )}
           {sntvNote}
           {parallelPrNote}
           {model.isParallelMixed && prSeatList}
@@ -264,31 +272,39 @@ export function DistrictDetailBody({
       ) : isFptp && winner ? (
         <>
           <p className="atlas-dc-result">
-            <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
+            <i
+              className="atlas-dc-dot"
+              style={{ backgroundColor: isProjected && holderPartyName ? holderParty?.colour ?? '#64748b' : winner.colour }}
+              aria-hidden="true"
+            />
             {isProjected
-              ? multiSeatWin
-                ? `${winner.party} currently leads and would take all ${winnerSeats} seats.`
-                : `${winner.party} currently leads this seat.`
+              ? holderPartyName
+                ? `${holderPartyName} currently holds ${multiSeatWin ? 'these seats' : 'this seat'}.`
+                : multiSeatWin
+                  ? `${winner.party} currently leads and would take all ${winnerSeats} seats.`
+                  : `${winner.party} currently leads this seat.`
               : multiSeatWin
                 ? `${winner.party} wins all ${winnerSeats} seats${unit.kind?.includes('GRC') ? ' in this GRC' : ''}.`
                 : `${winner.party} wins the seat.`}
-            {winner.isPlayer && (
+            {(isProjected && holderPartyName ? holderParty?.isPlayer : winner.isPlayer) && (
               <>
                 {' '}
                 <span className="atlas-you">Your party</span>
               </>
             )}
           </p>
-          <div className="atlas-dc-stats">
-            <div className="atlas-dc-stat">
-              <b>{winnerShare.toFixed(1)}%</b>
-              <span>{isProjected ? 'projected share' : 'winning share'}</span>
+          {!isProjected && (
+            <div className="atlas-dc-stats">
+              <div className="atlas-dc-stat">
+                <b>{winnerShare.toFixed(1)}%</b>
+                <span>{isProjected ? 'projected share' : 'winning share'}</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>+{leadStatText(unit.lead)}</b>
+                <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+              </div>
             </div>
-            <div className="atlas-dc-stat">
-              <b>+{leadStatText(unit.lead)}</b>
-              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
-            </div>
-          </div>
+          )}
           {model.isSemiLinked && model.config.semiLinked && (
             <p className="atlas-dc-note">
               Constituency seat. The separate nationwide PR list allocates {model.config.semiLinked.prSeats} seats across all {model.config.districts.length} constituencies

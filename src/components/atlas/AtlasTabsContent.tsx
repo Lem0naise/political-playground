@@ -28,7 +28,6 @@ interface AtlasTabsContentProps {
   mode: AtlasColorMode;
   partyKey: string | null;
   detail: AtlasDetailLevel;
-  showLabels: boolean;
   selectedId: string | null;
   highlightPartyKey: string | null;
   /** True while Declaration Night is still revealing the map. */
@@ -40,7 +39,6 @@ interface AtlasTabsContentProps {
   onPartyChange: (partyKey: string) => void;
   onToggleHighlightParty: (partyKey: string) => void;
   onDetailChange: (detail: AtlasDetailLevel) => void;
-  onToggleLabels: () => void;
   onSelectUnit: (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; focusCard?: boolean }) => void;
   onOpenGraph: (view: GraphView) => void;
 }
@@ -76,7 +74,6 @@ function AtlasTabsContent({
   mode,
   partyKey,
   detail,
-  showLabels,
   selectedId,
   highlightPartyKey,
   revealActive = false,
@@ -86,7 +83,6 @@ function AtlasTabsContent({
   onPartyChange,
   onToggleHighlightParty,
   onDetailChange,
-  onToggleLabels,
   onSelectUnit,
   onOpenGraph,
 }: AtlasTabsContentProps) {
@@ -251,13 +247,6 @@ function AtlasTabsContent({
             </div>
           </>
         )}
-
-        <hr className="atlas-rule" />
-        <h2 className="atlas-section-label">Display</h2>
-        <label className="atlas-check">
-          <input type="checkbox" checked={showLabels} onChange={onToggleLabels} />
-          <span>Place names</span>
-        </label>
 
         {model.highlights.length > 0 && (
           <>

@@ -29,6 +29,7 @@ import {
   successorLocalAffiliations,
 } from ${JSON.stringify(path.join(root, 'src/lib/partyContinuity.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import { buildPreviousElection, buildSittingParliament } from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
 import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
 import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
 import {
@@ -303,6 +304,60 @@ const senateBadCount = structuredClone(senateRaw);
 senateBadCount.districtResults.seatsByParty = { '1': 51 };
 assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
   'USA Senate FPTP seat totals must not exceed totalSeats');
+
+// Incumbent district holders survive previous-election and sitting-parliament snapshots.
+const holderFixtureState = {
+  electoralSystem: { mode: 'district-fptp' },
+  campaignTerm: 2,
+  candidates: [
+    { id: 1, party: 'Alpha' },
+    { id: 2, party: 'Beta' },
+  ],
+  pollResults: [],
+  districtResults: {
+    mode: 'district-fptp',
+    districts: [
+      { districtId: 'alabama', votes: {}, squeezed: [], race: [], winners: [1], seats: { '1': 1 } },
+      { districtId: 'alaska', votes: {}, squeezed: [], race: [], winners: [2], seats: { '2': 1 } },
+    ],
+    groups: [],
+    seatsByParty: { '1': 1, '2': 1 },
+    totalSeats: 2,
+  },
+};
+const capturedPrevious = buildPreviousElection(holderFixtureState);
+assert(capturedPrevious?.districtHolders?.alabama === 'Alpha'
+  && capturedPrevious.districtHolders?.alaska === 'Beta',
+  'buildPreviousElection should record each district seat holder by party');
+const capturedSitting = buildSittingParliament(
+  'district-fptp',
+  [{ candidate: { id: 1, party: 'Alpha' }, votes: 10, percentage: 50 },
+   { candidate: { id: 2, party: 'Beta' }, votes: 10, percentage: 50 }],
+  holderFixtureState.districtResults,
+  { term: 2 },
+);
+assert(capturedSitting?.districtHolders?.alabama === 'Alpha'
+  && capturedSitting.districtHolders?.alaska === 'Beta',
+  'buildSittingParliament should record district seat holders');
+const saveWithHolders = structuredClone(senateRaw);
+saveWithHolders.previousElection = {
+  mode: 'district-fptp',
+  seatsByParty: { Alpha: 50 },
+  parties: ['Alpha'],
+  districtHolders: { alabama: 'Alpha', alaska: 'Beta' },
+};
+saveWithHolders.sittingParliament = {
+  seatsByParty: { Alpha: 50 },
+  totalSeats: 50,
+  mode: 'district-fptp',
+  districtHolders: { alabama: 'Alpha' },
+};
+const normalizedHolders = normalizeGameState(saveWithHolders);
+assert(normalizedHolders?.previousElection?.districtHolders?.alabama === 'Alpha'
+  && normalizedHolders.previousElection.districtHolders?.alaska === 'Beta',
+  'save normalization must preserve previous-election district holders');
+assert(normalizedHolders.sittingParliament?.districtHolders?.alabama === 'Alpha',
+  'save normalization must preserve sitting-parliament district holders');
 
 // 8. USA presidential Electoral College projection, contingent election, reveal and saves.
 assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
@@ -615,7 +670,7 @@ if (finalized.secondRound) {
 console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
-console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation');
+console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation, district-holder round-trip');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');

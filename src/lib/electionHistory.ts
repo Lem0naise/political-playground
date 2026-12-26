@@ -2,6 +2,25 @@ import type { GameState, PollResult, PreviousElection, SittingParliament } from 
 import type { DistrictElectionResult, ElectionMode } from '@/types/districts';
 import { isDistrictMode } from '@/lib/districts';
 
+function buildDistrictHolders(
+  result: DistrictElectionResult | undefined,
+  partyByCandidateId: Map<string, string>,
+): Record<string, string> | undefined {
+  if (!result) return undefined;
+  const holders: Record<string, string> = {};
+  for (const district of result.districts) {
+    const seatWinners = Object.entries(district.seats ?? {})
+      .map(([id, seats]) => [id, Number(seats)] as const)
+      .filter(([, seats]) => Number.isFinite(seats) && seats > 0)
+      .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
+    const winnerId = seatWinners[0]?.[0] ?? (district.winners?.length ? String(district.winners[0]) : undefined);
+    if (!winnerId) continue;
+    const party = partyByCandidateId.get(winnerId);
+    if (party) holders[district.districtId] = party;
+  }
+  return Object.keys(holders).length ? holders : undefined;
+}
+
 /**
  * Capture the current district election's seat totals by party name.
  *
@@ -37,11 +56,13 @@ export function buildPreviousElection(state: GameState): PreviousElection | unde
     if (!(party in seatsByParty)) seatsByParty[party] = 0;
   }
 
+  const districtHolders = buildDistrictHolders(result, partyByCandidateId);
   return {
     seatsByParty,
     parties: [...parties].sort((a, b) => a.localeCompare(b)),
     mode: result.mode,
     term: state.campaignTerm ?? 1,
+    ...(districtHolders ? { districtHolders } : {}),
   };
 }
 
@@ -112,6 +133,7 @@ export function buildSittingParliament(
       if (!party || !Number.isFinite(seats) || seats <= 0) continue;
       seatsByParty[party] = (seatsByParty[party] ?? 0) + Math.round(seats);
     }
+    const districtHolders = buildDistrictHolders(districtResult, partyByCandidateId);
     const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
     if (totalSeats <= 0) return undefined;
     return {
@@ -122,6 +144,7 @@ export function buildSittingParliament(
       mode: resolvedMode,
       term: options.term,
       ...(options.openingBaseline ? { openingBaseline: true } : {}),
+      ...(districtHolders ? { districtHolders } : {}),
     };
   }
 
