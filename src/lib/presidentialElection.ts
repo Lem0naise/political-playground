@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -691,10 +691,11 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * France uses the two-round system: a candidate over 50% wins in round one,
- * otherwise the top two advance and the runoff is simulated directly from the
- * actual electorate's preferences between those two candidates. Brazil uses
- * the same two-round national ballot with its 27 states as the map layer.
+ * France, Brazil and Turkey use the two-round system: a candidate over 50%
+ * wins in round one, otherwise the top two advance and the runoff is simulated
+ * directly from the actual electorate's preferences between those two
+ * candidates. Brazil uses its 27 states and Turkey its 81 provinces as the
+ * presidential map layer.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

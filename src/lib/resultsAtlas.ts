@@ -287,6 +287,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     district: { one: 'state', many: 'states', label: 'States' },
     region: { one: 'region', many: 'regions', label: 'Regions' },
   },
+  TURKEY: {
+    district: { one: 'electoral district', many: 'electoral districts', label: 'Electoral districts' },
+    region: { one: 'geographic region', many: 'geographic regions', label: 'Geographic regions' },
+    nation: { one: 'province', many: 'provinces', label: 'Provinces' },
+  },
 };
 
 const DEFAULT_UNIT_WORDS: Record<AtlasDetailLevel, AtlasUnitWords> = {

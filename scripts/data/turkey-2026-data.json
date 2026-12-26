@@ -1,0 +1,1966 @@
+{
+  "meta": {
+    "title": "Turkey Grand National Assembly electoral districts, 2026 apportionment and 2023 vote reference",
+    "electionExpected": "On or before 7 May 2028 (29th Parliament)",
+    "chamber": 600,
+    "districtCount": 87,
+    "provinceCount": 81,
+    "majoritySeats": 301,
+    "thresholdPercent": 7,
+    "law": "Law No. 7393 of 31 March 2022 (Resmî Gazete 6 April 2022, No. 31801) amending Law No. 2839: 7% nationwide party and alliance-aggregate threshold and D’Hondt per district; YSK Decision No. 2026/109 of 27 February 2026 (Resmî Gazete 3 March 2026) apportioning 600 seats from 31 December 2025 TÜİK population and dividing Ankara (37), Bursa (21), İstanbul (96) and İzmir (28).",
+    "sources": [
+      {
+        "name": "YSK Decision No. 2026/109 (27 February 2026) with EK(I) and EK(II/A–D) tables",
+        "url": "https://www.ysk.gov.tr/doc/karar/dosya/58015403/2026-109.pdf"
+      },
+      {
+        "name": "Resmî Gazete 3 March 2026 publication of YSK Decision No. 2026/109",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/03/20260303-4.pdf"
+      },
+      {
+        "name": "Law No. 7393 (31 March 2022) amending the Parliamentary Elections Law and other laws, Resmî Gazete 6 April 2022 No. 31801",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2022/04/20220406-1.htm"
+      },
+      {
+        "name": "TÜİK Address-Based Population Registration System, 31 December 2025 province populations (release 53899)",
+        "url": "https://veriportali.tuik.gov.tr/en/press/53899"
+      },
+      {
+        "name": "Turkish Wikipedia — 2023 general election results by electoral district (compiled from YSK)",
+        "url": "https://tr.wikipedia.org/wiki/2023_T%C3%BCrkiye_genel_se%C3%A7imleri"
+      }
+    ],
+    "notes": "Seat apportionment and the composition of the ten districts in Ankara, Bursa, İstanbul and İzmir are transcribed from YSK 2026/109. Province populations are TÜİK 31 December 2025; split-province district populations are from the YSK EK(II) tables. votes2023 records the 14 May 2023 general election raw votes by electoral district (AKP, CHP, MHP, İYİ, YSP and other lists); 2023 used the earlier 98/36/20/28 seat apportionment for İstanbul/Ankara/Bursa/İzmir. These figures are reference data for local bloc profiles, not bundled at runtime."
+  },
+  "provinces": [
+    {
+      "name": "Adana",
+      "slug": "adana",
+      "region": "Mediterranean",
+      "population2025": 2283609,
+      "seats2026": 15
+    },
+    {
+      "name": "Adıyaman",
+      "slug": "adiyaman",
+      "region": "Southeastern Anatolia",
+      "population2025": 617821,
+      "seats2026": 5
+    },
+    {
+      "name": "Afyonkarahisar",
+      "slug": "afyonkarahisar",
+      "region": "Aegean",
+      "population2025": 751808,
+      "seats2026": 6
+    },
+    {
+      "name": "Ağrı",
+      "slug": "agri",
+      "region": "Eastern Anatolia",
+      "population2025": 491489,
+      "seats2026": 4
+    },
+    {
+      "name": "Aksaray",
+      "slug": "aksaray",
+      "region": "Central Anatolia",
+      "population2025": 441136,
+      "seats2026": 4
+    },
+    {
+      "name": "Amasya",
+      "slug": "amasya",
+      "region": "Black Sea",
+      "population2025": 342242,
+      "seats2026": 3
+    },
+    {
+      "name": "Ankara",
+      "slug": "ankara",
+      "region": "Central Anatolia",
+      "population2025": 5910320,
+      "seats2026": 37
+    },
+    {
+      "name": "Antalya",
+      "slug": "antalya",
+      "region": "Mediterranean",
+      "population2025": 2777677,
+      "seats2026": 18
+    },
+    {
+      "name": "Ardahan",
+      "slug": "ardahan",
+      "region": "Eastern Anatolia",
+      "population2025": 90392,
+      "seats2026": 2
+    },
+    {
+      "name": "Artvin",
+      "slug": "artvin",
+      "region": "Black Sea",
+      "population2025": 167531,
+      "seats2026": 2
+    },
+    {
+      "name": "Aydın",
+      "slug": "aydin",
+      "region": "Aegean",
+      "population2025": 1172107,
+      "seats2026": 8
+    },
+    {
+      "name": "Balıkesir",
+      "slug": "balikesir",
+      "region": "Marmara",
+      "population2025": 1284517,
+      "seats2026": 9
+    },
+    {
+      "name": "Bartın",
+      "slug": "bartin",
+      "region": "Black Sea",
+      "population2025": 206663,
+      "seats2026": 2
+    },
+    {
+      "name": "Batman",
+      "slug": "batman",
+      "region": "Southeastern Anatolia",
+      "population2025": 662626,
+      "seats2026": 5
+    },
+    {
+      "name": "Bayburt",
+      "slug": "bayburt",
+      "region": "Black Sea",
+      "population2025": 82836,
+      "seats2026": 1
+    },
+    {
+      "name": "Bilecik",
+      "slug": "bilecik",
+      "region": "Marmara",
+      "population2025": 228995,
+      "seats2026": 2
+    },
+    {
+      "name": "Bingöl",
+      "slug": "bingol",
+      "region": "Eastern Anatolia",
+      "population2025": 282299,
+      "seats2026": 3
+    },
+    {
+      "name": "Bitlis",
+      "slug": "bitlis",
+      "region": "Eastern Anatolia",
+      "population2025": 360423,
+      "seats2026": 3
+    },
+    {
+      "name": "Bolu",
+      "slug": "bolu",
+      "region": "Black Sea",
+      "population2025": 327173,
+      "seats2026": 3
+    },
+    {
+      "name": "Burdur",
+      "slug": "burdur",
+      "region": "Mediterranean",
+      "population2025": 277226,
+      "seats2026": 3
+    },
+    {
+      "name": "Bursa",
+      "slug": "bursa",
+      "region": "Marmara",
+      "population2025": 3263011,
+      "seats2026": 21
+    },
+    {
+      "name": "Çanakkale",
+      "slug": "canakkale",
+      "region": "Marmara",
+      "population2025": 573976,
+      "seats2026": 4
+    },
+    {
+      "name": "Çankırı",
+      "slug": "cankiri",
+      "region": "Central Anatolia",
+      "population2025": 200549,
+      "seats2026": 2
+    },
+    {
+      "name": "Çorum",
+      "slug": "corum",
+      "region": "Black Sea",
+      "population2025": 519590,
+      "seats2026": 4
+    },
+    {
+      "name": "Denizli",
+      "slug": "denizli",
+      "region": "Aegean",
+      "population2025": 1060975,
+      "seats2026": 7
+    },
+    {
+      "name": "Diyarbakır",
+      "slug": "diyarbakir",
+      "region": "Southeastern Anatolia",
+      "population2025": 1852356,
+      "seats2026": 12
+    },
+    {
+      "name": "Düzce",
+      "slug": "duzce",
+      "region": "Black Sea",
+      "population2025": 415622,
+      "seats2026": 3
+    },
+    {
+      "name": "Edirne",
+      "slug": "edirne",
+      "region": "Marmara",
+      "population2025": 422438,
+      "seats2026": 4
+    },
+    {
+      "name": "Elazığ",
+      "slug": "elazig",
+      "region": "Eastern Anatolia",
+      "population2025": 605678,
+      "seats2026": 5
+    },
+    {
+      "name": "Erzincan",
+      "slug": "erzincan",
+      "region": "Eastern Anatolia",
+      "population2025": 239625,
+      "seats2026": 2
+    },
+    {
+      "name": "Erzurum",
+      "slug": "erzurum",
+      "region": "Eastern Anatolia",
+      "population2025": 736877,
+      "seats2026": 5
+    },
+    {
+      "name": "Eskişehir",
+      "slug": "eskisehir",
+      "region": "Central Anatolia",
+      "population2025": 927956,
+      "seats2026": 7
+    },
+    {
+      "name": "Gaziantep",
+      "slug": "gaziantep",
+      "region": "Southeastern Anatolia",
+      "population2025": 2222415,
+      "seats2026": 14
+    },
+    {
+      "name": "Giresun",
+      "slug": "giresun",
+      "region": "Black Sea",
+      "population2025": 455074,
+      "seats2026": 4
+    },
+    {
+      "name": "Gümüşhane",
+      "slug": "gumushane",
+      "region": "Black Sea",
+      "population2025": 138807,
+      "seats2026": 2
+    },
+    {
+      "name": "Hakkâri",
+      "slug": "hakkari",
+      "region": "Eastern Anatolia",
+      "population2025": 279681,
+      "seats2026": 3
+    },
+    {
+      "name": "Hatay",
+      "slug": "hatay",
+      "region": "Mediterranean",
+      "population2025": 1577531,
+      "seats2026": 10
+    },
+    {
+      "name": "Iğdır",
+      "slug": "igdir",
+      "region": "Eastern Anatolia",
+      "population2025": 205071,
+      "seats2026": 2
+    },
+    {
+      "name": "Isparta",
+      "slug": "isparta",
+      "region": "Mediterranean",
+      "population2025": 445303,
+      "seats2026": 4
+    },
+    {
+      "name": "İstanbul",
+      "slug": "istanbul",
+      "region": "Marmara",
+      "population2025": 15754053,
+      "seats2026": 96
+    },
+    {
+      "name": "İzmir",
+      "slug": "izmir",
+      "region": "Aegean",
+      "population2025": 4504185,
+      "seats2026": 28
+    },
+    {
+      "name": "Kahramanmaraş",
+      "slug": "kahramanmaras",
+      "region": "Mediterranean",
+      "population2025": 1146278,
+      "seats2026": 8
+    },
+    {
+      "name": "Karabük",
+      "slug": "karabuk",
+      "region": "Black Sea",
+      "population2025": 249614,
+      "seats2026": 2
+    },
+    {
+      "name": "Karaman",
+      "slug": "karaman",
+      "region": "Central Anatolia",
+      "population2025": 262355,
+      "seats2026": 3
+    },
+    {
+      "name": "Kars",
+      "slug": "kars",
+      "region": "Eastern Anatolia",
+      "population2025": 268991,
+      "seats2026": 3
+    },
+    {
+      "name": "Kastamonu",
+      "slug": "kastamonu",
+      "region": "Black Sea",
+      "population2025": 379934,
+      "seats2026": 3
+    },
+    {
+      "name": "Kayseri",
+      "slug": "kayseri",
+      "region": "Central Anatolia",
+      "population2025": 1458991,
+      "seats2026": 10
+    },
+    {
+      "name": "Kilis",
+      "slug": "kilis",
+      "region": "Southeastern Anatolia",
+      "population2025": 157363,
+      "seats2026": 2
+    },
+    {
+      "name": "Kırıkkale",
+      "slug": "kirikkale",
+      "region": "Central Anatolia",
+      "population2025": 282830,
+      "seats2026": 3
+    },
+    {
+      "name": "Kırklareli",
+      "slug": "kirklareli",
+      "region": "Marmara",
+      "population2025": 379595,
+      "seats2026": 3
+    },
+    {
+      "name": "Kırşehir",
+      "slug": "kirsehir",
+      "region": "Central Anatolia",
+      "population2025": 242777,
+      "seats2026": 2
+    },
+    {
+      "name": "Kocaeli",
+      "slug": "kocaeli",
+      "region": "Marmara",
+      "population2025": 2161171,
+      "seats2026": 14
+    },
+    {
+      "name": "Konya",
+      "slug": "konya",
+      "region": "Central Anatolia",
+      "population2025": 2343409,
+      "seats2026": 15
+    },
+    {
+      "name": "Kütahya",
+      "slug": "kutahya",
+      "region": "Aegean",
+      "population2025": 570478,
+      "seats2026": 4
+    },
+    {
+      "name": "Malatya",
+      "slug": "malatya",
+      "region": "Eastern Anatolia",
+      "population2025": 755854,
+      "seats2026": 6
+    },
+    {
+      "name": "Manisa",
+      "slug": "manisa",
+      "region": "Aegean",
+      "population2025": 1477756,
+      "seats2026": 10
+    },
+    {
+      "name": "Mardin",
+      "slug": "mardin",
+      "region": "Southeastern Anatolia",
+      "population2025": 903576,
+      "seats2026": 6
+    },
+    {
+      "name": "Mersin",
+      "slug": "mersin",
+      "region": "Mediterranean",
+      "population2025": 1956428,
+      "seats2026": 13
+    },
+    {
+      "name": "Muğla",
+      "slug": "mugla",
+      "region": "Aegean",
+      "population2025": 1099547,
+      "seats2026": 8
+    },
+    {
+      "name": "Muş",
+      "slug": "mus",
+      "region": "Eastern Anatolia",
+      "population2025": 389127,
+      "seats2026": 3
+    },
+    {
+      "name": "Nevşehir",
+      "slug": "nevsehir",
+      "region": "Central Anatolia",
+      "population2025": 320150,
+      "seats2026": 3
+    },
+    {
+      "name": "Niğde",
+      "slug": "nigde",
+      "region": "Central Anatolia",
+      "population2025": 374492,
+      "seats2026": 3
+    },
+    {
+      "name": "Ordu",
+      "slug": "ordu",
+      "region": "Black Sea",
+      "population2025": 768087,
+      "seats2026": 6
+    },
+    {
+      "name": "Osmaniye",
+      "slug": "osmaniye",
+      "region": "Mediterranean",
+      "population2025": 564123,
+      "seats2026": 4
+    },
+    {
+      "name": "Rize",
+      "slug": "rize",
+      "region": "Black Sea",
+      "population2025": 346947,
+      "seats2026": 3
+    },
+    {
+      "name": "Sakarya",
+      "slug": "sakarya",
+      "region": "Marmara",
+      "population2025": 1123693,
+      "seats2026": 8
+    },
+    {
+      "name": "Samsun",
+      "slug": "samsun",
+      "region": "Black Sea",
+      "population2025": 1392403,
+      "seats2026": 9
+    },
+    {
+      "name": "Şanlıurfa",
+      "slug": "sanliurfa",
+      "region": "Southeastern Anatolia",
+      "population2025": 2265800,
+      "seats2026": 15
+    },
+    {
+      "name": "Siirt",
+      "slug": "siirt",
+      "region": "Southeastern Anatolia",
+      "population2025": 332369,
+      "seats2026": 3
+    },
+    {
+      "name": "Sinop",
+      "slug": "sinop",
+      "region": "Black Sea",
+      "population2025": 225848,
+      "seats2026": 2
+    },
+    {
+      "name": "Şırnak",
+      "slug": "sirnak",
+      "region": "Southeastern Anatolia",
+      "population2025": 573666,
+      "seats2026": 4
+    },
+    {
+      "name": "Sivas",
+      "slug": "sivas",
+      "region": "Central Anatolia",
+      "population2025": 631401,
+      "seats2026": 5
+    },
+    {
+      "name": "Tekirdağ",
+      "slug": "tekirdag",
+      "region": "Marmara",
+      "population2025": 1208441,
+      "seats2026": 8
+    },
+    {
+      "name": "Tokat",
+      "slug": "tokat",
+      "region": "Black Sea",
+      "population2025": 614141,
+      "seats2026": 5
+    },
+    {
+      "name": "Trabzon",
+      "slug": "trabzon",
+      "region": "Black Sea",
+      "population2025": 823323,
+      "seats2026": 6
+    },
+    {
+      "name": "Tunceli",
+      "slug": "tunceli",
+      "region": "Eastern Anatolia",
+      "population2025": 85083,
+      "seats2026": 2
+    },
+    {
+      "name": "Uşak",
+      "slug": "usak",
+      "region": "Aegean",
+      "population2025": 374405,
+      "seats2026": 3
+    },
+    {
+      "name": "Van",
+      "slug": "van",
+      "region": "Eastern Anatolia",
+      "population2025": 1112013,
+      "seats2026": 8
+    },
+    {
+      "name": "Yalova",
+      "slug": "yalova",
+      "region": "Marmara",
+      "population2025": 311635,
+      "seats2026": 3
+    },
+    {
+      "name": "Yozgat",
+      "slug": "yozgat",
+      "region": "Central Anatolia",
+      "population2025": 413208,
+      "seats2026": 3
+    },
+    {
+      "name": "Zonguldak",
+      "slug": "zonguldak",
+      "region": "Black Sea",
+      "population2025": 585203,
+      "seats2026": 5
+    }
+  ],
+  "splitProvinces": [
+    {
+      "province": "Ankara",
+      "slug": "ankara",
+      "region": "Central Anatolia",
+      "population2025": 5910320,
+      "seats2026": 37,
+      "districts": [
+        {
+          "id": "ankara-1",
+          "name": "Ankara 1",
+          "seats": 13,
+          "population2025": 2074540,
+          "ilceler": [
+            "Bala",
+            "Çankaya",
+            "Elmadağ",
+            "Evren",
+            "Gölbaşı",
+            "Haymana",
+            "Mamak",
+            "Polatlı",
+            "Şereflikoçhisar"
+          ]
+        },
+        {
+          "id": "ankara-2",
+          "name": "Ankara 2",
+          "seats": 11,
+          "population2025": 1780819,
+          "ilceler": [
+            "Akyurt",
+            "Altındağ",
+            "Çamlıdere",
+            "Çubuk",
+            "Kahramankazan",
+            "Kalecik",
+            "Keçiören",
+            "Kızılcahamam",
+            "Pursaklar"
+          ]
+        },
+        {
+          "id": "ankara-3",
+          "name": "Ankara 3",
+          "seats": 13,
+          "population2025": 2054961,
+          "ilceler": [
+            "Ayaş",
+            "Beypazarı",
+            "Etimesgut",
+            "Güdül",
+            "Nallıhan",
+            "Sincan",
+            "Yenimahalle"
+          ]
+        }
+      ]
+    },
+    {
+      "province": "Bursa",
+      "slug": "bursa",
+      "region": "Marmara",
+      "population2025": 3263011,
+      "seats2026": 21,
+      "districts": [
+        {
+          "id": "bursa-1",
+          "name": "Bursa 1",
+          "seats": 11,
+          "population2025": 1682476,
+          "ilceler": [
+            "Büyükorhan",
+            "Karacabey",
+            "Mustafakemalpaşa",
+            "Nilüfer",
+            "Orhaneli",
+            "Osmangazi"
+          ]
+        },
+        {
+          "id": "bursa-2",
+          "name": "Bursa 2",
+          "seats": 10,
+          "population2025": 1580535,
+          "ilceler": [
+            "Gemlik",
+            "Gürsu",
+            "Harmancık",
+            "İnegöl",
+            "İznik",
+            "Keles",
+            "Kestel",
+            "Mudanya",
+            "Orhangazi",
+            "Yenişehir",
+            "Yıldırım"
+          ]
+        }
+      ]
+    },
+    {
+      "province": "İstanbul",
+      "slug": "istanbul",
+      "region": "Marmara",
+      "population2025": 15754053,
+      "seats2026": 96,
+      "districts": [
+        {
+          "id": "istanbul-1",
+          "name": "İstanbul 1",
+          "seats": 35,
+          "population2025": 5697256,
+          "ilceler": [
+            "Adalar",
+            "Ataşehir",
+            "Beykoz",
+            "Çekmeköy",
+            "Kadıköy",
+            "Kartal",
+            "Maltepe",
+            "Pendik",
+            "Sancaktepe",
+            "Sultanbeyli",
+            "Şile",
+            "Tuzla",
+            "Ümraniye",
+            "Üsküdar"
+          ]
+        },
+        {
+          "id": "istanbul-2",
+          "name": "İstanbul 2",
+          "seats": 25,
+          "population2025": 4188178,
+          "ilceler": [
+            "Bayrampaşa",
+            "Beşiktaş",
+            "Beyoğlu",
+            "Esenler",
+            "Eyüpsultan",
+            "Fatih",
+            "Gaziosmanpaşa",
+            "Kağıthane",
+            "Sarıyer",
+            "Sultangazi",
+            "Şişli",
+            "Zeytinburnu"
+          ]
+        },
+        {
+          "id": "istanbul-3",
+          "name": "İstanbul 3",
+          "seats": 36,
+          "population2025": 5868619,
+          "ilceler": [
+            "Arnavutköy",
+            "Avcılar",
+            "Bağcılar",
+            "Bahçelievler",
+            "Bakırköy",
+            "Başakşehir",
+            "Beylikdüzü",
+            "Büyükçekmece",
+            "Çatalca",
+            "Esenyurt",
+            "Güngören",
+            "Küçükçekmece",
+            "Silivri"
+          ]
+        }
+      ]
+    },
+    {
+      "province": "İzmir",
+      "slug": "izmir",
+      "region": "Aegean",
+      "population2025": 4504185,
+      "seats2026": 28,
+      "districts": [
+        {
+          "id": "izmir-1",
+          "name": "İzmir 1",
+          "seats": 14,
+          "population2025": 2206593,
+          "ilceler": [
+            "Balçova",
+            "Buca",
+            "Çeşme",
+            "Gaziemir",
+            "Güzelbahçe",
+            "Karabağlar",
+            "Karaburun",
+            "Konak",
+            "Menderes",
+            "Narlıdere",
+            "Seferihisar",
+            "Selçuk",
+            "Torbalı",
+            "Urla"
+          ]
+        },
+        {
+          "id": "izmir-2",
+          "name": "İzmir 2",
+          "seats": 14,
+          "population2025": 2297592,
+          "ilceler": [
+            "Aliağa",
+            "Bayındır",
+            "Bayraklı",
+            "Bergama",
+            "Beydağ",
+            "Bornova",
+            "Çiğli",
+            "Dikili",
+            "Foça",
+            "Karşıyaka",
+            "Kemalpaşa",
+            "Kınık",
+            "Kiraz",
+            "Menemen",
+            "Ödemiş",
+            "Tire"
+          ]
+        }
+      ]
+    }
+  ],
+  "results2023": {
+    "adana": {
+      "sourceName": "Adana",
+      "seats2023": 15,
+      "validVotes": 1425851,
+      "votes": {
+        "akp": 440010,
+        "chp": 408253,
+        "mhp": 157286,
+        "iyi": 153214,
+        "ysp": 138737,
+        "other": 128351
+      }
+    },
+    "adiyaman": {
+      "sourceName": "Adıyaman",
+      "seats2023": 5,
+      "validVotes": 325797,
+      "votes": {
+        "akp": 170133,
+        "chp": 60957,
+        "mhp": 14070,
+        "iyi": 385,
+        "ysp": 39118,
+        "other": 41134
+      }
+    },
+    "afyonkarahisar": {
+      "sourceName": "Afyonkarahisar",
+      "seats2023": 6,
+      "validVotes": 487495,
+      "votes": {
+        "akp": 215288,
+        "chp": 91589,
+        "mhp": 78277,
+        "iyi": 60212,
+        "ysp": 3126,
+        "other": 39003
+      }
+    },
+    "agri": {
+      "sourceName": "Ağrı",
+      "seats2023": 4,
+      "validVotes": 219575,
+      "votes": {
+        "akp": 55633,
+        "chp": 24474,
+        "mhp": 5667,
+        "iyi": 3747,
+        "ysp": 119411,
+        "other": 10643
+      }
+    },
+    "aksaray": {
+      "sourceName": "Aksaray",
+      "seats2023": 4,
+      "validVotes": 259568,
+      "votes": {
+        "akp": 113634,
+        "chp": 2039,
+        "mhp": 54103,
+        "iyi": 63590,
+        "ysp": 2344,
+        "other": 23858
+      }
+    },
+    "amasya": {
+      "sourceName": "Amasya",
+      "seats2023": 3,
+      "validVotes": 238918,
+      "votes": {
+        "akp": 94568,
+        "chp": 70732,
+        "mhp": 40037,
+        "iyi": 17001,
+        "ysp": 1572,
+        "other": 15008
+      }
+    },
+    "ankara-1": {
+      "sourceName": "Ankara (I)",
+      "seats2023": 13,
+      "validVotes": 1408261,
+      "votes": {
+        "akp": 351917,
+        "chp": 584966,
+        "mhp": 115843,
+        "iyi": 182215,
+        "ysp": 58516,
+        "other": 114804
+      }
+    },
+    "ankara-2": {
+      "sourceName": "Ankara (II)",
+      "seats2023": 11,
+      "validVotes": 1188675,
+      "votes": {
+        "akp": 496462,
+        "chp": 245923,
+        "mhp": 142504,
+        "iyi": 136566,
+        "ysp": 29101,
+        "other": 138119
+      }
+    },
+    "ankara-3": {
+      "sourceName": "Ankara (III)",
+      "seats2023": 12,
+      "validVotes": 1377064,
+      "votes": {
+        "akp": 444093,
+        "chp": 383304,
+        "mhp": 148835,
+        "iyi": 189824,
+        "ysp": 37404,
+        "other": 173604
+      }
+    },
+    "antalya": {
+      "sourceName": "Antalya",
+      "seats2023": 17,
+      "validVotes": 1718557,
+      "votes": {
+        "akp": 499580,
+        "chp": 555281,
+        "mhp": 172338,
+        "iyi": 194341,
+        "ysp": 84269,
+        "other": 212748
+      }
+    },
+    "ardahan": {
+      "sourceName": "Ardahan",
+      "seats2023": 2,
+      "validVotes": 55757,
+      "votes": {
+        "akp": 19489,
+        "chp": 16573,
+        "mhp": 1812,
+        "iyi": 2716,
+        "ysp": 11931,
+        "other": 3236
+      }
+    },
+    "artvin": {
+      "sourceName": "Artvin",
+      "seats2023": 2,
+      "validVotes": 118006,
+      "votes": {
+        "akp": 43865,
+        "chp": 35257,
+        "mhp": 11401,
+        "iyi": 15386,
+        "ysp": 1371,
+        "other": 10726
+      }
+    },
+    "aydin": {
+      "sourceName": "Aydın",
+      "seats2023": 8,
+      "validVotes": 794724,
+      "votes": {
+        "akp": 227985,
+        "chp": 282600,
+        "mhp": 68666,
+        "iyi": 102822,
+        "ysp": 58127,
+        "other": 54524
+      }
+    },
+    "balikesir": {
+      "sourceName": "Balıkesir",
+      "seats2023": 9,
+      "validVotes": 912072,
+      "votes": {
+        "akp": 316241,
+        "chp": 287053,
+        "mhp": 74767,
+        "iyi": 133167,
+        "ysp": 20685,
+        "other": 80159
+      }
+    },
+    "bartin": {
+      "sourceName": "Bartın",
+      "seats2023": 2,
+      "validVotes": 136225,
+      "votes": {
+        "akp": 50240,
+        "chp": 42751,
+        "mhp": 31932,
+        "iyi": 161,
+        "ysp": 869,
+        "other": 10272
+      }
+    },
+    "batman": {
+      "sourceName": "Batman",
+      "seats2023": 5,
+      "validVotes": 336804,
+      "votes": {
+        "akp": 98161,
+        "chp": 28417,
+        "mhp": 4953,
+        "iyi": 398,
+        "ysp": 194141,
+        "other": 10734
+      }
+    },
+    "bayburt": {
+      "sourceName": "Bayburt",
+      "seats2023": 1,
+      "validVotes": 50739,
+      "votes": {
+        "akp": 30184,
+        "chp": 399,
+        "mhp": 8363,
+        "iyi": 8040,
+        "ysp": 376,
+        "other": 3377
+      }
+    },
+    "bilecik": {
+      "sourceName": "Bilecik",
+      "seats2023": 2,
+      "validVotes": 155034,
+      "votes": {
+        "akp": 57827,
+        "chp": 41425,
+        "mhp": 15965,
+        "iyi": 18856,
+        "ysp": 4473,
+        "other": 16488
+      }
+    },
+    "bingol": {
+      "sourceName": "Bingöl",
+      "seats2023": 3,
+      "validVotes": 149706,
+      "votes": {
+        "akp": 58635,
+        "chp": 8702,
+        "mhp": 20341,
+        "iyi": 3018,
+        "ysp": 35815,
+        "other": 23195
+      }
+    },
+    "bitlis": {
+      "sourceName": "Bitlis",
+      "seats2023": 3,
+      "validVotes": 179416,
+      "votes": {
+        "akp": 67037,
+        "chp": 1410,
+        "mhp": 6880,
+        "iyi": 23126,
+        "ysp": 71418,
+        "other": 9545
+      }
+    },
+    "bolu": {
+      "sourceName": "Bolu",
+      "seats2023": 3,
+      "validVotes": 218092,
+      "votes": {
+        "akp": 80727,
+        "chp": 47723,
+        "mhp": 50726,
+        "iyi": 16195,
+        "ysp": 2446,
+        "other": 20275
+      }
+    },
+    "burdur": {
+      "sourceName": "Burdur",
+      "seats2023": 3,
+      "validVotes": 185052,
+      "votes": {
+        "akp": 67690,
+        "chp": 57438,
+        "mhp": 25933,
+        "iyi": 21049,
+        "ysp": 1718,
+        "other": 11224
+      }
+    },
+    "bursa-1": {
+      "sourceName": "Bursa (I)",
+      "seats2023": 10,
+      "validVotes": 1130034,
+      "votes": {
+        "akp": 405880,
+        "chp": 306486,
+        "mhp": 90922,
+        "iyi": 153262,
+        "ysp": 37323,
+        "other": 136161
+      }
+    },
+    "bursa-2": {
+      "sourceName": "Bursa (II)",
+      "seats2023": 10,
+      "validVotes": 1048245,
+      "votes": {
+        "akp": 444626,
+        "chp": 224468,
+        "mhp": 96855,
+        "iyi": 105922,
+        "ysp": 60021,
+        "other": 116353
+      }
+    },
+    "canakkale": {
+      "sourceName": "Çanakkale",
+      "seats2023": 4,
+      "validVotes": 404374,
+      "votes": {
+        "akp": 129674,
+        "chp": 142548,
+        "mhp": 26775,
+        "iyi": 65927,
+        "ysp": 8845,
+        "other": 30605
+      }
+    },
+    "cankiri": {
+      "sourceName": "Çankırı",
+      "seats2023": 2,
+      "validVotes": 127440,
+      "votes": {
+        "akp": 54025,
+        "chp": 1001,
+        "mhp": 39385,
+        "iyi": 22392,
+        "ysp": 789,
+        "other": 9848
+      }
+    },
+    "corum": {
+      "sourceName": "Çorum",
+      "seats2023": 4,
+      "validVotes": 366264,
+      "votes": {
+        "akp": 147473,
+        "chp": 112593,
+        "mhp": 73737,
+        "iyi": 433,
+        "ysp": 2646,
+        "other": 29382
+      }
+    },
+    "denizli": {
+      "sourceName": "Denizli",
+      "seats2023": 7,
+      "validVotes": 733498,
+      "votes": {
+        "akp": 249278,
+        "chp": 233993,
+        "mhp": 62060,
+        "iyi": 103121,
+        "ysp": 19186,
+        "other": 65860
+      }
+    },
+    "diyarbakir": {
+      "sourceName": "Diyarbakır",
+      "seats2023": 12,
+      "validVotes": 927507,
+      "votes": {
+        "akp": 215076,
+        "chp": 76301,
+        "mhp": 13739,
+        "iyi": 21112,
+        "ysp": 564336,
+        "other": 36943
+      }
+    },
+    "duzce": {
+      "sourceName": "Düzce",
+      "seats2023": 3,
+      "validVotes": 274727,
+      "votes": {
+        "akp": 136054,
+        "chp": 62129,
+        "mhp": 44273,
+        "iyi": 325,
+        "ysp": 3459,
+        "other": 28487
+      }
+    },
+    "edirne": {
+      "sourceName": "Edirne",
+      "seats2023": 4,
+      "validVotes": 291184,
+      "votes": {
+        "akp": 69383,
+        "chp": 114665,
+        "mhp": 22515,
+        "iyi": 59583,
+        "ysp": 5972,
+        "other": 19066
+      }
+    },
+    "elazig": {
+      "sourceName": "Elazığ",
+      "seats2023": 5,
+      "validVotes": 368683,
+      "votes": {
+        "akp": 148896,
+        "chp": 76367,
+        "mhp": 42286,
+        "iyi": 8868,
+        "ysp": 26290,
+        "other": 65976
+      }
+    },
+    "erzincan": {
+      "sourceName": "Erzincan",
+      "seats2023": 2,
+      "validVotes": 156354,
+      "votes": {
+        "akp": 60389,
+        "chp": 56111,
+        "mhp": 30669,
+        "iyi": 185,
+        "ysp": 2076,
+        "other": 6924
+      }
+    },
+    "erzurum": {
+      "sourceName": "Erzurum",
+      "seats2023": 6,
+      "validVotes": 444199,
+      "votes": {
+        "akp": 192248,
+        "chp": 31227,
+        "mhp": 73952,
+        "iyi": 42143,
+        "ysp": 43931,
+        "other": 60698
+      }
+    },
+    "eskisehir": {
+      "sourceName": "Eskişehir",
+      "seats2023": 6,
+      "validVotes": 635478,
+      "votes": {
+        "akp": 210655,
+        "chp": 216405,
+        "mhp": 46453,
+        "iyi": 87764,
+        "ysp": 14141,
+        "other": 60060
+      }
+    },
+    "gaziantep": {
+      "sourceName": "Gaziantep",
+      "seats2023": 14,
+      "validVotes": 1172245,
+      "votes": {
+        "akp": 525985,
+        "chp": 238440,
+        "mhp": 113801,
+        "iyi": 63401,
+        "ysp": 106870,
+        "other": 123748
+      }
+    },
+    "giresun": {
+      "sourceName": "Giresun",
+      "seats2023": 4,
+      "validVotes": 310189,
+      "votes": {
+        "akp": 133761,
+        "chp": 64115,
+        "mhp": 48431,
+        "iyi": 39428,
+        "ysp": 1750,
+        "other": 22704
+      }
+    },
+    "gumushane": {
+      "sourceName": "Gümüşhane",
+      "seats2023": 2,
+      "validVotes": 80886,
+      "votes": {
+        "akp": 38347,
+        "chp": 635,
+        "mhp": 21221,
+        "iyi": 14699,
+        "ysp": 502,
+        "other": 5482
+      }
+    },
+    "hakkari": {
+      "sourceName": "Hakkâri",
+      "seats2023": 3,
+      "validVotes": 153810,
+      "votes": {
+        "akp": 31645,
+        "chp": 11125,
+        "mhp": 4591,
+        "iyi": 182,
+        "ysp": 95810,
+        "other": 10457
+      }
+    },
+    "hatay": {
+      "sourceName": "Hatay",
+      "seats2023": 11,
+      "validVotes": 894538,
+      "votes": {
+        "akp": 303304,
+        "chp": 253893,
+        "mhp": 109142,
+        "iyi": 71729,
+        "ysp": 29072,
+        "other": 127398
+      }
+    },
+    "igdir": {
+      "sourceName": "Iğdır",
+      "seats2023": 2,
+      "validVotes": 105142,
+      "votes": {
+        "akp": 37022,
+        "chp": 6906,
+        "mhp": 4998,
+        "iyi": 6913,
+        "ysp": 45735,
+        "other": 3568
+      }
+    },
+    "isparta": {
+      "sourceName": "Isparta",
+      "seats2023": 4,
+      "validVotes": 295575,
+      "votes": {
+        "akp": 96638,
+        "chp": 65788,
+        "mhp": 60266,
+        "iyi": 48271,
+        "ysp": 2956,
+        "other": 21656
+      }
+    },
+    "istanbul-1": {
+      "sourceName": "İstanbul (I)",
+      "seats2023": 35,
+      "validVotes": 3899968,
+      "votes": {
+        "akp": 1352399,
+        "chp": 1232060,
+        "mhp": 241987,
+        "iyi": 302263,
+        "ysp": 248095,
+        "other": 523164
+      }
+    },
+    "istanbul-2": {
+      "sourceName": "İstanbul (II)",
+      "seats2023": 27,
+      "validVotes": 2844082,
+      "votes": {
+        "akp": 1089269,
+        "chp": 753935,
+        "mhp": 165085,
+        "iyi": 243574,
+        "ysp": 212360,
+        "other": 379859
+      }
+    },
+    "istanbul-3": {
+      "sourceName": "İstanbul (III)",
+      "seats2023": 36,
+      "validVotes": 3679200,
+      "votes": {
+        "akp": 1317631,
+        "chp": 967314,
+        "mhp": 243804,
+        "iyi": 295016,
+        "ysp": 392760,
+        "other": 462675
+      }
+    },
+    "izmir-1": {
+      "sourceName": "İzmir (I)",
+      "seats2023": 14,
+      "validVotes": 1537322,
+      "votes": {
+        "akp": 392099,
+        "chp": 643178,
+        "mhp": 75075,
+        "iyi": 182437,
+        "ysp": 139506,
+        "other": 105027
+      }
+    },
+    "izmir-2": {
+      "sourceName": "İzmir (II)",
+      "seats2023": 14,
+      "validVotes": 1606730,
+      "votes": {
+        "akp": 402010,
+        "chp": 642385,
+        "mhp": 93589,
+        "iyi": 175518,
+        "ysp": 97499,
+        "other": 195729
+      }
+    },
+    "kahramanmaras": {
+      "sourceName": "Kahramanmaraş",
+      "seats2023": 8,
+      "validVotes": 649242,
+      "votes": {
+        "akp": 309547,
+        "chp": 105747,
+        "mhp": 104829,
+        "iyi": 45699,
+        "ysp": 9416,
+        "other": 74004
+      }
+    },
+    "karabuk": {
+      "sourceName": "Karabük",
+      "seats2023": 3,
+      "validVotes": 163577,
+      "votes": {
+        "akp": 61623,
+        "chp": 35917,
+        "mhp": 26092,
+        "iyi": 15782,
+        "ysp": 1175,
+        "other": 22988
+      }
+    },
+    "karaman": {
+      "sourceName": "Karaman",
+      "seats2023": 3,
+      "validVotes": 169319,
+      "votes": {
+        "akp": 69558,
+        "chp": 32679,
+        "mhp": 30617,
+        "iyi": 18378,
+        "ysp": 1363,
+        "other": 16724
+      }
+    },
+    "kars": {
+      "sourceName": "Kars",
+      "seats2023": 3,
+      "validVotes": 146084,
+      "votes": {
+        "akp": 37662,
+        "chp": 24090,
+        "mhp": 14211,
+        "iyi": 21728,
+        "ysp": 40710,
+        "other": 7683
+      }
+    },
+    "kastamonu": {
+      "sourceName": "Kastamonu",
+      "seats2023": 3,
+      "validVotes": 260025,
+      "votes": {
+        "akp": 118177,
+        "chp": 56570,
+        "mhp": 39036,
+        "iyi": 19785,
+        "ysp": 1407,
+        "other": 25050
+      }
+    },
+    "kayseri": {
+      "sourceName": "Kayseri",
+      "seats2023": 10,
+      "validVotes": 947321,
+      "votes": {
+        "akp": 385798,
+        "chp": 163337,
+        "mhp": 180094,
+        "iyi": 94482,
+        "ysp": 10779,
+        "other": 112831
+      }
+    },
+    "kilis": {
+      "sourceName": "Kilis",
+      "seats2023": 2,
+      "validVotes": 86970,
+      "votes": {
+        "akp": 34480,
+        "chp": 17552,
+        "mhp": 23253,
+        "iyi": 4995,
+        "ysp": 1011,
+        "other": 5679
+      }
+    },
+    "kirikkale": {
+      "sourceName": "Kırıkkale",
+      "seats2023": 3,
+      "validVotes": 182790,
+      "votes": {
+        "akp": 65135,
+        "chp": 48591,
+        "mhp": 38774,
+        "iyi": 18449,
+        "ysp": 1139,
+        "other": 10702
+      }
+    },
+    "kirklareli": {
+      "sourceName": "Kırklareli",
+      "seats2023": 3,
+      "validVotes": 269334,
+      "votes": {
+        "akp": 68060,
+        "chp": 122375,
+        "mhp": 13116,
+        "iyi": 40980,
+        "ysp": 5327,
+        "other": 19476
+      }
+    },
+    "kirsehir": {
+      "sourceName": "Kırşehir",
+      "seats2023": 2,
+      "validVotes": 153713,
+      "votes": {
+        "akp": 59700,
+        "chp": 44883,
+        "mhp": 22830,
+        "iyi": 11077,
+        "ysp": 4195,
+        "other": 11028
+      }
+    },
+    "kocaeli": {
+      "sourceName": "Kocaeli",
+      "seats2023": 14,
+      "validVotes": 1406439,
+      "votes": {
+        "akp": 557756,
+        "chp": 336806,
+        "mhp": 118434,
+        "iyi": 133510,
+        "ysp": 81741,
+        "other": 178192
+      }
+    },
+    "konya": {
+      "sourceName": "Konya",
+      "seats2023": 15,
+      "validVotes": 1464705,
+      "votes": {
+        "akp": 702348,
+        "chp": 200427,
+        "mhp": 209563,
+        "iyi": 126898,
+        "ysp": 41036,
+        "other": 184433
+      }
+    },
+    "kutahya": {
+      "sourceName": "Kütahya",
+      "seats2023": 5,
+      "validVotes": 398853,
+      "votes": {
+        "akp": 186008,
+        "chp": 67044,
+        "mhp": 51928,
+        "iyi": 41782,
+        "ysp": 2352,
+        "other": 49739
+      }
+    },
+    "malatya": {
+      "sourceName": "Malatya",
+      "seats2023": 6,
+      "validVotes": 439874,
+      "votes": {
+        "akp": 198557,
+        "chp": 94921,
+        "mhp": 56762,
+        "iyi": 17277,
+        "ysp": 14170,
+        "other": 58187
+      }
+    },
+    "manisa": {
+      "sourceName": "Manisa",
+      "seats2023": 10,
+      "validVotes": 1021696,
+      "votes": {
+        "akp": 324468,
+        "chp": 300648,
+        "mhp": 144102,
+        "iyi": 112905,
+        "ysp": 59090,
+        "other": 80483
+      }
+    },
+    "mardin": {
+      "sourceName": "Mardin",
+      "seats2023": 6,
+      "validVotes": 447155,
+      "votes": {
+        "akp": 112572,
+        "chp": 31993,
+        "mhp": 15572,
+        "iyi": 5362,
+        "ysp": 244036,
+        "other": 37620
+      }
+    },
+    "mersin": {
+      "sourceName": "Mersin",
+      "seats2023": 13,
+      "validVotes": 1247906,
+      "votes": {
+        "akp": 311499,
+        "chp": 385539,
+        "mhp": 149692,
+        "iyi": 147713,
+        "ysp": 165078,
+        "other": 88385
+      }
+    },
+    "mugla": {
+      "sourceName": "Muğla",
+      "seats2023": 7,
+      "validVotes": 733210,
+      "votes": {
+        "akp": 179668,
+        "chp": 275572,
+        "mhp": 45890,
+        "iyi": 124900,
+        "ysp": 26021,
+        "other": 81159
+      }
+    },
+    "mus": {
+      "sourceName": "Muş",
+      "seats2023": 3,
+      "validVotes": 190130,
+      "votes": {
+        "akp": 40585,
+        "chp": 1494,
+        "mhp": 31302,
+        "iyi": 10500,
+        "ysp": 95332,
+        "other": 10917
+      }
+    },
+    "nevsehir": {
+      "sourceName": "Nevşehir",
+      "seats2023": 3,
+      "validVotes": 206089,
+      "votes": {
+        "akp": 81318,
+        "chp": 36062,
+        "mhp": 41781,
+        "iyi": 32447,
+        "ysp": 1659,
+        "other": 12822
+      }
+    },
+    "nigde": {
+      "sourceName": "Niğde",
+      "seats2023": 3,
+      "validVotes": 229919,
+      "votes": {
+        "akp": 77906,
+        "chp": 55503,
+        "mhp": 51413,
+        "iyi": 27949,
+        "ysp": 1765,
+        "other": 15383
+      }
+    },
+    "ordu": {
+      "sourceName": "Ordu",
+      "seats2023": 6,
+      "validVotes": 517310,
+      "votes": {
+        "akp": 234058,
+        "chp": 125438,
+        "mhp": 65860,
+        "iyi": 50604,
+        "ysp": 2706,
+        "other": 38644
+      }
+    },
+    "osmaniye": {
+      "sourceName": "Osmaniye",
+      "seats2023": 4,
+      "validVotes": 343352,
+      "votes": {
+        "akp": 114016,
+        "chp": 59490,
+        "mhp": 97767,
+        "iyi": 43108,
+        "ysp": 7780,
+        "other": 21191
+      }
+    },
+    "rize": {
+      "sourceName": "Rize",
+      "seats2023": 3,
+      "validVotes": 239449,
+      "votes": {
+        "akp": 127719,
+        "chp": 51331,
+        "mhp": 31034,
+        "iyi": 283,
+        "ysp": 1495,
+        "other": 27587
+      }
+    },
+    "sakarya": {
+      "sourceName": "Sakarya",
+      "seats2023": 8,
+      "validVotes": 728366,
+      "votes": {
+        "akp": 344743,
+        "chp": 119414,
+        "mhp": 87531,
+        "iyi": 79512,
+        "ysp": 12700,
+        "other": 84466
+      }
+    },
+    "samsun": {
+      "sourceName": "Samsun",
+      "seats2023": 9,
+      "validVotes": 922027,
+      "votes": {
+        "akp": 391480,
+        "chp": 182225,
+        "mhp": 131298,
+        "iyi": 111192,
+        "ysp": 5551,
+        "other": 100281
+      }
+    },
+    "sanliurfa": {
+      "sourceName": "Şanlıurfa",
+      "seats2023": 14,
+      "validVotes": 989154,
+      "votes": {
+        "akp": 424999,
+        "chp": 79539,
+        "mhp": 93267,
+        "iyi": 45097,
+        "ysp": 245500,
+        "other": 100752
+      }
+    },
+    "siirt": {
+      "sourceName": "Siirt",
+      "seats2023": 3,
+      "validVotes": 165723,
+      "votes": {
+        "akp": 59553,
+        "chp": 12843,
+        "mhp": 6462,
+        "iyi": 2482,
+        "ysp": 77267,
+        "other": 7116
+      }
+    },
+    "sinop": {
+      "sourceName": "Sinop",
+      "seats2023": 2,
+      "validVotes": 149795,
+      "votes": {
+        "akp": 64032,
+        "chp": 38493,
+        "mhp": 13703,
+        "iyi": 14099,
+        "ysp": 992,
+        "other": 18476
+      }
+    },
+    "sirnak": {
+      "sourceName": "Şırnak",
+      "seats2023": 4,
+      "validVotes": 274055,
+      "votes": {
+        "akp": 58732,
+        "chp": 23826,
+        "mhp": 6738,
+        "iyi": 3172,
+        "ysp": 171602,
+        "other": 9985
+      }
+    },
+    "sivas": {
+      "sourceName": "Sivas",
+      "seats2023": 5,
+      "validVotes": 417831,
+      "votes": {
+        "akp": 169729,
+        "chp": 68389,
+        "mhp": 75299,
+        "iyi": 30284,
+        "ysp": 3114,
+        "other": 71016
+      }
+    },
+    "tekirdag": {
+      "sourceName": "Tekirdağ",
+      "seats2023": 8,
+      "validVotes": 784712,
+      "votes": {
+        "akp": 241165,
+        "chp": 284485,
+        "mhp": 50635,
+        "iyi": 87644,
+        "ysp": 48679,
+        "other": 72104
+      }
+    },
+    "tokat": {
+      "sourceName": "Tokat",
+      "seats2023": 5,
+      "validVotes": 404105,
+      "votes": {
+        "akp": 151133,
+        "chp": 83614,
+        "mhp": 89187,
+        "iyi": 44606,
+        "ysp": 2538,
+        "other": 33027
+      }
+    },
+    "trabzon": {
+      "sourceName": "Trabzon",
+      "seats2023": 6,
+      "validVotes": 551548,
+      "votes": {
+        "akp": 263451,
+        "chp": 99425,
+        "mhp": 59779,
+        "iyi": 66698,
+        "ysp": 3426,
+        "other": 58769
+      }
+    },
+    "tunceli": {
+      "sourceName": "Tunceli",
+      "seats2023": 1,
+      "validVotes": 57941,
+      "votes": {
+        "akp": 7652,
+        "chp": 18518,
+        "mhp": 3240,
+        "iyi": 1306,
+        "ysp": 24762,
+        "other": 2463
+      }
+    },
+    "usak": {
+      "sourceName": "Uşak",
+      "seats2023": 3,
+      "validVotes": 256154,
+      "votes": {
+        "akp": 92329,
+        "chp": 74377,
+        "mhp": 23971,
+        "iyi": 44606,
+        "ysp": 4071,
+        "other": 16800
+      }
+    },
+    "van": {
+      "sourceName": "Van",
+      "seats2023": 8,
+      "validVotes": 547884,
+      "votes": {
+        "akp": 142935,
+        "chp": 47763,
+        "mhp": 27966,
+        "iyi": 648,
+        "ysp": 289239,
+        "other": 39333
+      }
+    },
+    "yalova": {
+      "sourceName": "Yalova",
+      "seats2023": 3,
+      "validVotes": 180313,
+      "votes": {
+        "akp": 61762,
+        "chp": 51819,
+        "mhp": 20500,
+        "iyi": 17173,
+        "ysp": 10403,
+        "other": 18656
+      }
+    },
+    "yozgat": {
+      "sourceName": "Yozgat",
+      "seats2023": 4,
+      "validVotes": 263928,
+      "votes": {
+        "akp": 114949,
+        "chp": 2073,
+        "mhp": 60752,
+        "iyi": 60001,
+        "ysp": 1766,
+        "other": 24387
+      }
+    },
+    "zonguldak": {
+      "sourceName": "Zonguldak",
+      "seats2023": 5,
+      "validVotes": 405528,
+      "votes": {
+        "akp": 162434,
+        "chp": 130037,
+        "mhp": 34230,
+        "iyi": 40371,
+        "ysp": 2631,
+        "other": 35825
+      }
+    }
+  }
+}
