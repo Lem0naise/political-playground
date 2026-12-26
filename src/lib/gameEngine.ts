@@ -61,13 +61,15 @@ export function createCandidate(
   colour?: string,
   swing?: number,
   nascent_penalty?: number,
-  scope?: string[]
+  scope?: string[],
+  coalition?: boolean
 ): Candidate {
   return {
     id,
     name,
     party,
     ...(scope?.length ? { scope: [...scope] } : {}),
+    ...(coalition ? { coalition: true } : {}),
     base_utility_modifier: 0,
     poll_percentage: 0,
     vals: [prog_cons, nat_glob, env_eco, soc_cap, pac_mil, auth_ana, rel_sec],

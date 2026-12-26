@@ -1,0 +1,1120 @@
+{
+  "meta": {
+    "title": "Polish Sejm electoral constituencies, apportionment and 2023 votes reference",
+    "electionDate": "2023-10-15",
+    "constituencies": 41,
+    "seats": 460,
+    "sources": [
+      {
+        "name": "National Electoral Commission (PKW) — Sejm constituencies and 2023 results",
+        "url": "https://sejmsenat2023.pkw.gov.pl/sejmsenat2023/pl/sejm/okregi"
+      },
+      {
+        "name": "Wikipedia — Okręgi wyborcze do Sejmu Rzeczypospolitej Polskiej (constituency composition, 30 Sep 2022 population and seat table)",
+        "url": "https://pl.wikipedia.org/wiki/Okr%C4%99gi_wyborcze_do_Sejmu_Rzeczypospolitej_Polskiej"
+      },
+      {
+        "name": "Wikipedia — 2023 Polish parliamentary election, results by constituency (compiled from PKW)",
+        "url": "https://en.wikipedia.org/wiki/2023_Polish_parliamentary_election"
+      },
+      {
+        "name": "Election Code (Kodeks wyborczy) arts. 196, 201-202 and Annex 1",
+        "url": "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20110210112"
+      }
+    ],
+    "notes": "The 41 okręgi are legal unions of whole powiat-level units (land counties and cities with county rights) as listed in Annex 1 of the Election Code; seats per okręg and population figures (30 September 2022) are from the PKW/Wikipedia table. votes2023 records the five main committee vote shares reported by constituency for the 15 October 2023 Sejm election; the remaining minor lists (and the German Minority in Opole) are aggregated as other and the five main shares are renormalised to form the game bloc profiles."
+  },
+  "okregi": [
+    {
+      "number": 1,
+      "seat": "Legnica",
+      "name": "Legnica",
+      "population": 893996,
+      "seats": 12,
+      "counties": [
+        "bolesławiecki",
+        "głogowski",
+        "jaworski",
+        "karkonoski",
+        "kamiennogórski",
+        "legnicki",
+        "lubański",
+        "lubiński",
+        "lwówecki",
+        "polkowicki",
+        "zgorzelecki",
+        "złotoryjski"
+      ],
+      "cities": [
+        "Jelenia Góra",
+        "Legnica"
+      ],
+      "votes2023": {
+        "law_and_justice": 34.8,
+        "civic_coalition": 33.78,
+        "third_way": 10.75,
+        "the_left": 9.51,
+        "confederation": 6.33,
+        "other": 4.83
+      }
+    },
+    {
+      "number": 2,
+      "seat": "Wałbrzych",
+      "name": "Wałbrzych",
+      "population": 587775,
+      "seats": 8,
+      "counties": [
+        "dzierżoniowski",
+        "kłodzki",
+        "świdnicki",
+        "wałbrzyski",
+        "ząbkowicki"
+      ],
+      "cities": [
+        "Wałbrzych"
+      ],
+      "votes2023": {
+        "law_and_justice": 33.34,
+        "civic_coalition": 37.17,
+        "third_way": 12.13,
+        "the_left": 7.98,
+        "confederation": 6.02,
+        "other": 3.37
+      }
+    },
+    {
+      "number": 3,
+      "seat": "Wrocław",
+      "name": "Wrocław",
+      "population": 1200619,
+      "seats": 14,
+      "counties": [
+        "górowski",
+        "milicki",
+        "oleśnicki",
+        "oławski",
+        "strzeliński",
+        "średzki",
+        "trzebnicki",
+        "wołowski",
+        "wrocławski"
+      ],
+      "cities": [
+        "Wrocław"
+      ],
+      "votes2023": {
+        "law_and_justice": 26.66,
+        "civic_coalition": 36.94,
+        "third_way": 13.74,
+        "the_left": 11.35,
+        "confederation": 6.98,
+        "other": 4.33
+      }
+    },
+    {
+      "number": 4,
+      "seat": "Bydgoszcz",
+      "name": "Bydgoszcz",
+      "population": 932918,
+      "seats": 12,
+      "counties": [
+        "bydgoski",
+        "inowrocławski",
+        "mogileński",
+        "nakielski",
+        "sępoleński",
+        "świecki",
+        "tucholski",
+        "żniński"
+      ],
+      "cities": [
+        "Bydgoszcz"
+      ],
+      "votes2023": {
+        "law_and_justice": 30.45,
+        "civic_coalition": 35.01,
+        "third_way": 15.06,
+        "the_left": 9.92,
+        "confederation": 6.42,
+        "other": 3.14
+      }
+    },
+    {
+      "number": 5,
+      "seat": "Toruń",
+      "name": "Toruń",
+      "population": 976275,
+      "seats": 13,
+      "counties": [
+        "aleksandrowski",
+        "brodnicki",
+        "chełmiński",
+        "golubsko-dobrzyński",
+        "grudziądzki",
+        "lipnowski",
+        "radziejowski",
+        "rypiński",
+        "toruński",
+        "wąbrzeski",
+        "włocławski"
+      ],
+      "cities": [
+        "Grudziądz",
+        "Toruń",
+        "Włocławek"
+      ],
+      "votes2023": {
+        "law_and_justice": 34.06,
+        "civic_coalition": 29.52,
+        "third_way": 15.68,
+        "the_left": 11.25,
+        "confederation": 6.37,
+        "other": 3.11
+      }
+    },
+    {
+      "number": 6,
+      "seat": "Lublin",
+      "name": "Lublin",
+      "population": 1135941,
+      "seats": 15,
+      "counties": [
+        "janowski",
+        "kraśnicki",
+        "lubartowski",
+        "lubelski",
+        "łęczyński",
+        "łukowski",
+        "opolski",
+        "puławski",
+        "rycki",
+        "świdnicki"
+      ],
+      "cities": [
+        "Lublin"
+      ],
+      "votes2023": {
+        "law_and_justice": 45.48,
+        "civic_coalition": 20.32,
+        "third_way": 15.87,
+        "the_left": 5.72,
+        "confederation": 8.38,
+        "other": 4.25
+      }
+    },
+    {
+      "number": 7,
+      "seat": "Chełm",
+      "name": "Chełm",
+      "population": 888630,
+      "seats": 12,
+      "counties": [
+        "bialski",
+        "biłgorajski",
+        "chełmski",
+        "hrubieszowski",
+        "krasnostawski",
+        "parczewski",
+        "radzyński",
+        "tomaszowski",
+        "włodawski",
+        "zamojski"
+      ],
+      "cities": [
+        "Biała Podlaska",
+        "Chełm",
+        "Zamość"
+      ],
+      "votes2023": {
+        "law_and_justice": 50.75,
+        "civic_coalition": 17.4,
+        "third_way": 13.04,
+        "the_left": 5.62,
+        "confederation": 7.79,
+        "other": 5.39
+      }
+    },
+    {
+      "number": 8,
+      "seat": "Zielona Góra",
+      "name": "Zielona Góra",
+      "population": 937294,
+      "seats": 12,
+      "counties": [],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 27.76,
+        "civic_coalition": 37.73,
+        "third_way": 15.07,
+        "the_left": 9.27,
+        "confederation": 6.51,
+        "other": 3.65
+      }
+    },
+    {
+      "number": 9,
+      "seat": "Łódź",
+      "name": "Łódź",
+      "population": 698658,
+      "seats": 10,
+      "counties": [
+        "brzeziński",
+        "łódzki wschodni"
+      ],
+      "cities": [
+        "Łódź"
+      ],
+      "votes2023": {
+        "law_and_justice": 26.82,
+        "civic_coalition": 41.07,
+        "third_way": 11.89,
+        "the_left": 12.22,
+        "confederation": 5.57,
+        "other": 2.43
+      }
+    },
+    {
+      "number": 10,
+      "seat": "Piotrków Trybunalski",
+      "name": "Piotrków Trybunalski",
+      "population": 686481,
+      "seats": 9,
+      "counties": [
+        "bełchatowski",
+        "opoczyński",
+        "piotrkowski",
+        "radomszczański",
+        "rawski",
+        "skierniewicki",
+        "tomaszowski"
+      ],
+      "cities": [
+        "Piotrków Trybunalski",
+        "Skierniewice"
+      ],
+      "votes2023": {
+        "law_and_justice": 46.6,
+        "civic_coalition": 21.69,
+        "third_way": 13.73,
+        "the_left": 6.39,
+        "confederation": 7.62,
+        "other": 3.98
+      }
+    },
+    {
+      "number": 11,
+      "seat": "Sieradz",
+      "name": "Sieradz",
+      "population": 912747,
+      "seats": 12,
+      "counties": [
+        "kutnowski",
+        "łaski",
+        "łęczycki",
+        "łowicki",
+        "pabianicki",
+        "pajęczański",
+        "poddębicki",
+        "sieradzki",
+        "wieluński",
+        "wieruszowski",
+        "zduńskowolski",
+        "zgierski"
+      ],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 41.46,
+        "civic_coalition": 25.89,
+        "third_way": 14.5,
+        "the_left": 7.73,
+        "confederation": 6.82,
+        "other": 3.59
+      }
+    },
+    {
+      "number": 12,
+      "seat": "Chrzanów",
+      "name": "Chrzanów",
+      "population": 627784,
+      "seats": 8,
+      "counties": [
+        "chrzanowski",
+        "myślenicki",
+        "oświęcimski",
+        "suski",
+        "wadowicki"
+      ],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 42.86,
+        "civic_coalition": 24.24,
+        "third_way": 14.97,
+        "the_left": 6.04,
+        "confederation": 7.88,
+        "other": 4.0
+      }
+    },
+    {
+      "number": 13,
+      "seat": "Kraków",
+      "name": "Kraków",
+      "population": 1139569,
+      "seats": 14,
+      "counties": [
+        "krakowski",
+        "miechowski",
+        "olkuski"
+      ],
+      "cities": [
+        "Kraków"
+      ],
+      "votes2023": {
+        "law_and_justice": 30.68,
+        "civic_coalition": 30.73,
+        "third_way": 16.86,
+        "the_left": 11.04,
+        "confederation": 7.71,
+        "other": 2.98
+      }
+    },
+    {
+      "number": 14,
+      "seat": "Nowy Sącz",
+      "name": "Nowy Sącz",
+      "population": 788549,
+      "seats": 10,
+      "counties": [
+        "gorlicki",
+        "limanowski",
+        "nowosądecki",
+        "nowotarski",
+        "tatrzański"
+      ],
+      "cities": [
+        "Nowy Sącz"
+      ],
+      "votes2023": {
+        "law_and_justice": 53.73,
+        "civic_coalition": 16.1,
+        "third_way": 11.58,
+        "the_left": 3.18,
+        "confederation": 8.73,
+        "other": 6.67
+      }
+    },
+    {
+      "number": 15,
+      "seat": "Tarnów",
+      "name": "Tarnów",
+      "population": 726505,
+      "seats": 9,
+      "counties": [
+        "bocheński",
+        "brzeski",
+        "dąbrowski",
+        "proszowicki",
+        "tarnowski",
+        "wielicki"
+      ],
+      "cities": [
+        "Tarnów"
+      ],
+      "votes2023": {
+        "law_and_justice": 48.67,
+        "civic_coalition": 17.02,
+        "third_way": 18.64,
+        "the_left": 4.0,
+        "confederation": 7.99,
+        "other": 3.68
+      }
+    },
+    {
+      "number": 16,
+      "seat": "Płock",
+      "name": "Płock",
+      "population": 788281,
+      "seats": 10,
+      "counties": [
+        "ciechanowski",
+        "gostyniński",
+        "mławski",
+        "płocki",
+        "płoński",
+        "przasnyski",
+        "sierpecki",
+        "sochaczewski",
+        "żuromiński",
+        "żyrardowski"
+      ],
+      "cities": [
+        "Płock"
+      ],
+      "votes2023": {
+        "law_and_justice": 44.11,
+        "civic_coalition": 22.4,
+        "third_way": 17.07,
+        "the_left": 6.52,
+        "confederation": 6.52,
+        "other": 3.38
+      }
+    },
+    {
+      "number": 17,
+      "seat": "Radom",
+      "name": "Radom",
+      "population": 674912,
+      "seats": 9,
+      "counties": [
+        "białobrzeski",
+        "grójecki",
+        "kozienicki",
+        "lipski",
+        "przysuski",
+        "radomski",
+        "szydłowiecki",
+        "zwoleński"
+      ],
+      "cities": [
+        "Radom"
+      ],
+      "votes2023": {
+        "law_and_justice": 48.68,
+        "civic_coalition": 20.96,
+        "third_way": 13.98,
+        "the_left": 5.34,
+        "confederation": 7.31,
+        "other": 3.74
+      }
+    },
+    {
+      "number": 18,
+      "seat": "Siedlce",
+      "name": "Siedlce",
+      "population": 934096,
+      "seats": 12,
+      "counties": [
+        "garwoliński",
+        "łosicki",
+        "makowski",
+        "miński",
+        "ostrołęcki",
+        "ostrowski",
+        "pułtuski",
+        "siedlecki",
+        "sokołowski",
+        "węgrowski",
+        "wyszkowski"
+      ],
+      "cities": [
+        "Ostrołęka",
+        "Siedlce"
+      ],
+      "votes2023": {
+        "law_and_justice": 48.62,
+        "civic_coalition": 18.71,
+        "third_way": 15.51,
+        "the_left": 4.85,
+        "confederation": 8.21,
+        "other": 4.11
+      }
+    },
+    {
+      "number": 19,
+      "seat": "Warszawa",
+      "name": "Warszawa I",
+      "population": 1646386,
+      "seats": 20,
+      "counties": [],
+      "cities": [
+        "Warszawa",
+        "zagranica",
+        "statki"
+      ],
+      "votes2023": {
+        "law_and_justice": 20.14,
+        "civic_coalition": 43.23,
+        "third_way": 13.25,
+        "the_left": 13.45,
+        "confederation": 6.24,
+        "other": 2.69
+      }
+    },
+    {
+      "number": 20,
+      "seat": "Warszawa",
+      "name": "Warszawa II",
+      "population": 1115626,
+      "seats": 12,
+      "counties": [
+        "grodziski",
+        "legionowski",
+        "nowodworski",
+        "otwocki",
+        "piaseczyński",
+        "pruszkowski",
+        "warszawski zachodni",
+        "wołomiński"
+      ],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 31.74,
+        "civic_coalition": 35.23,
+        "third_way": 15.06,
+        "the_left": 7.06,
+        "confederation": 7.06,
+        "other": 3.86
+      }
+    },
+    {
+      "number": 21,
+      "seat": "Opole",
+      "name": "Opole",
+      "population": 910700,
+      "seats": 12,
+      "counties": [],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 31.26,
+        "civic_coalition": 33.59,
+        "third_way": 12.74,
+        "the_left": 7.24,
+        "confederation": 6.49,
+        "other": 8.68
+      }
+    },
+    {
+      "number": 22,
+      "seat": "Krosno",
+      "name": "Krosno",
+      "population": 844713,
+      "seats": 11,
+      "counties": [
+        "bieszczadzki",
+        "brzozowski",
+        "jarosławski",
+        "jasielski",
+        "krośnieński",
+        "leski",
+        "lubaczowski",
+        "przemyski",
+        "przeworski",
+        "sanocki"
+      ],
+      "cities": [
+        "Krosno",
+        "Przemyśl"
+      ],
+      "votes2023": {
+        "law_and_justice": 54.7,
+        "civic_coalition": 15.85,
+        "third_way": 13.79,
+        "the_left": 4.47,
+        "confederation": 8.62,
+        "other": 2.57
+      }
+    },
+    {
+      "number": 23,
+      "seat": "Rzeszów",
+      "name": "Rzeszów",
+      "population": 1225218,
+      "seats": 15,
+      "counties": [
+        "dębicki",
+        "kolbuszowski",
+        "leżajski",
+        "łańcucki",
+        "mielecki",
+        "niżański",
+        "ropczycko-sędziszowski",
+        "rzeszowski",
+        "stalowowolski",
+        "strzyżowski",
+        "tarnobrzeski"
+      ],
+      "cities": [
+        "Rzeszów",
+        "Tarnobrzeg"
+      ],
+      "votes2023": {
+        "law_and_justice": 51.6,
+        "civic_coalition": 17.7,
+        "third_way": 12.42,
+        "the_left": 4.87,
+        "confederation": 9.48,
+        "other": 3.93
+      }
+    },
+    {
+      "number": 24,
+      "seat": "Białystok",
+      "name": "Białystok",
+      "population": 1116422,
+      "seats": 14,
+      "counties": [],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 42.39,
+        "civic_coalition": 20.84,
+        "third_way": 18.86,
+        "the_left": 4.84,
+        "confederation": 9.79,
+        "other": 3.27
+      }
+    },
+    {
+      "number": 25,
+      "seat": "Gdańsk",
+      "name": "Gdańsk",
+      "population": 1002786,
+      "seats": 12,
+      "counties": [
+        "gdański",
+        "kwidzyński",
+        "malborski",
+        "nowodworski",
+        "starogardzki",
+        "sztumski",
+        "tczewski"
+      ],
+      "cities": [
+        "Gdańsk",
+        "Sopot"
+      ],
+      "votes2023": {
+        "law_and_justice": 25.2,
+        "civic_coalition": 41.7,
+        "third_way": 14.7,
+        "the_left": 9.41,
+        "confederation": 6.23,
+        "other": 2.76
+      }
+    },
+    {
+      "number": 26,
+      "seat": "Słupsk",
+      "name": "Słupsk",
+      "population": 1178785,
+      "seats": 14,
+      "counties": [
+        "bytowski",
+        "chojnicki",
+        "człuchowski",
+        "kartuski",
+        "kościerski",
+        "lęborski",
+        "pucki",
+        "słupski",
+        "wejherowski"
+      ],
+      "cities": [
+        "Gdynia",
+        "Słupsk"
+      ],
+      "votes2023": {
+        "law_and_justice": 29.24,
+        "civic_coalition": 37.91,
+        "third_way": 13.59,
+        "the_left": 8.33,
+        "confederation": 7.21,
+        "other": 3.72
+      }
+    },
+    {
+      "number": 27,
+      "seat": "Bielsko-Biała",
+      "name": "Bielsko-Biała",
+      "population": 740988,
+      "seats": 9,
+      "counties": [
+        "bielski",
+        "cieszyński",
+        "pszczyński",
+        "żywiecki"
+      ],
+      "cities": [
+        "Bielsko-Biała"
+      ],
+      "votes2023": {
+        "law_and_justice": 36.71,
+        "civic_coalition": 28.67,
+        "third_way": 14.55,
+        "the_left": 7.77,
+        "confederation": 7.84,
+        "other": 4.47
+      }
+    },
+    {
+      "number": 28,
+      "seat": "Częstochowa",
+      "name": "Częstochowa",
+      "population": 552071,
+      "seats": 7,
+      "counties": [
+        "częstochowski",
+        "kłobucki",
+        "lubliniecki",
+        "myszkowski"
+      ],
+      "cities": [
+        "Częstochowa"
+      ],
+      "votes2023": {
+        "law_and_justice": 36.35,
+        "civic_coalition": 29.11,
+        "third_way": 14.72,
+        "the_left": 9.41,
+        "confederation": 6.56,
+        "other": 3.83
+      }
+    },
+    {
+      "number": 29,
+      "seat": "Gliwice",
+      "name": "Gliwice",
+      "population": 681636,
+      "seats": 9,
+      "counties": [
+        "gliwicki",
+        "tarnogórski"
+      ],
+      "cities": [
+        "Bytom",
+        "Gliwice",
+        "Zabrze"
+      ],
+      "votes2023": {
+        "law_and_justice": 30.16,
+        "civic_coalition": 36.06,
+        "third_way": 13.34,
+        "the_left": 9.21,
+        "confederation": 6.95,
+        "other": 4.28
+      }
+    },
+    {
+      "number": 30,
+      "seat": "Rybnik",
+      "name": "Rybnik",
+      "population": 675054,
+      "seats": 9,
+      "counties": [
+        "mikołowski",
+        "raciborski",
+        "rybnicki",
+        "wodzisławski"
+      ],
+      "cities": [
+        "Jastrzębie-Zdrój",
+        "Rybnik",
+        "Żory"
+      ],
+      "votes2023": {
+        "law_and_justice": 38.06,
+        "civic_coalition": 29.98,
+        "third_way": 12.45,
+        "the_left": 6.84,
+        "confederation": 8.0,
+        "other": 4.67
+      }
+    },
+    {
+      "number": 31,
+      "seat": "Katowice",
+      "name": "Katowice",
+      "population": 864547,
+      "seats": 12,
+      "counties": [
+        "bieruńsko-lędziński"
+      ],
+      "cities": [
+        "Chorzów",
+        "Katowice",
+        "Mysłowice",
+        "Piekary Śląskie",
+        "Ruda Śląska",
+        "Siemianowice Śląskie",
+        "Świętochłowice",
+        "Tychy"
+      ],
+      "votes2023": {
+        "law_and_justice": 30.88,
+        "civic_coalition": 36.79,
+        "third_way": 13.27,
+        "the_left": 8.46,
+        "confederation": 6.7,
+        "other": 3.9
+      }
+    },
+    {
+      "number": 32,
+      "seat": "Sosnowiec",
+      "name": "Sosnowiec",
+      "population": 616773,
+      "seats": 9,
+      "counties": [
+        "będziński",
+        "zawierciański"
+      ],
+      "cities": [
+        "Dąbrowa Górnicza",
+        "Jaworzno",
+        "Sosnowiec"
+      ],
+      "votes2023": {
+        "law_and_justice": 29.74,
+        "civic_coalition": 30.3,
+        "third_way": 9.85,
+        "the_left": 21.6,
+        "confederation": 5.69,
+        "other": 2.82
+      }
+    },
+    {
+      "number": 33,
+      "seat": "Kielce",
+      "name": "Kielce",
+      "population": 1178159,
+      "seats": 16,
+      "counties": [],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 47.07,
+        "civic_coalition": 20.93,
+        "third_way": 13.8,
+        "the_left": 6.83,
+        "confederation": 6.55,
+        "other": 4.81
+      }
+    },
+    {
+      "number": 34,
+      "seat": "Elbląg",
+      "name": "Elbląg",
+      "population": 582539,
+      "seats": 8,
+      "counties": [
+        "bartoszycki",
+        "braniewski",
+        "działdowski",
+        "elbląski",
+        "iławski",
+        "lidzbarski",
+        "nowomiejski",
+        "ostródzki"
+      ],
+      "cities": [
+        "Elbląg"
+      ],
+      "votes2023": {
+        "law_and_justice": 35.2,
+        "civic_coalition": 31.87,
+        "third_way": 15.4,
+        "the_left": 8.11,
+        "confederation": 6.54,
+        "other": 2.89
+      }
+    },
+    {
+      "number": 35,
+      "seat": "Olsztyn",
+      "name": "Olsztyn",
+      "population": 747176,
+      "seats": 10,
+      "counties": [
+        "ełcki",
+        "giżycki",
+        "gołdapski",
+        "kętrzyński",
+        "mrągowski",
+        "nidzicki",
+        "olecki",
+        "olsztyński",
+        "piski",
+        "szczycieński",
+        "węgorzewski"
+      ],
+      "cities": [
+        "Olsztyn"
+      ],
+      "votes2023": {
+        "law_and_justice": 32.33,
+        "civic_coalition": 33.07,
+        "third_way": 16.11,
+        "the_left": 8.09,
+        "confederation": 6.93,
+        "other": 3.46
+      }
+    },
+    {
+      "number": 36,
+      "seat": "Kalisz",
+      "name": "Kalisz",
+      "population": 963132,
+      "seats": 12,
+      "counties": [
+        "gostyński",
+        "jarociński",
+        "kaliski",
+        "kępiński",
+        "kościański",
+        "krotoszyński",
+        "leszczyński",
+        "ostrowski",
+        "ostrzeszowski",
+        "pleszewski",
+        "rawicki"
+      ],
+      "cities": [
+        "Kalisz",
+        "Leszno"
+      ],
+      "votes2023": {
+        "law_and_justice": 35.85,
+        "civic_coalition": 28.85,
+        "third_way": 16.16,
+        "the_left": 8.52,
+        "confederation": 6.98,
+        "other": 3.91
+      }
+    },
+    {
+      "number": 37,
+      "seat": "Konin",
+      "name": "Konin",
+      "population": 746870,
+      "seats": 9,
+      "counties": [
+        "gnieźnieński",
+        "kolski",
+        "koniński",
+        "słupecki",
+        "średzki",
+        "śremski",
+        "turecki",
+        "wrzesiński"
+      ],
+      "cities": [
+        "Konin"
+      ],
+      "votes2023": {
+        "law_and_justice": 38.69,
+        "civic_coalition": 23.99,
+        "third_way": 16.63,
+        "the_left": 9.48,
+        "confederation": 6.97,
+        "other": 4.24
+      }
+    },
+    {
+      "number": 38,
+      "seat": "Piła",
+      "name": "Piła",
+      "population": 749262,
+      "seats": 9,
+      "counties": [
+        "chodzieski",
+        "czarnkowsko-trzcianecki",
+        "grodziski",
+        "międzychodzki",
+        "nowotomyski",
+        "obornicki",
+        "pilski",
+        "szamotulski",
+        "wągrowiecki",
+        "wolsztyński",
+        "złotowski"
+      ],
+      "cities": [],
+      "votes2023": {
+        "law_and_justice": 29.11,
+        "civic_coalition": 34.87,
+        "third_way": 17.66,
+        "the_left": 7.84,
+        "confederation": 6.87,
+        "other": 3.65
+      }
+    },
+    {
+      "number": 39,
+      "seat": "Poznań",
+      "name": "Poznań",
+      "population": 864830,
+      "seats": 10,
+      "counties": [
+        "poznański"
+      ],
+      "cities": [
+        "Poznań"
+      ],
+      "votes2023": {
+        "law_and_justice": 19.57,
+        "civic_coalition": 44.09,
+        "third_way": 16.54,
+        "the_left": 12.31,
+        "confederation": 5.9,
+        "other": 1.59
+      }
+    },
+    {
+      "number": 40,
+      "seat": "Koszalin",
+      "name": "Koszalin",
+      "population": 588812,
+      "seats": 8,
+      "counties": [
+        "białogardzki",
+        "choszczeński",
+        "drawski",
+        "kołobrzeski",
+        "koszaliński",
+        "sławieński",
+        "szczecinecki",
+        "świdwiński",
+        "wałecki"
+      ],
+      "cities": [
+        "Koszalin"
+      ],
+      "votes2023": {
+        "law_and_justice": 31.36,
+        "civic_coalition": 38.69,
+        "third_way": 12.35,
+        "the_left": 8.72,
+        "confederation": 6.02,
+        "other": 2.87
+      }
+    },
+    {
+      "number": 41,
+      "seat": "Szczecin",
+      "name": "Szczecin",
+      "population": 951645,
+      "seats": 12,
+      "counties": [
+        "goleniowski",
+        "gryficki",
+        "gryfiński",
+        "kamieński",
+        "łobeski",
+        "myśliborski",
+        "policki",
+        "pyrzycki",
+        "stargardzki"
+      ],
+      "cities": [
+        "Szczecin",
+        "Świnoujście"
+      ],
+      "votes2023": {
+        "law_and_justice": 28.79,
+        "civic_coalition": 40.13,
+        "third_way": 12.62,
+        "the_left": 9.39,
+        "confederation": 5.94,
+        "other": 3.13
+      }
+    }
+  ]
+}

@@ -186,6 +186,27 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.thresholds !== undefined) {
+      const thresholds = config.thresholds;
+      if (!thresholds || typeof thresholds !== 'object' || Array.isArray(thresholds)) {
+        errors.push(`districts.json: ${countryName} thresholds must be an object`);
+      } else {
+        for (const key of Object.keys(thresholds)) {
+          if (key !== 'party' && key !== 'coalition') {
+            errors.push(`districts.json: ${countryName} thresholds has unknown key ${key}`);
+          }
+        }
+        if (typeof thresholds.party !== 'number' || !Number.isFinite(thresholds.party)
+          || thresholds.party <= 0 || thresholds.party > 100) {
+          errors.push(`districts.json: ${countryName} thresholds.party must be a percentage in (0, 100]`);
+        }
+        if (thresholds.coalition !== undefined
+          && (typeof thresholds.coalition !== 'number' || !Number.isFinite(thresholds.coalition)
+            || thresholds.coalition <= 0 || thresholds.coalition > 100)) {
+          errors.push(`districts.json: ${countryName} thresholds.coalition must be a percentage in (0, 100]`);
+        }
+      }
+    }
     const districtIds = new Set();
     const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
     for (const district of Array.isArray(config.districts) ? config.districts : []) {
@@ -265,6 +286,12 @@ if (parties) {
       const hasValuesArray = Array.isArray(party?.vals) && party.vals.length === 7;
       if (!hasAxes && !hasValuesArray) {
         errors.push(`parties.json: ${listName}[${index}] has invalid values`);
+      }
+      if (party?.coalition !== undefined && typeof party.coalition !== 'boolean') {
+        errors.push(`parties.json: ${listName}[${index}] coalition must be a boolean`);
+      }
+      if (party?.coalition === true && !districts?.countries?.[listName]?.thresholds?.coalition) {
+        errors.push(`parties.json: ${listName}[${index}] marks a coalition but ${listName} has no coalition threshold`);
       }
       if (party?.scope !== undefined) {
         if (!Array.isArray(party.scope)

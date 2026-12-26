@@ -1,6 +1,7 @@
 import type { PollResult } from '@/types/game';
 import type {
-  CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally, ElectionMode,
+  CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally,
+  ElectionMode, SeatAllocationMethod,
 } from '@/types/districts';
 
 // Tactical-voting constants adapted from Electland. A third party below the
@@ -20,6 +21,14 @@ export function tacticalGapIntensity(secondPlaceShare: number, partyShare: numbe
 export function tacticalSqueezeLoss(partyShare: number, secondPlaceShare: number, pressure = 1): number {
   return partyShare * TACTICAL_LOSS_RATE * tacticalGapIntensity(secondPlaceShare, partyShare) * pressure;
 }
+
+export interface DistrictCandidateMeta {
+  id: number;
+  /** True when the list is a coalition for threshold purposes. */
+  coalition?: boolean;
+}
+
+export type DistrictCandidateInput = number | DistrictCandidateMeta;
 
 function totalVotes(votes: Record<string, number>): number {
   return Object.values(votes).reduce((sum, value) => sum + value, 0);
@@ -69,31 +78,70 @@ export function applyTacticalSqueeze(
   return { votes, squeezed, race };
 }
 
+/**
+ * Filter list candidates by a vote-share threshold (percentage, 0–100).
+ * The threshold is measured on `thresholdVotes`; seats are allocated from
+ * `ownVotes`. Lists that miss the threshold keep their votes in the valid-vote
+ * total but win no seats. If every list misses, fall back to the positive-vote
+ * lists in this allocation area so the seats still fill.
+ */
 function filterCandidatesByThreshold(
   thresholdVotes: Record<string, number>,
   ownVotes: Record<string, number>,
   candidateIds: number[],
   thresholdPercent?: number,
 ): number[] {
-  const ownPositive = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
   if (thresholdPercent === undefined || !Number.isFinite(thresholdPercent) || thresholdPercent <= 0) {
     return candidateIds;
   }
+  const ownPositive = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
   const total = totalVotes(thresholdVotes);
   if (total <= 0) return ownPositive;
   const passing = candidateIds.filter(id =>
     ((thresholdVotes[String(id)] ?? 0) / total) * 100 >= thresholdPercent - 1e-9);
-  // Defensive fallback for synthetic/edge ballots where nobody clears the
-  // threshold: allocate among the lists with votes in this area instead of
-  // leaving the seats unfilled.
   return passing.some(id => ownPositive.includes(id)) ? passing : ownPositive;
+}
+
+/**
+ * Country-wide threshold eligibility for district-PR: each list's share is
+ * pooled across every district and checked against the party or coalition
+ * threshold. Returns undefined when no country-wide threshold is configured.
+ */
+function countryThresholdEligibleIds(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  coalitionIds: ReadonlySet<number>,
+): Set<number> | undefined {
+  const thresholds = districts.thresholds;
+  if (!thresholds) return undefined;
+  const totals: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+  let grandTotal = 0;
+  for (const district of districts.districts) {
+    const votes = votesByDistrict.get(district.id) ?? {};
+    for (const id of candidateIds) {
+      const value = votes[String(id)] ?? 0;
+      totals[String(id)] += value;
+      grandTotal += value;
+    }
+  }
+  const eligible = new Set<number>();
+  if (grandTotal <= 0) return eligible;
+  for (const id of candidateIds) {
+    const share = totals[String(id)] / grandTotal * 100;
+    const required = coalitionIds.has(id) && thresholds.coalition !== undefined
+      ? thresholds.coalition
+      : thresholds.party;
+    if (share + 1e-9 >= required) eligible.add(id);
+  }
+  return eligible;
 }
 
 function allocateHighestAverages(
   votes: Record<string, number>,
   candidateIds: number[],
   seats: number,
-  method: 'sainte-lague' | 'd-hondt' = 'sainte-lague',
+  method: Exclude<SeatAllocationMethod, 'hare-largest-remainder'> = 'sainte-lague',
 ): Record<string, number> {
   const allocation: Record<string, number> = {};
   const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
@@ -133,8 +181,11 @@ export function allocateDistrictSeats(
   mode: Exclude<ElectionMode, 'national-pr'>,
   districts: CountryDistricts,
   tallies: DistrictTally[],
-  candidateIds: number[],
+  candidates: DistrictCandidateInput[],
 ): DistrictElectionResult {
+  const candidateIds = candidates.map(candidate => typeof candidate === 'number' ? candidate : candidate.id);
+  const coalitionIds = new Set(candidates.flatMap(candidate =>
+    typeof candidate === 'number' || !candidate.coalition ? [] : [candidate.id]));
   const votesByDistrict = tallyPerDistrict(tallies, candidateIds, districts);
   const districtResults: DistrictResult[] = [];
   const groupResults: DistrictGroupResult[] = [];
@@ -166,6 +217,7 @@ export function allocateDistrictSeats(
       });
     }
   } else {
+    const countryEligible = countryThresholdEligibleIds(districts, votesByDistrict, candidateIds, coalitionIds);
     for (const district of districts.districts) {
       const votes = votesByDistrict.get(district.id) ?? {};
       const ordered = rankedCandidates(votes, candidateIds);
@@ -186,8 +238,10 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const eligible = filterCandidatesByThreshold(votes, votes, candidateIds, group.threshold);
-      const seats = allocateHighestAverages(votes, eligible, group.seats, group.allocation ?? 'sainte-lague');
+      let eligible = filterCandidatesByThreshold(votes, votes, candidateIds, group.threshold);
+      if (countryEligible) eligible = eligible.filter(id => countryEligible.has(id));
+      const method = group.allocation === 'd-hondt' ? 'd-hondt' : 'sainte-lague';
+      const seats = allocateHighestAverages(votes, eligible, group.seats, method);
       addSeats(seats);
       groupResults.push({ groupId: group.id, votes, seats });
     }

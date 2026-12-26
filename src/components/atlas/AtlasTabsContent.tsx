@@ -284,7 +284,7 @@ function AtlasTabsContent({
           </p>
         )}
         {model.config.mapKind !== 'official' && (
-          <p className="atlas-fine">Illustrative administrative boundaries; map areas are not legal electoral constituencies.</p>
+          <p className="atlas-fine">Administrative geometry simplified for the game; map areas are not legal electoral constituencies — see docs for boundary provenance.</p>
         )}
 
         <details className="atlas-disclosure">
@@ -326,6 +326,11 @@ function AtlasTabsContent({
             ? ` · ${model.nationalListThreshold}% national list threshold`
             : ''}
         </p>
+        {model.thresholdSummary && (
+          <p className="atlas-fine atlas-threshold-note">
+            {model.thresholdSummary} — lists below the threshold win no seats.
+          </p>
+        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
         <div className="atlas-table-scroll">
