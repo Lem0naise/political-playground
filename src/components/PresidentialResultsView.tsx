@@ -293,9 +293,10 @@ export default function PresidentialResultsView() {
     setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
     if (plan) {
       if (currentRevealKey) markRevealSeen(currentRevealKey);
-      setRevealAnnouncement(`All ${plan.steps.length} ${isElectoralCollege ? 'states' : 'regions'} declared.`);
+      const unitMany = isElectoralCollege ? 'states' : config?.presidentialUnitLabels?.many ?? 'regions';
+      setRevealAnnouncement(`All ${plan.steps.length} ${unitMany} declared.`);
     }
-  }, [plan, currentRevealKey, isElectoralCollege]);
+  }, [plan, currentRevealKey, isElectoralCollege, config]);
   const finishRevealRef = useRef(finishReveal);
   finishRevealRef.current = finishReveal;
 
@@ -586,7 +587,7 @@ export default function PresidentialResultsView() {
             <span className="presidential-hero-monogram" aria-hidden="true">…</span>
             <div className="presidential-hero-text">
               <p className="presidential-hero-kicker">Declaration Night</p>
-              <h2>Declaring the {isElectoralCollege ? 'state results' : 'regional results'}…</h2>
+              <h2>Declaring the {isElectoralCollege ? 'state results' : unitWord.label === 'Region' ? 'regional results' : `${unitWord.one} results`}…</h2>
               <p>
                 {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                 The result will be announced when every {unitWord.one} has reported.

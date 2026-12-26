@@ -17,7 +17,7 @@ import { cloneCandidate, conductPoll } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'POLAND', 'USA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -128,6 +128,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return `All voters across ${country} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'POLAND') {
+    return 'All voters across Poland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. The 16 voivodeships on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
   return `All voters across ${country} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
 }
 
@@ -138,6 +141,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
+  }
+  if (country === 'POLAND') {
+    return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a runoff.';
   }
   return 'Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.';
 }
@@ -667,9 +673,10 @@ function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): Pre
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * France uses the two-round system: a candidate over 50% wins in round one,
- * otherwise the top two advance and the runoff is simulated directly from the
- * actual electorate's preferences between those two candidates.
+ * France and Poland use the two-round system: a candidate over 50% wins in
+ * round one, otherwise the top two advance and the runoff is simulated
+ * directly from the actual electorate's preferences between those two
+ * candidates.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two
