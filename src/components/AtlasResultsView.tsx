@@ -77,6 +77,7 @@ export default function AtlasResultsView() {
   const revealActive = reveal.active;
   const revealActiveRef = useRef(revealActive);
   revealActiveRef.current = revealActive;
+  const [revealSpeed, setRevealSpeed] = useState(1);
   const [revealProgress, setRevealProgress] = useState<AtlasRevealProgress>(EMPTY_REVEAL_PROGRESS);
   const [revealNow, setRevealNow] = useState<{ districtId: string; token: number } | null>(null);
   const revealNowTokenRef = useRef(0);
@@ -120,6 +121,7 @@ export default function AtlasResultsView() {
   const finishReveal = useCallback(() => {
     if (!revealActiveRef.current) return;
     revealActiveRef.current = false;
+    setRevealSpeed(1);
     setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
     if (!model) return;
     const seats: Record<string, number> = {};
@@ -155,6 +157,13 @@ export default function AtlasResultsView() {
     setFocusMapToken(token => token + 1);
   }, [finishReveal]);
 
+  const handleRevealClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (!revealActiveRef.current || event.button !== 0) return;
+    const target = event.target as Element | null;
+    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .atlas-shape')) return;
+    setRevealSpeed(speed => Math.min(8, speed * 2));
+  }, []);
+
   const handleReplayReveal = useCallback(() => {
     if (!model || !revealPlan || reducedMotion || revealActiveRef.current) return;
     setSelectedId(null);
@@ -162,6 +171,7 @@ export default function AtlasResultsView() {
     setHighlightPartyKey(null);
     setRevealNow(null);
     setRevealProgress(EMPTY_REVEAL_PROGRESS);
+    setRevealSpeed(1);
     majorityAnnouncedRef.current = false;
     revealActiveRef.current = true;
     setReveal(prev => ({ active: true, run: prev.run + 1 }));
@@ -414,7 +424,7 @@ export default function AtlasResultsView() {
   const dateLabel = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
 
   return (
-    <div className={`atlas${railCollapsed ? ' rail-collapsed' : ''}`}>
+    <div className={`atlas${railCollapsed ? ' rail-collapsed' : ''}`} onClick={handleRevealClick}>
       {railCollapsed && (
         <div className="site-theme-floating">
           <ThemeToggle compact />
@@ -466,6 +476,9 @@ export default function AtlasResultsView() {
             <span className="atlas-reveal-count">
               <strong>{declaredRevealUnits}</strong> of {totalRevealUnits}{model.isSemiLinked ? ' seats' : model.nationalList || model.isBlockVote ? ` ${districtUnitMany}` : ''} declared
             </span>
+            <span className="atlas-reveal-hint" aria-hidden="true">
+              {revealSpeed > 1 ? `×${revealSpeed} speed` : 'Tap to speed up'}
+            </span>
             <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
               Skip
             </button>
@@ -501,6 +514,7 @@ export default function AtlasResultsView() {
         revealPlan={revealPlan}
         revealRun={reveal.run}
         revealActive={revealActive}
+        revealSpeed={revealSpeed}
         revealNow={revealNow}
         onRevealProgress={handleRevealProgress}
         onRevealComplete={finishReveal}

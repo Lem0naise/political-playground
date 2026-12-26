@@ -136,7 +136,7 @@ export default function PartyTabPanel({
         <dl className="desk-sidebar-facts">
           {approval !== undefined && (
             <div className="desk-sidebar-fact">
-              <dt>Approval</dt>
+              <dt>{presidential ? 'Incumbent approval' : 'Approval'}</dt>
               <dd title="Approval affects the next poll. Low approval can also make some government supporters stay home.">
                 {Math.round(approval)}%
                 {Math.abs(approvalDelta) >= 0.05 && (
@@ -159,7 +159,7 @@ export default function PartyTabPanel({
             </div>
           ) : governingPollingShare !== undefined && (
             <div className="desk-sidebar-fact">
-              <dt>Government vote share</dt>
+              <dt>{presidential ? 'Incumbent vote share' : 'Government vote share'}</dt>
               <dd title="Combined polling vote share of the governing parties in the latest poll.">
                 {governingPollingShare.toFixed(1)}%
               </dd>

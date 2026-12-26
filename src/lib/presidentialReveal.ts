@@ -13,20 +13,63 @@ export interface PresidentialRevealPlan {
   totalMs: number;
   regionOrder: string[];
   lastRegion: string | null;
+  /** Weighted national closeness (0 = landslide, 1 = dead heat) used to pace the reveal. */
+  closeness?: number;
 }
 
-export const PRESIDENTIAL_REVEAL_SETTLE_MS = 380;
+export const PRESIDENTIAL_REVEAL_BASE_MS = 10500;
+export const PRESIDENTIAL_REVEAL_MIN_MS = 10000;
+export const PRESIDENTIAL_REVEAL_UNIT_EXTRA_MS = 35;
+export const PRESIDENTIAL_REVEAL_MAX_UNIT_EXTRA_MS = 2800;
+export const PRESIDENTIAL_REVEAL_CLOSE_EXTRA_MS = 4000;
+export const PRESIDENTIAL_REVEAL_SETTLE_MS = 650;
 
-const OPENING_BEAT_MS = 350;
-const REVEAL_SPREAD_MS = 2700;
+const OPENING_BEAT_MS = 800;
 
-function regionTimes(count: number): number[] {
+function regionTimes(count: number, totalMs: number): number[] {
   if (count <= 0) return [];
-  const spread = Math.min(REVEAL_SPREAD_MS, Math.max(1200, count * 115));
+  if (count === 1) return [totalMs];
+  const spread = Math.max(1, totalMs - OPENING_BEAT_MS);
   return Array.from({ length: count }, (_, index) => {
     const u = (index + 1) / count;
-    return OPENING_BEAT_MS + spread * Math.pow(u, 0.9);
+    return OPENING_BEAT_MS + spread * Math.pow(u, 1.12);
   });
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function nationalCloseness(
+  config: CountryDistricts,
+  breakdown: PresidentialRegionBreakdown | PresidentialStateBreakdown,
+  entities: Array<{ region: string; lead: number }>,
+): number {
+  const weights = new Map<string, number>();
+  for (const district of config.districts) {
+    const key = presidentialMapUnitKey(district, breakdown, config);
+    if (!key || breakdown.leaders[key] === undefined) continue;
+    const weight = Number.isFinite(district.weight) && district.weight > 0 ? district.weight : 1;
+    weights.set(key, (weights.get(key) ?? 0) + weight);
+  }
+  const totals = new Map<string, number>();
+  let totalWeight = 0;
+  for (const { region } of entities) {
+    const weight = weights.get(region) ?? 1;
+    totalWeight += weight;
+    for (const [candidateId, share] of Object.entries(breakdown.shares[region] ?? {})) {
+      if (!Number.isFinite(share)) continue;
+      totals.set(candidateId, (totals.get(candidateId) ?? 0) + weight * share);
+    }
+  }
+  const aggregate = [...totals.values()]
+    .map(value => value / Math.max(1, totalWeight))
+    .sort((a, b) => b - a);
+  const nationalMargin = aggregate.length >= 2 ? aggregate[0] - aggregate[1] : aggregate[0] ?? 0;
+  const competitiveUnits = entities.length
+    ? entities.filter(entity => entity.lead <= 5).length / entities.length
+    : 0;
+  return Math.max(clamp01((10 - nationalMargin) / 10), clamp01(competitiveUnits * 1.5));
 }
 
 function roundSummary(round: PresidentialRoundResult | undefined): string {
@@ -82,8 +125,10 @@ function roundStateTotals(states: PresidentialStateBreakdown | undefined): strin
  * Build the Declaration Night reveal order for one presidential round.
  *
  * Regions or states are declared from widest vote lead over the runner-up to
- * closest, so the most competitive unit lands last. The map geometry supplies
- * all paths belonging to each unit; no extra per-constituency data is invented.
+ * closest, so the most competitive unit lands last. Each reveal lasts at least
+ * 10 seconds; a close national race (or many competitive units) stretches the
+ * pace further for suspense. The map geometry supplies all paths belonging to
+ * each unit; no extra per-constituency data is invented.
  */
 export function buildPresidentialRevealPlan(
   config: CountryDistricts | undefined,
@@ -110,7 +155,13 @@ export function buildPresidentialRevealPlan(
     || b.paths - a.paths
     || a.region.localeCompare(b.region));
 
-  const times = regionTimes(entities.length);
+  const closeness = nationalCloseness(config, breakdown, entities);
+  const unitExtra = Math.min(PRESIDENTIAL_REVEAL_MAX_UNIT_EXTRA_MS, entities.length * PRESIDENTIAL_REVEAL_UNIT_EXTRA_MS);
+  const totalMs = Math.max(
+    PRESIDENTIAL_REVEAL_MIN_MS + 500,
+    PRESIDENTIAL_REVEAL_BASE_MS + unitExtra + closeness * PRESIDENTIAL_REVEAL_CLOSE_EXTRA_MS,
+  );
+  const times = regionTimes(entities.length, totalMs);
   const steps: PresidentialRevealStep[] = entities.map((entity, index) => ({
     region: entity.region,
     atMs: times[index],
@@ -121,5 +172,6 @@ export function buildPresidentialRevealPlan(
     totalMs: times[times.length - 1] ?? 0,
     regionOrder,
     lastRegion: regionOrder[regionOrder.length - 1] ?? null,
+    closeness,
   };
 }

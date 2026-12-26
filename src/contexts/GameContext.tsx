@@ -60,6 +60,7 @@ import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAut
 import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { buildPreviousElection, buildSittingParliament } from '@/lib/electionHistory';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
+import { canContinuePresidentialElection, continuePresidentialElection } from '@/lib/presidentialContinuation';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
@@ -734,10 +735,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     }
 
     case 'CONTINUE_CAMPAIGN': {
-      if (state.campaignType === 'presidential' || (state.phase !== 'results' && (
+      if (state.campaignType === 'presidential') {
+        return canContinuePresidentialElection(state) ? continuePresidentialElection(state) : state;
+      }
+      if (state.phase !== 'results' && (
         state.phase !== 'coalition' || state.currentPoll < getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete'
-      ))) return state;
+      )) return state;
       // Determine the incumbent government: if coalition is complete, it's the coalition partners, otherwise the single winner
       let governmentParties: string[] = [];
       const isCoalition = state.coalitionState?.negotiationPhase === 'complete';
@@ -1038,6 +1042,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       && action.type !== 'SET_EVENT_VARIABLES' && action.type !== 'LOAD_STATE') {
       checkpoint(next);
       const dimensions = { country: next.country, campaignId: getCampaignId(), term: next.campaignTerm ?? 1, week: next.currentPoll, totalPolls: next.totalPolls };
+      if (next.phase === 'campaign' && next.currentPoll === 0 && previous.phase === 'results') {
+        played.current = false;
+      }
       if (next.currentPoll > previous.currentPoll && previous.currentPoll > 0) {
         if (!played.current) {
           played.current = true;
@@ -1089,7 +1096,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const before = stateRef.current;
       const next = apply({ type: 'START_CAMPAIGN', candidateId });
       if (next !== before && candidateId !== undefined) track('campaign_start', {
-        ...analytics, country: next.country, campaignId: getCampaignId(), term: 1, totalPolls: next.totalPolls, week: 1,
+        ...analytics, country: next.country, campaignId: getCampaignId(), term: next.campaignTerm ?? 1, totalPolls: next.totalPolls, week: 1,
       });
       return next !== before;
     }, [apply, getCampaignId]),

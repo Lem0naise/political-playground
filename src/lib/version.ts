@@ -9,7 +9,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
-      'Two-round presidential elections now halve the AI withdrawal-pressure and withdrawal chances (factor 0.5); candidates below 5% still need 10 consecutive polls for pressure and 15 for a withdrawal roll, keeping runoff leverage in mind.',
+      'Two-round presidential elections now quarter the AI withdrawal-pressure and withdrawal chances (factor 0.25); candidates below 5% still need 10 consecutive polls for pressure and 15 for a withdrawal roll, keeping runoff leverage in mind.',
+      'Declaration Night reveals on every district and presidential map now last at least 10 seconds, with larger chambers and close presidential races stretched further for suspense. Clicking or tapping the results screen during the reveal doubles its speed (up to ×8); Skip and Esc still settle immediately.',
+      'Presidential results now offer **Continue**: the next presidential election starts with the same country, roster and player candidate, with the previous winner running as incumbent president (and fresh term/approval state).',
       'Country selection now uses a per-session random order weighted by campaign starts over the last 30 days (from the analytics Worker activity endpoint), while search still filters the list immediately.',
       'Setup copy is now compact: campaign-type and electoral-mode cards show only names and short summaries. Full country rules and explainers moved to a new `/methodology` page; map sources and boundary notes remain on `/credits`. The presidential candidate explainer was removed from party selection.',
       'The analytics Worker activity endpoint now returns 30-day campaign-start counts by country alongside the 7-day election count.',

@@ -85,40 +85,47 @@ export function markRevealSeen(key: string): void {
   }
 }
 
+export const ATLAS_REVEAL_MIN_MS = 10000;
+export const ATLAS_REVEAL_SETTLE_MS = 650;
+
 function revealTimes(count: number): number[] {
   if (count <= 0) return [];
+  const targetMs = Math.max(ATLAS_REVEAL_MIN_MS + 500, 8000 + 200 * Math.sqrt(count));
   if (count >= 150) {
     // Large chambers: short suspense beat, accelerating safe-seat avalanche,
-    // then a decelerating close-margin finale. UK 650 lands at ~6.75s.
+    // then a decelerating close-margin finale. Every chamber lasts >10s.
     const scale = count / 650;
     const openCount = Math.max(1, Math.round(count * 0.12));
     const closeCount = Math.max(1, Math.round(count * 0.09));
     const midCount = Math.max(0, count - openCount - closeCount);
-    const beat = 350;
-    const openMs = 1000;
-    const midMs = 3300 * scale;
-    const closeMs = 2100 * Math.sqrt(scale);
+    const beat = 450;
+    const openMs = 1400;
+    const midMs = 4400 * scale;
+    const closeMs = 2900 * Math.sqrt(scale);
+    const rawTotal = beat + openMs + midMs + closeMs;
+    const factor = targetMs / Math.max(1, rawTotal);
     const times: number[] = [];
     for (let i = 0; i < openCount; i++) {
-      times.push(beat + openMs * ((i + 1) / openCount));
+      times.push((beat + openMs * ((i + 1) / openCount)) * factor);
     }
     for (let i = 0; i < midCount; i++) {
-      times.push(beat + openMs + midMs * ((i + 1) / midCount));
+      times.push((beat + openMs + midMs * ((i + 1) / midCount)) * factor);
     }
     for (let i = 0; i < closeCount; i++) {
       const u = (i + 1) / closeCount;
-      times.push(beat + openMs + midMs + closeMs * u * u);
+      times.push((beat + openMs + midMs + closeMs * u * u) * factor);
     }
     return times;
   }
-  // Small chambers and PR region waves: legible, quick drops. Medium maps
-  // (20 kieskringen, 50 US states) compress into roughly 3–5 seconds.
+  // Small chambers and PR region waves: legible drops stretched to >10s.
   const step = count <= 8 ? 550
     : count <= 12 ? 250
       : count <= 15 ? 200
         : count <= 24 ? 125
           : Math.max(60, Math.min(250, 4200 / count));
-  return Array.from({ length: count }, (_, index) => 350 + step * (index + 1));
+  const rawLast = 350 + step * count;
+  const factor = targetMs / Math.max(1, rawLast);
+  return Array.from({ length: count }, (_, index) => (350 + step * (index + 1)) * factor);
 }
 
 interface RevealEntity {

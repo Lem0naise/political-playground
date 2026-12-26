@@ -265,6 +265,9 @@ export default function PresidentialResultsView() {
   const revealActive = reveal.active;
   const revealActiveRef = useRef(revealActive);
   revealActiveRef.current = revealActive;
+  const [revealSpeed, setRevealSpeed] = useState(1);
+  const revealSpeedRef = useRef(revealSpeed);
+  revealSpeedRef.current = revealSpeed;
 
   const [marks, setMarks] = useState<{
     declared: ReadonlySet<string>;
@@ -342,6 +345,7 @@ export default function PresidentialResultsView() {
     const active = typeof document !== 'undefined' ? document.activeElement as HTMLElement | null : null;
     restoreFocusOnSettleRef.current = !!active?.classList?.contains('presidential-reveal-skip');
     revealActiveRef.current = false;
+    setRevealSpeed(1);
     setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
     setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
     if (plan) {
@@ -369,9 +373,11 @@ export default function PresidentialResultsView() {
       && !reducedMotion
       && !hasSeenReveal(nextKey)
       && (nextRound === 1 || hasRunoff);
+    setRevealSpeed(1);
     setActiveRound(nextRound);
     if (shouldReveal) {
       setMarks({ declared: new Set(), justDeclared: new Set() });
+      setRevealSpeed(1);
       focusSkipOnRunRef.current = false;
       revealActiveRef.current = true;
       setReveal(prev => ({ active: true, run: prev.run + 1 }));
@@ -386,6 +392,7 @@ export default function PresidentialResultsView() {
     if (!plan || reducedMotion || revealActiveRef.current) return;
     setSelectedRegion(null);
     setMarks({ declared: new Set(), justDeclared: new Set() });
+    setRevealSpeed(1);
     focusSkipOnRunRef.current = true;
     revealActiveRef.current = true;
     setReveal(prev => ({ active: true, run: prev.run + 1 }));
@@ -393,6 +400,13 @@ export default function PresidentialResultsView() {
 
   const handleSkipReveal = useCallback(() => {
     finishRevealRef.current();
+  }, []);
+
+  const handleRevealClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (!revealActiveRef.current || event.button !== 0) return;
+    const target = event.target as Element | null;
+    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .presidential-map-region')) return;
+    setRevealSpeed(speed => Math.min(8, speed * 2));
   }, []);
 
   // Announce only start and completion; the counter is visual and the map's
@@ -404,14 +418,17 @@ export default function PresidentialResultsView() {
     );
   }, [revealActive, reveal.run, plan, state.country, unitWord.many]);
 
-  // rAF scheduler: 24 regions / 50 states, so each declaration can simply update React state.
+  // rAF scheduler: advance virtual elapsed time so taps can multiply speed
+  // without restarting the reveal run.
   useEffect(() => {
     if (!revealActive || !plan) return;
-    const startedAt = performance.now();
+    let elapsed = 0;
+    let lastFrame = performance.now();
     let cursor = 0;
     let raf = 0;
     const tick = (now: number) => {
-      const elapsed = now - startedAt;
+      elapsed += Math.max(0, now - lastFrame) * Math.max(1, revealSpeedRef.current);
+      lastFrame = now;
       const due: string[] = [];
       while (cursor < plan.steps.length && elapsed >= plan.steps[cursor].atMs) {
         due.push(plan.steps[cursor].region);
@@ -548,7 +565,7 @@ export default function PresidentialResultsView() {
     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
     : breakdown ? `Results by ${unitWord.one}` : 'National result';
   return (
-    <div className="presidential">
+    <div className="presidential" onClick={handleRevealClick}>
       <div className="presidential-shell">
         <header className="presidential-head">
           <div>
@@ -905,6 +922,9 @@ export default function PresidentialResultsView() {
                   <span className="presidential-reveal-count">
                     <strong>{declaredCount}</strong> of {plan.steps.length} {unitWord.many} declared
                   </span>
+                  <span className="presidential-reveal-hint" aria-hidden="true">
+                    {revealSpeed > 1 ? `×${revealSpeed} speed` : 'Tap to speed up'}
+                  </span>
                   <button
                     ref={skipBtnRef}
                     type="button"
@@ -1194,7 +1214,19 @@ export default function PresidentialResultsView() {
         )}
 
         <footer className="presidential-foot">
-          <button type="button" className="presidential-btn" onClick={actions.resetGame}>Start a new campaign</button>
+          <div className="presidential-foot-actions">
+            <button
+              type="button"
+              className="presidential-btn"
+              title="Run the next presidential election with the same candidates; the elected president runs as incumbent"
+              onClick={actions.continueCampaign}
+            >
+              Continue
+            </button>
+            <button type="button" className="presidential-btn presidential-btn-secondary" onClick={actions.resetGame}>
+              Start a new campaign
+            </button>
+          </div>
           <a
             className="presidential-link"
             href={DISCORD_INVITE}

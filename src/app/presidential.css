@@ -257,6 +257,13 @@
   font-weight: 750;
 }
 
+.presidential-reveal-hint {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--pres-muted);
+  white-space: nowrap;
+}
+
 .presidential-reveal-skip,
 .presidential-replay-btn {
   appearance: none;
@@ -642,6 +649,13 @@
   padding-top: 0.35rem;
 }
 
+.presidential-foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
 .presidential-btn {
   appearance: none;
   border: 1px solid var(--pres-ink);
@@ -656,6 +670,16 @@
 
 .presidential-btn:hover {
   opacity: 0.9;
+}
+
+.presidential-btn-secondary {
+  background: transparent;
+  color: var(--pres-ink);
+}
+
+.presidential-btn-secondary:hover {
+  background: var(--pres-surface-muted);
+  opacity: 1;
 }
 
 .presidential-link {

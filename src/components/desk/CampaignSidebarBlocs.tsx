@@ -213,7 +213,7 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                           <span className={`desk-sidebar-bloc-support-name${isPlayerParty ? ' is-player' : ''}`}>
                             <span title={partyResult.candidate.party}>{supportLabel}</span>
                             {state.incumbentGovernment?.includes(party) && (
-                              <span className="desk-sidebar-g-badge" title="Incumbent Government">G</span>
+                              <span className="desk-sidebar-g-badge" title={state.campaignType === 'presidential' ? 'Incumbent president' : 'Incumbent Government'}>G</span>
                             )}
                           </span>
                           <span className="desk-sidebar-bloc-track-wrap">

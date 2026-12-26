@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { AtlasRevealPlan, AtlasRevealProgress } from '@/lib/atlasReveal';
+import { ATLAS_REVEAL_SETTLE_MS, type AtlasRevealPlan, type AtlasRevealProgress } from '@/lib/atlasReveal';
 import {
   clamp,
   computeShareScale,
@@ -113,6 +113,8 @@ interface AtlasMapStageProps {
   revealRun?: number;
   /** Whether the current reveal run should play. */
   revealActive?: boolean;
+  /** Multiplier for reveal speed (increased by tapping/clicking the screen). */
+  revealSpeed?: number;
   /** A district polygon to flip immediately when clicked or selected while awaiting declaration. */
   revealNow?: { districtId: string; token: number } | null;
   onRevealProgress?: (progress: AtlasRevealProgress) => void;
@@ -274,6 +276,7 @@ export default function AtlasMapStage({
   revealPlan = null,
   revealRun = 0,
   revealActive = false,
+  revealSpeed = 1,
   revealNow = null,
   onRevealProgress,
   onRevealComplete,
@@ -296,6 +299,8 @@ export default function AtlasMapStage({
   const revealControllerRef = useRef<{ revealDistrict: (districtId: string) => void } | null>(null);
   const revealCallbacksRef = useRef({ onRevealProgress, onRevealComplete });
   revealCallbacksRef.current = { onRevealProgress, onRevealComplete };
+  const revealSpeedRef = useRef(revealSpeed);
+  revealSpeedRef.current = revealSpeed;
   const lastRevealNowTokenRef = useRef(0);
 
   const viewRef = useRef<ViewState | null>(null);
@@ -744,13 +749,14 @@ export default function AtlasMapStage({
       },
     };
 
-    const startedAt = performance.now();
+    let elapsed = 0;
+    let lastFrame = performance.now();
     let cursor = 0;
     let raf = 0;
-    const SETTLE_AFTER_FINALE_MS = 380;
 
     const tick = (now: number) => {
-      const elapsed = now - startedAt;
+      elapsed += Math.max(0, now - lastFrame) * Math.max(1, revealSpeedRef.current);
+      lastFrame = now;
       let changed = false;
       while (cursor < plan.steps.length && elapsed >= plan.steps[cursor].atMs) {
         const step = plan.steps[cursor];
@@ -764,7 +770,7 @@ export default function AtlasMapStage({
         cursor += 1;
       }
       if (changed) flushProgress();
-      if (cursor >= plan.steps.length && elapsed >= plan.totalMs + SETTLE_AFTER_FINALE_MS) {
+      if (cursor >= plan.steps.length && elapsed >= plan.totalMs + ATLAS_REVEAL_SETTLE_MS) {
         flushProgress(true);
         revealControllerRef.current = null;
         revealCallbacksRef.current.onRevealComplete?.();

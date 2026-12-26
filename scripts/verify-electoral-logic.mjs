@@ -32,7 +32,7 @@ import {
   successorLocalAffiliations,
 } from ${JSON.stringify(path.join(root, 'src/lib/partyContinuity.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
-import { buildPreviousElection, buildSittingParliament } from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
+import { buildSittingParliament, buildPreviousElection } from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
 import {
   governmentPollingShare,
   governmentProjectedSeats,
@@ -70,7 +70,13 @@ import {
 import {
   buildPresidentialRevealPlan,
   presidentialRevealKey,
+  PRESIDENTIAL_REVEAL_MIN_MS,
+  PRESIDENTIAL_REVEAL_CLOSE_EXTRA_MS,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
+import {
+  canContinuePresidentialElection,
+  continuePresidentialElection,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialContinuation.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -539,11 +545,75 @@ assert(Math.abs(secondShareSum - 100) < 0.01, 'contingent result rows should tot
 const usUnits = presidentialMapUnits(usConfig, majorityProjection);
 assert(usUnits.length === 50 && usUnits[0].name <= usUnits[usUnits.length - 1].name, 'state map units should be sorted and complete');
 const usPlan = buildPresidentialRevealPlan(usConfig, majorityResult.firstRound.states);
-assert(usPlan && usPlan.steps.length === 50 && usPlan.regionOrder.length === 50 && usPlan.totalMs > 0,
-  'USA Declaration Night plan should cover all 50 states');
+assert(usPlan && usPlan.steps.length === 50 && usPlan.regionOrder.length === 50 && usPlan.totalMs >= PRESIDENTIAL_REVEAL_MIN_MS,
+  'USA Declaration Night plan should cover all 50 states and last at least 10 seconds');
 const usPlanContingent = buildPresidentialRevealPlan(usConfig, contingentResult.secondRound.states);
-assert(usPlanContingent && usPlanContingent.steps.length === 50,
-  'contingent Declaration Night plan should cover all 50 states');
+assert(usPlanContingent && usPlanContingent.steps.length === 50
+  && usPlanContingent.totalMs >= PRESIDENTIAL_REVEAL_MIN_MS,
+  'contingent Declaration Night plan should cover all 50 states and last at least 10 seconds');
+const closeStateShaes = Object.fromEntries(Object.keys(majorityResult.firstRound.states.shares).map(state => [
+  state, { '1': 50.5, '2': 49.5 },
+]));
+const closeStateBreakdown = {
+  ...majorityResult.firstRound.states,
+  shares: closeStateShaes,
+  leaders: Object.fromEntries(Object.keys(majorityResult.firstRound.states.leaders).map(state => [state, 1])),
+};
+const closePlan = buildPresidentialRevealPlan(usConfig, closeStateBreakdown);
+const wideStateShaes = Object.fromEntries(Object.keys(majorityResult.firstRound.states.shares).map(state => [
+  state, { '1': 70, '2': 20, '3': 10 },
+]));
+const wideStateBreakdown = {
+  ...majorityResult.firstRound.states,
+  shares: wideStateShaes,
+  leaders: Object.fromEntries(Object.keys(majorityResult.firstRound.states.leaders).map(state => [state, 1])),
+};
+const widePlan = buildPresidentialRevealPlan(usConfig, wideStateBreakdown);
+assert(closePlan && widePlan && closePlan.totalMs > widePlan.totalMs
+  && closePlan.totalMs - widePlan.totalMs > PRESIDENTIAL_REVEAL_CLOSE_EXTRA_MS * 0.5,
+  'a close presidential race should extend the reveal well beyond a landslide');
+assert(closePlan.steps.every((step, index) => index === 0 || step.atMs > closePlan.steps[index - 1].atMs),
+  'presidential reveal steps should be strictly ordered');
+
+// Continuing a presidential result re-runs the election with the same roster
+// and the previous winner as incumbent president.
+const presidentialContinuationFixture = structuredClone(rawSave);
+presidentialContinuationFixture.phase = 'results';
+presidentialContinuationFixture.currentPoll = 10;
+presidentialContinuationFixture.campaignTerm = 1;
+presidentialContinuationFixture.completedCampaignWeeks = 0;
+presidentialContinuationFixture.presidential = majorityResult;
+presidentialContinuationFixture.presidentialWithdrawals = [{
+  candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#445566', week: 3, voteShare: 2,
+}];
+presidentialContinuationFixture.candidates[1] = { ...presidentialContinuationFixture.candidates[1], withdrawn: true };
+assert(canContinuePresidentialElection(presidentialContinuationFixture),
+  'a presidential results screen should be continuable');
+const continuedPresidential = continuePresidentialElection(presidentialContinuationFixture);
+assert(continuedPresidential.phase === 'campaign' && continuedPresidential.currentPoll === 0,
+  'continuing a presidential election should prepare the next pre-campaign week');
+assert(continuedPresidential.campaignTerm === 2 && continuedPresidential.completedCampaignWeeks === 10,
+  'continuing should advance the term and campaign calendar');
+assert(continuedPresidential.campaignType === 'presidential' && continuedPresidential.electoralSystem?.mode === 'national-pr',
+  'continuing should keep the presidential national-ballot mode');
+assert(continuedPresidential.candidates.length === presidentialContinuationFixture.candidates.length
+  && continuedPresidential.candidates.every((candidate, index) =>
+    candidate.id === presidentialContinuationFixture.candidates[index].id && !candidate.withdrawn),
+  'continuing should keep the same candidates and clear prior withdrawals');
+assert(continuedPresidential.presidential === undefined && continuedPresidential.presidentialWithdrawals === undefined,
+  'continuing should clear the previous result and withdrawals');
+assert(continuedPresidential.incumbentGovernment?.[0] ===
+  continuedPresidential.candidates.find(candidate => candidate.id === majorityResult.winnerId)?.party,
+  'the previous presidential winner should become the incumbent government party');
+assert(continuedPresidential.playerCandidate?.id === presidentialContinuationFixture.playerCandidate.id,
+  'the player candidate should remain selected in the next presidential term');
+assert(continuedPresidential.pollResults.length === 0 && continuedPresidential.pollingHistory.length === 0,
+  'the next presidential campaign should start without stale polling history');
+assert(!canContinuePresidentialElection({ ...presidentialContinuationFixture, phase: 'campaign' }),
+  'continuing should require a finished presidential result');
+const nonResultPresidential = { ...presidentialContinuationFixture, phase: 'campaign' };
+assert(continuePresidentialElection(nonResultPresidential) === nonResultPresidential,
+  'continuing a non-result presidential state should be a no-op');
 const revealState = { country: 'USA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 };
 assert(presidentialRevealKey(revealState, contingentResult) !== presidentialRevealKey(revealState, majorityResult),
   'USA reveal keys should distinguish different results');
@@ -821,6 +891,7 @@ console.log('  Country-picker ordering: deterministic weighted random mix with 3
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');
+console.log('  Presidential rematch: same candidates, winner as incumbent, term/calendar rollover, 10s+ close-sensitive reveal pacing');
 console.log('Assertions passed.');
 `;
 

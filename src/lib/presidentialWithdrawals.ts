@@ -13,10 +13,10 @@ export const PRESIDENTIAL_WITHDRAWAL_CHANCE = 0.10;
 /**
  * Multiplier for pressure and withdrawal chances in two-round elections.
  * Candidates have less incentive to stand down before a first round when a
- * second round or coalition leverage remains possible, so they are half as
- * likely to face a pressure hit or withdraw.
+ * second round or coalition leverage remains possible, so they are a quarter
+ * as likely to face a pressure hit or withdraw.
  */
-export const PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR = 0.5;
+export const PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR = 0.25;
 /** Chance that a withdrawing candidate endorses a remaining ideological ally. */
 export const PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE = 0.5;
 /** The contest always keeps at least two presidential candidates. */

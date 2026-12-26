@@ -655,6 +655,7 @@ assert(plan.districtOrder.length === 343 && new Set(plan.districtOrder).size ===
   'Reveal plan districtOrder should list all 343 ridings once');
 assert(plan.steps.every(step => step.atMs > 0), 'Reveal step times should be positive');
 assert(plan.totalMs === plan.steps[plan.steps.length - 1].atMs, 'Reveal totalMs should match final declaration time');
+assert(plan.totalMs >= 10000, 'Reveal should last at least 10 seconds, got ' + plan.totalMs);
 
 console.log('Canada district verification');
 console.log('  343 ridings · 13 provinces/territories (10 provinces + 3 territories) · 172-seat majority');
