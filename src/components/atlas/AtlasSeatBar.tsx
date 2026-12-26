@@ -5,9 +5,11 @@ interface AtlasSeatBarProps {
   /** Live Declaration Night counts. Omit to render the settled final bar. */
   declaredCounts?: Record<string, number>;
   declaredTotal?: number;
+  /** Override the live accessible summary for indirect/national-list counts. */
+  liveAriaLabel?: string;
 }
 
-export default function AtlasSeatBar({ model, declaredCounts, declaredTotal }: AtlasSeatBarProps) {
+export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liveAriaLabel }: AtlasSeatBarProps) {
   const { seatParties, totalSeats, majoritySeats } = model;
   const live = declaredCounts !== undefined && declaredTotal !== undefined;
 
@@ -24,7 +26,7 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal }: A
     : `No seats recorded yet. ${majoritySeats} of ${totalSeats} seats for a majority.`;
   const liveDeclared = live ? Math.max(0, Math.min(totalSeats, Math.round(declaredTotal ?? 0))) : totalSeats;
   const ariaSummary = live
-    ? `Declaring results: ${liveDeclared} of ${totalSeats} seats declared. ${majoritySeats} of ${totalSeats} seats for a majority.`
+    ? liveAriaLabel ?? `Declaring results: ${liveDeclared} of ${totalSeats} seats declared. ${majoritySeats} of ${totalSeats} seats for a majority.`
     : settledAria;
 
   const segments = live

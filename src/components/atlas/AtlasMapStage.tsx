@@ -20,6 +20,7 @@ import {
   ticksForShareScale,
   unitById,
   unitsForLevel,
+  winnerModeNoun,
   type AtlasColorMode,
   type AtlasDetailLevel,
   type AtlasModel,
@@ -102,7 +103,7 @@ interface AtlasMapStageProps {
   onToggleHighlightParty: (partyKey: string) => void;
   /** Layout variant: full-screen 'atlas' (default) or compact embedded 'desk'. */
   variant?: 'atlas' | 'desk';
-  /** Root landmark tag. Defaults to 'main' for 'atlas' and 'section' for 'desk'. */
+  /** Root landmark tag. Defaults to a section so the results shell owns the main landmark. */
   as?: 'main' | 'section';
   /** Copy tense for tooltips and live announcements. Defaults to 'final' for 'atlas' and 'projected' for 'desk'. */
   tense?: 'final' | 'projected';
@@ -146,6 +147,15 @@ function buildTooltipContent(
     const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
     const leader = unit.leaderId ? partyMap.get(unit.leaderId) : undefined;
     const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
+    const localLeader = leader ?? winner;
+    const localShare = localLeader ? unit.shares[localLeader.key] ?? 0 : 0;
+    const raceClause = winner
+      ? model.isFptp
+        ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
+        : model.nationalList
+          ? `${winner.short} leads local vote`
+          : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+      : '';
     if (mode === 'share' && partyKey) {
       const p = partyMap.get(partyKey);
       const val = firstChoiceShare(unit, partyKey);
@@ -154,23 +164,24 @@ function buildTooltipContent(
       }
       return {
         title: unit.name,
-        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${winner ? ` · ${winner.short} ${isProjected ? 'leads' : 'won'}` : ''}`,
+        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${raceClause ? ` · ${raceClause}` : ''}`,
       };
     }
     if (mode === 'lead') {
       return {
         title: unit.name,
         sub: runnerUp
-          ? `+${leadText(unit.lead)} pts (${leader?.short ?? ''} over ${runnerUp.short})`
-          : `${leader?.short ?? (isProjected ? 'Leader' : 'Winner')} unopposed`,
+          ? `+${leadText(unit.lead)} pts (${localLeader?.short ?? ''} over ${runnerUp.short})`
+          : `${localLeader?.short ?? (isProjected ? 'Leader' : 'Winner')} unopposed`,
       };
     }
-    const winShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
     return {
       title: unit.name,
       sub: model.isFptp
-        ? `${winner?.short ?? ''} ${winShare.toFixed(1)}%${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''}`
-        : `${winner?.short ?? ''} leads ${unit.groupName ?? 'region'} seats`,
+        ? `${localLeader?.short ?? ''} ${localShare.toFixed(1)}%${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''}`
+        : model.nationalList
+          ? `${localLeader?.short ?? ''} ${localShare.toFixed(1)}% local vote · nationwide seat allocation`
+          : `${localLeader?.short ?? '—'} ${localShare.toFixed(1)}% local vote${winner ? ` · ${winner.short} leads ${unit.groupName ?? 'region'} seats` : ''}`,
     };
   }
 
@@ -230,7 +241,7 @@ export default function AtlasMapStage({
 }: AtlasMapStageProps) {
   const isDesk = variant === 'desk';
   const isRevealing = !!revealActive && !!revealRun && !!revealPlan && detail === 'district';
-  const RootTag = as ?? (isDesk ? 'section' : 'main');
+  const RootTag = as ?? 'section';
   const effectiveTense: 'final' | 'projected' = tense ?? (isDesk ? 'projected' : 'final');
 
   const stageRef = useRef<HTMLElement>(null);
@@ -261,7 +272,12 @@ export default function AtlasMapStage({
     pressedId: string | null;
   } | null>(null);
 
-  const [legendOpen, setLegendOpen] = useState(false);
+  // Collapse the legend by default when it would cover too much of the map
+  // (many parties on desktop, and always on mobile where it is a sheet).
+  const [legendOpen, setLegendOpen] = useState(() =>
+    typeof window !== 'undefined'
+    && window.matchMedia('(min-width: 1024px)').matches
+    && model.seatParties.length <= 6);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [deskSearchExpanded, setDeskSearchExpanded] = useState(false);
@@ -374,16 +390,18 @@ export default function AtlasMapStage({
           tryPlace(a.x, a.y, a.label, 'atlas-lbl-region', 6.5, 17);
         }
       } else if (d === 'district') {
+        const showDistrictLabels = zoom >= 2.05 || (m.regionAnchors.length === 0 && m.districts.length <= 60);
         if (zoom < 2.05 && m.regionAnchors.length > 0) {
           for (const a of m.regionAnchors) {
             tryPlace(a.x, a.y, a.label, 'atlas-lbl-region small', 6.1, 16);
           }
-        } else if (zoom >= 2.05) {
+        } else if (showDistrictLabels) {
           let count = 0;
+          const limit = zoom >= 2.05 ? 45 : 60;
           for (const dist of m.byWeight) {
             if (dist.id === selId) continue;
-            if (count >= 45) break;
-            if (tryPlace(dist.anchor.x, dist.anchor.y, dist.name, 'atlas-lbl-district', 5.6, 14)) {
+            if (count >= limit) break;
+            if (tryPlace(dist.anchor.x, dist.anchor.y, dist.name, 'atlas-lbl-district', 5.6, zoom >= 2.05 ? 14 : 16)) {
               count++;
             }
           }
@@ -670,7 +688,7 @@ export default function AtlasMapStage({
         if (stepIndex === undefined || awardedSteps.has(stepIndex)) return;
         if (!declareDistrictPath(districtId)) return;
         const step = plan.steps[stepIndex];
-        if (step.districtIds.length === 1) {
+        if (step.districtIds.length === 1 && step.awardOnDemand !== false) {
           awardSeats(step, stepIndex);
           if (stepIndex === lastIndex) triggerFinalePulse(stepIndex);
         }
@@ -792,14 +810,20 @@ export default function AtlasMapStage({
     }
     if (unit.level === 'district') {
       const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+      const localLeader = (unit.leaderId ? model.partyMap.get(unit.leaderId) : undefined) ?? winner;
       const ru = unit.runnerUpId ? model.partyMap.get(unit.runnerUpId) : undefined;
-      const winShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
+      const localShare = localLeader ? unit.shares[localLeader.key] ?? 0 : 0;
       const leadClause = ru
         ? unit.lead < 0.1
           ? `less than 0.1 points ahead of ${ru.party}`
           : `${unit.lead.toFixed(1)} points ahead of ${ru.party}`
         : 'unopposed';
-      setLiveMsg(`${unit.name} selected. ${winner?.party ?? 'Winner'} ${winShare.toFixed(1)} percent, ${leadClause}.`);
+      if (!model.isFptp && !model.nationalList) {
+        const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
+        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
+      } else {
+        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
+      }
     } else {
       const leader = unit.seatLeaderId ? model.partyMap.get(unit.seatLeaderId) : undefined;
       const seats = leader ? unit.seats[leader.key] ?? 0 : 0;
@@ -840,7 +864,11 @@ export default function AtlasMapStage({
       if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('[role="dialog"]')) return;
-      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+        || target.tagName === 'SELECT' || target.isContentEditable);
+      // Escape inside an unrelated form control belongs to that control, not
+      // to the map layers (search's own input still closes the dropdown).
+      if (event.key === 'Escape' && isInput && !searchWrapRef.current?.contains(target)) return;
       if (event.key === 'Escape') {
         if (searchOpen || (isDesk && deskSearchExpanded)) {
           setSearchOpen(false);
@@ -867,6 +895,12 @@ export default function AtlasMapStage({
       }
       if (isInput || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'l' || event.key === 'L') {
+        // Keep the shortcut local to the map: only fire when focus is on the
+        // map itself, on the page body, or on a map control.
+        const active = document.activeElement as HTMLElement | null;
+        const mapRoot = svgRef.current?.closest('.atlas-stage, .desk-stage');
+        const focusedInMap = !!active && (active === document.body || !!mapRoot?.contains(active));
+        if (!focusedInMap) return;
         event.preventDefault();
         onToggleLabels();
       }
@@ -1044,19 +1078,33 @@ export default function AtlasMapStage({
 
   // Legend copy & gradient.
   const unitMany = model.unitWords[detail].many;
+  const winnerNoun = winnerModeNoun(model);
   const legendTitle = mode === 'winner'
-    ? `Winners, ${unitMany}`
+    ? `${winnerNoun.replace(/^./, letter => letter.toUpperCase())}s, ${unitMany}`
     : mode === 'share'
       ? `Party vote share, ${unitMany}`
       : `Lead over second, ${unitMany}`;
-  const legendShort = mode === 'winner' ? 'Legend · winners' : mode === 'share' ? 'Legend · share' : 'Legend · lead';
+  const legendShort = mode === 'winner' ? `Legend · ${winnerNoun}s` : mode === 'share' ? 'Legend · share' : 'Legend · lead';
   const paperRgb = isDark ? PAPER_RGB_DARK : PAPER_RGB_LIGHT;
   const inkRampRgb = isDark ? INK_RAMP_DARK : INK_RAMP_LIGHT;
   const activePartyInfo = partyKey ? model.partyMap.get(partyKey) : undefined;
-  const mapAriaLabel = `Interactive map of ${model.countryTitle}: ${unitsForLevel(model, detail).length} ${unitMany} coloured by ${mode === 'winner' ? 'winner' : mode === 'share' ? `${activePartyInfo?.party ?? 'party'} first-choice vote share` : 'lead over second place'}.${hasPartyHighlight && highlightParty ? ` Highlighting ${highlightParty.party} won seats.` : ''} Use arrow keys to move between places, plus and minus to zoom, zero to reset.`;
+  const hasMissingResult = model.districts.some(district => !district.hasResult);
+  const winnerAria = model.isFptp
+    ? `each ${model.unitWords.district.one} winner`
+    : model.nationalList
+      ? 'the local vote leader'
+      : 'the seat-allocation leader';
+  const highlightAria = hasPartyHighlight && highlightParty
+    ? model.isFptp
+      ? ` Highlighting ${highlightParty.party} won seats.`
+      : model.nationalList
+        ? ` Highlighting ${unitMany} where ${highlightParty.party} led the local vote.`
+        : ` Highlighting ${unitMany} where ${highlightParty.party} leads the seat allocation.`
+    : '';
+  const mapAriaLabel = `Interactive map of ${model.countryTitle}: ${unitsForLevel(model, detail).length} ${unitMany} coloured by ${mode === 'winner' ? winnerAria : mode === 'share' ? `${activePartyInfo?.party ?? 'party'} first-choice vote share` : 'lead over second place'}.${highlightAria} Use arrow keys to move between places, plus and minus to zoom, zero to reset.`;
 
   const searchPlaceholder = model.levels.length > 1
-    ? `${model.unitWords.district.label.replace(/s$/, '')} or region`
+    ? `${model.unitWords.district.one.charAt(0).toUpperCase()}${model.unitWords.district.one.slice(1)} or ${model.unitWords.region.one}`
     : model.unitWords.district.label;
 
   const showSearchInput = !isDesk || deskSearchExpanded;
@@ -1075,7 +1123,8 @@ export default function AtlasMapStage({
         ref={svgRef}
         className={`atlas-map-svg${hasPartyHighlight && !isRevealing ? ' has-party-highlight' : ''}${isRevealing ? ' is-revealing' : ''}`}
         tabIndex={0}
-        role="img"
+        role="application"
+        aria-roledescription="interactive map"
         aria-label={mapAriaLabel}
         aria-describedby="atlas-map-help"
         onPointerDown={handlePointerDown}
@@ -1151,8 +1200,12 @@ export default function AtlasMapStage({
           <i style={{ backgroundColor: highlightParty.colour }} aria-hidden="true" />
           <span>
             {highlightParty.short}
-            {highlightParty.isPlayer ? ' · You' : ''}: {highlightDistricts.length}{' '}
-            {highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted
+            {highlightParty.isPlayer ? ' · You' : ''}
+            {model.isFptp
+              ? `: ${highlightDistricts.length} ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
+              : model.nationalList
+                ? `: led the local vote in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`
+                : `: leads seats in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`}
           </span>
           <button
             type="button"
@@ -1361,7 +1414,11 @@ export default function AtlasMapStage({
                         className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
                         aria-pressed={isActive}
                         onClick={() => onToggleHighlightParty(party.key)}
-                        title={`Highlight ${party.party}'s ${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'} on the map`}
+                        title={model.isFptp
+                          ? `Highlight ${party.party}'s ${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'} on the map`
+                          : model.nationalList
+                            ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
+                            : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}
                       >
                         <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
                         <span>{party.short}</span>
@@ -1441,7 +1498,11 @@ export default function AtlasMapStage({
                           className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
                           aria-pressed={isActive}
                           onClick={() => onToggleHighlightParty(party.key)}
-                          title={`Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`}
+                          title={model.isFptp
+                            ? `Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`
+                            : model.nationalList
+                              ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
+                              : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}
                         >
                           <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
                           <span>
@@ -1472,12 +1533,14 @@ export default function AtlasMapStage({
                   <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
                   <span>+{LEAD_MAX}+</span>
                 </div>
-                <div className="atlas-legend-keys">
-                  <span className="atlas-key">
-                    <i className="atlas-hatch-sw" aria-hidden="true" />
-                    No result
-                  </span>
-                </div>
+                {hasMissingResult && (
+                  <div className="atlas-legend-keys">
+                    <span className="atlas-key">
+                      <i className="atlas-hatch-sw" aria-hidden="true" />
+                      No result
+                    </span>
+                  </div>
+                )}
               </>
             )}
 
@@ -1499,12 +1562,14 @@ export default function AtlasMapStage({
                     <span key={t}>{t}</span>
                   ))}
                 </div>
-                <div className="atlas-legend-keys">
-                  <span className="atlas-key">
-                    <i className="atlas-hatch-sw" aria-hidden="true" />
-                    Not on ballot / No result
-                  </span>
-                </div>
+                {hasMissingResult && (
+                  <div className="atlas-legend-keys">
+                    <span className="atlas-key">
+                      <i className="atlas-hatch-sw" aria-hidden="true" />
+                      Not on ballot
+                    </span>
+                  </div>
+                )}
               </>
             )}
 
@@ -1524,12 +1589,14 @@ export default function AtlasMapStage({
                   <span>+{Math.round((LEAD_MAX / 3) * 2)}</span>
                   <span>+{LEAD_MAX}+</span>
                 </div>
-                <div className="atlas-legend-keys">
-                  <span className="atlas-key">
-                    <i className="atlas-hatch-sw" aria-hidden="true" />
-                    No result
-                  </span>
-                </div>
+                {hasMissingResult && (
+                  <div className="atlas-legend-keys">
+                    <span className="atlas-key">
+                      <i className="atlas-hatch-sw" aria-hidden="true" />
+                      No result
+                    </span>
+                  </div>
+                )}
               </>
             )}
           </div>

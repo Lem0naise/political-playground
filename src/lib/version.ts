@@ -6,6 +6,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.0.0',
+    date: '2026-12-26',
+    changes: [
+      'The Netherlands joins the full election experience: 20 kieskringen on the map feed one nationwide 150-seat Tweede Kamer list, allocated by D’Hondt highest averages with 76 seats for a majority; the setup preview, campaign stage, Results Atlas, Declaration Night reveal and coalition talks all use Dutch place words and national-list seat totals.',
+      'The United States joins as a multiparty House simulation: 50 states and Alaska/Hawaii insets elect 435 House seats under the 2020 Census apportionment, with each state’s delegation chosen at large by Sainte-Laguë; the roster expands to eight parties with calibrated blocs and a plausible multiparty coalition landscape.',
+      'Election modes now support optional per-country labels and descriptions, national-list PR, and per-group D’Hondt or Sainte-Laguë allocation without country-specific branching in the models.',
+      'Fixed election logic across the board: presidential saves no longer decay into caretaker snap elections on load, merged local slates keep their combined opening vote, normalized player candidates stay in sync with the roster, post-poll mergers/splits/dissolutions remap district votes and seats, new parties no longer show their full vote share as swing, PR local-vote leaders are no longer mixed up with seat winners, zero-vote FPTP districts award no seat, and every poll/seat tie-break is deterministic.',
+      'Results and coalitions now share the paper-and-ink light/dark design: the national-vote results briefing, coalition formation, policy and merger dialogs, and campaign graphs all follow the site theme, while Cabinet, Parliament, Sankey and ideology views stay on readable ink plates.',
+      'Usability and accessibility cleanup: mobile Atlas footers keep Share and Start a new campaign available, large legends start collapsed, Places and detail cards use the right unit words and dialog semantics, the Local tab is no longer double-nested, setup confirms discarding edits, the country list is alphabetical and stable, stale legacy screens were removed, and the L map shortcut only fires when the map has focus.',
+      'Added deterministic verifiers for the Netherlands D’Hondt list, the USA 435-seat Sainte-Laguë delegations, and the core electoral/save/continuity logic; frontend CI now runs them before builds.',
+    ],
+  },
+  {
     version: '5.11.0',
     date: '2026-12-25',
     changes: [

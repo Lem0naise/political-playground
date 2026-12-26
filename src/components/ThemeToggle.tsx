@@ -13,7 +13,6 @@ export default function ThemeToggle({ compact = false, className = '' }: ThemeTo
     <button
       type="button"
       onClick={toggleTheme}
-      aria-pressed={isDark}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       className={`site-theme-toggle ${compact ? 'site-theme-toggle-compact' : ''} ${className}`.trim()}

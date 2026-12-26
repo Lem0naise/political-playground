@@ -168,6 +168,24 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.modeInfo !== undefined) {
+      if (!config.modeInfo || typeof config.modeInfo !== 'object' || Array.isArray(config.modeInfo)) {
+        errors.push(`districts.json: ${countryName} modeInfo must be an object`);
+      } else {
+        for (const [mode, info] of Object.entries(config.modeInfo)) {
+          if (!ELECTION_MODES.includes(mode)) errors.push(`districts.json: ${countryName} modeInfo has unknown mode ${mode}`);
+          if (!info || typeof info !== 'object' || Array.isArray(info)) {
+            errors.push(`districts.json: ${countryName} modeInfo.${mode} must be an object`);
+            continue;
+          }
+          for (const field of ['label', 'description', 'summary']) {
+            if (info[field] !== undefined && (typeof info[field] !== 'string' || !info[field].trim())) {
+              errors.push(`districts.json: ${countryName} modeInfo.${mode}.${field} must be a non-empty string`);
+            }
+          }
+        }
+      }
+    }
     const districtIds = new Set();
     const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
     for (const district of Array.isArray(config.districts) ? config.districts : []) {
@@ -194,7 +212,8 @@ if (districts?.countries) {
     }
     const covered = new Set();
     for (const group of Array.isArray(config.groups) ? config.groups : []) {
-      if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1) {
+      if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1
+        || (group.allocation !== undefined && !['sainte-lague', 'd-hondt'].includes(group.allocation))) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }

@@ -1,6 +1,6 @@
 # WS7 — Player Analytics & Admin Dashboard (Cloudflare) — Implementation Plan
 
-**Status:** implemented in 4.1.0. Code lives in `worker/`; deployment and privacy details are in `worker/README.md`. This document remains the design rationale. WS5 (data quality) and WS6 (master-v4 fixes) are separate.
+**Status:** implemented in 4.1.0 (historical design document). Code lives in `worker/`; deployment and privacy details are in `worker/README.md`. The analytics event list has expanded since 4.1.0 — see `src/lib/analytics.ts` and `worker/src/ingest.ts` for the current schema. This document remains the original design rationale. WS5 (data quality) and WS6 (master-v4 fixes) are separate.
 **Goal:** record every "play" and "save" action (with the game country and party), store the events anonymously, and expose a private admin dashboard with monthly active players, countries, parties, saves, and trends.
 
 ## Implementation summary (4.1.0)

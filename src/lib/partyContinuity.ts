@@ -1,4 +1,4 @@
-import type { Candidate, GameState } from '@/types/game';
+import { CABINET_POSITIONS, type Candidate, type GameState } from '@/types/game';
 import type { LocalNominee } from '@/types/localElections';
 
 export function successorGovernment(government: readonly string[], names: ReadonlyMap<string, string>) {
@@ -9,10 +9,14 @@ export function successorCabinet(
   cabinet: GameState['incumbentCabinet'], names: ReadonlyMap<string, string>, government: readonly string[],
 ) {
   if (!cabinet) return;
-  return Object.fromEntries(Object.entries(cabinet).map(([office, holders]) => [
-    office, holders.map(party => names.get(party) ?? party).filter(party =>
-      government.includes(party) && (office !== 'Deputy Prime Minister' || party !== government[0])),
-  ]));
+  const updated: NonNullable<GameState['incumbentCabinet']> = {};
+  for (const [office, holders] of Object.entries(cabinet)) {
+    const mapped = [...new Set(holders.map(party => names.get(party) ?? party).filter(party =>
+      government.includes(party) && (office !== 'Deputy Prime Minister' || party !== government[0])))];
+    const capped = mapped.slice(0, CABINET_POSITIONS[office]?.max_slots ?? mapped.length);
+    if (capped.length) updated[office] = capped;
+  }
+  return updated;
 }
 
 export function successorLocalAffiliations(
@@ -39,9 +43,10 @@ export function successorLocalAffiliations(
   for (const before of ordered) {
     const after = affiliate(before);
     replacements.set(before.id, after.id);
-    if (nominees.has(after.id)) continue;
-    nominees.set(after.id, after);
-    opening[after.id] = race.opening[before.id] ?? 0;
+    if (!nominees.has(after.id)) nominees.set(after.id, after);
+    // When several slates merge into one successor, keep all of their opening
+    // support instead of dropping everything after the first slate.
+    opening[after.id] = (opening[after.id] ?? 0) + (race.opening[before.id] ?? 0);
   }
   const playerNomineeId = race.playerNomineeId ? replacements.get(race.playerNomineeId) : undefined;
   const endorsed = race.entry?.type === 'endorse' ? replacements.get(race.entry.nomineeId) : undefined;

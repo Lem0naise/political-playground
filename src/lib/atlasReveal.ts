@@ -19,6 +19,8 @@ export interface AtlasRevealStep {
   seatsCount: number;
   /** ms after the reveal starts (includes the opening suspense beat). */
   atMs: number;
+  /** False when clicking a district should not award its seats before the scheduled wave. */
+  awardOnDemand?: boolean;
 }
 
 export interface AtlasRevealPlan {
@@ -109,8 +111,13 @@ function revealTimes(count: number): number[] {
     }
     return times;
   }
-  // Small chambers and PR region waves: legible, quick drops.
-  const step = count <= 8 ? 550 : count <= 12 ? 250 : count <= 15 ? 200 : 250;
+  // Small chambers and PR region waves: legible, quick drops. Medium maps
+  // (20 kieskringen, 50 US states) compress into roughly 3–5 seconds.
+  const step = count <= 8 ? 550
+    : count <= 12 ? 250
+      : count <= 15 ? 200
+        : count <= 24 ? 125
+          : Math.max(60, Math.min(250, 4200 / count));
   return Array.from({ length: count }, (_, index) => 350 + step * (index + 1));
 }
 
@@ -192,6 +199,47 @@ function prDistrictEntity(district: AtlasDistrictUnit): RevealEntity | null {
  * planning areas as if they were separate FPTP constituencies.
  */
 export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null {
+  if (model.nationalList) {
+    // One nationwide allocation: fill kieskringen by local vote lead, then
+    // award the national seat totals when the final kieskring is counted.
+    const national = cleanSeats(model.result.groups[0]?.seats ?? {});
+    const local = model.districts
+      .filter(district => district.hasResult && district.leaderId)
+      .map(district => ({
+        id: district.id,
+        districtIds: [district.id],
+        seats: {} as Record<string, number>,
+        seatsCount: 0,
+        lead: district.lead,
+        weight: district.weight,
+        name: district.name,
+      }));
+    if (!local.length) return null;
+    local.sort((a, b) =>
+      b.lead - a.lead
+      || b.weight - a.weight
+      || a.name.localeCompare(b.name)
+      || a.id.localeCompare(b.id));
+    const times = revealTimes(local.length);
+    const steps: AtlasRevealStep[] = local.map((entity, index) => {
+      const last = index === local.length - 1;
+      return {
+        id: entity.id,
+        districtIds: entity.districtIds,
+        seats: last ? national.seats : {},
+        seatsCount: last ? national.total : 0,
+        atMs: times[index],
+        awardOnDemand: false,
+      };
+    });
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || national.total,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
   let entities: RevealEntity[];
   if (model.isFptp) {
     entities = model.districts.map(fpEntity).filter((entity): entity is RevealEntity => !!entity);

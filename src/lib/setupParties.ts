@@ -32,7 +32,7 @@ export function setupPartyFromCandidate(candidate: Candidate): SetupParty {
 export function prepareCountry(country: Country): Country {
   const vals = { ...country.vals };
   for (const axis of VALUES) {
-    vals[axis] += Math.round(10 * (Math.random() - 0.5));
+    vals[axis] = Math.max(-100, Math.min(100, vals[axis] + Math.round(10 * (Math.random() - 0.5))));
   }
   return { ...country, vals };
 }

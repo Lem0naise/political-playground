@@ -1,6 +1,6 @@
 {
   "name": "political-playground",
-  "version": "5.11.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "validate:data": "node scripts/validate-data.mjs"
+    "validate:data": "node scripts/validate-data.mjs",
+    "verify:districts": "node scripts/verify-uk-districts.mjs --runs 1 && node scripts/verify-france-districts.mjs --runs 1 && node scripts/verify-netherlands-districts.mjs && node scripts/verify-usa-districts.mjs",
+    "verify:logic": "node scripts/verify-electoral-logic.mjs",
+    "verify": "npm run verify:districts && npm run verify:logic"
   },
   "dependencies": {
     "chart.js": "^4.5.1",

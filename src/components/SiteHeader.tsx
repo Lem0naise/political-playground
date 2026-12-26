@@ -2,7 +2,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { isCampaignPhase } from '@/lib/campaignSaves';
-import { ELECTION_MODE_LABELS } from '@/lib/districts';
+import { electionModeLabel } from '@/lib/districts';
 
 interface SiteHeaderProps {
   compact?: boolean;
@@ -27,7 +27,7 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
     if (showSetupStep && state.country) {
       const mode = state.campaignType === 'presidential'
         ? 'Presidential election'
-        : ELECTION_MODE_LABELS[state.electoralSystem?.mode ?? 'national-pr'];
+        : electionModeLabel(state.country, state.electoralSystem?.mode ?? 'national-pr');
       return `${state.country} · ${mode}`;
     }
     return 'Election Simulator';
@@ -37,6 +37,11 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
     if (inActiveRun) {
       const confirmed = window.confirm(
         'Return to the main menu and start a new campaign? Your current progress is autosaved when browser storage is available.'
+      );
+      if (!confirmed) return;
+    } else if (showSetupStep) {
+      const confirmed = window.confirm(
+        'Return to the main menu? Your current party setup, including any edits, will be discarded.'
       );
       if (!confirmed) return;
     }
@@ -70,16 +75,6 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
             <button type="button" onClick={handleNewCampaign} className="site-nav-btn">
               New campaign
             </button>
-          )}
-          {!inActiveRun && (
-            <a
-              href="https://indigo.spot/politicalplayground"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="site-nav-btn hidden sm:inline-flex"
-            >
-              About
-            </a>
           )}
           <ThemeToggle compact={compact} />
         </nav>

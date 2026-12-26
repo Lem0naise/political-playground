@@ -107,6 +107,7 @@ export default function CampaignView() {
     setStageHighlightPartyKey(null);
     setStagePartyKey(String(candidateId));
     setStageMode('share');
+    document.getElementById('campaign-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleCallSnapElection = () => {
@@ -241,7 +242,7 @@ export default function CampaignView() {
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
           <NewsFeed
             onReviewMerger={() => setShowMergerDialog(true)}
-            onShowOnMap={handleShowOnMap}
+            onShowOnMap={districtMode ? handleShowOnMap : undefined}
           />
           {import.meta.env.DEV && <CampaignDebugMenu />}
         </div>

@@ -215,7 +215,7 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
     const rightOrder = useMemo(() => {
         const presentNames = new Set(displayTransfers.map(t => t.to === 'Abstain' ? 'Not Voting' : t.to));
         const finalParties = [...pollResults]
-            .sort((a, b) => b.percentage - a.percentage)
+            .sort((a, b) => b.percentage - a.percentage || a.candidate.id - b.candidate.id)
             .map(r => r.candidate.party);
 
         // Check if any transfers go TO Abstain (voters who stopped voting)

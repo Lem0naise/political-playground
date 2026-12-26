@@ -47,7 +47,7 @@ import {
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
-import { assignVoterDistricts } from '@/lib/gameEngine';
+import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
 import { availableElectionModes, getCountryDistricts, isDistrictMode } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
@@ -313,11 +313,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const { country: countryData, references: blocReferences } = refreshVoterBlocs(
         votingData, state.countryData, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, 1), state.blocReferences,
       );
+      // Launching a campaign from campaign phase with poll 0 is the start of a
+      // new term prepared by CONTINUE_CAMPAIGN. Preserve its elected baseline.
+      const continuingTerm = state.phase === 'campaign' && state.currentPoll === 0;
       const districtConfig = getCountryDistricts(state.country);
       const useDistricts = !presidential && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => candidate.scope?.length));
       if (useDistricts && districtConfig) {
-        assignVoterDistricts(state.country, countryData);
+        ensureVoterDistricts(state.country, countryData);
       }
       const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingData, countryData);
       for (const candidate of candidates) {
@@ -340,7 +343,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // Term 1 has no earlier election in the simulation; the opening poll's
       // allocation is the documented sitting-parliament baseline shown until
       // the player switches the Parliament graph to the live projection.
-      const sittingParliament = buildSittingParliament(
+      const firstTermSittingParliament = buildSittingParliament(
         state.electoralSystem?.mode, initialResultsWithSeats, initialDistrictResult,
         { term: 1, openingBaseline: true },
       );
@@ -385,8 +388,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
         pollingHistory: [initialPollingSnapshot],
         districtResults: initialDistrictResult,
-        previousElection: undefined,
-        sittingParliament: presidential ? undefined : sittingParliament,
+        previousElection: continuingTerm ? state.previousElection : undefined,
+        sittingParliament: presidential
+          ? undefined
+          : continuingTerm ? state.sittingParliament ?? firstTermSittingParliament : firstTermSittingParliament,
         presidential: undefined,
         campaignType: state.campaignType ?? 'parliamentary',
         electoralSystem: presidential ? { mode: 'national-pr' as const } : state.electoralSystem,
@@ -605,7 +610,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const turmoil = approvalAfterChoice === undefined
         ? { approval: undefined, governmentShockThisWeek }
         : applyGovernmentShock(approvalAfterChoice, shock, governmentShockThisWeek);
-      const emergency = state.currentPoll > 0 && state.currentPoll < getElectionWeek(state)
+      const emergency = !state.snapElection && state.currentPoll > 0 && state.currentPoll < getElectionWeek(state)
         && hasEmergencyLossOfConfidence(turmoil.approval, recordedGovernmentVoteShare(state, govParties));
       const isHeadResigning = resigned && govParties[0] === updatedPlayerCandidate.party;
       const snapElection = state.snapElection ?? (emergency ? scheduleConfidenceElection(state, state.currentPoll) : undefined)
@@ -613,8 +618,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           party: updatedPlayerCandidate.party,
           leader: state.playerCandidate.name,
         }, turmoil.approval) : undefined);
-      const caretaker = isHeadResigning && snapElection
-        ? enterCaretaker({ ...state, snapElection }, { week: state.currentPoll, reason: 'government-collapse' }) : undefined;
+      const caretaker = emergency || (isHeadResigning && snapElection)
+        ? enterCaretaker({ ...state, snapElection },
+          emergency ? { week: state.currentPoll, reason: 'confidence-lost' } : { week: state.currentPoll, reason: 'government-collapse' })
+        : undefined;
       const electionNews = caretaker ? governmentCollapseAnnouncement(caretaker) : snapElection && !state.snapElection
         ? snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks) : undefined;
       const pressure = govParties[0] && turmoil.approval !== undefined
@@ -682,13 +689,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       };
 
     case 'START_COALITION_FORMATION':
-      return state.phase === 'results' && !state.coalitionState ? startGovernmentFormation(state) : state;
+      return state.phase === 'results' && state.campaignType !== 'presidential' && !state.coalitionState
+        ? startGovernmentFormation(state) : state;
 
     case 'NEGOTIATE':
+      if (state.campaignType === 'presidential') return state;
       return advanceCoalition(state, action.payload.command, action.payload.now);
 
     case 'RESUME_CAMPAIGN': {
-      if (state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
+      if (state.campaignType === 'presidential' || state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete') return state;
       const coalition = state.coalitionState;
       const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
@@ -714,10 +723,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     }
 
     case 'CONTINUE_CAMPAIGN': {
-      if (state.phase !== 'results' && (
+      if (state.campaignType === 'presidential' || (state.phase !== 'results' && (
         state.phase !== 'coalition' || state.currentPoll < getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete'
-      )) return state;
+      ))) return state;
       // Determine the incumbent government: if coalition is complete, it's the coalition partners, otherwise the single winner
       let governmentParties: string[] = [];
       const isCoalition = state.coalitionState?.negotiationPhase === 'complete';

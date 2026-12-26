@@ -130,7 +130,7 @@ function dotAllocation(results: ResultRow[]) {
     return { ...entry, remainder: entry.raw - value };
   });
   let remaining = total - [...counts.values()].reduce((sum, count) => sum + count, 0);
-  for (const entry of [...floors].sort((a, b) => b.remainder - a.remainder)) {
+  for (const entry of [...floors].sort((a, b) => b.remainder - a.remainder || b.raw - a.raw || a.id - b.id)) {
     if (remaining <= 0) break;
     counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
     remaining -= 1;

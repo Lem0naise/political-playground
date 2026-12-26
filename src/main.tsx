@@ -6,6 +6,7 @@ import App from './App';
 import { initTheme } from './lib/theme';
 import './app/globals.css';
 import './app/site.css';
+import './app/paper-ui.css';
 
 initTheme();
 

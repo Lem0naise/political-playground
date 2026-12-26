@@ -436,18 +436,19 @@ html[data-theme='dark'] .desk-stage {
   width: 84px;
 }
 
-/* On wide screens let all party swatches wrap instead of hiding behind a scroll. */
-@media (min-width: 1024px) {
-  .desk-stage .atlas-legend-desk {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    row-gap: 4px;
-  }
+/* Keep the desk legend to one scrollable row so it covers as little of the map
+   as possible; important for tall maps like the Netherlands. */
+.desk-stage .atlas-legend-desk {
+  scrollbar-width: thin;
+}
 
-  .desk-stage .atlas-legend-desk-sw {
-    flex-wrap: wrap;
-    row-gap: 3px;
-  }
+.desk-stage .atlas-legend-desk::-webkit-scrollbar {
+  height: 4px;
+}
+
+.desk-stage .atlas-legend-desk::-webkit-scrollbar-thumb {
+  background: var(--hair-strong);
+  border-radius: 999px;
 }
 
 /* ---------- Presidential stage (national two-round contest) ---------- */
@@ -735,5 +736,30 @@ html[data-theme='dark'] .desk-stage {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Comfortable touch targets for the embedded stage on phones/tablets. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .desk-stage-chip,
+  .desk-stage-seg,
+  .desk-stage-party-chip {
+    min-height: 36px;
+    padding-block: 0.35rem;
+  }
+
+  .desk-stage .atlas-controls button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .desk-stage .atlas-desk-search-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .desk-stage-detail-close {
+    width: 36px;
+    height: 36px;
   }
 }

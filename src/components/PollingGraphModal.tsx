@@ -13,24 +13,31 @@ import GovernmentTimeline from './GovernmentTimeline';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useTheme } from '@/lib/theme';
+import '../app/paper-ui.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
 export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Government history' | 'Ideology map';
 const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Government history', 'Ideology map'];
-const control = 'rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-slate-100';
+const control = 'paper-control';
 const format = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
 
 function GraphDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const dialog = useDialogBehavior(onClose);
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3" onClick={onClose}>
-      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="polling-graph-title"
-        className="max-h-[95dvh] w-full max-w-6xl overflow-auto rounded-xl border border-slate-600 bg-slate-900 p-4 text-white sm:p-6"
-        onClick={event => event.stopPropagation()}>
-        <header className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="polling-graph-title" className="text-xl font-bold">Campaign graphs and history</h2>
-          <button type="button" className={control} onClick={onClose}>Close</button>
+    <div className="paper-modal-backdrop" onClick={onClose}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="polling-graph-title"
+        className="paper-modal paper-modal-graph"
+        onClick={event => event.stopPropagation()}
+      >
+        <header className="paper-modal-head">
+          <h2 id="polling-graph-title" className="paper-modal-title">Campaign graphs and history</h2>
+          <button type="button" className="paper-btn-secondary" onClick={onClose}>Close</button>
         </header>
         {children}
       </div>
@@ -77,6 +84,8 @@ export default function PollingGraphModal({ open, ...props }: GraphProps & { ope
 }
 
 function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const [view, setView] = useState(initialView);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
@@ -260,7 +269,13 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
             ? 'Each dot represents one seat in the chamber. This is the parliament elected at the previous election.'
             : 'Showing the latest poll projection; no earlier parliament snapshot is recorded for this save.';
   const governmentVoteLabel = districtMode ? 'Governing-party seat share' : 'Governing-party vote share';
-  const governmentVoteColour = '#7dd3fc';
+  const governmentVoteColour = isDark ? '#7dd3fc' : '#1d4ed8';
+  const approvalColour = isDark ? '#fcd34d' : '#b45309';
+  const blocColour = isDark ? '#86efac' : '#15803d';
+  const axisColour = isDark ? '#cbd5e1' : '#3e4852';
+  const gridColour = isDark ? '#334155' : 'rgba(28, 32, 37, 0.13)';
+  const electionRuleColour = isDark ? '#fbbf24' : '#b45309';
+  const changeRuleColour = isDark ? '#94a3b8' : '#64748b';
   function governmentSegment(colour: string, trackLead = false): NonNullable<ChartDataset<'line'>['segment']> {
     return { borderColor: ({ p0DataIndex, p1DataIndex }) => {
       const from = weeks[p0DataIndex].week;
@@ -277,14 +292,14 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   }
 
   const datasets = government ? [
-    { ...series('Public approval', '#fcd34d', poll => poll.approval ?? null), segment: governmentSegment('#fcd34d', true) },
+    { ...series('Public approval', approvalColour, poll => poll.approval ?? null), segment: governmentSegment(approvalColour, true) },
     {
       ...series(governmentVoteLabel, governmentVoteColour, poll => poll.governmentVoteShare ?? null, true),
       segment: governmentSegment(governmentVoteColour),
     },
   ] satisfies ChartDataset<'line', (number | null)[]>[] : partyControls ? visibleParties.map(party => series(party, partyColor(party), poll =>
     view === 'Party polling' ? poll.percentages[party] ?? null : blocAt(poll.week)?.percentages[party] ?? null))
-    : [series(blocMetric === 'electorate' ? 'Share of electorate' : 'Bloc turnout', '#86efac', poll => {
+    : [series(blocMetric === 'electorate' ? 'Share of electorate' : 'Bloc turnout', blocColour, poll => {
       const bloc = blocAt(poll.week);
       return bloc ? (blocMetric === 'electorate' ? bloc.weight : bloc.turnout) * 100 : null;
     })];
@@ -294,9 +309,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : undefined,
     interaction: { mode: 'index', intersect: false },
     scales: {
-      x: { title: { display: true, text: 'Campaign date', color: '#cbd5e1' }, ticks: { color: '#cbd5e1' } },
+      x: { title: { display: true, text: 'Campaign date', color: axisColour }, ticks: { color: axisColour }, grid: { color: gridColour } },
       y: { min: 0, max: view === 'Party polling' ? Math.min(100, Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10)) : 100,
-        ticks: { color: '#cbd5e1', callback: value => `${value}%` }, grid: { color: '#334155' } },
+        ticks: { color: axisColour, callback: value => `${value}%` }, grid: { color: gridColour } },
     },
     plugins: { legend: { display: false }, tooltip: { callbacks: {
       title: items => labelAt(weeks[items[0]?.dataIndex]?.week) ?? '',
@@ -311,57 +326,60 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
 
   return (
     <GraphDialog onClose={onClose}>
-      <div className="flex flex-wrap justify-between gap-3">
-        <div role="group" aria-label="Graph view" className="flex flex-wrap gap-2">
+      <div className="graph-toolbar">
+        <div role="group" aria-label="Graph view" className="graph-tabs">
           {VIEWS.map(option => <button type="button" key={option} aria-pressed={view === option}
-            className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
+            className={control}
             onClick={() => setView(option)}>{option === 'Government history' ? historyLabel : option}</button>)}
         </div>
-        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && <label className="text-sm">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
+        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && <label className="graph-label">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
           <option value="1">Current term</option><option value="recent">Last 12 weeks</option>
           {Array.from({ length: availableTerms - 1 }, (_, index) => index + 2).map(count =>
             <option key={count} value={count}>Last {count} terms</option>)}
         </select></label>}
       </div>
-      {view === 'Government history' ? <GovernmentTimeline state={state} />
-        : view === 'Ideology map' ? <IdeologyScatterPlot candidates={candidates} className="mt-4" reference={analysedBloc && analysedValues ? {
+      {view === 'Government history' ? <div className="site-ink-plate paper-graph-plate"><GovernmentTimeline state={state} /></div>
+        : view === 'Ideology map' ? <div className="site-ink-plate paper-graph-plate"><IdeologyScatterPlot candidates={candidates} reference={analysedBloc && analysedValues ? {
           label: analysedBloc.blocName,
           values: VALUES.map(key => analysedValues[key]),
-        } : undefined} />
+        } : undefined} /></div>
         : view === 'Parliament' ? <>
-          <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-            <p className="max-w-2xl text-sm text-slate-300">{parliamentDescription}</p>
-            <div role="group" aria-label="Parliament shown" className="flex flex-wrap gap-2">
-              <button type="button" aria-pressed={parliamentView === 'existing'}
-                className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
-                onClick={() => setParliamentView('existing')}>Existing parliament</button>
-              <button type="button" aria-pressed={parliamentView === 'today'}
-                className={`${control} aria-pressed:border-yellow-300 aria-pressed:text-yellow-200`}
-                onClick={() => setParliamentView('today')}>Parliament if election held today</button>
-            </div>
+          <div className="graph-toolbar graph-toolbar-top">
+            <p className="graph-text">{parliamentDescription}</p>
+            {!electionSettled && (
+              <div role="group" aria-label="Parliament shown" className="graph-tabs">
+                <button type="button" aria-pressed={parliamentView === 'existing'}
+                  className={control}
+                  onClick={() => setParliamentView('existing')}>Existing parliament</button>
+                <button type="button" aria-pressed={parliamentView === 'today'}
+                  className={control}
+                  onClick={() => setParliamentView('today')}>Parliament if election held today</button>
+              </div>
+            )}
           </div>
-          {displayedParliament.length ? <div className="mt-4"><ParliamentChart results={displayedParliament} playerResult={displayedPlayerResult}
-            incumbentGovernment={state.incumbentGovernment} showLegend /></div>
-            : <p className="my-10 text-center text-slate-300" role="status">No polling results yet.</p>}
+          {displayedParliament.length
+            ? <div className="site-ink-plate paper-plate"><ParliamentChart results={displayedParliament} playerResult={displayedPlayerResult}
+              incumbentGovernment={state.incumbentGovernment} showLegend /></div>
+            : <p className="graph-empty" role="status">No polling results yet.</p>}
         </> : <>
       {view === 'Voter blocs' && blocs.size > 0 && (
-        <div className="mt-3 flex flex-wrap gap-3">
-          <label className="text-sm">Bloc <select className={control} value={blocId} onChange={event => setBlocSelection(event.target.value)}>
+        <div className="graph-filter-row">
+          <label className="graph-label">Bloc <select className={control} value={blocId} onChange={event => setBlocSelection(event.target.value)}>
             {[...blocs].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select></label>
-          <label className="text-sm">Measure <select className={control} value={blocMetric} onChange={event => setBlocMetric(event.target.value as typeof blocMetric)}>
+          <label className="graph-label">Measure <select className={control} value={blocMetric} onChange={event => setBlocMetric(event.target.value as typeof blocMetric)}>
             <option value="electorate">Share of electorate</option><option value="turnout">Bloc turnout</option><option value="support">Party support</option>
           </select></label>
         </div>
       )}
-      <p className="mt-3 text-sm text-slate-300">
+      <p className="graph-text graph-intro">
         {government ? (districtMode ? 'Public approval and governing parties’ share of seats. Seat share breaks when the governing parties change. Approval breaks when a new government takes office.' : 'Public approval and governing parties’ share of votes cast. Vote share breaks when the governing parties change. Approval breaks when a new government takes office.')
           : view === 'Party polling' ? 'Share of votes cast'
             : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
               : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}
       </p>
       {values.length ? (
-        <div className="relative mt-2 h-[42dvh] min-h-48">
+        <div className="graph-canvas">
           <Line key={`${view}:${range}`} data={{ labels: weeks.map(poll => labelAt(poll.week)), datasets }} options={options} aria-label={`${view} by week`}
             plugins={[{ id: 'governmentMilestones', beforeDatasetsDraw(chart) {
               const { ctx, chartArea, scales } = chart;
@@ -371,7 +389,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
                 const change = (showTimeline || government) && isGovernmentChange(poll);
                 if (!election && !change && !poll.playerPartyChange && !(government && poll.governmentEvents?.length)) return;
                 const x = scales.x.getPixelForValue(index);
-                ctx.strokeStyle = election ? '#fbbf24' : '#94a3b8';
+                ctx.strokeStyle = election ? electionRuleColour : changeRuleColour;
                 ctx.setLineDash(election ? [] : [3, 5]);
                 ctx.beginPath();
                 ctx.moveTo(x, chartArea.top);
@@ -381,26 +399,26 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
               ctx.restore();
             } }]} />
         </div>
-      ) : <p className="my-10 text-center text-slate-300" role="status">
+      ) : <p className="graph-empty" role="status">
         {partyControls && !visibleParties.length ? 'Select a party to show its polling.' : 'No data recorded for this view in the selected weeks.'}
       </p>}
       {partyControls ? (
-        <div className="mt-3 flex max-h-28 flex-wrap gap-2 overflow-auto" role="group" aria-label="Visible parties">
-          <button type="button" className={`${control} aria-pressed:border-slate-200`} aria-pressed={allSelected}
+        <div className="graph-party-list" role="group" aria-label="Visible parties">
+          <button type="button" className={control} aria-pressed={allSelected}
             onClick={() => setPartySelection(allSelected ? [] : null)}>All parties</button>
-          {orderedParties.map(party => <button type="button" key={party} className={`${control} aria-pressed:border-slate-200`}
+          {orderedParties.map(party => <button type="button" key={party} className={control}
             aria-pressed={visibleParties.includes(party)} onClick={() => setPartySelection(
               visibleParties.includes(party) ? visibleParties.filter(name => name !== party) : [...visibleParties, party],
-            )}><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partyColor(party) }} />{party}</button>)}
+            )}><span className="graph-swatch" style={{ backgroundColor: partyColor(party) }} aria-hidden="true" />{party}</button>)}
         </div>
-      ) : <ul className="mt-3 flex flex-wrap gap-4 text-sm text-slate-300">
-        {datasets.map(dataset => <li key={dataset.label}><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: dataset.borderColor }} />{dataset.label}</li>)}
+      ) : <ul className="graph-key-list">
+        {datasets.map(dataset => <li key={dataset.label}><span className="graph-swatch" style={{ backgroundColor: dataset.borderColor }} aria-hidden="true" />{dataset.label}</li>)}
       </ul>}
-      {showTimeline && <p className="mt-3 text-xs text-slate-300"><span className="text-amber-300">Solid gold</span> · Election
-        <span className="ml-4">Dashed grey · Government, leadership or party change</span></p>}
-      {markers.length > 0 && <details className="mt-4 border-t border-slate-700 pt-3">
-        <summary className="cursor-pointer text-sm font-semibold">Campaign milestones</summary>
-        <ul className="mt-1 max-h-24 overflow-auto text-sm text-slate-300">
+      {showTimeline && <p className="graph-footnote"><span className="graph-rule-election">Solid gold</span> · Election
+        <span className="graph-rule-change">Dashed grey · Government, leadership or party change</span></p>}
+      {markers.length > 0 && <details className="paper-disclosure graph-milestones">
+        <summary>Campaign milestones</summary>
+        <ul className="graph-milestone-list">
           {markers.map(({ week, event }) => <li key={`${week}:${event}`}>{labelAt(week)} · {event}</li>)}
         </ul>
       </details>}

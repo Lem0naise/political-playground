@@ -85,6 +85,7 @@ export function startGovernmentFormation(state: GameState): GameState {
 }
 
 export function restoreCoalitionState(state: GameState): GameState {
+  if (state.campaignType === 'presidential') return state;
   const legacyOpening = state.phase === 'campaign' && state.currentPoll === 2 && !state.incumbentGovernment?.length
     && (state.pendingEventContext?.source === 'formation' || state.pendingPlayerEvent?.choices.some(choice =>
       choice.internalAction?.type === 'START_COALITION' || choice.internalAction?.type === 'AUTO_FORM_GOVERNMENT'));

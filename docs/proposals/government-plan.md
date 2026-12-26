@@ -1,8 +1,8 @@
 # Government vs Opposition — Implementation Plan: Approval → Turnout, Role-Tagged Events
 
-**Status:** proposed, not yet implemented. Written before the v4.0.0 simulation overhaul; symbols/paths below were re-anchored but re-check them against the code before starting.
+**Status:** historical design note from before the v4.x simulation overhaul, kept for rationale; current code has since moved on and now also includes district/FPTP systems. Re-check symbols and paths against the code before acting on anything here.
 **Supersedes:** the earlier, larger proposal (weekly action economy, portfolios, role-based vote utility). That version was cut for scope and pacing — see "Out of scope".
-**Not applicable:** this checkout has no FPTP/constituency/procedural-map system. All FPTP/procedural-map assumptions from the original draft have been removed.
+**Note:** when this plan was written the checkout had no FPTP/constituency/procedural-map system; district FPTP and proportional systems are now implemented separately (see `docs/district-elections.md`).
 
 **Core principle:** approval does **not** change minds, it changes **who shows up**. That keeps the mechanic legible ("my voters stayed home") and keeps the game from turning into a stat-management screen.
 

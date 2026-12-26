@@ -737,9 +737,9 @@
 
   /*
    * Ink plate: intentional dark inset surface for legacy dark-only components
-   * (PollResults, PartyEditor, PartySelection, PartyMerging, LocalElectionsPanel,
-   * ideology badges, DistrictMap preview) so they retain >=4.5:1 contrast when
-   * mounted inside the light editorial shell.
+   * (PartyEditor, PartySelection, PartyMerging, ideology badges, DistrictMap
+   * preview, CabinetView and the graph components) so they retain >=4.5:1
+   * contrast when mounted inside the light editorial shell.
    */
   .site-ink-plate {
     background-color: var(--site-plate-bg);

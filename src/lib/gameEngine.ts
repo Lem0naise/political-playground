@@ -1822,7 +1822,9 @@ export function conductPoll(
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
     const districtId = VOTER_DISTRICTS?.[voterIndex];
     const allowed = allowedByDistrict && districtId ? allowedByDistrict.get(districtId) : undefined;
-    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
+    // A mock poll (including a presidential runoff) is a fresh ballot: do not
+    // apply first-round loyalty or attachments to one finalist's supporters.
+    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, !isMock && pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
     if (openingIssues) openingIssues[voterIndex] = issue;
 
     // Track bloc membership regardless of vote

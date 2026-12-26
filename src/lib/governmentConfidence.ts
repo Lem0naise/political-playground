@@ -68,6 +68,7 @@ export function scheduleConfidenceElection(state: GameState, week: number) {
 
 /** Repair pre-collapse saves that still have a cabinet on paper or have lost it mid-term. */
 export function recoverCaretaker(state: GameState): GameState {
+  if (state.campaignType === 'presidential') return state;
   if (state.phase !== 'campaign' || state.currentPoll < 2 || state.currentPoll >= getElectionWeek(state) || state.governmentCollapse) return state;
   const government = getGovernmentParties(state);
   const formerLead = state.incumbentGovernment?.[0];
@@ -75,8 +76,7 @@ export function recoverCaretaker(state: GameState): GameState {
     : government.length === 0 && (state.currentPoll > 2 || !!state.weeksInGovernment);
   if (lostCabinet) return enterCaretaker(state, { week: state.currentPoll, reason: 'government-collapse' });
   if (!state.snapElection && hasEmergencyLossOfConfidence(state.governmentApproval, recordedGovernmentVoteShare(state, government))) {
-    const snapElection = scheduleConfidenceElection(state, state.currentPoll);
-    if (snapElection) return { ...state, snapElection, lowConfidencePolls: 0 };
+    return enterCaretaker(state, { week: state.currentPoll, reason: 'confidence-lost' });
   }
   return state;
 }

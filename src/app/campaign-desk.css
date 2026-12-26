@@ -136,26 +136,20 @@
   }
 }
 
-/* Also tolerate CampaignView placing .desk-news / .desk-stage directly in .desk. */
+/* Desktop: keep the projection stage and campaign tabs in view while the
+   news rail scrolls. The column itself scrolls when it is taller than the
+   viewport, so the tabs and sidebar never get pushed off-screen. */
 @media (min-width: 1024px) {
-  .desk:has(> .desk-news) {
-    display: grid;
-    grid-template-columns: minmax(340px, 44%) minmax(0, 1fr);
-    column-gap: 1.25rem;
-    align-items: start;
-  }
-
-  .desk:has(> .desk-news) > .desk-strip-wrap,
-  .desk:has(> .desk-news) > .desk-notice {
-    grid-column: 1 / -1;
-  }
-
-  .desk:has(> .desk-news) > .desk-stage,
-  .desk:has(> .desk-news) > .desk-stage-column {
+  .desk-grid > .desk-stage-column {
     position: sticky;
     top: 7.25rem;
     align-self: start;
-    min-width: 0;
+    max-height: calc(100svh - 7.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--site-border-strong, rgba(28, 32, 37, 0.28)) transparent;
+    padding-right: 2px;
   }
 }
 
@@ -178,18 +172,6 @@
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .desk-grid > .desk-stage {
-    position: sticky;
-    top: 7.25rem;
-    align-self: start;
-  }
-
-  .desk-stage-column > .desk-stage {
-    position: static;
-  }
 }
 
 /* Compact campaign status strip between the projection stage and tabs. */
@@ -654,7 +636,7 @@
   align-items: center;
   border-radius: 0.2rem;
   padding: 0.08rem 0.36rem;
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   line-height: 1.35;
@@ -862,11 +844,12 @@
   background-color: transparent;
   color: var(--desk-accent-ink);
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.4;
+  min-height: 2rem;
   cursor: pointer;
 }
 
@@ -1248,5 +1231,26 @@
   .desk-cta:hover:not(:disabled),
   .desk-choice:hover .desk-choice-arrow {
     transform: none;
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .desk-map-btn {
+    min-height: 2rem;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  .desk-wire-toggle {
+    min-height: 2rem;
+    padding: 0.3rem 0.4rem;
+  }
+}
+
+@media (max-width: 639px) {
+  /* The brand returns to the main menu; hide the duplicate nav button so the
+     brand name and theme toggle fit without truncation on narrow phones. */
+  .site-nav .site-nav-btn {
+    display: none;
   }
 }

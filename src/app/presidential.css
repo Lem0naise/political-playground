@@ -19,7 +19,8 @@
   --pres-reveal-flash: rgba(255, 255, 255, 0.95);
 
   min-height: 80vh;
-  padding: 1.25rem 0.85rem 2.5rem;
+  /* Reserve the top-right corner for the floating theme toggle. */
+  padding: 3.25rem 0.85rem 2.5rem;
   background: var(--pres-paper);
   color: var(--pres-ink);
   font-family: 'Outfit', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;

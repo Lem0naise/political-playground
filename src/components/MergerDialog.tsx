@@ -9,10 +9,11 @@ import { formatCabinetPosition, getHeadOfGovernmentTitle } from '@/lib/officeTit
 import { campaignMergerNameSuggestions, mergerNameError, mergerOfferParties, mergerPartners, mergerTerms } from '@/lib/playerPartyPolitics';
 import { VALUES } from '@/types/game';
 import MergerNameSuggestions from './MergerNameSuggestions';
+import '../app/paper-ui.css';
 
 function CampaignMergerSuggestions({ generate, onSelect }: { generate: () => string[]; onSelect: (name: string) => void }) {
   const [suggestions, setSuggestions] = useState(generate);
-  return <MergerNameSuggestions suggestions={suggestions} onSelect={onSelect} onRefresh={() => setSuggestions(generate())} />;
+  return <MergerNameSuggestions tone="paper" suggestions={suggestions} onSelect={onSelect} onRefresh={() => setSuggestions(generate())} />;
 }
 
 export default function MergerDialog({ onClose }: { onClose: () => void }) {
@@ -47,39 +48,53 @@ export default function MergerDialog({ onClose }: { onClose: () => void }) {
   }).sort((a, b) => b.difference - a.difference).slice(0, 4);
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3" onClick={onClose}>
-      <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="merger-dialog-title"
+    <div className="paper-modal-backdrop" onClick={onClose}>
+      <section
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="merger-dialog-title"
         onClick={event => event.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-lg overflow-auto rounded-xl border border-slate-600 bg-slate-900 p-4 text-white sm:p-6">
-        <h2 id="merger-dialog-title" className="text-xl font-bold">{incoming ? 'Review merger offer' : offer ? 'Merger talks' : 'Explore a merger'}</h2>
+        className="paper-modal paper-modal-offer"
+      >
+        <h2 id="merger-dialog-title" className="paper-modal-title">
+          {incoming ? 'Review merger offer' : offer ? 'Merger talks' : 'Explore a merger'}
+        </h2>
         {!offer && partners.length > 0 && (
           <label className="mt-4 block text-sm font-semibold">
             Partner
-            <select value={selected ?? ''} onChange={event => { setSelected(Number(event.target.value)); setDraftName(undefined); }}
-              className="mt-1 block w-full rounded border border-slate-600 bg-slate-800 p-2">
+            <select
+              value={selected ?? ''}
+              onChange={event => { setSelected(Number(event.target.value)); setDraftName(undefined); }}
+              className="site-input mt-1 block"
+            >
               <option value="" disabled>Select a party</option>
               {partners.map(({ partner }) => <option key={partner.id} value={partner.id}>{partner.party}</option>)}
             </select>
           </label>
         )}
-        {!offer && !partners.length && <p className="mt-3 text-sm text-slate-300">No parties are available for merger talks this week.</p>}
+        {!offer && !partners.length && (
+          <p className="paper-modal-text mt-3">No parties are available for merger talks this week.</p>
+        )}
         {terms && player && partner && (
-          <div className="mt-4 space-y-2 rounded-lg border border-slate-600 bg-slate-800 p-3 text-sm text-slate-200">
-            {!canChooseName && <h3 className="text-base font-semibold text-white">{terms.name}</h3>}
+          <div className="paper-stat-box mt-3 space-y-2">
+            {!canChooseName && <h3 className="text-base font-semibold text-[var(--site-ink)]">{terms.name}</h3>}
             <p>{player.party} and {partner.party} would stand as one party under {player.name}.</p>
-            <div>{getIdeologyProfile(terms.platform, 'inline')}</div>
+            <div className="site-ink-plate paper-ideology-plate">
+              {getIdeologyProfile(terms.platform, 'inline')}
+            </div>
             {changes.length > 0 && (
-              <ul className="space-y-1 text-slate-300">
+              <ul className="space-y-1">
                 {changes.map(({ label, before, after }) =>
                   <li key={label}>{label} <span className="ml-1">{before} → {after}</span></li>)}
               </ul>
             )}
             {inGovernment && (
-              <p className="border-t border-slate-600 pt-2">
+              <p className="border-t border-[var(--site-border)] pt-2">
                 The combined party keeps both parties’ ministries. {deputyLeaves
                   ? `The ${deputyTitle} post becomes vacant.`
                   : deputyChanges ? `${player.name} becomes ${deputyTitle}.`
-                  : `The ${getHeadOfGovernmentTitle(state.countryData)} stays in office.`}
+                    : `The ${getHeadOfGovernmentTitle(state.countryData)} stays in office.`}
               </p>
             )}
           </div>
@@ -88,36 +103,39 @@ export default function MergerDialog({ onClose }: { onClose: () => void }) {
           <div className="mt-4">
             <label className="block text-sm font-semibold">
               Merged party name
-              <input value={name} onChange={event => setDraftName(event.target.value)}
-                aria-invalid={!!nameError} aria-describedby={nameError ? 'merger-name-error' : undefined}
-                className="setup-input mt-1 block" />
+              <input
+                value={name}
+                onChange={event => setDraftName(event.target.value)}
+                aria-invalid={!!nameError}
+                aria-describedby={nameError ? 'merger-name-error' : undefined}
+                className="site-input mt-1 block"
+              />
             </label>
-            {nameError && <p id="merger-name-error" className="mt-1 text-sm text-amber-300">{nameError}</p>}
-            <button type="button" className="setup-secondary mt-3 text-sm" onClick={() => setDraftName(player.party)}>
+            {nameError && <p id="merger-name-error" className="paper-warning mt-1">{nameError}</p>}
+            <button type="button" className="paper-btn-secondary mt-3" onClick={() => setDraftName(player.party)}>
               Keep {player.party}
             </button>
             <CampaignMergerSuggestions key={partner.id} onSelect={setDraftName}
               generate={() => campaignMergerNameSuggestions(state, player, partner, terms.platform)} />
           </div>
         )}
-        {offer && !partner && <p className="mt-3 text-sm text-slate-300">The proposed partner is no longer available.</p>}
-        <p className="mt-3 text-sm text-slate-300">
+        {offer && !partner && <p className="paper-modal-text mt-3">The proposed partner is no longer available.</p>}
+        <p className="paper-modal-text mt-3">
           {incoming ? `Offer open until ${campaignDate(offer.expires)}.`
             : offer?.stage === 'agreed' ? 'The parties will merge at the next poll.'
-            : offer ? null
-            : partners.length > 0 ? null : null}
+              : offer ? null
+                : partners.length > 0 ? null : null}
         </p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" className="campaign-secondary" onClick={onClose}>Close</button>
+        <div className="paper-modal-actions">
+          <button type="button" className="paper-btn-secondary" onClick={onClose}>Close</button>
           {offer && (incoming || offer.stage === 'requested') && (
-            <button type="button" className="campaign-secondary" onClick={() => {
+            <button type="button" className="paper-btn-secondary" onClick={() => {
               actions.negotiateMerger({ type: incoming ? 'decline' : 'withdraw', partnerId: offer.partnerId, week: offer.week });
               onClose();
             }}>{incoming ? 'Decline' : 'Withdraw proposal'}</button>
           )}
           {canChooseName && partner && terms && (
-            <button type="button" disabled={!!nameError}
-              className="rounded-md bg-yellow-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-yellow-200 disabled:opacity-50"
+            <button type="button" disabled={!!nameError} className="paper-btn-primary"
               onClick={() => {
                 if (actions.negotiateMerger(incoming
                   ? { type: 'accept', partnerId: offer.partnerId, week: offer.week, name }

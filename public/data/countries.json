@@ -2670,7 +2670,7 @@
     "blocs": [
       {
         "id": "metropolitan_liberals",
-        "weight": 0.28,
+        "weight": 0.25,
         "variance": 25,
         "center": {
           "prog_cons": -75,
@@ -2689,7 +2689,7 @@
       },
       {
         "id": "polder_conservatives",
-        "weight": 0.24,
+        "weight": 0.21,
         "variance": 22,
         "center": {
           "prog_cons": 85,
@@ -2708,7 +2708,7 @@
       },
       {
         "id": "green_left_socialists",
-        "weight": 0.2,
+        "weight": 0.19,
         "variance": 30,
         "center": {
           "prog_cons": -55,
@@ -2727,7 +2727,7 @@
       },
       {
         "id": "agrarian_populists",
-        "weight": 0.15,
+        "weight": 0.12,
         "variance": 28,
         "center": {
           "prog_cons": 40,
@@ -2746,7 +2746,7 @@
       },
       {
         "id": "moderate_centrists",
-        "weight": 0.13,
+        "weight": 0.09,
         "variance": 35,
         "center": {
           "prog_cons": -10,
@@ -2761,6 +2761,25 @@
           "soc_cap": 1.5,
           "auth_ana": 1.3,
           "env_eco": 0.7
+        }
+      },
+      {
+        "id": "liberal_conservatives",
+        "weight": 0.14,
+        "variance": 24,
+        "center": {
+          "prog_cons": 55,
+          "nat_glob": -5,
+          "env_eco": 30,
+          "soc_cap": 65,
+          "pac_mil": 30,
+          "auth_ana": -5,
+          "rel_sec": 25
+        },
+        "salience": {
+          "soc_cap": 1.7,
+          "prog_cons": 1.4,
+          "env_eco": 0.9
         }
       }
     ],

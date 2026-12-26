@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   clamp,
   leadStatText,
@@ -11,7 +11,7 @@ import {
 } from '@/lib/resultsAtlas';
 
 const BACK_LABELS: Record<AtlasTab, string> = {
-  map: 'Back to map controls',
+  map: 'Back to map',
   results: 'Back to results',
   coalition: 'Back to coalition',
   blocs: 'Back to voter blocs',
@@ -44,7 +44,9 @@ export function DistrictDetailBody({
   const sub = [
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
-    !isFptp && unit.groupName && unit.groupName !== unit.name ? `${unit.groupName} region` : '',
+    !isFptp && unit.groupName && unit.groupName !== unit.name
+      ? model.nationalList ? `${unit.groupName} national list` : `${unit.groupName} region`
+      : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -68,6 +70,10 @@ export function DistrictDetailBody({
         .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
     : [];
   const prTotalSeats = prSeatsSorted.reduce((sum, [, seats]) => sum + seats, 0);
+  const nationalSeatLeader = model.nationalList && prSeatsSorted.length > 0
+    ? partyMap.get(prSeatsSorted[0][0])
+    : undefined;
+  const prHeadline = model.nationalList ? nationalSeatLeader ?? winner : winner;
 
   const adjustedRows = isFptp
     ? unit.order.flatMap(id => {
@@ -114,23 +120,25 @@ export function DistrictDetailBody({
         </>
       ) : (
         <>
-          {winner && prTotalSeats > 0 && (
+          {prHeadline && prTotalSeats > 0 && (
             <p className="atlas-dc-result">
-              <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
-              {isProjected
-                ? `${prTotalSeats} seats projected across ${unit.groupName ?? unit.name}. ${winner.party} currently leads.`
-                : `${prTotalSeats} seats shared across ${unit.groupName ?? unit.name}. ${winner.party} won the most.`}
-              {winner.isPlayer && (
-                <>
-                  {' '}
-                  <span className="atlas-you">Your party</span>
-                </>
-              )}
+              <i className="atlas-dc-dot" style={{ backgroundColor: prHeadline.colour }} aria-hidden="true" />
+              {model.nationalList
+                ? isProjected
+                  ? `National projection: ${prTotalSeats} seats are shared on one list across ${model.config.districts.length} ${model.unitWords.district.many}. ${prHeadline.party} currently leads.`
+                  : `${prTotalSeats} seats were shared on one national list across ${model.config.districts.length} ${model.unitWords.district.many}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won the most.`
+                : isProjected
+                  ? `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} projected across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} currently leads.`
+                  : `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} shared across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won ${prTotalSeats === 1 ? 'the seat' : 'the most'}.`}
             </p>
           )}
           {prSeatsSorted.length > 0 && (
             <>
-              <h3 className="atlas-dc-list-title">{isProjected ? 'Projected regional seats' : 'Regional seats'}</h3>
+              <h3 className="atlas-dc-list-title">
+                {model.nationalList
+                  ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
+                  : isProjected ? 'Projected seats' : 'Seats'}
+              </h3>
               <ul className="atlas-dc-votes">
                 {prSeatsSorted.map(([id, seats]) => {
                   const p = partyMap.get(id);
@@ -386,12 +394,32 @@ export default function AtlasDetailPanel({
   onClose,
 }: AtlasDetailPanelProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const [compact, setCompact] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
 
   useEffect(() => {
-    if (focusHeadingToken > 0) {
-      titleRef.current?.focus({ preventScroll: true });
-    }
-  }, [focusHeadingToken, unit.id]);
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const sync = () => setCompact(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Remember the invoking control so closing returns keyboard focus there.
+  useEffect(() => {
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    return () => {
+      const target = returnFocusRef.current;
+      if (target?.isConnected) target.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (focusHeadingToken > 0 || compact) titleRef.current?.focus({ preventScroll: true });
+  }, [focusHeadingToken, unit.id, compact]);
 
   // Lock page scroll on mobile while the bottom sheet is open.
   useEffect(() => {
@@ -405,10 +433,49 @@ export default function AtlasDetailPanel({
     };
   }, []);
 
+  const handlePanelKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (!compact || event.key !== 'Tab') return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const focusable = Array.from(panel.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+    )).filter(element => element.getClientRects().length > 0);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (event.shiftKey) {
+      if (active === first || !panel.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !panel.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
     <>
       <div className="atlas-backdrop" onClick={onClose} aria-hidden="true" />
-      <section className="atlas-detail-card" aria-labelledby="atlas-dc-title">
+      <section
+        ref={panelRef}
+        className="atlas-detail-card"
+        role="dialog"
+        aria-modal={compact ? true : undefined}
+        aria-labelledby="atlas-dc-title"
+        tabIndex={-1}
+        onKeyDown={handlePanelKeyDown}
+      >
         <button type="button" className="atlas-dc-back" onClick={onClose}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M14 6l-6 6 6 6" />

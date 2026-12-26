@@ -12,6 +12,8 @@ import { getElectionWeek } from '@/lib/snapElection';
 import { MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionState, type PollResult } from '@/types/game';
 import { isDistrictMode } from '@/lib/districts';
 import { mandateScores } from '@/lib/electoralSystems';
+import CabinetView from './CabinetView';
+import '../app/paper-ui.css';
 
 function coalitionSeatInfo(coalition: CoalitionState, pollResults: PollResult[]) {
   const total = pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
@@ -19,12 +21,6 @@ function coalitionSeatInfo(coalition: CoalitionState, pollResults: PollResult[])
     sum + (pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0), 0);
   return { total, won };
 }
-import CabinetView from './CabinetView';
-
-const panel = 'campaign-board rounded-xl p-4 sm:p-5';
-const button = 'rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50';
-const primary = `${button} bg-yellow-400 text-slate-950 hover:bg-yellow-300`;
-const secondary = `${button} border border-slate-600 bg-slate-700 text-slate-100 hover:bg-slate-600`;
 
 function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionState; pollResults: PollResult[] }) {
   const percentages = Object.fromEntries(pollResults.map(result => [result.candidate.party, result.percentage]));
@@ -32,35 +28,40 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
   const mandate = mandateScores(pollResults);
   const ideology = calculateWeightedIdeology(coalition.coalitionPartners, percentages);
   const current = coalition.currentCoalitionPercentage;
-  const majorityGap = (MAJORITY_THRESHOLD + 0.1 - current).toFixed(1);
+  const majorityGap = Math.max(0, MAJORITY_THRESHOLD + 0.05 - current).toFixed(1);
   const seats = coalitionSeatInfo(coalition, pollResults);
   const majoritySeats = Math.floor(seats.total / 2) + 1;
   const seatsNeeded = Math.max(0, majoritySeats - seats.won);
   return (
-    <section className={panel}>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-sm font-medium text-slate-300">Current Coalition {districtMode ? 'Seats' : 'Strength'}</h2>
-          <strong className="text-3xl font-bold tabular-nums text-white">
-            {districtMode ? <>{seats.won} <span className="text-lg font-medium text-slate-400">/ {seats.total} seats</span></> : `${current.toFixed(1)}%`}
+    <section className="site-card paper-section" aria-label="Coalition strength">
+      <div className="coalition-strength-head">
+        <div>
+          <h2 className="paper-kicker">Current coalition {districtMode ? 'seats' : 'strength'}</h2>
+          <strong className="coalition-strength-value">
+            {districtMode
+              ? <>{seats.won} <span>/ {seats.total} seats</span></>
+              : `${current.toFixed(1)}%`}
           </strong>
         </div>
-        <p className="text-sm text-slate-300">{current > MAJORITY_THRESHOLD ? 'Majority secured'
-          : coalition.minorityMandate ? 'Minority government permitted'
-            : districtMode ? `${seatsNeeded} more ${seatsNeeded === 1 ? 'seat' : 'seats'} needed for a majority`
-              : `${majorityGap} percentage points needed for 50.1% of votes`}</p>
+        <p className="site-ink-secondary text-sm">
+          {current > MAJORITY_THRESHOLD ? 'Majority secured'
+            : coalition.minorityMandate ? 'Minority government permitted'
+              : districtMode ? `${seatsNeeded} more ${seatsNeeded === 1 ? 'seat' : 'seats'} needed for a majority`
+                : `${majorityGap} percentage points needed to pass 50% of votes`}
+        </p>
       </div>
-      <div className="relative flex h-2.5 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
+      <div className="coalition-meter" aria-hidden="true">
         {coalition.coalitionPartners.map(party => (
           <div key={party.id} style={{ width: `${mandate[party.party] ?? 0}%`, backgroundColor: party.colour }} />
         ))}
-        <div className="absolute inset-y-0 left-1/2 w-px bg-white" />
+        <div className="coalition-meter-mid" />
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
+      <div className="coalition-legend">
         {coalition.coalitionPartners.map(party => {
           const partySeats = pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0;
           return (
-            <span key={party.id} className="inline-flex items-center gap-2">
-              <span className="size-2 rounded-full" style={{ backgroundColor: party.colour }} />
+            <span key={party.id} className="coalition-legend-item">
+              <span className="paper-swatch" style={{ backgroundColor: party.colour, marginRight: 0 }} aria-hidden="true" />
               {party.party} · {districtMode
                 ? `${partySeats} ${partySeats === 1 ? 'seat' : 'seats'}`
                 : `${(percentages[party.party] ?? 0).toFixed(1)}%`}
@@ -68,9 +69,11 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
           );
         })}
       </div>
-      <div className="mt-4 border-t border-slate-700 pt-3">
-        <h3 className="mb-1 text-sm font-semibold text-slate-100">Current coalition ideology</h3>
-        {getIdeologyProfile(ideology, 'inline')}
+      <div className="paper-ideology">
+        <h3 className="paper-subhead">Current coalition ideology</h3>
+        <div className="site-ink-plate paper-ideology-plate">
+          {getIdeologyProfile(ideology, 'inline')}
+        </div>
       </div>
     </section>
   );
@@ -117,65 +120,96 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="package-title"
-        className={`${panel} max-h-[90vh] w-full max-w-2xl overflow-y-auto`}>
-        <h2 id="package-title" className="text-xl font-bold text-white">
+    <div className="paper-modal-backdrop" onClick={onClose}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="package-title"
+        className="paper-modal"
+        onClick={event => event.stopPropagation()}
+      >
+        <h2 id="package-title" className="paper-modal-title">
           {counter ? `Counteroffer to ${lead.party}` : `Cabinet offer to ${partner.party}`}
         </h2>
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="paper-modal-text mt-2">
           {fit.compatibility.toFixed(0)}% policy compatibility with {lead.party}. Biggest disagreement is over {fit.issue}.
           {fit.pivotal && ' A deal would secure a majority.'}
         </p>
-        {!counter && fit.redLine && <p className="mt-2 text-sm text-amber-200">
-          {partner.party} is likely to refuse over differences on {fit.objectionIssue}.
-        </p>}
-        <p className="mt-2 text-sm text-slate-300">
+        {!counter && fit.redLine && (
+          <p className="paper-warning mt-2">
+            {partner.party} is likely to refuse over differences on {fit.objectionIssue}.
+          </p>
+        )}
+        <p className="paper-modal-text mt-2">
           {partner.party} prioritises {preferences.map(name => formatCabinetPosition(name, officeTitle)).join(', ')}.
         </p>
-        <div className="mt-4 rounded-lg border border-slate-600 bg-slate-950/50 p-3 text-sm text-slate-300">
-          <p><strong className="text-slate-100">{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
+        <div className="paper-stat-box mt-3">
+          <p><strong>{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
           <p>
-            {expectedShare}% of {coalition.minorityMandate || fit.pivotal ? (districtMode ? 'the proposed coalition’s seats' : 'the proposed coalition’s votes') : (districtMode ? 'the seats needed for a majority' : 'the vote share needed for a majority')}.</p>
+            {expectedShare}% of {coalition.minorityMandate || fit.pivotal
+              ? (districtMode ? 'the proposed coalition’s seats' : 'the proposed coalition’s votes')
+              : (districtMode ? 'the seats needed for a majority' : 'the vote share needed for a majority')}.
+          </p>
           {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
-          {!counter && !fit.redLine && positions.length > 0 && !fit.fair && <p className="mt-1 text-amber-200">{partner.party} is likely to turn down this share of the cabinet.</p>}
-          {!fit.affordable && <p className="mt-1 text-amber-200">{counter
-            ? 'The lead party is unlikely to concede this much cabinet contorl..'
-            : 'Offering too many positions may give this party too much power in your coalition.'}</p>}
-          {approvalImpact && approvalImpact.total > 0 && <p className="mt-1 text-amber-200">
-            If the government is formed with this cabinet, starting approval would fall by {approvalImpact.total} {approvalImpact.total === 1 ? 'point' : 'points'}
-            {approvalImpact.ideology > 0 && approvalImpact.cabinet > 0 ? ' for policy differences and unbalanced cabinet concessions'
-              : approvalImpact.ideology > 0 ? ' for policy differences' : ' for unbalanced cabinet concessions'}.
-            {approvalImpact.cabinet > 0 && ` ${lead.party} would hold ${Math.round(approvalImpact.leadShare * 100)}% of cabinet posts.`}
-          </p>}
+          {!counter && !fit.redLine && positions.length > 0 && !fit.fair && (
+            <p className="paper-warning mt-1">{partner.party} is likely to turn down this share of the cabinet.</p>
+          )}
+          {!fit.affordable && (
+            <p className="paper-warning mt-1">{counter
+              ? 'The lead party is unlikely to concede this much cabinet control.'
+              : 'Offering too many positions may give this party too much power in your coalition.'}</p>
+          )}
+          {approvalImpact && approvalImpact.total > 0 && (
+            <p className="paper-warning mt-1">
+              If the government is formed with this cabinet, starting approval would fall by {approvalImpact.total} {approvalImpact.total === 1 ? 'point' : 'points'}
+              {approvalImpact.ideology > 0 && approvalImpact.cabinet > 0 ? ' for policy differences and unbalanced cabinet concessions'
+                : approvalImpact.ideology > 0 ? ' for policy differences' : ' for unbalanced cabinet concessions'}.
+              {approvalImpact.cabinet > 0 && ` ${lead.party} would hold ${Math.round(approvalImpact.leadShare * 100)}% of cabinet posts.`}
+            </p>
+          )}
         </div>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="paper-option-grid mt-3">
           {available.map(office => {
             const count = positions.filter(position => position === office.name).length;
             const label = formatCabinetPosition(office.name, officeTitle);
             const selected = count > 0;
-            const tile = `rounded-lg border p-2 ${selected ? 'border-amber-400/70 bg-amber-950/30' : 'border-slate-700 bg-slate-800/50'}`;
             const title = (
-              <span className="text-sm text-slate-100">{label}
-                <span className="ml-2 text-xs text-slate-400">{office.importance} weight{preferences.includes(office.name) && ' · Priority'}</span>
+              <span className="paper-option-title">
+                {label}
+                <span className="paper-option-meta">{office.importance} weight{preferences.includes(office.name) && ' · Priority'}</span>
               </span>
             );
             return (
               <li key={office.name}>
                 {office.slots > 1 ? (
-                  <div className={`flex h-full items-center justify-between gap-2 ${tile}`}>
+                  <div className={`paper-option is-static${selected ? ' is-selected' : ''}`}>
                     {title}
-                    <div className="flex items-center gap-2">
-                      <button type="button" className={secondary} disabled={!count} aria-label={`Remove ${label}`}
-                        onClick={() => updatePosition(office.name, -1)}>−</button>
-                      <span className="text-sm">{count} / {office.slots}</span>
-                      <button type="button" className={secondary} disabled={count >= office.slots} aria-label={`Add ${label}`}
-                        onClick={() => updatePosition(office.name, 1)}>+</button>
+                    <div className="paper-stepper">
+                      <button
+                        type="button"
+                        className="paper-btn-secondary paper-step-btn"
+                        disabled={!count}
+                        aria-label={`Remove ${label}`}
+                        onClick={() => updatePosition(office.name, -1)}
+                      >−</button>
+                      <span className="site-tabular">{count} / {office.slots}</span>
+                      <button
+                        type="button"
+                        className="paper-btn-secondary paper-step-btn"
+                        disabled={count >= office.slots}
+                        aria-label={`Add ${label}`}
+                        onClick={() => updatePosition(office.name, 1)}
+                      >+</button>
                     </div>
                   </div>
                 ) : (
-                  <button type="button" className={`h-full min-h-11 w-full cursor-pointer text-left hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-yellow-300 ${tile}`}
-                    aria-pressed={selected} onClick={() => updatePosition(office.name, selected ? -1 : 1)}>
+                  <button
+                    type="button"
+                    className={`paper-option${selected ? ' is-selected' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => updatePosition(office.name, selected ? -1 : 1)}
+                  >
                     {title}
                   </button>
                 )}
@@ -183,10 +217,14 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
             );
           })}
         </ul>
-        <div className="mt-4 flex flex-wrap justify-end gap-3">
-          <button type="button" className={secondary} onClick={onClose}>Cancel</button>
-          <button type="button" className={primary} disabled={!positions.length || !hasChanges}
-            onClick={() => onSend(positions)}>{counter ? 'Send counteroffer' : 'Send offer'}</button>
+        <div className="paper-modal-actions">
+          <button type="button" className="paper-btn-secondary" onClick={onClose}>Cancel</button>
+          <button
+            type="button"
+            className="paper-btn-primary"
+            disabled={!positions.length || !hasChanges}
+            onClick={() => onSend(positions)}
+          >{counter ? 'Send counteroffer' : 'Send offer'}</button>
         </div>
       </div>
     </div>
@@ -196,16 +234,22 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
 function CabinetOfferDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const dialog = useDialogBehavior(onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4" onClick={onClose}>
-      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="cabinet-offer-title"
-        className={`${panel} max-h-[90dvh] w-full max-w-xl overflow-auto border border-amber-300/40 shadow-2xl`}
-        onClick={event => event.stopPropagation()}>
+    <div className="paper-modal-backdrop" onClick={onClose}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cabinet-offer-title"
+        className="paper-modal paper-modal-offer"
+        onClick={event => event.stopPropagation()}
+      >
         {children}
       </div>
     </div>
   );
 }
 
+/** Coalition formation screen: paper-and-ink layout in both light and dark themes. */
 export default function CoalitionFormation() {
   const { state, actions: { negotiate, resumeCampaign, setGamePhase } } = useGame();
   const coalition = state.coalitionState;
@@ -235,26 +279,33 @@ export default function CoalitionFormation() {
 
   if (phase === 'complete') {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white sm:p-6">
-        <div className="mx-auto max-w-5xl space-y-5">
-          <header className="text-center">
-            <h1 className="campaign-status text-2xl font-bold sm:text-4xl">
+      <div className="paper-results coalition-page">
+        <div className="paper-results-inner coalition-shell">
+          <header className="coalition-complete-head">
+            <p className="site-eyebrow">Coalition talks concluded</p>
+            <h1 className="site-display paper-hero-title">
               {hasMajority ? 'Coalition Government Formed' : 'Minority Government'}
             </h1>
-            <p className="mt-2 text-slate-300">{lead.party} leads with {districtMode
-              ? `${seats.won} of ${seats.total} seats (${coalition.currentCoalitionPercentage.toFixed(1)}%)`
-              : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined support`}.</p>
-            {latest?.detail && <p className="mt-2 text-sm text-slate-300">{latest.detail}</p>}
+            <p className="site-ink-secondary mt-2">
+              {lead.party} leads with {districtMode
+                ? `${seats.won} of ${seats.total} seats (${coalition.currentCoalitionPercentage.toFixed(1)}%)`
+                : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined support`}.
+            </p>
+            {latest?.detail && <p className="site-muted mt-2 text-sm">{latest.detail}</p>}
           </header>
-          <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={lead} candidates={state.candidates}
-            headOfGovernmentTitle={officeTitle} />
-          <section className={panel}>
-            <h2 className="mb-2 font-semibold">Coalition ideology</h2>
-            {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners,
-              Object.fromEntries(state.pollResults.map(result => [result.candidate.party, result.percentage]))), 'inline')}
+          <div className="site-ink-plate paper-plate">
+            <CabinetView cabinetAllocations={coalition.cabinetAllocations} winningParty={lead} candidates={state.candidates}
+              headOfGovernmentTitle={officeTitle} />
+          </div>
+          <section className="site-card paper-section">
+            <h2 className="paper-subhead">Coalition ideology</h2>
+            <div className="site-ink-plate paper-ideology-plate">
+              {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners,
+                Object.fromEntries(state.pollResults.map(result => [result.candidate.party, result.percentage]))), 'inline')}
+            </div>
           </section>
-          <div className="text-center">
-            <button type="button" className={primary} onClick={inCampaign ? resumeCampaign : () => setGamePhase('results')}>
+          <div className="paper-actions">
+            <button type="button" className="site-btn-primary" onClick={inCampaign ? resumeCampaign : () => setGamePhase('results')}>
               {inCampaign ? 'Return to Campaign' : 'View Final Results'}
             </button>
           </div>
@@ -286,90 +337,110 @@ export default function CoalitionFormation() {
     .flatMap(([office, holders]) => holders.map(() => office)));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white sm:p-6">
-      <div className="mx-auto max-w-6xl space-y-4">
-        <header className="border-b border-amber-300/35 pb-4">
-          <h1 className="newspaper-header text-3xl font-bold sm:text-5xl">Coalition Formation</h1>
-          <p className="mt-1 text-sm text-slate-300">
+    <div className="paper-results coalition-page">
+      <div className="paper-results-inner coalition-shell">
+        <header className="coalition-head">
+          <h1 className="site-display paper-hero-title">Coalition Formation</h1>
+          <p className="site-ink-secondary mt-1 text-sm">
             {handoff ? 'Negotiations have ended' : coalition.isPlayerLead ? 'You are leading negotiations' : `${lead.party} is leading negotiations`}
           </p>
         </header>
         <CoalitionStrength coalition={coalition} pollResults={state.pollResults} />
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <section className={`${panel} ${handoff ? '' : coalition.isPlayerLead ? 'order-2' : 'lg:order-2'}`} aria-labelledby="coalition-news-heading">
-            <h2 id="coalition-news-heading" className="font-semibold">Coalition News</h2>
+        <div className="coalition-grid">
+          <section
+            className={`site-card paper-section${handoff ? '' : coalition.isPlayerLead ? ' coalition-order-second' : ' coalition-order-last'}`}
+            aria-labelledby="coalition-news-heading"
+          >
+            <h2 id="coalition-news-heading" className="paper-subhead">Coalition news</h2>
             <div role="status" aria-atomic="true">
               {latest && (
-                <article className="mt-3 border-y border-amber-300/35 py-3">
-                  <p className="text-xs uppercase tracking-wide text-amber-200">{latest.paperName}</p>
-                  <h3 className="newspaper-header mt-1 text-xl leading-tight">{latest.text}</h3>
-                  {latest.detail && <p className="mt-1 text-sm text-slate-300">{latest.detail}</p>}
+                <article className="coalition-latest">
+                  <p className="coalition-paper">{latest.paperName}</p>
+                  <h3 className="site-display coalition-latest-title">{latest.text}</h3>
+                  {latest.detail && <p className="site-ink-secondary mt-1 text-sm">{latest.detail}</p>}
                 </article>
               )}
             </div>
             {handoff && (
-              <button type="button" className={`mt-4 ${primary}`} onClick={() => negotiate({ type: 'continue' })}>
+              <button type="button" className="site-btn-primary mt-4" onClick={() => negotiate({ type: 'continue' })}>
                 {nextParty ? `Continue to ${nextParty.party}` : 'Return mandate to largest party'}
               </button>
             )}
             {earlierHeadlines.length > 0 && (
-              <ul className="mt-3 divide-y divide-slate-700 text-sm text-slate-300">
-                {earlierHeadlines.map(item => <li key={item.id} className="py-2">{item.text}</li>)}
+              <ul className="coalition-headlines">
+                {earlierHeadlines.map(item => <li key={item.id}>{item.text}</li>)}
               </ul>
             )}
           </section>
-          <section className={panel}>
+          <section className="site-card paper-section">
             {!handoff ? (
               <>
-                <h2 className="font-semibold">{coalition.isPlayerLead ? 'Potential Partners' : 'Remaining Parties'}</h2>
-                <p className="mt-1 text-sm text-slate-300">{Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.</p>
-                {canPropose && availableWeight <= 0 && <p className="mt-1 text-sm text-amber-200">All cabinet posts have been promised.</p>}
-                {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && <p className="mt-1 text-xs text-slate-400">
-                  {districtMode ? 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the seats.' : 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.'}
-                </p>}
+                <h2 className="paper-subhead">{coalition.isPlayerLead ? 'Potential partners' : 'Remaining parties'}</h2>
+                <p className="site-ink-secondary text-sm">
+                  {Math.round(availableWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence unassigned.
+                </p>
+                {canPropose && availableWeight <= 0 && <p className="paper-warning mt-1">All cabinet posts have been promised.</p>}
+                {!coalition.cabinetAllocations['Deputy Prime Minister']?.length && (
+                  <p className="site-muted mt-1 text-xs">
+                    {districtMode
+                      ? 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the seats.'
+                      : 'If unassigned at formation, the deputy post goes to the largest junior partner with at least 10% of the vote.'}
+                  </p>
+                )}
                 {offer && offeredPartner && dismissedOffer === offer && (
-                  <button type="button" className={`mt-3 ${primary}`} onClick={() => setDismissedOffer(undefined)}>
+                  <button type="button" className="site-btn-primary mt-3" onClick={() => setDismissedOffer(undefined)}>
                     View cabinet offer
                   </button>
                 )}
-                {phase === 'reviewing' && <p className="mt-2 text-sm text-amber-200">The parties are reviewing the terms.</p>}
+                {phase === 'reviewing' && <p className="paper-warning mt-2">The parties are reviewing the terms.</p>}
                 {coalition.availablePartners.length > 1 && (
-                  <label className="mt-3 flex items-center gap-2 text-sm text-slate-300">
+                  <label className="site-ink-secondary mt-3 flex items-center gap-2 text-sm">
                     Sort by
-                    <select className="rounded-md border border-slate-600 bg-slate-900 px-2 py-1 text-slate-100"
-                      value={partnerSort} onChange={event => setPartnerSort(event.target.value as typeof partnerSort)}>
+                    <select
+                      className="site-input paper-select"
+                      value={partnerSort}
+                      onChange={event => setPartnerSort(event.target.value as typeof partnerSort)}
+                    >
                       <option value="usefulness">Usefulness</option>
                       <option value="compatibility">Compatibility</option>
                       <option value="votes">{districtMode ? 'Seats' : 'Vote share'}</option>
                     </select>
                   </label>
                 )}
-                <ul className="mt-3 max-h-96 space-y-2 overflow-auto">
-                  {partners
-                    .map(({ partner, fit }) => (
-                      <li key={partner.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-900/60 p-3">
-                        <div>
-                          <span className="font-semibold"><span className="mr-2 inline-block size-2 rounded-full" style={{ backgroundColor: partner.colour }} />{partner.party}{partner.is_player && ' · You'}</span>
-                          <p className="text-xs text-slate-300">{fit.partnerShare.toFixed(1)}% {districtMode ? 'of seats' : 'vote'} · {fit.combinedFit.toFixed(0)}% policy fit
-                            {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
-                            {fit.pivotal && ' · Could secure a majority'}
-                          </p>
-                        </div>
-                        {canPropose && availableWeight > 0 && (
-                          <button type="button" className={secondary} onClick={() => setEditingPartner(partner.id)}>
-                            Make offer<span className="sr-only"> to {partner.party}</span>
-                          </button>
-                        )}
-                      </li>
-                    ))}
+                <ul className="coalition-partners">
+                  {partners.map(({ partner, fit }) => (
+                    <li key={partner.id} className="coalition-partner">
+                      <div>
+                        <span className="coalition-partner-name">
+                          <span className="paper-swatch" style={{ backgroundColor: partner.colour }} aria-hidden="true" />
+                          {partner.party}{partner.is_player && ' · You'}
+                        </span>
+                        <p className="site-ink-secondary mt-0.5 text-xs">
+                          {fit.partnerShare.toFixed(1)}% {districtMode ? 'of seats' : 'vote'} · {fit.combinedFit.toFixed(0)}% policy fit
+                          {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
+                          {fit.pivotal && ' · Could secure a majority'}
+                        </p>
+                      </div>
+                      {canPropose && availableWeight > 0 && (
+                        <button type="button" className="site-btn-secondary paper-chip" onClick={() => setEditingPartner(partner.id)}>
+                          Make offer<span className="sr-only"> to {partner.party}</span>
+                        </button>
+                      )}
+                    </li>
+                  ))}
                 </ul>
-                {canPropose && <button type="button" className={`mt-3 ${secondary}`} onClick={() => negotiate({ type: 'pass' })}>{coalition.minorityMandate ? 'Form minority government' : 'End mandate'}</button>}
+                {canPropose && (
+                  <button type="button" className="site-btn-secondary paper-chip mt-3" onClick={() => negotiate({ type: 'pass' })}>
+                    {coalition.minorityMandate ? 'Form minority government' : 'End mandate'}
+                  </button>
+                )}
               </>
             ) : (
               <>
-                <h2 className="font-semibold">What happens next</h2>
-                <p className="mt-2 text-sm text-slate-300">{nextParty
-                  ? `${nextParty.party} will receive the mandate when you continue.` : 'The largest party can try again and form a minority government with or without coalition partners.'}</p>
+                <h2 className="paper-subhead">What happens next</h2>
+                <p className="site-ink-secondary mt-2 text-sm">{nextParty
+                  ? `${nextParty.party} will receive the mandate when you continue.`
+                  : 'The largest party can try again and form a minority government with or without coalition partners.'}</p>
               </>
             )}
           </section>
@@ -377,27 +448,35 @@ export default function CoalitionFormation() {
       </div>
       {offer && offeredPartner && dismissedOffer !== offer && !editorPartner && (
         <CabinetOfferDialog onClose={() => setDismissedOffer(offer)}>
-          <h2 id="cabinet-offer-title" className="newspaper-header text-2xl font-bold">{offer.final ? 'Final cabinet terms' : `Cabinet offer from ${lead.party}`}</h2>
-          <p className="mt-2 text-sm text-slate-300">
+          <h2 id="cabinet-offer-title" className="paper-modal-title">
+            {offer.final ? 'Final cabinet terms' : `Cabinet offer from ${lead.party}`}
+          </h2>
+          <p className="paper-modal-text mt-2">
             {offeredPartner.party} would receive {Math.round(cabinetWeight(offer.positions) / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.
           </p>
-          {offerFit && <p className="mt-1 text-sm text-slate-300">
-            {offerFit.compatibility.toFixed(0)}% policy fit · Biggest disagreement is over {offerFit.issue}.
-            {offerFit.pivotal && ' Accepting would secure a majority.'}
-          </p>}
-          <ul className="my-3 flex flex-wrap gap-2 text-sm text-slate-100">
+          {offerFit && (
+            <p className="paper-modal-text mt-1">
+              {offerFit.compatibility.toFixed(0)}% policy fit · Biggest disagreement is over {offerFit.issue}.
+              {offerFit.pivotal && ' Accepting would secure a majority.'}
+            </p>
+          )}
+          <ul className="paper-offer-posts">
             {[...new Set(offer.positions)].map(office => {
               const count = offer.positions.filter(position => position === office).length;
-              return <li key={office} className="rounded border border-slate-600 bg-slate-950/40 px-2 py-1">{formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}</li>;
+              return (
+                <li key={office} className="paper-offer-post">
+                  {formatCabinetPosition(office, officeTitle)}{count > 1 && ` ×${count}`}
+                </li>
+              );
             })}
           </ul>
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-700 pt-4">
-            <button type="button" className={primary} onClick={() => negotiate({ type: 'respond', offer, response: 'accept' })}>Accept offer</button>
+          <div className="paper-modal-actions paper-modal-actions-rule">
+            <button type="button" className="paper-btn-primary" onClick={() => negotiate({ type: 'respond', offer, response: 'accept' })}>Accept offer</button>
             {!offer.final && !coalition.isPlayerLead && (
-              <button type="button" className={secondary} onClick={() => setEditingPartner(offeredPartner.id)}>Counteroffer</button>
+              <button type="button" className="paper-btn-secondary" onClick={() => setEditingPartner(offeredPartner.id)}>Counteroffer</button>
             )}
-            <button type="button" className={secondary} onClick={() => negotiate({ type: 'respond', offer, response: 'decline' })}>Decline</button>
-            <button type="button" className={secondary} onClick={() => setDismissedOffer(offer)}>Review later</button>
+            <button type="button" className="paper-btn-secondary" onClick={() => negotiate({ type: 'respond', offer, response: 'decline' })}>Decline</button>
+            <button type="button" className="paper-btn-secondary" onClick={() => setDismissedOffer(offer)}>Review later</button>
           </div>
         </CabinetOfferDialog>
       )}

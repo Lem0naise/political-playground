@@ -41,10 +41,31 @@ interface AtlasTabsContentProps {
   onToggleLabels: () => void;
   onSelectUnit: (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; focusCard?: boolean }) => void;
   onOpenGraph: (view: GraphView) => void;
-  onPrimaryAction: () => void;
 }
 
 const pp = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
+
+/** A details element with an initial open state that still lets the user toggle it. */
+function InitiallyOpenDetails({
+  initialOpen,
+  className,
+  children,
+}: {
+  initialOpen: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(initialOpen);
+  return (
+    <details
+      className={className}
+      open={open}
+      onToggle={event => setOpen(event.currentTarget.open)}
+    >
+      {children}
+    </details>
+  );
+}
 
 function AtlasTabsContent({
   state,
@@ -66,7 +87,6 @@ function AtlasTabsContent({
   onToggleLabels,
   onSelectUnit,
   onOpenGraph,
-  onPrimaryAction,
 }: AtlasTabsContentProps) {
   const [placesQuery, setPlacesQuery] = useState('');
   const [blocView, setBlocView] = useState<'bloc' | 'party'>('bloc');
@@ -137,7 +157,7 @@ function AtlasTabsContent({
     if (standingsSort === 'vote') {
       list.sort((a, b) => b.voteShare - a.voteShare || b.seats - a.seats || a.id - b.id);
     } else if (standingsSort === 'swing') {
-      list.sort((a, b) => b.swing - a.swing || b.voteShare - a.voteShare || a.id - b.id);
+      list.sort((a, b) => (b.swing ?? -Infinity) - (a.swing ?? -Infinity) || b.voteShare - a.voteShare || a.id - b.id);
     } else {
       list.sort((a, b) => b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
     }
@@ -306,17 +326,21 @@ function AtlasTabsContent({
         <div className="atlas-table-scroll">
           <table className="atlas-res-table">
             <caption className="atlas-sr-only">
-              Seats, seat swing from the last election, national vote share and vote swing by party
+              {model.previousElection
+                ? 'Seats, seat swing from the last election, national vote share and vote swing by party'
+                : 'Seats and national vote share by party'}
             </caption>
             <thead>
               <tr>
                 <th scope="col" className="num">#</th>
                 <th scope="col">Party</th>
                 <th scope="col" className="num">Seats</th>
-                <th scope="col" className="num atlas-th-swing">
-                  Seat swing
-                  <small>{model.previousElection ? 'vs last election' : 'first election'}</small>
-                </th>
+                {model.previousElection && (
+                  <th scope="col" className="num atlas-th-swing">
+                    Seat swing
+                    <small>vs last election</small>
+                  </th>
+                )}
                 <th scope="col" className="num">Share</th>
               </tr>
             </thead>
@@ -356,7 +380,11 @@ function AtlasTabsContent({
                         type="button"
                         className="atlas-party-btn"
                         aria-pressed={highlighted}
-                        title={`Highlight ${party.party}'s won seats on the map`}
+                        title={model.isFptp
+                          ? `Highlight ${party.party}'s won seats on the map`
+                          : model.nationalList
+                            ? `Highlight ${unitWords.many} where ${party.short} led the local vote`
+                            : `Highlight ${unitWords.many} where ${party.short} leads the seat allocation`}
                         onClick={event => {
                           event.stopPropagation();
                           onToggleHighlightParty(party.key);
@@ -369,7 +397,9 @@ function AtlasTabsContent({
                       </button>
                     </th>
                     <td className="num strong">{party.seats}</td>
-                    <td className={`num atlas-seat-swing ${swingClass}`} title={swingTitle}>{swingLabel}</td>
+                    {model.previousElection && (
+                      <td className={`num atlas-seat-swing ${swingClass}`} title={swingTitle}>{swingLabel}</td>
+                    )}
                     <td className="num">{party.voteShare.toFixed(1)}%</td>
                   </tr>
                 );
@@ -399,8 +429,8 @@ function AtlasTabsContent({
                     <td className="num">{party.opening === undefined ? 'New' : `${party.opening.toFixed(1)}%`}</td>
                     <td className="num">{party.voteShare.toFixed(1)}%</td>
                     <td className="num">{formatVotes(party.displayedVotes, 1)}</td>
-                    <td className={`num ${party.swing > 0.05 ? 'is-gain' : party.swing < -0.05 ? 'is-loss' : 'is-unchanged'}`}>
-                      {Math.abs(party.swing) < 0.05 ? '—' : pp(party.swing)}
+                    <td className={`num ${party.swing === undefined ? 'is-unchanged' : party.swing > 0.05 ? 'is-gain' : party.swing < -0.05 ? 'is-loss' : 'is-unchanged'}`}>
+                      {party.swing === undefined || Math.abs(party.swing) < 0.05 ? '—' : pp(party.swing)}
                     </td>
                   </tr>
                 ))}
@@ -428,7 +458,7 @@ function AtlasTabsContent({
             </button>
           )}
           <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Parliament')}>
-            Parliament
+            Parliament explorer
           </button>
           {(canViewGraphs || !!state.governmentTenures?.length) && (
             <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Government history')}>
@@ -439,13 +469,19 @@ function AtlasTabsContent({
 
         {!model.isFptp && model.result.groups.length > 0 && (
           <details className="atlas-disclosure atlas-region-allocation">
-            <summary>Regional seat allocation</summary>
+            <summary>
+              {model.nationalList
+                ? 'National seat allocation'
+                : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+            </summary>
             <div className="atlas-table-scroll">
               <table className="atlas-res-table atlas-res-table-detail">
-                <caption className="atlas-sr-only">Seats won in each region</caption>
+                <caption className="atlas-sr-only">
+                  {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Region</th>
+                    <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.levels.includes('region') ? 'region' : 'district'].label}</th>
                     <th scope="col" className="num">Seats</th>
                     <th scope="col">Winners</th>
                   </tr>
@@ -508,16 +544,6 @@ function AtlasTabsContent({
           </p>
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <button
-            type="button"
-            className={`atlas-btn-primary${model.needsTalks ? ' talks' : ''}`}
-            onClick={onPrimaryAction}
-          >
-            {model.needsTalks ? 'Form Coalition Government' : 'Continue Playing'}
-          </button>
-        </div>
-
         {coalition && incomingLead && (
           <>
             <hr className="atlas-rule" />
@@ -529,8 +555,8 @@ function AtlasTabsContent({
                 candidates={state.candidates}
                 headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)}
               />
-              <div style={{ marginTop: 12 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0', margin: '0 0 6px' }}>Coalition ideology</p>
+              <div className="atlas-ink-subhead">
+                <p>Coalition ideology</p>
                 {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, sharesByName), 'inline')}
               </div>
             </div>
@@ -576,7 +602,7 @@ function AtlasTabsContent({
                     .map(r => ({ candidate: r.candidate, support: bloc.percentages[r.candidate.party] ?? 0 }))
                     .sort((a, b) => b.support - a.support);
                   return (
-                    <details key={bloc.blocId} className="atlas-bloc-card" open={i < 2}>
+                    <InitiallyOpenDetails key={bloc.blocId} className="atlas-bloc-card" initialOpen={i < 2}>
                       <summary className="atlas-bloc-summary">
                         <span>{bloc.blocName}</span>
                         <span className="atlas-bloc-meta">
@@ -601,7 +627,7 @@ function AtlasTabsContent({
                           </li>
                         ))}
                       </ul>
-                    </details>
+                    </InitiallyOpenDetails>
                   );
                 })
               : model.rankedResults.map(({ candidate, percentage }, i) => {
@@ -609,7 +635,7 @@ function AtlasTabsContent({
                     .map(b => ({ bloc: b, support: b.percentages[candidate.party] ?? 0 }))
                     .sort((a, b) => b.support - a.support);
                   return (
-                    <details key={candidate.id} className="atlas-bloc-card" open={i === 0}>
+                    <InitiallyOpenDetails key={candidate.id} className="atlas-bloc-card" initialOpen={i === 0}>
                       <summary className="atlas-bloc-summary">
                         <span>
                           <i
@@ -641,7 +667,7 @@ function AtlasTabsContent({
                           </li>
                         ))}
                       </ul>
-                    </details>
+                    </InitiallyOpenDetails>
                   );
                 })}
 
@@ -724,10 +750,28 @@ function AtlasTabsContent({
               const isSelected = selectedId === unit.id;
               if (unit.level === 'district') {
                 const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+                const localLeader = unit.leaderId ? model.partyMap.get(unit.leaderId) : undefined;
                 const leaderShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
-                const meta = unit.hasResult
-                  ? `${winner?.short ?? '—'} ${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`
-                  : 'No result';
+                let meta: string;
+                if (!unit.hasResult) {
+                  meta = 'No result';
+                } else if (!model.isFptp && !model.nationalList) {
+                  // District-PR: the polygon sits in a multi-member group.
+                  // Name the local vote leader and the group's seat leader
+                  // separately so a party's vote share is never attributed to
+                  // the wrong party.
+                  const seatLeader = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
+                  const sameArea = !unit.groupName || unit.groupName === unit.name;
+                  const localClause = localLeader
+                    ? `${localLeader.short} ${leaderShare.toFixed(1)}% local vote`
+                    : '';
+                  const seatClause = winner
+                    ? `${winner.short} ${seatLeader} ${seatLeader === 1 ? 'seat' : 'seats'}${sameArea ? '' : ` in ${unit.groupName}`}`
+                    : '';
+                  meta = [seatClause, localClause].filter(Boolean).join(' · ');
+                } else {
+                  meta = `${winner?.short ?? '—'} ${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+                }
                 return (
                   <button
                     key={unit.id}

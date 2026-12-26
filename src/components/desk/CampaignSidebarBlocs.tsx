@@ -3,6 +3,7 @@ import { useGame } from '@/contexts/GameContext';
 import { getComparativeDescriptors } from '@/lib/ideologyProfiler';
 import { UNAFFILIATED_ANALYSIS_ID, type VoterGroupStatistics } from '@/types/game';
 import type { GraphView } from '@/components/PollingGraphModal';
+import { comparePollResults } from '@/lib/electoralSystems';
 
 export interface CampaignSidebarBlocsProps {
   /** Opens the shared PollingGraphModal view selected by a graph button. */
@@ -26,7 +27,7 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
   const { state, actions } = useGame();
   const graphsEnabled = canViewGraph ?? (state.pollingHistory.length > 0);
 
-  const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const sortedResults = [...state.pollResults].sort(comparePollResults);
   const playerResult = sortedResults.find(result => result.candidate.is_player);
 
   const voterGroups: SidebarVoterGroup[] = (state.blocStats ?? []).map(bloc => ({

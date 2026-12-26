@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ELECTION_MODE_LABELS } from '@/lib/districts';
+import { electionModeLabel } from '@/lib/districts';
+import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
   contrastWithPaperText,
   unitById,
+  winnerModeNoun,
   type AtlasColorMode,
   type AtlasDetailLevel,
   type AtlasModel,
@@ -34,12 +36,6 @@ export interface CampaignStageProps {
   /** Optional extra class names on the root `.desk-stage` element. */
   className?: string;
 }
-
-const COLOR_MODES: Array<{ id: AtlasColorMode; label: string }> = [
-  { id: 'winner', label: 'Winner' },
-  { id: 'share', label: 'Party share' },
-  { id: 'lead', label: 'Lead' },
-];
 
 function useHtmlDarkTheme(): boolean {
   const [isDark, setIsDark] = useState(() => {
@@ -80,9 +76,9 @@ function NationalPrFallback({
   className?: string;
 }) {
   const mode = state.electoralSystem?.mode ?? 'national-pr';
-  const modeLabel = ELECTION_MODE_LABELS[mode];
+  const modeLabel = electionModeLabel(state.country, mode);
   const rankedResults = useMemo(
-    () => [...state.pollResults].sort((a, b) => b.percentage - a.percentage || a.candidate.id - b.candidate.id),
+    () => [...state.pollResults].sort(comparePollResults),
     [state.pollResults],
   );
   const playerResult = useMemo(
@@ -228,20 +224,6 @@ function NationalPrFallback({
           </span>
         </div>
       </div>
-
-      {onOpenGraph && (
-        <div className="desk-stage-graph-actions" role="group" aria-label="Campaign charts">
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Party polling')}>
-            Polling graph
-          </button>
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Parliament')}>
-            Parliament
-          </button>
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Ideology map')}>
-            Ideology map
-          </button>
-        </div>
-      )}
     </section>
   );
 }
@@ -387,7 +369,12 @@ function DistrictStageContent({
     setShowLabels(prev => !prev);
   }, []);
 
-  const modeLabel = ELECTION_MODE_LABELS[model.mode];
+  const colorLabels = useMemo<Array<{ id: AtlasColorMode; label: string }>>(() => [
+    { id: 'winner', label: winnerModeNoun(model).replace(/^./, letter => letter.toUpperCase()) },
+    { id: 'share', label: 'Party share' },
+    { id: 'lead', label: 'Lead' },
+  ], [model]);
+  const modeLabel = electionModeLabel(model.country, model.mode);
   const attribution = [
     model.config.source ? `${model.config.source.source} · ${model.config.source.license}` : '',
     model.config.mapKind !== 'official' ? 'Illustrative administrative boundaries' : '',
@@ -397,6 +384,7 @@ function DistrictStageContent({
 
   return (
     <section
+      id="campaign-stage"
       className={`desk-stage${className ? ` ${className}` : ''}`}
       aria-label={`Projected seats map, ${modeLabel}`}
     >
@@ -404,7 +392,7 @@ function DistrictStageContent({
 
       <div className="desk-stage-toolbar">
         <div className="desk-stage-mode-group" role="group" aria-label="Map coloring">
-          {COLOR_MODES.map(item => (
+          {colorLabels.map(item => (
             <button
               key={item.id}
               type="button"
@@ -514,7 +502,7 @@ function PresidentialStage({
   className?: string;
 }) {
   const rankedResults = useMemo(
-    () => [...state.pollResults].sort((a, b) => b.percentage - a.percentage || b.candidate.id - a.candidate.id),
+    () => [...state.pollResults].sort(comparePollResults),
     [state.pollResults],
   );
   const leader = rankedResults[0];
@@ -622,20 +610,6 @@ function PresidentialStage({
             <span>{runnerUp.candidate.party}</span>
             <small>{runnerUp.percentage.toFixed(1)}%</small>
           </span>
-        </div>
-      )}
-
-      {onOpenGraph && (
-        <div className="desk-stage-graph-actions" role="group" aria-label="Campaign charts">
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Party polling')}>
-            Polling graph
-          </button>
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Ideology map')}>
-            Ideology map
-          </button>
-          <button type="button" className="desk-stage-chip" onClick={() => onOpenGraph('Voter blocs')}>
-            Voter blocs
-          </button>
         </div>
       )}
     </section>

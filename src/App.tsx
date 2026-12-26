@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { Routes, Route } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { exportSaveGame } from '@/lib/saveManager';
 import { isCampaignPhase } from '@/lib/campaignSaves';
+import { isDistrictMode } from '@/lib/districts';
 import { VERSION } from '@/lib/version';
 import { GameProvider, useGame } from '@/contexts/GameContext';
 import SiteHeader from '@/components/SiteHeader';
@@ -66,13 +68,25 @@ function SiteShell() {
   const { state } = useGame();
   const isResults = state.phase === 'results';
   const isCoalition = state.phase === 'coalition';
+  // The Results Atlas owns its in-header theme toggle; the paper briefing and
+  // presidential result screens use the floating toggle.
+  const atlasResults = isResults && state.campaignType !== 'presidential'
+    && isDistrictMode(state.electoralSystem?.mode) && !!state.districtResults;
+
+  // Phase changes (e.g. setup -> campaign) can happen while the page is
+  // scrolled to a start button; start each new screen at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [state.phase]);
 
   return (
     <div className="site-page flex min-h-screen flex-col">
       {isResults ? (
-        <div className="site-theme-floating">
-          <ThemeToggle compact />
-        </div>
+        !atlasResults && (
+          <div className="site-theme-floating">
+            <ThemeToggle compact />
+          </div>
+        )
       ) : (
         <SiteHeader compact={isCoalition} />
       )}

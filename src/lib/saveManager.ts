@@ -14,6 +14,7 @@ import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
 import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.3';
 
@@ -270,18 +271,100 @@ function normalizeScope(raw: unknown): string[] | undefined {
     return values.length ? values : undefined;
 }
 
+function numericRecord(raw: unknown): Record<string, number> | undefined {
+    if (!isRecord(raw)) return undefined;
+    const out: Record<string, number> = {};
+    for (const [key, value] of Object.entries(raw)) {
+        if (!key || typeof value !== 'number' || !Number.isFinite(value) || value < 0) return undefined;
+        out[key] = value;
+    }
+    return out;
+}
+
+function numericArray(raw: unknown): number[] | undefined {
+    return Array.isArray(raw) && raw.every(value => typeof value === 'number' && Number.isSafeInteger(value))
+        ? raw as number[]
+        : undefined;
+}
+
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
     if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr')) return undefined;
     const config = getCountryDistricts(country);
-    if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)
-        || !isRecord(raw.seatsByParty) || typeof raw.totalSeats !== 'number' || !Number.isFinite(raw.totalSeats)) return undefined;
-    const knownDistricts = new Set(config.districts.map(district => district.id));
-    const districts = raw.districts.filter((entry): entry is Record<string, unknown> =>
-        isRecord(entry) && typeof entry.districtId === 'string' && knownDistricts.has(entry.districtId)
-        && isRecord(entry.votes) && isRecord(entry.seats) && Array.isArray(entry.winners)
-        && Array.isArray(entry.squeezed) && Array.isArray(entry.race));
-    if (districts.length !== config.districts.length) return undefined;
-    return raw as unknown as GameState['districtResults'];
+    if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
+    const seatsByParty = numericRecord(raw.seatsByParty);
+    if (!seatsByParty || !Number.isSafeInteger(raw.totalSeats) || (raw.totalSeats as number) <= 0) return undefined;
+
+    const districtEntries = new Map<string, Record<string, unknown>>();
+    for (const entry of raw.districts) {
+        if (!isRecord(entry) || typeof entry.districtId !== 'string'
+            || districtEntries.has(entry.districtId)) return undefined;
+        districtEntries.set(entry.districtId, entry);
+    }
+    if (districtEntries.size !== config.districts.length) return undefined;
+    const districts: NonNullable<GameState['districtResults']>['districts'] = [];
+    for (const definition of config.districts) {
+        const entry = districtEntries.get(definition.id);
+        if (!entry) return undefined;
+        const votes = numericRecord(entry.votes);
+        const seats = numericRecord(entry.seats);
+        const winners = numericArray(entry.winners);
+        const squeezed = numericArray(entry.squeezed);
+        const race = numericArray(entry.race);
+        const rawVotes = entry.rawVotes === undefined ? undefined : numericRecord(entry.rawVotes);
+        if (!votes || !seats || !winners || !squeezed || !race || (entry.rawVotes !== undefined && !rawVotes)) return undefined;
+        districts.push({
+            districtId: definition.id,
+            votes,
+            ...(rawVotes ? { rawVotes } : {}),
+            squeezed,
+            race,
+            winners,
+            seats,
+        });
+    }
+
+    const expectedGroupSeats = raw.mode === 'district-fptp'
+        ? 0
+        : config.groups.reduce((sum, group) => sum + group.seats, 0);
+    if (raw.mode === 'district-fptp') {
+        if (raw.groups.length !== 0) return undefined;
+        if (raw.totalSeats !== config.districts.length) return undefined;
+    } else {
+        const groupEntries = new Map<string, Record<string, unknown>>();
+        for (const entry of raw.groups) {
+            if (!isRecord(entry) || typeof entry.groupId !== 'string'
+                || groupEntries.has(entry.groupId)) return undefined;
+            groupEntries.set(entry.groupId, entry);
+        }
+        if (groupEntries.size !== config.groups.length) return undefined;
+        let groupSeatTotal = 0;
+        for (const definition of config.groups) {
+            const entry = groupEntries.get(definition.id);
+            if (!entry) return undefined;
+            const votes = numericRecord(entry.votes);
+            const seats = numericRecord(entry.seats);
+            if (!votes || !seats) return undefined;
+            const groupTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            if (groupTotal !== definition.seats) return undefined;
+            groupSeatTotal += groupTotal;
+        }
+        if (raw.totalSeats !== expectedGroupSeats || groupSeatTotal !== expectedGroupSeats) return undefined;
+    }
+    const partySeatTotal = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
+    if (raw.mode === 'district-pr' ? partySeatTotal !== raw.totalSeats : partySeatTotal > raw.totalSeats) return undefined;
+
+    const groups: NonNullable<GameState['districtResults']>['groups'] = [];
+    if (raw.mode === 'district-pr') {
+        for (const definition of config.groups) {
+            const entry = raw.groups.find(candidate => isRecord(candidate) && candidate.groupId === definition.id) as Record<string, unknown>;
+            groups.push({
+                groupId: definition.id,
+                votes: numericRecord(entry.votes)!,
+                seats: numericRecord(entry.seats)!,
+            });
+        }
+    }
+    return { mode: raw.mode, districts, groups, seatsByParty, totalSeats: raw.totalSeats as number };
 }
 
 function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
@@ -420,6 +503,17 @@ export function normalizeGameState(raw: unknown): GameState | null {
             && candidate.vals.length === 7;
     }) as unknown as Array<GameState['candidates'][number] & { launchPollsRemaining?: unknown }>;
     if (savedCandidates.length !== candidatesRaw.length) return null;
+    // Candidate IDs key every engine map and on-disk reference; duplicates make
+    // lookups bind to an arbitrary party, so reject malformed saves up front.
+    const seenCandidateIds = new Set<number>();
+    const seenPartyNames = new Set<string>();
+    for (const candidate of savedCandidates) {
+        const party = candidate.party.trim();
+        if (!Number.isSafeInteger(candidate.id) || candidate.id < 0 || seenCandidateIds.has(candidate.id)
+            || !party || seenPartyNames.has(party)) return null;
+        seenCandidateIds.add(candidate.id);
+        seenPartyNames.add(party);
+    }
     const candidates = savedCandidates.map(({ launchPollsRemaining, ...candidate }) => {
         if (typeof launchPollsRemaining === 'number' && Number.isFinite(launchPollsRemaining) && launchPollsRemaining > 0) {
             const remaining = Math.min(8, launchPollsRemaining);
@@ -429,7 +523,11 @@ export function normalizeGameState(raw: unknown): GameState | null {
         return scope ? { ...candidate, scope } : (() => { const { scope: _scope, ...rest } = candidate; return rest; })();
     });
 
-    const playerCandidate = (raw.playerCandidate as GameState['playerCandidate'])
+    // Resolve the player from the normalized roster; never keep the raw copy.
+    const rawPlayer = isRecord(raw.playerCandidate) ? raw.playerCandidate : undefined;
+    const playerCandidate = (rawPlayer && typeof rawPlayer.id === 'number'
+        ? candidates.find(candidate => candidate.id === rawPlayer.id)
+        : undefined)
         ?? candidates.find(candidate => candidate.is_player)
         ?? null;
 
@@ -490,6 +588,16 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const confidenceSupport = Array.isArray(base.confidenceSupport) ? [...new Set(base.confidenceSupport.filter(
         (name): name is string => typeof name === 'string' && !incumbentGovernment?.includes(name)
             && candidates.some(candidate => candidate.party === name)))] : undefined;
+    // Presidential campaigns are a separate ruleset: only supported countries
+    // keep that type, they always use the national ballot, and they never carry
+    // district/presidential residue from a different campaign type.
+    const campaignType: CampaignType = normalizeCampaignType(base.campaignType) === 'presidential'
+        && supportsPresidentialCampaign(raw.country) ? 'presidential' : 'parliamentary';
+    const electoralSystem = campaignType === 'presidential'
+        ? { mode: 'national-pr' as const }
+        : normalizeElectoralSystem(base.electoralSystem, raw.country);
+    const presidential = campaignType === 'presidential' ? normalizePresidentialState(base.presidential) : undefined;
+    const districtResults = campaignType === 'presidential' ? undefined : normalizeDistrictResults(base.districtResults, raw.country);
     return {
         country: raw.country,
         countryData: normalizedCountryData as unknown as GameState['countryData'],
@@ -523,10 +631,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
         campaignTerm: positiveInteger(base.campaignTerm) ?? (pastPollingTerms.at(-1)?.term ?? pastPollingTerms.length) + 1,
         completedCampaignWeeks,
         localElections: normalizeLocalElections(base.localElections, raw.country),
-        electoralSystem: normalizeElectoralSystem(base.electoralSystem, raw.country),
-        campaignType: normalizeCampaignType(base.campaignType),
-        presidential: normalizePresidentialState(base.presidential),
-        districtResults: normalizeDistrictResults(base.districtResults, raw.country),
+        electoralSystem,
+        campaignType,
+        presidential,
+        districtResults,
         previousElection: normalizePreviousElection(base.previousElection),
         sittingParliament: normalizeSittingParliament(base.sittingParliament),
         plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)

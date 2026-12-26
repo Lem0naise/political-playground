@@ -9,6 +9,7 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { newAnalyticsId, track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/leaderNames';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
+import { availableElectionModes } from '@/lib/districts';
 import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
 import type { CampaignType, Country, GameState } from '@/types/game';
@@ -93,15 +94,15 @@ export default function CampaignSetup() {
   const heading = useRef<HTMLHeadingElement>(null);
   const localId = useRef(0);
   const setupId = useRef<string | undefined>(undefined);
+  const toolTriggerRef = useRef<HTMLElement | null>(null);
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
-    const entries = Object.entries(countries.data ?? {}).filter(([, data]) => !!data.blocs?.length);
-    for (let i = entries.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [entries[i], entries[j]] = [entries[j], entries[i]];
-    }
-    return entries;
+    // Keep the country picker stable and alphabetical; a random order changes
+    // on every reload and makes scanning or searching needlessly disorienting.
+    return Object.entries(countries.data ?? {})
+      .filter(([, data]) => !!data.blocs?.length)
+      .sort(([a], [b]) => a.localeCompare(b));
   }, [countries.data]);
   const catalog = useSetupData<PartyCatalog>('/data/parties.json', 'Could not load party rosters. Try again.');
   const hasCountryRoster = Boolean(catalog.data?.[state.country]?.length);
@@ -136,11 +137,19 @@ export default function CampaignSetup() {
     const data = countries.data?.[country];
     const rosters = catalog.data;
     if (!data || !rosters) return;
+    const countryModes = availableElectionModes(country);
+    const resolvedMode = campaignType === 'presidential'
+      ? 'national-pr'
+      : countryModes.includes(electoralMode) ? electoralMode : countryModes[0] ?? 'national-pr';
 
     if (country === state.country && state.phase !== 'setup') {
       actions.setCountry(country, data, totalPolls);
-      actions.setElectoralMode(campaignType === 'presidential' ? 'national-pr' : electoralMode);
       actions.setCampaignType(campaignType);
+      actions.setElectoralMode(resolvedMode);
+      // Rebuild the opening preview when returning from step 2 so party
+      // estimates reflect a changed electoral mode or campaign type.
+      actions.setPartyList(draft.mode === 'country' ? country : 'Mixed rosters', draft.parties);
+      setElectoralMode(resolvedMode);
       setStep('party');
       return;
     }
@@ -149,8 +158,11 @@ export default function CampaignSetup() {
       const lists = rosters[country]?.length ? [country] : [];
       const parties = collectSetupParties(rosters, lists);
       actions.setCountry(country, prepareCountry(data), totalPolls);
-      actions.setElectoralMode(campaignType === 'presidential' ? 'national-pr' : electoralMode);
+      // Switch campaign type before applying the mode: SET_ELECTORAL_MODE is
+      // ignored while the previous campaign type is still presidential.
       actions.setCampaignType(campaignType);
+      actions.setElectoralMode(resolvedMode);
+      setElectoralMode(resolvedMode);
       if (parties.length) actions.setPartyList(country, parties);
       setDraft({
         mode: lists.length ? 'country' : 'mix',
@@ -211,8 +223,18 @@ export default function CampaignSetup() {
     }
   }
 
+  function closeTool(restoreFocus = true) {
+    setTool(null);
+    setEditor(null);
+    if (restoreFocus) {
+      requestAnimationFrame(() => toolTriggerRef.current?.focus({ preventScroll: true }));
+    }
+  }
+
   function openTool(next: Tool, party?: SetupParty) {
+    const trigger = document.activeElement as HTMLElement | null;
     const open = () => {
+      toolTriggerRef.current = trigger;
       const newParty: SetupParty | null = next === 'editor' ? party ?? {
         draftId: `custom-${++localId.current}`,
         party: '',
@@ -327,14 +349,14 @@ export default function CampaignSetup() {
           onToggle={key => setCheckedLists(previous => previous.includes(key)
             ? previous.filter(entry => entry !== key) : [...previous, key])}
           onApply={() => replaceRoster(checkedLists, 'mix')}
-          onClose={() => setTool(null)}
+          onClose={() => closeTool()}
         />
       </div>
     ) : (
       <div className="site-card-muted flex flex-wrap items-center gap-3 p-4 text-sm">
         <p role={catalog.error ? 'alert' : 'status'}>{catalog.error ?? 'Loading party rosters…'}</p>
         {catalog.error && <button type="button" className="site-btn-secondary" onClick={catalog.retry}>Retry party rosters</button>}
-        <button type="button" className="site-btn-secondary" onClick={() => setTool(null)}>Close picker</button>
+        <button type="button" className="site-btn-secondary" onClick={() => closeTool()}>Close picker</button>
       </div>
     )
   ) : tool === 'editor' && editor ? (
@@ -344,12 +366,12 @@ export default function CampaignSetup() {
         onChange={setEditor}
         onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
         onSave={saveParty}
-        onCancel={() => { setEditor(null); setTool(null); }}
+        onCancel={() => closeTool()}
       />
     </div>
   ) : tool === 'mergers' ? (
     <div className="site-ink-plate p-1">
-      <PartyMerging parties={draft.parties} onMerge={merge} onClose={() => setTool(null)} />
+      <PartyMerging parties={draft.parties} onMerge={merge} onClose={() => closeTool()} />
     </div>
   ) : null;
 
@@ -359,7 +381,7 @@ export default function CampaignSetup() {
         <MainMenu
           countries={countries.data} countryEntries={countryEntries} countriesError={countries.error} retryCountries={countries.retry}
           partyCatalogReady={Boolean(catalog.data)} partyCatalogError={catalog.error} retryPartyCatalog={catalog.retry}
-          selectedCountry={country} onSelectCountry={value => { setCountry(value); setElectoralMode('national-pr'); setCampaignType('parliamentary'); }}
+          selectedCountry={country} onSelectCountry={value => { setCountry(value); setElectoralMode(availableElectionModes(value)[0] ?? 'national-pr'); setCampaignType('parliamentary'); }}
           electoralMode={electoralMode} onSelectElectoralMode={setElectoralMode}
           campaignType={campaignType}
           onSelectCampaignType={value => {

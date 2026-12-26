@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+// Deterministic verification for electoral-system, save-normalization and
+// party-continuity logic introduced for Political Playground 2.0.
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
+
+function fail(message) {
+  console.error(`Electoral logic verification failed: ${message}`);
+  process.exit(1);
+}
+
+if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
+
+const harness = `
+import {
+  allocateDistrictSeats,
+  comparePollResults,
+  sortResultsByMandate,
+} from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
+import { prepareCountry } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
+import {
+  successorCabinet,
+  successorLocalAffiliations,
+} from ${JSON.stringify(path.join(root, 'src/lib/partyContinuity.ts'))};
+import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
+import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
+import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+// 1. Poll result ordering has a stable tie-break (share, votes, ID).
+const tieRows = [
+  { candidate: { id: 3, party: 'Gamma', vals: [], colour: '#333333', name: 'G' }, percentage: 20, votes: 100 },
+  { candidate: { id: 1, party: 'Alpha', vals: [], colour: '#111111', name: 'A' }, percentage: 20, votes: 100 },
+  { candidate: { id: 2, party: 'Beta', vals: [], colour: '#222222', name: 'B' }, percentage: 20, votes: 110 },
+];
+const compared = [...tieRows].sort(comparePollResults);
+assert(compared.map(row => row.candidate.id).join(',') === '2,1,3',
+  \`comparePollResults tie-break expected 2,1,3, got \${compared.map(row => row.candidate.id)}\`);
+const seatTie = tieRows.map((row, index) => ({ ...row, seats: index === 0 ? 10 : index === 1 ? 10 : 5 }));
+const byMandate = sortResultsByMandate(seatTie);
+assert(byMandate.map(row => row.candidate.id).join(',') === '1,3,2',
+  \`sortResultsByMandate tie-break expected 1,3,2, got \${byMandate.map(row => row.candidate.id)}\`);
+
+// 2. FPTP districts with no positive vote award no seat.
+const fptpConfig = {
+  mapKind: 'synthetic', modes: ['district-fptp'],
+  districts: [
+    { id: 'a', name: 'A', weight: 1, blocs: {}, path: 'M0 0', label: [0, 0] },
+    { id: 'b', name: 'B', weight: 1, blocs: {}, path: 'M0 0', label: [0, 0] },
+  ],
+  groups: [],
+};
+const fptp = allocateDistrictSeats('district-fptp', fptpConfig, [
+  { districtId: 'a', votes: { 1: 0, 2: 0 } },
+  { districtId: 'b', votes: { 1: 12, 2: 8 } },
+], [1, 2]);
+assert((fptp.seatsByParty['1'] ?? 0) === 1, 'FPTP should award the positive-vote district to party 1');
+assert(!fptp.seatsByParty['2'], 'FPTP zero-vote district must not award a seat');
+assert(fptp.districts[0].winners.length === 0, 'zero-vote district should have no winner');
+assert(fptp.districts[1].winners[0] === 1, 'positive-vote district should elect party 1');
+
+// 3. D'Hondt vs Sainte-Laguë and national-list seat totals.
+const nl = getCountryDistricts('NETHERLANDS');
+assert(nl && nl.groups[0].allocation === 'd-hondt', 'Netherlands national list should use D’Hondt');
+const tallies = nl.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index === 0 ? { 1: 42000, 2: 26000, 3: 17000, 4: 10000, 5: 5000 } : {},
+}));
+const nlResult = allocateDistrictSeats('district-pr', nl, tallies, [1, 2, 3, 4, 5]);
+assert(nlResult.totalSeats === 150, 'Netherlands should allocate 150 seats');
+assert(Object.values(nlResult.seatsByParty).reduce((sum, seats) => sum + seats, 0) === 150, 'Netherlands seat totals must sum to 150');
+const sainteLagueConfig = {
+  ...nl,
+  groups: [{ ...nl.groups[0], seats: 5, allocation: 'sainte-lague' }],
+};
+const dHondtSmall = { ...nl, groups: [{ ...nl.groups[0], seats: 5 }] };
+const smallResult = allocateDistrictSeats('district-pr', dHondtSmall, tallies, [1, 2, 3, 4, 5]);
+const slResult = allocateDistrictSeats('district-pr', sainteLagueConfig, tallies, [1, 2, 3, 4, 5]);
+assert(JSON.stringify(smallResult.seatsByParty) !== JSON.stringify(slResult.seatsByParty),
+  'D’Hondt and Sainte-Laguë should allocate the 5-seat fixture differently');
+assert(Object.values(smallResult.seatsByParty).reduce((sum, seats) => sum + seats, 0) === 5, '5-seat fixture must total 5');
+assert(nlResult.seatsByParty['1'] === nlResult.groups[0].seats['1'], 'single-group allocation should mirror seatsByParty');
+
+// 4. Country setup clamps ideology offsets to [-100, 100].
+const extreme = { vals: { prog_cons: 100, nat_glob: -100, env_eco: 100, soc_cap: -100, pac_mil: 100, auth_ana: -100, rel_sec: 100 } };
+for (let i = 0; i < 40; i++) {
+  const prepared = prepareCountry(extreme);
+  for (const value of Object.values(prepared.vals)) {
+    assert(value >= -100 && value <= 100, \`prepareCountry produced out-of-range axis value \${value}\`);
+  }
+}
+
+// 5. Successor cabinet deduplicates merged holders, caps slots, drops empty offices.
+const cabinet = successorCabinet({
+  Finance: ['A', 'B'],
+  'Junior Ministers': ['A', 'A', 'B', 'B', 'B'],
+  'Deputy Prime Minister': ['B'],
+}, new Map([['A', 'Merged'], ['B', 'Merged']]), ['Merged']);
+assert(JSON.stringify(cabinet) === JSON.stringify({ Finance: ['Merged'], 'Junior Ministers': ['Merged'] }),
+  \`successorCabinet expected deduped Finance/Junior Ministers, got \${JSON.stringify(cabinet)}\`);
+
+// 6. Local slate merger keeps both slates' opening support.
+const local = {
+  seed: 1, nextRaceWeek: 1, mayors: {}, history: [],
+  race: {
+    cityId: 'test', startWeek: 1, voteWeek: 3,
+    nominees: [
+      { id: 'n1', name: 'One', party: 'Alpha', colour: '#112233', partyId: 1 },
+      { id: 'n2', name: 'Two', party: 'Beta', colour: '#445566', partyId: 2 },
+      { id: 'n3', name: 'Three', party: 'Gamma', colour: '#778899', partyId: 3 },
+    ],
+    opening: { n1: 20, n2: 10, n3: 70 },
+    playerNomineeId: 'n1',
+  },
+};
+const before = [
+  { id: 1, party: 'Alpha' }, { id: 2, party: 'Beta' }, { id: 3, party: 'Gamma' },
+];
+const after = [{ id: 1, party: 'Alpha' }, { id: 4, party: 'Gamma' }];
+const mergeNames = new Map([['Alpha', 'Alpha'], ['Beta', 'Alpha']]);
+const mergedLocal = successorLocalAffiliations(local, before, after, mergeNames);
+const race = mergedLocal.race;
+assert(race.nominees.length === 2, \`merged race expected 2 slates, got \${race.nominees.length}\`);
+const mergedOpening = Object.values(race.opening).reduce((sum, value) => sum + value, 0);
+assert(Math.abs(mergedOpening - 100) < 0.001, \`merged opening shares should total 100, got \${mergedOpening}\`);
+const gamma = race.nominees.find(nominee => nominee.party === 'Gamma');
+const alpha = race.nominees.find(nominee => nominee.party === 'Alpha');
+assert(gamma && alpha, 'merged race should keep Alpha and Gamma');
+assert(Math.abs(race.opening[alpha.id] - 30) < 0.01 && Math.abs(race.opening[gamma.id] - 70) < 0.01,
+  \`merged opening expected 30/70, got \${race.opening[alpha.id]}/\${race.opening[gamma.id]}\`);
+// A separate fixture where total opening is already 100 must keep the 30% sum.
+const local2 = { ...local, race: { ...local.race, opening: { n1: 20, n2: 10, n3: 70 } } };
+const merged2 = successorLocalAffiliations(local2, before, after, mergeNames);
+assert(Math.abs(merged2.race.opening[merged2.race.nominees.find(n => n.party === 'Alpha').id] - 30) < 0.01,
+  'merged slate should keep the 20+10 opening share');
+
+// 7. Save normalization rejects corrupt rosters and repairs presidential metadata.
+const vals = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
+const countryData = { vals, pop: 1000, scale: 1, headOfGovernmentTitle: 'Prime Minister' };
+const candidate = (id, party, extra = {}) => ({
+  id, party, name: party + ' leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0], ...extra,
+});
+const rawSave = {
+  country: 'FRANCE', phase: 'campaign', totalPolls: 10, currentPoll: 3, countryData,
+  candidates: [
+    candidate(1, 'Alpha', { is_player: true, launchPollsRemaining: 4, scope: [' France ', 'France', ''] }),
+    candidate(2, 'Beta'),
+  ],
+  playerCandidate: { id: 1, party: 'Alpha', name: 'Alpha leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0] },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-fptp' },
+  districtResults: { mode: 'district-fptp', districts: [], groups: [], seatsByParty: {}, totalSeats: 0 },
+};
+const normalized = normalizeGameState(rawSave);
+assert(normalized, 'valid presidential save should normalize');
+assert(normalized.campaignType === 'presidential', 'France presidential campaign type should survive');
+assert(normalized.electoralSystem?.mode === 'national-pr', 'presidential save must force national-pr');
+assert(normalized.districtResults === undefined, 'presidential save must clear district results');
+assert(normalized.playerCandidate === normalized.candidates[0], 'playerCandidate must resolve to normalized roster entry');
+assert((normalized.playerCandidate?.nascent_penalty ?? 0) > 0, 'legacy launchPollsRemaining should migrate to nascent penalty');
+assert(JSON.stringify(normalized.playerCandidate?.scope) === JSON.stringify(['France']),
+  \`scope should be trimmed/deduped, got \${JSON.stringify(normalized.playerCandidate?.scope)}\`);
+assert(normalized.candidates.every(candidate => candidate.scope === undefined || candidate.scope.length <= 1), 'scope normalized');
+
+const duplicateIds = structuredClone(rawSave);
+duplicateIds.candidates[1].id = 1;
+assert(normalizeGameState(duplicateIds) === null, 'duplicate candidate IDs must be rejected');
+const duplicateParties = structuredClone(rawSave);
+duplicateParties.candidates[1].party = ' Alpha ';
+assert(normalizeGameState(duplicateParties) === null, 'duplicate trimmed party names must be rejected');
+const unsupportedPresidential = structuredClone(rawSave);
+unsupportedPresidential.country = 'UK';
+unsupportedPresidential.electoralSystem = { mode: 'district-fptp' };
+const ukNormalized = normalizeGameState(unsupportedPresidential);
+assert(ukNormalized?.campaignType === 'parliamentary', 'presidential type must fall back for unsupported countries');
+
+// Valid PR district results round-trip; duplicates are rejected.
+const districtEntries = nl.districts.map(district => ({
+  districtId: district.id, votes: { '1': 10 }, seats: {}, winners: [1], squeezed: [], race: [],
+}));
+const districtRaw = structuredClone(rawSave);
+districtRaw.country = 'NETHERLANDS';
+districtRaw.campaignType = 'parliamentary';
+districtRaw.electoralSystem = { mode: 'district-pr' };
+districtRaw.districtResults = {
+  mode: 'district-pr',
+  districts: districtEntries,
+  groups: [{ groupId: nl.groups[0].id, votes: { '1': 100 }, seats: { '1': 150 } }],
+  seatsByParty: { '1': 150 },
+  totalSeats: 150,
+};
+const districtNormalized = normalizeGameState(districtRaw);
+assert(districtNormalized?.districtResults?.districts.length === 20, 'valid Netherlands district results should load');
+const duplicateDistricts = structuredClone(districtRaw);
+duplicateDistricts.districtResults.districts[1] = { ...duplicateDistricts.districtResults.districts[0] };
+assert(normalizeGameState(duplicateDistricts)?.districtResults === undefined,
+  'duplicate district result entries must be dropped during normalization');
+const badSeatTotal = structuredClone(districtRaw);
+badSeatTotal.districtResults.seatsByParty = { '1': 120 };
+assert(normalizeGameState(badSeatTotal)?.districtResults === undefined,
+  'district seat totals inconsistent with totalSeats must be dropped');
+
+// 8. Presidential saves bypass caretaker/coalition recovery.
+const presidentialState = { campaignType: 'presidential', phase: 'campaign', currentPoll: 5 };
+assert(recoverCaretaker(presidentialState) === presidentialState, 'recoverCaretaker must skip presidential campaigns');
+assert(restoreCoalitionState(presidentialState) === presidentialState, 'restoreCoalitionState must skip presidential campaigns');
+
+console.log('Electoral logic verification');
+console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
+console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
+console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation');
+console.log('Assertions passed.');
+`;
+
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'electoral-logic-'));
+try {
+  const entry = path.join(tempDir, 'verify-electoral-logic.ts');
+  const bundle = path.join(tempDir, 'verify-electoral-logic.mjs');
+  fs.writeFileSync(entry, harness);
+  execFileSync(esbuild, [
+    entry,
+    '--bundle',
+    '--platform=node',
+    '--format=esm',
+    '--define:import.meta.env={"VITE_ANALYTICS_URL":""}',
+    `--outfile=${bundle}`,
+    `--alias:@=${path.join(root, 'src')}`,
+  ], { cwd: root, stdio: 'pipe' });
+  execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
+} catch (error) {
+  if (error?.status) process.exitCode = error.status;
+  else {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+} finally {
+  fs.rmSync(tempDir, { recursive: true, force: true });
+}

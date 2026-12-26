@@ -485,7 +485,7 @@
 
 .desk-sidebar-badge {
   padding: 0.02rem 0.3rem;
-  font-size: 0.53rem;
+  font-size: 0.65rem;
 }
 
 .desk-sidebar-poll-figures {
@@ -724,12 +724,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 0.16rem;
+  padding: 0 0.2rem;
   border: 1px solid var(--desk-rule-strong);
   border-radius: 0.25rem;
   background-color: var(--desk-paper-soft);
   color: var(--desk-ink-2);
-  font-size: 0.55rem;
+  font-size: 0.66rem;
   line-height: 1.35;
   font-weight: 700;
 }
@@ -907,9 +907,9 @@
   border: 1px solid var(--desk-rule-strong);
   border-radius: 9999px;
   background-color: var(--desk-paper-soft);
-  font-size: 0.58rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--desk-muted);
 }
@@ -943,7 +943,7 @@
 }
 
 .desk-sidebar-fact dt {
-  font-size: 0.58rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1100,6 +1100,17 @@
 .desk-sidebar-local *::before,
 .desk-sidebar-local *::after {
   box-sizing: border-box;
+}
+
+.desk-sidebar-local-heading {
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--site-border);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--site-ink);
+  overflow-wrap: anywhere;
 }
 
 .desk-sidebar-local > summary {
@@ -1389,6 +1400,15 @@
 
 .desk-sidebar-local-count {
   margin-top: 0.3rem;
+}
+
+.desk-sidebar-local-count-static .desk-sidebar-local-result-summary {
+  cursor: default;
+  margin: 0;
+}
+
+.desk-sidebar-local-count-static {
+  margin-top: 0.45rem;
 }
 
 /* ---------- Focus outlines ---------- */

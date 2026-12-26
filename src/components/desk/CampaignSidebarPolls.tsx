@@ -2,6 +2,7 @@ import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from '@/components/PollingGraphModal';
+import { comparePollResults } from '@/lib/electoralSystems';
 
 export interface CampaignSidebarPollsProps {
   /** Opens the shared PollingGraphModal view selected by a graph button. */
@@ -17,7 +18,7 @@ export interface CampaignSidebarPollsProps {
  */
 export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: CampaignSidebarPollsProps) {
   const { state } = useGame();
-  const sortedResults = [...state.pollResults].sort((a, b) => b.percentage - a.percentage);
+  const sortedResults = [...state.pollResults].sort(comparePollResults);
   const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
     <button
       type="button"

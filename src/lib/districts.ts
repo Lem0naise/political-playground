@@ -17,7 +17,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'national-pr': 'The existing national campaign: the party or coalition with more than 50% of the national vote forms a government.',
   'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
-  'district-pr': 'Each region elects several MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë). A majority of seats forms a government.',
+  'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured). A majority of seats forms a government.',
 };
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {
@@ -28,6 +28,23 @@ export function availableElectionModes(country: string): ElectionMode[] {
   const config = getCountryDistricts(country);
   if (!config) return ['national-pr'];
   return config.modes?.length ? config.modes : ['national-pr', 'district-fptp', 'district-pr'];
+}
+
+/** True when district-PR is one nationwide list spanning all map districts. */
+export function isNationalListMode(country: string, mode: ElectionMode | undefined): boolean {
+  if (mode !== 'district-pr') return false;
+  const config = getCountryDistricts(country);
+  if (!config || config.groups.length !== 1) return false;
+  const group = config.groups[0];
+  return config.districts.length > 1 && group.districtIds.length === config.districts.length;
+}
+
+export function electionModeLabel(country: string, mode: ElectionMode): string {
+  return getCountryDistricts(country)?.modeInfo?.[mode]?.label ?? ELECTION_MODE_LABELS[mode];
+}
+
+export function electionModeDescription(country: string, mode: ElectionMode): string {
+  return getCountryDistricts(country)?.modeInfo?.[mode]?.description ?? ELECTION_MODE_DESCRIPTIONS[mode];
 }
 
 /** Whether a party with an optional scope contests this district. */
@@ -49,10 +66,18 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
 }
 
 export function modeSummary(country: string, mode: ElectionMode): string {
+  const config = getCountryDistricts(country);
+  const override = config?.modeInfo?.[mode]?.summary;
+  if (override) return override;
   if (mode === 'national-pr') return 'Vote share decides the result';
   if (mode === 'district-fptp') {
-    const districts = getCountryDistricts(country);
-    return `${districts?.districts.length ?? 0} single-member districts · ${districts?.districts.length ?? 0} seats`;
+    return `${config?.districts.length ?? 0} single-member districts · ${config?.districts.length ?? 0} seats`;
   }
-  return `${districtSeatCount(country, mode)} seats across ${getCountryDistricts(country)?.groups.length ?? 0} regions`;
+  const groupCount = config?.groups.length ?? 0;
+  if (isNationalListMode(country, mode)) {
+    return `${districtSeatCount(country, mode)} seats · national list across ${config?.districts.length ?? 0} districts`;
+  }
+  const singleDistrictGroups = groupCount > 0 && config?.groups.every(group => group.districtIds.length === 1);
+  const areaWord = singleDistrictGroups ? 'district' : 'region';
+  return `${districtSeatCount(country, mode)} seats across ${groupCount} ${groupCount === 1 ? areaWord : `${areaWord}s`}`;
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { ELECTION_MODE_LABELS } from '@/lib/districts';
+import { electionModeLabel } from '@/lib/districts';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import {
   buildAtlasModel,
@@ -19,6 +19,7 @@ import {
   prefersReducedMotion,
   type AtlasRevealProgress,
 } from '@/lib/atlasReveal';
+import ThemeToggle from '@/components/ThemeToggle';
 import AtlasSeatBar from './atlas/AtlasSeatBar';
 import AtlasMapStage from './atlas/AtlasMapStage';
 import AtlasTabsContent from './atlas/AtlasTabsContent';
@@ -136,8 +137,9 @@ export default function AtlasResultsView() {
       : top && top.seats >= model.majoritySeats
         ? `${top.party} has a majority with ${top.seats} of ${model.totalSeats} seats.`
         : 'No party has a majority; coalition talks are needed.';
-    setRevealAnnouncement(`All ${model.totalSeats} ${model.unitWords.district.many} declared. ${summary}`);
-  }, [model, electionKey, state.coalitionState?.negotiationPhase]);
+    const unitTotal = revealPlan?.districtOrder.length || (model.nationalList ? model.config.districts.length : model.totalSeats);
+    setRevealAnnouncement(`All ${unitTotal} ${model.unitWords.district.many} declared. ${summary}`);
+  }, [model, electionKey, revealPlan, state.coalitionState?.negotiationPhase]);
 
   const handleRevealProgress = useCallback((progress: AtlasRevealProgress) => {
     setRevealProgress(progress);
@@ -166,8 +168,9 @@ export default function AtlasResultsView() {
   useEffect(() => {
     if (!revealActive || !model) return;
     majorityAnnouncedRef.current = false;
-    setRevealAnnouncement(`Declaring results for ${model.countryTitle}, ${model.totalSeats} ${model.unitWords.district.many}.`);
-  }, [revealActive, reveal.run, model]);
+    const unitTotal = revealPlan?.districtOrder.length || (model.nationalList ? model.config.districts.length : model.totalSeats);
+    setRevealAnnouncement(`Declaring results for ${model.countryTitle}, ${unitTotal} ${model.unitWords.district.many}.`);
+  }, [revealActive, reveal.run, model, revealPlan]);
 
   useEffect(() => {
     if (!revealActive || !model || majorityAnnouncedRef.current) return;
@@ -334,10 +337,10 @@ export default function AtlasResultsView() {
 
   if (!model || !state.pollResults.length) {
     return (
-      <div className="atlas" style={{ display: 'grid', placeItems: 'center', padding: 24 }}>
+      <div className="atlas atlas-empty">
         <div style={{ maxWidth: 420, textAlign: 'center' }}>
           <h1 className="atlas-title">No results available</h1>
-          <p className="atlas-hint">District results are missing for this save.</p>
+          <p className="atlas-hint">Results data is missing for this save.</p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16 }}>
             <button type="button" className="atlas-chip" onClick={actions.resetGame}>
               Start a new campaign
@@ -371,8 +374,11 @@ export default function AtlasResultsView() {
   const declaredLeader = model.seatParties
     .map(party => ({ party, seats: revealProgress.seats[party.key] ?? 0 }))
     .filter(entry => entry.seats > 0)
-    .sort((a, b) => b.seats - a.seats)[0]?.party;
+    .sort((a, b) => b.seats - a.seats || Number(a.party.key) - Number(b.party.key))[0]?.party;
   const revealDeclared = revealProgress.declaredSeatTotal;
+  const totalRevealUnits = model.nationalList ? model.config.districts.length : model.totalSeats;
+  const declaredRevealUnits = model.nationalList ? revealProgress.declaredCount : revealDeclared;
+  const districtUnitMany = model.unitWords.district.many;
 
   const footDotColour = revealActive
     ? declaredLeader?.colour ?? 'var(--ink-3)'
@@ -380,18 +386,27 @@ export default function AtlasResultsView() {
       ? coalition.coalitionPartners[0]?.colour ?? '#64748b'
       : topSeatParty?.colour ?? '#64748b';
   const footStatusText = revealActive
-    ? revealDeclared >= model.totalSeats
-      ? `All ${model.totalSeats} seats declared`
-      : revealMajorityParty
-        ? `${revealMajorityParty.party} reaches ${model.majoritySeats} seats · declaring remaining seats`
-        : `Declaring results · ${revealDeclared} of ${model.totalSeats} seats in`
+    ? model.nationalList
+      ? declaredRevealUnits >= totalRevealUnits
+        ? `All ${totalRevealUnits} ${districtUnitMany} declared`
+        : `Counting ${districtUnitMany} · ${declaredRevealUnits} of ${totalRevealUnits} counted`
+      : revealDeclared >= model.totalSeats
+        ? `All ${model.totalSeats} seats declared`
+        : revealMajorityParty
+          ? `${revealMajorityParty.party} reaches ${model.majoritySeats} seats · declaring remaining seats`
+          : `Declaring results · ${revealDeclared} of ${model.totalSeats} seats`
     : settledFootStatusText;
 
-  const modeLabel = ELECTION_MODE_LABELS[model.mode];
+  const modeLabel = electionModeLabel(model.country, model.mode);
   const dateLabel = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
 
   return (
     <div className={`atlas${railCollapsed ? ' rail-collapsed' : ''}`}>
+      {railCollapsed && (
+        <div className="site-theme-floating">
+          <ThemeToggle compact />
+        </div>
+      )}
       {/* Desktop collapsed rail strip */}
       <button
         ref={expandBtnRef}
@@ -424,6 +439,7 @@ export default function AtlasResultsView() {
               </svg>
             </button>
           </div>
+          <ThemeToggle compact />
         </div>
         <h1 className="atlas-title">{model.countryTitle}</h1>
         <p className="atlas-meta">
@@ -435,7 +451,7 @@ export default function AtlasResultsView() {
         {revealActive && (
           <div className="atlas-reveal-bar">
             <span className="atlas-reveal-count">
-              <strong>{revealDeclared}</strong> of {model.totalSeats} declared
+              <strong>{declaredRevealUnits}</strong> of {totalRevealUnits}{model.nationalList ? ` ${districtUnitMany}` : ''} declared
             </span>
             <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
               Skip
@@ -446,11 +462,15 @@ export default function AtlasResultsView() {
           model={model}
           declaredCounts={revealActive ? revealProgress.seats : undefined}
           declaredTotal={revealActive ? revealProgress.declaredSeatTotal : undefined}
+          liveAriaLabel={model.nationalList
+            ? `Counting ${districtUnitMany}: ${declaredRevealUnits} of ${totalRevealUnits} declared. ${model.majoritySeats} of ${model.totalSeats} seats for a majority.`
+            : undefined}
         />
       </header>
 
       {/* 2. Map stage */}
       <AtlasMapStage
+        as="section"
         model={model}
         detail={activeDetail}
         mode={mode}
@@ -517,7 +537,6 @@ export default function AtlasResultsView() {
             onToggleLabels={handleToggleLabels}
             onSelectUnit={handleSelectUnit}
             onOpenGraph={setGraphView}
-            onPrimaryAction={handlePrimaryAction}
           />
         </div>
 
@@ -527,7 +546,7 @@ export default function AtlasResultsView() {
             unit={selectedUnit}
             activeTab={tab}
             focusHeadingToken={focusHeadingToken}
-            onClose={() => handleClearSelection(true)}
+            onClose={() => handleClearSelection(false)}
           />
         )}
       </div>

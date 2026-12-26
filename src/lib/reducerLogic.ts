@@ -86,7 +86,7 @@ import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { successorCabinet, successorGovernment, successorLocalAffiliations } from '@/lib/partyContinuity';
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
-import { allocateDistrictSeats } from '@/lib/electoralSystems';
+import { allocateDistrictSeats, comparePollResults } from '@/lib/electoralSystems';
 import { getCountryDistricts, isDistrictMode } from '@/lib/districts';
 
 export { substituteNewsVariables };
@@ -419,7 +419,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
 
   // Update previous poll results
-  const newPreviousResults: Record<string, number> = {};
+  let newPreviousResults: Record<string, number> = {};
   newResults.forEach(result => {
     newPreviousResults[result.candidate.party] = result.percentage;
   });
@@ -428,6 +428,15 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   // --- BEGIN: Check for AI Leadership Changes ---
   let activeCandidates = candidates;
+  // Track which final candidate inherits each ballot's votes when post-poll
+  // dissolutions, splits, or mergers replace candidate IDs.
+  const voteTargets = new Map<number, number | null>();
+  const redirectVotes = (fromId: number, toId: number | null) => {
+    for (const [source, target] of voteTargets) {
+      if (target === fromId) voteTargets.set(source, toId);
+    }
+    voteTargets.set(fromId, toId);
+  };
   let leadershipNews: string[] = [];
   let pendingAiPolicies = aiPolicies.pending;
   let playerCrisisEvent: Event | null = null;
@@ -477,6 +486,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll,
         districtMode ? { seatMode: true, seatsByParty: dissolutionSeats } : undefined,
       );
+      const survivingIds = new Set(dissolutionResult.candidates.map(candidate => candidate.id));
+      for (const removed of activeCandidates) {
+        if (!survivingIds.has(removed.id)) redirectVotes(removed.id, null);
+      }
       activeCandidates = dissolutionResult.candidates;
       partyDissolutionNews.push(...dissolutionResult.notices.map(notice =>
         partyDissolutionCoverage(notice, nextPollNum, state.initialPollResults, newBlocStats)));
@@ -515,10 +528,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         votingDataRef,
       );
       const split = splitResult.splitInfo;
+      const splitOldCandidate = split ? activeCandidates.find(party => party.party === split.oldParty) : undefined;
       if (split && !split.isBreakaway) {
         const predecessor = activeCandidates.find(party => party.party === split.oldParty)!;
         const successor = splitResult.candidates.find(party => party.party === split.successorParty)!;
         carryVoterAttachments(new Map([[predecessor.id, new Map([[successor.id, 0.7]])]]));
+        if (splitOldCandidate) redirectVotes(splitOldCandidate.id, successor.id);
       }
       activeCandidates = splitResult.candidates;
       if (split) recentPartySplit = { week: nextPollNum, parent: split.oldParty, parties: split.newParties };
@@ -550,6 +565,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         state.country
       );
       const merger = mergerResult.mergerInfo;
+      const mergedSuccessor = merger ? mergerResult.candidates.find(party => party.party === merger.newParty) : undefined;
+      const mergedOutIds = merger
+        ? activeCandidates.filter(party => merger.oldParties.includes(party.party)).map(party => party.id)
+        : [];
       if (merger) {
         const successor = mergerResult.candidates.find(party => party.party === merger.newParty)!;
         carryVoterAttachments(new Map(merger.oldParties.map((name, index) => [
@@ -561,6 +580,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         incumbentCabinet = successorCabinet(incumbentCabinet, names, finalIncumbentGovernment);
       }
       activeCandidates = mergerResult.candidates;
+      if (merger && mergedSuccessor) {
+        for (const oldId of mergedOutIds) redirectVotes(oldId, mergedSuccessor.id);
+      }
       if (merger) {
         const [first, second] = merger.oldParties;
         const detail = partyMergerDetail(first, second, newPreviousResults);
@@ -575,17 +597,45 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   // --- END: Check for AI Leadership Changes ---
 
-  // Re-map results to point to the active candidates
+  // Re-map results to the post-lifecycle roster. Votes of a merged or split
+  // party transfer to its successor; dissolved parties drop their ballots;
+  // new parties enter with zero votes until the next poll.
   const finalCandidatesMap = new Map(activeCandidates.map(c => [c.id, c]));
-  const finalNewResults = newResults.map(result => {
-    const live = finalCandidatesMap.get(result.candidate.id);
-    return { ...result, candidate: live?.party === result.candidate.party ? live : result.candidate };
+  const voteTarget = (oldId: number): number | null =>
+    voteTargets.has(oldId) ? voteTargets.get(oldId) ?? null : oldId;
+  const mappedPollVotes = new Map<number, { votes: number; percentage: number }>();
+  let mappedTotalVotes = 0;
+  for (const result of newResults) {
+    const targetId = voteTarget(result.candidate.id);
+    if (targetId === null || !finalCandidatesMap.has(targetId)) continue;
+    const current = mappedPollVotes.get(targetId) ?? { votes: 0, percentage: 0 };
+    current.votes += result.votes;
+    current.percentage += result.percentage;
+    mappedPollVotes.set(targetId, current);
+    mappedTotalVotes += result.votes;
+  }
+  const finalNewResults = activeCandidates.map(candidate => {
+    const tally = mappedPollVotes.get(candidate.id);
+    const votes = tally?.votes ?? 0;
+    const percentage = mappedTotalVotes > 0 ? votes / mappedTotalVotes * 100 : 0;
+    return { candidate, votes, percentage };
   });
+  newPreviousResults = Object.fromEntries(finalNewResults.map(result => [result.candidate.party, result.percentage]));
 
   // Seat tallies are produced every week so coalition talks and the dot
   // parliament use the current seat projection, not only the final count.
-  const districtResult = districtMode && districtConfig && districtVotes
-    ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id))
+  const mappedDistrictVotes = districtVotes?.map(tally => {
+    const votes: Record<string, number> = {};
+    for (const [oldId, value] of Object.entries(tally.votes)) {
+      const targetId = voteTarget(Number(oldId));
+      if (targetId === null || !finalCandidatesMap.has(targetId)) continue;
+      const key = String(targetId);
+      votes[key] = (votes[key] ?? 0) + value;
+    }
+    return { districtId: tally.districtId, votes };
+  });
+  const districtResult = districtMode && districtConfig && mappedDistrictVotes
+    ? allocateDistrictSeats(mode, districtConfig, mappedDistrictVotes, activeCandidates.map(candidate => candidate.id))
     : undefined;
 
   // Calculate changes from previous poll
@@ -1044,14 +1094,17 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     governmentVacated: !presidentialCampaign && !state.governmentCollapse && nextPollNum < electionWeek
       && (formerLead ? !governmentAtPoll.includes(formerLead) : !hasGovernment && nextPollNum > 2),
   });
-  const scheduledElection = confidence.collapse?.reason === 'confidence-lost'
-    ? scheduleConfidenceElection(cabinetState, nextPollNum) : state.snapElection;
+  const scheduledElection = confidence.collapse
+    ? confidence.collapse.reason === 'confidence-lost'
+      ? scheduleConfidenceElection(cabinetState, nextPollNum)
+      : state.snapElection
+    : state.snapElection;
   const earlyElection = scheduledElection ?? (headResignation && hasGovernment
     ? scheduleSnapElection({ ...state, currentPoll: nextPollNum, weeksInGovernment }, headResignation, governmentApproval)
     : undefined);
-  const caretaker = coalitionCollapse ?? (confidence.collapse?.reason === 'government-collapse' || (headResignation && earlyElection)
+  const caretaker = coalitionCollapse ?? (confidence.collapse || (headResignation && earlyElection)
     ? enterCaretaker({ ...cabinetState, snapElection: earlyElection },
-      { week: nextPollNum, reason: 'government-collapse' }) : undefined);
+      confidence.collapse ?? { week: nextPollNum, reason: 'government-collapse' }) : undefined);
   if (caretaker) {
     finalIncumbentGovernment = govPartiesLive = [];
     incumbentCabinet = undefined;
@@ -1061,15 +1114,36 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     roleItems.length = 0;
   }
   const head = freshCandidates.find(party => party.party === govPartiesLive[0]);
+  const seatResultsTotal = resultsWithChange.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const baselineSeats = state.sittingParliament?.totalSeats ?? 0;
+  const seatShareOf = (seatsByParty: Record<string, number> | undefined, parties: readonly string[]) => {
+    const total = Object.values(seatsByParty ?? {}).reduce((sum, seats) => sum + seats, 0);
+    return total > 0 ? parties.reduce((sum, party) => sum + (seatsByParty?.[party] ?? 0), 0) / total * 100 : 0;
+  };
+  const currentHeadResult = head ? resultsWithChange.find(result => result.candidate.party === head.party) : undefined;
+  const currentMandateShare = districtMode
+    ? seatResultsTotal > 0
+      ? govPartiesLive.reduce((sum, party) => sum + (resultsWithChange.find(result => result.candidate.party === party)?.seats ?? 0), 0) / seatResultsTotal * 100
+      : 0
+    : governmentShareAtPoll(resultsWithChange, govPartiesLive);
+  const openingMandateShare = districtMode
+    ? baselineSeats > 0 ? seatShareOf(state.sittingParliament?.seatsByParty, govPartiesLive) : 0
+    : govPartiesLive.reduce((total, party) => total + (state.initialPollResults[party] ?? 0), 0);
+  const mandateLeadShare = districtMode
+    ? seatResultsTotal > 0 ? (currentHeadResult?.seats ?? 0) / seatResultsTotal * 100 : 0
+    : head ? newPreviousResults[head.party] ?? 0 : 0;
+  const openingLeadShare = districtMode
+    ? baselineSeats > 0 && head ? (state.sittingParliament?.seatsByParty[head.party] ?? 0) / baselineSeats * 100 : 0
+    : head ? state.initialPollResults[head.party] ?? 0 : 0;
   const mandateElection = !earlyElection && !confidence.collapse && !headResignation && !partyChange && head && !head.is_player
     && govPartiesLive.every(party => Object.hasOwn(state.initialPollResults, party) && Object.hasOwn(newPreviousResults, party))
     ? considerMandateElection({ ...state, currentPoll: nextPollNum, weeksInGovernment },
       { party: head.party, leader: head.name }, {
         approval: governmentApproval,
-        share: governmentShareAtPoll(resultsWithChange, govPartiesLive),
-        openingShare: govPartiesLive.reduce((total, party) => total + state.initialPollResults[party], 0),
-        leadShare: newPreviousResults[head.party],
-        openingLeadShare: state.initialPollResults[head.party],
+        share: currentMandateShare,
+        openingShare: openingMandateShare,
+        leadShare: mandateLeadShare,
+        openingLeadShare,
       }) : undefined;
   const snapElection = caretaker?.snapElection ?? earlyElection ?? mandateElection;
   const lastMandateCallWeek = mandateElection ? campaignWeekAt(state.completedCampaignWeeks, mandateElection.calledWeek) : state.lastMandateCallWeek;
@@ -1101,9 +1175,15 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   })).filter(bloc => bloc.weight >= 0.03 && bloc.drop >= 0.025)
     .sort((a, b) => b.drop - a.drop);
   const turnout = turnoutDrops[0];
-  const governmentSupport = govPartiesLive.reduce((total, party) => total + (newPreviousResults[party] ?? 0), 0);
+  const governmentPartyShare = (party: string) => {
+    if (!districtMode) return newPreviousResults[party] ?? 0;
+    return seatResultsTotal > 0
+      ? (resultsWithChange.find(result => result.candidate.party === party)?.seats ?? 0) / seatResultsTotal * 100
+      : 0;
+  };
+  const governmentSupport = govPartiesLive.reduce((total, party) => total + governmentPartyShare(party), 0);
   const pivotalPartner = governmentSupport > 50
-    ? govPartiesLive.slice(1).find(party => governmentSupport - (newPreviousResults[party] ?? 0) <= 50)
+    ? govPartiesLive.slice(1).find(party => governmentSupport - governmentPartyShare(party) <= 50)
     : undefined;
   let recentStoryPlaces = state.recentStoryPlaces ?? [];
   const storyContext: StoryContext = {
@@ -1260,7 +1340,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const ambientItem = ambientEvent ? buildAmbientEventCoverage(renderDeckEvent(ambientEvent)) : null;
 
   // ─── The week's feed ──────────────────────────────────────────────────────
-  const byShare = [...resultsWithChange].sort((a, b) => b.percentage - a.percentage);
+  const byShare = [...resultsWithChange].sort(comparePollResults);
   const polling = buildPollingCoverage({
     results: byShare,
     incumbentParties: govPartiesLive,

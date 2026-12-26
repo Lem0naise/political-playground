@@ -146,12 +146,9 @@ function RaceControls({ race }: { race: LocalRace }) {
   );
 }
 
-function Count({ result }: { result: LocalResult }) {
-  return (
-    <details className="desk-sidebar-local-disclosure desk-sidebar-local-count">
-      <summary className="desk-sidebar-local-result-summary">
-        {campaignDate(result.week)} · {result.standings[0].nominee.name} won
-      </summary>
+function Count({ result, collapsible = true }: { result: LocalResult; collapsible?: boolean }) {
+  const body = (
+    <>
       <ul className="desk-sidebar-local-list">
         {result.standings.map(({ nominee, share }) => (
           <li key={nominee.id} className="desk-sidebar-local-candidate">
@@ -168,6 +165,24 @@ function Count({ result }: { result: LocalResult }) {
         ))}
       </ul>
       <p className="desk-sidebar-local-turnout">{(result.turnout * 100).toFixed(1)}% turnout</p>
+    </>
+  );
+  if (!collapsible) {
+    return (
+      <div className="desk-sidebar-local-count desk-sidebar-local-count-static">
+        <p className="desk-sidebar-local-result-summary">
+          {campaignDate(result.week)} · {result.standings[0].nominee.name} won
+        </p>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <details className="desk-sidebar-local-disclosure desk-sidebar-local-count">
+      <summary className="desk-sidebar-local-result-summary">
+        {campaignDate(result.week)} · {result.standings[0].nominee.name} won
+      </summary>
+      {body}
     </details>
   );
 }
@@ -182,15 +197,10 @@ export default function LocalElectionsPanel() {
   const activeCity = cities.find(city => city.id === race?.cityId);
   const newResult = latest?.week === localWeek(state) ? latest : undefined;
   const recentCity = cities.find(city => city.id === newResult?.cityId);
+  const title = `Local elections${activeCity ? ` · ${activeCity.name}` : recentCity ? ` · ${recentCity.name} result` : ''}`;
   return (
-    <details
-      key={race ? localRaceKey(race) : newResult?.week ?? 'register'}
-      open={!!race || !!newResult}
-      className="desk-sidebar-local"
-    >
-      <summary>
-        Local elections{activeCity ? ` · ${activeCity.name}` : recentCity ? ` · ${recentCity.name} result` : ''}
-      </summary>
+    <section className="desk-sidebar-local" aria-label="Local elections">
+      <h3 className="desk-sidebar-local-heading">{title}</h3>
       {race && <RaceControls key={localRaceKey(race)} race={race} />}
       {newResult && <Count result={newResult} />}
       <details className="desk-sidebar-local-disclosure desk-sidebar-local-archive">
@@ -215,12 +225,12 @@ export default function LocalElectionsPanel() {
                 {data.history
                   .filter(result => result.cityId === city.id)
                   .reverse()
-                  .map(result => <Count key={result.week} result={result} />)}
+                  .map(result => <Count key={result.week} result={result} collapsible={false} />)}
               </li>
             );
           })}
         </ul>
       </details>
-    </details>
+    </section>
   );
 }

@@ -69,15 +69,23 @@ export function applyTacticalSqueeze(
   return { votes, squeezed, race };
 }
 
-function allocateSainteLague(votes: Record<string, number>, candidateIds: number[], seats: number): Record<string, number> {
+function allocateHighestAverages(
+  votes: Record<string, number>,
+  candidateIds: number[],
+  seats: number,
+  method: 'sainte-lague' | 'd-hondt' = 'sainte-lague',
+): Record<string, number> {
   const allocation: Record<string, number> = {};
   const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  // Exhausted ballots still count toward the total vote in game elections, so
+  // every seat is allocated from the initial eligible list.
   for (let seat = 0; seat < seats; seat++) {
     let best: number | undefined;
     let bestQuotient = -1;
     for (const id of eligible) {
       const won = allocation[String(id)] ?? 0;
-      const quotient = (votes[String(id)] ?? 0) / (2 * won + 1);
+      const divisor = method === 'd-hondt' ? won + 1 : 2 * won + 1;
+      const quotient = (votes[String(id)] ?? 0) / divisor;
       if (quotient > bestQuotient || (quotient === bestQuotient && best !== undefined
         && ((votes[String(id)] ?? 0) > (votes[String(best)] ?? 0)
           || ((votes[String(id)] ?? 0) === (votes[String(best)] ?? 0) && id < best)))) {
@@ -121,7 +129,8 @@ export function allocateDistrictSeats(
       const raw = votesByDistrict.get(district.id) ?? {};
       const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
       const ordered = rankedCandidates(votes, candidateIds);
-      const winner = ordered[0];
+      const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
+      const winner = hasPositiveVote ? ordered[0] : undefined;
       const seats = winner === undefined ? {} : { [String(winner)]: 1 };
       addSeats(seats);
       districtResults.push({
@@ -155,7 +164,7 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const seats = allocateSainteLague(votes, candidateIds, group.seats);
+      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
       addSeats(seats);
       groupResults.push({ groupId: group.id, votes, seats });
     }
@@ -202,8 +211,13 @@ export function mandateScores(results: PollResult[]): Record<string, number> {
   return Object.fromEntries(results.map(result => [result.candidate.party, result.percentage]));
 }
 
+/** Stable poll order: share is the only defining measure, then votes and ID. */
+export function comparePollResults(a: PollResult, b: PollResult): number {
+  return b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id;
+}
+
 export function sortResultsByMandate(results: PollResult[]): PollResult[] {
   return hasSeatResults(results)
-    ? [...results].sort((a, b) => (b.seats ?? 0) - (a.seats ?? 0) || b.percentage - a.percentage)
-    : [...results].sort((a, b) => b.percentage - a.percentage);
+    ? [...results].sort((a, b) => (b.seats ?? 0) - (a.seats ?? 0) || comparePollResults(a, b))
+    : [...results].sort(comparePollResults);
 }

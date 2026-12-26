@@ -19,12 +19,24 @@ export interface DistrictGroup {
   name: string;
   districtIds: string[];
   seats: number;
+  /** Highest-averages seat allocation method. Defaults to sainte-lague. */
+  allocation?: SeatAllocationMethod;
+}
+
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt';
+
+export interface ElectionModeInfo {
+  label?: string;
+  description?: string;
+  summary?: string;
 }
 
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
   modes?: ElectionMode[];
+  /** Country-specific electoral system labels and copy. */
+  modeInfo?: Partial<Record<ElectionMode, ElectionModeInfo>>;
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

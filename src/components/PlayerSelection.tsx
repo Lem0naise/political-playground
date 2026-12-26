@@ -3,7 +3,7 @@ import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import type { RosterMode, SetupParty } from '@/lib/setupParties';
 import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { ELECTION_MODE_LABELS, modeSummary } from '@/lib/districts';
+import { electionModeLabel, modeSummary } from '@/lib/districts';
 
 interface Props {
   country: string;
@@ -51,7 +51,7 @@ export default function PlayerSelection({
         <p className="site-accent-text site-tabular text-sm font-semibold">
           {country} · {totalPolls} weeks · {campaignType === 'presidential'
             ? 'Presidential election (two-round national vote)'
-            : `${ELECTION_MODE_LABELS[electoralMode]} (${modeSummary(country, electoralMode)})`}
+            : `${electionModeLabel(country, electoralMode)} (${modeSummary(country, electoralMode)})`}
         </p>
         <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="site-display mt-1 text-3xl focus:outline-none sm:text-4xl">
           {campaignType === 'presidential' ? 'Choose your presidential candidate' : 'Choose a party'}

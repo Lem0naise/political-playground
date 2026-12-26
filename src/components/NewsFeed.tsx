@@ -15,7 +15,6 @@ import '../app/campaign-desk.css';
  * what the reducer decided — mastheads never reshuffle between weeks.
  */
 
-const DETAIL_TOGGLE_LIMIT = 56;
 const HEADLINE_TOGGLE_LIMIT = 84;
 const POLLING_ITEM_ID = /^polling-(?:week|trend):\d+:(\d+)$/;
 
@@ -125,12 +124,15 @@ function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: Stor
 
 function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryProps) {
   const [expanded, setExpanded] = useState(false);
+
   const bodyId = useId();
   const badge = getPriorityBadge(item.priority);
   const meta = storyMetaFor(item);
   const mapCandidateId = onShowOnMap ? pollingCandidateId(item) : null;
+  // A short detail can still be clipped by the single-line preview on narrow
+  // screens, so it stays expandable wherever detail text exists.
   const canExpand = Boolean(meta)
-    || (item.detail?.length ?? 0) > DETAIL_TOGGLE_LIMIT
+    || Boolean(item.detail?.trim())
     || item.text.length > HEADLINE_TOGGLE_LIMIT;
 
   return (

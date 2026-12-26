@@ -1,14 +1,15 @@
 import { campaignDate } from '@/lib/campaignCalendar';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
-import { DISCORD_INVITE, getWeeklyElections, track, analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
+import { getWeeklyElections, analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, ELECTION_MODE_DESCRIPTIONS, ELECTION_MODE_LABELS, getCountryDistricts, modeSummary } from '@/lib/districts';
+import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, modeSummary } from '@/lib/districts';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
+import { unitWordsForCountry } from '@/lib/resultsAtlas';
 import DistrictMap from '@/components/DistrictMap';
 
 interface Props {
@@ -83,7 +84,8 @@ export default function MainMenu({
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
   const districts = getCountryDistricts(selectedCountry);
-  const activeMode = availableModes.includes(electoralMode) ? electoralMode : 'national-pr';
+  const districtUnit = unitWordsForCountry(selectedCountry).district;
+  const activeMode = availableModes.includes(electoralMode) ? electoralMode : availableModes[0] ?? 'national-pr';
   const presidentialAvailable = supportsPresidentialCampaign(selectedCountry);
   const presidential = presidentialAvailable && campaignType === 'presidential';
   const [latest, ...olderCampaigns] = campaigns;
@@ -158,7 +160,7 @@ export default function MainMenu({
         </div>
       </header>
       <section aria-label="Saved campaigns" className={latest ? 'site-card mb-5 p-4 sm:p-5' : 'mb-4'}>
-        {latest && <>
+        {latest && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="site-eyebrow mb-0.5">Recent campaign</p>
@@ -168,31 +170,38 @@ export default function MainMenu({
               {resuming ? 'Resuming…' : 'Continue campaign'}
             </button>
           </div>
-        </>}
-        <details className={latest ? 'site-muted mt-3 border-t border-[var(--site-border)] pt-2 text-sm' : 'site-muted text-sm'}>
-          <summary className="site-ink-secondary w-fit cursor-pointer rounded py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-[var(--site-focus)]">Other saved campaigns</summary>
-          <ul className="mt-2 space-y-2">
-            {olderCampaigns.map(campaign => (
-              <li key={campaign.id} className="site-card-muted flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <span className="site-ink-secondary font-medium">{campaignLabel(campaign)}</span>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className="site-btn-secondary min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
-                    Resume <span className="sr-only">{campaignLabel(campaign)}</span>
-                  </button>
-                  <button type="button" className="site-btn-secondary site-btn-danger min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void removeCampaign(campaign)}>
-                    Delete <span className="sr-only">{campaignLabel(campaign)}</span>
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-2">
-            <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
-            <button type="button" className="site-btn-secondary w-full text-sm sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
-              {readingSave ? 'Reading save…' : 'Import save file'}
-            </button>
-          </div>
-        </details>
+        )}
+        {olderCampaigns.length > 0 && (
+          <details className={latest ? 'site-muted mt-3 border-t border-[var(--site-border)] pt-2 text-sm' : 'site-muted text-sm'}>
+            <summary className="site-ink-secondary w-fit cursor-pointer rounded py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-[var(--site-focus)]">
+              More saved campaigns <span className="site-tabular">({olderCampaigns.length})</span>
+            </summary>
+            <ul className="mt-2 space-y-2">
+              {olderCampaigns.map(campaign => (
+                <li key={campaign.id} className="site-card-muted flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                  <span className="site-ink-secondary font-medium">{campaignLabel(campaign)}</span>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="site-btn-secondary min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void resumeCampaign(campaign.id)}>
+                      Resume <span className="sr-only">{campaignLabel(campaign)}</span>
+                    </button>
+                    <button type="button" className="site-btn-secondary site-btn-danger min-h-9 px-3 py-1.5 text-sm" disabled={loading} onClick={() => void removeCampaign(campaign)}>
+                      Delete <span className="sr-only">{campaignLabel(campaign)}</span>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        <div className={latest || olderCampaigns.length > 0 ? 'mt-3 flex flex-wrap items-center gap-3 border-t border-[var(--site-border)] pt-3' : 'flex flex-wrap items-center gap-3'}>
+          <input ref={fileInput} type="file" accept=".json" hidden onChange={loadSave} />
+          <button type="button" className="site-btn-secondary w-full text-sm sm:w-auto" disabled={loading} onClick={() => fileInput.current?.click()}>
+            {readingSave ? 'Reading save…' : 'Import save file'}
+          </button>
+          {campaigns.length === 0 && (
+            <span className="site-muted text-sm">Saved campaigns appear here in this browser.</span>
+          )}
+        </div>
       </section>
       {loadError && <p role="alert" className="site-notice-danger mb-4 p-3 text-sm font-medium">{loadError}</p>}
 
@@ -277,7 +286,7 @@ export default function MainMenu({
             {presidential ? (
               <p className="site-muted mt-2.5 text-xs leading-relaxed">
                 All voters across {selectedCountry} choose one candidate. A candidate who wins more than 50% in round one becomes president;
-                otherwise the top two advance to a second round. Parliamentary constituencies are not used in this campaign.
+                otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.
               </p>
             ) : (
               <div className={presidentialAvailable ? 'mt-4 border-t border-[var(--site-border)] pt-4' : undefined}>
@@ -292,21 +301,21 @@ export default function MainMenu({
                       <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
                         onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
                       <span className="site-choice-card h-full p-3 text-sm">
-                        <span className="block font-semibold">{ELECTION_MODE_LABELS[mode]}</span>
-                        <span className="site-muted mt-1 block text-xs leading-snug">{ELECTION_MODE_DESCRIPTIONS[mode]}</span>
+                        <span className="block font-semibold">{electionModeLabel(selectedCountry, mode)}</span>
+                        <span className="site-muted mt-1 block text-xs leading-snug">{electionModeDescription(selectedCountry, mode)}</span>
                       </span>
                     </label>
                   ))}
                 </fieldset>
                 {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">District elections are currently available for Belgium, France, Israel, Singapore and the United Kingdom; other countries use the national vote-share system.</p>
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, France, Israel, the Netherlands, Singapore, the United Kingdom and the United States; other countries use the national vote-share system.</p>
                 )}
                 {districts && activeMode !== 'national-pr' && (
                   <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="site-ink-plate p-2">
                       <DistrictMap
                         districts={districts}
-                        title={`${selectedCountry} districts preview`}
+                        title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
                         compact
                         details={Object.fromEntries(districts.districts.map(district => [district.id,
                           `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
@@ -314,8 +323,8 @@ export default function MainMenu({
                       />
                     </div>
                     <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
-                      <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{districts.districts.length} districts · {modeSummary(selectedCountry, activeMode)}</p>
-                      <p className="mt-1.5">Each district has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                      <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{modeSummary(selectedCountry, activeMode)}</p>
+                      <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
                       <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
                     </div>
                   </div>
@@ -363,16 +372,6 @@ export default function MainMenu({
           )}
         </div>
       </section>
-
-      <aside className="site-community-card mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div>
-          <h2 className="font-bold">Join the community</h2>
-          <p className="mt-1 text-sm opacity-90">Chat with players, suggest improvements, or help contribute to the game.</p>
-        </div>
-        <a href={DISCORD_INVITE} onClick={() => track('discord_click_home')} target="_blank" rel="noopener noreferrer" className="site-btn-discord shrink-0">
-          Join Discord
-        </a>
-      </aside>
 
       <div className="site-muted mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
         <a href="https://indigo.spot/politicalplayground" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--site-ink)]">About the game</a>

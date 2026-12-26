@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **5.7.0**.
+Current game version: **2.0.0**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -12,7 +12,7 @@ Current game version: **5.7.0**.
 
 Choose a country, pick the party you want to lead, then start your campaign. The game uses the country's preset parties where available. Select **Parties from other countries** to choose other rosters, or **Create your own party** to add a party and leader.
 
-Campaigns autosave in this browser after each poll and during coalition negotiations. An event decision and the poll it triggers are saved together. Use **Continue campaign** or **Other saved campaigns** on the main menu. To take a campaign to another device or keep a backup, use **Export save file** during play and **Import save file** on the main menu.
+Campaigns autosave in this browser after each poll and during coalition negotiations. An event decision and the poll it triggers are saved together. Use **Continue campaign** or **More saved campaigns** on the main menu. To take a campaign to another device or keep a backup, use **Export save file** during play and **Import save file** on the main menu.
 
 Governments can lose confidence and bring the next election forward. Low approval can move votes to rivals and lower turnout among government supporters. The effects of government approval fade gradually when a party leaves office. Voter blocs can gain or lose members as political views change. The polling graph can show the current term alongside up to five completed terms.
 
@@ -22,12 +22,14 @@ The simulator models a complex political landscape using a 7-axis ideological mo
 
 ### Electoral systems
 
-Belgium, France, Israel, Singapore and the United Kingdom offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election, and a separate **Presidential election** campaign type using a two-round national vote; see [Presidential elections](docs/presidential-elections.md).
+Belgium, France, Israel, the Netherlands, Singapore, the United Kingdom and the United States offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election, and a separate **Presidential election** campaign type using a two-round national vote; see [Presidential elections](docs/presidential-elections.md).
 
 - **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
-- **District proportional:** multi-member regions allocate seats by vote share using Sainte-Laguë, with a majority of seats required to govern.
+- **District proportional:** multi-member regions or states allocate seats by highest averages using Sainte-Laguë by default, or D’Hondt where a country's data specifies it. A majority of seats governs.
+- **National list PR (Netherlands):** 20 kieskringen share one nationwide 150-seat Tweede Kamer list using D’Hondt; map colours show each kieskring’s local vote leader while the national list allocates the seats, and 76 seats form a majority.
+- **State proportional (United States):** a multiparty House simulation where 50 states elect 435 seats under the 2020 Census apportionment. Each state elects its delegation at large by Sainte-Laguë; Alaska and Hawaii sit in insets, DC and territories are excluded, and 218 seats form a majority.
 
-Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable constituencies, region/nation aggregation, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [France](docs/maps/france.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
+Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable kieskringen/constituencies/states, region/nation aggregation where defined, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [France](docs/maps/france.md), [Netherlands](docs/maps/netherlands.md), [USA](docs/maps/usa.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
 
 ---
 
@@ -80,13 +82,16 @@ Voters are simulated via a normal distribution around **Voter Bloc** centers. Th
 # Install dependencies exactly as CI does
 npm ci --legacy-peer-deps
 
-# Validate data and typecheck
+# Validate data, verify seat/logic fixtures and typecheck
 npm run validate:data
+npm run verify
 npm run typecheck
 
 # Run development server
 npm run dev
 ```
+
+`npm run verify` runs standalone Node verifiers for the UK, France, Netherlands and USA district data plus deterministic electoral, save-normalization and party-continuity checks. Frontend CI runs the same checks on pull requests.
 
 ### CLI Simulation Tool
 You can run a standalone simulation for a specific country and bloc to test parameter changes without the UI:
@@ -97,7 +102,7 @@ npx ts-node simulate.ts <CountryName> <BlocId>
 
 ### Anonymous Analytics (optional)
 
-The game has no backend, but it can send a small allowlist of events — campaign launch, campaign start, save, save load, new term — to a Cloudflare Worker. The Worker stores aggregate gameplay data in D1 and serves a dashboard behind Cloudflare Access.
+The game has no backend, but it can send a small allowlist of events — campaign launch, campaign start, save export/import, resume, new term, election result, session start and Discord clicks — to a Cloudflare Worker. The Worker stores aggregate gameplay data in D1 and serves a dashboard behind Cloudflare Access.
 
 Analytics is **off by default**. To enable it for a build, set `VITE_ANALYTICS_URL`:
 
@@ -108,7 +113,7 @@ VITE_ANALYTICS_URL=http://localhost:8787
 
 For the GitHub Pages deploy, set a repository **variable** named `VITE_ANALYTICS_URL`; the deploy workflow passes it to `npm run build`. Vite inlines the value at build time, so a rebuild is required after changing it.
 
-What is sent: an anonymous random visitor ID, a per-tab session ID, the event name, country, party, party list, week, campaign length, and game version. What is **not** sent: IP addresses, user agents, leader names, save files, or full game state. Players can opt out from the main-menu footer, and the browser's Do Not Track setting is honoured. Events older than 365 days are deleted.
+What is sent: an anonymous random visitor ID, a per-tab session ID, the event name, country, party, party list, week, campaign length, phase, term, election type, custom-party flag, campaign/setup IDs and game version. What is **not** sent: IP addresses, user agents, leader names, save files, or full game state. Players can opt out from the main-menu footer, and the browser's Do Not Track setting is honoured. Events older than 365 days are deleted.
 
 Deploying the Worker, creating the D1 database, and configuring Access are covered in [`worker/README.md`](worker/README.md).
 
