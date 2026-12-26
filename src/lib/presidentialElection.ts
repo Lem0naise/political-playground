@@ -19,6 +19,18 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 /** Countries currently offering the standalone presidential campaign type. */
 export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
 
+const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
+  FRANCE: 'two-round',
+  USA: 'electoral-college',
+  POLAND: 'two-round',
+  BRAZIL: 'two-round',
+  INDONESIA: 'two-round',
+  TURKEY: 'two-round',
+  MEXICO: 'plurality',
+  'SOUTH KOREA': 'plurality',
+  TAIWAN: 'plurality',
+};
+
 /**
  * The US Electoral College on the 50-state map: 435 House seats allocated by
  * the 2020 Census apportionment plus two Senate seats per state. DC and the
@@ -37,7 +49,7 @@ export function isPresidentialCampaign(state: Pick<GameState, 'campaignType'>): 
 }
 
 export function presidentialSystemForCountry(country: string): PresidentialSystem {
-  return country === 'USA' ? 'electoral-college' : 'two-round';
+  return PRESIDENTIAL_SYSTEMS[country] ?? 'two-round';
 }
 
 export function presidentialSystemForResult(
@@ -80,6 +92,20 @@ export function presidentialCampaignSummary(country: string): string {
     const { total, majority } = usElectoralCollegeSummary();
     return `Electoral College · ${total} electoral votes · ${majority} to win`;
   }
+  if (presidentialSystemForCountry(country) === 'plurality') {
+    return 'Single-round national vote · most votes wins';
+  }
+  return 'Two-round national vote';
+}
+
+export function presidentialSystemLabel(systemOrCountry: string): string {
+  const system = systemOrCountry === 'two-round'
+    || systemOrCountry === 'electoral-college'
+    || systemOrCountry === 'plurality'
+    ? systemOrCountry
+    : presidentialSystemForCountry(systemOrCountry);
+  if (system === 'electoral-college') return 'Electoral College';
+  if (system === 'plurality') return 'Single-round national vote · plurality';
   return 'Two-round national vote';
 }
 
@@ -87,6 +113,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Each party’s leader stands in the general election. States award their electoral votes to the state winner; ${majority} of ${total} win the presidency.`;
+  }
+  if (presidentialSystemForCountry(country) === 'plurality') {
+    return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
   }
   return 'Each party’s leader stands as a candidate in a two-round national vote.';
 }
@@ -96,6 +125,9 @@ export function presidentialCampaignExplainer(country: string): string {
     const { total, majority } = usElectoralCollegeSummary();
     return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
   }
+  if (presidentialSystemForCountry(country) === 'plurality') {
+    return `All voters across ${country} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
+  }
   return `All voters across ${country} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
 }
 
@@ -103,6 +135,9 @@ export function presidentialCandidateExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
+  }
+  if (presidentialSystemForCountry(country) === 'plurality') {
+    return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
   }
   return 'Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.';
 }
@@ -128,12 +163,28 @@ export function toPresidentialResultRows(results: PollResult[]): PresidentialRes
 /**
  * Resolve the map key for a district in a presidential map breakdown. France
  * keys projections by region; the USA keys them by state district ID, with
- * name fallbacks for robustness.
+ * name fallbacks for robustness. Countries may opt into district- or
+ * nation-keyed presidential units via `CountryDistricts.presidentialUnit`.
  */
-export function presidentialMapUnitKey(
-  district: Pick<DistrictDefinition, 'id' | 'name' | 'region'>,
-  breakdown: { leaders: Record<string, number> },
+export function presidentialDistrictUnitKey(
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation'>,
+  config: Pick<CountryDistricts, 'presidentialUnit'> | undefined,
 ): string | undefined {
+  if (config?.presidentialUnit === 'district') return district.id;
+  if (config?.presidentialUnit === 'nation') return district.nation || undefined;
+  if (config?.presidentialUnit === 'region') return district.region || undefined;
+  return district.region || district.id || district.name;
+}
+
+export function presidentialMapUnitKey(
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation'>,
+  breakdown: { leaders: Record<string, number> },
+  config?: Pick<CountryDistricts, 'presidentialUnit'>,
+): string | undefined {
+  if (config?.presidentialUnit) {
+    const key = presidentialDistrictUnitKey(district, config);
+    return key && Object.hasOwn(breakdown.leaders, key) ? key : undefined;
+  }
   if (district.region && Object.hasOwn(breakdown.leaders, district.region)) return district.region;
   if (Object.hasOwn(breakdown.leaders, district.id)) return district.id;
   if (district.name && Object.hasOwn(breakdown.leaders, district.name)) return district.name;
@@ -142,9 +193,22 @@ export function presidentialMapUnitKey(
 
 export function presidentialMapUnitLabel(config: CountryDistricts | undefined, key: string): string {
   if (!config) return key;
+  const unit = config.presidentialUnit;
   for (const district of config.districts) {
+    if (unit === 'district') {
+      if (district.id === key) return district.name || district.id;
+      continue;
+    }
+    if (unit === 'nation') {
+      if (district.nation === key) return district.nation;
+      continue;
+    }
     if (district.region === key) return district.region;
-    if (district.id === key || district.name === key) return district.name;
+    if (!unit && (district.id === key || district.name === key)) return district.name;
+  }
+  if (unit === 'district') {
+    const match = config.districts.find(district => district.id === key || district.name === key);
+    if (match) return match.name;
   }
   return key;
 }
@@ -162,7 +226,7 @@ export function presidentialMapUnits(
   if (!config) return [];
   const units = new Map<string, PresidentialMapUnit>();
   for (const district of config.districts) {
-    const key = presidentialMapUnitKey(district, breakdown);
+    const key = presidentialMapUnitKey(district, breakdown, config);
     if (!key || units.has(key)) continue;
     const electoralVotes = breakdown.electoralVotes?.[key];
     units.set(key, {
@@ -192,7 +256,7 @@ export function presidentialRegionWeights(country: string): Record<string, numbe
   if (!config) return undefined;
   const totals = new Map<string, number>();
   for (const district of config.districts) {
-    const region = district.region;
+    const region = presidentialDistrictUnitKey(district, config);
     if (!region) continue;
     totals.set(region, (totals.get(region) ?? 0) + Math.max(1, district.weight));
   }
@@ -258,7 +322,7 @@ export function projectPresidentialRegions(
   const rawByRegion = new Map<string, Map<number, number>>();
   const weightsByRegion = new Map<string, number>();
   for (const district of config.districts) {
-    const region = district.region;
+    const region = presidentialDistrictUnitKey(district, config);
     if (!region) continue;
     weightsByRegion.set(region, (weightsByRegion.get(region) ?? 0) + Math.max(1, district.weight));
     let totals = rawByRegion.get(region);
@@ -624,6 +688,15 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);
   const first = sorted[0];
   if (!first) return undefined;
+
+  if (presidentialSystemForCountry(country) === 'plurality') {
+    return {
+      system: 'plurality',
+      firstRound: firstRound.snapshot,
+      winnerId: first.candidate.id,
+      runoff: false,
+    };
+  }
 
   if (sorted.length < 2 || first.percentage > MAJORITY_THRESHOLD) {
     return {

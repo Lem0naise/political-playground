@@ -514,6 +514,7 @@ function PresidentialStage({
   const playerResult = rankedResults.find(r => r.candidate.is_player);
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
+  const plural = presidentialSystemForCountry(state.country) === 'plurality';
   const playerDelta = formatDelta(playerResult?.change);
   const leaderWinsOutright = !!leader && leader.percentage > 50;
   const barAria = rankedResults
@@ -534,7 +535,7 @@ function PresidentialStage({
         <div
           className="atlas-seatbar"
           role="img"
-          aria-label={`First-round presidential vote share: ${barAria}`}
+          aria-label={`${plural ? 'Presidential' : 'First-round presidential'} vote share: ${barAria}`}
         >
           {rankedResults.map(row => {
             if (row.percentage <= 0) return null;
@@ -553,10 +554,14 @@ function PresidentialStage({
               </span>
             );
           })}
-          <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />
+          {!plural && <span className="atlas-seat-tick" style={{ left: '50%' }} aria-hidden="true" />}
         </div>
         <p className="atlas-majority">
-          <strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff
+          {plural ? (
+            <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+          ) : (
+            <><strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff</>
+          )}
         </p>
       </div>
 
@@ -608,7 +613,9 @@ function PresidentialStage({
       {leader && runnerUp && (
         <div className="desk-stage-runoff">
           <span className="desk-stage-runoff-label">
-            {leaderWinsOutright ? 'First-round winner on this poll' : 'Runoff pairing on this poll'}
+            {plural
+              ? 'Top two on this poll'
+              : leaderWinsOutright ? 'First-round winner on this poll' : 'Runoff pairing on this poll'}
           </span>
           <span className="desk-stage-runoff-pair">
             <i style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />

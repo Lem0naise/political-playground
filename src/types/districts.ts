@@ -109,6 +109,16 @@ export interface CountryDistricts {
   mixedMember?: MixedMemberConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
+  /**
+   * Field used to aggregate districts into presidential map/projection units.
+   * Defaults to 'region' (France regions, Poland voivodeships, Indonesian
+   * provinces, etc.). 'district' uses each district itself (e.g. Brazil's 27
+   * states); 'nation' groups by district.nation (e.g. Mexico's states or
+   * Turkey's provinces).
+   */
+  presidentialUnit?: 'region' | 'district' | 'nation';
+  /** Optional display words for presidential map units. Defaults region/regions. */
+  presidentialUnitLabels?: { one: string; many: string };
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

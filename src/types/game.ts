@@ -461,7 +461,8 @@ export interface SnapElection {
 export type CampaignType = 'parliamentary' | 'presidential';
 
 /** Presidential contest ruleset: France's two-round vote or the US Electoral College. */
-export type PresidentialSystem = 'two-round' | 'electoral-college';
+/** Two-round runoff, US Electoral College, or single-round nationwide plurality. */
+export type PresidentialSystem = 'two-round' | 'electoral-college' | 'plurality';
 
 export interface PresidentialResultRow {
   candidateId: number;

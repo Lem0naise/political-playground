@@ -92,7 +92,7 @@ export function buildPresidentialRevealPlan(
   if (!config || !breakdown) return null;
   const pathCounts = new Map<string, number>();
   for (const district of config.districts) {
-    const key = presidentialMapUnitKey(district, breakdown);
+    const key = presidentialMapUnitKey(district, breakdown, config);
     if (!key || breakdown.leaders[key] === undefined) continue;
     pathCounts.set(key, (pathCounts.get(key) ?? 0) + 1);
   }

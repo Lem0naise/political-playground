@@ -16,6 +16,7 @@ import {
   presidentialMapUnits,
   presidentialRegionWeights,
   presidentialSystemForResult,
+  presidentialSystemLabel,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type {
@@ -92,7 +93,14 @@ function PresidentialMapPanel({
   const selectValue = revealing && !selectedKey ? '' : displayedKey ?? '';
   const unitWord = isElectoralCollege
     ? { one: 'state', many: 'states', label: 'State' }
-    : { one: 'region', many: 'regions', label: 'Region' };
+    : config.presidentialUnitLabels
+      ? {
+          one: config.presidentialUnitLabels.one,
+          many: config.presidentialUnitLabels.many,
+          label: `${config.presidentialUnitLabels.one[0].toUpperCase()}${config.presidentialUnitLabels.one.slice(1)}`,
+        }
+      : { one: 'region', many: 'regions', label: 'Region' };
+  const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
   const displayedUnit = displayedKey ? unitByKey.get(displayedKey) : undefined;
   const displayedName = displayedUnit?.name ?? displayedKey ?? '';
   const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
@@ -115,7 +123,7 @@ function PresidentialMapPanel({
         finalKey={finalKey}
         svgClassName="presidential-map-svg"
         unitClassName="presidential-map-region"
-        ariaLabel={`${isElectoralCollege ? 'State' : 'Regional'} presidential results map for ${units.length} ${unitWord.many}.${revealing ? ` Some ${unitWord.many} are awaiting declaration.` : ''} Use the ${unitWord.one} selector to inspect a ${unitWord.one}.`}
+        ariaLabel={`${unitLabel} presidential results map for ${units.length} ${unitWord.many}.${revealing ? ` Some ${unitWord.many} are awaiting declaration.` : ''} Use the ${unitWord.one} selector to inspect a ${unitWord.one}.`}
         caption={revealing
           ? `Click a ${unitWord.one} to reveal and inspect its result.`
           : `Click a ${unitWord.one} to inspect its result.`}
@@ -180,9 +188,19 @@ export default function PresidentialResultsView() {
   const isElectoralCollege = presidential
     ? presidentialSystemForResult(presidential, state.country) === 'electoral-college'
     : false;
+  const isPlurality = presidential
+    ? presidentialSystemForResult(presidential, state.country) === 'plurality'
+    : false;
   const unitWord = isElectoralCollege
     ? { one: 'state', many: 'states', label: 'State' }
-    : { one: 'region', many: 'regions', label: 'Region' };
+    : config?.presidentialUnitLabels
+      ? {
+          one: config.presidentialUnitLabels.one,
+          many: config.presidentialUnitLabels.many,
+          label: `${config.presidentialUnitLabels.one[0].toUpperCase()}${config.presidentialUnitLabels.one.slice(1)}`,
+        }
+      : { one: 'region', many: 'regions', label: 'Region' };
+  const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
     [state, presidential],
@@ -231,7 +249,7 @@ export default function PresidentialResultsView() {
   }>(() => ({ declared: new Set(), justDeclared: new Set() }));
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
   const liveRace = useMemo(() => {
-    if (!presidential || !revealActive || isElectoralCollege) return null;
+    if (!presidential || !revealActive || isElectoralCollege || !presidential.runoff || activeRound !== 2) return null;
     const roundResult = activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
     const roundRows = roundResult.results;
     if (roundRows.length !== 2 || !roundResult.regions) return null;
@@ -434,18 +452,22 @@ export default function PresidentialResultsView() {
   const date = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
   const roundLabel = isElectoralCollege
     ? activeRound === 2 ? 'Contingent election' : 'General election'
-    : activeRound === 2 ? 'Second round' : 'First round';
+    : isPlurality
+      ? 'Presidential election'
+      : activeRound === 2 ? 'Second round' : 'First round';
   const heroKicker = isElectoralCollege
     ? showingSecondStage
       ? 'Contingent election result · Elected by state delegations'
       : presidential.runoff
         ? 'General election result · No electoral-vote majority'
         : 'General election result · Won a majority of electoral votes'
-    : showingSecondStage
-      ? 'Second round result · Won the runoff'
-      : presidential.runoff
-        ? 'First round result · Top two advance'
-        : 'First round result · Won in the first round';
+    : isPlurality
+      ? 'Presidential election result · Won the most votes'
+      : showingSecondStage
+        ? 'Second round result · Won the runoff'
+        : presidential.runoff
+          ? 'First round result · Top two advance'
+          : 'First round result · Won in the first round';
   const heroContrast = contrastWithPaperText(heroRow.colour);
   const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
   const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
@@ -467,7 +489,9 @@ export default function PresidentialResultsView() {
           <div>
             <p className="presidential-kicker">{displayCountryName(state.country)} · Presidential election</p>
             <h1 className="presidential-title">
-              {isElectoralCollege ? 'The road to the White House' : 'La course à la présidence'}
+              {isElectoralCollege
+                ? 'The road to the White House'
+                : state.country === 'FRANCE' ? 'La course à la présidence' : 'Race for the presidency'}
             </h1>
             <p className="presidential-meta">
               {isElectoralCollege ? (
@@ -477,14 +501,15 @@ export default function PresidentialResultsView() {
                   <span>{usInfo.total} electoral votes · {usInfo.majority} to win</span>
                 </>
               ) : (
-                <span>Two-round national vote</span>
+                <span>{presidentialSystemLabel(presidentialSystemForResult(presidential, state.country))}</span>
               )}
               <span className="presidential-dot" aria-hidden="true" />
               <span>{date}</span>
               <span className="presidential-dot" aria-hidden="true" />
-              <span>{rows.length} candidates in {roundLabel.toLowerCase()}</span>
+              <span>{rows.length} candidates{isPlurality ? '' : ` in ${roundLabel.toLowerCase()}`}</span>
             </p>
           </div>
+          {!isPlurality && (
           <div className="presidential-round-tabs" role="tablist" aria-label="Election round">
             <button
               type="button"
@@ -507,6 +532,7 @@ export default function PresidentialResultsView() {
               </button>
             ) : null}
           </div>
+          )}
         </header>
 
         {revealActive ? (
@@ -518,7 +544,7 @@ export default function PresidentialResultsView() {
                     <span className="presidential-race-pulse" aria-hidden="true" />
                     Declaration Night · Live count
                   </p>
-                  <h2>Racing to 50% as the regions report…</h2>
+                  <h2>Racing to 50% as the {unitWord.many} report…</h2>
                 </div>
                 <p className="presidential-race-status">
                   <strong>{declaredCount}</strong> of {plan?.steps.length ?? 0} {unitWord.many} declared
@@ -552,7 +578,7 @@ export default function PresidentialResultsView() {
                 })}
               </div>
               <p className="presidential-race-note">
-                Bars show each finalist’s share of the declared national vote. The presidency is called when every region has reported.
+                Bars show each finalist’s share of the declared national vote. The presidency is called when every {unitWord.one} has reported.
               </p>
             </section>
           ) : (
@@ -600,6 +626,10 @@ export default function PresidentialResultsView() {
                     : presidential.runoff
                       ? '. Top two by electoral votes advance to a contingent election.'
                       : ' in the general election'}.
+                </p>
+              ) : isPlurality ? (
+                <p>
+                  {heroRow.percentage.toFixed(1)}% of the national vote in the presidential election.
                 </p>
               ) : (
                 <p>
@@ -752,14 +782,14 @@ export default function PresidentialResultsView() {
                 <h2 id="presidential-map-heading">
                   {isElectoralCollege
                     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
-                    : 'Results by region'}
+                    : `Results by ${unitWord.one}`}
                 </h2>
                 <p className="presidential-card-sub">
                   {isElectoralCollege
                     ? activeRound === 2
                       ? 'Each state delegation votes for the finalist with the higher state share.'
                       : 'State winners and electoral votes projected from local voter-bloc results.'
-                    : 'Regional winners projected from local voter-bloc results.'}
+                    : `Winners in each ${unitWord.one} projected from local voter-bloc results.`}
                 </p>
               </div>
               {plan && revealActive && (

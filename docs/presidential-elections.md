@@ -49,6 +49,24 @@ The general-election table sorts candidates by electoral votes, then national vo
 | [`src/lib/saveManager.ts`](../src/lib/saveManager.ts) | Normalises `campaignType` and the presidential result snapshot in saves. Presidential saves force `national-pr`, clear `districtResults`/`previousElection`/`sittingParliament`, and preserve state electoral-vote breakdowns; older saves default to `parliamentary` (France presidential snapshots without a system default to `two-round`). |
 | [`scripts/verify-presidential.mjs`](../scripts/verify-presidential.mjs) | Deterministic fixture + seeded finalize checks for regional variation, 100% region sums, weighted national aggregation, and national-vote winner rule. |
 
+## Presidential systems and map units
+
+`PresidentialSystem` supports three systems configured per country in `PRESIDENTIAL_SYSTEMS` (`src/lib/presidentialElection.ts`):
+
+- **`two-round`** — a candidate over 50% in round one wins; otherwise the top two advance to a simulated runoff (France, and candidates such as Poland, Brazil, Indonesia and Turkey).
+- **`electoral-college`** — the US 50-state Electoral College with a contingent election (USA).
+- **`plurality`** — a single nationwide round where the candidate with the most votes wins, with no runoff (for example Mexico, South Korea and Taiwan).
+
+A country is only offered the campaign type while it is listed in `PRESIDENTIAL_COUNTRIES`. Add its system to `PRESIDENTIAL_SYSTEMS` (or rely on the two-round default), then add it to `PRESIDENTIAL_COUNTRIES` with country-specific setup/results copy and verification.
+
+Presidential map and projection units default to each district's `region` (France regions, Poland voivodeships, Indonesian provinces, South Korean regions, Taiwan counties/cities). A country config can set `presidentialUnit` to:
+
+- `"region"` — group districts by `district.region` (default).
+- `"district"` — use each district itself as a unit (for example Brazil's 27 states).
+- `"nation"` — group districts by `district.nation` (for example Mexico's states or Turkey's provinces).
+
+Optional `presidentialUnitLabels: { one, many }` supplies display words (e.g. `state` / `states`, `province` / `provinces`) for the campaign projection, map, reveal bar and region selector. Weighted regional/state projection still anchors back to the national popular vote.
+
 ## Adding another country
 
 Add the country key to `PRESIDENTIAL_COUNTRIES` in [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts) and choose its system in `presidentialSystemForCountry`. A region map appears only if the country also has district geometry with `region` fields and bloc data; the USA path requires one district per state group (`district-pr`-style groups with seats) and uses the district ID as the map key. The campaign uses the existing country blocs and party roster, so no new data file is required.

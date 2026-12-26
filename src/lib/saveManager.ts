@@ -15,7 +15,7 @@ import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
 import { allocateDistrictSeats } from '@/lib/electoralSystems';
 import { availableElectionModes, districtSeatsAtStake, getCountryDistricts, sanitizePartyScope } from '@/lib/districts';
-import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
+import { presidentialSystemForCountry, supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.4';
 
@@ -620,8 +620,8 @@ function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRou
 }
 
 function normalizePresidentialSystem(raw: unknown, country: string): PresidentialSystem {
-    if (raw === 'electoral-college' || raw === 'two-round') return raw;
-    return country === 'USA' ? 'electoral-college' : 'two-round';
+    if (raw === 'electoral-college' || raw === 'two-round' || raw === 'plurality') return raw;
+    return presidentialSystemForCountry(country);
 }
 
 function normalizePresidentialState(raw: unknown, country: string): PresidentialElectionState | undefined {

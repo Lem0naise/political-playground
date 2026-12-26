@@ -56,7 +56,7 @@ export default function PresidentialMap({
         className={`${svgClassName}${revealing ? ' is-revealing' : ''}`}
       >
         {config.districts.map(district => {
-          const key = presidentialMapUnitKey(district, breakdown);
+          const key = presidentialMapUnitKey(district, breakdown, config);
           const planned = !!key && breakdown.leaders[key] !== undefined;
           const leaderId = key ? breakdown.leaders[key] : undefined;
           const leader = leaderId !== undefined ? rowById.get(leaderId) : undefined;
