@@ -25,6 +25,13 @@ export interface DistrictDefinition {
    * seat each (used by Taiwan's indigenous constituencies in parallel-mixed).
    */
   method?: DistrictMethod;
+  /**
+   * Optional presidential map/projection unit override for non-geographic
+   * districts whose `region` is omitted or unsuitable (for example Taiwan's
+   * nationwide indigenous constituencies, anchored to a county/city only for
+   * the presidential map). Does not change the district's legislative region.
+   */
+  presidentialMapRegion?: string;
   /** Local share of each country bloc. Shares for a district sum to 1. */
   blocs: Record<string, number>;
   path: string;

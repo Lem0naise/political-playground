@@ -33,8 +33,7 @@ export default function PresidentialRegionalProjection({
 
   const unitWord = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
-  const selectedRows = selectedRegion
-    ? rows
+  const selectedRows = selectedRegion    ? rows
         .map(row => ({
           row,
           share: breakdown.shares[selectedRegion]?.[String(row.candidateId)] ?? 0,

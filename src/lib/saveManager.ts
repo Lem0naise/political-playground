@@ -667,13 +667,15 @@ function normalizePresidentialState(raw: unknown, country: string): Presidential
         && raw.finalistIds.every(id => typeof id === 'number' && Number.isFinite(id))
         ? [raw.finalistIds[0], raw.finalistIds[1]] as [number, number]
         : undefined;
+    const system = normalizePresidentialSystem(raw.system, country);
+    const singleRound = system === 'plurality';
     return {
-        system: normalizePresidentialSystem(raw.system, country),
+        system,
         firstRound,
-        ...(secondRound ? { secondRound } : {}),
+        ...(!singleRound && secondRound ? { secondRound } : {}),
         winnerId: raw.winnerId,
-        ...(finalistIds ? { finalistIds } : {}),
-        runoff: raw.runoff === true || !!secondRound,
+        ...(!singleRound && finalistIds ? { finalistIds } : {}),
+        runoff: singleRound ? false : raw.runoff === true || !!secondRound,
     };
 }
 

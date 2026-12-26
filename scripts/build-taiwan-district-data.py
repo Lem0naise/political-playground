@@ -69,6 +69,10 @@ INDIGENOUS = [
         "name": "Plains indigenous",
         "kind": "3-seat SNTV · plains indigenous",
         "statsKey": "plains",
+        # Non-geographic: anchored to a county/city only for the presidential
+        # map/reveal (not a legal constituency location, and not used by the
+        # Legislative Yuan Atlas region aggregates).
+        "mapRegion": "Hualien County",
     },
     {
         "key": "mountain",
@@ -76,6 +80,7 @@ INDIGENOUS = [
         "name": "Mountain indigenous",
         "kind": "3-seat SNTV · mountain indigenous",
         "statsKey": "mountain",
+        "mapRegion": "Taitung County",
     },
 ]
 
@@ -471,6 +476,7 @@ def build_config(topo, stats):
             "nation": "Taiwan",
             "seats": 3,
             "method": "sntv",
+            "presidentialMapRegion": entry["mapRegion"],
             "blocs": profiles[f"indigenous|{key}"],
             "path": path,
             "label": [round((x0 + x1) / 2, 1), round((y0 + y1) / 2 + 54, 1)],
@@ -492,6 +498,8 @@ def build_config(topo, stats):
     config = {
         "mapKind": "official",
         "modes": build_modes(),
+        "presidentialUnit": "region",
+        "presidentialUnitLabels": {"one": "county or city", "many": "counties and cities"},
         "modeInfo": {
             "parallel-mixed": {
                 "label": "Legislative Yuan parallel mixed",
@@ -527,7 +535,11 @@ def build_config(topo, stats):
                 "shown as labelled inset panels with the national outline. Weights are 2024 valid "
                 "votes (13,363,780 regional + 263,277 indigenous). Local bloc profiles are curated "
                 "from 2024 county party-list and district candidate shares, calibrated to the TAIWAN "
-                "country bloc weights; they are not polling or official results."
+                "country bloc weights; they are not polling or official results. Presidential "
+                "elections group the 73 regional districts into the 22 counties/cities for map "
+                "projection; the two nationwide indigenous districts have no county/city boundary "
+                "and are anchored to Hualien County and Taitung County respectively as their "
+                "presidential map/reveal units only."
             ),
         },
         "districts": districts,

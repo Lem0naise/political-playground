@@ -41,6 +41,24 @@ import {
 import { buildAtlasModel, winnerModeNoun } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemForResult,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import { buildPresidentialRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -503,13 +521,243 @@ const prStep = plan.steps.find(step => step.id === 'pr:taiwan-national-list');
 assert(prStep && prStep.seatsCount === 34 && prStep.districtIds.length === 0,
   'national PR wave should award 34 seats without re-declaring districts');
 
+// Presidential election mode: single-round nationwide plurality (no runoff),
+// 22 county/city map units covering all 75 district paths, reveal, save.
+assert(supportsPresidentialCampaign('TAIWAN'), 'TAIWAN should offer presidential campaigns');
+assert(presidentialSystemForCountry('TAIWAN') === 'plurality', 'TAIWAN presidential system must be plurality');
+assert(presidentialSystemForResult(undefined, 'TAIWAN') === 'plurality',
+  'legacy TAIWAN presidential saves should default to plurality');
+assert(presidentialSystemForResult({ system: 'plurality' }, 'TAIWAN') === 'plurality',
+  'plurality presidential system must survive result lookup');
+assert(presidentialSystemLabel('plurality').includes('Single-round')
+  && !presidentialSystemLabel('plurality').includes('Two-round'),
+  'plurality label should say single-round and avoid two-round copy');
+assert(/most votes wins/i.test(presidentialCampaignSummary('TAIWAN'))
+  && !/two-round|runoff/i.test(presidentialCampaignSummary('TAIWAN')),
+  'TAIWAN campaign summary should describe single-round plurality');
+assert(/single nationwide vote/i.test(presidentialCampaignCardDescription('TAIWAN'))
+  && !/two-round|runoff/i.test(presidentialCampaignCardDescription('TAIWAN')),
+  'TAIWAN campaign card should describe single-round plurality');
+assert(/single round/i.test(presidentialCampaignExplainer('TAIWAN'))
+  && /no runoff/i.test(presidentialCampaignExplainer('TAIWAN')),
+  'TAIWAN explainer should say one round and no runoff');
+assert(/most votes nationwide/i.test(presidentialCandidateExplainer('TAIWAN'))
+  && !/runoff/i.test(presidentialCandidateExplainer('TAIWAN')),
+  'TAIWAN candidate explainer should describe plurality only');
+assert(config.presidentialUnit === 'region', 'TAIWAN presidentialUnit should be region');
+assert(config.presidentialUnitLabels?.one === 'county or city'
+  && config.presidentialUnitLabels?.many === 'counties and cities',
+  'TAIWAN presidentialUnitLabels should be county or city / counties and cities');
+
+// All 75 district paths resolve to one of the 22 county/city presidential units.
+// The 2 nationwide indigenous districts have no legislative county/city region;
+// their presidentialMapRegion anchors them to Hualien County and Taitung County
+// respectively for presidential map/projection/reveal unit resolution only.
+const presidentialUnitByPath = new Map();
+const expectedPresidentialRegions = new Set(byRegion.keys());
+assert(expectedPresidentialRegions.size === 22, 'expected 22 county/city presidential regions');
+for (const district of config.districts) {
+  const unit = presidentialDistrictUnitKey(district, config);
+  assert(unit && expectedPresidentialRegions.has(unit),
+    \`\${district.id} presidential map unit \${unit} is not one of the 22 counties/cities\`);
+  assert(typeof district.path === 'string' && district.path.length > 100,
+    \`\${district.id} has no presidential map path\`);
+  presidentialUnitByPath.set(district.id, unit);
+}
+assert(presidentialUnitByPath.size === 75 && presidentialUnitByPath.size === config.districts.length,
+  'all 75 district paths must resolve to a presidential map unit');
+assert([...presidentialUnitByPath.keys()].length === 75,
+  'presidential path coverage must include every district');
+assert(new Set(presidentialUnitByPath.values()).size === 22,
+  'presidential map units must cover exactly 22 counties/cities');
+assert(presidentialUnitByPath.get('tw-plains-indigenous') === 'Hualien County'
+  && presidentialUnitByPath.get('tw-mountain-indigenous') === 'Taitung County',
+  'indigenous inset paths should anchor to Hualien and Taitung counties for presidential maps');
+const taiwanCountry = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/countries.json'), 'utf8')).TAIWAN;
+assert(taiwanCountry?.blocs?.length === 5, 'TAIWAN country blocs missing for presidential fixture');
+
+// Plurality finalize fixture: first candidate wins with 40.1% (<50%), no runoff.
+const presCandidates = normalized.candidates;
+const presFixtureShares = [40.1, 33.6, 26.3];
+const presFixtureRows = presCandidates.slice(0, 3).map((candidate, index) => ({
+  candidate,
+  votes: Math.round(1000000 * presFixtureShares[index] / 100),
+  percentage: presFixtureShares[index],
+}));
+const presBlocSlates = [
+  [52, 26, 22], [30, 48, 22], [38, 25, 37], [42, 33, 25], [34, 35, 31],
+];
+const presBlocStats = taiwanCountry.blocs.map((bloc, index) => {
+  const slate = presBlocSlates[index % presBlocSlates.length];
+  const percentages = {};
+  presFixtureRows.forEach((row, rowIndex) => {
+    percentages[row.candidate.party] = slate[rowIndex];
+  });
+  return {
+    blocId: bloc.id,
+    blocName: bloc.id,
+    week: 1,
+    weight: bloc.weight,
+    size: 1000,
+    percentages,
+    leadingParty: presFixtureRows[0].candidate.party,
+    leadingPercentage: slate[0],
+    turnout: 0.9,
+    expectedVoters: 1000,
+    actualVoters: 900,
+  };
+});
+const presFinalized = finalizePresidentialElection({
+  country: 'TAIWAN',
+  results: presFixtureRows,
+  blocStats: presBlocStats,
+  votingData: [],
+  countryData: taiwanCountry,
+  candidates: presCandidates,
+  pollNumber: 10,
+});
+assert(presFinalized, 'plurality finalize fixture should return a presidential result');
+assert(presFinalized.system === 'plurality', \`plurality fixture system should be plurality, got \${presFinalized.system}\`);
+assert(presFinalized.runoff === false, 'plurality fixture must not trigger a runoff');
+assert(presFinalized.secondRound === undefined, 'plurality fixture must have no secondRound');
+assert(presFinalized.winnerId === presFixtureRows[0].candidate.id,
+  'plurality fixture should elect the top candidate even below 50%');
+assert(presFinalized.firstRound.round === 1 && presFinalized.firstRound.results.length === 3,
+  'plurality fixture should store one round with all candidates');
+const presBreakdown = presFinalized.firstRound.regions;
+assert(presBreakdown, 'plurality fixture should include a regional projection');
+const presRegions = Object.keys(presBreakdown.leaders);
+assert(presRegions.length === 22 && new Set(presRegions).size === 22,
+  \`plurality fixture should project 22 county/city units, found \${presRegions.length}\`);
+assert(presRegions.every(region => expectedPresidentialRegions.has(region)),
+  'plurality projection units must be the 22 counties/cities');
+const presWeights = presidentialRegionWeights('TAIWAN');
+assert(presWeights, 'TAIWAN presidential region weights should exist');
+assert(Object.keys(presWeights).length === 22, 'presidential region weights should cover 22 counties/cities');
+const presWeightSum = Object.values(presWeights).reduce((sum, value) => sum + value, 0);
+assert(Math.abs(presWeightSum - 1) < 1e-9, \`presidential region weights should sum to 1, got \${presWeightSum}\`);
+for (const region of presRegions) {
+  const shares = presBreakdown.shares[region];
+  assert(shares && Object.keys(shares).length === presFixtureRows.length,
+    \`\${region} is missing presidential shares\`);
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    \`\${region} has invalid presidential share\`);
+  const sum = values.reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01, \`\${region} presidential shares sum to \${sum}, expected 100\`);
+  let topId = presFixtureRows[0].candidate.id;
+  let topValue = -Infinity;
+  for (const row of presFixtureRows) {
+    const value = shares[String(row.candidate.id)] ?? 0;
+    if (value > topValue || (value === topValue && row.candidate.id < topId)) {
+      topValue = value;
+      topId = row.candidate.id;
+    }
+  }
+  assert(presBreakdown.leaders[region] === topId,
+    \`\${region} presidential leader \${presBreakdown.leaders[region]} should match top share \${topId}\`);
+}
+for (const row of presFixtureRows) {
+  let aggregated = 0;
+  for (const region of presRegions) {
+    aggregated += (presWeights[region] ?? 0) * (presBreakdown.shares[region]?.[String(row.candidate.id)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    \`presidential weighted regional projection for \${row.candidate.party} is \${aggregated.toFixed(3)}, expected \${row.percentage}\`);
+}
+const presCampaignProjection = projectPresidentialRegions(
+  'TAIWAN',
+  presBlocStats,
+  toPresidentialResultRows(presFixtureRows),
+);
+assert(presCampaignProjection && JSON.stringify(presCampaignProjection) === JSON.stringify(presBreakdown),
+  'campaign presidential projection helper must match finalized snapshot');
+
+// Every one of the 75 paths resolves through the map key to a 22-unit map.
+for (const district of config.districts) {
+  const unit = presidentialMapUnitKey(district, presBreakdown, config);
+  assert(unit && expectedPresidentialRegions.has(unit) && unit === presidentialUnitByPath.get(district.id),
+    \`\${district.id} did not resolve to its presidential map unit\`);
+}
+const presMapUnits = presidentialMapUnits(config, presBreakdown);
+assert(presMapUnits.length === 22, \`presidentialMapUnits should return 22 units, found \${presMapUnits.length}\`);
+assert(new Set(presMapUnits.map(unit => unit.key)).size === 22,
+  'presidentialMapUnits keys should be unique');
+assert(presMapUnits.every(unit => unit.name === unit.key && expectedPresidentialRegions.has(unit.name)),
+  'presidentialMapUnits should carry the county/city names');
+
+// Declaration Night plan: 22 county/city steps, all 75 paths covered by those units.
+const presPlan = buildPresidentialRevealPlan(config, presBreakdown);
+assert(presPlan, 'presidential reveal plan should build for Taiwan');
+assert(presPlan.steps.length === 22 && presPlan.regionOrder.length === 22,
+  \`presidential reveal plan should have 22 steps, found \${presPlan.steps.length}\`);
+assert(new Set(presPlan.regionOrder).size === 22, 'presidential reveal units must be unique');
+assert(presPlan.regionOrder.every(region => expectedPresidentialRegions.has(region)),
+  'presidential reveal units must be the 22 counties/cities');
+assert(presPlan.steps.every((step, index) => step.region === presPlan.regionOrder[index] && step.atMs >= 0),
+  'presidential reveal steps should be ordered with timestamps');
+assert(presPlan.totalMs > 0 && presPlan.lastRegion === presPlan.regionOrder[presPlan.regionOrder.length - 1],
+  'presidential reveal plan should expose total duration and last unit');
+const revealPathUnits = new Set();
+for (const district of config.districts) {
+  const unit = presidentialMapUnitKey(district, presBreakdown, config);
+  assert(unit && presPlan.regionOrder.includes(unit), \`\${district.id} path is not declared by the reveal plan\`);
+  revealPathUnits.add(unit);
+}
+assert(revealPathUnits.size === 22, 'reveal plan should cover all 22 county/city units across 75 paths');
+
+// Presidential save round-trip: plurality, single round, 22 regional units.
+const presRawSave = {
+  country: 'TAIWAN',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 10,
+  countryData,
+  candidates: rawSave.candidates,
+  playerCandidate: rawSave.playerCandidate,
+  campaignType: 'presidential',
+  presidential: presFinalized,
+  pollResults: presFixtureRows,
+};
+const presNormalized = normalizeGameState(presRawSave);
+assert(presNormalized, 'valid Taiwan presidential save should normalize');
+assert(presNormalized.campaignType === 'presidential', 'presidential campaignType should survive save normalization');
+assert(presNormalized.electoralSystem?.mode === 'national-pr', 'presidential saves should force national-pr system');
+assert(presNormalized.presidential?.system === 'plurality', 'plurality presidential system should survive save normalization');
+assert(presNormalized.presidential?.runoff === false && presNormalized.presidential?.secondRound === undefined,
+  'plurality save should normalize to a single round with no runoff');
+assert(presNormalized.presidential?.winnerId === presFinalized.winnerId,
+  'plurality save should preserve the elected winner');
+const presSavedRegions = Object.keys(presNormalized.presidential?.firstRound.regions?.leaders ?? {});
+assert(presSavedRegions.length === 22 && presSavedRegions.every(region => expectedPresidentialRegions.has(region)),
+  'plurality save should preserve all 22 county/city regional units');
+const presRoundtrip = normalizeGameState(JSON.parse(JSON.stringify(presNormalized)));
+assert(presRoundtrip?.campaignType === 'presidential'
+  && presRoundtrip.presidential?.system === 'plurality'
+  && presRoundtrip.presidential?.runoff === false
+  && Object.keys(presRoundtrip.presidential?.firstRound.regions?.leaders ?? {}).length === 22,
+  're-normalized plurality save should round-trip cleanly');
+const presStrayRunoff = structuredClone(presRawSave);
+presStrayRunoff.presidential = {
+  ...presStrayRunoff.presidential,
+  runoff: true,
+  secondRound: { round: 2, results: presFinalized.firstRound.results },
+  finalistIds: [presFixtureRows[0].candidate.id, presFixtureRows[1].candidate.id],
+};
+const presStrayNormalized = normalizeGameState(presStrayRunoff);
+assert(presStrayNormalized?.presidential?.runoff === false
+  && presStrayNormalized.presidential?.secondRound === undefined
+  && presStrayNormalized.presidential?.finalistIds === undefined,
+  'plurality saves must strip stray runoff fields');
+
 console.log('Taiwan district verification');
 console.log(\`  \${config.districts.length} districts (73 regional FPTP + 2 indigenous 3-seat SNTV) · 34 national PR · 113 seats\`);
 console.log(\`  Uniform fixture: 79 district seats + 34 Hare/5% PR seats = \${seatSum} seats; party 1 \${result.seatsByParty['1']} seats\`);
 console.log(\`  2024 party-list shares reference: DPP \${pr2024.seats['1']} / KMT \${pr2024.seats['2']} / TPP \${pr2024.seats['3']} / minor \${pr2024.seats['4'] ?? 0}\`);
 console.log('  Threshold edge fixtures: exact 5% qualifies; 4.9% excluded with its votes out of the quota denominator.');
 console.log('  Save round-trip, corruption rejection, Atlas (22 regions / 73 local seats / 34 PR) and 76-step reveal passed.');
-console.log('Assertions passed: 113 seats, 73 FPTP + 2x3 SNTV + 34 Hare PR, 5% threshold, upright map, save/Atlas/reveal plumbing.');
+console.log('  Presidential mode: plurality single round (<50% winner, no runoff), 22 county/city units over all 75 paths, 22-step reveal, save round-trip.');
+console.log('Assertions passed: 113 seats, 73 FPTP + 2x3 SNTV + 34 Hare PR, 5% threshold, upright map, save/Atlas/reveal plumbing, Taiwan presidential plurality.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'taiwan-districts-'));
