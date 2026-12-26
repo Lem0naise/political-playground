@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Deterministic verification for the CZECHIA Chamber of Deputies district map,
 // 2025 official apportionment, D'Hondt approximation, 5%/8% thresholds,
-// snapshot/legal-reference consistency, mandate helpers and save round-trip.
+// snapshot/legal-reference consistency, mandate helpers, presidential
+// two-round mode over the 14 regions, reveal plan and save round-trip.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -46,6 +47,36 @@ import { buildAtlasModel } from ${JSON.stringify(path.join(root, 'src/lib/result
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { setupPartyFromCandidate } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
 import { MAJORITY_THRESHOLD } from ${JSON.stringify(path.join(root, 'src/types/game.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  summarizePresidentialUnits,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -616,6 +647,443 @@ retiredModeSave.districtResults = undefined;
 assert(normalizeGameState(retiredModeSave)?.electoralSystem?.mode === 'national-pr',
   'unsupported FPTP mode should fall back to national-pr');
 
+// 7. Presidential election mode: two-round national vote with the 14 regions
+//    used as a local projection/map/reveal reporting layer only.
+assert(supportsPresidentialCampaign('CZECHIA'), 'Czechia should offer the presidential campaign type');
+assert(presidentialSystemForCountry('CZECHIA') === 'two-round', 'Czechia presidential system should be two-round');
+assert(presidentialSystemLabel('CZECHIA') === 'Two-round national vote', 'Czechia presidential system label mismatch');
+assert(presidentialCampaignSummary('CZECHIA') === 'Two-round national vote', 'Czechia presidential summary mismatch');
+assert(/two-round national vote/i.test(presidentialCampaignCardDescription('CZECHIA')),
+  'Czechia presidential card description should mention the two-round national vote');
+const czechiaPresidentialExplainer = presidentialCampaignExplainer('CZECHIA');
+assert(/more than 50%/.test(czechiaPresidentialExplainer) && /second round/.test(czechiaPresidentialExplainer),
+  'Czechia presidential explainer should describe the 50% threshold and runoff');
+assert(/single nationwide electoral district/.test(czechiaPresidentialExplainer)
+  && /14 regions/.test(czechiaPresidentialExplainer)
+  && /do not elect the president/.test(czechiaPresidentialExplainer),
+  'Czechia presidential explainer should describe the nationwide district and 14-region reporting layer');
+const czechiaCandidateExplainer = presidentialCandidateExplainer('CZECHIA');
+assert(/more than 50%/.test(czechiaCandidateExplainer) && /runoff/.test(czechiaCandidateExplainer)
+  && /14 days later/.test(czechiaCandidateExplainer),
+  'Czechia candidate explainer should describe the majority rule and runoff timing');
+assert(config.presidentialUnit === 'district',
+  'Czechia presidentialUnit should be district, found ' + JSON.stringify(config.presidentialUnit));
+assert(config.presidentialUnitLabels?.one === 'region' && config.presidentialUnitLabels?.many === 'regions',
+  'Czechia presidentialUnitLabels should be region/regions, found ' + JSON.stringify(config.presidentialUnitLabels));
+
+const czechiaPresidentialPresets = JSON.parse(
+  readFileSync(path.join(VERIFY_ROOT, 'public/data/parties.json'), 'utf8')).CZECHIA ?? [];
+assert(czechiaPresidentialPresets.length === 5, 'Czechia five-party roster required for presidential fixtures');
+
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeCzechiaCandidates() {
+  return czechiaPresidentialPresets.map((party, index) => createCandidate(
+    index + 1,
+    party.name,
+    party.party,
+    party.prog_cons,
+    party.nat_glob,
+    party.env_eco,
+    party.soc_cap,
+    party.pac_mil,
+    party.auth_ana,
+    party.rel_sec,
+    party.colour,
+    party.swing,
+    party.nascent_penalty,
+    party.scope,
+  ));
+}
+
+const czechiaPresidentialWeights = presidentialRegionWeights('CZECHIA');
+assert(czechiaPresidentialWeights, 'Czechia presidential region weights should resolve');
+const czechiaWeightKeys = Object.keys(czechiaPresidentialWeights);
+assert(czechiaWeightKeys.length === 14,
+  'Czechia presidential weights should cover 14 regions, found ' + czechiaWeightKeys.length);
+assert(czechiaWeightKeys.every(key => districtIds.has(key)),
+  'Czechia presidential weights should use the 14 district/region ids');
+const czechiaWeightSum = czechiaWeightKeys.reduce(
+  (sum, key) => sum + czechiaPresidentialWeights[key], 0);
+assert(Math.abs(czechiaWeightSum - 1) < 1e-9,
+  'Czechia presidential weights should sum to 1, got ' + czechiaWeightSum);
+for (const key of czechiaWeightKeys) {
+  const expected = EXPECTED_WEIGHTS[key] / 8253316;
+  assert(Math.abs(czechiaPresidentialWeights[key] - expected) < 1e-12,
+    key + ' presidential weight should be its share of 2025 registered voters');
+}
+
+const czechiaFixtureParties = czechiaPresidentialPresets.map(party => party.party);
+const czechiaBlocProfiles = [
+  [40, 30, 15, 9, 6],
+  [25, 38, 12, 15, 10],
+  [32, 24, 22, 10, 12],
+];
+const czechiaFixtureBlocStats = (czechiaCountry.blocs ?? []).map((bloc, index) => {
+  const profile = czechiaBlocProfiles[index % czechiaBlocProfiles.length];
+  const percentages = Object.fromEntries(
+    czechiaFixtureParties.map((party, partyIndex) => [party, profile[partyIndex]]),
+  );
+  return {
+    blocId: bloc.id,
+    blocName: bloc.id,
+    week: 1,
+    weight: bloc.weight,
+    size: 1000,
+    percentages,
+    leadingParty: czechiaFixtureParties[0],
+    leadingPercentage: profile[0],
+    turnout: 0.9,
+    expectedVoters: 1000,
+    actualVoters: 900,
+    electorate: 1000,
+  };
+});
+
+function czechiaSharesToPollResults(candidates, shares) {
+  return shares.map((percentage, index) => ({
+    candidate: candidates[index],
+    votes: Math.round(percentage * 10000),
+    percentage,
+  }));
+}
+
+function checkCzechiaPresidentialBreakdown(label, breakdown, rows) {
+  assert(breakdown, label + ': region breakdown is missing');
+  const regions = Object.keys(breakdown.leaders);
+  assert(regions.length === 14, label + ': expected 14 presidential regions, found ' + regions.length);
+  assert(new Set(regions).size === 14, label + ': region keys must be unique');
+  assert(regions.every(region => districtIds.has(region)),
+    label + ': every region key must match a district id');
+  assert(regions.every(region => breakdown.shares[region]),
+    label + ': every declared region needs shares');
+  const profiles = new Set(regions.map(region => Object.values(breakdown.shares[region])
+    .map(value => value.toFixed(1)).join('/')));
+  assert(profiles.size > 1, label + ': regional share profiles should differ by region');
+  for (const region of regions) {
+    const shares = breakdown.shares[region];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      label + ': ' + region + ' has an invalid share');
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, label + ': ' + region + ' shares sum to ' + sum + ', expected ~100');
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[region] === bestId,
+      label + ': ' + region + ' leader ' + breakdown.leaders[region] + ' does not match top share ' + bestId);
+  }
+  for (const row of rows) {
+    let aggregated = 0;
+    for (const region of regions) {
+      aggregated += (czechiaPresidentialWeights[region] ?? 0)
+        * (breakdown.shares[region]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(aggregated - row.percentage) < 0.05,
+      label + ': ' + row.party + ' weighted regional average ' + aggregated.toFixed(3)
+      + ' differs from national ' + row.percentage.toFixed(3));
+  }
+  const units = presidentialMapUnits(config, breakdown);
+  assert(units.length === 14, label + ': map units should yield 14 regions, found ' + units.length);
+  assert(units.every(unit => districtIds.has(unit.key)),
+    label + ': map unit keys should be district ids');
+  assert(units.every(unit => unit.name === districtById.get(unit.key)?.name),
+    label + ': map unit names should be official region names');
+  assert(units.every(unit => unit.electoralVotes === undefined),
+    label + ': Czech regions are not an electoral college');
+  assert(new Set(units.map(unit => unit.name)).size === 14,
+    label + ': map unit names should be unique');
+}
+
+// 7a. First-round majority fixture: strictly more than 50% wins outright, no runoff.
+const czechiaMajorityCandidates = makeCzechiaCandidates();
+const czechiaMajorityPollResults = czechiaSharesToPollResults(czechiaMajorityCandidates, [52, 24, 12, 7, 5]);
+const czechiaMajorityRows = toPresidentialResultRows(czechiaMajorityPollResults);
+const czechiaMajorityProjection = projectPresidentialRegions(
+  'CZECHIA',
+  czechiaFixtureBlocStats,
+  czechiaMajorityRows,
+);
+checkCzechiaPresidentialBreakdown('majority fixture projection', czechiaMajorityProjection, czechiaMajorityRows);
+const czechiaMajorityFinal = finalizePresidentialElection({
+  country: 'CZECHIA',
+  results: czechiaMajorityPollResults,
+  blocStats: czechiaFixtureBlocStats,
+  votingData: [],
+  countryData: czechiaCountry,
+  candidates: czechiaMajorityCandidates,
+  pollNumber: 1,
+});
+assert(czechiaMajorityFinal, 'Czechia majority fixture should finalize');
+assert(czechiaMajorityFinal.system === 'two-round' && czechiaMajorityFinal.runoff === false,
+  'Czechia majority fixture should record a first-round two-round win without a runoff');
+assert(!czechiaMajorityFinal.secondRound,
+  'Czechia majority fixture should not include a second round');
+assert(czechiaMajorityFinal.winnerId === czechiaMajorityCandidates[0].id,
+  'Czechia majority fixture should elect the over-50% candidate');
+checkCzechiaPresidentialBreakdown('majority fixture final',
+  czechiaMajorityFinal.firstRound.regions, czechiaMajorityFinal.firstRound.results);
+const czechiaMajoritySummary = summarizePresidentialUnits(
+  czechiaMajorityFinal.firstRound.results, czechiaMajorityFinal.firstRound.regions);
+assert(czechiaMajoritySummary && czechiaMajoritySummary.byCandidate.length === 5
+  && czechiaMajoritySummary.byCandidate.every(candidate => candidate.totalUnits === 14),
+  'Czechia highlights should cover every candidate and 14 regions');
+
+// 7b. Exactly 50% is not enough: it advances to a runoff with the runner-up.
+seedRandom(20280114);
+resetEngineState();
+const czechiaSmallCountry = { ...czechiaCountry, pop: 1600, scale: 1 };
+const czechiaFiftyCandidates = makeCzechiaCandidates();
+const czechiaFiftyVotingData = generateVotingData(czechiaSmallCountry);
+const czechiaFiftyFinal = finalizePresidentialElection({
+  country: 'CZECHIA',
+  results: czechiaSharesToPollResults(czechiaFiftyCandidates, [50, 30, 12, 5, 3]),
+  blocStats: czechiaFixtureBlocStats,
+  votingData: czechiaFiftyVotingData,
+  countryData: czechiaSmallCountry,
+  candidates: czechiaFiftyCandidates,
+  pollNumber: 1,
+});
+assert(czechiaFiftyFinal && czechiaFiftyFinal.system === 'two-round'
+  && czechiaFiftyFinal.runoff === true && !!czechiaFiftyFinal.secondRound,
+  'exactly 50% in round one must not win outright in Czechia');
+assert(czechiaFiftyFinal.finalistIds?.length === 2
+  && czechiaFiftyFinal.finalistIds[0] === czechiaFiftyCandidates[0].id
+  && czechiaFiftyFinal.finalistIds[1] === czechiaFiftyCandidates[1].id,
+  'Czechia top two first-round candidates should advance to the runoff');
+checkCzechiaPresidentialBreakdown('exact-50 fixture first round',
+  czechiaFiftyFinal.firstRound.regions, czechiaFiftyFinal.firstRound.results);
+checkCzechiaPresidentialBreakdown('exact-50 fixture second round',
+  czechiaFiftyFinal.secondRound.regions, czechiaFiftyFinal.secondRound.results);
+
+// 7c. Seeded full polls: first-round campaign projection matches the finalized
+//     snapshot, and runoffs carry 14-region breakdowns and voter transfers.
+let sawCzechiaRunoff = false;
+let czechiaRunoffResult = null;
+const czechiaBaseCountry = { ...czechiaCountry, pop: 1600, scale: 1 };
+for (const seed of [1, 42, 98765]) {
+  seedRandom(seed);
+  resetEngineState();
+  const seededCandidates = makeCzechiaCandidates();
+  const seededVotingData = generateVotingData(czechiaBaseCountry);
+  assignVoterDistricts('CZECHIA', czechiaBaseCountry);
+  const seededPoll = conductPoll(
+    seededVotingData, seededCandidates, 1, czechiaBaseCountry, false);
+  assert(seededPoll.blocStats?.length,
+    'seed ' + seed + ': poll is missing bloc statistics');
+  const seededFinal = finalizePresidentialElection({
+    country: 'CZECHIA',
+    results: seededPoll.results,
+    blocStats: seededPoll.blocStats,
+    votingData: seededVotingData,
+    countryData: czechiaBaseCountry,
+    candidates: seededCandidates,
+    pollNumber: 1,
+  });
+  assert(seededFinal, 'seed ' + seed + ': presidential finalize returned no result');
+  assert(seededFinal.system === 'two-round',
+    'seed ' + seed + ': Czechia finalize should record two-round');
+  const seededFirst = seededFinal.firstRound;
+  checkCzechiaPresidentialBreakdown('seed ' + seed + ' round 1',
+    seededFirst.regions, seededFirst.results);
+  const seededCampaignProjection = projectPresidentialRegions(
+    'CZECHIA',
+    seededPoll.blocStats,
+    toPresidentialResultRows(seededPoll.results),
+  );
+  assert(JSON.stringify(seededCampaignProjection) === JSON.stringify(seededFirst.regions),
+    'seed ' + seed + ': campaign regional projection differs from finalized first round');
+  const firstSorted = [...seededFirst.results].sort((a, b) =>
+    b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+  if (!seededFinal.runoff) {
+    assert(seededFinal.winnerId === firstSorted[0].candidateId,
+      'seed ' + seed + ': first-round winner should be the national vote leader');
+  } else {
+    sawCzechiaRunoff = true;
+    if (!czechiaRunoffResult) czechiaRunoffResult = seededFinal;
+    assert(seededFinal.secondRound?.regions,
+      'seed ' + seed + ': runoff regional breakdown is missing');
+    checkCzechiaPresidentialBreakdown('seed ' + seed + ' round 2',
+      seededFinal.secondRound.regions, seededFinal.secondRound.results);
+    const secondSorted = [...seededFinal.secondRound.results].sort((a, b) =>
+      b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+    assert(seededFinal.winnerId === secondSorted[0].candidateId,
+      'seed ' + seed + ': runoff winner should be the runoff vote leader');
+    assert(seededFinal.finalistIds?.length === 2,
+      'seed ' + seed + ': runoff should record two finalists');
+    const transfers = seededFinal.secondRound.transfers;
+    assert(Array.isArray(transfers) && transfers.length > 0,
+      'seed ' + seed + ': runoff transfers are missing');
+    const finalists = new Set(seededFinal.finalistIds);
+    const candidateIds = new Set(seededCandidates.map(candidate => candidate.id));
+    assert(transfers.every(entry => entry.count > 0
+      && (entry.fromCandidateId === null || candidateIds.has(entry.fromCandidateId))
+      && (entry.toCandidateId === null || finalists.has(entry.toCandidateId))),
+      'seed ' + seed + ': runoff transfers reference invalid candidates');
+    const totalFlow = transfers.reduce((sum, entry) => sum + entry.count, 0);
+    assert(totalFlow === seededVotingData[0].length,
+      'seed ' + seed + ': runoff transfers should cover every voter');
+    assert(transfers.some(entry => entry.fromCandidateId !== null
+      && !finalists.has(entry.fromCandidateId) && entry.toCandidateId !== null),
+      'seed ' + seed + ': eliminated first-round voters should flow into a runoff finalist');
+  }
+}
+assert(sawCzechiaRunoff && czechiaRunoffResult,
+  'expected at least one seeded Czechia sample to reach the two-round runoff');
+assert(czechiaRunoffResult.secondRound?.transfers?.length > 0,
+  'Czechia runoff fixture should retain voter transfers');
+
+// 7d. Map keys, 14-region Declaration Night reveal plan and live race shares.
+for (const district of config.districts) {
+  assert(presidentialDistrictUnitKey(district, config) === district.id,
+    district.id + ' should be its own presidential unit');
+  assert(presidentialMapUnitKey(district, czechiaMajorityFinal.firstRound.regions, config) === district.id,
+    district.id + ' should map to its region in the presidential breakdown');
+}
+assert(presidentialMapUnitLabel(config, 'praha') === 'Hlavní město Praha',
+  'Czechia presidential map labels should use the official region name');
+const czechiaMajorityPlan = buildPresidentialRevealPlan(config, czechiaMajorityFinal.firstRound.regions);
+assert(czechiaMajorityPlan && czechiaMajorityPlan.steps.length === 14,
+  'expected a 14-step Czechia Declaration Night plan, found '
+  + (czechiaMajorityPlan?.steps.length ?? 0));
+assert(czechiaMajorityPlan.regionOrder.length === 14
+  && new Set(czechiaMajorityPlan.regionOrder).size === 14,
+  'Declaration Night should declare all 14 regions exactly once');
+assert(czechiaMajorityPlan.regionOrder.every(region => region in czechiaMajorityFinal.firstRound.regions.leaders),
+  'Declaration Night order should use region keys');
+assert(czechiaMajorityPlan.steps.every((step, index) =>
+  index === 0 || step.atMs > czechiaMajorityPlan.steps[index - 1].atMs),
+  'Declaration Night step times should increase');
+assert(czechiaMajorityPlan.totalMs === czechiaMajorityPlan.steps[13].atMs
+  && czechiaMajorityPlan.lastRegion === czechiaMajorityPlan.steps[13].region,
+  'Declaration Night total duration and last region should match the final step');
+const czechiaRunoffPlan = buildPresidentialRevealPlan(config, czechiaRunoffResult.secondRound.regions);
+assert(czechiaRunoffPlan && czechiaRunoffPlan.steps.length === 14
+  && new Set(czechiaRunoffPlan.regionOrder).size === 14,
+  'runoff Declaration Night plan should also have 14 region steps');
+assert(presidentialRevealKey(
+  { country: 'CZECHIA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  czechiaMajorityFinal,
+) !== presidentialRevealKey(
+  { country: 'CZECHIA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 },
+  czechiaRunoffResult,
+), 'Czechia reveal fingerprints should distinguish results');
+const czechiaDeclaredRace = presidentialDeclaredShares(
+  czechiaRunoffResult.secondRound.regions,
+  czechiaRunoffPlan.regionOrder,
+  czechiaPresidentialWeights,
+);
+for (const row of czechiaRunoffResult.secondRound.results) {
+  assert(Math.abs((czechiaDeclaredRace[row.candidateId] ?? 0) - row.percentage) < 0.05,
+    'Czechia fully declared share for ' + row.leader + ' should converge to national share');
+}
+
+// 7e. Presidential snapshot save round-trip and legacy system default.
+const czechiaPresidentialSave = {
+  country: 'CZECHIA',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 10,
+  countryData: {
+    vals: czechiaCountry.vals,
+    pop: czechiaCountry.pop,
+    scale: czechiaCountry.scale,
+    headOfGovernmentTitle: czechiaCountry.headOfGovernmentTitle ?? 'Prime Minister',
+  },
+  candidates: czechiaPresidentialPresets.map((party, index) => ({
+    id: index + 1,
+    party: party.party,
+    name: party.name,
+    colour: party.colour,
+    vals: [
+      party.prog_cons, party.nat_glob, party.env_eco, party.soc_cap,
+      party.pac_mil, party.auth_ana, party.rel_sec,
+    ],
+    is_player: index === 0,
+  })),
+  playerCandidate: {
+    id: 1,
+    party: czechiaPresidentialPresets[0].party,
+    name: czechiaPresidentialPresets[0].name,
+    colour: czechiaPresidentialPresets[0].colour,
+    vals: [
+      czechiaPresidentialPresets[0].prog_cons, czechiaPresidentialPresets[0].nat_glob,
+      czechiaPresidentialPresets[0].env_eco, czechiaPresidentialPresets[0].soc_cap,
+      czechiaPresidentialPresets[0].pac_mil, czechiaPresidentialPresets[0].auth_ana,
+      czechiaPresidentialPresets[0].rel_sec,
+    ],
+    is_player: true,
+  },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: saveResult,
+  presidential: czechiaRunoffResult,
+  presidentialWithdrawals: [{
+    candidateId: 3,
+    party: czechiaPresidentialPresets[2].party,
+    leader: czechiaPresidentialPresets[2].name,
+    colour: czechiaPresidentialPresets[2].colour,
+    week: 2,
+    voteShare: 4.2,
+    endorsement: {
+      candidateId: 1,
+      party: czechiaPresidentialPresets[0].party,
+      leader: czechiaPresidentialPresets[0].name,
+    },
+  }],
+};
+const czechiaPresidentialNormalized = normalizeGameState(JSON.parse(JSON.stringify(czechiaPresidentialSave)));
+assert(czechiaPresidentialNormalized, 'Czechia presidential snapshot should normalize');
+assert(czechiaPresidentialNormalized.campaignType === 'presidential',
+  'Czechia presidential campaign type should survive save normalization');
+assert(czechiaPresidentialNormalized.electoralSystem?.mode === 'national-pr',
+  'Czechia presidential save must force national-pr');
+assert(czechiaPresidentialNormalized.districtResults === undefined,
+  'Czechia presidential save must clear district results');
+assert(czechiaPresidentialNormalized.presidential?.system === 'two-round',
+  'Czechia presidential system should round-trip');
+assert(czechiaPresidentialNormalized.presidential?.runoff === true
+  && !!czechiaPresidentialNormalized.presidential.secondRound,
+  'Czechia runoff round should round-trip');
+assert(czechiaPresidentialNormalized.presidential?.winnerId === czechiaRunoffResult.winnerId,
+  'Czechia presidential winner should round-trip');
+assert(czechiaPresidentialNormalized.presidential?.finalistIds?.length === 2,
+  'Czechia finalist ids should round-trip');
+assert(Object.keys(czechiaPresidentialNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 14,
+  'Czechia first-round 14-region breakdown should round-trip');
+assert(Object.keys(czechiaPresidentialNormalized.presidential?.secondRound?.regions?.leaders ?? {}).length === 14,
+  'Czechia runoff 14-region breakdown should round-trip');
+assert(JSON.stringify(czechiaPresidentialNormalized.presidential?.firstRound.regions)
+  === JSON.stringify(czechiaRunoffResult.firstRound.regions),
+  'Czechia presidential first-round region shares should survive unchanged');
+assert(JSON.stringify(czechiaPresidentialNormalized.presidential?.secondRound?.regions)
+  === JSON.stringify(czechiaRunoffResult.secondRound.regions),
+  'Czechia presidential runoff region shares should survive unchanged');
+assert(czechiaPresidentialNormalized.presidential?.firstRound.regions?.shares.praha !== undefined,
+  'Czechia snapshot should retain named region shares');
+assert(czechiaPresidentialNormalized.presidentialWithdrawals?.length === 1
+  && czechiaPresidentialNormalized.presidentialWithdrawals[0].endorsement?.candidateId === 1,
+  'Czechia presidential withdrawals and endorsements should round-trip');
+const legacyCzechiaPresidentialSave = structuredClone(czechiaPresidentialSave);
+delete legacyCzechiaPresidentialSave.presidential.system;
+const legacyCzechiaNormalized = normalizeGameState(legacyCzechiaPresidentialSave);
+assert(legacyCzechiaNormalized?.presidential?.system === 'two-round',
+  'Legacy Czechia presidential snapshots without system should default to two-round');
+
 console.log('Czechia district verification');
 console.log('  ' + config.districts.length + ' regions · ' + config.groups.length
   + ' D’Hondt-approximation groups · ' + totalSeats + ' Chamber seats · 5% party / 8% coalition thresholds');
@@ -624,7 +1092,9 @@ console.log('  Official 2025 two-scrutiny Imperiali reference reproduced: ANO 80
 console.log('  Full fixture (200 seats): ' + ids.map(id => 'party ' + id + ' ' + (fullResult.seatsByParty[String(id)] ?? 0)).join(' · '));
 console.log('  Threshold fixtures: exact 5% and 8% qualify; 4.9% and 7.9% excluded; coalition metadata changes allocation');
 console.log('  Atlas: 14 regions / 200 seats / 101 majority; save round-trip preserves coalition flags.');
-console.log('Assertions passed: 14 regions, 200 seats, official 2025 data, D’Hondt thresholds, upright map, save normalization.');
+console.log('  Presidential: two-round national vote over 14 regional projection units; >50% wins round one, exact 50% goes to runoff.');
+console.log('  Presidential fixture: 14-region shares sum to 100, weighted average matches national, 14-step reveal and save round-trip pass.');
+console.log('Assertions passed: 14 regions, 200 seats, official 2025 data, D’Hondt thresholds, upright map, save normalization, presidential mode.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'czechia-districts-'));

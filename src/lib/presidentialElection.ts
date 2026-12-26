@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -34,6 +34,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   CHILE: 'two-round',
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
+  CZECHIA: 'two-round',
 };
 
 /**
@@ -247,6 +248,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (country === 'PORTUGAL') {
     return 'All voters across Portugal, including voters abroad, choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round on the 21st day after the first ballot. The President serves a five-year term. The 22 constituencies on the map (18 mainland districts, Azores, Madeira, Europe and Rest of World) show local projections only and do not elect the President. Parliamentary seats are not used in this campaign.';
   }
+  if (country === 'CZECHIA') {
+    return 'All voters across Czechia choose one candidate in a single nationwide electoral district. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round 14 days after the first. The 14 regions on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -274,6 +278,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round.';
+  }
+  if (country === 'CZECHIA') {
+    return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -947,14 +954,15 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * Two-round countries (France, Brazil, Turkey, Poland, Portugal, Indonesia, Chile and
- * Finland) use this path: a candidate over 50% wins in round one, otherwise the top two advance
- * and the runoff is simulated from the actual electorate's preferences between
- * them. Indonesia additionally requires its configured provincial spread
- * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
- * Turkey its 81 provinces, Poland its 16 voivodeships, Portugal its 22
- * Assembly constituencies and Finland its 13 vaalipiirit as map layers. Chile
- * has no district map, so its breakdown is national-only.
+ * Two-round countries (France, Brazil, Turkey, Poland, Portugal, Indonesia, Chile,
+ * Finland and Czechia) use this path: a candidate over 50% wins in round one,
+ * otherwise the top two advance and the runoff is simulated from the actual
+ * electorate's preferences between them. Indonesia additionally requires its
+ * configured provincial spread (at least 20% in at least 20 of 38 provinces).
+ * Brazil uses its 27 states, Turkey its 81 provinces, Poland its 16
+ * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
+ * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
+ * map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

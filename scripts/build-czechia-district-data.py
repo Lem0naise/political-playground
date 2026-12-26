@@ -240,6 +240,11 @@ def build_entry() -> dict:
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
         'thresholds': {'party': 5, 'coalition': 8},
+        # Presidential campaigns use the same 14 region polygons as local
+        # projection/map/reveal units; the legal election is one nationwide
+        # electoral district and regions are a reporting layer only.
+        'presidentialUnit': 'district',
+        'presidentialUnitLabels': {'one': 'region', 'many': 'regions'},
         'source': {
             'source': 'geoBoundaries CZE ADM1 (Czech Office for Surveying, ČÚZK); 2025 Chamber of Deputies results and §48 regional apportionment from the Czech Statistical Office (volby.gov.cz)',
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/CZE/ADM1/',
@@ -251,7 +256,9 @@ def build_entry() -> dict:
                 'are the official 2025 §48 apportionment (total 200); real seats are recalculated from valid votes at each election. '
                 'Local blocs are a documented heuristic from 2025 regional party votes. Electoral approximation: the game uses '
                 'D’Hondt per region and 5% / 8% thresholds, while current law (Act 247/1995 Sb. as amended from 2021) uses a '
-                'two-scrutiny Imperiali quota, an 11% three-or-more-party coalition threshold, and a threshold fallback that are not modelled.'
+                'two-scrutiny Imperiali quota, an 11% three-or-more-party coalition threshold, and a threshold fallback that are not modelled. '
+                'For presidential campaigns the 14 regions also serve as regional projection/map/reveal units (presidentialUnit district), '
+                'a reporting layer only: Czech presidential elections use one nationwide electoral district.'
             ),
         },
         'modeInfo': {
@@ -281,6 +288,8 @@ def main() -> None:
     assert len(entry['districts']) == 14 and len(entry['groups']) == 14 and total_seats == 200
     assert all(group['districtIds'] == [district['id']] for group, district in zip(entry['groups'], entry['districts']))
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
+    assert entry['presidentialUnit'] == 'district'
+    assert entry['presidentialUnitLabels'] == {'one': 'region', 'many': 'regions'}
 
 
 if __name__ == '__main__':
