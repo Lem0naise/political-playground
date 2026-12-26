@@ -312,7 +312,7 @@ export default function MainMenu({
                   ))}
                 </fieldset>
                 {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, Brazil, Canada, France, Germany, India, Indonesia, Israel, Italy, Japan, Mexico, the Netherlands, Poland, Singapore, South Africa, South Korea, Spain, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, Brazil, Canada, France, Germany, India, Indonesia, Israel, Italy, Japan, Mexico, the Netherlands, Poland, Singapore, South Africa, South Korea, Spain, Taiwan, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
                 )}
                 {districts && activeMode !== 'national-pr' && (
                   <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -334,6 +334,8 @@ export default function MainMenu({
                         <p className="mt-1.5">The {districts.districts.length} {districtUnit.many} elect MPs by first past the post; a separate nationwide list allocates {districts.semiLinked.prSeats} PR seats with {districts.semiLinked.linkagePercent ?? 50}% linkage to constituency-seat deficits.</p>
                       ) : isCompensatoryPrMode(activeMode) ? (
                         <p className="mt-1.5">{districts.groups.reduce((sum, group) => sum + group.seats, 0)} regional list seats are elected in the {districts.districts.length} {districtUnit.many} on the map; the remaining {districts.compensatoryPr?.nationalListSeats ?? 0} national list seats compensate nationwide so the {districts.compensatoryPr?.totalSeats ?? 0}-seat chamber is proportional.</p>
+                      ) : districts.districts.some(district => district.method === 'sntv') ? (
+                        <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs. The two indigenous 3-seat constituencies are nationwide SNTV districts, shown in labelled inset panels; the 34 party-list seats are allocated from the nationwide party vote.</p>
                       ) : (
                         <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
                       )}

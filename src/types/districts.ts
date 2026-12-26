@@ -20,11 +20,27 @@ export interface DistrictDefinition {
   kind?: string;
   /** Winner-take-all seats awarded to the district winner in district-block mode. Defaults to 1. */
   seats?: number;
+  /**
+   * Intra-district seat rule. Defaults to `fptp`: one seat to the highest
+   * polling candidate. `sntv` is single non-transferable vote in a multi-member
+   * district: each voter casts one vote and the top `seats` candidates win one
+   * seat each (used by Taiwan's indigenous constituencies in parallel-mixed).
+   */
+  method?: DistrictMethod;
+  /**
+   * Optional presidential map/projection unit override for non-geographic
+   * districts whose `region` is omitted or unsuitable (for example Taiwan's
+   * nationwide indigenous constituencies, anchored to a county/city only for
+   * the presidential map). Does not change the district's legislative region.
+   */
+  presidentialMapRegion?: string;
   /** Local share of each country bloc. Shares for a district sum to 1. */
   blocs: Record<string, number>;
   path: string;
   label: [number, number];
 }
+
+export type DistrictMethod = 'fptp' | 'sntv';
 
 /**
  * Majority bonus applied to a district-PR group (for example the Italian
@@ -223,7 +239,10 @@ export interface DistrictResult {
   squeezed: number[];
   /** Top two candidates when the race is close enough to be a squeeze race. */
   race: number[];
-  /** Seated winners. In mixed-member mode an unseated first-vote winner is omitted. */
+  /**
+   * Seated winners. In mixed-member mode an unseated first-vote winner is
+   * omitted. SNTV districts list every elected candidate (one seat each).
+   */
   winners: number[];
   /** First-vote constituency winner in mixed-member mode, even if not seated. */
   firstVoteWinner?: number;

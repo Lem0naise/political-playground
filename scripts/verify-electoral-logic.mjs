@@ -313,8 +313,9 @@ assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential 
 assert(supportsPresidentialCampaign('INDONESIA'), 'Indonesia should support presidential campaigns');
 assert(supportsPresidentialCampaign('MEXICO'), 'Mexico should support presidential campaigns');
 assert(supportsPresidentialCampaign('SOUTH KOREA'), 'South Korea should support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 8 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Indonesia, Mexico and South Korea');
+assert(supportsPresidentialCampaign('TAIWAN'), 'Taiwan should support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 9 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Indonesia, Mexico, South Korea and Taiwan');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
 assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
@@ -322,6 +323,7 @@ assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should us
 assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia should use the two-round system');
 assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should use single-round plurality');
 assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should use single-round plurality');
+assert(presidentialSystemForCountry('TAIWAN') === 'plurality', 'Taiwan should use single-round plurality');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);

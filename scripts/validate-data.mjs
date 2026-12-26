@@ -168,12 +168,22 @@ if (districts?.countries) {
       }
     }
     if (config.presidentialUnit && Array.isArray(config.districts)) {
+      const regionNames = new Set(config.districts
+        .map(district => district?.region)
+        .filter(region => typeof region === 'string' && region.trim()));
       for (const district of config.districts) {
-        if (config.presidentialUnit === 'nation' && (typeof district?.nation !== 'string' || !district.nation.trim())) {
+        if (config.presidentialUnit === 'nation'
+          && (typeof district?.nation !== 'string' || !district.nation.trim())) {
           errors.push(`districts.json: ${countryName}/${district?.id} needs a nation for presidentialUnit nation`);
         }
-        if (config.presidentialUnit === 'region' && (typeof district?.region !== 'string' || !district.region.trim())) {
-          errors.push(`districts.json: ${countryName}/${district?.id} needs a region for presidentialUnit region`);
+        if (config.presidentialUnit === 'region'
+          && typeof district?.region !== 'string' && typeof district?.presidentialMapRegion !== 'string') {
+          errors.push(`districts.json: ${countryName}/${district?.id} needs a region or presidentialMapRegion for presidentialUnit region`);
+        }
+        if (config.presidentialUnit === 'region' && typeof district?.presidentialMapRegion === 'string'
+          && district.presidentialMapRegion.trim() && regionNames.size > 0
+          && !regionNames.has(district.presidentialMapRegion)) {
+          errors.push(`districts.json: ${countryName}/${district?.id} presidentialMapRegion must match a district region`);
         }
       }
     }
@@ -436,6 +446,19 @@ if (districts?.countries) {
       }
       if (district.seats !== undefined && (!Number.isInteger(district.seats) || district.seats < 1)) {
         errors.push(`districts.json: ${countryName}/${district.id} has invalid seats`);
+      }
+      if (district.method !== undefined && district.method !== 'fptp' && district.method !== 'sntv') {
+        errors.push(`districts.json: ${countryName}/${district.id} has invalid method ${JSON.stringify(district.method)}`);
+      }
+      if (district.presidentialMapRegion !== undefined
+        && (typeof district.presidentialMapRegion !== 'string' || !district.presidentialMapRegion.trim())) {
+        errors.push(`districts.json: ${countryName}/${district.id} has invalid presidentialMapRegion`);
+      }
+      if (district.method === 'sntv' && (!Number.isInteger(district.seats) || district.seats < 1)) {
+        errors.push(`districts.json: ${countryName}/${district.id} sntv district must declare positive integer seats`);
+      }
+      if (district.method === 'sntv' && Array.isArray(config.modes) && !config.modes.includes('parallel-mixed')) {
+        errors.push(`districts.json: ${countryName}/${district.id} sntv district requires parallel-mixed mode`);
       }
       const blocs = district.blocs ?? {};
       const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);

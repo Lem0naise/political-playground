@@ -1,5 +1,5 @@
 import rawData from '@/data/districts.json';
-import type { CountryDistricts, ElectionMode } from '@/types/districts';
+import type { CountryDistricts, DistrictDefinition, ElectionMode } from '@/types/districts';
 import type { CampaignType } from '@/types/game';
 
 interface DistrictDataFile {
@@ -25,16 +25,25 @@ export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
   'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with any configured vote thresholds applied before seats are allocated. A majority of seats forms a government.',
   'district-block': 'Districts elect one or more MPs as a block. The highest-polling party in each district takes every seat there, whether the district is single-member or multi-member. A majority of seats forms a government.',
-  'parallel-mixed': 'Voters elect single-member districts by first past the post and multi-member areas by party-list proportional representation on separate tiers. Seats from the two tiers are added together with no compensation; a majority of seats forms a government.',
+  'parallel-mixed': 'Voters elect single-member districts by first past the post (and any multi-member SNTV districts by single non-transferable vote) alongside multi-member areas by party-list proportional representation on separate tiers. Seats from the tiers are added together with no compensation; a majority of seats forms a government.',
   'mixed-member-pr': 'Voters elect single-member constituency MPs and a party-list vote decides the chamber’s proportional makeup. Constituency winners are seated only within their party’s proportional entitlement; there are no overhang or balance seats.',
   'semi-linked-mixed': 'Voters elect single-member constituencies by first past the post and a separate nationwide party-list tier allocates PR seats using a linkage percentage applied to each party’s seat deficit. Constituency winners keep their seats, and the PR allocation is adjusted or topped up to the fixed PR seat total; a majority of seats forms a government.',
   'compensatory-pr': 'Voters elect regional list seats in multi-member regions and national list seats compensate across the whole chamber. Regional seats use a Droop quota and largest remainder; overall party entitlements pool both ballots so the chamber is proportional, with national list seats filling each party’s entitlement minus its regional seats.',
 };
 
-/** Winner-take-all seats per district (1 unless the division elects a team/block). */
-export function districtSeatsAtStake(district: { seats?: number }): number {
+/** Winner-take-all seats per district (1 unless the division elects a team/block or SNTV seats). */
+export function districtSeatsAtStake(district: { seats?: number; method?: string }): number {
   const seats = district.seats;
   return typeof seats === 'number' && Number.isInteger(seats) && seats > 0 ? seats : 1;
+}
+
+/** Intra-district seat rule; single-member FPTP unless configured as SNTV. */
+export function districtMethod(district: Pick<DistrictDefinition, 'method'>): 'fptp' | 'sntv' {
+  return district.method === 'sntv' ? 'sntv' : 'fptp';
+}
+
+export function isSntvDistrict(district: Pick<DistrictDefinition, 'method'>): boolean {
+  return district.method === 'sntv';
 }
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {
@@ -158,8 +167,9 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
   if (mode === 'semi-linked-mixed') return districts.semiLinked?.totalSeats ?? 0;
   if (mode === 'compensatory-pr') return districts.compensatoryPr?.totalSeats ?? 0;
+  const districtSeats = districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
-  return mode === 'parallel-mixed' ? districts.districts.length + prSeats : prSeats;
+  return mode === 'parallel-mixed' ? districtSeats + prSeats : prSeats;
 }
 
 /** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
@@ -199,8 +209,14 @@ export function modeSummary(country: string, mode: ElectionMode): string {
   }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {
-    const districtSeats = config?.districts.length ?? 0;
+    const districtSeats = config?.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0) ?? 0;
+    const sntvDistricts = config?.districts.filter(isSntvDistrict).length ?? 0;
     const prSeats = config?.groups.reduce((total, group) => total + group.seats, 0) ?? 0;
+    if (sntvDistricts > 0) {
+      const sntvSeats = config!.districts.filter(isSntvDistrict)
+        .reduce((total, district) => total + districtSeatsAtStake(district), 0);
+      return `${districtSeats + prSeats} seats · ${districtSeats - sntvSeats} district FPTP + ${sntvSeats} SNTV (${sntvDistricts} multi-seat ${sntvDistricts === 1 ? 'district' : 'districts'}) + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'list' : 'lists'})`;
+    }
     return `${districtSeats + prSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})`;
   }
   if (isNationalListMode(country, mode)) {

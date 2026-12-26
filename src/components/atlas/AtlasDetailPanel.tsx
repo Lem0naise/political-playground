@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { allocationMethodLabel } from '@/lib/electoralSystems';
 import { thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
@@ -45,6 +46,11 @@ export function DistrictDetailBody({
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
   const winnerSeats = unit.winnerSeats > 0 ? unit.winnerSeats : 1;
   const multiSeatWin = winnerSeats > 1;
+  const isSntv = unit.method === 'sntv';
+  const seatedWinnerIds = unit.winnerIds
+    .filter(id => (unit.winnerSeatCounts[id] ?? 0) > 0)
+    .sort((a, b) => (unit.winnerSeatCounts[b] ?? 0) - (unit.winnerSeatCounts[a] ?? 0)
+      || (unit.shares[b] ?? 0) - (unit.shares[a] ?? 0) || Number(a) - Number(b));
   const blockSub = model.isBlockVote && !unit.kind
     ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · winner takes all`
     : '';
@@ -52,7 +58,9 @@ export function DistrictDetailBody({
     unit.kind ?? blockSub,
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
-    model.isParallelMixed && unit.groupName ? `${model.prRegionNoun}: ${unit.groupName}` : '',
+    model.isParallelMixed && unit.groupName
+      ? (model.prNationalList ? unit.groupName : `${model.prRegionNoun}: ${unit.groupName}`)
+      : '',
     !isFptp && !model.isParallelMixed && !mixedMember && unit.groupName && unit.groupName !== unit.name
       ? model.nationalList ? `${unit.groupName} national list` : `${unit.groupName} region`
       : '',
@@ -95,9 +103,8 @@ export function DistrictDetailBody({
       ? partyMap.get(prSeatsSorted[0][0])
       : winner;
   const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
-  const prMethod = prGroup?.allocation === 'hare-largest-remainder'
-    ? 'Hare quota with largest remainders'
-    : prGroup?.allocation === 'sainte-lague' ? 'Sainte-Laguë' : 'D’Hondt';
+  const prMethod = allocationMethodLabel(prGroup?.allocation);
+  const prThreshold = prGroup?.threshold;
   const parallelRules = model.isParallelMixed ? model.config.parallelMixed : undefined;
   const nationalPrPool = parallelRules?.nationalPr === true;
   const prRuleNote = [
@@ -105,13 +112,28 @@ export function DistrictDetailBody({
     parallelRules?.maxOverrepresentationPoints !== undefined ? `${parallelRules.maxOverrepresentationPoints}-point overrepresentation cap` : '',
     parallelRules?.maxTotalSeats !== undefined ? `${parallelRules.maxTotalSeats}-seat ceiling` : '',
   ].filter(Boolean).join(' · ');
+  const parallelPrNote = model.isParallelMixed && prTotalSeats > 0 ? (
+    <p className="atlas-dc-note">
+      {nationalPrPool
+        ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
+        : `${model.prNationalList ? 'Nationwide party-list' : `Separate PR block (${unit.groupName ?? unit.region})`}: ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}
+      ${prThreshold !== undefined ? `, with a ${thresholdPercentLabel(prThreshold)} threshold of valid votes (below-threshold lists win no seats)` : ''}.
+      ${prHeadline ? `${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the party-list seats.` : ''}`}
+    </p>
+  ) : null;
+  const sntvNote = isSntv ? (
+    <p className="atlas-dc-note">
+      Single non-transferable vote: each voter casts one vote; the top {unit.seatsAtStake} candidates win one seat each.
+      {unit.kind?.includes('indigenous') ? ' Nationwide indigenous constituency; the inset uses Taiwan’s national outline as a locator, not a district boundary.' : ''}
+    </p>
+  ) : null;
   const prSeatList = prSeatsSorted.length > 0 ? (
     <>
       <h3 className="atlas-dc-list-title">
         {model.nationalList
           ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
           : model.isParallelMixed
-            ? `${isProjected ? 'Projected' : 'Elected'} ${model.prRegionNoun} seats (party-list)`
+            ? `${isProjected ? 'Projected' : 'Elected'} ${model.prNationalList ? 'national party-list' : model.prRegionNoun} seats${model.prNationalList ? '' : ' (party-list)'}`
             : model.isCompensatoryPr
               ? isProjected ? 'Projected regional list seats' : 'Regional list seats'
               : isProjected ? 'Projected seats' : 'Seats'}
@@ -191,6 +213,45 @@ export function DistrictDetailBody({
             </div>
           </div>
         </>
+      ) : isSntv ? (
+        <>
+          <p className="atlas-dc-result">
+            <i className="atlas-dc-dot" style={{ backgroundColor: winner?.colour ?? '#64748b' }} aria-hidden="true" />
+            {seatedWinnerIds.length > 0
+              ? (isProjected
+                ? `${seatedWinnerIds.length} ${seatedWinnerIds.length === 1 ? 'member' : 'members'} projected elected (one seat each): `
+                : `${seatedWinnerIds.length} ${seatedWinnerIds.length === 1 ? 'member' : 'members'} elected (one seat each): `)
+              : 'No candidates elected.'}
+            {seatedWinnerIds.map((id, index) => {
+              const p = partyMap.get(id);
+              if (!p) return null;
+              return (
+                <span key={id}>
+                  {index > 0 ? ', ' : ''}
+                  {p.party}
+                  {p.isPlayer ? ' (your party)' : ''}
+                </span>
+              );
+            })}
+          </p>
+          <div className="atlas-dc-stats">
+            <div className="atlas-dc-stat">
+              <b>{winnerShare.toFixed(1)}%</b>
+              <span>{isProjected ? 'projected top vote share' : 'top vote share'}</span>
+            </div>
+            <div className="atlas-dc-stat">
+              <b>+{leadStatText(unit.lead)}</b>
+              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+            </div>
+            <div className="atlas-dc-stat">
+              <b>{seatedWinnerIds.length} / {unit.seatsAtStake}</b>
+              <span>seats filled</span>
+            </div>
+          </div>
+          {sntvNote}
+          {parallelPrNote}
+          {model.isParallelMixed && prSeatList}
+        </>
       ) : isFptp && winner ? (
         <>
           <p className="atlas-dc-result">
@@ -225,13 +286,7 @@ export function DistrictDetailBody({
               with {model.config.semiLinked.linkagePercent ?? 50}% linkage to seat deficits; list seats are not assigned to this constituency.
             </p>
           )}
-          {model.isParallelMixed && prTotalSeats > 0 && (
-            <p className="atlas-dc-note">
-              {nationalPrPool
-                ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
-                : `Separate ${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}.${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the block.` : ''}`}
-            </p>
-          )}
+          {model.isParallelMixed && parallelPrNote}
           {model.isParallelMixed && prSeatList}
         </>
       ) : (
@@ -308,9 +363,10 @@ export function DistrictDetailBody({
               const p = partyMap.get(id);
               if (!p) return null;
               const share = unit.shares[id] ?? 0;
-              const wonSeat = (isFptp || mixedMember) && unit.winnerId === id;
+              const rowSeats = unit.winnerSeatCounts[id] ?? 0;
+              const wonSeat = (isFptp || mixedMember) && (isSntv ? rowSeats > 0 : unit.winnerId === id);
               const unseatedWinner = mixedMember && !wonSeat && unit.firstVoteWinnerId === id;
-              const seatLabel = `${winnerSeats} ${winnerSeats === 1 ? 'seat' : 'seats'}`;
+              const seatLabel = `${isSntv ? Math.max(1, rowSeats) : winnerSeats} ${(isSntv ? Math.max(1, rowSeats) : winnerSeats) === 1 ? 'seat' : 'seats'}`;
               return (
                 <li key={id} className="atlas-vote">
                   <span className="atlas-vote-name">
@@ -322,7 +378,9 @@ export function DistrictDetailBody({
                         ? wonSeat
                           ? (isProjected ? ' · projected MP' : ' · elected MP')
                           : unseatedWinner ? ' · first-vote winner, not seated' : ''
-                        : wonSeat ? (isProjected ? ` · projected winner · ${seatLabel}` : ` · ${seatLabel}`) : ''}
+                        : isSntv
+                          ? wonSeat ? (isProjected ? ' · projected elected' : ' · elected') : ''
+                          : wonSeat ? (isProjected ? ` · projected winner · ${seatLabel}` : ` · ${seatLabel}`) : ''}
                     </span>
                   </span>
                   <span className="atlas-vote-pct">{share.toFixed(1)}%</span>
@@ -336,7 +394,7 @@ export function DistrictDetailBody({
         </>
       )}
 
-      {hasAdvancedStats && (
+      {hasAdvancedStats && !isSntv && (
         <details className="atlas-advanced-stats atlas-disclosure">
           <summary>Advanced stats</summary>
           <div className="atlas-advanced-stats-body">

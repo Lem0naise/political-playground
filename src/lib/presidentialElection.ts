@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -277,17 +277,17 @@ export function toPresidentialResultRows(results: PollResult[]): PresidentialRes
  * nation-keyed presidential units via `CountryDistricts.presidentialUnit`.
  */
 export function presidentialDistrictUnitKey(
-  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation'>,
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
   config: Pick<CountryDistricts, 'presidentialUnit'> | undefined,
 ): string | undefined {
   if (config?.presidentialUnit === 'district') return district.id;
   if (config?.presidentialUnit === 'nation') return district.nation || undefined;
-  if (config?.presidentialUnit === 'region') return district.region || undefined;
-  return district.region || district.id || district.name;
+  if (config?.presidentialUnit === 'region') return district.region || district.presidentialMapRegion || undefined;
+  return district.region || district.presidentialMapRegion || district.id || district.name;
 }
 
 export function presidentialMapUnitKey(
-  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation'>,
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
   breakdown: { leaders: Record<string, number> },
   config?: Pick<CountryDistricts, 'presidentialUnit'>,
 ): string | undefined {

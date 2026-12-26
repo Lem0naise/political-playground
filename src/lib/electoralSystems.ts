@@ -616,6 +616,13 @@ function allocateHighestAveragesByKey(
   return allocation;
 }
 
+/** Human-readable highest-averages / quota method label for results copy. */
+export function allocationMethodLabel(method: SeatAllocationMethod | undefined): string {
+  if (method === 'hare-largest-remainder') return 'Hare quota · largest remainder';
+  if (method === 'd-hondt') return 'D’Hondt';
+  return 'Sainte-Laguë';
+}
+
 function positiveRecord(record: Record<string, number>): Record<string, number> {
   return Object.fromEntries(Object.entries(record).filter(([, count]) => count > 0));
 }
@@ -1056,10 +1063,33 @@ function allocateWinnerTakeAllDistrictResults(
   candidateIds: number[],
   addSeats: (seats: Record<string, number>) => void,
   seatCountFor: (district: CountryDistricts['districts'][number]) => number,
+  honorSntv = false,
 ): DistrictResult[] {
   const districtResults: DistrictResult[] = [];
   for (const district of districts.districts) {
     const raw = votesByDistrict.get(district.id) ?? {};
+    if (honorSntv && district.method === 'sntv') {
+      // Single non-transferable vote: no tactical squeeze; the top `seats`
+      // candidates with positive votes win one seat each.
+      const seatCount = Math.max(1, Math.floor(seatCountFor(district)));
+      const ordered = rankedCandidates(raw, candidateIds);
+      const elected = ordered
+        .filter(id => (raw[String(id)] ?? 0) > 0)
+        .slice(0, seatCount);
+      const seats: Record<string, number> = {};
+      for (const id of elected) seats[String(id)] = 1;
+      addSeats(seats);
+      districtResults.push({
+        districtId: district.id,
+        votes: { ...raw },
+        rawVotes: raw,
+        squeezed: [],
+        race: [],
+        winners: elected,
+        seats,
+      });
+      continue;
+    }
     const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
     const ordered = rankedCandidates(votes, candidateIds);
     const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
@@ -1228,13 +1258,16 @@ export function allocateDistrictSeats(
   }
 
   if (mode === 'parallel-mixed') {
-    // Parallel mixed-member majoritarian: district FPTP seats and PR group
-    // seats are elected on separate tiers and simply added. The party-list
-    // tier aggregates the unsqueezed local vote projection.
+    // Parallel mixed-member majoritarian: district seats and PR group seats
+    // are elected on separate tiers and simply added. Single-member districts
+    // use FPTP with tactical squeeze; SNTV districts elect their top `seats`
+    // candidates with one non-transferable vote each. The party-list tier
+    // aggregates the unsqueezed local vote projection.
     const districtResults = allocateWinnerTakeAllDistrictResults(
-      districts, votesByDistrict, candidateIds, addSeats, () => 1,
+      districts, votesByDistrict, candidateIds, addSeats, district => districtSeatsAtStake(district), true,
     );
     const prSeats = districts.groups.reduce((sum, group) => sum + Math.max(0, Math.floor(group.seats)), 0);
+    const districtSeats = districts.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
     const parallel = districts.parallelMixed;
     let groups: DistrictGroupResult[];
     if (parallel?.nationalPr) {
@@ -1275,7 +1308,7 @@ export function allocateDistrictSeats(
       districts: districtResults,
       groups,
       seatsByParty,
-      totalSeats: districts.districts.length + prSeats,
+      totalSeats: districtSeats + prSeats,
     };
   }
 
