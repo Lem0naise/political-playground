@@ -21,6 +21,8 @@ export interface DistrictGroup {
   seats: number;
   /** Highest-averages seat allocation method. Defaults to sainte-lague. */
   allocation?: SeatAllocationMethod;
+  /** Optional legal threshold as a fraction of valid votes in the group (0..1). */
+  threshold?: number;
 }
 
 export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt';

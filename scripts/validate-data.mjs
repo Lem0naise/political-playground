@@ -217,6 +217,10 @@ if (districts?.countries) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }
+      if (group.threshold !== undefined && (typeof group.threshold !== 'number'
+        || !Number.isFinite(group.threshold) || group.threshold <= 0 || group.threshold >= 1)) {
+        errors.push(`districts.json: ${countryName}/${group.id} threshold must be a fraction between 0 and 1`);
+      }
       if (!Array.isArray(group.districtIds) || group.districtIds.length === 0) errors.push(`districts.json: ${countryName}/${group.id} has no districts`);
       for (const districtId of Array.isArray(group.districtIds) ? group.districtIds : []) {
         if (!districtIds.has(districtId)) errors.push(`districts.json: ${countryName}/${group.id} references unknown district ${districtId}`);

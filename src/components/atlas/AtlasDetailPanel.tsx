@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
   leadStatText,
@@ -130,6 +131,11 @@ export function DistrictDetailBody({
                 : isProjected
                   ? `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} projected across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} currently leads.`
                   : `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} shared across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won ${prTotalSeats === 1 ? 'the seat' : 'the most'}.`}
+            </p>
+          )}
+          {!isFptp && unit.groupThreshold !== undefined && (
+            <p className="atlas-dc-note">
+              Lists below {thresholdPercentLabel(unit.groupThreshold)} of valid votes in this {model.unitWords.district.one} are excluded from seat allocation.
             </p>
           )}
           {prSeatsSorted.length > 0 && (

@@ -3,6 +3,7 @@ import type { GameState } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
+import { thresholdPercentLabel } from '@/lib/districts';
 import { formatVotes } from '@/lib/gameEngine';
 import {
   clamp,
@@ -474,17 +475,20 @@ function AtlasTabsContent({
             <summary>
               {model.nationalList
                 ? 'National seat allocation'
-                : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
               <table className="atlas-res-table atlas-res-table-detail">
                 <caption className="atlas-sr-only">
-                  {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                  {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.levels.includes('region') ? 'region' : 'district'].label}</th>
+                    <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
                     <th scope="col" className="num">Seats</th>
+                    {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                      <th scope="col" className="num">Threshold</th>
+                    )}
                     <th scope="col">Winners</th>
                   </tr>
                 </thead>
@@ -499,6 +503,11 @@ function AtlasTabsContent({
                       <tr key={group.groupId}>
                         <th scope="row">{definition?.name ?? group.groupId}</th>
                         <td className="num">{definition?.seats ?? 0}</td>
+                        {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                          <td className="num">
+                            {definition?.threshold !== undefined ? thresholdPercentLabel(definition.threshold) : '—'}
+                          </td>
+                        )}
                         <td>{winners.join(', ')}</td>
                       </tr>
                     );

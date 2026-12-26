@@ -74,15 +74,23 @@ function allocateHighestAverages(
   candidateIds: number[],
   seats: number,
   method: 'sainte-lague' | 'd-hondt' = 'sainte-lague',
+  threshold = 0,
 ): Record<string, number> {
   const allocation: Record<string, number> = {};
-  const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  const total = totalVotes(votes);
+  const positive = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  const eligible = threshold > 0 && total > 0
+    ? positive.filter(id => (votes[String(id)] ?? 0) / total >= threshold - 1e-12)
+    : positive;
+  // If no list clears the threshold, fall back to all positive-vote lists so
+  // the constituency's seats are still allocated.
+  const candidates = eligible.length > 0 ? eligible : positive;
   // Exhausted ballots still count toward the total vote in game elections, so
   // every seat is allocated from the initial eligible list.
   for (let seat = 0; seat < seats; seat++) {
     let best: number | undefined;
     let bestQuotient = -1;
-    for (const id of eligible) {
+    for (const id of candidates) {
       const won = allocation[String(id)] ?? 0;
       const divisor = method === 'd-hondt' ? won + 1 : 2 * won + 1;
       const quotient = (votes[String(id)] ?? 0) / divisor;
@@ -164,7 +172,9 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
+      const seats = allocateHighestAverages(
+        votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague', group.threshold ?? 0,
+      );
       addSeats(seats);
       groupResults.push({ groupId: group.id, votes, seats });
     }
