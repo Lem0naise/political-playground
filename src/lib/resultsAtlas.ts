@@ -304,6 +304,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     district: { one: 'okręg', many: 'okręgi', label: 'Okręgi wyborcze' },
     region: { one: 'voivodeship', many: 'voivodeships', label: 'Voivodeships' },
   },
+  PORTUGAL: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+  },
   ITALY: {
     district: { one: 'region', many: 'regions', label: 'Regions' },
   },
