@@ -15,10 +15,10 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liv
 
   const seatSwingText = (party: AtlasModel['seatParties'][number]) => {
     if (!model.previousElection) return '';
-    if (party.isNewParty) return ' · New party';
+    if (party.isNewParty) return ` · New party vs ${model.seatSwingLabel}`;
     if (party.seatChange === undefined) return '';
     const change = party.seatChange;
-    return change === 0 ? ' · no seat change' : ` · ${change > 0 ? '+' : '−'}${Math.abs(change)} vs last election`;
+    return change === 0 ? ' · no seat change' : ` · ${change > 0 ? '+' : '−'}${Math.abs(change)} vs ${model.seatSwingLabel}`;
   };
 
   const settledAria = seatParties.length

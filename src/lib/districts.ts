@@ -1,5 +1,6 @@
 import rawData from '@/data/districts.json';
 import type { CountryDistricts, ElectionMode } from '@/types/districts';
+import type { CampaignType } from '@/types/game';
 
 interface DistrictDataFile {
   version: number;
@@ -47,10 +48,69 @@ export function electionModeDescription(country: string, mode: ElectionMode): st
   return getCountryDistricts(country)?.modeInfo?.[mode]?.description ?? ELECTION_MODE_DESCRIPTIONS[mode];
 }
 
-/** Whether a party with an optional scope contests this district. */
-export function districtAllowsParty(district: { nation?: string; region?: string }, party: { scope?: unknown }): boolean {
-  if (!Array.isArray(party.scope) || party.scope.length === 0) return true;
-  return party.scope.some(place => typeof place === 'string' && (place === district.nation || place === district.region));
+const districtPlaceCache = new WeakMap<CountryDistricts, Set<string>>();
+
+function normalizeScopeEntries(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return [...new Set(raw.filter((entry): entry is string =>
+    typeof entry === 'string' && entry.trim().length > 0).map(entry => entry.trim()))];
+}
+
+function districtPlaces(config: CountryDistricts): Set<string> {
+  let places = districtPlaceCache.get(config);
+  if (!places) {
+    places = new Set<string>();
+    for (const district of config.districts) {
+      if (typeof district.nation === 'string' && district.nation) places.add(district.nation);
+      if (typeof district.region === 'string' && district.region) places.add(district.region);
+    }
+    districtPlaceCache.set(config, places);
+  }
+  return places;
+}
+
+/**
+ * Keep only scope entries that name a nation/region in the given district
+ * config. Returns undefined when no entry applies (party contests everywhere).
+ */
+export function sanitizeScopeForDistricts(rawScope: unknown, config: CountryDistricts): string[] | undefined {
+  const entries = normalizeScopeEntries(rawScope);
+  if (!entries.length) return undefined;
+  const places = districtPlaces(config);
+  const scoped = entries.filter(place => places.has(place));
+  return scoped.length ? scoped : undefined;
+}
+
+/**
+ * Resolve a party's scope for a country and campaign type. Presidential
+ * campaigns are nationwide, and scopes only mean something in the country whose
+ * districts define those places, so foreign/presidential scopes are ignored.
+ */
+export function sanitizePartyScope(rawScope: unknown, country: string, campaignType?: CampaignType): string[] | undefined {
+  if (campaignType === 'presidential') return undefined;
+  const config = getCountryDistricts(country);
+  if (!config) return undefined;
+  return sanitizeScopeForDistricts(rawScope, config);
+}
+
+/** Whether a candidate has a scope that affects districts in this context. */
+export function hasApplicableScope(party: { scope?: unknown }, country: string, campaignType?: CampaignType): boolean {
+  return !!sanitizePartyScope(party.scope, country, campaignType);
+}
+
+/**
+ * Whether a party with an optional scope contests this district. When a full
+ * district config is supplied, scopes matching none of its nations/regions are
+ * treated as unscoped so foreign party scopes never zero out a ballot.
+ */
+export function districtAllowsParty(
+  district: { nation?: string; region?: string },
+  party: { scope?: unknown },
+  config?: CountryDistricts,
+): boolean {
+  const scope = config ? sanitizeScopeForDistricts(party.scope, config) : normalizeScopeEntries(party.scope);
+  if (!scope?.length) return true;
+  return scope.some(place => place === district.nation || place === district.region);
 }
 
 

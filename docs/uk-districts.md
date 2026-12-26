@@ -45,14 +45,21 @@ Important maintenance rules:
 
 `PartyPreset` and `Candidate` both accept an optional `scope?: string[]`. A scoped party contests a district only when at least one scope entry equals the district's `nation` or `region`. Parties without `scope` (or with an empty array) contest every district. This is how UK-wide parties and nation parties are represented; the calibration config's `allowed_parties` maps Scotland to the UK-wide parties plus SNP, Wales to the UK-wide parties plus Plaid Cymru, and Northern Ireland to Sinn Féin, DUP, Alliance, UUP, SDLP and TUV. Add those parties to `public/data/parties.json` with the matching `scope` (for example `["Scotland"]`, `["Wales"]`, `["Northern Ireland"]`) so the validator can verify the place names.
 
+Scope is local to the country whose districts define those places, and presidential campaigns never use it:
+
+- `sanitizePartyScope(scope, country, campaignType)` trims/dedupes scope entries, returns `undefined` for presidential campaigns, and keeps only entries matching a `nation`/`region` in that country's district config. If nothing matches, the party is treated as unscoped in that country. `hasApplicableScope` reports whether a candidate's scope affects districts in a given country/campaign context.
+- Setup previews/start (`SET_PARTY_LIST`, `START_CAMPAIGN`), poll calculation (`reducerLogic.ts`), and save normalization (`saveManager.ts`) apply this sanitization. A UK roster mixed into France therefore contests nationwide instead of being zeroed out by French districts. Setup drafts keep their raw catalog scopes so switching campaign type/country can restore valid scopes; the party picker only displays a "Contests … only" label when the scope applies to the current country and campaign.
+- `districtAllowsParty` and `conductPoll` also treat a scope matching none of the passed district config's places as unscoped, as a defensive fallback for unsanitized callers.
+- Legacy saves with foreign scopes are repaired on load; valid UK scopes in UK parliamentary saves are preserved.
+
 Scope must survive the full lifecycle:
 
 - `createCandidate` copies `scope` from a `PartyPreset`; `setupPartyFromCandidate` copies it back for setup editing and saves.
 - `SET_PARTY_LIST` passes `party.scope` to `createCandidate`; `START_CAMPAIGN` clones candidates and keeps scope.
-- Saves retain candidate objects. When adding or normalising saved candidates, validate scope as an array of non-empty strings rather than trusting arbitrary JSON. Older saves without `scope` are treated as unrestricted.
+- Saves retain candidate objects. When adding or normalising saved candidates, validate scope as an array of non-empty strings and apply `sanitizePartyScope` so foreign or presidential scopes are dropped. Older saves without `scope` are treated as unrestricted.
 - Party lifecycle code (new parties, splits, breakaways, mergers, setup merges) should explicitly carry or combine parent scope; otherwise a regional party can unexpectedly become a nationwide party. New-party formation should assign an appropriate regional scope if it is meant to be regional-only.
 
-In `gameEngine.ts`, `districtAllowsParty` builds a per-district allowed mask. Disallowed candidates are excluded from utility maximisation, turnout distance, and the softmax, so voters in that district choose among the parties actually standing there. If no candidate is allowed in a district, the engine falls back to allowing all candidates to avoid an empty ballot; keep scopes correct so this fallback is not relied on.
+In `gameEngine.ts`, `districtAllowsParty` builds a per-district allowed mask. Disallowed candidates are excluded from utility maximisation, turnout distance, and the softmax, so voters in that district choose among the parties actually standing there. If no candidate is allowed in a district, the engine falls back to allowing all candidates to avoid an empty ballot; keep scopes correct so this fallback is not relied on. Scopes that match no place in the passed country's district config (for example UK party scopes in France) are ignored defensively, and presidential campaigns never use districts or pass a district config to `conductPoll`.
 
 ## Projection and seat allocation
 

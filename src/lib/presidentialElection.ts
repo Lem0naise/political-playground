@@ -24,7 +24,7 @@ export function isPresidentialCampaign(state: Pick<GameState, 'campaignType'>): 
   return state.campaignType === 'presidential';
 }
 
-function toResultRows(results: PollResult[]): PresidentialResultRow[] {
+export function toPresidentialResultRows(results: PollResult[]): PresidentialResultRow[] {
   return [...results]
     .sort((a, b) => b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id)
     .map(result => ({
@@ -39,10 +39,34 @@ function toResultRows(results: PollResult[]): PresidentialResultRow[] {
 }
 
 /**
+ * Population weight of each region in the district model, normalised to sum
+ * to 1. Used to aggregate regional projections back to the national vote.
+ */
+export function presidentialRegionWeights(country: string): Record<string, number> | undefined {
+  const config = getCountryDistricts(country);
+  if (!config) return undefined;
+  const totals = new Map<string, number>();
+  for (const district of config.districts) {
+    const region = district.region;
+    if (!region) continue;
+    totals.set(region, (totals.get(region) ?? 0) + Math.max(1, district.weight));
+  }
+  const grand = [...totals.values()].reduce((sum, value) => sum + value, 0);
+  if (grand <= 0) return undefined;
+  return Object.fromEntries([...totals].map(([region, value]) => [region, value / grand]));
+}
+
+/**
  * Project a national presidential vote onto each region using the region's
  * local voter-bloc composition and the per-bloc party support observed in the
  * round's bloc statistics. Returns undefined when the country has no district
  * geometry or bloc data.
+ *
+ * The local bloc mix supplies the relative regional profile (which parties
+ * run ahead where). A final uniform shift per candidate anchors the
+ * population-weighted regional average to the national result, so the regions
+ * always aggregate back to the same national vote shares that decide the
+ * presidency. Every region's shares still sum to 100.
  */
 export function projectPresidentialRegions(
   country: string,
@@ -53,9 +77,11 @@ export function projectPresidentialRegions(
   if (!config || !blocStats?.length || !rows.length) return undefined;
   const blocById = new Map(blocStats.map(bloc => [bloc.blocId, bloc]));
   const rawByRegion = new Map<string, Map<number, number>>();
+  const weightsByRegion = new Map<string, number>();
   for (const district of config.districts) {
     const region = district.region;
     if (!region) continue;
+    weightsByRegion.set(region, (weightsByRegion.get(region) ?? 0) + Math.max(1, district.weight));
     let totals = rawByRegion.get(region);
     if (!totals) {
       totals = new Map<number, number>();
@@ -74,17 +100,72 @@ export function projectPresidentialRegions(
     }
   }
   if (!rawByRegion.size) return undefined;
-  const leaders: Record<string, number> = {};
-  const shares: Record<string, Record<string, number>> = {};
+
+  // Raw local shares per region before national anchoring.
+  const rawShares = new Map<string, Map<number, number>>();
+  const weightTotal = [...rawByRegion.keys()].reduce((sum, region) => sum + (weightsByRegion.get(region) ?? 0), 0);
+  const regionWeight = (region: string) => {
+    if (weightTotal <= 0) return 1 / rawByRegion.size;
+    return (weightsByRegion.get(region) ?? 0) / weightTotal;
+  };
   for (const [region, totals] of rawByRegion) {
     const grand = [...totals.values()].reduce((sum, value) => sum + value, 0);
+    if (grand <= 0) continue;
+    const shares = new Map<number, number>();
+    for (const row of rows) {
+      shares.set(row.candidateId, ((totals.get(row.candidateId) ?? 0) / grand) * 100);
+    }
+    rawShares.set(region, shares);
+  }
+  if (!rawShares.size) return undefined;
+
+  // Target national shares from the round's published result rows.
+  const totalPct = rows.reduce((sum, row) => sum + (Number.isFinite(row.percentage) && row.percentage > 0 ? row.percentage : 0), 0);
+  const targetByCandidate = new Map<number, number>();
+  for (const row of rows) {
+    targetByCandidate.set(
+      row.candidateId,
+      totalPct > 0
+        ? ((Number.isFinite(row.percentage) && row.percentage > 0 ? row.percentage : 0) / totalPct) * 100
+        : 0,
+    );
+  }
+
+  // Population-weighted average of the raw regional shares, then a uniform
+  // correction per candidate so the weighted regional average matches the
+  // national result exactly. The shift sums to zero across candidates, so
+  // each region's shares remain a 100% distribution.
+  const weightedRaw = new Map<number, number>();
+  for (const row of rows) {
+    let aggregate = 0;
+    for (const [region, shares] of rawShares) {
+      aggregate += regionWeight(region) * (shares.get(row.candidateId) ?? 0);
+    }
+    weightedRaw.set(row.candidateId, aggregate);
+  }
+  const delta = new Map<number, number>();
+  for (const row of rows) {
+    const target = totalPct > 0 ? targetByCandidate.get(row.candidateId) ?? 0 : weightedRaw.get(row.candidateId) ?? 0;
+    delta.set(row.candidateId, target - (weightedRaw.get(row.candidateId) ?? 0));
+  }
+
+  const leaders: Record<string, number> = {};
+  const shares: Record<string, Record<string, number>> = {};
+  for (const [region, raw] of rawShares) {
+    const adjusted = new Map<number, number>();
+    let grand = 0;
+    for (const row of rows) {
+      const value = Math.max(0, (raw.get(row.candidateId) ?? 0) + (delta.get(row.candidateId) ?? 0));
+      adjusted.set(row.candidateId, value);
+      grand += value;
+    }
     if (grand <= 0) continue;
     const shareMap: Record<string, number> = {};
     let leaderId = rows[0].candidateId;
     let leaderValue = -Infinity;
     for (const row of rows) {
-      const value = totals.get(row.candidateId) ?? 0;
-      shareMap[String(row.candidateId)] = (value / grand) * 100;
+      const value = grand > 0 ? ((adjusted.get(row.candidateId) ?? 0) / grand) * 100 : 0;
+      shareMap[String(row.candidateId)] = value;
       if (value > leaderValue || (value === leaderValue && row.candidateId < leaderId)) {
         leaderValue = value;
         leaderId = row.candidateId;
@@ -114,7 +195,7 @@ function roundResult(
   blocStats: BlocStatistics[] | undefined,
   country: string,
 ): { snapshot: PresidentialRoundResult; rows: PresidentialResultRow[] } {
-  const rows = toResultRows(results);
+  const rows = toPresidentialResultRows(results);
   const regions = projectPresidentialRegions(country, blocStats, rows);
   return {
     snapshot: { round, results: rows, ...(regions ? { regions } : {}) },

@@ -163,34 +163,44 @@ function RegionMap({
 export default function PresidentialResultsView() {
   const { state, actions } = useGame();
   const presidential = state.presidential;
-  const [selectedRound, setSelectedRound] = useState<RoundNumber | null>(null);
   const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
   const hasRunoff = !!presidential?.secondRound;
-  const activeRound: RoundNumber = selectedRound ?? (hasRunoff ? 2 : 1);
-  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
-
-  const roundForReveal = useMemo(() => {
-    if (!presidential) return undefined;
-    return activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
-  }, [activeRound, presidential]);
-  const plan = useMemo(
-    () => buildPresidentialRevealPlan(config, roundForReveal?.regions),
-    [config, roundForReveal],
-  );
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
     [state, presidential],
   );
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
+  const firstRevealKey = revealKey ? `${revealKey}|round1` : '';
+  const secondRevealKey = revealKey ? `${revealKey}|round2` : '';
+  // Fresh two-round results reveal round one on arrival. The runoff reveal is
+  // strictly manual: it starts when the player selects the Second round tab.
+  // Reduced-motion lands on the settled final round; returning after both
+  // reveals have been seen also lands there.
+  const [activeRound, setActiveRound] = useState<RoundNumber>(() => {
+    if (!hasRunoff) return 1;
+    if (reducedMotion) return 2;
+    if (!hasSeenReveal(firstRevealKey)) return 1;
+    if (!hasSeenReveal(secondRevealKey)) return 1;
+    return 2;
+  });
+  const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
 
-  // Declaration Night is ephemeral presentation state. A fresh election plays
-  // once per session on the default round; switching round tabs stays settled
-  // and Replay re-runs whichever round is currently on screen.
+  const planForRound = useCallback((round: RoundNumber) => {
+    if (!presidential) return null;
+    const result = round === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
+    return buildPresidentialRevealPlan(config, result?.regions);
+  }, [config, presidential]);
+  const plan = useMemo(() => planForRound(activeRound), [planForRound, activeRound]);
+  const currentRevealKey = activeRound === 2 ? secondRevealKey : firstRevealKey;
+
+  // Declaration Night is ephemeral presentation state. The first round plays
+  // once on arrival; the runoff reveal plays when its tab is selected. Replay
+  // re-runs whichever round is currently on screen.
   const [reveal, setReveal] = useState<{ active: boolean; run: number }>(() => {
     const autoPlay = !!presidential
       && !!plan
-      && !prefersReducedMotion()
-      && !hasSeenReveal(revealKey);
+      && !reducedMotion
+      && !hasSeenReveal(currentRevealKey);
     return { active: autoPlay, run: autoPlay ? 1 : 0 };
   });
   const revealActive = reveal.active;
@@ -224,7 +234,7 @@ export default function PresidentialResultsView() {
     });
   }, []);
 
-  const finishReveal = useCallback(() => {
+  const settleReveal = useCallback(() => {
     if (!revealActiveRef.current) return;
     const active = typeof document !== 'undefined' ? document.activeElement as HTMLElement | null : null;
     restoreFocusOnSettleRef.current = !!active?.classList?.contains('presidential-reveal-skip');
@@ -232,12 +242,12 @@ export default function PresidentialResultsView() {
     setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
     setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
     if (plan) {
-      if (revealKey) markRevealSeen(revealKey);
+      if (currentRevealKey) markRevealSeen(currentRevealKey);
       setRevealAnnouncement(`All ${plan.steps.length} regions declared.`);
     }
-  }, [plan, revealKey]);
-  const finishRevealRef = useRef(finishReveal);
-  finishRevealRef.current = finishReveal;
+  }, [plan, currentRevealKey]);
+  const settleRevealRef = useRef(settleReveal);
+  settleRevealRef.current = settleReveal;
 
   const handleSelectRegion = useCallback((nextRegion: string) => {
     if (!nextRegion) return;
@@ -246,10 +256,28 @@ export default function PresidentialResultsView() {
   }, [declareRegions]);
 
   const handleRoundChange = useCallback((nextRound: RoundNumber) => {
-    if (revealActiveRef.current) finishRevealRef.current();
-    setSelectedRound(nextRound);
+    if (nextRound === activeRound) return;
+    if (revealActiveRef.current) settleRevealRef.current();
     setSelectedRegion(null);
-  }, []);
+    const nextPlan = planForRound(nextRound);
+    const nextKey = nextRound === 2 ? secondRevealKey : firstRevealKey;
+    const shouldReveal = !!presidential
+      && !!nextPlan
+      && !reducedMotion
+      && !hasSeenReveal(nextKey)
+      && (nextRound === 1 || hasRunoff);
+    setActiveRound(nextRound);
+    if (shouldReveal) {
+      setMarks({ declared: new Set(), justDeclared: new Set() });
+      focusSkipOnRunRef.current = false;
+      revealActiveRef.current = true;
+      setReveal(prev => ({ active: true, run: prev.run + 1 }));
+    } else {
+      setMarks({ declared: new Set(nextPlan?.regionOrder ?? []), justDeclared: new Set() });
+      revealActiveRef.current = false;
+      setReveal(prev => (prev.active ? { ...prev, active: false } : prev));
+    }
+  }, [activeRound, firstRevealKey, secondRevealKey, hasRunoff, planForRound, presidential, reducedMotion]);
 
   const handleReplayReveal = useCallback(() => {
     if (!plan || reducedMotion || revealActiveRef.current) return;
@@ -261,7 +289,7 @@ export default function PresidentialResultsView() {
   }, [plan, reducedMotion]);
 
   const handleSkipReveal = useCallback(() => {
-    finishRevealRef.current();
+    settleRevealRef.current();
   }, []);
 
   // Announce only start and completion; the counter is visual and the map's
@@ -269,9 +297,9 @@ export default function PresidentialResultsView() {
   useEffect(() => {
     if (!revealActive || !plan) return;
     setRevealAnnouncement(
-      `Declaring presidential results for ${displayCountryName(state.country)}, ${plan.steps.length} regions.`,
+      `Declaring ${activeRound === 2 ? 'second round' : 'first round'} presidential results for ${displayCountryName(state.country)}, ${plan.steps.length} regions.`,
     );
-  }, [revealActive, reveal.run, plan, state.country]);
+  }, [revealActive, reveal.run, plan, state.country, activeRound]);
 
   // rAF scheduler: 24 regions only, so each declaration can simply update React state.
   useEffect(() => {
@@ -288,7 +316,8 @@ export default function PresidentialResultsView() {
       }
       if (due.length) declareRegions(due);
       if (cursor >= plan.steps.length && elapsed >= plan.totalMs + PRESIDENTIAL_REVEAL_SETTLE_MS) {
-        finishRevealRef.current();
+        // Settle this round in place; moving to the runoff is always manual.
+        settleRevealRef.current();
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -301,10 +330,10 @@ export default function PresidentialResultsView() {
   useEffect(() => {
     if (!revealActive) return;
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'hidden') finishRevealRef.current();
+      if (document.visibilityState === 'hidden') settleRevealRef.current();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
-    if (document.visibilityState === 'hidden') finishRevealRef.current();
+    if (document.visibilityState === 'hidden') settleRevealRef.current();
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, [revealActive]);
 
@@ -316,7 +345,7 @@ export default function PresidentialResultsView() {
       const target = event.target as HTMLElement | null;
       if (target?.closest('[role="dialog"]')) return;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      finishRevealRef.current();
+      settleRevealRef.current();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -355,18 +384,26 @@ export default function PresidentialResultsView() {
     );
   }
 
-  const round = roundForReveal ?? presidential.firstRound;
+  const round = activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
   const rows = round.results;
-  const winnerSource = presidential.runoff && presidential.secondRound ? presidential.secondRound.results : presidential.firstRound.results;
-  const winner = winnerSource.find(row => row.candidateId === presidential.winnerId) ?? rows[0];
+  const sortedFirstRound = [...presidential.firstRound.results].sort((a, b) =>
+    b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+  const firstRoundLeader = sortedFirstRound[0] ?? rows[0];
+  const firstRoundRunnerUp = sortedFirstRound[1];
+  const secondRoundWinner = presidential.runoff && presidential.secondRound
+    ? presidential.secondRound.results.find(row => row.candidateId === presidential.winnerId)
+      ?? [...presidential.secondRound.results].sort((a, b) =>
+        b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId)[0]
+    : undefined;
+  const showingFirstRound = !presidential.runoff || activeRound === 1;
+  const heroRow = showingFirstRound ? firstRoundLeader : secondRoundWinner ?? rows[0];
   const firstRoundWinner = presidential.firstRound.results.find(row => row.candidateId === presidential.winnerId);
   const totalVotes = rows.reduce((sum, row) => sum + row.votes, 0);
   const scale = state.countryData.scale || 1;
   const turnout = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
   const date = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
   const roundLabel = activeRound === 2 ? 'Second round' : 'First round';
-  const winnerLabel = presidential.runoff ? 'Won the runoff' : 'Won in the first round';
-  const winnerContrast = contrastWithPaperText(winner.colour);
+  const heroContrast = contrastWithPaperText(heroRow.colour);
   const breakdown = round.regions;
   const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
 
@@ -412,23 +449,45 @@ export default function PresidentialResultsView() {
         <section className="presidential-hero" aria-label="Presidential result">
           <span
             className="presidential-hero-monogram"
-            style={{ backgroundColor: winner.colour, color: winnerContrast.color }}
+            style={{ backgroundColor: heroRow.colour, color: heroContrast.color }}
             aria-hidden="true"
           >
-            {initials(winner.leader)}
+            {initials(heroRow.leader)}
           </span>
           <div className="presidential-hero-text">
-            <p className="presidential-hero-kicker">
-              {presidential.runoff ? 'Second round result' : 'First round result'} · {winnerLabel}
-            </p>
-            <h2>{winner.isPlayer ? `${winner.leader} — your candidate is elected President` : `${winner.leader} is elected President`}</h2>
-            <p>
-              <strong style={{ color: winner.colour }}>{winner.party}</strong>
-              {' · '}{winner.percentage.toFixed(1)}% of the national vote
-              {presidential.runoff
-                ? ` in the runoff${firstRoundWinner ? ` after taking ${firstRoundWinner.percentage.toFixed(1)}% in round one` : ''}`
-                : ' in round one'}.
-            </p>
+            {showingFirstRound ? (
+              <>
+                <p className="presidential-hero-kicker">
+                  {presidential.runoff ? 'First round result · Top two advance' : 'First round result · Won in the first round'}
+                </p>
+                <h2>
+                  {presidential.runoff
+                    ? firstRoundLeader.isPlayer
+                      ? `${firstRoundLeader.leader} — your candidate leads the first round`
+                      : `${firstRoundLeader.leader} leads the first round`
+                    : firstRoundLeader.isPlayer
+                      ? `${firstRoundLeader.leader} — your candidate is elected President`
+                      : `${firstRoundLeader.leader} is elected President`}
+                </h2>
+                <p>
+                  <strong style={{ color: firstRoundLeader.colour }}>{firstRoundLeader.party}</strong>
+                  {' · '}{firstRoundLeader.percentage.toFixed(1)}% of the national vote in round one.
+                  {presidential.runoff && firstRoundRunnerUp && (
+                    <> {firstRoundRunnerUp.leader} ({firstRoundRunnerUp.party}) also advances to the runoff.</>
+                  )}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="presidential-hero-kicker">Second round result · Won the runoff</p>
+                <h2>{heroRow.isPlayer ? `${heroRow.leader} — your candidate is elected President` : `${heroRow.leader} is elected President`}</h2>
+                <p>
+                  <strong style={{ color: heroRow.colour }}>{heroRow.party}</strong>
+                  {' · '}{heroRow.percentage.toFixed(1)}% of the national vote in the runoff
+                  {firstRoundWinner ? ` after taking ${firstRoundWinner.percentage.toFixed(1)}% in round one` : ''}.
+                </p>
+              </>
+            )}
           </div>
         </section>
 
@@ -456,7 +515,7 @@ export default function PresidentialResultsView() {
                 <tbody>
                   {rows.map(row => {
                     const status = winnerBadge(row, activeRound, presidential.runoff, presidential.finalistIds, presidential.winnerId);
-                    const isWinner = row.candidateId === presidential.winnerId;
+                    const isWinner = (activeRound === 2 || !presidential.runoff) && row.candidateId === presidential.winnerId;
                     return (
                       <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
                         <th scope="row">
@@ -502,7 +561,7 @@ export default function PresidentialResultsView() {
             )}
             {presidential.runoff && activeRound === 2 && (
               <p className="presidential-card-note">
-                Second-round result: {winner.leader} ({winner.party}) defeated {rows.find(row => row.candidateId !== winner.candidateId)?.leader ?? 'the runner-up'}.
+                Second-round result: {heroRow.leader} ({heroRow.party}) defeated {rows.find(row => row.candidateId !== heroRow.candidateId)?.leader ?? 'the runner-up'}.
               </p>
             )}
           </section>
@@ -511,7 +570,7 @@ export default function PresidentialResultsView() {
             <div className="presidential-card-head">
               <div>
                 <h2 id="presidential-map-heading">Results by region</h2>
-                <p className="presidential-card-sub">Regional winners projected from local voter-bloc results.</p>
+                <p className="presidential-card-sub">Regional vote shares are projected from local voter blocs. The national vote decides the presidency.</p>
               </div>
               {plan && revealActive && (
                 <div className="presidential-reveal-bar">

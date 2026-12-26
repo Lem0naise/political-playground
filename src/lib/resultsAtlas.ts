@@ -181,6 +181,10 @@ export interface AtlasModel {
   totalVotes: number;
   turnoutPct: number;
   previousElection: PreviousElection | null;
+  /** Display name of the baseline used for seat swing (`last election` or `pre-election chamber`). */
+  seatSwingLabel: string;
+  /** Compact column label for the seat swing baseline. */
+  seatSwingShortLabel: string;
   highlights: AtlasHighlight[];
   searchItems: AtlasSearchItem[];
 }
@@ -433,13 +437,14 @@ function buildDistrictUnit(
   groupResultById: Map<string, DistrictElectionResult['groups'][number]>,
   candidates: Candidate[],
   nationalList: boolean,
+  config: CountryDistricts,
 ): AtlasDistrictUnit {
   const res = resultById.get(def.id);
   const group = groupByDistrict.get(def.id);
   const groupRes = group ? groupResultById.get(group.id) : undefined;
   const standing = new Set<string>();
   for (const candidate of candidates) {
-    if (districtAllowsParty(def, candidate)) standing.add(String(candidate.id));
+    if (districtAllowsParty(def, candidate, config)) standing.add(String(candidate.id));
   }
 
   const finalVotes = res?.votes ?? {};
@@ -627,7 +632,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
 
   const districts = config.districts.map(def =>
-    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList),
+    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList, config),
   );
   const districtMap = new Map(districts.map(d => [d.id, d]));
   const bounds = mergeBounds(districts.map(d => d.bbox));
@@ -734,7 +739,28 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
   const displayedVotesByCandidateId = new Map(rankedResults.map((r, i) => [r.candidate.id, displayedVoteList[i]]));
 
-  const previousElection = state.previousElection ?? null;
+  // Seat swing compares the result with the pre-election chamber. On a fresh
+  // first term there is no recorded previous election yet, so the sitting
+  // parliament baseline (the opening allocation) stands in until the player
+  // continues to a new term. Snap elections in later terms still have the last
+  // election record.
+  const sittingBaseline = !state.previousElection
+    && state.sittingParliament
+    && state.sittingParliament.mode !== 'national-pr'
+    && state.sittingParliament.totalSeats === result.totalSeats
+    && Object.keys(state.sittingParliament.seatsByParty).length > 0
+    ? {
+        seatsByParty: state.sittingParliament.seatsByParty,
+        parties: state.sittingParliament.parties?.length
+          ? state.sittingParliament.parties
+          : Object.keys(state.sittingParliament.seatsByParty),
+        mode: state.sittingParliament.mode,
+        term: state.sittingParliament.term,
+      } satisfies PreviousElection
+    : null;
+  const previousElection = state.previousElection ?? sittingBaseline;
+  const seatSwingLabel = state.previousElection ? 'last election' : 'pre-election chamber';
+  const seatSwingShortLabel = state.previousElection ? 'last election' : 'start';
   const previousSeatsByParty = previousElection?.seatsByParty ?? {};
   const previousParties = new Set(previousElection?.parties ?? []);
   for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);
@@ -848,6 +874,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     totalVotes,
     turnoutPct,
     previousElection,
+    seatSwingLabel,
+    seatSwingShortLabel,
     highlights,
     searchItems,
   };

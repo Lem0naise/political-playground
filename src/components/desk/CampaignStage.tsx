@@ -10,6 +10,8 @@ import {
   type AtlasDetailLevel,
   type AtlasModel,
 } from '@/lib/resultsAtlas';
+import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
+import { projectPresidentialRegions, toPresidentialResultRows } from '@/lib/presidentialElection';
 import type { GameState } from '@/types/game';
 import AtlasSeatBar from '../atlas/AtlasSeatBar';
 import AtlasMapStage from '../atlas/AtlasMapStage';
@@ -515,6 +517,11 @@ function PresidentialStage({
   const barAria = rankedResults
     .map(r => `${r.candidate.party} ${r.percentage.toFixed(1)}%`)
     .join(', ');
+  const regionalProjection = useMemo(() => {
+    const rows = toPresidentialResultRows(state.pollResults);
+    const breakdown = projectPresidentialRegions(state.country, state.blocStats, rows);
+    return breakdown ? { breakdown, rows } : null;
+  }, [state.country, state.pollResults, state.blocStats]);
 
   return (
     <section
@@ -611,6 +618,14 @@ function PresidentialStage({
             <small>{runnerUp.percentage.toFixed(1)}%</small>
           </span>
         </div>
+      )}
+
+      {regionalProjection && (
+        <PresidentialRegionalProjection
+          country={state.country}
+          breakdown={regionalProjection.breakdown}
+          rows={regionalProjection.rows}
+        />
       )}
     </section>
   );

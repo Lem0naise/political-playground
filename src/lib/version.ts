@@ -6,6 +6,21 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.1.0',
+    date: '2026-12-26',
+    changes: [
+      'Mobile Campaign Desk now has News and Map tabs, opening on News by default so the weekly edition and decision card are immediately reachable while the live projection stays one tap away.',
+      'Results Atlas detail sheets now sit above the sticky tabs and footer on phones, so the Map/Results menu can no longer overlap an open state result.',
+      'Seat swing is back on results day: the final standings compare each party with the pre-election chamber (the last election after term one, or the sitting-parliament baseline on a first term).',
+      'Coalition talks in seat-based countries now show each partner’s seat count instead of a percentage of seats, including in cabinet offer terms.',
+      'Restored a prominent Graphs & flows row in Results Atlas with polling, parliament, voter blocs, ideology map, voter transfers (Sankey) and government history; Voter transfers is also available as a tab in the graphs dialog.',
+      'Removed the redundant settled-parliament description from the Parliament graph view and trimmed percentage-of-seats duplication from coalition summaries.',
+      'French presidential results on Declaration Night now reveal the first round region by region and stay on the settled first round; selecting the Second round tab manually launches the runoff reveal before settling on the winner. Skip, Replay, round tabs and reduced-motion behaviour remain intact.',
+      'French presidential campaigns now show a live Regional projection map and leader list on the Campaign Desk, using the same local voter-bloc model as results night; the national popular vote still elects the President.',
+      'Party scope restrictions from another country are now ignored when rosters are mixed across countries, and presidential ballots are always nationwide: UK parties running in a French presidential election now receive real vote shares instead of being excluded from every district. Save loading and setup previews repair foreign scopes while keeping valid domestic scopes in their own country.',
+    ],
+  },
+  {
     version: '6.0.1',
     date: '2026-12-26',
     changes: [

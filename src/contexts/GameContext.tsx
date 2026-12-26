@@ -48,7 +48,7 @@ import {
 
 import { calculateNextPollState } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
-import { availableElectionModes, getCountryDistricts, isDistrictMode } from '@/lib/districts';
+import { availableElectionModes, getCountryDistricts, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
@@ -248,6 +248,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     case 'SET_PARTY_LIST': {
       if (!state.country || action.payload.parties.length === 0) return state;
       const parties = ensureUniquePartyNames(action.payload.parties);
+      const campaignType = state.campaignType ?? 'parliamentary';
       const candidates = parties.map((party, index) =>
         createCandidate(
           index,
@@ -263,7 +264,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           party.colour,
           party.swing,
           party.nascent_penalty,
-          party.scope
+          sanitizePartyScope(party.scope, state.country, campaignType)
         )
       );
 
@@ -271,8 +272,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ? state.votingData
         : generateVotingData(state.countryData);
       const districtConfig = getCountryDistricts(state.country);
-      const previewUsesDistricts = state.campaignType !== 'presidential' && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
-        || candidates.some(candidate => candidate.scope?.length));
+      const previewUsesDistricts = campaignType !== 'presidential' && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+        || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
       if (previewUsesDistricts && districtConfig) assignVoterDistricts(state.country, state.countryData);
       const { results } = conductPoll(votingData, candidates, 0, state.countryData, true,
         undefined, undefined, undefined, previewUsesDistricts ? districtConfig : undefined);
@@ -303,12 +304,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const votingData = state.votingData && state.votingData.length > 0
         ? state.votingData.map(row => [...row])
         : generateVotingData(state.countryData);
-      const candidates = state.candidates.map(candidate => ({
-        ...cloneCandidate(candidate),
-        is_player: candidate.id === playerId,
-      }));
+      const campaignType = state.campaignType ?? 'parliamentary';
+      const presidential = campaignType === 'presidential';
+      const candidates = state.candidates.map(candidate => {
+        const next = { ...cloneCandidate(candidate), is_player: candidate.id === playerId };
+        const scope = sanitizePartyScope(candidate.scope, state.country, campaignType);
+        if (scope) next.scope = scope;
+        else delete next.scope;
+        return next;
+      });
 
-      const presidential = state.campaignType === 'presidential';
       const blocAnchors = state.blocAnchors ?? captureBlocAnchors(state.countryData);
       const { country: countryData, references: blocReferences } = refreshVoterBlocs(
         votingData, state.countryData, blocAnchors, campaignWeekAt(state.completedCampaignWeeks, 1), state.blocReferences,
@@ -318,7 +323,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const continuingTerm = state.phase === 'campaign' && state.currentPoll === 0;
       const districtConfig = getCountryDistricts(state.country);
       const useDistricts = !presidential && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
-        || candidates.some(candidate => candidate.scope?.length));
+        || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
       if (useDistricts && districtConfig) {
         ensureVoterDistricts(state.country, countryData);
       }

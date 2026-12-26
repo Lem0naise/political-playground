@@ -1254,3 +1254,87 @@
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Mobile News / Map switcher: news is the arrival view, map is one tap away.
+   -------------------------------------------------------------------------- */
+.desk-mobile-tabs {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .desk-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background-color: var(--site-surface, #fbfaf6);
+    border-bottom: 1px solid var(--site-border, rgba(28, 32, 37, 0.14));
+  }
+
+  .desk-mobile-tab {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border: 0;
+    background: transparent;
+    color: var(--site-muted, #555f6a);
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+  }
+
+  .desk-mobile-tab:hover {
+    color: var(--site-ink, #1c2025);
+  }
+
+  .desk-mobile-tab[aria-pressed='true'] {
+    color: var(--site-ink, #1c2025);
+  }
+
+  .desk-mobile-tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    left: 24%;
+    right: 24%;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px 999px 0 0;
+    background-color: var(--site-accent, #a61b29);
+  }
+
+  .desk-mobile-tab:focus-visible {
+    outline: 2px solid var(--site-focus, #1f5fd6);
+    outline-offset: -2px;
+  }
+
+  .desk-mobile-tab-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: var(--site-accent, #a61b29);
+  }
+
+  .desk-grid[data-mobile-view='news'] {
+    grid-template-areas:
+      'decision'
+      'news';
+  }
+
+  .desk-grid[data-mobile-view='news']:not(.has-decision) {
+    grid-template-areas: 'news';
+  }
+
+  .desk-grid[data-mobile-view='map'] {
+    grid-template-areas: 'stage';
+  }
+
+  .desk-grid[data-mobile-view='map'] > .desk-decision-slot,
+  .desk-grid[data-mobile-view='map'] > .desk-news,
+  .desk-grid[data-mobile-view='news'] > .desk-stage-column {
+    display: none;
+  }
+}

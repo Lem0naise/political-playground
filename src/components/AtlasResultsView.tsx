@@ -363,7 +363,7 @@ export default function AtlasResultsView() {
   const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
 
   const settledFootStatusText = coalition
-    ? `Coalition formed · ${coalitionSeats} of ${model.totalSeats} seats (${coalition.currentCoalitionPercentage.toFixed(0)}%)`
+    ? `Coalition formed · ${coalitionSeats} of ${model.totalSeats} seats`
     : hasMajority
       ? `${topSeatParty.party} has a majority · ${topSeatParty.seats} of ${model.totalSeats} seats`
       : 'No party has a majority · coalition talks needed';

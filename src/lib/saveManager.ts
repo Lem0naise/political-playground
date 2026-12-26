@@ -13,7 +13,7 @@ import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues, su
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { availableElectionModes, getCountryDistricts, sanitizePartyScope } from '@/lib/districts';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.3';
@@ -264,13 +264,6 @@ function normalizeLocalElections(raw: unknown, country: string): LocalElectionsS
     return { seed: raw.seed, nextRaceWeek: raw.nextRaceWeek, mayors, history, race };
 }
 
-function normalizeScope(raw: unknown): string[] | undefined {
-    if (!Array.isArray(raw)) return undefined;
-    const values = [...new Set(raw.filter((entry): entry is string =>
-        typeof entry === 'string' && entry.trim().length > 0).map(entry => entry.trim()))];
-    return values.length ? values : undefined;
-}
-
 function numericRecord(raw: unknown): Record<string, number> | undefined {
     if (!isRecord(raw)) return undefined;
     const out: Record<string, number> = {};
@@ -489,8 +482,15 @@ function normalizeCampaignType(raw: unknown): CampaignType {
 export function normalizeGameState(raw: unknown): GameState | null {
     if (!isRecord(raw) || typeof raw.country !== 'string' || !raw.country) return null;
 
+    const countryKey = raw.country;
     const countryData = raw.countryData;
     if (!isRecord(countryData) || !isRecord(countryData.vals)) return null;
+
+    // Presidential campaigns are a separate ruleset: only supported countries
+    // keep that type, they always use the national ballot, and they never carry
+    // district/presidential residue from a different campaign type.
+    const campaignType: CampaignType = normalizeCampaignType(raw.campaignType) === 'presidential'
+        && supportsPresidentialCampaign(countryKey) ? 'presidential' : 'parliamentary';
 
     const candidatesRaw = raw.candidates;
     if (!Array.isArray(candidatesRaw) || candidatesRaw.length === 0) return null;
@@ -519,7 +519,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
             const remaining = Math.min(8, launchPollsRemaining);
             candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
         }
-        const scope = normalizeScope(candidate.scope);
+        const scope = sanitizePartyScope(candidate.scope, countryKey, campaignType);
         return scope ? { ...candidate, scope } : (() => { const { scope: _scope, ...rest } = candidate; return rest; })();
     });
 
@@ -588,11 +588,6 @@ export function normalizeGameState(raw: unknown): GameState | null {
     const confidenceSupport = Array.isArray(base.confidenceSupport) ? [...new Set(base.confidenceSupport.filter(
         (name): name is string => typeof name === 'string' && !incumbentGovernment?.includes(name)
             && candidates.some(candidate => candidate.party === name)))] : undefined;
-    // Presidential campaigns are a separate ruleset: only supported countries
-    // keep that type, they always use the national ballot, and they never carry
-    // district/presidential residue from a different campaign type.
-    const campaignType: CampaignType = normalizeCampaignType(base.campaignType) === 'presidential'
-        && supportsPresidentialCampaign(raw.country) ? 'presidential' : 'parliamentary';
     const electoralSystem = campaignType === 'presidential'
         ? { mode: 'national-pr' as const }
         : normalizeElectoralSystem(base.electoralSystem, raw.country);
