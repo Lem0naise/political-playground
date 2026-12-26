@@ -332,6 +332,11 @@ function AtlasTabsContent({
             {model.thresholdSummary} — lists below the threshold win no seats.
           </p>
         )}
+        {model.compensatorySummary && (
+          <p className="atlas-fine atlas-threshold-note">
+            {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
+          </p>
+        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
         <div className="atlas-table-scroll">
@@ -502,11 +507,13 @@ function AtlasTabsContent({
             <summary>
               {model.mixedMember
                 ? 'Direct and list seats by Land'
-                : model.nationalList
-                  ? 'National seat allocation'
-                  : model.isParallelMixed
-                    ? 'PR block seat allocation (party-list)'
-                    : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
+                : model.isCompensatoryPr
+                  ? 'Regional and national list seat allocation'
+                  : model.nationalList
+                    ? 'National seat allocation'
+                    : model.isParallelMixed
+                      ? 'PR block seat allocation (party-list)'
+                      : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
@@ -555,14 +562,16 @@ function AtlasTabsContent({
               ) : (
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">
-                    {model.nationalList ? 'Seats won nationally' : model.isParallelMixed
+                    {model.isCompensatoryPr
+                      ? 'Regional list seats by province'
+                      : model.nationalList ? 'Seats won nationally' : model.isParallelMixed
                       ? 'Party-list seats won in each PR block'
                       : `Seats won in each ${model.unitWords[model.seatAllocationLevel].one}`}
                   </caption>
                   <thead>
                     <tr>
                       <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
-                      <th scope="col" className="num">Seats</th>
+                      <th scope="col" className="num">{model.isCompensatoryPr ? 'Regional seats' : 'Seats'}</th>
                       {model.config.groups.some(entry => entry.threshold !== undefined) && (
                         <th scope="col" className="num">Threshold</th>
                       )}
@@ -593,6 +602,37 @@ function AtlasTabsContent({
                 </table>
               )}
             </div>
+            {model.isCompensatoryPr && (
+              <div className="atlas-table-scroll">
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">National compensatory list seats</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">National list</th>
+                      <th scope="col" className="num">Seats</th>
+                      <th scope="col">Seats by party</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(() => {
+                      const nationalSeats = model.result.nationalListSeatsByParty ?? {};
+                      const total = Object.values(nationalSeats).reduce((sum, seats) => sum + seats, 0);
+                      const breakdown = Object.entries(nationalSeats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr>
+                          <th scope="row">National compensatory list</th>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ')}</td>
+                        </tr>
+                      );
+                    })()}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </details>
         )}
       </section>

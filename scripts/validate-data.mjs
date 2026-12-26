@@ -128,8 +128,9 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
 
 const ELECTION_MODES = [
   'national-pr', 'district-fptp', 'district-pr', 'district-block', 'parallel-mixed', 'mixed-member-pr',
+  'compensatory-pr',
 ];
-const ALLOCATION_METHODS = ['sainte-lague', 'd-hondt', 'hare-largest-remainder'];
+const ALLOCATION_METHODS = ['sainte-lague', 'd-hondt', 'hare-largest-remainder', 'droop-largest-remainder'];
 
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
@@ -182,6 +183,9 @@ if (districts?.countries) {
         if (seenModes.has('mixed-member-pr') && !config.mixedMember) {
           errors.push(`districts.json: ${countryName} offers mixed-member-pr without mixedMember rules`);
         }
+        if (seenModes.has('compensatory-pr') && !config.compensatoryPr) {
+          errors.push(`districts.json: ${countryName} offers compensatory-pr without compensatoryPr rules`);
+        }
       }
     }
     if (config.modeInfo !== undefined) {
@@ -221,6 +225,29 @@ if (districts?.countries) {
         }
         if (mixed.regionalLists !== undefined && typeof mixed.regionalLists !== 'boolean') {
           errors.push(`districts.json: ${countryName} mixedMember.regionalLists must be a boolean`);
+        }
+      }
+    }
+    if (config.compensatoryPr !== undefined) {
+      const compensatory = config.compensatoryPr;
+      if (!compensatory || typeof compensatory !== 'object' || Array.isArray(compensatory)) {
+        errors.push(`districts.json: ${countryName} compensatoryPr must be an object`);
+      } else {
+        if (!Number.isInteger(compensatory.totalSeats) || compensatory.totalSeats <= 0) {
+          errors.push(`districts.json: ${countryName} compensatoryPr.totalSeats must be a positive integer`);
+        }
+        if (!Number.isInteger(compensatory.nationalListSeats) || compensatory.nationalListSeats <= 0) {
+          errors.push(`districts.json: ${countryName} compensatoryPr.nationalListSeats must be a positive integer`);
+        }
+        if (compensatory.maxRemainderSeats !== undefined
+          && (!Number.isInteger(compensatory.maxRemainderSeats) || compensatory.maxRemainderSeats < 0)) {
+          errors.push(`districts.json: ${countryName} compensatoryPr.maxRemainderSeats must be a non-negative integer`);
+        }
+        if (Number.isInteger(compensatory.totalSeats) && Number.isInteger(compensatory.nationalListSeats)
+          && Array.isArray(config.groups)
+          && config.groups.reduce((sum, group) => sum + (Number.isInteger(group?.seats) ? group.seats : 0), 0)
+            + compensatory.nationalListSeats !== compensatory.totalSeats) {
+          errors.push(`districts.json: ${countryName} compensatoryPr nationalListSeats plus group seats must equal totalSeats`);
         }
       }
     }

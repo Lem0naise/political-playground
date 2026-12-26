@@ -242,6 +242,60 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
     };
   }
 
+  if (model.isCompensatoryPr) {
+    // Two-tier compensatory PR: declare each province's regional list seats,
+    // then award the national compensatory list seats as a final national wave.
+    const groupById = new Map(model.result.groups.map(group => [group.groupId, group]));
+    const provincial: RevealEntity[] = [];
+    for (const district of model.districts) {
+      const groupResult = district.groupId ? groupById.get(district.groupId) : undefined;
+      const { seats, total } = cleanSeats(groupResult?.seats ?? {});
+      if (total <= 0) continue;
+      provincial.push({
+        id: district.id,
+        districtIds: [district.id],
+        seats,
+        seatsCount: total,
+        lead: district.lead,
+        weight: district.weight,
+        name: district.name,
+      });
+    }
+    provincial.sort((a, b) =>
+      b.weight - a.weight
+      || a.name.localeCompare(b.name)
+      || a.id.localeCompare(b.id));
+    const entities: RevealEntity[] = [...provincial];
+    const national = cleanSeats(model.result.nationalListSeatsByParty ?? {});
+    if (national.total > 0) {
+      entities.push({
+        id: 'national-list',
+        districtIds: [],
+        seats: national.seats,
+        seatsCount: national.total,
+        lead: 0,
+        weight: national.total,
+        name: 'National list',
+      });
+    }
+    if (!entities.length) return null;
+    const times = revealTimes(entities.length);
+    const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+      id: entity.id,
+      districtIds: entity.districtIds,
+      seats: entity.seats,
+      seatsCount: entity.seatsCount,
+      atMs: times[index],
+    }));
+    const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || fallbackTotal,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
   if (model.isParallelMixed) {
     // Parallel mixed: declare the 289 single-member winners first, then add
     // the 11 proportional-block waves as separate party-list seat awards.

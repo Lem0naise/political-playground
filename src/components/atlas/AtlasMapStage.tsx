@@ -159,7 +159,9 @@ function buildTooltipContent(
             ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
             : model.nationalList
               ? `${winner.short} leads local vote`
-              : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+              : model.isCompensatoryPr
+                ? `${winner.short} leads regional list seats`
+                : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
       : '';
     const blockClause = model.isBlockVote && winner
       ? ` · ${winner.short} ${isProjected ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}`
@@ -848,7 +850,12 @@ export default function AtlasMapStage({
           : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} won the first vote with ${localShare.toFixed(1)} percent, but no MP is seated here because the party's second-vote entitlement is exhausted.`);
       } else if (!model.isFptp && !model.nationalList) {
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
-        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
+        if (model.isCompensatoryPr) {
+          const regionalTotal = Object.values(unit.groupSeats ?? {}).reduce((sum, count) => sum + count, 0);
+          setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads regional list seats here with ${seats} of ${regionalTotal}.`);
+        } else {
+          setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
+        }
       } else {
         const blockSeats = model.isBlockVote && winner && unit.winnerSeats > 0
           ? ` ${winner.party} ${effectiveTense === 'projected' ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}.`
@@ -1126,7 +1133,9 @@ export default function AtlasMapStage({
       ? `each elected constituency MP (uncovered first-vote winners are hatched)`
       : model.nationalList
         ? 'the local vote leader'
-        : 'the seat-allocation leader';
+        : model.isCompensatoryPr
+          ? 'the regional list seat leader'
+          : 'the seat-allocation leader';
   const highlightAria = hasPartyHighlight && highlightParty
     ? model.isFptp
       ? ` Highlighting ${highlightParty.party} won seats.`

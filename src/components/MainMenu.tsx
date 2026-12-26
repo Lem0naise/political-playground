@@ -7,7 +7,7 @@ import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, isNationalListMode, modeSummary } from '@/lib/districts';
+import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, isCompensatoryPrMode, isNationalListMode, modeSummary } from '@/lib/districts';
 import {
   presidentialCampaignCardDescription,
   presidentialCampaignExplainer,
@@ -312,7 +312,7 @@ export default function MainMenu({
                   ))}
                 </fieldset>
                 {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, France, Germany, Israel, Italy, Japan, the Netherlands, Poland, Singapore, Spain, the United Kingdom and the United States; other countries use the national vote-share system.</p>
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, France, Germany, Israel, Italy, Japan, the Netherlands, Poland, Singapore, South Africa, Spain, the United Kingdom and the United States; other countries use the national vote-share system.</p>
                 )}
                 {districts && activeMode !== 'national-pr' && (
                   <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -330,6 +330,8 @@ export default function MainMenu({
                       <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{modeSummary(selectedCountry, activeMode)}</p>
                       {isNationalListMode(selectedCountry, activeMode) ? (
                         <p className="mt-1.5">Seats are allocated from one nationwide list; the {districts.districts.length} {districtUnit.many} on the map show local vote strengths, not separate seats.</p>
+                      ) : isCompensatoryPrMode(activeMode) ? (
+                        <p className="mt-1.5">{districts.groups.reduce((sum, group) => sum + group.seats, 0)} regional list seats are elected in the {districts.districts.length} {districtUnit.many} on the map; the remaining {districts.compensatoryPr?.nationalListSeats ?? 0} national list seats compensate nationwide so the {districts.compensatoryPr?.totalSeats ?? 0}-seat chamber is proportional.</p>
                       ) : (
                         <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
                       )}

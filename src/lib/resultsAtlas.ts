@@ -168,6 +168,10 @@ export interface AtlasModel {
   isParallelMixed: boolean;
   /** Fixed-size mixed-member proportional mode. */
   mixedMember: boolean;
+  /** Two-tier regional + compensatory national list PR mode. */
+  isCompensatoryPr: boolean;
+  /** Summary of the compensatory two-tier allocation, when configured. */
+  compensatorySummary: string | null;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
   /** Threshold shown for a nationwide district-PR list, when configured. */
@@ -223,6 +227,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   JAPAN: 'Japan',
   GERMANY: 'Germany',
   ITALY: 'Italy',
+  'SOUTH AFRICA': 'South Africa',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -271,6 +276,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   ITALY: {
     district: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  'SOUTH AFRICA': {
+    district: { one: 'province', many: 'provinces', label: 'Provinces' },
   },
 };
 
@@ -342,10 +350,11 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember'> & { isCompensatoryPr?: boolean }): string {
   if (model.isParallelMixed) return 'district winner';
   if (model.isFptp) return 'winner';
   if (model.mixedMember) return 'elected MP';
+  if (model.isCompensatoryPr) return 'regional list leader';
   return model.nationalList ? 'local vote leader' : 'seat leader';
 }
 
@@ -524,9 +533,11 @@ function buildDistrictUnit(
     : null;
 
   let winnerId: string | null = null;
-  if (result.mode === 'district-pr' && groupRes) {
+  if ((result.mode === 'district-pr' || result.mode === 'compensatory-pr') && groupRes) {
     // A nationwide list fills the whole chamber, so district polygons show the
     // local vote leader while the national allocation stays in groupSeats.
+    // Compensatory PR shows the province's regional list seat leader and keeps
+    // national list seats in result.nationalListSeatsByParty.
     winnerId = nationalList ? leaderId : topSeatLeader(groupRes.seats, groupRes.votes) ?? leaderId;
   } else if (mixedMember) {
     // Only covered constituency winners take a seat; an orphaned Wahlkreis has
@@ -575,7 +586,8 @@ function buildDistrictUnit(
     lead: hasResult ? lead : 0,
     squeezed: res?.squeezed ?? [],
     race: res?.race ?? [],
-    groupSeats: (result.mode === 'district-pr' || result.mode === 'parallel-mixed' || mixedMember) && groupRes
+    groupSeats: (result.mode === 'district-pr' || result.mode === 'parallel-mixed' || mixedMember
+      || result.mode === 'compensatory-pr') && groupRes
       ? groupRes.seats
       : null,
     ...(group?.threshold !== undefined ? { groupThreshold: group.threshold } : {}),
@@ -712,6 +724,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const isParallelMixed = result.mode === 'parallel-mixed';
   const isBlockVote = result.mode === 'district-block';
   const mixedMember = result.mode === 'mixed-member-pr';
+  const isCompensatoryPr = result.mode === 'compensatory-pr';
   const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed;
   const nationalList = isNationalListMode(state.country, result.mode);
   const nationalListThreshold = nationalList ? config.groups[0]?.threshold : undefined;
@@ -914,6 +927,9 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const majoritySeats = Math.floor(totalSeats / 2) + 1;
   const thresholds = result.mode === 'district-pr' ? config.thresholds : undefined;
   const formatThreshold = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`;
+  const compensatorySummary = isCompensatoryPr && config.compensatoryPr
+    ? `${config.compensatoryPr.totalSeats} seats: ${config.groups.reduce((sum, group) => sum + group.seats, 0)} regional list seats by Droop quota and largest remainder + ${config.compensatoryPr.nationalListSeats} compensatory national list seats`
+    : null;
   const thresholdSummary = thresholds
     ? `National threshold: ${formatThreshold(thresholds.party)} for parties${thresholds.coalition !== undefined
       ? ` · ${formatThreshold(thresholds.coalition)} for coalitions` : ''}`
@@ -971,6 +987,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     isBlockVote,
     isParallelMixed,
     mixedMember,
+    isCompensatoryPr,
+    compensatorySummary,
     nationalList,
     nationalListThreshold,
     seatAllocationLevel,
