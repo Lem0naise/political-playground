@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.2.0',
+    date: '2026-12-26',
+    changes: [
+      'Seven new district maps and systems: Finland Eduskunta (13 vaalipiirit, 200 seats, D’Hondt), Portugal Assembly (22 constituencies, 230 seats, D’Hondt), Czechia Chamber of Deputies (14 kraje, 200 seats, 5%/8% thresholds, D’Hondt approximation of two-scrutiny Imperiali), Argentina Chamber of Deputies (24 districts, 257 seats, D’Hondt, 3% district threshold approximation), Greece Hellenic Parliament (59 constituencies, 300 seats, Hare largest remainder, 3% threshold and sliding majority bonus), Sweden Riksdag (29 valkretsar, 310 fixed + 39 adjustment seats via new `leveling` config, modified Sainte-Laguë 1.2, 4% threshold) and Norway Storting (19 valgdistrikter, 150 district + 19 leveling seats, modified Sainte-Laguë 1.4, 4% threshold).',
+      'Extended the district engine with optional `majorityBonus.sliding` (Greece: 20 seats at 25% rising to 50 at 40%), `DistrictGroup.firstDivisor` for modified Sainte-Laguë, and `CountryDistricts.leveling` with overhang handling and leveling-seat placement (Sweden/Norway), plus save normalization and deterministic verifiers for all seven countries.',
+      'Projected FPTP seat details now show which party currently holds the seat in parliament, and the campaign-map detail panel drops the projected votes/share/margin clutter while final results keep the winning stats. Removed the duplicate Place names checkbox from the Atlas sidebar (the map control and L shortcut remain) and hid the scrolling desk legend bar on mobile.',
+      'Added regression coverage for district-holder snapshots/save round-trips and wired all 27 country verifiers into `npm run verify`.',
+    ],
+  },
+  {
     version: '7.1.0',
     date: '2026-12-26',
     changes: [
