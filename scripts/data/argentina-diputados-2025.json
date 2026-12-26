@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "country": "ARGENTINA",
+  "blocs": [
+    "libertarian_youth_core",
+    "hardline_peronist_resistance",
+    "institutional_center_right",
+    "provincial_stability_seekers",
+    "squeezed_informal_workers"
+  ],
+  "sources": {
+    "apportionment": "Ley 22.847 (1983), arts. 3-4 (one deputy per 161,000 inhabitants with a 3-deputy district addition, 5-seat minimum and no reduction below 1976 representation; 1980 census base; never updated) and Ley 23.775 (Tierra del Fuego provincialisation raised its delegation from 2 to 5). 24 districts, 257 seats: Buenos Aires 70, Ciudad Autónoma de Buenos Aires 25, Catamarca 5, Chaco 7, Chubut 5, Córdoba 18, Corrientes 7, Entre Ríos 9, Formosa 5, Jujuy 6, La Pampa 5, La Rioja 5, Mendoza 10, Misiones 7, Neuquén 5, Río Negro 5, Salta 7, San Juan 6, San Luis 5, Santa Cruz 5, Santa Fe 19, Santiago del Estero 7, Tucumán 9, Tierra del Fuego 5.",
+    "electorate": "Cámara Nacional Electoral (CNE), total_electores2025.zip, workbook '2025 Resumen distrito.xlsx' (district electores for the 26 October 2025 general election), downloaded 26 December 2026.",
+    "results": "Dirección Nacional Electoral (DINE) provisional general-election results for Diputado nacional, 26 October 2025, via ximetria.ar district CSV files (datos.csv?categoria=diputado-nacional&vuelta=generales&jurisdiccion=ar-d01..ar-d24), CC-BY-4.0. Party/alliance totals are mapped to the five game blocs by a documented heuristic in scripts/build-argentina-district-data.py."
+  },
+  "districts": [
+    {
+      "number": 1,
+      "id": "caba",
+      "name": "Ciudad Autónoma de Buenos Aires",
+      "seats": 25,
+      "electorate": 2520249,
+      "votes2025": {
+        "libertarian_youth_core": 771065,
+        "hardline_peronist_resistance": 439196,
+        "institutional_center_right": 114186,
+        "provincial_stability_seekers": 118171,
+        "squeezed_informal_workers": 185549
+      }
+    },
+    {
+      "number": 2,
+      "id": "buenos-aires",
+      "name": "Buenos Aires",
+      "seats": 70,
+      "electorate": 13353974,
+      "votes2025": {
+        "libertarian_youth_core": 3621816,
+        "hardline_peronist_resistance": 3558527,
+        "institutional_center_right": 460988,
+        "provincial_stability_seekers": 514513,
+        "squeezed_informal_workers": 540792
+      }
+    },
+    {
+      "number": 3,
+      "id": "catamarca",
+      "name": "Catamarca",
+      "seats": 5,
+      "electorate": 347282,
+      "votes2025": {
+        "libertarian_youth_core": 72176,
+        "hardline_peronist_resistance": 97988,
+        "institutional_center_right": 9400,
+        "provincial_stability_seekers": 27197,
+        "squeezed_informal_workers": 7803
+      }
+    },
+    {
+      "number": 4,
+      "id": "cordoba",
+      "name": "Córdoba",
+      "seats": 18,
+      "electorate": 3120707,
+      "votes2025": {
+        "libertarian_youth_core": 915442,
+        "hardline_peronist_resistance": 98758,
+        "institutional_center_right": 139451,
+        "provincial_stability_seekers": 742786,
+        "squeezed_informal_workers": 44922
+      }
+    },
+    {
+      "number": 5,
+      "id": "corrientes",
+      "name": "Corrientes",
+      "seats": 7,
+      "electorate": 951732,
+      "votes2025": {
+        "libertarian_youth_core": 178294,
+        "hardline_peronist_resistance": 154546,
+        "institutional_center_right": 185048,
+        "provincial_stability_seekers": 27736,
+        "squeezed_informal_workers": 0
+      }
+    },
+    {
+      "number": 6,
+      "id": "chaco",
+      "name": "Chaco",
+      "seats": 7,
+      "electorate": 1013621,
+      "votes2025": {
+        "libertarian_youth_core": 265098,
+        "hardline_peronist_resistance": 253517,
+        "institutional_center_right": 17754,
+        "provincial_stability_seekers": 31080,
+        "squeezed_informal_workers": 14229
+      }
+    },
+    {
+      "number": 7,
+      "id": "chubut",
+      "name": "Chubut",
+      "seats": 5,
+      "electorate": 485052,
+      "votes2025": {
+        "libertarian_youth_core": 102832,
+        "hardline_peronist_resistance": 87628,
+        "institutional_center_right": 63056,
+        "provincial_stability_seekers": 40566,
+        "squeezed_informal_workers": 20636
+      }
+    },
+    {
+      "number": 8,
+      "id": "entre-rios",
+      "name": "Entre Ríos",
+      "seats": 9,
+      "electorate": 1155693,
+      "votes2025": {
+        "libertarian_youth_core": 375525,
+        "hardline_peronist_resistance": 243884,
+        "institutional_center_right": 25296,
+        "provincial_stability_seekers": 12564,
+        "squeezed_informal_workers": 52134
+      }
+    },
+    {
+      "number": 9,
+      "id": "formosa",
+      "name": "Formosa",
+      "seats": 5,
+      "electorate": 491558,
+      "votes2025": {
+        "libertarian_youth_core": 117301,
+        "hardline_peronist_resistance": 190783,
+        "institutional_center_right": 11971,
+        "provincial_stability_seekers": 3253,
+        "squeezed_informal_workers": 3625
+      }
+    },
+    {
+      "number": 10,
+      "id": "jujuy",
+      "name": "Jujuy",
+      "seats": 6,
+      "electorate": 602380,
+      "votes2025": {
+        "libertarian_youth_core": 154723,
+        "hardline_peronist_resistance": 63112,
+        "institutional_center_right": 87260,
+        "provincial_stability_seekers": 61539,
+        "squeezed_informal_workers": 40095
+      }
+    },
+    {
+      "number": 11,
+      "id": "la-pampa",
+      "name": "La Pampa",
+      "seats": 5,
+      "electorate": 304693,
+      "votes2025": {
+        "libertarian_youth_core": 88004,
+        "hardline_peronist_resistance": 90097,
+        "institutional_center_right": 17364,
+        "provincial_stability_seekers": 0,
+        "squeezed_informal_workers": 6555
+      }
+    },
+    {
+      "number": 12,
+      "id": "la-rioja",
+      "name": "La Rioja",
+      "seats": 5,
+      "electorate": 310155,
+      "votes2025": {
+        "libertarian_youth_core": 89168,
+        "hardline_peronist_resistance": 89789,
+        "institutional_center_right": 16293,
+        "provincial_stability_seekers": 6800,
+        "squeezed_informal_workers": 4017
+      }
+    },
+    {
+      "number": 13,
+      "id": "mendoza",
+      "name": "Mendoza",
+      "seats": 10,
+      "electorate": 1523848,
+      "votes2025": {
+        "libertarian_youth_core": 592886,
+        "hardline_peronist_resistance": 253109,
+        "institutional_center_right": 29663,
+        "provincial_stability_seekers": 10150,
+        "squeezed_informal_workers": 118472
+      }
+    },
+    {
+      "number": 14,
+      "id": "misiones",
+      "name": "Misiones",
+      "seats": 7,
+      "electorate": 1006564,
+      "votes2025": {
+        "libertarian_youth_core": 236936,
+        "hardline_peronist_resistance": 82550,
+        "institutional_center_right": 30564,
+        "provincial_stability_seekers": 243981,
+        "squeezed_informal_workers": 8672
+      }
+    },
+    {
+      "number": 15,
+      "id": "neuquen",
+      "name": "Neuquén",
+      "seats": 5,
+      "electorate": 581437,
+      "votes2025": {
+        "libertarian_youth_core": 155187,
+        "hardline_peronist_resistance": 50281,
+        "institutional_center_right": 0,
+        "provincial_stability_seekers": 152331,
+        "squeezed_informal_workers": 24879
+      }
+    },
+    {
+      "number": 16,
+      "id": "rio-negro",
+      "name": "Río Negro",
+      "seats": 5,
+      "electorate": 611533,
+      "votes2025": {
+        "libertarian_youth_core": 130278,
+        "hardline_peronist_resistance": 112266,
+        "institutional_center_right": 110176,
+        "provincial_stability_seekers": 11184,
+        "squeezed_informal_workers": 17008
+      }
+    },
+    {
+      "number": 17,
+      "id": "salta",
+      "name": "Salta",
+      "seats": 7,
+      "electorate": 1117076,
+      "votes2025": {
+        "libertarian_youth_core": 238459,
+        "hardline_peronist_resistance": 116677,
+        "institutional_center_right": 14518,
+        "provincial_stability_seekers": 217533,
+        "squeezed_informal_workers": 34418
+      }
+    },
+    {
+      "number": 18,
+      "id": "san-juan",
+      "name": "San Juan",
+      "seats": 6,
+      "electorate": 620823,
+      "votes2025": {
+        "libertarian_youth_core": 119614,
+        "hardline_peronist_resistance": 279142,
+        "institutional_center_right": 14613,
+        "provincial_stability_seekers": 6896,
+        "squeezed_informal_workers": 6087
+      }
+    },
+    {
+      "number": 19,
+      "id": "san-luis",
+      "name": "San Luis",
+      "seats": 5,
+      "electorate": 429732,
+      "votes2025": {
+        "libertarian_youth_core": 132747,
+        "hardline_peronist_resistance": 86211,
+        "institutional_center_right": 0,
+        "provincial_stability_seekers": 27031,
+        "squeezed_informal_workers": 11973
+      }
+    },
+    {
+      "number": 20,
+      "id": "santa-cruz",
+      "name": "Santa Cruz",
+      "seats": 5,
+      "electorate": 272027,
+      "votes2025": {
+        "libertarian_youth_core": 52487,
+        "hardline_peronist_resistance": 25646,
+        "institutional_center_right": 18742,
+        "provincial_stability_seekers": 58725,
+        "squeezed_informal_workers": 10149
+      }
+    },
+    {
+      "number": 21,
+      "id": "santa-fe",
+      "name": "Santa Fe",
+      "seats": 19,
+      "electorate": 2846454,
+      "votes2025": {
+        "libertarian_youth_core": 681504,
+        "hardline_peronist_resistance": 491255,
+        "institutional_center_right": 24828,
+        "provincial_stability_seekers": 359935,
+        "squeezed_informal_workers": 118143
+      }
+    },
+    {
+      "number": 22,
+      "id": "santiago-del-estero",
+      "name": "Santiago del Estero",
+      "seats": 7,
+      "electorate": 826361,
+      "votes2025": {
+        "libertarian_youth_core": 80084,
+        "hardline_peronist_resistance": 115698,
+        "institutional_center_right": 10528,
+        "provincial_stability_seekers": 342014,
+        "squeezed_informal_workers": 5389
+      }
+    },
+    {
+      "number": 23,
+      "id": "tucuman",
+      "name": "Tucumán",
+      "seats": 9,
+      "electorate": 1341563,
+      "votes2025": {
+        "libertarian_youth_core": 363885,
+        "hardline_peronist_resistance": 524057,
+        "institutional_center_right": 106416,
+        "provincial_stability_seekers": 8509,
+        "squeezed_informal_workers": 33247
+      }
+    },
+    {
+      "number": 24,
+      "id": "tierra-del-fuego",
+      "name": "Tierra del Fuego",
+      "seats": 5,
+      "electorate": 153120,
+      "votes2025": {
+        "libertarian_youth_core": 37109,
+        "hardline_peronist_resistance": 29831,
+        "institutional_center_right": 1380,
+        "provincial_stability_seekers": 22985,
+        "squeezed_informal_workers": 4935
+      }
+    }
+  ]
+}
