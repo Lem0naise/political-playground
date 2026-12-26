@@ -321,6 +321,10 @@ def build_entry() -> dict:
     return {
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
+        # Presidential campaigns use each of the 27 federative units (states
+        # plus the Federal District) as a map unit, not the 5 macro-regions.
+        'presidentialUnit': 'district',
+        'presidentialUnitLabels': {'one': 'state', 'many': 'states'},
         'source': {
             'source': 'Brazilian states from geoBoundaries BRA ADM1 (Wikimedia Commons); 2026 Chamber apportionment (LC 78/1993, maintained by STF ADO 38) and TSE 2026 state seat composition; 2026 IBGE population estimates',
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/BRA/ADM1/',
@@ -351,6 +355,8 @@ def main() -> None:
     print(f'Updated BRAZIL: {len(entry["districts"])} states, {total_seats} seats, {total_chars} path chars')
     assert len(entry['districts']) == 27 and len(entry['groups']) == 27 and total_seats == 513
     assert entry['modes'] == ['district-pr', 'national-pr']
+    assert entry['presidentialUnit'] == 'district'
+    assert entry['presidentialUnitLabels'] == {'one': 'state', 'many': 'states'}
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert all(group['allocation'] == 'd-hondt' for group in entry['groups'])
     assert all(0 < group['threshold'] <= 10.0001 for group in entry['groups'])

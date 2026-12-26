@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Deterministic verification for the BRAZIL Chamber of Deputies map, 513-seat
 // apportionment across 27 federative units, D'Hondt with the 80%-of-quotient
-// sobras gate, Atlas integration and save round-trip.
+// sobras gate, presidential two-round mode over the 27 states, Atlas
+// integration and save round-trips.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +22,8 @@ if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   allocateDistrictSeats,
   mandateScores,
@@ -40,11 +43,47 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 import { buildAtlasModel, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialDeclaredShares,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import { buildPresidentialRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
+
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const root = process.env.BRAZIL_VERIFY_ROOT;
+const countries = JSON.parse(readFileSync(path.join(root, 'public/data/countries.json'), 'utf8'));
+const partyCatalog = JSON.parse(readFileSync(path.join(root, 'public/data/parties.json'), 'utf8'));
 
 // Official 2026 Chamber apportionment: 513 seats across 26 states + DF,
 // maintained for 2026 by the STF (ADO 38); LC 78/1993.
@@ -99,6 +138,10 @@ assert(config.groups.length === EXPECTED_STATE_COUNT,
 assert(config.thresholds === undefined,
   'Brazil has no country-wide seat threshold: the 2026 performance clause does not gate seats and must not be modelled as thresholds');
 assert(!config.nationalList, 'Brazil must not be a national-list mode');
+assert(config.presidentialUnit === 'district',
+  'Brazil presidential campaigns should use the 27 district-level states, not the 5 macro-regions');
+assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
+  'Brazil presidential unit labels should be state/states');
 assert(config.source?.source?.includes('geoBoundaries') && /TSE/.test(config.source?.source ?? ''),
   'source attribution should credit geoBoundaries and TSE');
 assert(/Creative Commons Attribution 2.5/.test(config.source?.license ?? ''),
@@ -502,12 +545,200 @@ delete nationalSave.districtResults;
 assert(normalizeGameState(nationalSave)?.electoralSystem?.mode === 'national-pr',
   'Brazil national-pr saves must keep working');
 
+// 7. Presidential mode: two-round national vote with a 27-state map layer.
+assert(supportsPresidentialCampaign('BRAZIL'), 'Brazil should offer the presidential campaign type');
+assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'Brazil presidential system should be two-round');
+assert(presidentialSystemLabel('BRAZIL') === 'Two-round national vote', 'Brazil presidential system label mismatch');
+assert(presidentialCampaignSummary('BRAZIL') === 'Two-round national vote', 'Brazil presidential summary mismatch');
+assert(/two-round national vote/i.test(presidentialCampaignCardDescription('BRAZIL')),
+  'Brazil presidential card description should mention the two-round national vote');
+assert(/more than 50%/.test(presidentialCampaignExplainer('BRAZIL'))
+  && /second round/.test(presidentialCampaignExplainer('BRAZIL')),
+  'Brazil presidential explainer should describe the 50% threshold and runoff');
+assert(presidentialCampaignExplainer('BRAZIL').includes('Brazil'),
+  'Brazil presidential explainer should use the display country name');
+
+const brazilCountry = countries.BRAZIL;
+const brazilPresets = partyCatalog.BRAZIL;
+assert(brazilCountry && Array.isArray(brazilPresets) && brazilPresets.length === 4,
+  'BRAZIL country definition and four-party roster are required for the presidential fixture');
+
+seedRandom(20261004);
+resetEngineState();
+const brazilCandidates = brazilPresets.map((party, index) => createCandidate(
+  index + 1,
+  party.name,
+  party.party,
+  party.prog_cons,
+  party.nat_glob,
+  party.env_eco,
+  party.soc_cap,
+  party.pac_mil,
+  party.auth_ana,
+  party.rel_sec,
+  party.colour,
+  party.swing,
+  party.nascent_penalty,
+  party.scope,
+));
+const brazilVotingData = generateVotingData(brazilCountry);
+assignVoterDistricts('BRAZIL', brazilCountry);
+const brazilPoll = conductPoll(brazilVotingData, brazilCandidates, 1, brazilCountry, false);
+assert(brazilPoll.blocStats?.length, 'Brazil presidential fixture poll should include bloc statistics');
+const brazilFinalized = finalizePresidentialElection({
+  country: 'BRAZIL',
+  results: brazilPoll.results,
+  blocStats: brazilPoll.blocStats,
+  votingData: brazilVotingData,
+  countryData: brazilCountry,
+  candidates: brazilCandidates,
+  pollNumber: 1,
+});
+assert(brazilFinalized, 'Brazil presidential finalize should return a result');
+assert(brazilFinalized.system === 'two-round', 'Brazil presidential result should record the two-round system');
+assert(brazilFinalized.runoff === true && !!brazilFinalized.secondRound,
+  'Brazil two-round fixture should advance to a runoff');
+assert(brazilFinalized.finalistIds?.length === 2, 'Brazil runoff should record two finalists');
+assert(brazilFinalized.secondRound.results.length === 2, 'Brazil runoff should contain two finalist rows');
+assert(brazilFinalized.firstRound.results.every(row => typeof row.leader === 'string' && row.leader.length > 0),
+  'Brazil presidential rows should be person-first with candidate names');
+
+const brazilWeights = presidentialRegionWeights('BRAZIL');
+assert(brazilWeights, 'Brazil presidential state weights should be defined');
+const weightKeys = Object.keys(brazilWeights);
+assert(weightKeys.length === 27, 'Brazil presidential weights should cover 27 states, found ' + weightKeys.length);
+assert(weightKeys.every(key => districtIds.has(key)), 'Brazil presidential weights should use state district ids');
+const weightSum = weightKeys.reduce((sum, key) => sum + brazilWeights[key], 0);
+assert(Math.abs(weightSum - 1) < 1e-9, 'Brazil presidential state weights should sum to 1, got ' + weightSum);
+
+function checkBrazilPresidentialBreakdown(label, breakdown, rows) {
+  assert(breakdown, label + ': state breakdown is missing');
+  const states = Object.keys(breakdown.leaders);
+  assert(states.length === 27, label + ': expected 27 state units, found ' + states.length);
+  assert(new Set(states).size === 27, label + ': state keys must be unique');
+  assert(states.every(state => districtIds.has(state)),
+    label + ': every presidential state key should match a district id');
+  assert(states.every(state => breakdown.shares[state]),
+    label + ': every declared state needs share values');
+  for (const state of states) {
+    const shares = breakdown.shares[state];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      label + ': ' + state + ' has an invalid share');
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, label + ': ' + state + ' shares sum to ' + sum + ', expected ~100');
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[state] === bestId,
+      label + ': ' + state + ' leader ' + breakdown.leaders[state] + ' does not match top share ' + bestId);
+  }
+  for (const row of rows) {
+    let weighted = 0;
+    for (const state of states) {
+      weighted += (brazilWeights[state] ?? 0) * (breakdown.shares[state]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(weighted - row.percentage) < 0.05,
+      label + ': ' + row.party + ' weighted state average ' + weighted.toFixed(3) + ' differs from national ' + row.percentage.toFixed(3));
+  }
+  const units = presidentialMapUnits(config, breakdown);
+  assert(units.length === 27, label + ': map units should yield 27 states, found ' + units.length);
+  assert(units.every(unit => districtIds.has(unit.key)), label + ': map unit keys should be district ids');
+  const expectedNames = new Set(Object.values(STATE_NAMES));
+  assert(units.every(unit => expectedNames.has(unit.name)), label + ': map unit names should be state names');
+  assert(new Set(units.map(unit => unit.name)).size === 27, label + ': map unit names should be unique');
+}
+
+checkBrazilPresidentialBreakdown('round 1', brazilFinalized.firstRound.regions, brazilFinalized.firstRound.results);
+checkBrazilPresidentialBreakdown('round 2', brazilFinalized.secondRound.regions, brazilFinalized.secondRound.results);
+const brazilCampaignProjection = projectPresidentialRegions(
+  'BRAZIL',
+  brazilPoll.blocStats,
+  toPresidentialResultRows(brazilPoll.results),
+);
+assert(JSON.stringify(brazilCampaignProjection) === JSON.stringify(brazilFinalized.firstRound.regions),
+  'Brazil campaign state projection should match the finalized first-round breakdown');
+
+// Live runoff race bars: all 27 states declared converge on the national runoff shares.
+const runoffStateKeys = Object.keys(brazilFinalized.secondRound.regions.leaders);
+const runoffRace = presidentialDeclaredShares(
+  brazilFinalized.secondRound.regions,
+  runoffStateKeys,
+  brazilWeights,
+);
+for (const row of brazilFinalized.secondRound.results) {
+  assert(Math.abs(runoffRace[row.candidateId] - row.percentage) < 0.05,
+    'Brazil runoff race share for ' + row.party + ' should converge to ' + row.percentage + '%, got ' + runoffRace[row.candidateId]);
+}
+
+const presidentialPlan = buildPresidentialRevealPlan(config, brazilFinalized.firstRound.regions);
+assert(presidentialPlan, 'Brazil presidential result should build a reveal plan');
+assert(presidentialPlan.steps.length === 27, 'Brazil presidential reveal should have 27 steps, found ' + presidentialPlan.steps.length);
+assert(new Set(presidentialPlan.steps.map(step => step.region)).size === 27,
+  'Brazil presidential reveal should declare 27 distinct states');
+assert(presidentialPlan.steps.every(step => districtIds.has(step.region)),
+  'Brazil presidential reveal steps should map onto the 27 state paths');
+assert(presidentialPlan.regionOrder.length === 27, 'Brazil presidential reveal order should include all states');
+const runoffPlan = buildPresidentialRevealPlan(config, brazilFinalized.secondRound.regions);
+assert(runoffPlan && runoffPlan.steps.length === 27,
+  'Brazil runoff reveal should also have 27 state steps');
+
+// Save round-trip for a Brazil presidential snapshot.
+const presidentialSave = {
+  country: 'BRAZIL',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 10,
+  countryData: {
+    ...brazilCountry,
+    headOfGovernmentTitle: 'President',
+  },
+  candidates: brazilCandidates.map((candidate, index) => ({ ...candidate, is_player: index === 0 })),
+  playerCandidate: { ...brazilCandidates[0], is_player: true },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: fullResult,
+  presidential: brazilFinalized,
+};
+const normalizedPresidential = normalizeGameState(JSON.parse(JSON.stringify(presidentialSave)));
+assert(normalizedPresidential, 'Brazil presidential save should normalize');
+assert(normalizedPresidential.campaignType === 'presidential', 'Brazil presidential campaign type must survive');
+assert(normalizedPresidential.electoralSystem?.mode === 'national-pr',
+  'Brazil presidential saves should use the national ballot');
+assert(normalizedPresidential.districtResults === undefined,
+  'Brazil presidential saves should drop parliamentary district residue');
+assert(normalizedPresidential.presidential?.system === 'two-round',
+  'Brazil presidential system should survive save normalization');
+assert(normalizedPresidential.presidential?.winnerId === brazilFinalized.winnerId,
+  'Brazil presidential winner should survive save normalization');
+assert(normalizedPresidential.presidential?.runoff === true
+  && !!normalizedPresidential.presidential?.secondRound,
+  'Brazil presidential runoff should survive save normalization');
+assert(normalizedPresidential.presidential?.finalistIds?.length === 2,
+  'Brazil presidential finalist ids should survive save normalization');
+assert(Object.keys(normalizedPresidential.presidential?.firstRound.regions?.leaders ?? {}).length === 27,
+  'Brazil presidential first-round 27-state breakdown should survive');
+assert(Object.keys(normalizedPresidential.presidential?.secondRound?.regions?.leaders ?? {}).length === 27,
+  'Brazil presidential runoff 27-state breakdown should survive');
+assert(JSON.stringify(normalizedPresidential.presidential?.firstRound.regions) === JSON.stringify(brazilFinalized.firstRound.regions),
+  'Brazil presidential first-round state shares should survive unchanged');
+assert(JSON.stringify(normalizedPresidential.presidential?.secondRound?.regions) === JSON.stringify(brazilFinalized.secondRound.regions),
+  'Brazil presidential runoff state shares should survive unchanged');
+
 console.log('Brazil district verification');
 console.log(\`  \${config.districts.length} federative units · \${config.groups.length} D’Hondt groups · \${totalSeats} seats · 80%-of-quotient sobras gate\`);
 console.log('  Apportionment: SP 70 · MG 53 · RJ 46 · BA 39 · RS 31 · PR 30 · PE 25 · CE 22 · MA 18 · GO/PA 17 · SC 16 · PB 12 · ES/PI 10 · AL 9 · 11 units × 8');
 console.log(\`  Official 10-seat example: A \${exampleSeats['1']} · B \${exampleSeats['2']} · C \${exampleSeats['3']} · D \${exampleSeats['4']} · E/F 0\`);
 console.log(\`  Full 513-seat fixture: \${ids.map(id => \`party \${id} \${fullResult.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
 console.log('  Atlas: 27 states → 5 macro-regions summing to 513; 27 reveal steps; save round-trip and rejection cases pass.');
+console.log('  Presidential: two-round runoff over 27 local state units; shares sum to 100, weighted average matches national,');
+console.log('    27-step Declaration Night reveal, runoff race convergence, and presidential save round-trip pass.');
 `;
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brazil-districts-'));
 try {
@@ -523,7 +754,11 @@ try {
     `--outfile=${bundle}`,
     `--alias:@=${path.join(root, 'src')}`,
   ], { cwd: root, stdio: 'pipe' });
-  execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [bundle], {
+    cwd: root,
+    stdio: 'inherit',
+    env: { ...process.env, BRAZIL_VERIFY_ROOT: root },
+  });
 } catch (error) {
   if (error?.stderr?.length) console.error(String(error.stderr));
   if (error?.stdout?.length) console.error(String(error.stdout));
