@@ -37,6 +37,8 @@ export default function Credits() {
         The Political Playground is a fictional election simulator. Party rosters, leaders,
         polling and results are simulated for gameplay, not forecasts or official records.
         The district maps and real-world reference data used by the simulator are credited below.
+        See <Link to="/methodology" className="underline hover:opacity-80">Electoral systems &amp; methodology</Link>{' '}
+        for how each country&rsquo;s system is modelled.
       </p>
 
       <section className="mt-8">

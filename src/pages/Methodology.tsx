@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { availableElectionModes, electionModeDescription, electionModeLabel, modeSummary } from '@/lib/districts';
+import {
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  supportsPresidentialCampaign,
+} from '@/lib/presidentialElection';
+import { displayCountryName } from '@/lib/resultsAtlas';
+import type { Country } from '@/types/game';
+
+export default function Methodology() {
+  const [countries, setCountries] = useState<Record<string, Country> | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/data/countries.json', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((value: unknown) => {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a data object');
+        if (!controller.signal.aborted) setCountries(value as Record<string, Country>);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const entries = useMemo(() => Object.entries(countries ?? {})
+    .filter(([, data]) => !!data.blocs?.length)
+    .sort(([a], [b]) => displayCountryName(a).localeCompare(displayCountryName(b))), [countries]);
+
+  return (
+    <main className="site-container mx-auto max-w-5xl px-4 py-8">
+      <p className="site-eyebrow">Electoral systems &amp; methodology</p>
+      <h1 className="site-display mt-1 text-4xl">How elections work</h1>
+      <p className="site-muted mt-3 max-w-3xl text-sm leading-relaxed">
+        The Political Playground is a fictional election simulator. It models real-world electoral
+        systems at party level using a synthetic electorate; results are gameplay, not forecasts
+        or official records.
+      </p>
+
+      <section className="mt-8 grid gap-3 sm:grid-cols-3" aria-label="How the simulation works">
+        <div className="site-card p-4 text-sm leading-relaxed">
+          <h2 className="site-display text-lg">Voters &amp; polls</h2>
+          <p className="site-muted mt-2">
+            Voters are simulated across seven ideological axes and grouped into national blocs.
+            Weekly polls turn their preferences, turnout, approval and campaign events into party
+            vote shares. Each party&rsquo;s leader stands in for the party or presidential candidate.
+          </p>
+        </div>
+        <div className="site-card p-4 text-sm leading-relaxed">
+          <h2 className="site-display text-lg">Districts &amp; seats</h2>
+          <p className="site-muted mt-2">
+            Where a country has a district map, local support is projected from each district&rsquo;s
+            voter-bloc mix and the live poll, then reconciled with the national vote. Seats are
+            allocated using the configured thresholds, quotas, bonuses and multi-tier rules.
+          </p>
+        </div>
+        <div className="site-card p-4 text-sm leading-relaxed">
+          <h2 className="site-display text-lg">Presidential races</h2>
+          <p className="site-muted mt-2">
+            Presidential elections use two-round national votes, the US Electoral College or a
+            single-round plurality. In two-round systems, low-polling candidates are half as likely
+            to face withdrawal pressure or stand down before the first round.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="systems-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="systems-heading" className="site-display text-2xl">Countries &amp; electoral systems</h2>
+          <Link to="/credits" className="site-muted text-sm underline hover:text-[var(--site-ink)]">
+            Map sources &amp; credits
+          </Link>
+        </div>
+        <p className="site-muted mt-2 max-w-3xl text-sm leading-relaxed">
+          Detailed rules, approximations and country-specific caveats. Full legal sources and
+          boundary notes are linked from the credits page and the project documentation.
+        </p>
+
+        {failed && <p role="alert" className="site-notice-danger mt-4 p-3 text-sm">Could not load country systems.</p>}
+        {!countries && !failed && <p role="status" className="site-muted mt-4 text-sm">Loading electoral systems…</p>}
+        {entries.length > 0 && (
+          <div className="mt-4 grid gap-2">
+            {entries.map(([key, data]) => {
+              const modes = availableElectionModes(key);
+              const presidential = supportsPresidentialCampaign(key);
+              return (
+                <details key={key} id={`country-${key.toLowerCase()}`} className="site-card p-4 text-sm">
+                  <summary className="site-display cursor-pointer text-lg">
+                    {displayCountryName(key)}
+                    <span className="site-muted ml-2 font-sans text-xs font-normal">
+                      {modes.map(mode => electionModeLabel(key, mode)).concat(presidential ? ['Presidential election'] : []).join(' · ')}
+                    </span>
+                  </summary>
+                  <div className="mt-3 space-y-4">
+                    {modes.map(mode => (
+                      <section key={mode}>
+                        <h3 className="font-semibold">{electionModeLabel(key, mode)}</h3>
+                        <p className="site-muted mt-0.5 text-xs">{modeSummary(key, mode)}</p>
+                        <p className="site-ink-secondary mt-1 leading-relaxed">{electionModeDescription(key, mode)}</p>
+                      </section>
+                    ))}
+                    {presidential && (
+                      <section>
+                        <h3 className="font-semibold">Presidential election</h3>
+                        <p className="site-muted mt-0.5 text-xs">{presidentialCampaignSummary(key)}</p>
+                        <p className="site-ink-secondary mt-1 leading-relaxed">{presidentialCampaignExplainer(key)}</p>
+                        <p className="site-ink-secondary mt-1 leading-relaxed">{presidentialCampaignCardDescription(key)}</p>
+                        <p className="site-ink-secondary mt-1 leading-relaxed">{presidentialCandidateExplainer(key)}</p>
+                      </section>
+                    )}
+                    <p className="site-muted border-t border-[var(--site-border)] pt-3 text-xs">
+                      {data.hos} · <Link to="/credits" className="underline hover:text-[var(--site-ink)]">Map data &amp; licences</Link>
+                    </p>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8" aria-labelledby="withdrawals-heading">
+        <h2 id="withdrawals-heading" className="site-display text-2xl">Candidate withdrawals</h2>
+        <div className="site-card mt-3 p-4 text-sm leading-relaxed">
+          <p className="site-ink-secondary">
+            In presidential campaigns, AI candidates polling below 5% for 10 consecutive polls may
+            face pressure to stand down and, after 15 polls, may withdraw. A withdrawing candidate
+            sometimes endorses their closest remaining ideological ally. Two-round elections halve
+            these pressure and withdrawal chances, reflecting the continued leverage of staying in
+            the race before a possible runoff and the lack of a separate second-round campaign.
+            Players choose their own withdrawal from the Party tab; the player is protected from
+            automatic withdrawal, and at least two candidates always remain.
+          </p>
+        </div>
+      </section>
+
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Link to="/" className="site-btn-primary">Back to the game</Link>
+        <Link to="/credits" className="site-btn-secondary">Credits &amp; map sources</Link>
+      </div>
+    </main>
+  );
+}

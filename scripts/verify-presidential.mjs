@@ -53,6 +53,7 @@ import {
   PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE,
   PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS,
   PRESIDENTIAL_WITHDRAWAL_THRESHOLD,
+  PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR,
   MIN_PRESIDENTIAL_CANDIDATES,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
 import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
@@ -308,6 +309,30 @@ assert(pickPresidentialEndorsement(withdrawalCandidates[1], withdrawalCandidates
 assert(PRESIDENTIAL_WITHDRAWAL_CHANCE === 0.10 && PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE === 0.5
   && PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE === 0.15,
   'withdrawal probability constants should stay explicit');
+assert(PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR === 0.5,
+  'two-round presidential elections should halve withdrawal and pressure chances');
+const twoRoundBlockedWithdrawal = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(14), lowCurrent, () => 0.07, { twoRound: true },
+);
+assert(twoRoundBlockedWithdrawal.notices.length === 0
+  && twoRoundBlockedWithdrawal.candidates.length === withdrawalCandidates.length,
+  'a roll between the halved and base withdrawal chances must not withdraw in a two-round race');
+const baseAllowedWithdrawal = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(14), lowCurrent, () => 0.07,
+);
+assert(baseAllowedWithdrawal.notices.length === 1 && baseAllowedWithdrawal.notices[0].withdrawn === true,
+  'the same roll should still allow withdrawal in a non-two-round race');
+const twoRoundBlockedPressure = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(13), lowCurrent, () => 0.10, { twoRound: true },
+);
+assert(twoRoundBlockedPressure.notices.length === 0,
+  'two-round pressure should be halved as well');
+const baseAllowedPressure = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(13), lowCurrent, () => 0.10,
+);
+assert(baseAllowedPressure.notices.length === 2
+  && baseAllowedPressure.notices.every(notice => notice.withdrawn === false),
+  'the same roll should still produce pressure outside two-round races');
 
 // Live Declaration Night race shares start at zero and converge on the
 // national percentages once every weighted region has reported.

@@ -10,10 +10,22 @@ export const PRESIDENTIAL_WITHDRAWAL_POLLS = 15;
 export const PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE = 0.15;
 /** Per-poll chance of withdrawal once on 15+ low polls. */
 export const PRESIDENTIAL_WITHDRAWAL_CHANCE = 0.10;
+/**
+ * Multiplier for pressure and withdrawal chances in two-round elections.
+ * Candidates have less incentive to stand down before a first round when a
+ * second round or coalition leverage remains possible, so they are half as
+ * likely to face a pressure hit or withdraw.
+ */
+export const PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR = 0.5;
 /** Chance that a withdrawing candidate endorses a remaining ideological ally. */
 export const PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE = 0.5;
 /** The contest always keeps at least two presidential candidates. */
 export const MIN_PRESIDENTIAL_CANDIDATES = 2;
+
+export interface PresidentialWithdrawalOptions {
+  /** Apply the lower two-round withdrawal/pressure likelihood. */
+  twoRound?: boolean;
+}
 
 export interface PresidentialWithdrawalNotice {
   candidateId: number;
@@ -79,9 +91,11 @@ export function checkForPresidentialWithdrawals(
   pollingHistory: PollingSnapshot[],
   currentResults: Record<string, number>,
   random: () => number = Math.random,
+  options: PresidentialWithdrawalOptions = {},
 ): PresidentialWithdrawalCheckResult {
   let surviving = [...candidates];
   const notices: PresidentialWithdrawalNotice[] = [];
+  const chanceFactor = options.twoRound ? PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR : 1;
 
   for (const candidate of candidates) {
     if (candidate.is_player) continue;
@@ -99,7 +113,7 @@ export function checkForPresidentialWithdrawals(
     if (lowPolls < PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS) continue;
 
     const withdrawn = lowPolls >= PRESIDENTIAL_WITHDRAWAL_POLLS;
-    const chance = withdrawn ? PRESIDENTIAL_WITHDRAWAL_CHANCE : PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE;
+    const chance = (withdrawn ? PRESIDENTIAL_WITHDRAWAL_CHANCE : PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE) * chanceFactor;
     if (random() >= chance) continue;
 
     const notice: PresidentialWithdrawalNotice = {

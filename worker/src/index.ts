@@ -84,11 +84,19 @@ export default {
       if (!headers) return text('Origin not allowed', 403);
       try {
         const now = Math.floor(Date.now() / 1000);
-        const elections = await env.DB.prepare(
-          "SELECT COUNT(*) AS elections FROM events WHERE event='election_result' AND received_at BETWEEN ? AND ?"
-        ).bind(now - 7 * 86400, now).first<number>("elections");
+        const [elections, countries] = await Promise.all([
+          env.DB.prepare(
+            "SELECT COUNT(*) AS elections FROM events WHERE event='election_result' AND received_at BETWEEN ? AND ?"
+          ).bind(now - 7 * 86400, now).first<number>("elections"),
+          env.DB.prepare(
+            "SELECT country, COUNT(*) AS starts FROM events WHERE event='campaign_start' AND country IS NOT NULL AND received_at BETWEEN ? AND ? GROUP BY country ORDER BY starts DESC, country"
+          ).bind(now - 30 * 86400, now).all<{ country: string; starts: number }>(),
+        ]);
         headers.set('Cache-Control', 'public, max-age=300');
-        return json({ elections }, 200, headers);
+        return json({
+          elections: elections ?? 0,
+          countries: countries.results.map(({ country, starts }) => ({ country, starts })),
+        }, 200, headers);
       } catch {
         return json({ error: 'activity unavailable' }, 503, headers);
       }

@@ -98,11 +98,9 @@ export default function CampaignSetup() {
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
-    // Keep the country picker stable and alphabetical; a random order changes
-    // on every reload and makes scanning or searching needlessly disorienting.
+    // MainMenu orders countries by a session-random, popularity-weighted draw.
     return Object.entries(countries.data ?? {})
-      .filter(([, data]) => !!data.blocs?.length)
-      .sort(([a], [b]) => a.localeCompare(b));
+      .filter(([, data]) => !!data.blocs?.length);
   }, [countries.data]);
   const catalog = useSetupData<PartyCatalog>('/data/parties.json', 'Could not load party rosters. Try again.');
   const hasCountryRoster = Boolean(catalog.data?.[state.country]?.length);

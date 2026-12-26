@@ -6,11 +6,13 @@ interface Props {
   details?: Record<string, string>;
   title: string;
   compact?: boolean;
+  /** Hide the boundary-provenance caption where map credits are linked elsewhere (e.g. setup preview). */
+  showNote?: boolean;
   selectedId?: string;
   onSelect?: (districtId: string) => void;
 }
 
-export default function DistrictMap({ districts, colours = {}, details = {}, title, compact = false, selectedId, onSelect }: Props) {
+export default function DistrictMap({ districts, colours = {}, details = {}, title, compact = false, showNote = true, selectedId, onSelect }: Props) {
   return (
     <figure className="min-w-0">
       <svg
@@ -39,7 +41,7 @@ export default function DistrictMap({ districts, colours = {}, details = {}, tit
           );
         })}
       </svg>
-      {districts.mapKind !== 'official' && (
+      {showNote && districts.mapKind !== 'official' && (
         <figcaption className="mt-1 text-xs text-slate-400">
           Administrative geometry simplified for the game; boundaries are approximate — see docs for boundary provenance and constituency status.
         </figcaption>

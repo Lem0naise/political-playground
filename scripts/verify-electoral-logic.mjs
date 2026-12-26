@@ -25,6 +25,7 @@ import {
   sortResultsByMandate,
 } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
 import { calibrateDistrictBlocShares } from ${JSON.stringify(path.join(root, 'src/lib/districtProjection.ts'))};
+import { countryOrderWeights, orderCountryEntries } from ${JSON.stringify(path.join(root, 'src/lib/countryOrder.ts'))};
 import { prepareCountry } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
 import {
   successorCabinet,
@@ -780,12 +781,43 @@ for (const row of finlandPoll.results) {
 }
 assert(finLocalRange > 1, 'Finland districts should retain local variation after calibration, got ' + finLocalRange);
 
+// 12. Country-picker order blends session randomness with 30-day popularity.
+const orderEntries = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'].map(key => [key, key]);
+const orderWithoutPopularity = orderCountryEntries(orderEntries, undefined, 12345);
+const orderWithoutPopularityAgain = orderCountryEntries(orderEntries, undefined, 12345);
+assert(JSON.stringify(orderWithoutPopularity) === JSON.stringify(orderWithoutPopularityAgain),
+  'country ordering should be deterministic for a fixed seed and popularity');
+assert(orderWithoutPopularity.length === orderEntries.length
+  && new Set(orderWithoutPopularity.map(([key]) => key)).size === orderEntries.length,
+  'country ordering should preserve every entry exactly once');
+let differentOrder = false;
+for (let seed = 1; seed <= 20; seed++) {
+  if (JSON.stringify(orderCountryEntries(orderEntries, undefined, seed)) !== JSON.stringify(orderWithoutPopularity)) {
+    differentOrder = true;
+    break;
+  }
+}
+assert(differentOrder, 'country ordering should vary across session seeds');
+assert(countryOrderWeights(['AAA', 'BBB'], { AAA: 30, BBB: 10 })[0] > countryOrderWeights(['AAA', 'BBB'], { AAA: 30, BBB: 10 })[1],
+  'popular countries should receive a higher ordering weight');
+let popularRankTotal = 0;
+const rankSeeds = 200;
+for (let seed = 1; seed <= rankSeeds; seed++) {
+  const ranked = orderCountryEntries(orderEntries, { AAA: 300, BBB: 10 }, seed);
+  popularRankTotal += ranked.findIndex(([key]) => key === 'AAA');
+}
+const averagePopularRank = popularRankTotal / rankSeeds;
+assert(averagePopularRank < 2, 'a heavily played country should usually rank near the top, avg ' + averagePopularRank);
+const popularKeyMap = orderCountryEntries(orderEntries, { AAA: 300 }, 42);
+assert(popularKeyMap.length === orderEntries.length, 'popular ordering should preserve all countries');
+
 console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation, district-holder round-trip');
 console.log('  Government graph metrics: polling vote share vs projected seats vs sitting seats');
 console.log('  District projection calibration: exact national reconciliation with preserved local variation');
+console.log('  Country-picker ordering: deterministic weighted random mix with 30-day popularity');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');

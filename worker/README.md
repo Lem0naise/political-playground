@@ -159,6 +159,7 @@ If the variable is unset, the analytics module is a no-op.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | `POST` | `/v1/events` | CORS allowlist | Ingest a single event or an array (max 20, 4 KB) |
+| `GET` | `/v1/activity` | CORS allowlist | Public activity summary: 7-day election count and 30-day campaign starts by country |
 | `GET` | `/admin` | Access | Dashboard HTML |
 | `GET` | `/admin/api/stats?days=30` | Access | JSON aggregates with optional `country`; `days` is `1`, `7`, `30`, `90`, or `365` |
 | `POST` | `/admin/api/delivery` | Access | Verify database writes and reads |
@@ -240,7 +241,7 @@ For the existing production installation, use the configured Worker and D1 bindi
 
 The dashboard uses UTC calendar days, with today shown as partial. Active browsers sent at least one campaign activity event. First seen means the first event within the retained history. Funnel rates apply only to attempts with linked identifiers and a full observation window. Setup and continuation use 24 hours, and reaching the first election uses seven days.
 
-The homepage reads the aggregate election count from public `GET /v1/activity`. It counts election results received in the trailing seven days and caches the response in the browser for five minutes. The endpoint returns only the count. Discord clicks are recorded separately for the homepage, results screen, and footer, and are reported in the authenticated dashboard. Deploy the Worker before publishing the frontend. These additions use the existing events table.
+The homepage reads aggregate activity from public `GET /v1/activity`. It returns the election-result count from the trailing seven days and campaign-start counts by country from the trailing 30 days, and caches the response in the browser for five minutes. Discord clicks are recorded separately for the homepage, results screen, and footer, and are reported in the authenticated dashboard. Deploy the Worker before publishing the frontend. These additions use the existing events table.
 
 The write probe is available only through the authenticated admin API. It updates one row in `analytics_probe` without creating a gameplay event. After deployment, verify the production origin can reach `/v1/events` with a preflight request, then confirm a real game event appears in Delivery status. The public `/health` endpoint checks Worker reachability.
 

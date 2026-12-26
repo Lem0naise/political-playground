@@ -1,16 +1,16 @@
 import { campaignDate } from '@/lib/campaignCalendar';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type Ref } from 'react';
-import { getWeeklyElections, analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
+import { Link } from 'react-router-dom';
+import { getActivity, analyticsBlockedByDnt, analyticsOptedOut, isAnalyticsConfigured, setAnalyticsOptedOut } from '@/lib/analytics';
 import { matchesCountrySearch, normalizeCountrySearch } from '@/lib/countrySearch';
+import { getCountryOrderSeed, orderCountryEntries } from '@/lib/countryOrder';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, isCompensatoryPrMode, isNationalListMode, modeSummary } from '@/lib/districts';
+import { availableElectionModes, electionModeLabel, getCountryDistricts, modeSummary } from '@/lib/districts';
 import {
-  presidentialCampaignCardDescription,
-  presidentialCampaignExplainer,
   presidentialCampaignSummary,
   supportsPresidentialCampaign,
 } from '@/lib/presidentialElection';
@@ -51,10 +51,14 @@ export default function MainMenu({
   const [deleting, setDeleting] = useState(false);
   const loading = readingSave || resuming || deleting;
   const [weeklyElections, setWeeklyElections] = useState<number>();
+  const [countryPopularity, setCountryPopularity] = useState<Record<string, number>>();
+  const [orderSeed] = useState(() => getCountryOrderSeed());
   useEffect(() => {
     const controller = new AbortController();
-    void getWeeklyElections(controller.signal).then(count => {
-      if (!controller.signal.aborted) setWeeklyElections(count);
+    void getActivity(controller.signal).then(activity => {
+      if (controller.signal.aborted || !activity) return;
+      if (activity.elections !== undefined) setWeeklyElections(activity.elections);
+      if (activity.countries) setCountryPopularity(activity.countries);
     }).catch(() => {});
     return () => controller.abort();
   }, []);
@@ -81,11 +85,15 @@ export default function MainMenu({
     };
   }, []);
 
+  const orderedCountries = useMemo(
+    () => orderCountryEntries(countryEntries, countryPopularity, orderSeed),
+    [countryEntries, countryPopularity, orderSeed],
+  );
   const filteredCountries = useMemo(() => {
     const query = normalizeCountrySearch(search);
-    if (!query) return countryEntries;
-    return countryEntries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
-  }, [countryEntries, search]);
+    if (!query) return orderedCountries;
+    return orderedCountries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
+  }, [orderedCountries, search]);
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
   const districts = getCountryDistricts(selectedCountry);
@@ -262,95 +270,68 @@ export default function MainMenu({
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">What are you electing?</h3>
-                  <span className="site-muted site-tabular text-xs">
-                    {presidential ? presidentialCampaignSummary(selectedCountry) : modeSummary(selectedCountry, activeMode)}
-                  </span>
+                  <Link to="/methodology" className="site-muted text-xs underline hover:text-[var(--site-ink)]">
+                    Electoral systems &amp; methodology
+                  </Link>
                 </div>
                 <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-2">
                   <legend className="sr-only">Campaign type</legend>
                   <label className="relative block cursor-pointer">
                     <input type="radio" name="campaign-type" value="parliamentary" checked={!presidential}
                       onChange={() => onSelectCampaignType('parliamentary')} className="peer sr-only" />
-                    <span className="site-choice-card h-full p-3 text-sm">
+                    <span className="site-choice-card min-h-12 justify-center px-3.5 py-2.5 text-sm">
                       <span className="block font-semibold">Parliamentary election</span>
-                      <span className="site-muted mt-1 block text-xs leading-snug">Elect a parliament or chamber using the country’s chosen electoral system.</span>
                     </span>
                   </label>
                   <label className="relative block cursor-pointer">
                     <input type="radio" name="campaign-type" value="presidential" checked={presidential}
                       onChange={() => onSelectCampaignType('presidential')} className="peer sr-only" />
-                    <span className="site-choice-card h-full p-3 text-sm">
+                    <span className="site-choice-card min-h-12 justify-center px-3.5 py-2.5 text-sm">
                       <span className="block font-semibold">Presidential election</span>
-                      <span className="site-muted mt-1 block text-xs leading-snug">{presidentialCampaignCardDescription(selectedCountry)}</span>
+                      <span className="site-muted mt-0.5 block text-xs leading-snug">{presidentialCampaignSummary(selectedCountry)}</span>
                     </span>
                   </label>
                 </fieldset>
               </div>
             )}
 
-            {presidential ? (
-              <p className="site-muted mt-2.5 text-xs leading-relaxed">
-                {presidentialCampaignExplainer(selectedCountry)}
-              </p>
-            ) : (
+            {!presidential && (
               <div className={presidentialAvailable ? 'mt-4 border-t border-[var(--site-border)] pt-4' : undefined}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">How is the election decided?</h3>
-                  <span className="site-muted site-tabular text-xs">{modeSummary(selectedCountry, activeMode)}</span>
+                  {!presidentialAvailable && (
+                    <Link to="/methodology" className="site-muted text-xs underline hover:text-[var(--site-ink)]">
+                      Electoral systems &amp; methodology
+                    </Link>
+                  )}
                 </div>
-                <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                <fieldset className={`mt-2.5 grid gap-2 ${availableModes.length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                   <legend className="sr-only">Electoral system</legend>
                   {availableModes.map(mode => (
                     <label key={mode} className="relative block cursor-pointer">
                       <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
                         onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
-                      <span className="site-choice-card h-full p-3 text-sm">
+                      <span className="site-choice-card h-full px-3.5 py-2.5 text-sm">
                         <span className="block font-semibold">{electionModeLabel(selectedCountry, mode)}</span>
-                        <span className="site-muted mt-1 block text-xs leading-snug">{electionModeDescription(selectedCountry, mode)}</span>
+                        <span className="site-muted mt-0.5 block text-xs leading-snug">{modeSummary(selectedCountry, mode)}</span>
                       </span>
                     </label>
                   ))}
                 </fieldset>
-                {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Argentina, Belgium, Brazil, Canada, Czechia, Finland, France, Germany, Greece, India, Indonesia, Israel, Italy, Japan, Mexico, the Netherlands, Norway, Poland, Portugal, Singapore, South Africa, South Korea, Spain, Sweden, Taiwan, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
-                )}
                 {districts && activeMode !== 'national-pr' && (
-                  <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                    <div className="site-ink-plate p-2">
-                      <DistrictMap
-                        districts={districts}
-                        title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
-                        compact
-                        details={Object.fromEntries(districts.districts.map(district => [district.id,
-                          `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
-                            .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
-                      />
-                    </div>
-                    <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
-                      <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{modeSummary(selectedCountry, activeMode)}</p>
-                      {isNationalListMode(selectedCountry, activeMode) ? (
-                        <p className="mt-1.5">Seats are allocated in one nationwide pool; the {districts.districts.length} {districtUnit.many} on the map show local vote strengths.</p>
-                      ) : districts.semiLinked ? (
-                        <p className="mt-1.5">The {districts.districts.length} {districtUnit.many} elect MPs by first past the post; a separate nationwide list allocates {districts.semiLinked.prSeats} PR seats with {districts.semiLinked.linkagePercent ?? 50}% linkage to constituency-seat deficits.</p>
-                      ) : isCompensatoryPrMode(activeMode) ? (
-                        <p className="mt-1.5">{districts.groups.reduce((sum, group) => sum + group.seats, 0)} regional list seats are elected in the {districts.districts.length} {districtUnit.many} on the map; the remaining {districts.compensatoryPr?.nationalListSeats ?? 0} national list seats compensate nationwide so the {districts.compensatoryPr?.totalSeats ?? 0}-seat chamber is proportional.</p>
-                      ) : districts.districts.some(district => district.method === 'sntv') ? (
-                        <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs. The two indigenous 3-seat constituencies are nationwide SNTV districts, shown in labelled inset panels; the 34 party-list seats are allocated from the nationwide party vote.</p>
-                      ) : (
-                        <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
-                      )}
-                      {activeMode === 'parallel-mixed' && districts.parallelMixed?.nationalPr && (
-                        <p className="mt-1.5">
-                          {districts.districts.length} single-member districts elect deputies by first past the post;
-                          {' '}{districts.groups.reduce((sum, group) => sum + group.seats, 0)} PR seats are pooled nationally
-                          and shared across {districts.groups.length} plurinominal circumscriptions
-                          {districts.parallelMixed.thresholdPercent !== undefined
-                            ? ` with a ${districts.parallelMixed.thresholdPercent}% threshold` : ''}
-                          {districts.parallelMixed.maxOverrepresentationPoints !== undefined
-                            ? ` and a ${districts.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap.` : '.'}
-                        </p>
-                      )}
-                      <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
+                  <div className="site-card-muted mt-3 p-3">
+                    <DistrictMap
+                      districts={districts}
+                      title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
+                      compact
+                      showNote={false}
+                      details={Object.fromEntries(districts.districts.map(district => [district.id,
+                        `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                          .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                    />
+                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                      <Link to="/credits" className="site-muted underline hover:text-[var(--site-ink)]">Map sources &amp; notes</Link>
+                      <Link to="/methodology" className="site-muted underline hover:text-[var(--site-ink)]">How this system works</Link>
                     </div>
                   </div>
                 )}

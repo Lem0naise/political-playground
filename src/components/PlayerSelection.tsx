@@ -4,7 +4,7 @@ import type { RosterMode, SetupParty } from '@/lib/setupParties';
 import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { electionModeLabel, modeSummary, sanitizePartyScope } from '@/lib/districts';
-import { presidentialCampaignSummary, presidentialCandidateExplainer } from '@/lib/presidentialElection';
+import { presidentialCampaignSummary } from '@/lib/presidentialElection';
 import { useTheme } from '@/lib/theme';
 
 interface Props {
@@ -65,11 +65,6 @@ export default function PlayerSelection({
         <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="site-display mt-1 text-3xl focus:outline-none sm:text-4xl">
           {campaignType === 'presidential' ? 'Choose your presidential candidate' : 'Choose a party'}
         </h1>
-        {campaignType === 'presidential' && (
-          <p className="site-ink-secondary mt-2 text-sm leading-relaxed">
-            {presidentialCandidateExplainer(country)}
-          </p>
-        )}
 
         <div role="group" aria-label="Which parties should run?" className="mt-4 flex flex-wrap gap-2">
           <button

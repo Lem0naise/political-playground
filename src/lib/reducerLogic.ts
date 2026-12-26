@@ -2,7 +2,7 @@ import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
-import { finalizePresidentialElection } from '@/lib/presidentialElection';
+import { finalizePresidentialElection, presidentialSystemForCountry } from '@/lib/presidentialElection';
 import { checkForPresidentialWithdrawals } from '@/lib/presidentialWithdrawals';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
@@ -610,7 +610,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // Presidential campaigns have no party mergers/splits/dissolutions; instead,
   // low-polling AI candidates can face pressure to stand down and withdraw.
   if (presidentialCampaign && nextPollNum < electionWeek) {
-    const withdrawal = checkForPresidentialWithdrawals(activeCandidates, state.pollingHistory, newPreviousResults);
+    const withdrawal = checkForPresidentialWithdrawals(
+      activeCandidates,
+      state.pollingHistory,
+      newPreviousResults,
+      Math.random,
+      { twoRound: presidentialSystemForCountry(state.country) === 'two-round' },
+    );
     const survivingIds = new Set(withdrawal.candidates.map(candidate => candidate.id));
     for (const removed of activeCandidates) {
       if (survivingIds.has(removed.id)) continue;

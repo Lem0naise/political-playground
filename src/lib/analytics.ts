@@ -16,12 +16,45 @@ const ENDPOINT = (import.meta.env.VITE_ANALYTICS_URL ?? '').trim().replace(/\/+$
 
 export const DISCORD_INVITE = 'https://discord.gg/Chjh4VhpEf';
 
-export async function getWeeklyElections(signal: AbortSignal): Promise<number | undefined> {
+export interface ActivitySummary {
+  /** Election results recorded in the trailing 7 days. */
+  elections?: number;
+  /** Campaign starts by country key in the trailing 30 days. */
+  countries?: Record<string, number>;
+}
+
+export async function getActivity(signal: AbortSignal): Promise<ActivitySummary | undefined> {
   if (!ENDPOINT) return;
   const response = await fetch(`${ENDPOINT}/v1/activity`, { signal, credentials: 'omit' });
   if (!response.ok) return;
-  const { elections } = await response.json();
-  if (Number.isSafeInteger(elections) && elections >= 0) return elections;
+  const body: unknown = await response.json();
+  if (!body || typeof body !== 'object') return;
+  const raw = body as Record<string, unknown>;
+  const activity: ActivitySummary = {};
+  if (typeof raw.elections === 'number' && Number.isSafeInteger(raw.elections) && raw.elections >= 0) {
+    activity.elections = raw.elections;
+  }
+  if (Array.isArray(raw.countries)) {
+    const countries: Record<string, number> = {};
+    for (const entry of raw.countries) {
+      if (!entry || typeof entry !== 'object') continue;
+      const row = entry as Record<string, unknown>;
+      if (typeof row.country === 'string' && row.country.trim()
+        && typeof row.starts === 'number' && Number.isSafeInteger(row.starts) && row.starts > 0) {
+        countries[row.country.trim().toUpperCase()] = row.starts;
+      }
+    }
+    activity.countries = countries;
+  }
+  return activity.elections !== undefined || activity.countries !== undefined ? activity : undefined;
+}
+
+export async function getWeeklyElections(signal: AbortSignal): Promise<number | undefined> {
+  return (await getActivity(signal))?.elections;
+}
+
+export async function getCountryPopularity(signal: AbortSignal): Promise<Record<string, number> | undefined> {
+  return (await getActivity(signal))?.countries;
 }
 
 export type AnalyticsEventName =
