@@ -285,7 +285,7 @@ function AtlasTabsContent({
           </p>
         )}
         {model.config.mapKind !== 'official' && (
-          <p className="atlas-fine">Administrative geometry simplified for the game; map areas are not legal electoral constituencies — see docs for boundary provenance.</p>
+          <p className="atlas-fine">Administrative geometry simplified for the game — see docs for boundary provenance and constituency status.</p>
         )}
 
         <details className="atlas-disclosure">
