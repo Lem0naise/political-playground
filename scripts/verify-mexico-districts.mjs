@@ -46,6 +46,26 @@ import {
 import { buildAtlasModel } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 import reference from ${JSON.stringify(referenceFile)};
 import countriesData from ${JSON.stringify(countriesFile)};
 
@@ -590,12 +610,243 @@ assert(reveal.steps.reduce((sum, step) => sum + step.seatsCount, 0) === 500,
 assert(reveal.totalSeats === 500 && reveal.districtOrder.length === 300,
   'reveal plan totalSeats/districtOrder mismatch');
 
+// ---- Presidential election: single-round national plurality ----
+assert(supportsPresidentialCampaign('MEXICO'), 'Mexico should offer the presidential campaign type');
+assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should use plurality');
+assert(presidentialSystemLabel('MEXICO') === 'Single-round national vote · plurality',
+  'Mexico presidential label should be single-round plurality, got ' + presidentialSystemLabel('MEXICO'));
+assert(presidentialCampaignSummary('MEXICO').includes('Single-round')
+  && !presidentialCampaignSummary('MEXICO').includes('Two-round'),
+  'Mexico presidential summary should describe single-round voting');
+assert(presidentialCampaignCardDescription('MEXICO').includes('single nationwide vote')
+  && !presidentialCampaignCardDescription('MEXICO').includes('two-round'),
+  'Mexico presidential card should describe one nationwide vote');
+assert(presidentialCampaignExplainer('MEXICO').includes('no runoff')
+  && !presidentialCampaignExplainer('MEXICO').includes('two-round'),
+  'Mexico presidential explainer should state there is no runoff');
+assert(config.presidentialUnit === 'nation', 'Mexico presidential units must be keyed by state (nation)');
+assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
+  'Mexico presidential unit labels must be state/states');
+
+const presWeights = presidentialRegionWeights('MEXICO');
+assert(presWeights, 'Mexico presidential state weights should resolve');
+const presStateKeys = Object.keys(presWeights).sort();
+assert(presStateKeys.length === 32 && Object.keys(STATE_COUNTS).every(state => presStateKeys.includes(state)),
+  'Mexico presidential weights should cover all 32 states');
+const presWeightSum = presStateKeys.reduce((sum, state) => sum + presWeights[state], 0);
+assert(Math.abs(presWeightSum - 1) < 1e-9, 'Mexico presidential weights should sum to 1, got ' + presWeightSum);
+
+const presParties = ['MORENA', 'Broad Front for Mexico', "Citizens' Movement", 'Labor Front'];
+const presRows = [
+  { candidateId: 1, party: presParties[0], leader: 'Ana Ruiz', colour: '#9e5353', isPlayer: true, votes: 4600000, percentage: 36 },
+  { candidateId: 2, party: presParties[1], leader: 'Luis Vega', colour: '#2563eb', isPlayer: false, votes: 4350000, percentage: 34 },
+  { candidateId: 3, party: presParties[2], leader: 'Marta Sol', colour: '#ea580c', isPlayer: false, votes: 2550000, percentage: 20 },
+  { candidateId: 4, party: presParties[3], leader: 'Jorge Nava', colour: '#16a34a', isPlayer: false, votes: 1300000, percentage: 10 },
+];
+const presPollResults = presRows.map(row => ({
+  candidate: {
+    id: row.candidateId, name: row.leader, party: row.party, colour: row.colour, is_player: row.isPlayer,
+  },
+  votes: row.votes,
+  percentage: row.percentage,
+}));
+const presBlocSupport = [
+  [34, 24, 25, 17],
+  [22, 48, 20, 10],
+  [28, 34, 26, 12],
+  [36, 26, 18, 20],
+  [46, 18, 14, 22],
+];
+const presBlocStats = (countriesData.MEXICO.blocs ?? []).map((bloc, index) => ({
+  blocId: bloc.id,
+  blocName: bloc.id,
+  week: 1,
+  weight: bloc.weight,
+  size: 1000,
+  percentages: Object.fromEntries(presParties.map((party, partyIndex) => [
+    party,
+    presBlocSupport[index % presBlocSupport.length][partyIndex],
+  ])),
+  leadingParty: presParties[0],
+  leadingPercentage: 34,
+  turnout: 0.9,
+  expectedVoters: 1000,
+  actualVoters: 900,
+  electorate: 1000,
+}));
+assert(presBlocStats.length === 5, 'Mexico presidential fixture should use the five country blocs');
+
+const presProjection = projectPresidentialRegions('MEXICO', presBlocStats, presRows);
+assert(presProjection, 'Mexico presidential projection should resolve');
+const presStates = Object.keys(presProjection.leaders).sort();
+assert(presStates.length === 32 && Object.keys(STATE_COUNTS).every(state => presStates.includes(state)),
+  'Mexico presidential projection should have all 32 state units, got ' + presStates.length);
+const presProfiles = new Set(presStates.map(state => Object.values(presProjection.shares[state])
+  .map(value => value.toFixed(1)).join('/')));
+assert(presProfiles.size > 1, 'Mexico state projections should vary by local bloc composition');
+assert(new Set(Object.values(presProjection.leaders)).size > 1,
+  'Mexico state projection should produce more than one state leader');
+for (const state of presStates) {
+  const shares = presProjection.shares[state];
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    'Mexico state ' + state + ' has an invalid projected share');
+  const shareSum = values.reduce((sum, value) => sum + value, 0);
+  assert(Math.abs(shareSum - 100) < 0.01,
+    'Mexico state ' + state + ' shares should sum to 100, got ' + shareSum);
+  let bestId = presRows[0].candidateId;
+  let bestValue = -Infinity;
+  for (const row of presRows) {
+    const value = shares[String(row.candidateId)] ?? 0;
+    if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+      bestValue = value;
+      bestId = row.candidateId;
+    }
+  }
+  assert(presProjection.leaders[state] === bestId,
+    'Mexico state ' + state + ' leader should match its top projected share');
+}
+for (const row of presRows) {
+  let aggregated = 0;
+  for (const state of presStates) {
+    aggregated += (presWeights[state] ?? 0) * (presProjection.shares[state]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'Mexico weighted state projection for ' + row.party + ' should match national ' + row.percentage
+      + ', got ' + aggregated.toFixed(3));
+}
+
+const presUnits = presidentialMapUnits(config, presProjection);
+assert(presUnits.length === 32, 'Mexico map should expose 32 state units, got ' + presUnits.length);
+assert(presUnits.every(unit => unit.key in STATE_COUNTS && unit.name === unit.key),
+  'Mexico map units should be the 32 states with matching labels');
+const presUnitNames = presUnits.map(unit => unit.name);
+assert(JSON.stringify(presUnitNames) === JSON.stringify([...presUnitNames].sort((a, b) => a.localeCompare(b))),
+  'Mexico map units should be sorted by state name');
+for (const district of config.districts) {
+  const key = presidentialDistrictUnitKey(district, config);
+  assert(key === district.nation && key in STATE_COUNTS,
+    'Mexico district ' + district.id + ' should route to its state');
+  assert(presidentialMapUnitKey(district, presProjection, config) === district.nation,
+    'Mexico map routing failed for ' + district.id);
+  assert(presidentialMapUnitLabel(config, district.nation) === district.nation,
+    'Mexico map label failed for ' + district.id);
+}
+
+const presPlan = buildPresidentialRevealPlan(config, presProjection);
+assert(presPlan, 'Mexico presidential Declaration Night plan should build');
+assert(presPlan.steps.length === 32 && presPlan.regionOrder.length === 32,
+  'Mexico Declaration Night should have 32 state steps, got ' + presPlan.steps.length);
+assert(new Set(presPlan.regionOrder).size === 32 && presPlan.regionOrder.every(state => state in STATE_COUNTS),
+  'Mexico Declaration Night steps should cover each of the 32 states once');
+assert(presPlan.steps.every((step, index) => index === 0 || step.atMs >= presPlan.steps[index - 1].atMs),
+  'Mexico Declaration Night state steps should be chronological');
+assert(presPlan.totalMs === presPlan.steps[31].atMs && presPlan.lastRegion === presPlan.regionOrder[31],
+  'Mexico Declaration Night total/last state mismatch');
+
+const presFinalized = finalizePresidentialElection({
+  country: 'MEXICO',
+  results: presPollResults,
+  blocStats: presBlocStats,
+  votingData: [],
+  countryData: countriesData.MEXICO,
+  candidates: presPollResults.map(row => row.candidate),
+  pollNumber: 10,
+});
+assert(presFinalized, 'Mexico presidential finalize should return a result');
+assert(presFinalized.system === 'plurality', 'Mexico result should record the plurality system');
+assert(presFinalized.runoff === false, 'Mexico plurality must not schedule a runoff');
+assert(presFinalized.secondRound === undefined, 'Mexico plurality must not include a second round');
+assert(presFinalized.finalistIds === undefined, 'Mexico plurality must not record runoff finalists');
+assert(presFinalized.firstRound.round === 1 && presFinalized.firstRound.results.length === 4,
+  'Mexico first round should retain all four candidates');
+const presFirstSorted = [...presFinalized.firstRound.results].sort((a, b) =>
+  b.percentage - a.percentage || b.votes - a.votes || a.candidateId - b.candidateId);
+assert(presFirstSorted[0].candidateId === 1 && presFinalized.winnerId === 1,
+  'Mexico winner should be the first-place candidate, got ' + presFinalized.winnerId);
+assert(presFirstSorted[0].percentage < 50 && presFirstSorted[0].percentage === 36
+  && presFirstSorted[0].votes === 4600000,
+  'Mexico winner must be elected with the most votes below 50%');
+assert(presFirstSorted[0].percentage > presFirstSorted[1].percentage,
+  'Mexico fixture winner should lead the runner-up');
+assert(presFinalized.firstRound.regions
+  && Object.keys(presFinalized.firstRound.regions.leaders).length === 32
+  && Object.keys(presFinalized.firstRound.regions.shares).length === 32,
+  'Mexico finalized first round should retain 32 state projections');
+for (const state of presStates) {
+  assert(presFinalized.firstRound.regions.leaders[state] === presProjection.leaders[state],
+    'Mexico finalized state leader differs from campaign projection for ' + state);
+  for (const row of presRows) {
+    const expected = presProjection.shares[state][String(row.candidateId)];
+    const actual = presFinalized.firstRound.regions.shares[state]?.[String(row.candidateId)];
+    assert(actual !== undefined && Math.abs(actual - expected) < 1e-9,
+      'Mexico finalized shares differ from campaign projection for ' + state + '/' + row.party);
+  }
+}
+const presCampaignRows = toPresidentialResultRows(presPollResults);
+assert(presCampaignRows.length === 4 && presCampaignRows[0].candidateId === 1,
+  'Mexico poll rows should sort by share');
+const presCampaignProjection = projectPresidentialRegions('MEXICO', presBlocStats, presCampaignRows);
+assert(JSON.stringify(presCampaignProjection) === JSON.stringify(presFinalized.firstRound.regions),
+  'Mexico campaign projection helper should match the finalized first-round breakdown');
+const presRevealState = { country: 'MEXICO', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 };
+const presReveal = presidentialRevealKey(presRevealState, presFinalized);
+assert(presReveal.startsWith('presidential|MEXICO|') && presReveal.includes('|first|'),
+  'Mexico presidential reveal key should identify a first-round plurality result');
+
+const presCandidates = [
+  candidate(1, 'MORENA', { name: 'Ana Ruiz', colour: '#9e5353', is_player: true }),
+  candidate(2, 'Broad Front for Mexico', { name: 'Luis Vega', colour: '#2563eb' }),
+  candidate(3, "Citizens' Movement", { name: 'Marta Sol', colour: '#ea580c' }),
+  candidate(4, 'Labor Front', { name: 'Jorge Nava', colour: '#16a34a' }),
+];
+const presRawSave = {
+  country: 'MEXICO',
+  phase: 'campaign',
+  totalPolls: 10,
+  currentPoll: 3,
+  countryData,
+  candidates: presCandidates,
+  playerCandidate: presCandidates[0],
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'parallel-mixed' },
+  districtResults: splitResult,
+  presidential: presFinalized,
+};
+const presNormalized = normalizeGameState(presRawSave);
+assert(presNormalized, 'valid Mexico presidential save should normalize');
+assert(presNormalized.campaignType === 'presidential', 'Mexico presidential campaign type must survive save normalization');
+assert(presNormalized.electoralSystem?.mode === 'national-pr',
+  'Mexico presidential save must force national-pr');
+assert(presNormalized.districtResults === undefined,
+  'Mexico presidential save must clear district results');
+assert(presNormalized.presidential?.system === 'plurality',
+  'Mexico presidential system must round-trip as plurality');
+assert(presNormalized.presidential?.runoff === false && presNormalized.presidential.secondRound === undefined,
+  'Mexico plurality save must round-trip without a runoff');
+assert(presNormalized.presidential?.winnerId === 1
+  && presNormalized.presidential.firstRound.results.length === 4,
+  'Mexico presidential winner and candidate rows must round-trip');
+assert(Object.keys(presNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 32,
+  'Mexico presidential save must retain 32 state leaders');
+for (const state of presStates) {
+  assert(presNormalized.presidential.firstRound.regions.leaders[state] === presProjection.leaders[state],
+    'Mexico presidential save leader mismatch for ' + state);
+  for (const row of presRows) {
+    const expected = presProjection.shares[state][String(row.candidateId)];
+    const actual = presNormalized.presidential.firstRound.regions.shares[state]?.[String(row.candidateId)];
+    assert(actual !== undefined && Math.abs(actual - expected) < 1e-9,
+      'Mexico presidential save shares mismatch for ' + state + '/' + row.party);
+  }
+}
+
 console.log('Mexico district verification');
 console.log('  300 districts · 32 states · 5 circumscriptions (61/59/60/61/59) · 300 district FPTP + 200 national-pool PR = 500 seats (251 majority)');
 console.log('  Official 2024 national fixture: threshold excludes PRD; 8-pt cap cuts Morena PR 87→75; redistribution 40/26/20/13/26 = 200');
 console.log('  Full-chamber fixtures: 300-seat cap, 8-pt cap with nonzero PR, below-3% party, zero votes; small geographic fixture 2-1-2 + 1-2-0');
 console.log('  Saved 500-seat round-trip, rejection of 465/missing/tampered groups, 5 circumscription regions, 32 states, 305-step reveal passed.');
-console.log('Assertions passed: current-law 500-seat mixed Chamber, INE geometry upright, blocs, national PR caps/threshold, save/Atlas plumbing.');
+console.log('  Presidential: plurality system, 32-state routing/projection, 32-step reveal, <50% winner elected without runoff, save round-trip');
+console.log('Assertions passed: current-law 500-seat mixed Chamber, INE geometry upright, blocs, national PR caps/threshold, save/Atlas plumbing, Mexico presidential plurality.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mexico-districts-'));

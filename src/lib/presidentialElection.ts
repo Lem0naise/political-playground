@@ -17,7 +17,7 @@ import { cloneCandidate, conductPoll } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'MEXICO'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',

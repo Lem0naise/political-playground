@@ -266,6 +266,8 @@ def main() -> None:
             'maxTotalSeats': 300,
             'maxOverrepresentationPoints': 8,
         },
+        'presidentialUnit': 'nation',
+        'presidentialUnitLabels': {'one': 'state', 'many': 'states'},
         'source': SOURCE,
         'districts': districts,
         'groups': groups,

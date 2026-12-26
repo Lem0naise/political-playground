@@ -20,6 +20,7 @@ import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import {
   presidentialSystemForCountry,
+  presidentialSystemLabel,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type { AtlasColorMode } from '@/lib/resultsAtlas';
@@ -228,7 +229,7 @@ export default function CampaignView() {
                   <strong>
                     {presidentialSystemForCountry(state.country) === 'electoral-college'
                       ? `Electoral College · ${usElectoralInfo.majority} to win`
-                      : 'Two-round national vote'}
+                      : presidentialSystemLabel(state.country)}
                   </strong>
                   <span className="desk-status-party">· {state.pollResults.length} candidates</span>
                 </span>
