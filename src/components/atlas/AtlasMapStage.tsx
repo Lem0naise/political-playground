@@ -149,12 +149,17 @@ function buildTooltipContent(
     const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
     const localLeader = leader ?? winner;
     const localShare = localLeader ? unit.shares[localLeader.key] ?? 0 : 0;
-    const raceClause = winner
-      ? model.isFptp
-        ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
-        : model.nationalList
-          ? `${winner.short} leads local vote`
-          : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+    const closeRace = winner
+      ? model.isBlockVote && unit.winnerSeats > 1
+        ? `${winner.short} ${isProjected ? 'leads for' : 'won'} ${unit.winnerSeats} seats`
+        : model.isFptp
+          ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
+          : model.nationalList
+            ? `${winner.short} leads local vote`
+            : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+      : '';
+    const blockClause = model.isBlockVote && winner
+      ? ` · ${winner.short} ${isProjected ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}`
       : '';
     if (mode === 'share' && partyKey) {
       const p = partyMap.get(partyKey);
@@ -164,7 +169,7 @@ function buildTooltipContent(
       }
       return {
         title: unit.name,
-        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${raceClause ? ` · ${raceClause}` : ''}`,
+        sub: `${p?.short ?? 'Party'} ${val.toFixed(1)}% first-choice${closeRace ? ` · ${closeRace}` : ''}`,
       };
     }
     if (mode === 'lead') {
@@ -178,7 +183,7 @@ function buildTooltipContent(
     return {
       title: unit.name,
       sub: model.isFptp
-        ? `${localLeader?.short ?? ''} ${localShare.toFixed(1)}%${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''}`
+        ? `${localLeader?.short ?? ''} ${localShare.toFixed(1)}%${blockClause}${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''}`
         : model.nationalList
           ? `${localLeader?.short ?? ''} ${localShare.toFixed(1)}% local vote · nationwide seat allocation`
           : `${localLeader?.short ?? '—'} ${localShare.toFixed(1)}% local vote${winner ? ` · ${winner.short} leads ${unit.groupName ?? 'region'} seats` : ''}`,
@@ -306,6 +311,7 @@ export default function AtlasMapStage({
       : []),
     [model.districts, highlightPartyKey],
   );
+  const highlightSeats = highlightDistricts.reduce((sum, district) => sum + (district.winnerSeats || 1), 0);
   const highlightOverlayD = useMemo(
     () => highlightDistricts.map(d => d.path).join(' '),
     [highlightDistricts],
@@ -822,7 +828,10 @@ export default function AtlasMapStage({
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
         setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
       } else {
-        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
+        const blockSeats = model.isBlockVote && winner && unit.winnerSeats > 0
+          ? ` ${winner.party} ${effectiveTense === 'projected' ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}.`
+          : '';
+        setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent, ${leadClause}.${blockSeats}`);
       }
     } else {
       const leader = unit.seatLeaderId ? model.partyMap.get(unit.seatLeaderId) : undefined;
@@ -1202,7 +1211,7 @@ export default function AtlasMapStage({
             {highlightParty.short}
             {highlightParty.isPlayer ? ' · You' : ''}
             {model.isFptp
-              ? `: ${highlightDistricts.length} ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
+              ? `: ${highlightSeats} ${highlightSeats === 1 ? 'seat' : 'seats'} highlighted`
               : model.nationalList
                 ? `: led the local vote in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`
                 : `: leads seats in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`}

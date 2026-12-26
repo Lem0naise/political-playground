@@ -1,4 +1,4 @@
-export type ElectionMode = 'national-pr' | 'district-fptp' | 'district-pr';
+export type ElectionMode = 'national-pr' | 'district-fptp' | 'district-pr' | 'district-block';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 
@@ -8,6 +8,10 @@ export interface DistrictDefinition {
   weight: number;
   nation?: string;
   region?: string;
+  /** Seat label for winner-take-all divisions, e.g. SMC or 4-member GRC. */
+  kind?: string;
+  /** Winner-take-all seats awarded to the district winner in district-block mode. Defaults to 1. */
+  seats?: number;
   /** Local share of each country bloc. Shares for a district sum to 1. */
   blocs: Record<string, number>;
   path: string;
@@ -74,7 +78,9 @@ export interface DistrictResult {
   squeezed: number[];
   /** Top two candidates when the race is close enough to be a squeeze race. */
   race: number[];
+  /** Winning party/candidate. In district-block a single winner takes every seat in the district. */
   winners: number[];
+  /** Seats awarded. In district-block, the winning candidate receives district.seats (default 1). */
   seats: Record<string, number>;
 }
 

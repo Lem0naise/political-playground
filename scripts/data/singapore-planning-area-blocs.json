@@ -1,0 +1,552 @@
+{
+ "Ang Mo Kio": {
+  "weight": 160,
+  "blocs": {
+   "pap_establishment": 0.4249,
+   "pragmatic_opposition": 0.2965,
+   "heartland_conservatives": 0.1808,
+   "liberal_intelligentsia": 0.0575,
+   "nationalist_populists": 0.0403
+  }
+ },
+ "Bedok": {
+  "weight": 220,
+  "blocs": {
+   "pap_establishment": 0.4725,
+   "pragmatic_opposition": 0.251,
+   "heartland_conservatives": 0.1846,
+   "liberal_intelligentsia": 0.082,
+   "nationalist_populists": 0.0099
+  }
+ },
+ "Bishan": {
+  "weight": 90,
+  "blocs": {
+   "pap_establishment": 0.3847,
+   "pragmatic_opposition": 0.1972,
+   "heartland_conservatives": 0.1396,
+   "liberal_intelligentsia": 0.2165,
+   "nationalist_populists": 0.062
+  }
+ },
+ "Boon Lay": {
+  "weight": 40,
+  "blocs": {
+   "pap_establishment": 0.3965,
+   "pragmatic_opposition": 0.3444,
+   "heartland_conservatives": 0.1634,
+   "liberal_intelligentsia": 0.0557,
+   "nationalist_populists": 0.04
+  }
+ },
+ "Bukit Batok": {
+  "weight": 160,
+  "blocs": {
+   "pragmatic_opposition": 0.33,
+   "pap_establishment": 0.39,
+   "heartland_conservatives": 0.15,
+   "liberal_intelligentsia": 0.09,
+   "nationalist_populists": 0.04
+  }
+ },
+ "Bukit Merah": {
+  "weight": 150,
+  "blocs": {
+   "pap_establishment": 0.3111,
+   "pragmatic_opposition": 0.33,
+   "heartland_conservatives": 0.0972,
+   "liberal_intelligentsia": 0.1683,
+   "nationalist_populists": 0.0934
+  }
+ },
+ "Bukit Panjang": {
+  "weight": 140,
+  "blocs": {
+   "pap_establishment": 0.4671,
+   "pragmatic_opposition": 0.1732,
+   "heartland_conservatives": 0.211,
+   "liberal_intelligentsia": 0.0818,
+   "nationalist_populists": 0.0669
+  }
+ },
+ "Bukit Timah": {
+  "weight": 70,
+  "blocs": {
+   "liberal_intelligentsia": 0.28,
+   "pap_establishment": 0.36,
+   "pragmatic_opposition": 0.22,
+   "heartland_conservatives": 0.08,
+   "nationalist_populists": 0.06
+  }
+ },
+ "Central Water Catchment": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.507,
+   "pragmatic_opposition": 0.2322,
+   "heartland_conservatives": 0.2048,
+   "liberal_intelligentsia": 0.046,
+   "nationalist_populists": 0.01
+  }
+ },
+ "Changi": {
+  "weight": 40,
+  "blocs": {
+   "pap_establishment": 0.4708,
+   "pragmatic_opposition": 0.2373,
+   "heartland_conservatives": 0.1833,
+   "liberal_intelligentsia": 0.0383,
+   "nationalist_populists": 0.0703
+  }
+ },
+ "Changi Bay": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.453,
+   "pragmatic_opposition": 0.266,
+   "heartland_conservatives": 0.1983,
+   "liberal_intelligentsia": 0.0728,
+   "nationalist_populists": 0.01
+  }
+ },
+ "Choa Chu Kang": {
+  "weight": 190,
+  "blocs": {
+   "pap_establishment": 0.4955,
+   "pragmatic_opposition": 0.1936,
+   "heartland_conservatives": 0.1808,
+   "liberal_intelligentsia": 0.0848,
+   "nationalist_populists": 0.0452
+  }
+ },
+ "Clementi": {
+  "weight": 90,
+  "blocs": {
+   "pap_establishment": 0.4171,
+   "pragmatic_opposition": 0.3419,
+   "heartland_conservatives": 0.1488,
+   "liberal_intelligentsia": 0.0464,
+   "nationalist_populists": 0.0459
+  }
+ },
+ "Downtown Core": {
+  "weight": 30,
+  "blocs": {
+   "liberal_intelligentsia": 0.3,
+   "pap_establishment": 0.34,
+   "pragmatic_opposition": 0.24,
+   "heartland_conservatives": 0.05,
+   "nationalist_populists": 0.07
+  }
+ },
+ "Geylang": {
+  "weight": 130,
+  "blocs": {
+   "pragmatic_opposition": 0.36,
+   "pap_establishment": 0.38,
+   "heartland_conservatives": 0.16,
+   "liberal_intelligentsia": 0.07,
+   "nationalist_populists": 0.03
+  }
+ },
+ "Hougang": {
+  "weight": 220,
+  "blocs": {
+   "pragmatic_opposition": 0.45,
+   "pap_establishment": 0.32,
+   "heartland_conservatives": 0.13,
+   "liberal_intelligentsia": 0.07,
+   "nationalist_populists": 0.03
+  }
+ },
+ "Jurong East": {
+  "weight": 100,
+  "blocs": {
+   "pap_establishment": 0.4252,
+   "pragmatic_opposition": 0.3387,
+   "heartland_conservatives": 0.1341,
+   "liberal_intelligentsia": 0.0726,
+   "nationalist_populists": 0.0293
+  }
+ },
+ "Jurong West": {
+  "weight": 250,
+  "blocs": {
+   "pragmatic_opposition": 0.33,
+   "pap_establishment": 0.38,
+   "heartland_conservatives": 0.17,
+   "liberal_intelligentsia": 0.08,
+   "nationalist_populists": 0.04
+  }
+ },
+ "Kallang": {
+  "weight": 100,
+  "blocs": {
+   "pap_establishment": 0.3444,
+   "pragmatic_opposition": 0.3186,
+   "heartland_conservatives": 0.0966,
+   "liberal_intelligentsia": 0.1547,
+   "nationalist_populists": 0.0858
+  }
+ },
+ "Lim Chu Kang": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.471,
+   "pragmatic_opposition": 0.2326,
+   "heartland_conservatives": 0.2125,
+   "liberal_intelligentsia": 0.0502,
+   "nationalist_populists": 0.0337
+  }
+ },
+ "Mandai": {
+  "weight": 20,
+  "blocs": {
+   "pap_establishment": 0.5047,
+   "pragmatic_opposition": 0.2122,
+   "heartland_conservatives": 0.213,
+   "liberal_intelligentsia": 0.0246,
+   "nationalist_populists": 0.0455
+  }
+ },
+ "Marina East": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.3768,
+   "pragmatic_opposition": 0.253,
+   "heartland_conservatives": 0.1558,
+   "liberal_intelligentsia": 0.1749,
+   "nationalist_populists": 0.0396
+  }
+ },
+ "Marina South": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.395,
+   "pragmatic_opposition": 0.2258,
+   "heartland_conservatives": 0.1423,
+   "liberal_intelligentsia": 0.1743,
+   "nationalist_populists": 0.0625
+  }
+ },
+ "Marine Parade": {
+  "weight": 60,
+  "blocs": {
+   "pap_establishment": 0.3176,
+   "pragmatic_opposition": 0.3114,
+   "heartland_conservatives": 0.1094,
+   "liberal_intelligentsia": 0.1927,
+   "nationalist_populists": 0.0689
+  }
+ },
+ "Museum": {
+  "weight": 10,
+  "blocs": {
+   "pap_establishment": 0.3062,
+   "pragmatic_opposition": 0.224,
+   "heartland_conservatives": 0.0438,
+   "liberal_intelligentsia": 0.3413,
+   "nationalist_populists": 0.0847
+  }
+ },
+ "Newton": {
+  "weight": 30,
+  "blocs": {
+   "pap_establishment": 0.3289,
+   "pragmatic_opposition": 0.2052,
+   "heartland_conservatives": 0.0316,
+   "liberal_intelligentsia": 0.3178,
+   "nationalist_populists": 0.1165
+  }
+ },
+ "North-Eastern Islands": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.4327,
+   "pragmatic_opposition": 0.3137,
+   "heartland_conservatives": 0.1631,
+   "liberal_intelligentsia": 0.0807,
+   "nationalist_populists": 0.0098
+  }
+ },
+ "Novena": {
+  "weight": 60,
+  "blocs": {
+   "pap_establishment": 0.3008,
+   "pragmatic_opposition": 0.192,
+   "heartland_conservatives": 0.0783,
+   "liberal_intelligentsia": 0.3476,
+   "nationalist_populists": 0.0814
+  }
+ },
+ "Orchard": {
+  "weight": 20,
+  "blocs": {
+   "liberal_intelligentsia": 0.32,
+   "pap_establishment": 0.32,
+   "pragmatic_opposition": 0.22,
+   "heartland_conservatives": 0.06,
+   "nationalist_populists": 0.08
+  }
+ },
+ "Outram": {
+  "weight": 40,
+  "blocs": {
+   "pap_establishment": 0.3166,
+   "pragmatic_opposition": 0.3367,
+   "heartland_conservatives": 0.1053,
+   "liberal_intelligentsia": 0.1698,
+   "nationalist_populists": 0.0716
+  }
+ },
+ "Pasir Ris": {
+  "weight": 130,
+  "blocs": {
+   "pap_establishment": 0.4863,
+   "pragmatic_opposition": 0.2354,
+   "heartland_conservatives": 0.1923,
+   "liberal_intelligentsia": 0.0761,
+   "nationalist_populists": 0.01
+  }
+ },
+ "Paya Lebar": {
+  "weight": 50,
+  "blocs": {
+   "pap_establishment": 0.4084,
+   "pragmatic_opposition": 0.3597,
+   "heartland_conservatives": 0.1613,
+   "liberal_intelligentsia": 0.0338,
+   "nationalist_populists": 0.0368
+  }
+ },
+ "Pioneer": {
+  "weight": 100,
+  "blocs": {
+   "pap_establishment": 0.473,
+   "pragmatic_opposition": 0.1876,
+   "heartland_conservatives": 0.1914,
+   "liberal_intelligentsia": 0.035,
+   "nationalist_populists": 0.113
+  }
+ },
+ "Punggol": {
+  "weight": 190,
+  "blocs": {
+   "pap_establishment": 0.4438,
+   "pragmatic_opposition": 0.308,
+   "heartland_conservatives": 0.1772,
+   "liberal_intelligentsia": 0.0426,
+   "nationalist_populists": 0.0285
+  }
+ },
+ "Queenstown": {
+  "weight": 100,
+  "blocs": {
+   "pap_establishment": 0.3282,
+   "pragmatic_opposition": 0.3238,
+   "heartland_conservatives": 0.1056,
+   "liberal_intelligentsia": 0.1804,
+   "nationalist_populists": 0.062
+  }
+ },
+ "River Valley": {
+  "weight": 20,
+  "blocs": {
+   "pap_establishment": 0.3286,
+   "pragmatic_opposition": 0.2033,
+   "heartland_conservatives": 0.0379,
+   "liberal_intelligentsia": 0.3489,
+   "nationalist_populists": 0.0812
+  }
+ },
+ "Rochor": {
+  "weight": 40,
+  "blocs": {
+   "pap_establishment": 0.3104,
+   "pragmatic_opposition": 0.3533,
+   "heartland_conservatives": 0.1163,
+   "liberal_intelligentsia": 0.1476,
+   "nationalist_populists": 0.0725
+  }
+ },
+ "Seletar": {
+  "weight": 30,
+  "blocs": {
+   "pap_establishment": 0.4339,
+   "pragmatic_opposition": 0.3255,
+   "heartland_conservatives": 0.1478,
+   "liberal_intelligentsia": 0.0754,
+   "nationalist_populists": 0.0174
+  }
+ },
+ "Sembawang": {
+  "weight": 120,
+  "blocs": {
+   "pap_establishment": 0.4703,
+   "pragmatic_opposition": 0.2131,
+   "heartland_conservatives": 0.2215,
+   "liberal_intelligentsia": 0.0757,
+   "nationalist_populists": 0.0195
+  }
+ },
+ "Sengkang": {
+  "weight": 240,
+  "blocs": {
+   "pragmatic_opposition": 0.42,
+   "pap_establishment": 0.35,
+   "heartland_conservatives": 0.11,
+   "liberal_intelligentsia": 0.09,
+   "nationalist_populists": 0.03
+  }
+ },
+ "Serangoon": {
+  "weight": 130,
+  "blocs": {
+   "pap_establishment": 0.3992,
+   "pragmatic_opposition": 0.4036,
+   "heartland_conservatives": 0.1051,
+   "liberal_intelligentsia": 0.0344,
+   "nationalist_populists": 0.0578
+  }
+ },
+ "Simpang": {
+  "weight": 50,
+  "blocs": {
+   "pap_establishment": 0.4909,
+   "pragmatic_opposition": 0.2296,
+   "heartland_conservatives": 0.2113,
+   "liberal_intelligentsia": 0.0584,
+   "nationalist_populists": 0.0099
+  }
+ },
+ "Singapore River": {
+  "weight": 10,
+  "blocs": {
+   "pap_establishment": 0.3847,
+   "pragmatic_opposition": 0.2659,
+   "heartland_conservatives": 0.1216,
+   "liberal_intelligentsia": 0.1706,
+   "nationalist_populists": 0.0572
+  }
+ },
+ "Southern Islands": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.3612,
+   "pragmatic_opposition": 0.2269,
+   "heartland_conservatives": 0.1723,
+   "liberal_intelligentsia": 0.1892,
+   "nationalist_populists": 0.0504
+  }
+ },
+ "Straits View": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.3985,
+   "pragmatic_opposition": 0.2324,
+   "heartland_conservatives": 0.1347,
+   "liberal_intelligentsia": 0.1677,
+   "nationalist_populists": 0.0667
+  }
+ },
+ "Sungei Kadut": {
+  "weight": 10,
+  "blocs": {
+   "pap_establishment": 0.4644,
+   "pragmatic_opposition": 0.2141,
+   "heartland_conservatives": 0.2072,
+   "liberal_intelligentsia": 0.0232,
+   "nationalist_populists": 0.091
+  }
+ },
+ "Tampines": {
+  "weight": 230,
+  "blocs": {
+   "pap_establishment": 0.4907,
+   "pragmatic_opposition": 0.2474,
+   "heartland_conservatives": 0.2141,
+   "liberal_intelligentsia": 0.0378,
+   "nationalist_populists": 0.01
+  }
+ },
+ "Tanglin": {
+  "weight": 30,
+  "blocs": {
+   "liberal_intelligentsia": 0.34,
+   "pap_establishment": 0.3,
+   "pragmatic_opposition": 0.22,
+   "heartland_conservatives": 0.06,
+   "nationalist_populists": 0.08
+  }
+ },
+ "Tengah": {
+  "weight": 70,
+  "blocs": {
+   "pap_establishment": 0.4459,
+   "pragmatic_opposition": 0.2754,
+   "heartland_conservatives": 0.1972,
+   "liberal_intelligentsia": 0.0235,
+   "nationalist_populists": 0.058
+  }
+ },
+ "Toa Payoh": {
+  "weight": 120,
+  "blocs": {
+   "pap_establishment": 0.3437,
+   "pragmatic_opposition": 0.3104,
+   "heartland_conservatives": 0.0948,
+   "liberal_intelligentsia": 0.1663,
+   "nationalist_populists": 0.0849
+  }
+ },
+ "Tuas": {
+  "weight": 30,
+  "blocs": {
+   "pap_establishment": 0.4451,
+   "pragmatic_opposition": 0.2348,
+   "heartland_conservatives": 0.1795,
+   "liberal_intelligentsia": 0.0339,
+   "nationalist_populists": 0.1068
+  }
+ },
+ "Western Islands": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.4881,
+   "pragmatic_opposition": 0.2159,
+   "heartland_conservatives": 0.1887,
+   "liberal_intelligentsia": 0.0533,
+   "nationalist_populists": 0.0539
+  }
+ },
+ "Western Water Catchment": {
+  "weight": 2,
+  "blocs": {
+   "pap_establishment": 0.4581,
+   "pragmatic_opposition": 0.228,
+   "heartland_conservatives": 0.2039,
+   "liberal_intelligentsia": 0.0722,
+   "nationalist_populists": 0.0378
+  }
+ },
+ "Woodlands": {
+  "weight": 250,
+  "blocs": {
+   "pap_establishment": 0.4956,
+   "pragmatic_opposition": 0.1967,
+   "heartland_conservatives": 0.2119,
+   "liberal_intelligentsia": 0.0428,
+   "nationalist_populists": 0.053
+  }
+ },
+ "Yishun": {
+  "weight": 220,
+  "blocs": {
+   "pap_establishment": 0.5219,
+   "pragmatic_opposition": 0.1949,
+   "heartland_conservatives": 0.2195,
+   "liberal_intelligentsia": 0.0415,
+   "nationalist_populists": 0.0222
+  }
+ }
+}

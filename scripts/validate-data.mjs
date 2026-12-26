@@ -126,7 +126,7 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
   }
 }
 
-const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr'];
+const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr', 'district-block'];
 
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
@@ -165,6 +165,9 @@ if (districts?.countries) {
         }
         if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
           errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
+        }
+        if (seenModes.has('district-block') && !(Array.isArray(config.districts) && config.districts.length)) {
+          errors.push(`districts.json: ${countryName} offers district-block with no districts`);
         }
       }
     }
@@ -219,10 +222,13 @@ if (districts?.countries) {
       if (typeof district.weight !== 'number' || !Number.isFinite(district.weight) || district.weight <= 0) errors.push(`districts.json: ${countryName}/${district.id} has invalid weight`);
       if (typeof district.path !== 'string' || !district.path.startsWith('M')) errors.push(`districts.json: ${countryName}/${district.id} has invalid path`);
       if (!Array.isArray(district.label) || district.label.length !== 2) errors.push(`districts.json: ${countryName}/${district.id} has invalid label`);
-      for (const field of ['nation', 'region']) {
+      for (const field of ['nation', 'region', 'kind']) {
         if (district[field] !== undefined && (typeof district[field] !== 'string' || !district[field].trim())) {
           errors.push(`districts.json: ${countryName}/${district.id} has invalid ${field}`);
         }
+      }
+      if (district.seats !== undefined && (!Number.isInteger(district.seats) || district.seats < 1)) {
+        errors.push(`districts.json: ${countryName}/${district.id} has invalid seats`);
       }
       const blocs = district.blocs ?? {};
       const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);

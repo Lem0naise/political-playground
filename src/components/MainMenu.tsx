@@ -318,7 +318,7 @@ export default function MainMenu({
                         title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
                         compact
                         details={Object.fromEntries(districts.districts.map(district => [district.id,
-                          `top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                          `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
                             .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
                       />
                     </div>

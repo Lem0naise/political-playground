@@ -13,8 +13,8 @@ import { captureBlocAnchors, reviewBlocMembership, summarizeBlocMemberValues, su
 import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, getCountryDistricts, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats } from '@/lib/electoralSystems';
+import { availableElectionModes, districtSeatsAtStake, getCountryDistricts, sanitizePartyScope } from '@/lib/districts';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.3';
@@ -282,12 +282,17 @@ function numericArray(raw: unknown): number[] | undefined {
 }
 
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
-    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr')) return undefined;
+    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr' && raw.mode !== 'district-block')) return undefined;
     if (!availableElectionModes(country).includes(raw.mode)) return undefined;
     const config = getCountryDistricts(country);
     if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
     const seatsByParty = numericRecord(raw.seatsByParty);
     if (!seatsByParty || !Number.isSafeInteger(raw.totalSeats) || (raw.totalSeats as number) <= 0) return undefined;
+    const isBlock = raw.mode === 'district-block';
+    const isWinnerTakeAll = raw.mode === 'district-fptp' || isBlock;
+    const expectedWinnerTakeAllSeats = isBlock
+        ? config.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0)
+        : config.districts.length;
 
     const districtEntries = new Map<string, Record<string, unknown>>();
     for (const entry of raw.districts) {
@@ -307,6 +312,11 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         const race = numericArray(entry.race);
         const rawVotes = entry.rawVotes === undefined ? undefined : numericRecord(entry.rawVotes);
         if (!votes || !seats || !winners || !squeezed || !race || (entry.rawVotes !== undefined && !rawVotes)) return undefined;
+        if (isBlock) {
+            const districtSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            const stake = districtSeatsAtStake(definition);
+            if (districtSeatTotal !== 0 && districtSeatTotal !== stake) return undefined;
+        }
         districts.push({
             districtId: definition.id,
             votes,
@@ -318,12 +328,12 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         });
     }
 
-    const expectedGroupSeats = raw.mode === 'district-fptp'
+    const expectedGroupSeats = isWinnerTakeAll
         ? 0
         : config.groups.reduce((sum, group) => sum + group.seats, 0);
-    if (raw.mode === 'district-fptp') {
+    if (isWinnerTakeAll) {
         if (raw.groups.length !== 0) return undefined;
-        if (raw.totalSeats !== config.districts.length) return undefined;
+        if (raw.totalSeats !== expectedWinnerTakeAllSeats) return undefined;
     } else {
         // Older Israel saves stored one group per district before the Knesset
         // became a single nationwide list. Rebuild that election under the
@@ -399,7 +409,9 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
 }
 
 function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
-    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') || !isRecord(raw.seatsByParty)) {
+    if (!isRecord(raw)
+        || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr' && raw.mode !== 'district-block')
+        || !isRecord(raw.seatsByParty)) {
         return undefined;
     }
     const seatsByParty: Record<string, number> = {};
@@ -425,7 +437,8 @@ function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
 
 function normalizeSittingParliament(raw: unknown): SittingParliament | undefined {
     if (!isRecord(raw) || !isRecord(raw.seatsByParty)) return undefined;
-    if (raw.mode !== 'national-pr' && raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') return undefined;
+    if (raw.mode !== 'national-pr' && raw.mode !== 'district-fptp'
+        && raw.mode !== 'district-pr' && raw.mode !== 'district-block') return undefined;
     const seatsByParty: Record<string, number> = {};
     for (const [party, seats] of Object.entries(raw.seatsByParty)) {
         if (typeof party !== 'string' || !party || typeof seats !== 'number' || !Number.isFinite(seats) || seats < 0) continue;

@@ -146,12 +146,13 @@ function cleanSeats(raw: Record<string, number>): { seats: Record<string, number
 
 function fpEntity(district: AtlasDistrictUnit): RevealEntity | null {
   if (!district.hasResult || !district.winnerId) return null;
-  const seats = { [district.winnerId]: 1 };
+  const seatsCount = district.winnerSeats > 0 ? district.winnerSeats : 1;
+  const seats = { [district.winnerId]: seatsCount };
   return {
     id: district.id,
     districtIds: [district.id],
     seats,
-    seatsCount: 1,
+    seatsCount,
     lead: district.lead,
     weight: district.weight,
     name: district.name,
@@ -194,9 +195,10 @@ function prDistrictEntity(district: AtlasDistrictUnit): RevealEntity | null {
 /**
  * Build the Declaration Night reveal order from final results.
  *
- * FPTP declares individual districts, widest margin first. District-PR
- * declares whole groups/regions as one wave so seats are never attributed to
- * planning areas as if they were separate FPTP constituencies.
+ * FPTP and winner-take-all block divisions declare individual districts,
+ * widest margin first; a multi-member division awards all its seats together.
+ * District-PR declares whole groups/regions as one wave so seats are never
+ * attributed to districts as if they were separate FPTP constituencies.
  */
 export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null {
   if (model.nationalList) {

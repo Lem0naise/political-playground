@@ -141,6 +141,7 @@ function AtlasTabsContent({
       if (u.level === 'district') {
         if (u.region && normalizeText(u.region).includes(q)) return true;
         if (u.nation && normalizeText(u.nation).includes(q)) return true;
+        if (u.kind && normalizeText(u.kind).includes(q)) return true;
         const w = u.winnerId ? model.partyMap.get(u.winnerId) : undefined;
         if (w && normalizeText(w.party).includes(q)) return true;
       }
@@ -811,7 +812,11 @@ function AtlasTabsContent({
                     : '';
                   meta = [seatClause, localClause].filter(Boolean).join(' · ');
                 } else {
-                  meta = `${winner?.short ?? '—'} ${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+                  const seatClause = model.isBlockVote && winner && unit.winnerSeats > 0
+                    ? `${winner.short} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'} · `
+                    : `${winner?.short ?? '—'} `;
+                  const placeMeta = [unit.kind, unit.region].filter(Boolean).join(' · ');
+                  meta = `${seatClause}${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${placeMeta ? ` · ${placeMeta}` : ''}`;
                 }
                 return (
                   <button
