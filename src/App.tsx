@@ -130,6 +130,15 @@ function SiteFooter() {
           Join Discord
         </a>
         <a
+          href="https://ko-fi.com/indigonolan"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="site-footer-link"
+        >
+          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10h12v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-5Z"></path><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"></path><path d="M10 16.2s-2.3-1.35-2.3-2.75a1.3 1.3 0 0 1 2.3-.85 1.3 1.3 0 0 1 2.3.85c0 1.4-2.3 2.75-2.3 2.75Z"></path></svg>
+          Support on Ko-fi
+        </a>
+        <a
           href="https://github.com/Lem0naise/political-playground/"
           target="_blank"
           rel="noopener noreferrer"
