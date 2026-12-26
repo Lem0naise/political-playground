@@ -2,7 +2,7 @@
 
 This folder documents where the bundled district maps in [`src/data/districts.json`](../../src/data/districts.json) come from and how source data was turned into the SVG maps the game draws at runtime. The maps are bundled by Vite and never fetched while playing.
 
-Seven district countries have entries in `src/data/districts.json`: the United Kingdom, France, the Netherlands, the United States, Belgium, Singapore and Israel.
+Eight district countries have entries in `src/data/districts.json`: the United Kingdom, France, the Netherlands, the United States, Belgium, Singapore, Israel and Japan.
 
 Detailed country write-ups:
 
@@ -12,6 +12,7 @@ Detailed country write-ups:
 - [USA multiparty House and Senate](usa.md) — 50 states and Alaska/Hawaii insets with two modes: 435 House seats under 2020 Census apportionment by Sainte-Laguë state delegations, or 50 Senate seats by state first-past-the-post.
 - [Belgium district map](belgium.md) — 11 provinces/Brussels built from geoBoundaries `ADM2` with curated weights, blocs and 150 PR seats.
 - [Singapore district map](singapore.md) — 55 planning areas from geoBoundaries `ADM2`, grouped into five `ADM1` regions with a 93-seat PR allocation and distinct per-area local profiles.
+- [Japan House of Representatives map](japan.md) — 289 official 2022-revision single-member districts plus 11 statutory PR blocks (176 block seats) for a 465-seat parallel mixed-member system; 2020 Census population weights and curated bloc profiles. Documents the December 2026 enacted reform (434 seats from 2027) not yet in force.
 
 Israel also has an entry in `src/data/districts.json` built by the same script as Belgium and Singapore (geoBoundaries `ISR/ADM2`, 15 districts, curated profiles, 120 PR seats); it does not yet have a separate write-up here.
 
@@ -27,7 +28,7 @@ Israel also has an entry in `src/data/districts.json` built by the same script a
 | `mapKind` / licence recorded in data | `official` / Open Government Licence v3.0 | `official` / Licence Ouverte v2.0 (Etalab) | `admin` / CC BY 4.0 (CBS, Kadaster); province geometry CC0 | `admin` / Public Domain (U.S. Census Bureau) |
 | Specific verify script | `scripts/verify-uk-districts.mjs` | `scripts/verify-france-districts.mjs` | `scripts/verify-netherlands-districts.mjs` | `scripts/verify-usa-districts.mjs` |
 
-Belgium, Israel and Singapore also use geoBoundaries `ADM2` with curated profiles; Singapore groups its 55 planning areas into five regions with 93 PR seats. England/Wales/Scotland/Northern Ireland carry `nation` and `region` on UK districts; France carries `nation` and `region`; the Netherlands and USA carry no sub-district aggregation levels in Atlas.
+Belgium, Israel and Singapore also use geoBoundaries `ADM2` with curated profiles; Singapore groups its 55 planning areas into five regions with 93 PR seats. Japan uses official 2022 single-member district polygons and carries `region` = 11 statutory PR blocks and `nation` = 47 prefectures, so its Atlas exposes districts, PR blocks and prefectures. England/Wales/Scotland/Northern Ireland carry `nation` and `region` on UK districts; France carries `nation` and `region`; the Netherlands and USA carry no sub-district aggregation levels in Atlas.
 
 ## Shared format
 
@@ -35,9 +36,9 @@ Every country entry has the shape `CountryDistricts` from [`src/types/districts.
 
 - `districts[]`: stable slug `id`, display `name`, numeric `weight`, `blocs` shares summing to 1, an SVG `path` in a `1000 × 700` coordinate space, and `label: [x, y]` for HTML map labels. UK districts carry `nation` and `region`; France districts carry `nation` (`Metropolitan France`, `Overseas France`, `French abroad`) and `region` (24 regions/collectivities); Singapore districts carry `region`.
 - `groups[]`: `id`, `name`, `districtIds`, `seats` and optional `allocation` (`"sainte-lague"` default or `"d-hondt"`), used by district-PR mode. FPTP instead gives one seat per district. For France, `group.seats` is metadata equal to the region's district count; UK group seats total 100. The Netherlands uses one nationwide group spanning all 20 kieskringen (`d-hondt`), while the USA uses one group per state (default Sainte-Laguë) matching the 2020 House apportionment.
-- Optional `modes`: when omitted, the setup screen offers all three modes (`national-pr`, `district-fptp`, `district-pr`); the UK and France entries explicitly list only `national-pr` and `district-fptp`; the Netherlands offers `district-pr` and `national-pr`; the USA offers `district-pr`, `district-fptp` and `national-pr`.
+- Optional `modes`: when omitted, the setup screen offers all baseline modes (`national-pr`, `district-fptp`, `district-pr`); the UK and France entries explicitly list only `national-pr` and `district-fptp`; the Netherlands offers `district-pr` and `national-pr`; the USA offers `district-pr`, `district-fptp` and `national-pr`; Japan offers `parallel-mixed` and `national-pr`.
 - Optional `modeInfo`: country-specific labels, descriptions and summaries keyed by mode (for example **National list PR** for the Netherlands, **State proportional** and **Senate First Past the Post** for the USA). Generic fallbacks live in `src/lib/districts.ts`.
-- `mapKind` and `source`: provenance shown in documentation and atlas fine print. UK and France are `official`; Belgium, Israel, Singapore, the Netherlands and the USA are `admin`.
+- `mapKind` and `source`: provenance shown in documentation and atlas fine print. UK, France and Japan are `official`; Belgium, Israel, Singapore, the Netherlands and the USA are `admin`.
 
 Both Python builders use the same basic projection idea: take polygon rings from GeoJSON, flatten `Polygon`/`MultiPolygon` coordinates, apply an equirectangular-style projection at the mid-latitude (`x = lon * cos(mid_lat)`, `y = -lat`), scale and centre the result into `1000 × 700`, and emit rings as compact `M…L…Z` paths. Labels are approximated by the centroid of the largest surviving ring. The UK and France builders run their own iterative Douglas–Peucker simplification; the older three-country builder relies on geoBoundaries' already simplified geometry. All builders merge their own country entries into the existing file, preserving the others.
 
@@ -53,7 +54,8 @@ The Ostrakon archive downloaded separately to `/data/Elections/Ostrakon` (report
 - `scripts/build-france-district-data.py` replaces only `countries.FRANCE`. It needs the data.gouv.fr `p10` GeoJSON (cached at `/tmp/opencode/france/circonscriptions-legislatives-p10.geojson` or downloaded), `scripts/data/france-2024-results.json`, `scripts/data/france-2024-matrix.json`, the model in `public/data/countries.json`, plus Python 3.10+, numpy and scipy for calibration. Regenerate the support matrix with `node scripts/generate-france-matrix.mjs --runs=30` if the France party roster or blocs change.
 - `scripts/build-netherlands-district-data.py` replaces only `countries.NETHERLANDS`. It unions cached Kiesraad/CBS 2022 municipality polygons into the 19 European kieskringen, adds the schematic Bonaire inset and keeps the curated bloc profiles. Needs Python 3.10+, shapely and numpy; cache lives under `/tmp/opencode/geo/`.
 - `scripts/build-usa-district-data.py` replaces only `countries.USA`. It projects Census/geoBoundaries state polygons with Albers equal-area (negating y so north is up in SVG coordinates), adds Alaska/Hawaii insets, applies the 2020 Census apportionment and curated state bloc profiles, and declares both State proportional and Senate First Past the Post modes. Needs Python 3.10+, shapely and numpy; cache lives under `/tmp/opencode/geo/`.
-- `scripts/build-district-data.py` downloads geoBoundaries data to `/tmp/opencode/geo/` if the cache is missing, then updates `BELGIUM`, `ISRAEL` and `SINGAPORE` inside `src/data/districts.json` and preserves other country entries (such as `UK`, `FRANCE`, `NETHERLANDS` and `USA`). Back up the file first anyway and diff the result; the script regenerates all three of its own entries, including deterministic Singapore local profiles.
+- `scripts/build-japan-district-data.py` replaces only `countries.JAPAN`. It reads the cached Sankei News 2022 constituency GeoJSON and gtfs-gis.jp 2020 Census district population CSV under `/tmp/opencode/geo/japan/` (downloading them if missing), projects with north up into `1000 × 700`, simplifies at 0.012°, assigns 11 statutory PR blocks and writes 289 official districts with 2020 population weights and deterministic density-based bloc profiles. Needs Python 3.10+ with shapely.
+- `scripts/build-district-data.py` downloads geoBoundaries data to `/tmp/opencode/geo/` if the cache is missing, then updates `BELGIUM`, `ISRAEL` and `SINGAPORE` inside `src/data/districts.json` and preserves other country entries (such as `UK`, `FRANCE`, `NETHERLANDS`, `USA` and `JAPAN`). Back up the file first anyway and diff the result; the script regenerates all three of its own entries, including deterministic Singapore local profiles.
 - Always finish with `npm run validate:data`, `npm run verify`, `npm run typecheck` and `npm run build`, and exercise the affected modes in the app. Do not hand-edit generated geometry; change the scripts/constants and regenerate.
 
 See each country page for the source URLs, licences, exact constants, algorithm details and limitations.

@@ -153,6 +153,8 @@ export interface AtlasModel {
   result: DistrictElectionResult;
   mode: DistrictElectionResult['mode'];
   isFptp: boolean;
+  /** Parallel mixed-member: district FPTP plus separate block PR seats. */
+  isParallelMixed: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
   hasRawVotes: boolean;
@@ -195,6 +197,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   UK: 'United Kingdom',
   USA: 'United States',
   NETHERLANDS: 'Netherlands',
+  JAPAN: 'Japan',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -223,6 +226,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NETHERLANDS: {
     district: { one: 'kieskring', many: 'kieskringen', label: 'Kieskringen' },
+  },
+  JAPAN: {
+    district: { one: 'district', many: 'districts', label: 'Districts' },
+    region: { one: 'PR block', many: 'PR blocks', label: 'PR blocks' },
+    nation: { one: 'prefecture', many: 'prefectures', label: 'Prefectures' },
   },
 };
 
@@ -294,7 +302,8 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'nationalList'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList'>): string {
+  if (model.isParallelMixed) return 'district winner';
   if (model.isFptp) return 'winner';
   return model.nationalList ? 'local vote leader' : 'seat leader';
 }
@@ -506,7 +515,7 @@ function buildDistrictUnit(
     lead: hasResult ? lead : 0,
     squeezed: res?.squeezed ?? [],
     race: res?.race ?? [],
-    groupSeats: result.mode === 'district-pr' && groupRes ? groupRes.seats : null,
+    groupSeats: (result.mode === 'district-pr' || result.mode === 'parallel-mixed') && groupRes ? groupRes.seats : null,
     standing,
   };
 }
@@ -517,6 +526,7 @@ function buildAggregateUnit(
   name: string,
   members: AtlasDistrictUnit[],
   isFptp: boolean,
+  isParallelMixed: boolean,
   groupMatch: DistrictElectionResult['groups'][number] | undefined,
   country: string,
 ): AtlasAggregateUnit {
@@ -544,13 +554,19 @@ function buildAggregateUnit(
     for (const [k, s] of Object.entries(m.rawShares)) {
       rawVotes[k] = (rawVotes[k] ?? 0) + (m.rawTotalVotes * s) / 100;
     }
-    if (isFptp && m.winnerId) {
+    if ((isFptp || isParallelMixed) && m.winnerId) {
       seats[m.winnerId] = (seats[m.winnerId] ?? 0) + 1;
     }
   }
 
-  // PR groups use official groupResult.seats; FPTP NEVER reads groups[].seats.
-  if (!isFptp && groupMatch) {
+  // PR groups use official groupResult.seats; pure FPTP NEVER reads groups[].seats.
+  // In parallel-mixed, group seat results are the separate PR tier added on
+  // top of the single-member district winners above.
+  if (isParallelMixed && groupMatch) {
+    for (const [k, count] of Object.entries(groupMatch.seats)) {
+      if (count > 0) seats[k] = (seats[k] ?? 0) + count;
+    }
+  } else if (!isFptp && groupMatch) {
     for (const [k, count] of Object.entries(groupMatch.seats)) {
       if (count > 0) seats[k] = count;
     }
@@ -612,7 +628,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const result = state.districtResults;
   if (!config || !result) return null;
 
-  const isFptp = result.mode === 'district-fptp';
+  const isParallelMixed = result.mode === 'parallel-mixed';
+  const isFptp = result.mode === 'district-fptp' || isParallelMixed;
   const nationalList = isNationalListMode(state.country, result.mode);
   const resultById = new Map(result.districts.map(d => [d.districtId, d]));
   const groupByDistrict = new Map<string, DistrictGroup>();
@@ -655,7 +672,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     levels.push('region');
     for (const [regionName, members] of regionGroups.entries()) {
       const groupMatch = groupResultByName.get(normalizeText(regionName));
-      regions.push(buildAggregateUnit('region', regionName, regionName, members, isFptp, groupMatch, state.country));
+      regions.push(buildAggregateUnit('region', regionName, regionName, members, isFptp, isParallelMixed, groupMatch, state.country));
     }
     regions.sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -665,7 +682,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   if (nationGroups.size >= 2) {
     levels.push('nation');
     for (const [nationName, members] of nationGroups.entries()) {
-      nations.push(buildAggregateUnit('nation', nationName, nationName, members, isFptp, undefined, state.country));
+      nations.push(buildAggregateUnit('nation', nationName, nationName, members, isFptp, isParallelMixed, undefined, state.country));
     }
     if (state.country === 'UK') {
       nations.sort((a, b) => {
@@ -821,6 +838,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     result,
     mode: result.mode,
     isFptp,
+    isParallelMixed,
     nationalList,
     hasRawVotes,
     bounds,

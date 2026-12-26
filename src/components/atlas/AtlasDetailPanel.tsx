@@ -44,7 +44,8 @@ export function DistrictDetailBody({
   const sub = [
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
-    !isFptp && unit.groupName && unit.groupName !== unit.name
+    model.isParallelMixed && unit.groupName ? `PR block: ${unit.groupName}` : '',
+    !isFptp && !model.isParallelMixed && unit.groupName && unit.groupName !== unit.name
       ? model.nationalList ? `${unit.groupName} national list` : `${unit.groupName} region`
       : '',
   ]
@@ -64,7 +65,7 @@ export function DistrictDetailBody({
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4);
 
-  const prSeatsSorted = !isFptp && unit.groupSeats
+  const prSeatsSorted = (!isFptp || model.isParallelMixed) && unit.groupSeats
     ? Object.entries(unit.groupSeats)
         .filter(([, seats]) => seats > 0)
         .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
@@ -73,7 +74,47 @@ export function DistrictDetailBody({
   const nationalSeatLeader = model.nationalList && prSeatsSorted.length > 0
     ? partyMap.get(prSeatsSorted[0][0])
     : undefined;
-  const prHeadline = model.nationalList ? nationalSeatLeader ?? winner : winner;
+  const prHeadline = model.nationalList
+    ? nationalSeatLeader ?? winner
+    : model.isParallelMixed && prSeatsSorted.length > 0
+      ? partyMap.get(prSeatsSorted[0][0])
+      : winner;
+  const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
+  const prMethod = prGroup?.allocation === 'sainte-lague' ? 'Sainte-Laguë' : 'D’Hondt';
+  const prSeatList = prSeatsSorted.length > 0 ? (
+    <>
+      <h3 className="atlas-dc-list-title">
+        {model.nationalList
+          ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
+          : model.isParallelMixed
+            ? `${isProjected ? 'Projected' : 'Elected'} PR block seats (party-list)`
+            : isProjected ? 'Projected seats' : 'Seats'}
+      </h3>
+      <ul className="atlas-dc-votes">
+        {prSeatsSorted.map(([id, seats]) => {
+          const p = partyMap.get(id);
+          if (!p) return null;
+          return (
+            <li key={id} className="atlas-vote">
+              <span className="atlas-vote-name">
+                <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                <span>
+                  {p.party}
+                  {p.isPlayer ? ' · You' : ''}
+                </span>
+              </span>
+              <span className="atlas-vote-pct">
+                {seats} {seats === 1 ? 'seat' : 'seats'}
+              </span>
+              <span className="atlas-vote-bar" aria-hidden="true">
+                <i style={{ width: `${clamp((seats / prTotalSeats) * 100, 0, 100)}%`, backgroundColor: p.colour }} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  ) : null;
 
   const adjustedRows = isFptp
     ? unit.order.flatMap(id => {
@@ -117,6 +158,13 @@ export function DistrictDetailBody({
               <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
             </div>
           </div>
+          {model.isParallelMixed && prTotalSeats > 0 && (
+            <p className="atlas-dc-note">
+              Separate PR block ({unit.groupName ?? unit.region}): {prTotalSeats} party-list {prTotalSeats === 1 ? 'seat' : 'seats'} allocated by {prMethod}.
+              {prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the block.` : ''}
+            </p>
+          )}
+          {model.isParallelMixed && prSeatList}
         </>
       ) : (
         <>
@@ -132,38 +180,7 @@ export function DistrictDetailBody({
                   : `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} shared across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won ${prTotalSeats === 1 ? 'the seat' : 'the most'}.`}
             </p>
           )}
-          {prSeatsSorted.length > 0 && (
-            <>
-              <h3 className="atlas-dc-list-title">
-                {model.nationalList
-                  ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
-                  : isProjected ? 'Projected seats' : 'Seats'}
-              </h3>
-              <ul className="atlas-dc-votes">
-                {prSeatsSorted.map(([id, seats]) => {
-                  const p = partyMap.get(id);
-                  if (!p) return null;
-                  return (
-                    <li key={id} className="atlas-vote">
-                      <span className="atlas-vote-name">
-                        <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
-                        <span>
-                          {p.party}
-                          {p.isPlayer ? ' · You' : ''}
-                        </span>
-                      </span>
-                      <span className="atlas-vote-pct">
-                        {seats} {seats === 1 ? 'seat' : 'seats'}
-                      </span>
-                      <span className="atlas-vote-bar" aria-hidden="true">
-                        <i style={{ width: `${clamp((seats / prTotalSeats) * 100, 0, 100)}%`, backgroundColor: p.colour }} />
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          )}
+          {prSeatList}
         </>
       )}
 

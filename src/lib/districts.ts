@@ -12,12 +12,14 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
   'national-pr': 'National vote share',
   'district-fptp': 'First Past the Post',
   'district-pr': 'District proportional',
+  'parallel-mixed': 'Parallel mixed-member',
 };
 
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'national-pr': 'The existing national campaign: the party or coalition with more than 50% of the national vote forms a government.',
   'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
   'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured). A majority of seats forms a government.',
+  'parallel-mixed': 'Voters elect single-member districts by first past the post and multi-member areas by party-list proportional representation on separate tiers. Seats from the two tiers are added together with no compensation; a majority of seats forms a government.',
 };
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {
@@ -55,14 +57,15 @@ export function districtAllowsParty(district: { nation?: string; region?: string
 
 
 export function isDistrictMode(mode: ElectionMode | undefined): mode is Exclude<ElectionMode, 'national-pr'> {
-  return mode === 'district-fptp' || mode === 'district-pr';
+  return mode === 'district-fptp' || mode === 'district-pr' || mode === 'parallel-mixed';
 }
 
 export function districtSeatCount(country: string, mode: ElectionMode): number {
   const districts = getCountryDistricts(country);
   if (!districts || mode === 'national-pr') return 0;
   if (mode === 'district-fptp') return districts.districts.length;
-  return districts.groups.reduce((total, group) => total + group.seats, 0);
+  const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
+  return mode === 'parallel-mixed' ? districts.districts.length + prSeats : prSeats;
 }
 
 export function modeSummary(country: string, mode: ElectionMode): string {
@@ -74,6 +77,11 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     return `${config?.districts.length ?? 0} single-member districts · ${config?.districts.length ?? 0} seats`;
   }
   const groupCount = config?.groups.length ?? 0;
+  if (mode === 'parallel-mixed') {
+    const districtSeats = config?.districts.length ?? 0;
+    const prSeats = config?.groups.reduce((total, group) => total + group.seats, 0) ?? 0;
+    return `${districtSeats + prSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})`;
+  }
   if (isNationalListMode(country, mode)) {
     return `${districtSeatCount(country, mode)} seats · national list across ${config?.districts.length ?? 0} districts`;
   }

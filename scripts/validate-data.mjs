@@ -126,7 +126,7 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
   }
 }
 
-const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr'];
+const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr', 'parallel-mixed'];
 
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
@@ -165,6 +165,10 @@ if (districts?.countries) {
         }
         if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
           errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
+        }
+        if (seenModes.has('parallel-mixed')
+          && (!(Array.isArray(config.districts) && config.districts.length) || !(Array.isArray(config.groups) && config.groups.length))) {
+          errors.push(`districts.json: ${countryName} offers parallel-mixed without districts and seat groups`);
         }
       }
     }

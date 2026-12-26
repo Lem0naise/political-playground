@@ -469,17 +469,21 @@ function AtlasTabsContent({
           )}
         </div>
 
-        {!model.isFptp && model.result.groups.length > 0 && (
+        {(!model.isFptp || model.isParallelMixed) && model.result.groups.length > 0 && (
           <details className="atlas-disclosure atlas-region-allocation">
             <summary>
               {model.nationalList
                 ? 'National seat allocation'
-                : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                : model.isParallelMixed
+                  ? 'PR block seat allocation (party-list)'
+                  : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
             </summary>
             <div className="atlas-table-scroll">
               <table className="atlas-res-table atlas-res-table-detail">
                 <caption className="atlas-sr-only">
-                  {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                  {model.nationalList ? 'Seats won nationally' : model.isParallelMixed
+                    ? 'Party-list seats won in each PR block'
+                    : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
                 </caption>
                 <thead>
                   <tr>

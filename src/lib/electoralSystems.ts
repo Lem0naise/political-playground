@@ -107,6 +107,91 @@ function tallyPerDistrict(tallies: DistrictTally[], candidateIds: number[], dist
   }));
 }
 
+function allocateFptpDistrictResults(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  addSeats: (seats: Record<string, number>) => void,
+): DistrictResult[] {
+  const results: DistrictResult[] = [];
+  for (const district of districts.districts) {
+    const raw = votesByDistrict.get(district.id) ?? {};
+    const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
+    const ordered = rankedCandidates(votes, candidateIds);
+    const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
+    const winner = hasPositiveVote ? ordered[0] : undefined;
+    const seats = winner === undefined ? {} : { [String(winner)]: 1 };
+    addSeats(seats);
+    results.push({
+      districtId: district.id,
+      votes,
+      rawVotes: raw,
+      squeezed,
+      race,
+      winners: winner === undefined ? [] : [winner],
+      seats,
+    });
+  }
+  return results;
+}
+
+function allocateDistrictPrResults(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  addSeats: (seats: Record<string, number>) => void,
+): { districts: DistrictResult[]; groups: DistrictGroupResult[] } {
+  const districtResults: DistrictResult[] = [];
+  for (const district of districts.districts) {
+    const votes = votesByDistrict.get(district.id) ?? {};
+    const ordered = rankedCandidates(votes, candidateIds);
+    districtResults.push({
+      districtId: district.id,
+      votes,
+      squeezed: [],
+      race: [],
+      winners: ordered[0] === undefined ? [] : [ordered[0]],
+      seats: {},
+    });
+  }
+  const groupResults: DistrictGroupResult[] = [];
+  for (const group of districts.groups) {
+    const votes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+    for (const districtId of group.districtIds) {
+      const districtVotes = votesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) {
+        votes[String(id)] += districtVotes[String(id)] ?? 0;
+      }
+    }
+    const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
+    addSeats(seats);
+    groupResults.push({ groupId: group.id, votes, seats });
+  }
+  return { districts: districtResults, groups: groupResults };
+}
+
+function allocateListGroupResults(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  addSeats: (seats: Record<string, number>) => void,
+): DistrictGroupResult[] {
+  const groupResults: DistrictGroupResult[] = [];
+  for (const group of districts.groups) {
+    const votes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+    for (const districtId of group.districtIds) {
+      const districtVotes = votesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) {
+        votes[String(id)] += districtVotes[String(id)] ?? 0;
+      }
+    }
+    const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
+    addSeats(seats);
+    groupResults.push({ groupId: group.id, votes, seats });
+  }
+  return groupResults;
+}
+
 export function allocateDistrictSeats(
   mode: Exclude<ElectionMode, 'national-pr'>,
   districts: CountryDistricts,
@@ -114,8 +199,6 @@ export function allocateDistrictSeats(
   candidateIds: number[],
 ): DistrictElectionResult {
   const votesByDistrict = tallyPerDistrict(tallies, candidateIds, districts);
-  const districtResults: DistrictResult[] = [];
-  const groupResults: DistrictGroupResult[] = [];
   const seatsByParty: Record<string, number> = {};
 
   const addSeats = (seats: Record<string, number>) => {
@@ -125,57 +208,39 @@ export function allocateDistrictSeats(
   };
 
   if (mode === 'district-fptp') {
-    for (const district of districts.districts) {
-      const raw = votesByDistrict.get(district.id) ?? {};
-      const { votes, squeezed, race } = applyTacticalSqueeze(raw, candidateIds);
-      const ordered = rankedCandidates(votes, candidateIds);
-      const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
-      const winner = hasPositiveVote ? ordered[0] : undefined;
-      const seats = winner === undefined ? {} : { [String(winner)]: 1 };
-      addSeats(seats);
-      districtResults.push({
-        districtId: district.id,
-        votes,
-        rawVotes: raw,
-        squeezed,
-        race,
-        winners: winner === undefined ? [] : [winner],
-        seats,
-      });
-    }
-  } else {
-    for (const district of districts.districts) {
-      const votes = votesByDistrict.get(district.id) ?? {};
-      const ordered = rankedCandidates(votes, candidateIds);
-      districtResults.push({
-        districtId: district.id,
-        votes,
-        squeezed: [],
-        race: [],
-        winners: ordered[0] === undefined ? [] : [ordered[0]],
-        seats: {},
-      });
-    }
-    for (const group of districts.groups) {
-      const votes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
-      for (const districtId of group.districtIds) {
-        const districtVotes = votesByDistrict.get(districtId) ?? {};
-        for (const id of candidateIds) {
-          votes[String(id)] += districtVotes[String(id)] ?? 0;
-        }
-      }
-      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
-      addSeats(seats);
-      groupResults.push({ groupId: group.id, votes, seats });
-    }
+    const districtResults = allocateFptpDistrictResults(districts, votesByDistrict, candidateIds, addSeats);
+    return {
+      mode,
+      districts: districtResults,
+      groups: [],
+      seatsByParty,
+      totalSeats: districts.districts.length,
+    };
   }
 
+  if (mode === 'parallel-mixed') {
+    // Parallel mixed-member majoritarian: district FPTP seats and block
+    // party-list seats are elected on separate tiers and simply added. The
+    // party-list tier uses the unsqueezed local vote projection (it is not
+    // reduced by district winners and has no compensation/levelling seats).
+    const districtResults = allocateFptpDistrictResults(districts, votesByDistrict, candidateIds, addSeats);
+    const groups = allocateListGroupResults(districts, votesByDistrict, candidateIds, addSeats);
+    return {
+      mode,
+      districts: districtResults,
+      groups,
+      seatsByParty,
+      totalSeats: districts.districts.length + districts.groups.reduce((sum, group) => sum + group.seats, 0),
+    };
+  }
+
+  const { districts: districtResults, groups } = allocateDistrictPrResults(districts, votesByDistrict, candidateIds, addSeats);
   return {
     mode,
     districts: districtResults,
-    groups: groupResults,
+    groups,
     seatsByParty,
-    totalSeats: mode === 'district-fptp' ? districts.districts.length : districts.groups.reduce((sum, group) => sum + group.seats, 0),
+    totalSeats: districts.groups.reduce((sum, group) => sum + group.seats, 0),
   };
 }
 
