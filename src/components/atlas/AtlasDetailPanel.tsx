@@ -132,6 +132,48 @@ export function DistrictDetailBody({
       {unit.kind?.includes('indigenous') ? ' Nationwide indigenous constituency; the inset uses Taiwan’s national outline as a locator, not a district boundary.' : ''}
     </p>
   ) : null;
+  const combinedLocalPr = !isFptp && !mixedMember && !model.isParallelMixed && !model.isCompensatoryPr && !model.nationalList && !isSntv;
+  const combinedPrRows = combinedLocalPr && unit.groupSeats
+    ? [...new Set([...unit.order, ...Object.keys(unit.groupSeats).filter(id => (unit.groupSeats?.[id] ?? 0) > 0)])]
+        .flatMap(id => {
+          const party = partyMap.get(id);
+          if (!party) return [];
+          return [{
+            id,
+            party,
+            share: unit.shares[id] ?? 0,
+            seats: unit.groupSeats?.[id] ?? 0,
+          }];
+        })
+        .sort((a, b) => b.seats - a.seats || b.share - a.share || Number(a.id) - Number(b.id))
+    : [];
+  const combinedPrList = combinedLocalPr && !isProjected && combinedPrRows.length > 0 ? (
+    <>
+      <h3 className="atlas-dc-list-title">
+        Seats and local votes in this {model.unitWords.district.one}
+      </h3>
+      <ul className="atlas-dc-votes">
+        {combinedPrRows.map(({ id, party, share, seats }) => (
+          <li key={id} className="atlas-vote">
+            <span className="atlas-vote-name">
+              <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
+              <span>
+                {party.party}
+                {party.isPlayer ? ' · You' : ''}
+              </span>
+            </span>
+            <span className="atlas-vote-pct">
+              {share.toFixed(1)}%
+              {seats > 0 && <small>· {seats} {seats === 1 ? 'seat' : 'seats'}</small>}
+            </span>
+            <span className="atlas-vote-bar" aria-hidden="true">
+              <i style={{ width: `${clamp(share, 0, 100)}%`, backgroundColor: party.colour }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : null;
   const prSeatList = prSeatsSorted.length > 0 ? (
     <>
       <h3 className="atlas-dc-list-title">
@@ -312,7 +354,7 @@ export function DistrictDetailBody({
             </p>
           )}
           {model.isParallelMixed && parallelPrNote}
-          {model.isParallelMixed && prSeatList}
+          {model.isParallelMixed && !isProjected && prSeatList}
         </>
       ) : (
         <>
@@ -342,7 +384,8 @@ export function DistrictDetailBody({
               {prGroup ? ` (${prGroup.seats} fixed plus ${Math.max(0, prTotalSeats - prGroup.seats)} leveling)` : ''}.
             </p>
           )}
-          {prSeatList}
+          {!isProjected && !combinedLocalPr && prSeatList}
+          {combinedPrList}
           {model.isCompensatoryPr && nationalListSorted.length > 0 && (
             <>
               <h3 className="atlas-dc-list-title">National compensatory list seats</h3>
@@ -366,7 +409,7 @@ export function DistrictDetailBody({
         </>
       )}
 
-      {unit.order.length > 0 && (
+      {unit.order.length > 0 && !(combinedLocalPr && !isProjected && combinedPrRows.length > 0) && (
         <>
           <h3 className="atlas-dc-list-title">
             {isFptp
