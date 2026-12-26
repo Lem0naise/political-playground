@@ -190,8 +190,14 @@ def normalize_blocs(values: dict[str, float]) -> dict[str, float]:
     total = sum(values.get(key, 0.0) for key in BLOC_IDS)
     if total <= 0:
         raise RuntimeError('Finland district bloc profile has no mapped votes')
-    rounded = {key: round(values.get(key, 0.0) / total, 4) for key in BLOC_IDS}
+    return {key: values.get(key, 0.0) / total for key in BLOC_IDS}
+
+
+def round_blocs(values: dict[str, float]) -> dict[str, float]:
+    rounded = {key: round(values.get(key, 0.0), 4) for key in BLOC_IDS}
     rounded[BLOC_IDS[-1]] = round(1 - sum(rounded[key] for key in BLOC_IDS[:-1]), 4)
+    if any(rounded[key] <= 0 for key in BLOC_IDS):
+        raise RuntimeError(f'Rounded Finland bloc profile has non-positive share: {rounded}')
     return rounded
 
 
@@ -206,6 +212,45 @@ def bloc_profile(party_votes: dict[str, int]) -> dict[str, float]:
         for bloc, weight in weights.items():
             values[bloc] += votes * weight
     return normalize_blocs(values)
+
+
+def calibrate_profiles(
+    profiles: dict[str, dict[str, float]], weights: dict[str, int], targets: dict[str, float],
+) -> dict[str, dict[str, float]]:
+    """Iterative proportional fitting: electorate-weighted district mean -> targets.
+
+    Raw 2023 party-vote profiles preserve local geography, but their national
+    average differs from the shipped FINLAND game bloc weights. Multiplying each
+    bloc column by a common factor per iteration (then renormalising each
+    district to 1) keeps within-district relative tendencies while matching the
+    country model's national mix exactly.
+    """
+    total_w = sum(weights.values())
+    if total_w <= 0:
+        raise RuntimeError('Finland district weights must sum to a positive value')
+    target_total = sum(targets.values())
+    normalized_targets = {key: targets[key] / target_total for key in BLOC_IDS}
+    factors = {key: 1.0 for key in BLOC_IDS}
+    calibrated: dict[str, dict[str, float]] = {}
+    for _ in range(500):
+        calibrated = {}
+        for district_id, profile in profiles.items():
+            den = sum(profile[key] * factors[key] for key in BLOC_IDS)
+            if den <= 0:
+                raise RuntimeError(f'{district_id}: calibrated bloc profile has zero total')
+            calibrated[district_id] = {key: profile[key] * factors[key] / den for key in BLOC_IDS}
+        mean = {
+            key: sum(calibrated[district_id][key] * weights[district_id] / total_w
+                     for district_id in profiles)
+            for key in BLOC_IDS
+        }
+        if max(abs(mean[key] - normalized_targets[key]) for key in BLOC_IDS) < 1e-12:
+            break
+        for key in BLOC_IDS:
+            factors[key] *= normalized_targets[key] / max(1e-12, mean[key])
+    else:
+        raise RuntimeError('Finland district bloc calibration did not converge')
+    return {district_id: round_blocs(profile) for district_id, profile in calibrated.items()}
 
 
 def load_geometry(feature_key: str, identifier: str) -> dict[str, object]:
@@ -266,6 +311,9 @@ def build_entry() -> dict:
     known_blocs = [bloc['id'] for bloc in countries['FINLAND']['blocs']]
     if set(known_blocs) != set(BLOC_IDS):
         raise RuntimeError(f'Finland bloc mismatch: country={known_blocs}, builder={BLOC_IDS}')
+    national_targets = {bloc['id']: float(bloc['weight']) for bloc in countries['FINLAND']['blocs']}
+    if any(national_targets.get(key, 0.0) <= 0 for key in BLOC_IDS):
+        raise RuntimeError('FINLAND country bloc weights must all be positive')
 
     ref_districts = reference['districts']
     if len(ref_districts) != 13:
@@ -334,13 +382,23 @@ def build_entry() -> dict:
         for code, geom in dissolved.items()
     }
 
+    raw_profiles = {
+        district['id']: bloc_profile(district['partyVotes2023'])
+        for district in ref_districts
+    }
+    calibrated_profiles = calibrate_profiles(
+        raw_profiles,
+        {district['id']: district['electors2023'] for district in ref_districts},
+        national_targets,
+    )
+
     districts = []
     groups = []
     for district in ref_districts:
         code = district['code']
         district_id = district['id']
         path, label = path_and_label(projected[code], 0.16)
-        blocs = bloc_profile(district['partyVotes2023'])
+        blocs = calibrated_profiles[district_id]
         districts.append({
             'id': district_id,
             'name': district['name'],
@@ -377,9 +435,11 @@ def build_entry() -> dict:
                 'the 1 January 2027 composition; geometry dissolves Statistics Finland 1:4.5M '
                 'municipality boundaries into those districts (administrative/statistical source, '
                 'not an official election-authority boundary file). Weights are official 2023 '
-                'eligible voters by district. Local bloc mixes are a documented heuristic mapping '
-                'of official 2023 district party votes (nine parliamentary parties, plus Åland '
-                'local lists) onto the five game blocs; minor lists are omitted and renormalised.'
+                'eligible voters by district. Local bloc mixes begin as a documented heuristic '
+                'mapping of official 2023 district party votes (nine parliamentary parties, plus '
+                'Åland local lists) onto the five game blocs (minor lists omitted and renormalised) '
+                'and are then iteratively calibrated (IPF) so the electorate-weighted national mix '
+                'matches the FINLAND country bloc weights in public/data/countries.json.'
             ),
         },
         'modeInfo': {
@@ -421,6 +481,11 @@ def main() -> None:
     assert all(group['districtIds'] == [district['id']] for group, district in zip(entry['groups'], entry['districts']))
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert all(all(value > 0 for value in district['blocs'].values()) for district in entry['districts'])
+    total_weight = sum(district['weight'] for district in entry['districts'])
+    country_weights = {bloc['id']: bloc['weight'] for bloc in json.loads(COUNTRIES_PATH.read_text())['FINLAND']['blocs']}
+    for bloc in BLOC_IDS:
+        mean = sum(district['blocs'][bloc] * district['weight'] for district in entry['districts']) / total_weight
+        assert abs(mean - country_weights[bloc]) < 0.001, (bloc, mean, country_weights[bloc])
 
 
 if __name__ == '__main__':
