@@ -30,6 +30,7 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
 import {
   finalizePresidentialElection,
+  presidentialDeclaredShares,
   presidentialRegionWeights,
   projectPresidentialRegions,
   toPresidentialResultRows,
@@ -153,6 +154,43 @@ const fixtureBlocStats = (country.blocs ?? []).map((bloc, index) => {
 const fixtureProjection = projectPresidentialRegions('FRANCE', fixtureBlocStats, fixtureRows);
 checkBreakdown('fixture', fixtureProjection, fixtureRows);
 
+// Live Declaration Night race shares start at zero and converge on the
+// national percentages once every weighted region has reported.
+const emptyDeclared = presidentialDeclaredShares(fixtureProjection, [], weights);
+assert(Object.keys(emptyDeclared).length === 0, 'no declared regions should yield no race shares');
+const fixtureRegions = Object.keys(fixtureProjection.leaders);
+const firstRegion = fixtureRegions[0];
+const secondRegion = fixtureRegions[1];
+const oneRegion = presidentialDeclaredShares(fixtureProjection, [firstRegion], weights);
+for (const row of fixtureRows) {
+  const expected = fixtureProjection.shares[firstRegion][String(row.candidateId)];
+  assert(Math.abs(oneRegion[row.candidateId] - expected) < 1e-9,
+    \`single declared region should show \${row.party} at \${expected}%, got \${oneRegion[row.candidateId]}\`);
+}
+const allDeclared = presidentialDeclaredShares(fixtureProjection, fixtureRegions, weights);
+for (const row of fixtureRows) {
+  assert(Math.abs(allDeclared[row.candidateId] - row.percentage) < 0.05,
+    \`fully declared race share for \${row.party} should converge to \${row.percentage}%, got \${allDeclared[row.candidateId]}\`);
+}
+const declaredTwice = presidentialDeclaredShares(
+  fixtureProjection,
+  [firstRegion, firstRegion, secondRegion],
+  weights,
+);
+const declaredOnce = presidentialDeclaredShares(fixtureProjection, [firstRegion, secondRegion], weights);
+for (const row of fixtureRows) {
+  assert(Math.abs(declaredTwice[row.candidateId] - declaredOnce[row.candidateId]) < 1e-12,
+    'duplicate declared region keys must not double-count race shares');
+}
+const fallbackEqual = presidentialDeclaredShares(
+  { shares: { North: { '1': 60, '2': 40 }, South: { '1': 40, '2': 60 } } },
+  ['North', 'South'],
+);
+assert(Math.abs(fallbackEqual[1] - 50) < 1e-9 && Math.abs(fallbackEqual[2] - 50) < 1e-9,
+  'race shares without region weights should average regions equally');
+assert(Object.keys(presidentialDeclaredShares({ shares: {} }, ['missing'])).length === 0,
+  'declared region without shares should be ignored');
+
 // 2. Seeded realistic finalize: the first-round campaign projection matches the
 //    finalized snapshot, and a runoff sample also carries a valid regional layer.
 let sawRunoff = false;
@@ -225,6 +263,7 @@ assert(sawRunoff, 'expected at least one seeded sample to reach the two-round ru
 console.log('Presidential regional projection verification');
 console.log('  Fixture: local bloc mix yields distinct regional leaders/profiles, shares total 100');
 console.log('  Weighted regional aggregation matches national vote shares');
+console.log('  Live race bars: empty start, declared-region shares, weighted convergence, duplicate/missing guards');
 console.log('  Seeded French finalize: campaign helper matches snapshot; runoff regions valid; national vote elects winner');
 console.log('Assertions passed.');
 `;

@@ -201,6 +201,39 @@ export function presidentialRegionWeights(country: string): Record<string, numbe
   return Object.fromEntries([...totals].map(([region, value]) => [region, value / grand]));
 }
 
+/**
+ * Declared-unit popular share for a presidential region breakdown. Used by
+ * the live Declaration Night race bars so shares grow from 0% as regions
+ * report and converge on the national result once every region is declared.
+ */
+export function presidentialDeclaredShares(
+  regions: Pick<PresidentialRegionBreakdown, 'shares'>,
+  declared: Iterable<string>,
+  weights?: Record<string, number>,
+): Record<number, number> {
+  const seen = new Set<string>();
+  const totals = new Map<number, number>();
+  let totalWeight = 0;
+  for (const region of declared) {
+    if (seen.has(region)) continue;
+    seen.add(region);
+    const shares = regions.shares[region];
+    if (!shares) continue;
+    const rawWeight = weights?.[region];
+    const weight = rawWeight !== undefined && Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 1;
+    totalWeight += weight;
+    for (const [candidateId, value] of Object.entries(shares)) {
+      if (!Number.isFinite(value)) continue;
+      const id = Number(candidateId);
+      if (!Number.isFinite(id)) continue;
+      totals.set(id, (totals.get(id) ?? 0) + weight * value);
+    }
+  }
+  const result: Record<number, number> = {};
+  if (totalWeight <= 0) return result;
+  for (const [id, total] of totals) result[id] = total / totalWeight;
+  return result;
+}
 
 /**
  * Project a national presidential vote onto each region using the region's

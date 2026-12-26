@@ -12,7 +12,9 @@ import {
   presidentialRevealKey,
 } from '@/lib/presidentialReveal';
 import {
+  presidentialDeclaredShares,
   presidentialMapUnits,
+  presidentialRegionWeights,
   presidentialSystemForResult,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
@@ -228,6 +230,20 @@ export default function PresidentialResultsView() {
     justDeclared: ReadonlySet<string>;
   }>(() => ({ declared: new Set(), justDeclared: new Set() }));
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
+  const liveRace = useMemo(() => {
+    if (!presidential || !revealActive || isElectoralCollege) return null;
+    const roundResult = activeRound === 2 && presidential.secondRound ? presidential.secondRound : presidential.firstRound;
+    const roundRows = roundResult.results;
+    if (roundRows.length !== 2 || !roundResult.regions) return null;
+    return {
+      candidates: [...roundRows].sort((a, b) => a.candidateId - b.candidateId),
+      shares: presidentialDeclaredShares(
+        roundResult.regions,
+        marks.declared,
+        presidentialRegionWeights(state.country),
+      ),
+    };
+  }, [activeRound, isElectoralCollege, marks.declared, presidential, revealActive, state.country]);
   const replayBtnRef = useRef<HTMLButtonElement>(null);
   const skipBtnRef = useRef<HTMLButtonElement>(null);
   const focusSkipOnRunRef = useRef(false);
@@ -494,6 +510,52 @@ export default function PresidentialResultsView() {
         </header>
 
         {revealActive ? (
+          liveRace ? (
+            <section className="presidential-hero presidential-hero-race" aria-label="Declaration Night live count">
+              <div className="presidential-race-head">
+                <div>
+                  <p className="presidential-hero-kicker">
+                    <span className="presidential-race-pulse" aria-hidden="true" />
+                    Declaration Night · Live count
+                  </p>
+                  <h2>Racing to 50% as the regions report…</h2>
+                </div>
+                <p className="presidential-race-status">
+                  <strong>{declaredCount}</strong> of {plan?.steps.length ?? 0} {unitWord.many} declared
+                </p>
+              </div>
+              <div className="presidential-race-list" role="group" aria-label="Live national vote shares">
+                {liveRace.candidates.map(row => {
+                  const share = Math.max(0, Math.min(100, liveRace.shares[row.candidateId] ?? 0));
+                  return (
+                    <div
+                      key={row.candidateId}
+                      className="presidential-race-row"
+                      role="group"
+                      aria-label={`${row.leader} (${row.party}): ${share.toFixed(1)}% of declared vote`}
+                    >
+                      <div className="presidential-race-label">
+                        <i className="presidential-race-dot" style={{ backgroundColor: row.colour }} aria-hidden="true" />
+                        <span className="presidential-race-name">{row.leader}</span>
+                        <span className="presidential-race-party">{row.party}</span>
+                        <span className="presidential-race-pct">{share.toFixed(1)}%</span>
+                      </div>
+                      <div className="presidential-race-track" aria-hidden="true">
+                        <span
+                          className="presidential-race-fill"
+                          style={{ width: `${share}%`, backgroundColor: row.colour }}
+                        />
+                        <span className="presidential-race-mid" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="presidential-race-note">
+                Bars show each finalist’s share of the declared national vote. The presidency is called when every region has reported.
+              </p>
+            </section>
+          ) : (
           <section className="presidential-hero presidential-hero-pending" aria-label="Declaration Night in progress">
             <span className="presidential-hero-monogram" aria-hidden="true">…</span>
             <div className="presidential-hero-text">
@@ -505,6 +567,7 @@ export default function PresidentialResultsView() {
               </p>
             </div>
           </section>
+          )
         ) : (
           <section className="presidential-hero" aria-label="Presidential result">
             <span

@@ -11,6 +11,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       'Presidential elections are now person-first: setup cards, campaign stage stats and runoff pairings, sidebar polls/blocs, state/region breakdowns and map labels show the candidate name instead of using the party as the primary identity.',
       'Declaration Night no longer spoils the result: while a presidential reveal is running, the winner hero and results table/summary hide behind a neutral declaring placeholder and return only when the reveal settles (or is skipped). This applies to both French rounds and the US general/contingent elections.',
+      'Two-candidate French runoff declarations now show live vote bars for both finalists growing from 0% as each region reports, with a 50% marker beside the revealing region map, so the result suspense builds until the final regions land.',
     ],
   },
   {
