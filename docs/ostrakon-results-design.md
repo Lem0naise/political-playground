@@ -1,6 +1,6 @@
 # Ostrakon-style results atlas — design proposal
 
-**Status:** implemented in 5.7.1 and refined through 2.0.0. This document records the design rationale; the running implementation lives in [`src/components/AtlasResultsView.tsx`](../../src/components/AtlasResultsView.tsx), [`src/components/atlas/`](../../src/components/atlas/) and [`src/app/atlas.css`](../../src/app/atlas.css).
+**Status:** implemented in 5.7.1 and refined through 6.0.0. This document records the design rationale; the running implementation lives in [`src/components/AtlasResultsView.tsx`](../../src/components/AtlasResultsView.tsx), [`src/components/atlas/`](../../src/components/atlas/) and [`src/app/atlas.css`](../../src/app/atlas.css).
 **Scope:** the terminal results screen (`state.phase === 'results'`) for district election modes.
 **Prototype:** `/tmp/opencode/ostrakon-results-prototype.html` — self-contained static mockup (no app wiring, not committed). It embeds the bundled UK geometry and the checked-in 2024 reference shares (`scripts/data/uk-2024-results.json`) as **mock game results**, applying the game's tactical-squeeze formula in the browser. All screenshots in this proposal were rendered from it with Chromium at 1600×1000, 1280×800, 820×1100 and 390×844.
 **Basis:** inspected at commit `54969d6`; two parallel commits (`febfbc7` wedge-based `ParliamentChart`, `f0a7a68` dissolution gating) landed on the branch while this was being written. Nothing below depends on their internals, and `ParliamentChart` is still treated as a black-box component with the same props.

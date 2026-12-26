@@ -1,6 +1,6 @@
 # Campaign Desk — redesign plan for the in-game campaign & news loop
 
-**Status:** implemented in 5.8.0–5.9.1 and retained as the design rationale. `PollResults.tsx` was removed in 2.0.0; the campaign sidebar now uses `CampaignSidebarPolls.tsx`/`CampaignSidebarBlocs.tsx`.
+**Status:** implemented in 5.8.0–5.9.1 and retained as the design rationale. `PollResults.tsx` was removed in 6.0.0; the campaign sidebar now uses `CampaignSidebarPolls.tsx`/`CampaignSidebarBlocs.tsx`.
 **Scope:** `state.phase === 'campaign'` (`CampaignView.tsx`, `NewsFeed.tsx`, `EventModal.tsx`, `LocalElectionsPanel.tsx`, `CampaignDebugMenu.tsx`), aligning with `ResultsAtlas` (`src/app/atlas.css`) and the unified website shell (`src/app/site.css`, `docs/design-system.md`).
 
 ---

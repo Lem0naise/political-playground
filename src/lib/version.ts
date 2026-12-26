@@ -6,7 +6,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '2.0.0',
+    version: '6.0.0',
     date: '2026-12-26',
     changes: [
       'The Netherlands joins the full election experience: 20 kieskringen on the map feed one nationwide 150-seat Tweede Kamer list, allocated by D’Hondt highest averages with 76 seats for a majority; the setup preview, campaign stage, Results Atlas, Declaration Night reveal and coalition talks all use Dutch place words and national-list seat totals.',

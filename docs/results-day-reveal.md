@@ -1,9 +1,9 @@
 # Results Day Reveal — "Declaration Night" Design Proposal
 
-**Status:** Implemented in 5.10.0 for the Results Atlas, extended in 5.11.0 for the presidential regional map, and updated in 2.0.0 for national-list PR (Netherlands) and state proportional (USA) results.
+**Status:** Implemented in 5.10.0 for the Results Atlas, extended in 5.11.0 for the presidential regional map, and updated in 6.0.0 for national-list PR (Netherlands) and state proportional (USA) results.
 **Scope:** Arrival reveal on the Results Atlas (`src/components/AtlasResultsView.tsx`) and presidential results (`src/components/PresidentialResultsView.tsx`). Embedded `CampaignStage` (`variant="desk"`) stays untouched and static.
 
-### Implemented decisions (5.10.0–2.0.0)
+### Implemented decisions (5.10.0–6.0.0)
 
 - **Pacing (Results Atlas):** 0.35s undeclared-paper beat, accelerating safe-seat avalanche, decelerating close-race finale, then a 380ms settle. UK 650 seats lands at ~6.75s and settles at ~7.14s; France 577 at ~6.26s; small chambers and PR region waves finish in ~3.1–3.5s including settle.
 - **Presidential regional map (5.11.0):** France’s 24 regions over 577 paths reveal from widest vote lead to closest in ~3.0s plus a 380ms settle (about 3.4s total). The arrival reveal uses the default/active round (Second round when there is a runoff); First/Second round tabs never auto-replay, and Replay sits on the map card for the round currently being viewed. Undeclared regions leave the regional panel behind a quiet `Declaring regions…` placeholder and say `Awaiting declaration` on hover; clicking a region or choosing it in the region selector reveals just that region and opens its panel. On phones/tablets the map card moves above the long results table so the reveal is visible on arrival.
@@ -14,7 +14,7 @@
 - **Session guard:** the settled election fingerprint is stored in `sessionStorage`; reloads, returning from coalition talks and remounts after settlement land on the final map.
 - **Accessibility (Results Atlas):** reduced motion skips the reveal and hides Replay; three `aria-live` milestones (start, majority reached, final result); the live seat bar exposes declared-seat totals; focus moves to the map if Skip disappears while focused.
 - **Accessibility (Presidential):** the same reduced-motion, Skip/Esc, hidden-tab auto-settle, session guard and focus-return rules apply; `aria-live` announces start and settlement only, and keyboard focus on the region selector or Skip is preserved. Replay focuses Skip; when Skip disappears under focus, focus returns to Replay.
-- **National-list PR (2.0.0):** the Netherlands reveals its 20 kieskringen by local margin while the footer counts kieskringen rather than seats; the nationwide 150-seat D’Hondt allocation lands in the final wave. USA state delegations reveal state by state, with each state’s full delegation declared in its wave.
+- **National-list PR (6.0.0):** the Netherlands reveals its 20 kieskringen by local margin while the footer counts kieskringen rather than seats; the nationwide 150-seat D’Hondt allocation lands in the final wave. USA state delegations reveal state by state, with each state’s full delegation declared in its wave.
 - **Implementation:** Atlas reveal plan and timing in `src/lib/atlasReveal.ts`; rAF CSS-class scheduler, on-demand reveal and finale pulse in `src/components/atlas/AtlasMapStage.tsx`; live seat bar in `src/components/atlas/AtlasSeatBar.tsx`; ephemeral state, live counter/footer, replay, skip and session guard in `src/components/AtlasResultsView.tsx`; undeclared/declare/pulse tokens and motion in `src/app/atlas.css`. Presidential region plan/fingerprint in `src/lib/presidentialReveal.ts`; state, scheduler, controls, panel placeholder and accessible announcements in `src/components/PresidentialResultsView.tsx`; regional undeclared/declare/pulse styling and mobile ordering in `src/app/presidential.css`. No `GameState` or save-schema changes.
 
 ---
