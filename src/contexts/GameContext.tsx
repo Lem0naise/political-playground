@@ -263,7 +263,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           party.colour,
           party.swing,
           party.nascent_penalty,
-          party.scope
+          party.scope,
+          party.coalition
         )
       );
 
@@ -333,8 +334,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       );
       const initialDistrictResult = !presidential && state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
         && districtConfig && districtVotes
-        ? allocateDistrictSeats(state.electoralSystem.mode, districtConfig, districtVotes,
-          candidates.map(candidate => candidate.id))
+        ? allocateDistrictSeats(state.electoralSystem.mode, districtConfig, districtVotes, candidates)
         : undefined;
       const initialResultsWithSeats = results.map(result => ({
         ...result,

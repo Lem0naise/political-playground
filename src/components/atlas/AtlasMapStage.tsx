@@ -1610,7 +1610,7 @@ export default function AtlasMapStage({
             ? `${model.config.source.source} · ${model.config.source.license}`
             : null}
           {model.config.mapKind !== 'official'
-            ? ' · Illustrative administrative boundaries'
+            ? ' · Simplified administrative geometry'
             : ''}
         </div>
       )}

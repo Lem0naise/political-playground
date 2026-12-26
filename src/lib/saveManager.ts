@@ -520,7 +520,13 @@ export function normalizeGameState(raw: unknown): GameState | null {
             candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
         }
         const scope = normalizeScope(candidate.scope);
-        return scope ? { ...candidate, scope } : (() => { const { scope: _scope, ...rest } = candidate; return rest; })();
+        const coalition = candidate.coalition === true;
+        const { scope: _scope, coalition: _coalition, ...rest } = candidate;
+        return {
+            ...rest,
+            ...(scope ? { scope } : {}),
+            ...(coalition ? { coalition: true } : {}),
+        };
     });
 
     // Resolve the player from the normalized roster; never keep the raw copy.

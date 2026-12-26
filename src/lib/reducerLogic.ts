@@ -480,7 +480,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     // --- BEGIN: Check for Party Dissolution ---
     if (!state.governmentCollapse) {
       const dissolutionSeats = districtMode && districtConfig && districtVotes
-        ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates.map(candidate => candidate.id)).seatsByParty
+        ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates).seatsByParty
         : undefined;
       const dissolutionResult = checkForPartyDissolution(
         activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll,
@@ -635,7 +635,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     return { districtId: tally.districtId, votes };
   });
   const districtResult = districtMode && districtConfig && mappedDistrictVotes
-    ? allocateDistrictSeats(mode, districtConfig, mappedDistrictVotes, activeCandidates.map(candidate => candidate.id))
+    ? allocateDistrictSeats(mode, districtConfig, mappedDistrictVotes, activeCandidates)
     : undefined;
 
   // Calculate changes from previous poll

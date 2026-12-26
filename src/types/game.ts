@@ -66,6 +66,8 @@ export interface Candidate {
   id: number;
   /** Optional place scope (nation or region names). Omitted means contests everywhere. */
   scope?: string[];
+  /** True when this list is a coalition for district-PR threshold purposes. */
+  coalition?: boolean;
   name: string;
   party: string;
   base_utility_modifier?: number;
@@ -90,6 +92,8 @@ export interface Candidate {
 export interface PartyPreset extends PoliticalValues {
   /** Optional place scope (nation or region names). Omitted means contests everywhere. */
   scope?: string[];
+  /** True when this list is a coalition for district-PR threshold purposes. */
+  coalition?: boolean;
   party: string;
   name: string;
   colour: string;

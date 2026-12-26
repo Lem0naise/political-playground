@@ -69,14 +69,24 @@ export function applyTacticalSqueeze(
   return { votes, squeezed, race };
 }
 
+export interface DistrictCandidateMeta {
+  id: number;
+  /** True when the list is a coalition for threshold purposes. */
+  coalition?: boolean;
+}
+
+export type DistrictCandidateInput = number | DistrictCandidateMeta;
+
 function allocateHighestAverages(
   votes: Record<string, number>,
   candidateIds: number[],
   seats: number,
   method: 'sainte-lague' | 'd-hondt' = 'sainte-lague',
+  eligibleIds?: ReadonlySet<number>,
 ): Record<string, number> {
   const allocation: Record<string, number> = {};
-  const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0
+    && (!eligibleIds || eligibleIds.has(id)));
   // Exhausted ballots still count toward the total vote in game elections, so
   // every seat is allocated from the initial eligible list.
   for (let seat = 0; seat < seats; seat++) {
@@ -107,12 +117,51 @@ function tallyPerDistrict(tallies: DistrictTally[], candidateIds: number[], dist
   }));
 }
 
+/**
+ * Country-wide threshold eligibility for district-PR. A list's share is
+ * pooled across every district before its list category (party or coalition)
+ * decides the threshold it must meet. Returns undefined when the country has
+ * no configured threshold.
+ */
+function thresholdEligibleIds(
+  districts: CountryDistricts,
+  votesByDistrict: Map<string, Record<string, number>>,
+  candidateIds: number[],
+  coalitionIds: ReadonlySet<number>,
+): Set<number> | undefined {
+  const thresholds = districts.thresholds;
+  if (!thresholds) return undefined;
+  const totals: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+  let grandTotal = 0;
+  for (const district of districts.districts) {
+    const votes = votesByDistrict.get(district.id) ?? {};
+    for (const id of candidateIds) {
+      const value = votes[String(id)] ?? 0;
+      totals[String(id)] += value;
+      grandTotal += value;
+    }
+  }
+  const eligible = new Set<number>();
+  if (grandTotal <= 0) return eligible;
+  for (const id of candidateIds) {
+    const share = totals[String(id)] / grandTotal * 100;
+    const required = coalitionIds.has(id) && thresholds.coalition !== undefined
+      ? thresholds.coalition
+      : thresholds.party;
+    if (share + 1e-9 >= required) eligible.add(id);
+  }
+  return eligible;
+}
+
 export function allocateDistrictSeats(
   mode: Exclude<ElectionMode, 'national-pr'>,
   districts: CountryDistricts,
   tallies: DistrictTally[],
-  candidateIds: number[],
+  candidates: DistrictCandidateInput[],
 ): DistrictElectionResult {
+  const candidateIds = candidates.map(candidate => typeof candidate === 'number' ? candidate : candidate.id);
+  const coalitionIds = new Set(candidates.flatMap(candidate =>
+    typeof candidate === 'number' || !candidate.coalition ? [] : [candidate.id]));
   const votesByDistrict = tallyPerDistrict(tallies, candidateIds, districts);
   const districtResults: DistrictResult[] = [];
   const groupResults: DistrictGroupResult[] = [];
@@ -144,6 +193,7 @@ export function allocateDistrictSeats(
       });
     }
   } else {
+    const eligibleIds = thresholdEligibleIds(districts, votesByDistrict, candidateIds, coalitionIds);
     for (const district of districts.districts) {
       const votes = votesByDistrict.get(district.id) ?? {};
       const ordered = rankedCandidates(votes, candidateIds);
@@ -164,7 +214,9 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
+      const seats = allocateHighestAverages(
+        votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague', eligibleIds,
+      );
       addSeats(seats);
       groupResults.push({ groupId: group.id, votes, seats });
     }

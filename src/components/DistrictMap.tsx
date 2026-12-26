@@ -41,7 +41,7 @@ export default function DistrictMap({ districts, colours = {}, details = {}, tit
       </svg>
       {districts.mapKind !== 'official' && (
         <figcaption className="mt-1 text-xs text-slate-400">
-          Illustrative administrative boundaries; seat boundaries are a game abstraction.
+          Administrative geometry simplified for the game; see docs for exact boundary provenance.
         </figcaption>
       )}
     </figure>

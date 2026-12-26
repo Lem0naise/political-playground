@@ -26,6 +26,7 @@ export function setupPartyFromCandidate(candidate: Candidate): SetupParty {
     swing: candidate.swing,
     nascent_penalty: candidate.nascent_penalty,
     ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
+    ...(candidate.coalition ? { coalition: true } : {}),
   };
 }
 

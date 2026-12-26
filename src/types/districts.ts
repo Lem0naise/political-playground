@@ -31,12 +31,21 @@ export interface ElectionModeInfo {
   summary?: string;
 }
 
+export interface DistrictThresholds {
+  /** Nationwide vote share (%) a party list needs to win seats. */
+  party: number;
+  /** Nationwide vote share (%) a coalition list needs; defaults to party. */
+  coalition?: number;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
   modes?: ElectionMode[];
   /** Country-specific electoral system labels and copy. */
   modeInfo?: Partial<Record<ElectionMode, ElectionModeInfo>>;
+  /** Optional national vote-share threshold applied before district-PR allocation. */
+  thresholds?: DistrictThresholds;
   source?: { source: string; url: string; license: string; note?: string };
   districts: DistrictDefinition[];
   groups: DistrictGroup[];

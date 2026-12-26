@@ -176,6 +176,8 @@ export interface AtlasModel {
   totalSeats: number;
   majoritySeats: number;
   needsTalks: boolean;
+  /** National vote-share threshold summary for district-PR, when configured. */
+  thresholdSummary: string | null;
   rankedResults: PollResult[];
   mandateRanked: PollResult[];
   totalVotes: number;
@@ -223,6 +225,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NETHERLANDS: {
     district: { one: 'kieskring', many: 'kieskringen', label: 'Kieskringen' },
+  },
+  POLAND: {
+    district: { one: 'okręg', many: 'okręgi', label: 'Okręgi wyborcze' },
+    region: { one: 'voivodeship', many: 'voivodeships', label: 'Voivodeships' },
   },
 };
 
@@ -519,6 +525,7 @@ function buildAggregateUnit(
   isFptp: boolean,
   groupMatch: DistrictElectionResult['groups'][number] | undefined,
   country: string,
+  derivedSeats?: Record<string, number>,
 ): AtlasAggregateUnit {
   const seats: Record<string, number> = {};
   const votes: Record<string, number> = {};
@@ -550,9 +557,14 @@ function buildAggregateUnit(
   }
 
   // PR groups use official groupResult.seats; FPTP NEVER reads groups[].seats.
-  if (!isFptp && groupMatch) {
-    for (const [k, count] of Object.entries(groupMatch.seats)) {
-      if (count > 0) seats[k] = count;
+  // When a region's seats are the sum of complete member groups (e.g. Polish
+  // okręgi grouped by voivodeship), derive them from those group allocations.
+  if (!isFptp) {
+    const seatSource = groupMatch?.seats ?? derivedSeats;
+    if (seatSource) {
+      for (const [k, count] of Object.entries(seatSource)) {
+        if (count > 0) seats[k] = count;
+      }
     }
   }
 
@@ -651,11 +663,25 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
 
   const levels: AtlasDetailLevel[] = ['district'];
   const regions: AtlasAggregateUnit[] = [];
+  const derivedSeatsFor = (members: AtlasDistrictUnit[]): Record<string, number> | undefined => {
+    const memberIds = new Set(members.map(member => member.id));
+    const seats: Record<string, number> = {};
+    for (const group of config.groups) {
+      if (!group.districtIds.length || !group.districtIds.every(id => memberIds.has(id))) continue;
+      const groupRes = groupResultById.get(group.id);
+      if (!groupRes) continue;
+      for (const [key, count] of Object.entries(groupRes.seats)) {
+        if (count > 0) seats[key] = (seats[key] ?? 0) + count;
+      }
+    }
+    return Object.keys(seats).length ? seats : undefined;
+  };
   if (regionGroups.size >= 2) {
     levels.push('region');
     for (const [regionName, members] of regionGroups.entries()) {
       const groupMatch = groupResultByName.get(normalizeText(regionName));
-      regions.push(buildAggregateUnit('region', regionName, regionName, members, isFptp, groupMatch, state.country));
+      regions.push(buildAggregateUnit('region', regionName, regionName, members, isFptp, groupMatch, state.country,
+        groupMatch ? undefined : derivedSeatsFor(members)));
     }
     regions.sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -776,6 +802,12 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
 
   const totalSeats = result.totalSeats || seatParties.reduce((s, p) => s + p.seats, 0);
   const majoritySeats = Math.floor(totalSeats / 2) + 1;
+  const thresholds = result.mode === 'district-pr' ? config.thresholds : undefined;
+  const formatThreshold = (value: number) => `${Number.isInteger(value) ? value : value.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')}%`;
+  const thresholdSummary = thresholds
+    ? `National threshold: ${formatThreshold(thresholds.party)} for parties${thresholds.coalition !== undefined
+      ? ` · ${formatThreshold(thresholds.coalition)} for coalitions` : ''}`
+    : null;
 
   const coalitionComplete = state.coalitionState?.negotiationPhase === 'complete';
   const topMandateParty = mandateRanked[0]?.candidate.party ?? '';
@@ -843,6 +875,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     totalSeats,
     majoritySeats,
     needsTalks,
+    thresholdSummary,
     rankedResults,
     mandateRanked,
     totalVotes,
