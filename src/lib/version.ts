@@ -15,6 +15,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Coalition talks in seat-based countries now show each partner’s seat count instead of a percentage of seats, including in cabinet offer terms.',
       'Restored a prominent Graphs & flows row in Results Atlas with polling, parliament, voter blocs, ideology map, voter transfers (Sankey) and government history; Voter transfers is also available as a tab in the graphs dialog.',
       'Removed the redundant settled-parliament description from the Parliament graph view and trimmed percentage-of-seats duplication from coalition summaries.',
+      'French presidential results on Declaration Night now reveal the first round region by region, then automatically advance into the second-round runoff reveal before settling on the winner; Skip, round tabs, Replay and reduced-motion behaviour remain intact.',
+      'French presidential campaigns now show a live Regional projection map and leader list on the Campaign Desk, using the same local voter-bloc model as results night; the national popular vote still elects the President.',
+      'Party scope restrictions from another country are now ignored when rosters are mixed across countries, and presidential ballots are always nationwide: UK parties running in a French presidential election now receive real vote shares instead of being excluded from every district. Save loading and setup previews repair foreign scopes while keeping valid domestic scopes in their own country.',
     ],
   },
   {
