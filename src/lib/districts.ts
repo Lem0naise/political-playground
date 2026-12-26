@@ -30,11 +30,13 @@ export function availableElectionModes(country: string): ElectionMode[] {
   return config.modes?.length ? config.modes : ['national-pr', 'district-fptp', 'district-pr'];
 }
 
-/** True when district-PR is one nationwide list spanning all map districts. */
+/** True when district-PR includes a nationwide list spanning the map districts. */
 export function isNationalListMode(country: string, mode: ElectionMode | undefined): boolean {
   if (mode !== 'district-pr') return false;
   const config = getCountryDistricts(country);
-  if (!config || config.groups.length !== 1) return false;
+  if (!config) return false;
+  if (config.nationalList) return true;
+  if (config.groups.length !== 1) return false;
   const group = config.groups[0];
   return config.districts.length > 1 && group.districtIds.length === config.districts.length;
 }

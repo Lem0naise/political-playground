@@ -195,6 +195,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   UK: 'United Kingdom',
   USA: 'United States',
   NETHERLANDS: 'Netherlands',
+  ITALY: 'Italy',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -223,6 +224,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NETHERLANDS: {
     district: { one: 'kieskring', many: 'kieskringen', label: 'Kieskringen' },
+  },
+  ITALY: {
+    district: { one: 'region', many: 'regions', label: 'Regions' },
   },
 };
 

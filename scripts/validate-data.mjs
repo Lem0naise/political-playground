@@ -168,6 +168,9 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.nationalList !== undefined && typeof config.nationalList !== 'boolean') {
+      errors.push(`districts.json: ${countryName} nationalList must be a boolean`);
+    }
     if (config.modeInfo !== undefined) {
       if (!config.modeInfo || typeof config.modeInfo !== 'object' || Array.isArray(config.modeInfo)) {
         errors.push(`districts.json: ${countryName} modeInfo must be an object`);
@@ -210,12 +213,38 @@ if (districts?.countries) {
         if (!knownBlocs.has(blocId)) errors.push(`districts.json: ${countryName}/${district.id} uses unknown bloc ${blocId}`);
       }
     }
+    const allGroupIds = new Set((Array.isArray(config.groups) ? config.groups : [])
+      .map(group => group?.id).filter(id => typeof id === 'string'));
+    const validGroupRefs = (value, field, groupId) => {
+      if (value === undefined) return;
+      if (!Array.isArray(value) || value.length === 0 || value.some(id => typeof id !== 'string' || !allGroupIds.has(id))) {
+        errors.push(`districts.json: ${countryName}/${groupId} has invalid ${field}`);
+      }
+    };
     const covered = new Set();
     for (const group of Array.isArray(config.groups) ? config.groups : []) {
       if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Number.isInteger(group.seats) || group.seats < 1
-        || (group.allocation !== undefined && !['sainte-lague', 'd-hondt'].includes(group.allocation))) {
+        || (group.allocation !== undefined && !['sainte-lague', 'd-hondt', 'hare-largest-remainder'].includes(group.allocation))) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
+      }
+      if (group.thresholdPct !== undefined
+        && (typeof group.thresholdPct !== 'number' || !Number.isFinite(group.thresholdPct) || group.thresholdPct <= 0 || group.thresholdPct > 100)) {
+        errors.push(`districts.json: ${countryName}/${group.id} has invalid thresholdPct`);
+      }
+      validGroupRefs(group.thresholdVoteGroupIds, 'thresholdVoteGroupIds', group.id);
+      if (group.majorityBonus !== undefined) {
+        const bonus = group.majorityBonus;
+        if (!bonus || typeof bonus !== 'object' || Array.isArray(bonus)
+          || typeof bonus.thresholdPct !== 'number' || !Number.isFinite(bonus.thresholdPct) || bonus.thresholdPct <= 0 || bonus.thresholdPct > 100
+          || !Number.isInteger(bonus.seats) || bonus.seats < 1 || bonus.seats > group.seats
+          || !Number.isInteger(bonus.capSeats) || bonus.capSeats < bonus.seats || bonus.capSeats > 10000) {
+          errors.push(`districts.json: ${countryName}/${group.id} has invalid majorityBonus`);
+        }
+        if (bonus && typeof bonus === 'object') {
+          validGroupRefs(bonus.voteGroupIds, 'majorityBonus.voteGroupIds', group.id);
+          validGroupRefs(bonus.capGroupIds, 'majorityBonus.capGroupIds', group.id);
+        }
       }
       if (!Array.isArray(group.districtIds) || group.districtIds.length === 0) errors.push(`districts.json: ${countryName}/${group.id} has no districts`);
       for (const districtId of Array.isArray(group.districtIds) ? group.districtIds : []) {

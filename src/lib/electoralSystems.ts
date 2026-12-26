@@ -1,6 +1,7 @@
 import type { PollResult } from '@/types/game';
 import type {
   CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally, ElectionMode,
+  SeatAllocationMethod,
 } from '@/types/districts';
 
 // Tactical-voting constants adapted from Electland. A third party below the
@@ -99,6 +100,61 @@ function allocateHighestAverages(
   return allocation;
 }
 
+/**
+ * Hare quota with largest-remainder seats. Used by the Italian Chamber law
+ * (Law 180/2026) and available to any group configured with allocation
+ * `hare-largest-remainder`. Ties break by remainder, then votes, then ID.
+ */
+function allocateLargestRemainder(
+  votes: Record<string, number>,
+  candidateIds: number[],
+  seats: number,
+): Record<string, number> {
+  const allocation: Record<string, number> = {};
+  const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  if (seats <= 0 || eligible.length === 0) return allocation;
+  const total = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+  if (total <= 0) return allocation;
+  const quota = total / seats;
+  const remainders: Array<{ id: number; remainder: number; votes: number }> = [];
+  let assigned = 0;
+  for (const id of eligible) {
+    const value = votes[String(id)] ?? 0;
+    const exact = value / quota;
+    const base = Math.min(seats, Math.floor(exact + 1e-9));
+    allocation[String(id)] = base;
+    assigned += base;
+    remainders.push({ id, remainder: exact - base, votes: value });
+  }
+  let remaining = seats - assigned;
+  remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.id - b.id);
+  let index = 0;
+  // With a positive quota, `remaining` is normally smaller than the number of
+  // eligible lists; the cycle guards floating-point corner cases.
+  while (remaining > 0 && remainders.length > 0) {
+    const entry = remainders[index % remainders.length];
+    allocation[String(entry.id)] = (allocation[String(entry.id)] ?? 0) + 1;
+    remaining -= 1;
+    index += 1;
+  }
+  return allocation;
+}
+
+function allocateByMethod(
+  votes: Record<string, number>,
+  candidateIds: number[],
+  seats: number,
+  method: SeatAllocationMethod = 'sainte-lague',
+): Record<string, number> {
+  return method === 'hare-largest-remainder'
+    ? allocateLargestRemainder(votes, candidateIds, seats)
+    : allocateHighestAverages(votes, candidateIds, seats, method);
+}
+
+function sumVotes(votes: Record<string, number>): number {
+  return Object.values(votes).reduce((sum, value) => sum + value, 0);
+}
+
 function tallyPerDistrict(tallies: DistrictTally[], candidateIds: number[], districts: CountryDistricts): Map<string, Record<string, number>> {
   const byDistrict = new Map(tallies.map(tally => [tally.districtId, tally.votes]));
   return new Map(districts.districts.map(district => {
@@ -156,6 +212,8 @@ export function allocateDistrictSeats(
         seats: {},
       });
     }
+
+    const groupVotes = new Map<string, Record<string, number>>();
     for (const group of districts.groups) {
       const votes: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
       for (const districtId of group.districtIds) {
@@ -164,9 +222,94 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague');
+      groupVotes.set(group.id, votes);
+    }
+    const votesAcrossGroups = (ids: string[] | undefined, fallbackId: string): Record<string, number> => {
+      const sourceIds = ids?.length ? ids : [fallbackId];
+      const combined: Record<string, number> = Object.fromEntries(candidateIds.map(id => [String(id), 0]));
+      for (const groupId of sourceIds) {
+        const votes = groupVotes.get(groupId);
+        if (!votes) continue;
+        for (const id of candidateIds) combined[String(id)] += votes[String(id)] ?? 0;
+      }
+      return combined;
+    };
+    const groupResultMap = new Map<string, DistrictGroupResult>();
+    // Groups without a bonus are allocated first so a bonus group can check
+    // the separately elected groups against its total seat cap.
+    const orderedGroups = [...districts.groups].sort(
+      (a, b) => Number(!!a.majorityBonus) - Number(!!b.majorityBonus),
+    );
+    for (const group of orderedGroups) {
+      const ownVotes = groupVotes.get(group.id) ?? {};
+      const thresholdVotes = votesAcrossGroups(group.thresholdVoteGroupIds, group.id);
+      const thresholdTotal = sumVotes(thresholdVotes);
+      let admitted = candidateIds;
+      if (group.thresholdPct !== undefined && group.thresholdPct > 0) {
+        admitted = candidateIds.filter(id => thresholdTotal > 0
+          && ((thresholdVotes[String(id)] ?? 0) / thresholdTotal) * 100 >= group.thresholdPct! - 1e-9);
+        // Safeguard for synthetic/edge ballots: if no list clears the threshold,
+        // fall back to the lists with votes in this group rather than leaving
+        // the group's seats unallocated.
+        if (!admitted.some(id => (ownVotes[String(id)] ?? 0) > 0)) {
+          admitted = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
+        }
+      }
+
+      let seats: Record<string, number>;
+      const bonus = group.majorityBonus;
+      if (bonus) {
+        const bonusVotes = votesAcrossGroups(bonus.voteGroupIds, group.id);
+        const bonusTotal = sumVotes(bonusVotes);
+        let leader: number | undefined;
+        for (const id of candidateIds) {
+          const value = bonusVotes[String(id)] ?? 0;
+          if (value <= 0) continue;
+          if (leader === undefined || value > (bonusVotes[String(leader)] ?? 0)
+            || (value === (bonusVotes[String(leader)] ?? 0) && id < leader)) {
+            leader = id;
+          }
+        }
+        const leaderShare = leader !== undefined && bonusTotal > 0
+          ? ((bonusVotes[String(leader)] ?? 0) / bonusTotal) * 100 : 0;
+        if (leader !== undefined && leaderShare >= bonus.thresholdPct - 1e-9) {
+          const bonusSeats = Math.max(0, Math.min(group.seats, Math.floor(bonus.seats)));
+          const proportionalSeats = group.seats - bonusSeats;
+          const admittedSet = new Set(admitted);
+          admittedSet.add(leader);
+          const proportional = allocateByMethod(ownVotes, [...admittedSet], proportionalSeats, group.allocation);
+          seats = { ...proportional };
+          seats[String(leader)] = (seats[String(leader)] ?? 0) + bonusSeats;
+
+          const capGroupIds = bonus.capGroupIds?.length ? bonus.capGroupIds : [group.id];
+          let otherCapSeats = 0;
+          for (const groupId of capGroupIds) {
+            if (groupId === group.id) continue;
+            const otherResult = groupResultMap.get(groupId);
+            if (otherResult) otherCapSeats += otherResult.seats[String(leader)] ?? 0;
+          }
+          const maxInGroup = Math.max(0, bonus.capSeats - otherCapSeats);
+          const currentInGroup = seats[String(leader)] ?? 0;
+          const others = [...admittedSet].filter(id => id !== leader);
+          if (currentInGroup > maxInGroup && others.length > 0) {
+            const capped = Math.min(group.seats, maxInGroup);
+            const remainingSeats = group.seats - capped;
+            const reallocated = allocateByMethod(ownVotes, others, remainingSeats, group.allocation);
+            seats = { ...reallocated };
+            if (capped > 0) seats[String(leader)] = capped;
+          }
+        } else {
+          seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation);
+        }
+      } else {
+        seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation);
+      }
+      groupResultMap.set(group.id, { groupId: group.id, votes: ownVotes, seats });
       addSeats(seats);
-      groupResults.push({ groupId: group.id, votes, seats });
+    }
+    for (const group of districts.groups) {
+      const groupResult = groupResultMap.get(group.id);
+      if (groupResult) groupResults.push(groupResult);
     }
   }
 
