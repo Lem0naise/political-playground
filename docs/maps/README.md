@@ -2,7 +2,7 @@
 
 This folder documents where the bundled district maps in [`src/data/districts.json`](../../src/data/districts.json) come from and how source data was turned into the SVG maps the game draws at runtime. The maps are bundled by Vite and never fetched while playing.
 
-Twelve countries have entries in `src/data/districts.json`:
+Thirteen countries have entries in `src/data/districts.json`:
 
 - [UK FPTP map](uk-fptp.md) — 650 Westminster constituencies from ONS Open Geography Portal boundaries (OGL v3.0), calibrated to 2024 general election results. 12 regions / 100 PR metadata seats.
 - [France FPTP map](france.md) — 577 Assemblée nationale constituencies: 559 real data.gouv.fr (`p10`) contours + 18 schematic inset tiles for small overseas collectivities and Français établis hors de France (Licence Ouverte v2.0); calibrated to 2024 legislative results. 24 regions.
@@ -16,6 +16,7 @@ Twelve countries have entries in `src/data/districts.json`:
 - [Poland Sejm map](poland.md) — 41 legal okręgi (unions of 380 powiat-level ADM2 units from geoBoundaries `POL` OSM/Wambacher 2017, ODbL), 460 seats (7–20 each), 30 Sep 2022 PKW weights; D’Hondt + nationwide 5% party / 8% coalition thresholds; local profiles from 2023 committee shares.
 - [Israel Knesset map](israel.md) — 15 geoBoundaries `ISR-ADM2` administrative subdistricts retained as a regional breakdown only; Knesset is one nationwide 120-seat D’Hondt group with 3.25% threshold (no district seats; FPTP retired).
 - [Singapore district map](singapore.md) — official GE2025 Elections Department boundaries (data.gov.sg, Singapore Open Data Licence): 33 divisions — 15 SMCs and 18 GRCs (eight 4-member, ten 5-member) = 97 seats; winner-take-all block voting with `district-block`, unit words constituencies; curated bloc profiles.
+- [Canada House of Commons map](canada.md) — 343 official 2023 Representation Order ridings from Statistics Canada's 2026 generalized cartographic boundary file (Open Government Licence – Canada) + Elections Canada current names (Bill C-25, 16 Sep 2026) and 2025 elector weights; FPTP, 172-seat majority, 13 provinces/territories, Bloc Québécois scoped to Quebec; curated province/density bloc profiles.
 
 ## Shared format
 
@@ -28,9 +29,9 @@ Every country entry follows `CountryDistricts` from [`src/types/districts.ts`](.
 
 ## Regeneration and verification
 
-- Builders: [`build-uk-district-data.py`](../../scripts/build-uk-district-data.py), [`build-france-district-data.py`](../../scripts/build-france-district-data.py), [`build-netherlands-district-data.py`](../../scripts/build-netherlands-district-data.py), [`build-usa-district-data.py`](../../scripts/build-usa-district-data.py), [`build-district-data.py`](../../scripts/build-district-data.py) (Belgium + Israel; preserves Singapore and other entries), [`build-singapore-district-data.py`](../../scripts/build-singapore-district-data.py), [`build-germany-district-data.py`](../../scripts/build-germany-district-data.py), [`build-spain-district-data.py`](../../scripts/build-spain-district-data.py), [`build-italy-district-data.py`](../../scripts/build-italy-district-data.py), [`build-japan-district-data.py`](../../scripts/build-japan-district-data.py), [`build-poland-district-data.py`](../../scripts/build-poland-district-data.py).
+- Builders: [`build-uk-district-data.py`](../../scripts/build-uk-district-data.py), [`build-france-district-data.py`](../../scripts/build-france-district-data.py), [`build-netherlands-district-data.py`](../../scripts/build-netherlands-district-data.py), [`build-usa-district-data.py`](../../scripts/build-usa-district-data.py), [`build-district-data.py`](../../scripts/build-district-data.py) (Belgium + Israel; preserves Singapore and other entries), [`build-singapore-district-data.py`](../../scripts/build-singapore-district-data.py), [`build-germany-district-data.py`](../../scripts/build-germany-district-data.py), [`build-spain-district-data.py`](../../scripts/build-spain-district-data.py), [`build-italy-district-data.py`](../../scripts/build-italy-district-data.py), [`build-japan-district-data.py`](../../scripts/build-japan-district-data.py), [`build-poland-district-data.py`](../../scripts/build-poland-district-data.py), [`build-canada-district-data.py`](../../scripts/build-canada-district-data.py).
 - Caches/downloads live under `/tmp/opencode/geo/`, not in the repo. Do not hand-edit generated geometry; change the builder/constants and regenerate.
-- Verifiers: `verify-uk-districts.mjs`, `verify-france-districts.mjs`, `verify-netherlands-districts.mjs`, `verify-usa-districts.mjs`, `verify-germany-districts.mjs`, `verify-spain-districts.mjs`, `verify-italy-districts.mjs`, `verify-japan-districts.mjs`, `verify-poland-districts.mjs`, `verify-israel-districts.mjs`, `verify-singapore-districts.mjs` (all wired into `npm run verify`).
+- Verifiers: `verify-uk-districts.mjs`, `verify-france-districts.mjs`, `verify-netherlands-districts.mjs`, `verify-usa-districts.mjs`, `verify-germany-districts.mjs`, `verify-spain-districts.mjs`, `verify-italy-districts.mjs`, `verify-japan-districts.mjs`, `verify-poland-districts.mjs`, `verify-israel-districts.mjs`, `verify-singapore-districts.mjs`, `verify-canada-districts.mjs` (the Canada verifier is run directly; the lead wires it into `npm run verify` when integrating).
 - Finish with `npm run validate:data`, `npm run verify`, `npm run typecheck` and `npm run build`; exercise the affected modes in the app. See each country page for sources, licences, exact assumptions and limitations.
 
 ## What was not used
