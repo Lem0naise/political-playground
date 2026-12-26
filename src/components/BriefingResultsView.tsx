@@ -148,7 +148,7 @@ export default function BriefingResultsView() {
             </div>
             <p className="site-ink-secondary mt-3 text-sm">
               {districtMode
-                ? `${coalitionSeats} of ${totalSeats} seats (${coalition.currentCoalitionPercentage.toFixed(1)}% of seats)`
+                ? `${coalitionSeats} of ${totalSeats} seats`
                 : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined vote share`} · {coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}
             </p>
             <div className="paper-ideology">
@@ -212,7 +212,10 @@ export default function BriefingResultsView() {
           </div>
           <div className="paper-chip-row">
             {canViewGraphs && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Party polling')}>Polling graph</button>}
-            <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Parliament')}>Parliament</button>
+            <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Parliament')}>Parliament explorer</button>
+            {blocs.length > 0 && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Voter blocs')}>Voter blocs graph</button>}
+            <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Ideology map')}>Ideology map</button>
+            {!!stats?.voterTransfers?.length && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Voter transfers')}>Voter transfers</button>}
             {(canViewGraphs || !!state.governmentTenures?.length) && (
               <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Government history')}>
                 {getHeadOfGovernmentTitle(state.countryData)} history

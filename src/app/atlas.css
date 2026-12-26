@@ -2441,6 +2441,12 @@ html[data-theme='dark'] .atlas {
     padding: 11px 0 10px;
   }
 
+  /* Detail sheet and its backdrop must sit above the sticky tabs and footer,
+     not just above sibling content inside the panel stacking context. */
+  .atlas:has(.atlas-detail-card) .atlas-panel-wrap {
+    z-index: 60;
+  }
+
   .atlas-panel-wrap {
     border-right: 0;
     min-height: 220px;

@@ -102,6 +102,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
   const initialWeight = cabinetWeight(initial);
   const hasChanges = [...positions].sort().join('|') !== [...initial].sort().join('|');
   const expectedShare = Math.round(fit.partnerBargainingShare * 100);
+  const partnerSeats = pollResults.find(result => result.candidate.id === partner.id)?.seats ?? 0;
   const offeredShare = Math.round(weight / TOTAL_CABINET_WEIGHT * 100);
   const available = availableCabinetPositions(coalition.cabinetAllocations);
   const proposedCoalition = positions.length ? {
@@ -147,9 +148,13 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
         <div className="paper-stat-box mt-3">
           <p><strong>{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
           <p>
-            {expectedShare}% of {coalition.minorityMandate || fit.pivotal
-              ? (districtMode ? 'the proposed coalition’s seats' : 'the proposed coalition’s votes')
-              : (districtMode ? 'the seats needed for a majority' : 'the vote share needed for a majority')}.
+            {districtMode
+              ? `${partnerSeats} ${partnerSeats === 1 ? 'seat' : 'seats'} ${coalition.minorityMandate || fit.pivotal
+                ? 'in the proposed coalition'
+                : 'toward the majority threshold'}.`
+              : `${expectedShare}% of ${coalition.minorityMandate || fit.pivotal
+                ? 'the proposed coalition’s votes'
+                : 'the vote share needed for a majority'}.`}
           </p>
           {counter && <p>Original offer gave you {Math.round(initialWeight / TOTAL_CABINET_WEIGHT * 100)}% of cabinet influence.</p>}
           {!counter && !fit.redLine && positions.length > 0 && !fit.fair && (
@@ -288,7 +293,7 @@ export default function CoalitionFormation() {
             </h1>
             <p className="site-ink-secondary mt-2">
               {lead.party} leads with {districtMode
-                ? `${seats.won} of ${seats.total} seats (${coalition.currentCoalitionPercentage.toFixed(1)}%)`
+                ? `${seats.won} of ${seats.total} seats`
                 : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined support`}.
             </p>
             {latest?.detail && <p className="site-muted mt-2 text-sm">{latest.detail}</p>}
@@ -408,26 +413,31 @@ export default function CoalitionFormation() {
                   </label>
                 )}
                 <ul className="coalition-partners">
-                  {partners.map(({ partner, fit }) => (
-                    <li key={partner.id} className="coalition-partner">
-                      <div>
-                        <span className="coalition-partner-name">
-                          <span className="paper-swatch" style={{ backgroundColor: partner.colour }} aria-hidden="true" />
-                          {partner.party}{partner.is_player && ' · You'}
-                        </span>
-                        <p className="site-ink-secondary mt-0.5 text-xs">
-                          {fit.partnerShare.toFixed(1)}% {districtMode ? 'of seats' : 'vote'} · {fit.combinedFit.toFixed(0)}% policy fit
-                          {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
-                          {fit.pivotal && ' · Could secure a majority'}
-                        </p>
-                      </div>
-                      {canPropose && availableWeight > 0 && (
-                        <button type="button" className="site-btn-secondary paper-chip" onClick={() => setEditingPartner(partner.id)}>
-                          Make offer<span className="sr-only"> to {partner.party}</span>
-                        </button>
-                      )}
-                    </li>
-                  ))}
+                  {partners.map(({ partner, fit }) => {
+                    const partnerSeats = state.pollResults.find(result => result.candidate.id === partner.id)?.seats ?? 0;
+                    return (
+                      <li key={partner.id} className="coalition-partner">
+                        <div>
+                          <span className="coalition-partner-name">
+                            <span className="paper-swatch" style={{ backgroundColor: partner.colour }} aria-hidden="true" />
+                            {partner.party}{partner.is_player && ' · You'}
+                          </span>
+                          <p className="site-ink-secondary mt-0.5 text-xs">
+                            {districtMode
+                              ? `${partnerSeats} ${partnerSeats === 1 ? 'seat' : 'seats'}`
+                              : `${fit.partnerShare.toFixed(1)}% vote`} · {fit.combinedFit.toFixed(0)}% policy fit
+                            {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
+                            {fit.pivotal && ' · Could secure a majority'}
+                          </p>
+                        </div>
+                        {canPropose && availableWeight > 0 && (
+                          <button type="button" className="site-btn-secondary paper-chip" onClick={() => setEditingPartner(partner.id)}>
+                            Make offer<span className="sr-only"> to {partner.party}</span>
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
                 {canPropose && (
                   <button type="button" className="site-btn-secondary paper-chip mt-3" onClick={() => negotiate({ type: 'pass' })}>

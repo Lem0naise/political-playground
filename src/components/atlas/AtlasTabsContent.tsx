@@ -327,7 +327,7 @@ function AtlasTabsContent({
           <table className="atlas-res-table">
             <caption className="atlas-sr-only">
               {model.previousElection
-                ? 'Seats, seat swing from the last election, national vote share and vote swing by party'
+                ? `Seats, seat swing vs ${model.seatSwingLabel}, national vote share and vote swing by party`
                 : 'Seats and national vote share by party'}
             </caption>
             <thead>
@@ -336,9 +336,13 @@ function AtlasTabsContent({
                 <th scope="col">Party</th>
                 <th scope="col" className="num">Seats</th>
                 {model.previousElection && (
-                  <th scope="col" className="num atlas-th-swing">
+                  <th
+                    scope="col"
+                    className="num atlas-th-swing"
+                    title={`Seat change vs the ${model.seatSwingLabel}`}
+                  >
                     Seat swing
-                    <small>vs last election</small>
+                    <small>vs {model.seatSwingShortLabel}</small>
                   </th>
                 )}
                 <th scope="col" className="num">Share</th>
@@ -355,12 +359,12 @@ function AtlasTabsContent({
                   if (party.isNewParty) {
                     swingLabel = 'New';
                     swingClass = 'is-new';
-                    swingTitle = `New party since the last election · ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`;
+                    swingTitle = `New party, not in the ${model.seatSwingLabel} · ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`;
                   } else {
                     const change = party.seatChange ?? 0;
                     swingLabel = change > 0 ? `+${change}` : change < 0 ? `−${Math.abs(change)}` : '0';
                     swingClass = change > 0 ? 'is-gain' : change < 0 ? 'is-loss' : 'is-unchanged';
-                    swingTitle = `${party.party}: ${party.previousSeats ?? 0} at the last election → ${party.seats} now`;
+                    swingTitle = `${party.party}: ${party.previousSeats ?? 0} in the ${model.seatSwingLabel} → ${party.seats} now`;
                   }
                 }
                 const rowClass = [
@@ -452,7 +456,7 @@ function AtlasTabsContent({
         </div>
 
         <hr className="atlas-rule" />
-        <h2 className="atlas-section-label">More views</h2>
+        <h2 className="atlas-section-label">Graphs &amp; flows</h2>
         <div className="atlas-chips">
           {canViewGraphs && (
             <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Party polling')}>
@@ -462,6 +466,19 @@ function AtlasTabsContent({
           <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Parliament')}>
             Parliament explorer
           </button>
+          {blocs.length > 0 && (
+            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Voter blocs')}>
+              Voter blocs graph
+            </button>
+          )}
+          <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Ideology map')}>
+            Ideology map
+          </button>
+          {!!stats?.voterTransfers?.length && (
+            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Voter transfers')}>
+              Voter transfers
+            </button>
+          )}
           {(canViewGraphs || !!state.governmentTenures?.length) && (
             <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Government history')}>
               {getHeadOfGovernmentTitle(state.countryData)} history
@@ -539,7 +556,7 @@ function AtlasTabsContent({
           </h3>
           <p>
             {coalition
-              ? `${coalitionSeats} of ${model.totalSeats} seats (${coalition.currentCoalitionPercentage.toFixed(1)}% of seats) · ${coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}.`
+              ? `${coalitionSeats} of ${model.totalSeats} seats · ${coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}.`
               : hasMajority
                 ? `${topSeatParty.party} won ${topSeatParty.seats} of ${model.totalSeats} seats. No coalition talks are needed; continue when you are ready to start the next term.`
                 : `No single party reached ${model.majoritySeats} seats. Start coalition talks to form the next government.`}

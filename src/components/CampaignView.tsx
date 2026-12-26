@@ -28,6 +28,7 @@ export default function CampaignView() {
   const [stageMode, setStageMode] = useState<AtlasColorMode>('winner');
   const [stagePartyKey, setStagePartyKey] = useState<string | null>(null);
   const [stageHighlightPartyKey, setStageHighlightPartyKey] = useState<string | null>(null);
+  const [mobileView, setMobileView] = useState<'news' | 'map'>('news');
 
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
@@ -90,10 +91,18 @@ export default function CampaignView() {
     scrollToTop();
   };
 
+  const switchMobileView = (view: 'news' | 'map') => {
+    setMobileView(view);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  };
+
   const handleJumpToDecision = () => {
-    const el = document.getElementById('campaign-decision');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    el?.focus({ preventScroll: true });
+    setMobileView('news');
+    requestAnimationFrame(() => {
+      const el = document.getElementById('campaign-decision');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el?.focus({ preventScroll: true });
+    });
   };
 
   const handleEventChoice = (choice: EventChoice) => {
@@ -107,7 +116,10 @@ export default function CampaignView() {
     setStageHighlightPartyKey(null);
     setStagePartyKey(String(candidateId));
     setStageMode('share');
-    document.getElementById('campaign-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setMobileView('map');
+    requestAnimationFrame(() => {
+      document.getElementById('campaign-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleCallSnapElection = () => {
@@ -123,6 +135,32 @@ export default function CampaignView() {
         currentEvent={!!currentEvent}
         onPrimaryAction={handlePrimaryAction}
         onJumpToDecision={handleJumpToDecision}
+        mobileTabs={(
+          <div className="desk-mobile-tabs" role="group" aria-label="Campaign desk view">
+            <button
+              type="button"
+              className="desk-mobile-tab"
+              aria-pressed={mobileView === 'news'}
+              onClick={() => switchMobileView('news')}
+            >
+              News
+              {currentEvent && (
+                <>
+                  <span className="desk-mobile-tab-dot" aria-hidden="true" />
+                  <span className="desk-sidebar-sr-only"> decision pending</span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="desk-mobile-tab"
+              aria-pressed={mobileView === 'map'}
+              onClick={() => switchMobileView('map')}
+            >
+              Map
+            </button>
+          </div>
+        )}
       />
 
       {notice && (
@@ -136,7 +174,10 @@ export default function CampaignView() {
         </div>
       )}
 
-      <div className={`desk-grid${currentEvent ? ' has-decision' : ''}`}>
+      <div
+        className={`desk-grid${currentEvent ? ' has-decision' : ''}`}
+        data-mobile-view={mobileView}
+      >
         {currentEvent && (
           <div className="desk-decision-slot">
             <EventModal

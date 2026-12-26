@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { GameState } from '@/types/game';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { getElectionWeek } from '@/lib/snapElection';
@@ -14,6 +15,8 @@ export interface CampaignDeskBarProps {
   onJumpToDecision?: () => void;
   /** Optional extra lock for the primary CTA (e.g. while a transition is in flight). */
   primaryDisabled?: boolean;
+  /** Mobile-only News / Map switcher rendered under the sticky Desk Strip. */
+  mobileTabs?: ReactNode;
   className?: string;
 }
 
@@ -31,6 +34,7 @@ export default function CampaignDeskBar({
   onPrimaryAction,
   onJumpToDecision,
   primaryDisabled = false,
+  mobileTabs,
   className,
 }: CampaignDeskBarProps) {
   const electionWeek = getElectionWeek(state);
@@ -105,6 +109,7 @@ export default function CampaignDeskBar({
             {cta}
           </div>
         </div>
+        {mobileTabs}
       </div>
 
       <div className="desk-mobile-bar">

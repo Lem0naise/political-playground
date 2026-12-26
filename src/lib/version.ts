@@ -6,6 +6,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.1.0',
+    date: '2026-12-26',
+    changes: [
+      'Mobile Campaign Desk now has News and Map tabs, opening on News by default so the weekly edition and decision card are immediately reachable while the live projection stays one tap away.',
+      'Results Atlas detail sheets now sit above the sticky tabs and footer on phones, so the Map/Results menu can no longer overlap an open state result.',
+      'Seat swing is back on results day: the final standings compare each party with the pre-election chamber (the last election after term one, or the sitting-parliament baseline on a first term).',
+      'Coalition talks in seat-based countries now show each partner’s seat count instead of a percentage of seats, including in cabinet offer terms.',
+      'Restored a prominent Graphs & flows row in Results Atlas with polling, parliament, voter blocs, ideology map, voter transfers (Sankey) and government history; Voter transfers is also available as a tab in the graphs dialog.',
+      'Removed the redundant settled-parliament description from the Parliament graph view and trimmed percentage-of-seats duplication from coalition summaries.',
+    ],
+  },
+  {
     version: '6.0.1',
     date: '2026-12-26',
     changes: [

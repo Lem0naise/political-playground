@@ -10,6 +10,7 @@ import { VALUES } from '@/types/game';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
 import GovernmentTimeline from './GovernmentTimeline';
+import VoterFlowSankey from './VoterFlowSankey';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -18,8 +19,8 @@ import '../app/paper-ui.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
-export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Government history' | 'Ideology map';
-const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Government history', 'Ideology map'];
+export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Voter transfers' | 'Government history' | 'Ideology map';
+const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Voter transfers', 'Government history', 'Ideology map'];
 const control = 'paper-control';
 const format = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
 
@@ -253,7 +254,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const displayedPlayerResult = displayedParliament.find(result => result.candidate.is_player);
   const parliamentHasSeats = displayedParliament.some(result => result.seats !== undefined);
   const parliamentDescription = electionSettled
-    ? 'The election has been held; the existing parliament and the election-held-today view both show the newly elected chamber.'
+    ? ''
     : view !== 'Parliament' ? ''
       : parliamentView === 'today'
         ? parliamentHasSeats
@@ -332,31 +333,47 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
             className={control}
             onClick={() => setView(option)}>{option === 'Government history' ? historyLabel : option}</button>)}
         </div>
-        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && <label className="graph-label">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
+        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && view !== 'Voter transfers' && <label className="graph-label">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
           <option value="1">Current term</option><option value="recent">Last 12 weeks</option>
           {Array.from({ length: availableTerms - 1 }, (_, index) => index + 2).map(count =>
             <option key={count} value={count}>Last {count} terms</option>)}
         </select></label>}
       </div>
-      {view === 'Government history' ? <div className="site-ink-plate paper-graph-plate"><GovernmentTimeline state={state} /></div>
+      {view === 'Voter transfers' ? (
+        state.postElectionStats?.voterTransfers?.length ? (
+          <div className="site-ink-plate paper-plate">
+            <VoterFlowSankey
+              transfers={state.postElectionStats.voterTransfers}
+              candidates={state.candidates}
+              pollResults={state.pollResults}
+              initialPollResults={state.initialPollResults}
+              initialParty={state.playerCandidate?.party}
+            />
+          </div>
+        ) : (
+          <p className="graph-empty" role="status">Voter transfer flows are recorded after election day.</p>
+        )
+      ) : view === 'Government history' ? <div className="site-ink-plate paper-graph-plate"><GovernmentTimeline state={state} /></div>
         : view === 'Ideology map' ? <div className="site-ink-plate paper-graph-plate"><IdeologyScatterPlot candidates={candidates} reference={analysedBloc && analysedValues ? {
           label: analysedBloc.blocName,
           values: VALUES.map(key => analysedValues[key]),
         } : undefined} /></div>
         : view === 'Parliament' ? <>
-          <div className="graph-toolbar graph-toolbar-top">
-            <p className="graph-text">{parliamentDescription}</p>
-            {!electionSettled && (
-              <div role="group" aria-label="Parliament shown" className="graph-tabs">
-                <button type="button" aria-pressed={parliamentView === 'existing'}
-                  className={control}
-                  onClick={() => setParliamentView('existing')}>Existing parliament</button>
-                <button type="button" aria-pressed={parliamentView === 'today'}
-                  className={control}
-                  onClick={() => setParliamentView('today')}>Parliament if election held today</button>
-              </div>
-            )}
-          </div>
+          {(parliamentDescription || !electionSettled) && (
+            <div className="graph-toolbar graph-toolbar-top">
+              {parliamentDescription && <p className="graph-text">{parliamentDescription}</p>}
+              {!electionSettled && (
+                <div role="group" aria-label="Parliament shown" className="graph-tabs">
+                  <button type="button" aria-pressed={parliamentView === 'existing'}
+                    className={control}
+                    onClick={() => setParliamentView('existing')}>Existing parliament</button>
+                  <button type="button" aria-pressed={parliamentView === 'today'}
+                    className={control}
+                    onClick={() => setParliamentView('today')}>Parliament if election held today</button>
+                </div>
+              )}
+            </div>
+          )}
           {displayedParliament.length
             ? <div className="site-ink-plate paper-plate"><ParliamentChart results={displayedParliament} playerResult={displayedPlayerResult}
               incumbentGovernment={state.phase === 'results' && state.coalitionState?.negotiationPhase === 'complete'
