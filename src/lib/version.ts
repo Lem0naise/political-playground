@@ -23,6 +23,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       'When no candidate reaches 268 electoral votes, the top two advance to a contingent election decided by the 50 state delegations (26 to win), with a deterministic state-share tie-break.',
       'The Campaign Desk shows a live state electoral-vote map, 268-seat bar and EV standings for US presidential campaigns; results include state winners, electoral votes, the contingent-election map and Declaration Night reveal across the 50 states.',
       'Save normalization forces national vote mode, clears district/parliament artifacts and preserves state electoral-vote breakdowns for US presidential campaigns, while France two-round and all parliamentary modes keep their existing behaviour.',
+      'Added real-world district electoral systems and bundled maps for Germany (630-seat personalised PR / 299 Wahlkreise / 5% or 3-win threshold), Spain (350-seat Congress / 52 constituencies / D’Hondt + 3%), Italy (Chamber Law 180/2026: 400 seats / Hare largest remainder / 3% threshold / 42% 70-seat bonus with 220 cap), Japan (465 seats: 289 SMD + 176 PR across 11 blocks), Poland (460-seat Sejm / 41 okręgi / D’Hondt + 5%/8% thresholds), Israel (120-seat nationwide Knesset list, D’Hondt + 3.25%, regional map retained) and Singapore (official GE2025 map: 15 SMCs + 18 GRCs block vote = 97 seats).',
+      'Extended the district engine with modular modes and rules: `district-block` multi-member winner-take-all, `parallel-mixed` separate FPTP + PR tiers, `mixed-member-pr` fixed-size compensatory PR, optional per-group and national thresholds, coalition thresholds, national-list overrides, majority bonuses and Hare largest-remainder allocation.',
+      'Each new country verifier (Germany, Spain, Italy, Japan, Poland, Israel, Singapore) is wired into `npm run verify`, and the central notes live in `docs/electoral-system-overhaul/README.md`.',
     ],
   },
   {
