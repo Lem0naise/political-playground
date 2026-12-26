@@ -43,13 +43,29 @@ export interface DistrictDefinition {
 export type DistrictMethod = 'fptp' | 'sntv';
 
 /**
+ * Optional sliding majority bonus. The base `MajorityBonusRule.seats` is the
+ * bonus at `thresholdPct`; for each full `stepPct` above the threshold the
+ * bonus increases by `seatsPerStep`, capped at `maxSeats` (inclusive). Used by
+ * Greece's Law 4654/2020: 20 seats at 25%, +1 seat per full 0.5 point, max
+ * 50 seats from 40%.
+ */
+export interface MajorityBonusSlidingRule {
+  /** Percentage-point interval per additional bonus step (e.g. 0.5). */
+  stepPct: number;
+  /** Bonus seats added per full step above `thresholdPct`. */
+  seatsPerStep: number;
+  /** Maximum bonus seats awarded (inclusive, at or above the capped share). */
+  maxSeats: number;
+}
+
+/**
  * Majority bonus applied to a district-PR group (for example the Italian
- * Chamber's 42% / 70-seat / 220-seat cap rule).
+ * Chamber's 42% / 70-seat / 220-seat cap rule, or Greece's sliding bonus).
  */
 export interface MajorityBonusRule {
   /** National vote share (percent) the leading list needs for the bonus. */
   thresholdPct: number;
-  /** Extra seats reserved for the leading qualifying list and taken from this group's pool. */
+  /** Extra seats reserved for the leading qualifying list and taken from this group's pool (the minimum when `sliding` is set). */
   seats: number;
   /** Maximum total seats for the bonus winner across `capGroupIds`, excluding overseas groups. */
   capSeats: number;
@@ -57,6 +73,8 @@ export interface MajorityBonusRule {
   voteGroupIds?: string[];
   /** Groups whose seats count toward `capSeats`. Defaults to the bonus group. */
   capGroupIds?: string[];
+  /** Optional sliding scale above `thresholdPct` (e.g. Greece 4654/2020). */
+  sliding?: MajorityBonusSlidingRule;
 }
 
 export interface DistrictGroup {

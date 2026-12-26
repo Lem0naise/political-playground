@@ -312,7 +312,7 @@ export default function MainMenu({
                   ))}
                 </fieldset>
                 {!districts && (
-                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Belgium, Brazil, Canada, France, Germany, India, Indonesia, Israel, Italy, Japan, Mexico, the Netherlands, Poland, Portugal, Singapore, South Africa, South Korea, Spain, Taiwan, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
+                  <p className="site-muted mt-2.5 text-xs leading-relaxed">Map-based district elections are available for Argentina, Belgium, Brazil, Canada, Czechia, Finland, France, Germany, Greece, India, Indonesia, Israel, Italy, Japan, Mexico, the Netherlands, Poland, Portugal, Singapore, South Africa, South Korea, Spain, Taiwan, Turkey, the United Kingdom and the United States; other countries use the national vote-share system.</p>
                 )}
                 {districts && activeMode !== 'national-pr' && (
                   <div className="site-card-muted mt-3 grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -329,7 +329,7 @@ export default function MainMenu({
                     <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
                       <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{modeSummary(selectedCountry, activeMode)}</p>
                       {isNationalListMode(selectedCountry, activeMode) ? (
-                        <p className="mt-1.5">Seats are allocated from one nationwide list; the {districts.districts.length} {districtUnit.many} on the map show local vote strengths, not separate seats.</p>
+                        <p className="mt-1.5">Seats are allocated in one nationwide pool; the {districts.districts.length} {districtUnit.many} on the map show local vote strengths.</p>
                       ) : districts.semiLinked ? (
                         <p className="mt-1.5">The {districts.districts.length} {districtUnit.many} elect MPs by first past the post; a separate nationwide list allocates {districts.semiLinked.prSeats} PR seats with {districts.semiLinked.linkagePercent ?? 50}% linkage to constituency-seat deficits.</p>
                       ) : isCompensatoryPrMode(activeMode) ? (

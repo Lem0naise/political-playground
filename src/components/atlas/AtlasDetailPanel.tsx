@@ -314,7 +314,7 @@ export function DistrictDetailBody({
           )}
           {model.nationalList && model.nationalListThreshold !== undefined && (
             <p className="atlas-dc-note">
-              National list threshold: {model.nationalListThreshold}% of valid votes. The {model.unitWords.district.many} shown on the map are a regional breakdown, not separate constituencies.
+              National list threshold: {model.nationalListThreshold}% of valid votes. Seats are allocated in one nationwide pool; the {model.unitWords.district.many} shown on the map show local vote strengths.
             </p>
           )}
           {!model.nationalList && !isFptp && unit.groupThreshold !== undefined && (
