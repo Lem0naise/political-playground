@@ -12,20 +12,21 @@ import type {
   PresidentialSystem,
   PresidentialTransferEntry,
 } from '@/types/game';
-import type { CountryDistricts, DistrictDefinition, PresidentialSpreadRule } from '@/types/districts';
+import type { CountryDistricts, DistrictDefinition, PresidentialFirstRoundRule, PresidentialSpreadRule } from '@/types/districts';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { cloneCandidate, conductPoll, getEngineState } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
   USA: 'electoral-college',
   POLAND: 'two-round',
   BRAZIL: 'two-round',
+  ARGENTINA: 'two-round',
   INDONESIA: 'two-round',
   TURKEY: 'two-round',
   MEXICO: 'plurality',
@@ -80,6 +81,98 @@ export interface PresidentialSpreadInfo {
 function formatPresidentialPercent(value: number): string {
   if (!Number.isFinite(value)) return '0%';
   return `${Number.isInteger(value) ? value : Number(value.toFixed(2))}%`;
+}
+
+function formatPresidentialNumber(value: number): string {
+  if (!Number.isFinite(value)) return '0';
+  return `${Number.isInteger(value) ? value : Number(value.toFixed(2))}`;
+}
+
+export interface PresidentialFirstRoundInfo {
+  outrightPercent: number;
+  minimumPercent?: number;
+  leadPercent?: number;
+  /** True when a country-specific rule is configured instead of the generic >50% majority. */
+  custom: boolean;
+  /** Full first-round condition, e.g. "more than 45% ... or at least 40% ...". */
+  conditionText: string;
+  /** Compact form for setup summaries. */
+  shortText: string;
+}
+
+/**
+ * Resolve a country's first-round presidential win rule. Omitted config keeps
+ * the generic rule: strictly more than 50% of the national vote wins round one.
+ */
+export function presidentialFirstRoundInfo(
+  config: Pick<CountryDistricts, 'presidentialFirstRound'> | undefined,
+): PresidentialFirstRoundInfo {
+  const rule = config?.presidentialFirstRound;
+  const outrightPercent = rule?.outrightPercent ?? MAJORITY_THRESHOLD;
+  if (!rule) {
+    return {
+      outrightPercent,
+      custom: false,
+      conditionText: `more than ${formatPresidentialPercent(outrightPercent)}% of valid affirmative votes`,
+      shortText: `>${formatPresidentialPercent(outrightPercent)}%`,
+    };
+  }
+  if (rule.minimumPercent !== undefined && rule.leadPercent !== undefined) {
+    const minimumPercent = rule.minimumPercent;
+    const leadPercent = rule.leadPercent;
+    return {
+      outrightPercent,
+      minimumPercent,
+      leadPercent,
+      custom: true,
+      conditionText: `more than ${formatPresidentialPercent(outrightPercent)}% of valid affirmative votes, or at least ${formatPresidentialPercent(minimumPercent)}% with a lead of more than ${formatPresidentialNumber(leadPercent)} percentage points over the runner-up`,
+      shortText: `>${formatPresidentialPercent(outrightPercent)}% or ≥${formatPresidentialPercent(minimumPercent)}% with >${formatPresidentialNumber(leadPercent)} pt lead`,
+    };
+  }
+  return {
+    outrightPercent,
+    custom: true,
+    conditionText: `more than ${formatPresidentialPercent(outrightPercent)}% of valid affirmative votes`,
+    shortText: `>${formatPresidentialPercent(outrightPercent)}%`,
+  };
+}
+
+export function presidentialFirstRoundInfoForCountry(country: string): PresidentialFirstRoundInfo {
+  return presidentialFirstRoundInfo(getCountryDistricts(country));
+}
+
+export interface PresidentialFirstRoundStatus {
+  met: boolean;
+  outright: boolean;
+  leadQualified: boolean;
+  /** Percentage-point margin over the runner-up. */
+  lead: number;
+}
+
+const FIRST_ROUND_EPSILON = 1e-9;
+
+/**
+ * Evaluate a candidate's first-round win condition against the runner-up.
+ * The outright share is strictly greater than its threshold; the fallback
+ * minimum share is inclusive and its required lead is strictly greater.
+ * Missing blank/null ballot rows are not modelled: percentages are already
+ * shares of valid affirmative candidate votes.
+ */
+export function presidentialFirstRoundStatus(
+  percentage: number,
+  runnerUpPercentage: number | undefined,
+  rule: PresidentialFirstRoundRule | undefined,
+): PresidentialFirstRoundStatus {
+  const share = Number.isFinite(percentage) ? percentage : 0;
+  const hasRunnerUp = typeof runnerUpPercentage === 'number' && Number.isFinite(runnerUpPercentage);
+  const runnerUp = hasRunnerUp ? runnerUpPercentage : 0;
+  const lead = hasRunnerUp ? share - runnerUp : 0;
+  const outright = share > (rule?.outrightPercent ?? MAJORITY_THRESHOLD) + FIRST_ROUND_EPSILON;
+  const hasLeadRule = rule?.minimumPercent !== undefined && rule?.leadPercent !== undefined;
+  const leadQualified = hasRunnerUp && hasLeadRule
+    && share + FIRST_ROUND_EPSILON >= rule!.minimumPercent!
+    && lead > rule!.leadPercent! + FIRST_ROUND_EPSILON;
+  return { met: outright || leadQualified, outright, leadQualified, lead };
 }
 
 /** Number of distinct presidential projection/map units defined by a country config. */
@@ -190,6 +283,8 @@ export function presidentialCampaignSummary(country: string): string {
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
+  const firstRound = presidentialFirstRoundInfoForCountry(country);
+  if (firstRound.custom) return `Two-round national vote · ${firstRound.shortText}`;
   return 'Two-round national vote';
 }
 
@@ -225,6 +320,10 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
   }
+  const firstRound = presidentialFirstRoundInfoForCountry(country);
+  if (firstRound.custom) {
+    return `Each party’s leader stands in a two-round national vote. A candidate wins in round one with ${firstRound.conditionText}; otherwise the top two advance to a runoff.`;
+  }
   return 'Each party’s leader stands as a candidate in a two-round national vote.';
 }
 
@@ -250,6 +349,10 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'All voters across Czechia choose one candidate in a single nationwide electoral district. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round 14 days after the first. The 14 regions on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'ARGENTINA') {
+    const firstRound = presidentialFirstRoundInfoForCountry(country);
+    return `All voters across Argentina choose one candidate in a single nationwide district. A candidate wins the presidency in round one with ${firstRound.conditionText}; otherwise the top two advance to a second round within 30 days. Blank and spoilt ballots are excluded from the valid affirmative vote in law and are not modelled separately in the game. Each party’s leader stands as its presidential candidate; the Vice-President, running mates and nomination rules are not modelled. The 24 districts on the map show provincial projections only and do not elect the president. Parliamentary seats are not used in this campaign.`;
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -285,6 +388,10 @@ export function presidentialCandidateExplainer(country: string): string {
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands as its presidential candidate. To win in round one, a candidate needs ${spread.conditionText}; otherwise the top two advance to a runoff.`;
+  }
+  const firstRound = presidentialFirstRoundInfoForCountry(country);
+  if (firstRound.custom) {
+    return `Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate wins in round one with ${firstRound.conditionText}; otherwise the top two advance to a runoff.`;
   }
   return 'Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.';
 }
@@ -954,12 +1061,16 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * Two-round countries (France, Brazil, Turkey, Poland, Portugal, Indonesia, Chile,
- * Finland and Czechia) use this path: a candidate over 50% wins in round one,
- * otherwise the top two advance and the runoff is simulated from the actual
- * electorate's preferences between them. Indonesia additionally requires its
- * configured provincial spread (at least 20% in at least 20 of 38 provinces).
- * Brazil uses its 27 states, Turkey its 81 provinces, Poland its 16
+ * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
+ * Indonesia, Chile, Finland and Czechia) use this path: a candidate who meets
+ * the first-round win rule wins outright, otherwise the top two advance and the
+ * runoff is simulated from the actual electorate's preferences between them.
+ * The default rule is more than 50%; a country config can supply
+ * `presidentialFirstRound` (Argentina: more than 45% of valid affirmative votes,
+ * or at least 40% with a lead of more than 10 percentage points over the
+ * runner-up). Indonesia additionally requires its configured provincial spread
+ * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
+ * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
  * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
  * map, so its breakdown is national-only.
@@ -995,7 +1106,12 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
   const spreadRule = districtConfig?.presidentialSpread;
   const meetsSpread = !spreadRule
     || presidentialSpreadStatus(firstRound.snapshot.regions, first.candidate.id, spreadRule).met;
-  if (sorted.length < 2 || (first.percentage > MAJORITY_THRESHOLD && meetsSpread)) {
+  const firstRoundStatus = presidentialFirstRoundStatus(
+    first.percentage,
+    sorted[1]?.percentage,
+    districtConfig?.presidentialFirstRound,
+  );
+  if (sorted.length < 2 || (firstRoundStatus.met && meetsSpread)) {
     return {
       system: 'two-round',
       firstRound: firstRound.snapshot,

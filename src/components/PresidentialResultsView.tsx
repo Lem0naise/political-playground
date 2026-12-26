@@ -14,6 +14,7 @@ import {
 } from '@/lib/presidentialReveal';
 import {
   presidentialDeclaredShares,
+  presidentialFirstRoundInfo,
   presidentialMapUnitLabel,
   presidentialMapUnits,
   presidentialRegionWeights,
@@ -220,6 +221,7 @@ export default function PresidentialResultsView() {
       : { one: 'region', many: 'regions', label: 'Region' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
   const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
+  const firstRoundRule = useMemo(() => presidentialFirstRoundInfo(config), [config]);
   const unitAdjective = isElectoralCollege ? 'state' : unitWord.one === 'region' ? 'regional' : unitWord.one;
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
@@ -864,6 +866,14 @@ export default function PresidentialResultsView() {
             {!isElectoralCollege && spreadInfo && presidential.runoff && activeRound === 1 && presidential.secondRound && (
               <p className="presidential-card-note">
                 No ticket met both first-round conditions: {spreadInfo.conditionText}. The top two advanced to the second round.
+              </p>
+            )}
+            {!isElectoralCollege && firstRoundRule.custom && activeRound === 1 && (
+              <p className="presidential-card-note">
+                <strong>First-round rule:</strong> {firstRoundRule.conditionText}.{' '}
+                {presidential.runoff
+                  ? 'No candidate met either condition, so the top two advanced to the second round.'
+                  : 'The first-place candidate met a first-round win condition.'}
               </p>
             )}
             {!isElectoralCollege && activeRound === 1 && spreadInfo && spreadRows.length > 0 && (
