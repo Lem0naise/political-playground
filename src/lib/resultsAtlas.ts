@@ -73,8 +73,10 @@ export interface AtlasDistrictUnit {
   rawShares: Record<string, number>;
   /** Candidate IDs sorted by final vote descending. */
   order: string[];
-  /** Elected/assigned seat winner (FPTP: district winner; PR: group seat leader). */
+  /** Elected/assigned seat winner (FPTP: district winner; PR: group seat leader; mixed-member: seated constituency MP or null). */
   winnerId: string | null;
+  /** Mixed-member first-vote constituency winner, even when not seated. */
+  firstVoteWinnerId: string | null;
   /** Local vote leader. */
   leaderId: string | null;
   runnerUpId: string | null;
@@ -153,6 +155,8 @@ export interface AtlasModel {
   result: DistrictElectionResult;
   mode: DistrictElectionResult['mode'];
   isFptp: boolean;
+  /** Fixed-size mixed-member proportional mode. */
+  mixedMember: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
   hasRawVotes: boolean;
@@ -195,6 +199,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   UK: 'United Kingdom',
   USA: 'United States',
   NETHERLANDS: 'Netherlands',
+  GERMANY: 'Germany',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -223,6 +228,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NETHERLANDS: {
     district: { one: 'kieskring', many: 'kieskringen', label: 'Kieskringen' },
+  },
+  GERMANY: {
+    district: { one: 'Wahlkreis', many: 'Wahlkreise', label: 'Wahlkreise' },
+    region: { one: 'Land', many: 'Länder', label: 'Länder' },
   },
 };
 
@@ -294,8 +303,9 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'nationalList'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'nationalList' | 'mixedMember'>): string {
   if (model.isFptp) return 'winner';
+  if (model.mixedMember) return 'elected MP';
   return model.nationalList ? 'local vote leader' : 'seat leader';
 }
 
@@ -433,6 +443,7 @@ function buildDistrictUnit(
   groupResultById: Map<string, DistrictElectionResult['groups'][number]>,
   candidates: Candidate[],
   nationalList: boolean,
+  mixedMember: boolean,
 ): AtlasDistrictUnit {
   const res = resultById.get(def.id);
   const group = groupByDistrict.get(def.id);
@@ -467,19 +478,28 @@ function buildDistrictUnit(
   const leaderId = order[0] ?? null;
   const runnerUpId = order[1] ?? null;
   const lead = leaderId && runnerUpId ? Math.max(0, (shares[leaderId] ?? 0) - (shares[runnerUpId] ?? 0)) : leaderId ? 100 : 0;
+  const firstVoteWinnerId = mixedMember
+    ? (res?.firstVoteWinner !== undefined ? String(res.firstVoteWinner) : res?.winners[0] !== undefined ? String(res.winners[0]) : leaderId)
+    : null;
 
   let winnerId: string | null = null;
   if (result.mode === 'district-pr' && groupRes) {
     // A nationwide list fills the whole chamber, so district polygons show the
     // local vote leader while the national allocation stays in groupSeats.
     winnerId = nationalList ? leaderId : topSeatLeader(groupRes.seats, groupRes.votes) ?? leaderId;
+  } else if (mixedMember) {
+    // Only covered constituency winners take a seat; an orphaned Wahlkreis has
+    // a first-vote winner but no seated MP.
+    winnerId = res && res.winners[0] !== undefined ? String(res.winners[0]) : null;
   } else if (res && res.winners[0] !== undefined) {
     winnerId = String(res.winners[0]);
   } else {
     winnerId = leaderId;
   }
 
-  const hasResult = !!res && totalVotes > 0 && !!winnerId;
+  const hasResult = !!res && totalVotes > 0 && (mixedMember
+    ? (!!winnerId || !!firstVoteWinnerId)
+    : !!winnerId);
 
   return {
     level: 'district',
@@ -501,12 +521,13 @@ function buildDistrictUnit(
     rawShares,
     order,
     winnerId: hasResult ? winnerId : null,
+    firstVoteWinnerId: hasResult ? firstVoteWinnerId : null,
     leaderId: hasResult ? leaderId : null,
     runnerUpId: hasResult ? runnerUpId : null,
     lead: hasResult ? lead : 0,
     squeezed: res?.squeezed ?? [],
     race: res?.race ?? [],
-    groupSeats: result.mode === 'district-pr' && groupRes ? groupRes.seats : null,
+    groupSeats: (result.mode === 'district-pr' && groupRes) || (mixedMember && groupRes) ? groupRes.seats : null,
     standing,
   };
 }
@@ -613,6 +634,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   if (!config || !result) return null;
 
   const isFptp = result.mode === 'district-fptp';
+  const mixedMember = result.mode === 'mixed-member-pr';
   const nationalList = isNationalListMode(state.country, result.mode);
   const resultById = new Map(result.districts.map(d => [d.districtId, d]));
   const groupByDistrict = new Map<string, DistrictGroup>();
@@ -627,7 +649,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
 
   const districts = config.districts.map(def =>
-    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList),
+    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList, mixedMember),
   );
   const districtMap = new Map(districts.map(d => [d.id, d]));
   const bounds = mergeBounds(districts.map(d => d.bbox));
@@ -782,7 +804,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const needsTalks = !coalitionComplete && mandateShareForParties(state.pollResults, [topMandateParty]) <= MAJORITY_THRESHOLD;
 
   // Computed highlights ("Worth a look") — NO squeeze highlight per user direction.
-  const highlights = computeHighlights(districts, partyMap, playerParty?.key ?? null, isFptp, unitWords.district);
+  const highlights = computeHighlights(districts, partyMap, playerParty?.key ?? null, isFptp, mixedMember, unitWords.district);
 
   // Search index across all available detail levels.
   const searchItems: AtlasSearchItem[] = [];
@@ -821,6 +843,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     result,
     mode: result.mode,
     isFptp,
+    mixedMember,
     nationalList,
     hasRawVotes,
     bounds,
@@ -890,8 +913,10 @@ function computeHighlights(
   partyMap: Map<string, AtlasPartyInfo>,
   playerKey: string | null,
   isFptp: boolean,
+  mixedMember: boolean,
   districtWords: AtlasUnitWords,
 ): AtlasHighlight[] {
+  const raceMode = isFptp || mixedMember;
   const valid = districts.filter(d => d.hasResult && d.winnerId && d.runnerUpId && d.leaderId);
   const out: AtlasHighlight[] = [];
   const placeMeta = (d: AtlasDistrictUnit) => d.region ?? d.nation ?? '';
@@ -902,7 +927,7 @@ function computeHighlights(
     const region = placeMeta(closest);
     out.push({
       id: closest.id,
-      title: `${isFptp ? 'Closest race' : 'Closest local vote'}: ${closest.name}`,
+      title: `${raceMode ? 'Closest race' : 'Closest local vote'}: ${closest.name}`,
       meta: `${leadText(closest.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
     });
   }
@@ -913,7 +938,7 @@ function computeHighlights(
     const region = placeMeta(biggest);
     out.push({
       id: biggest.id,
-      title: `${isFptp ? 'Most one-sided' : 'Strongest local vote'}: ${biggest.name}`,
+      title: `${raceMode ? 'Most one-sided' : 'Strongest local vote'}: ${biggest.name}`,
       meta: `${leader} ${(biggest.shares[biggest.leaderId] ?? 0).toFixed(1)}% · +${biggest.lead.toFixed(1)} pts${region ? ` · ${region}` : ''}`,
     });
   }
@@ -932,7 +957,7 @@ function computeHighlights(
         });
       }
 
-      const playerWins = valid.filter(d => (isFptp ? d.winnerId : d.leaderId) === playerKey);
+      const playerWins = valid.filter(d => (raceMode ? d.winnerId : d.leaderId) === playerKey);
       if (playerWins.length > 0) {
         const closestWin = minBy(playerWins, d => d.lead);
         if (closestWin && closestWin.runnerUpId) {
@@ -940,7 +965,7 @@ function computeHighlights(
           const region = placeMeta(closestWin);
           out.push({
             id: closestWin.id,
-            title: `${isFptp ? 'Your closest win' : 'Your tightest local vote lead'}: ${closestWin.name}`,
+            title: `${raceMode ? 'Your closest win' : 'Your tightest local vote lead'}: ${closestWin.name}`,
             meta: `${leadText(closestWin.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
           });
         }
@@ -948,11 +973,11 @@ function computeHighlights(
         const runnerUpRaces = valid.filter(d => d.runnerUpId === playerKey);
         const closestMiss = minBy(runnerUpRaces, d => d.lead);
         if (closestMiss && closestMiss.leaderId) {
-          const winner = partyMap.get(closestMiss.leaderId)?.short ?? (isFptp ? 'the winner' : 'the local leader');
+          const winner = partyMap.get(closestMiss.leaderId)?.short ?? (raceMode ? 'the winner' : 'the local leader');
           const region = placeMeta(closestMiss);
           out.push({
             id: closestMiss.id,
-            title: `${isFptp ? 'Your closest miss' : 'Just behind in local vote'}: ${closestMiss.name}`,
+            title: `${raceMode ? 'Your closest miss' : 'Just behind in local vote'}: ${closestMiss.name}`,
             meta: `${leadText(closestMiss.lead)} pts behind ${winner}${region ? ` · ${region}` : ''}`,
           });
         }

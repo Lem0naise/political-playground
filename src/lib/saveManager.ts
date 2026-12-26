@@ -288,7 +288,8 @@ function numericArray(raw: unknown): number[] | undefined {
 }
 
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
-    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr')) return undefined;
+    if (!isRecord(raw)
+        || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr' && raw.mode !== 'mixed-member-pr')) return undefined;
     const config = getCountryDistricts(country);
     if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
     const seatsByParty = numericRecord(raw.seatsByParty);
@@ -311,14 +312,24 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         const squeezed = numericArray(entry.squeezed);
         const race = numericArray(entry.race);
         const rawVotes = entry.rawVotes === undefined ? undefined : numericRecord(entry.rawVotes);
-        if (!votes || !seats || !winners || !squeezed || !race || (entry.rawVotes !== undefined && !rawVotes)) return undefined;
+        const secondVotes = entry.secondVotes === undefined ? undefined : numericRecord(entry.secondVotes);
+        const firstVoteWinner = entry.firstVoteWinner === undefined ? undefined : entry.firstVoteWinner;
+        if (!votes || !seats || !winners || !squeezed || !race
+            || (entry.rawVotes !== undefined && !rawVotes)
+            || (entry.secondVotes !== undefined && !secondVotes)
+            || (firstVoteWinner !== undefined
+                && (typeof firstVoteWinner !== 'number' || !Number.isSafeInteger(firstVoteWinner) || firstVoteWinner < 0))) {
+            return undefined;
+        }
         districts.push({
             districtId: definition.id,
             votes,
             ...(rawVotes ? { rawVotes } : {}),
+            ...(secondVotes ? { secondVotes } : {}),
             squeezed,
             race,
             winners,
+            ...(firstVoteWinner !== undefined ? { firstVoteWinner } : {}),
             seats,
         });
     }
@@ -329,6 +340,39 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     if (raw.mode === 'district-fptp') {
         if (raw.groups.length !== 0) return undefined;
         if (raw.totalSeats !== config.districts.length) return undefined;
+    } else if (raw.mode === 'mixed-member-pr') {
+        if (!config.mixedMember || raw.totalSeats !== config.mixedMember.totalSeats) return undefined;
+        const allDistrictsCovered = config.groups.length > 0 && config.districts.every(district =>
+            config.groups.filter(group => group.districtIds.includes(district.id)).length === 1);
+        const expectedGroupIds = config.mixedMember.regionalLists === false || !allDistrictsCovered
+            ? ['national']
+            : config.groups.map(group => group.id);
+        const groupEntries = new Map<string, Record<string, unknown>>();
+        for (const entry of raw.groups) {
+            if (!isRecord(entry) || typeof entry.groupId !== 'string'
+                || groupEntries.has(entry.groupId)) return undefined;
+            groupEntries.set(entry.groupId, entry);
+        }
+        if (groupEntries.size !== expectedGroupIds.length) return undefined;
+        let groupSeatTotal = 0;
+        for (const groupId of expectedGroupIds) {
+            const entry = groupEntries.get(groupId);
+            if (!entry) return undefined;
+            const votes = numericRecord(entry.votes);
+            const seats = numericRecord(entry.seats);
+            if (!votes || !seats) return undefined;
+            const listSeats = entry.listSeats === undefined ? undefined : numericRecord(entry.listSeats);
+            const constituencySeats = entry.constituencySeats === undefined ? undefined : numericRecord(entry.constituencySeats);
+            if ((entry.listSeats !== undefined && !listSeats)
+                || (entry.constituencySeats !== undefined && !constituencySeats)) return undefined;
+            if (listSeats && constituencySeats) {
+                for (const key of new Set([...Object.keys(listSeats), ...Object.keys(constituencySeats)])) {
+                    if ((listSeats[key] ?? 0) + (constituencySeats[key] ?? 0) !== (seats[key] ?? 0)) return undefined;
+                }
+            }
+            groupSeatTotal += Object.values(seats).reduce((sum, count) => sum + count, 0);
+        }
+        if (groupSeatTotal !== raw.totalSeats) return undefined;
     } else {
         const groupEntries = new Map<string, Record<string, unknown>>();
         for (const entry of raw.groups) {
@@ -351,10 +395,32 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         if (raw.totalSeats !== expectedGroupSeats || groupSeatTotal !== expectedGroupSeats) return undefined;
     }
     const partySeatTotal = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
-    if (raw.mode === 'district-pr' ? partySeatTotal !== raw.totalSeats : partySeatTotal > raw.totalSeats) return undefined;
+    if (raw.mode === 'district-pr' || raw.mode === 'mixed-member-pr'
+        ? partySeatTotal !== raw.totalSeats
+        : partySeatTotal > raw.totalSeats) return undefined;
 
     const groups: NonNullable<GameState['districtResults']>['groups'] = [];
-    if (raw.mode === 'district-pr') {
+    if (raw.mode === 'district-fptp') {
+        // FPTP results carry no PR groups.
+    } else if (raw.mode === 'mixed-member-pr') {
+        const allDistrictsCovered = config.groups.length > 0 && config.districts.every(district =>
+            config.groups.filter(group => group.districtIds.includes(district.id)).length === 1);
+        const expectedGroupIds = config.mixedMember?.regionalLists === false || !allDistrictsCovered
+            ? ['national']
+            : config.groups.map(group => group.id);
+        for (const groupId of expectedGroupIds) {
+            const entry = raw.groups.find(candidate => isRecord(candidate) && candidate.groupId === groupId) as Record<string, unknown>;
+            const listSeats = entry.listSeats === undefined ? undefined : numericRecord(entry.listSeats);
+            const constituencySeats = entry.constituencySeats === undefined ? undefined : numericRecord(entry.constituencySeats);
+            groups.push({
+                groupId,
+                votes: numericRecord(entry.votes)!,
+                seats: numericRecord(entry.seats)!,
+                ...(listSeats ? { listSeats } : {}),
+                ...(constituencySeats ? { constituencySeats } : {}),
+            });
+        }
+    } else {
         for (const definition of config.groups) {
             const entry = raw.groups.find(candidate => isRecord(candidate) && candidate.groupId === definition.id) as Record<string, unknown>;
             groups.push({
@@ -364,11 +430,29 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
             });
         }
     }
-    return { mode: raw.mode, districts, groups, seatsByParty, totalSeats: raw.totalSeats as number };
+    const listSeatsByParty = raw.listSeatsByParty === undefined ? undefined : numericRecord(raw.listSeatsByParty);
+    const constituencySeatsByParty = raw.constituencySeatsByParty === undefined ? undefined : numericRecord(raw.constituencySeatsByParty);
+    if ((raw.listSeatsByParty !== undefined && !listSeatsByParty)
+        || (raw.constituencySeatsByParty !== undefined && !constituencySeatsByParty)) return undefined;
+    if (listSeatsByParty && constituencySeatsByParty) {
+        for (const key of new Set([...Object.keys(listSeatsByParty), ...Object.keys(constituencySeatsByParty)])) {
+            if ((listSeatsByParty[key] ?? 0) + (constituencySeatsByParty[key] ?? 0) !== (seatsByParty[key] ?? 0)) return undefined;
+        }
+    }
+    return {
+        mode: raw.mode,
+        districts,
+        groups,
+        seatsByParty,
+        ...(listSeatsByParty ? { listSeatsByParty } : {}),
+        ...(constituencySeatsByParty ? { constituencySeatsByParty } : {}),
+        totalSeats: raw.totalSeats as number,
+    };
 }
-
 function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
-    if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') || !isRecord(raw.seatsByParty)) {
+    if (!isRecord(raw)
+        || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr' && raw.mode !== 'mixed-member-pr')
+        || !isRecord(raw.seatsByParty)) {
         return undefined;
     }
     const seatsByParty: Record<string, number> = {};
@@ -394,7 +478,8 @@ function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
 
 function normalizeSittingParliament(raw: unknown): SittingParliament | undefined {
     if (!isRecord(raw) || !isRecord(raw.seatsByParty)) return undefined;
-    if (raw.mode !== 'national-pr' && raw.mode !== 'district-fptp' && raw.mode !== 'district-pr') return undefined;
+    if (raw.mode !== 'national-pr' && raw.mode !== 'district-fptp' && raw.mode !== 'district-pr'
+        && raw.mode !== 'mixed-member-pr') return undefined;
     const seatsByParty: Record<string, number> = {};
     for (const [party, seats] of Object.entries(raw.seatsByParty)) {
         if (typeof party !== 'string' || !party || typeof seats !== 'number' || !Number.isFinite(seats) || seats < 0) continue;

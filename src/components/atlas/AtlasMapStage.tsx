@@ -145,16 +145,19 @@ function buildTooltipContent(
   const { partyMap, unitWords } = model;
   if (unit.level === 'district') {
     const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
+    const firstVoteWinner = unit.firstVoteWinnerId ? partyMap.get(unit.firstVoteWinnerId) : undefined;
     const leader = unit.leaderId ? partyMap.get(unit.leaderId) : undefined;
     const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
-    const localLeader = leader ?? winner;
+    const localLeader = leader ?? winner ?? firstVoteWinner;
     const localShare = localLeader ? unit.shares[localLeader.key] ?? 0 : 0;
     const raceClause = winner
       ? model.isFptp
         ? `${winner.short} ${isProjected ? 'leads' : 'won'}`
-        : model.nationalList
-          ? `${winner.short} leads local vote`
-          : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
+        : model.mixedMember
+          ? `${winner.short} ${isProjected ? 'leads' : 'elected'}`
+          : model.nationalList
+            ? `${winner.short} leads local vote`
+            : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
       : '';
     if (mode === 'share' && partyKey) {
       const p = partyMap.get(partyKey);
@@ -173,6 +176,20 @@ function buildTooltipContent(
         sub: runnerUp
           ? `+${leadText(unit.lead)} pts (${localLeader?.short ?? ''} over ${runnerUp.short})`
           : `${localLeader?.short ?? (isProjected ? 'Leader' : 'Winner')} unopposed`,
+      };
+    }
+    if (model.mixedMember && !winner && firstVoteWinner) {
+      return {
+        title: unit.name,
+        sub: isProjected
+          ? `${firstVoteWinner.short} ${localShare.toFixed(1)}% first vote · seat not covered by second votes`
+          : `${firstVoteWinner.short} ${localShare.toFixed(1)}% first vote · won Wahlkreis, no seat (second-vote entitlement exhausted)`,
+      };
+    }
+    if (model.mixedMember && winner) {
+      return {
+        title: unit.name,
+        sub: `${winner.short} ${localShare.toFixed(1)}% first vote${runnerUp ? ` · +${leadText(unit.lead)} over ${runnerUp.short}` : ''} · ${isProjected ? 'projected MP' : 'elected MP'}`,
       };
     }
     return {
@@ -818,7 +835,12 @@ export default function AtlasMapStage({
           ? `less than 0.1 points ahead of ${ru.party}`
           : `${unit.lead.toFixed(1)} points ahead of ${ru.party}`
         : 'unopposed';
-      if (!model.isFptp && !model.nationalList) {
+      if (model.mixedMember) {
+        const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
+        setLiveMsg(winner
+          ? `${unit.name} selected. ${winner.party} won the Wahlkreis with ${localShare.toFixed(1)} percent of first votes and takes the seat.`
+          : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} won the first vote with ${localShare.toFixed(1)} percent, but no MP is seated here because the party's second-vote entitlement is exhausted.`);
+      } else if (!model.isFptp && !model.nationalList) {
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
         setLiveMsg(`${unit.name} selected. ${localLeader?.party ?? 'Local leader'} ${localShare.toFixed(1)} percent of local votes, ${leadClause}. ${winner?.party ?? 'Seat leader'} leads ${unit.groupName ?? 'the region'} with ${seats} ${seats === 1 ? 'seat' : 'seats'}.`);
       } else {
@@ -1091,15 +1113,19 @@ export default function AtlasMapStage({
   const hasMissingResult = model.districts.some(district => !district.hasResult);
   const winnerAria = model.isFptp
     ? `each ${model.unitWords.district.one} winner`
-    : model.nationalList
-      ? 'the local vote leader'
-      : 'the seat-allocation leader';
+    : model.mixedMember
+      ? `each elected constituency MP (uncovered first-vote winners are hatched)`
+      : model.nationalList
+        ? 'the local vote leader'
+        : 'the seat-allocation leader';
   const highlightAria = hasPartyHighlight && highlightParty
     ? model.isFptp
       ? ` Highlighting ${highlightParty.party} won seats.`
-      : model.nationalList
-        ? ` Highlighting ${unitMany} where ${highlightParty.party} led the local vote.`
-        : ` Highlighting ${unitMany} where ${highlightParty.party} leads the seat allocation.`
+      : model.mixedMember
+        ? ` Highlighting ${model.unitWords.district.many} where ${highlightParty.party} won a constituency seat.`
+        : model.nationalList
+          ? ` Highlighting ${unitMany} where ${highlightParty.party} led the local vote.`
+          : ` Highlighting ${unitMany} where ${highlightParty.party} leads the seat allocation.`
     : '';
   const mapAriaLabel = `Interactive map of ${model.countryTitle}: ${unitsForLevel(model, detail).length} ${unitMany} coloured by ${mode === 'winner' ? winnerAria : mode === 'share' ? `${activePartyInfo?.party ?? 'party'} first-choice vote share` : 'lead over second place'}.${highlightAria} Use arrow keys to move between places, plus and minus to zoom, zero to reset.`;
 
@@ -1203,9 +1229,11 @@ export default function AtlasMapStage({
             {highlightParty.isPlayer ? ' · You' : ''}
             {model.isFptp
               ? `: ${highlightDistricts.length} ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
-              : model.nationalList
-                ? `: led the local vote in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`
-                : `: leads seats in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`}
+              : model.mixedMember
+                ? `: ${highlightDistricts.length} constituency ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
+                : model.nationalList
+                  ? `: led the local vote in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`
+                  : `: leads seats in ${highlightDistricts.length} ${highlightDistricts.length === 1 ? model.unitWords.district.one : model.unitWords.district.many}`}
           </span>
           <button
             type="button"
@@ -1414,8 +1442,8 @@ export default function AtlasMapStage({
                         className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
                         aria-pressed={isActive}
                         onClick={() => onToggleHighlightParty(party.key)}
-                        title={model.isFptp
-                          ? `Highlight ${party.party}'s ${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'} on the map`
+                        title={model.isFptp || model.mixedMember
+                          ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                           : model.nationalList
                             ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                             : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}
@@ -1498,8 +1526,8 @@ export default function AtlasMapStage({
                           className={`atlas-legend-party${isActive ? ' is-active' : ''}`}
                           aria-pressed={isActive}
                           onClick={() => onToggleHighlightParty(party.key)}
-                          title={model.isFptp
-                            ? `Highlight ${party.party}'s ${party.seats} ${party.seats === 1 ? 'seat' : 'seats'} on the map`
+                          title={model.isFptp || model.mixedMember
+                            ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                             : model.nationalList
                               ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                               : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}

@@ -37,24 +37,26 @@ export function DistrictDetailBody({
   unit: AtlasDistrictUnit;
   tense?: AtlasDetailTense;
 }) {
-  const { partyMap, isFptp } = model;
+  const { partyMap, isFptp, mixedMember } = model;
   const isProjected = tense === 'projected';
   const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
+  const firstVoteWinner = unit.firstVoteWinnerId ? partyMap.get(unit.firstVoteWinnerId) : undefined;
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
   const sub = [
     unit.nation,
     unit.region && unit.region !== unit.nation ? unit.region : '',
-    !isFptp && unit.groupName && unit.groupName !== unit.name
+    !isFptp && !mixedMember && unit.groupName && unit.groupName !== unit.name
       ? model.nationalList ? `${unit.groupName} national list` : `${unit.groupName} region`
       : '',
   ]
     .filter(Boolean)
     .join(' · ');
 
-  const squeezedNames = isFptp
+  const firstVoteMode = isFptp || mixedMember;
+  const squeezedNames = firstVoteMode
     ? unit.squeezed.map(id => partyMap.get(String(id))?.party).filter((x): x is string => !!x)
     : [];
-  const raceNames = isFptp
+  const raceNames = firstVoteMode
     ? unit.race.map(id => partyMap.get(String(id))?.party).filter((x): x is string => !!x)
     : [];
 
@@ -75,7 +77,7 @@ export function DistrictDetailBody({
     : undefined;
   const prHeadline = model.nationalList ? nationalSeatLeader ?? winner : winner;
 
-  const adjustedRows = isFptp
+  const adjustedRows = firstVoteMode
     ? unit.order.flatMap(id => {
         const party = partyMap.get(id);
         if (!party) return [];
@@ -85,7 +87,7 @@ export function DistrictDetailBody({
         return [{ id, party, raw, share }];
       })
     : [];
-  const hasAdvancedStats = isFptp && (squeezedNames.length > 0 || raceNames.length > 0 || adjustedRows.length > 0);
+  const hasAdvancedStats = firstVoteMode && (squeezedNames.length > 0 || raceNames.length > 0 || adjustedRows.length > 0);
 
   return (
     <>
@@ -93,6 +95,37 @@ export function DistrictDetailBody({
 
       {!unit.hasResult ? (
         <p className="atlas-dc-result">No result recorded for this {model.unitWords.district.one}.</p>
+      ) : mixedMember && firstVoteWinner ? (
+        <>
+          <p className="atlas-dc-result">
+            <i className="atlas-dc-dot" style={{ backgroundColor: (winner ?? firstVoteWinner).colour }} aria-hidden="true" />
+            {winner ? (
+              isProjected
+                ? `${winner.party} leads the first vote and would take this Wahlkreis seat.`
+                : `${winner.party} wins this Wahlkreis and takes the seat.`
+            ) : (
+              isProjected
+                ? `${firstVoteWinner.party} leads the first vote, but the Wahlkreis would have no seated MP: the party's second-vote entitlement is already used.`
+                : `${firstVoteWinner.party} wins the first vote in this Wahlkreis, but no MP is seated: the party's second-vote entitlement is already used.`
+            )}
+            {(winner ?? firstVoteWinner).isPlayer && (
+              <>
+                {' '}
+                <span className="atlas-you">Your party</span>
+              </>
+            )}
+          </p>
+          <div className="atlas-dc-stats">
+            <div className="atlas-dc-stat">
+              <b>{winnerShare.toFixed(1)}%</b>
+              <span>{isProjected ? 'projected first-vote share' : 'winning first-vote share'}</span>
+            </div>
+            <div className="atlas-dc-stat">
+              <b>+{leadStatText(unit.lead)}</b>
+              <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+            </div>
+          </div>
+        </>
       ) : isFptp && winner ? (
         <>
           <p className="atlas-dc-result">
@@ -172,16 +205,19 @@ export function DistrictDetailBody({
           <h3 className="atlas-dc-list-title">
             {isFptp
               ? (isProjected ? 'Projected result' : 'Full result')
-              : (isProjected
-                  ? `Projected votes in this ${model.unitWords.district.one}`
-                  : `Local votes in this ${model.unitWords.district.one}`)}
+              : mixedMember
+                ? (isProjected ? `Projected first-vote result in this ${model.unitWords.district.one}` : `First-vote result in this ${model.unitWords.district.one}`)
+                : (isProjected
+                    ? `Projected votes in this ${model.unitWords.district.one}`
+                    : `Local votes in this ${model.unitWords.district.one}`)}
           </h3>
           <ul className="atlas-dc-votes">
             {unit.order.map(id => {
               const p = partyMap.get(id);
               if (!p) return null;
               const share = unit.shares[id] ?? 0;
-              const wonSeat = isFptp && unit.winnerId === id;
+              const wonSeat = (isFptp || mixedMember) && unit.winnerId === id;
+              const unseatedWinner = mixedMember && !wonSeat && unit.firstVoteWinnerId === id;
               return (
                 <li key={id} className="atlas-vote">
                   <span className="atlas-vote-name">
@@ -189,7 +225,11 @@ export function DistrictDetailBody({
                     <span>
                       {p.party}
                       {p.isPlayer ? ' · You' : ''}
-                      {wonSeat ? (isProjected ? ' · projected winner' : ' · 1 seat') : ''}
+                      {mixedMember
+                        ? wonSeat
+                          ? (isProjected ? ' · projected MP' : ' · elected MP')
+                          : unseatedWinner ? ' · first-vote winner, not seated' : ''
+                        : wonSeat ? (isProjected ? ' · projected winner' : ' · 1 seat') : ''}
                     </span>
                   </span>
                   <span className="atlas-vote-pct">{share.toFixed(1)}%</span>
@@ -263,7 +303,7 @@ export function AggregateDetailBody({
   unit: AtlasAggregateUnit;
   tense?: AtlasDetailTense;
 }) {
-  const { partyMap, unitWords } = model;
+  const { partyMap, unitWords, mixedMember } = model;
   const isProjected = tense === 'projected';
   const leader = unit.seatLeaderId ? partyMap.get(unit.seatLeaderId) : undefined;
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
@@ -358,7 +398,7 @@ export function AggregateDetailBody({
 
       {voteOrder.length > 0 && (
         <>
-          <h3 className="atlas-dc-list-title">{isProjected ? 'Projected votes added together' : 'Votes added together'}</h3>
+          <h3 className="atlas-dc-list-title">{isProjected ? `Projected ${mixedMember ? 'first ' : ''}votes added together` : `${mixedMember ? 'First ' : ''}votes added together`}</h3>
           <ul className="atlas-dc-votes">
             {voteOrder.map(([id, share]) => {
               const p = partyMap.get(id);

@@ -126,7 +126,7 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
   }
 }
 
-const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr'];
+const ELECTION_MODES = ['national-pr', 'district-fptp', 'district-pr', 'mixed-member-pr'];
 
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
@@ -165,6 +165,31 @@ if (districts?.countries) {
         }
         if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
           errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
+        }
+        if (seenModes.has('mixed-member-pr') && !config.mixedMember) {
+          errors.push(`districts.json: ${countryName} offers mixed-member-pr without mixedMember rules`);
+        }
+      }
+    }
+    if (config.mixedMember !== undefined) {
+      const mixed = config.mixedMember;
+      if (!mixed || typeof mixed !== 'object' || Array.isArray(mixed)) {
+        errors.push(`districts.json: ${countryName} mixedMember must be an object`);
+      } else {
+        if (!Number.isInteger(mixed.totalSeats) || mixed.totalSeats <= 0) {
+          errors.push(`districts.json: ${countryName} mixedMember.totalSeats must be a positive integer`);
+        }
+        if (mixed.thresholdPercent !== undefined
+          && (typeof mixed.thresholdPercent !== 'number' || !Number.isFinite(mixed.thresholdPercent)
+            || mixed.thresholdPercent < 0 || mixed.thresholdPercent > 100)) {
+          errors.push(`districts.json: ${countryName} mixedMember.thresholdPercent must be between 0 and 100`);
+        }
+        if (mixed.thresholdConstituencyWins !== undefined
+          && (!Number.isInteger(mixed.thresholdConstituencyWins) || mixed.thresholdConstituencyWins < 1)) {
+          errors.push(`districts.json: ${countryName} mixedMember.thresholdConstituencyWins must be a positive integer`);
+        }
+        if (mixed.regionalLists !== undefined && typeof mixed.regionalLists !== 'boolean') {
+          errors.push(`districts.json: ${countryName} mixedMember.regionalLists must be a boolean`);
         }
       }
     }

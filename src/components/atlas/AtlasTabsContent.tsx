@@ -188,7 +188,7 @@ function AtlasTabsContent({
         </div>
         <div className="atlas-chips" role="group" aria-label="Map colour mode">
           <button type="button" className="atlas-chip" aria-pressed={mode === 'winner'} onClick={() => onModeChange('winner')}>
-            Winner
+            {model.mixedMember ? 'Elected MP' : 'Winner'}
           </button>
           <button type="button" className="atlas-chip" aria-pressed={mode === 'share'} onClick={() => onModeChange('share')}>
             Party share
@@ -380,8 +380,8 @@ function AtlasTabsContent({
                         type="button"
                         className="atlas-party-btn"
                         aria-pressed={highlighted}
-                        title={model.isFptp
-                          ? `Highlight ${party.party}'s won seats on the map`
+                        title={model.isFptp || model.mixedMember
+                          ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : 'won seats'} on the map`
                           : model.nationalList
                             ? `Highlight ${unitWords.many} where ${party.short} led the local vote`
                             : `Highlight ${unitWords.many} where ${party.short} leads the seat allocation`}
@@ -472,39 +472,86 @@ function AtlasTabsContent({
         {!model.isFptp && model.result.groups.length > 0 && (
           <details className="atlas-disclosure atlas-region-allocation">
             <summary>
-              {model.nationalList
-                ? 'National seat allocation'
-                : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+              {model.mixedMember
+                ? 'Direct and list seats by Land'
+                : model.nationalList
+                  ? 'National seat allocation'
+                  : `Seat allocation by ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
             </summary>
             <div className="atlas-table-scroll">
-              <table className="atlas-res-table atlas-res-table-detail">
-                <caption className="atlas-sr-only">
-                  {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.levels.includes('region') ? 'region' : 'district'].label}</th>
-                    <th scope="col" className="num">Seats</th>
-                    <th scope="col">Winners</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {model.result.groups.map(group => {
-                    const definition = model.config.groups.find(entry => entry.id === group.groupId);
-                    const winners = Object.entries(group.seats)
-                      .filter(([, seats]) => seats > 0)
-                      .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
-                      .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
-                    return (
-                      <tr key={group.groupId}>
-                        <th scope="row">{definition?.name ?? group.groupId}</th>
-                        <td className="num">{definition?.seats ?? 0}</td>
-                        <td>{winners.join(', ')}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              {model.mixedMember ? (
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">Direct and list seats by Land</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Land</th>
+                      <th scope="col" className="num">Direct</th>
+                      <th scope="col" className="num">List</th>
+                      <th scope="col" className="num">Total</th>
+                      <th scope="col">Seats by party</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.result.groups.map(group => {
+                      const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                      const direct = group.constituencySeats ?? {};
+                      const list = group.listSeats ?? {};
+                      const directTotal = Object.values(direct).reduce((sum, seats) => sum + seats, 0);
+                      const listTotal = Object.values(list).reduce((sum, seats) => sum + seats, 0);
+                      const total = Object.values(group.seats).reduce((sum, seats) => sum + seats, 0);
+                      const breakdown = Object.entries(group.seats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => {
+                          const partyDirect = direct[id] ?? 0;
+                          const partyList = list[id] ?? 0;
+                          const detail = seats === 1
+                            ? partyDirect ? 'direct' : 'list'
+                            : `${partyDirect} direct, ${partyList} list`;
+                          return `${model.partyMap.get(id)?.short ?? id} ${seats} (${detail})`;
+                        });
+                      return (
+                        <tr key={group.groupId}>
+                          <th scope="row">{definition?.name ?? group.groupId}</th>
+                          <td className="num">{directTotal}</td>
+                          <td className="num">{listTotal}</td>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : (
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">
+                    {model.nationalList ? 'Seats won nationally' : `Seats won in each ${model.unitWords[model.levels.includes('region') ? 'region' : 'district'].one}`}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{model.nationalList ? 'List' : model.unitWords[model.levels.includes('region') ? 'region' : 'district'].label}</th>
+                      <th scope="col" className="num">Seats</th>
+                      <th scope="col">Winners</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.result.groups.map(group => {
+                      const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                      const winners = Object.entries(group.seats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr key={group.groupId}>
+                          <th scope="row">{definition?.name ?? group.groupId}</th>
+                          <td className="num">{definition?.seats ?? 0}</td>
+                          <td>{winners.join(', ')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
             </div>
           </details>
         )}
@@ -752,11 +799,19 @@ function AtlasTabsContent({
               const isSelected = selectedId === unit.id;
               if (unit.level === 'district') {
                 const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+                const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
                 const localLeader = unit.leaderId ? model.partyMap.get(unit.leaderId) : undefined;
                 const leaderShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
                 let meta: string;
                 if (!unit.hasResult) {
                   meta = 'No result';
+                } else if (model.mixedMember) {
+                  const region = unit.region ? ` · ${unit.region}` : '';
+                  meta = winner
+                    ? `${winner.short} won Wahlkreis · ${leaderShare.toFixed(1)}% first vote${region}`
+                    : firstVoteWinner
+                      ? `${firstVoteWinner.short} won first vote · no seat (entitlement exhausted)${region}`
+                      : 'No first-vote result';
                 } else if (!model.isFptp && !model.nationalList) {
                   // District-PR: the polygon sits in a multi-member group.
                   // Name the local vote leader and the group's seat leader
@@ -782,7 +837,7 @@ function AtlasTabsContent({
                     aria-pressed={isSelected}
                     onClick={() => onSelectUnit(unit.id, { detail: 'district', zoom: true, focusCard: true })}
                   >
-                    <span className="atlas-place-dot" style={{ backgroundColor: winner?.colour ?? '#64748b' }} aria-hidden="true" />
+                    <span className="atlas-place-dot" style={{ backgroundColor: winner?.colour ?? firstVoteWinner?.colour ?? '#64748b' }} aria-hidden="true" />
                     <span className="atlas-place-text">
                       <span className="atlas-place-name">{unit.name}</span>
                       <span className="atlas-place-meta">{meta}</span>
