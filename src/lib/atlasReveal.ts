@@ -243,6 +243,14 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
   let entities: RevealEntity[];
   if (model.isFptp) {
     entities = model.districts.map(fpEntity).filter((entity): entity is RevealEntity => !!entity);
+  } else if (model.config.groups.length === model.districts.length
+    && model.config.groups.every(group => group.districtIds.length === 1)) {
+    // Each district is its own seat group (e.g. Spanish provinces): declare
+    // every constituency's allocation directly instead of pairing them into
+    // broader regional waves.
+    entities = model.districts
+      .map(prDistrictEntity)
+      .filter((entity): entity is RevealEntity => !!entity);
   } else {
     const regionEntities = model.regions
       .map(prRegionEntity)

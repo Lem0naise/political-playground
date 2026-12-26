@@ -69,30 +69,34 @@ export function applyTacticalSqueeze(
   return { votes, squeezed, race };
 }
 
+function filterCandidatesByThreshold(
+  thresholdVotes: Record<string, number>,
+  ownVotes: Record<string, number>,
+  candidateIds: number[],
+  thresholdPercent?: number,
+): number[] {
+  const ownPositive = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
+  if (thresholdPercent === undefined || !Number.isFinite(thresholdPercent) || thresholdPercent <= 0) {
+    return candidateIds;
+  }
+  const total = totalVotes(thresholdVotes);
+  if (total <= 0) return ownPositive;
+  const passing = candidateIds.filter(id =>
+    ((thresholdVotes[String(id)] ?? 0) / total) * 100 >= thresholdPercent - 1e-9);
+  // Defensive fallback for synthetic/edge ballots where nobody clears the
+  // threshold: allocate among the lists with votes in this area instead of
+  // leaving the seats unfilled.
+  return passing.some(id => ownPositive.includes(id)) ? passing : ownPositive;
+}
+
 function allocateHighestAverages(
   votes: Record<string, number>,
   candidateIds: number[],
   seats: number,
   method: 'sainte-lague' | 'd-hondt' = 'sainte-lague',
-  thresholdPercent?: number,
 ): Record<string, number> {
   const allocation: Record<string, number> = {};
-  const positive = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
-  let eligible = positive;
-  // A threshold is a share of all valid votes in the group, including votes
-  // for lists that miss it; those lists then win no seats and their votes do
-  // not help anyone else (unlike a transferable quota). Lists exactly on the
-  // boundary qualify ("not less than" the threshold).
-  if (thresholdPercent !== undefined && Number.isFinite(thresholdPercent) && thresholdPercent > 0) {
-    const total = positive.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
-    if (total > 0) {
-      const passing = positive.filter(id =>
-        ((votes[String(id)] ?? 0) / total) * 100 >= thresholdPercent - 1e-9);
-      // Defensive fallback for an all-micro-party ballot where nobody passes:
-      // fill the chamber from the positive lists rather than leaving it empty.
-      if (passing.length > 0) eligible = passing;
-    }
-  }
+  const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
   // Exhausted ballots still count toward the total vote in game elections, so
   // every seat is allocated from the initial eligible list. D'Hondt is the
   // Bader–Ofer method's highest-averages rule; statutory surplus-vote
@@ -182,7 +186,8 @@ export function allocateDistrictSeats(
           votes[String(id)] += districtVotes[String(id)] ?? 0;
         }
       }
-      const seats = allocateHighestAverages(votes, candidateIds, group.seats, group.allocation ?? 'sainte-lague', group.threshold);
+      const eligible = filterCandidatesByThreshold(votes, votes, candidateIds, group.threshold);
+      const seats = allocateHighestAverages(votes, eligible, group.seats, group.allocation ?? 'sainte-lague');
       addSeats(seats);
       groupResults.push({ groupId: group.id, votes, seats });
     }

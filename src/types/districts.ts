@@ -23,8 +23,9 @@ export interface DistrictGroup {
   allocation?: SeatAllocationMethod;
   /**
    * Minimum share of valid votes (percentage, 0–100) a list needs to win
-   * seats in this group. Omitted means no threshold. Applied before highest
-   * averages; parties below it keep their votes out of the qualifying pool.
+   * seats in this group. Omitted means no threshold. Applied before seat
+   * allocation; parties below it keep their votes in the valid-vote total but
+   * win no seats.
    */
   threshold?: number;
 }

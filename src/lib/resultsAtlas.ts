@@ -86,6 +86,8 @@ export interface AtlasDistrictUnit {
   race: number[];
   /** Regional seat map for district PR. */
   groupSeats: Record<string, number> | null;
+  /** Optional group vote threshold percentage (0–100, e.g. 3 for 3%). */
+  groupThreshold?: number;
   /** Whether candidate id is on the ballot in this district. */
   standing: Set<string>;
 }
@@ -155,8 +157,10 @@ export interface AtlasModel {
   isFptp: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
   nationalList: boolean;
-  /** National-list qualifying threshold as a percentage of valid votes, when configured. */
+  /** Threshold shown for a nationwide district-PR list, when configured. */
   nationalListThreshold: number | undefined;
+  /** Unit level used by the per-group seat allocation table. */
+  seatAllocationLevel: 'district' | 'region';
   hasRawVotes: boolean;
   bounds: AtlasBounds;
   districts: AtlasDistrictUnit[];
@@ -229,6 +233,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NETHERLANDS: {
     district: { one: 'kieskring', many: 'kieskringen', label: 'Kieskringen' },
+  },
+  SPAIN: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'community', many: 'communities', label: 'Autonomous communities' },
+    nation: { one: 'nation', many: 'nations', label: 'Nations' },
   },
 };
 
@@ -514,6 +523,7 @@ function buildDistrictUnit(
     squeezed: res?.squeezed ?? [],
     race: res?.race ?? [],
     groupSeats: result.mode === 'district-pr' && groupRes ? groupRes.seats : null,
+    ...(group?.threshold !== undefined ? { groupThreshold: group.threshold } : {}),
     standing,
   };
 }
@@ -557,9 +567,22 @@ function buildAggregateUnit(
   }
 
   // PR groups use official groupResult.seats; FPTP NEVER reads groups[].seats.
-  if (!isFptp && groupMatch) {
-    for (const [k, count] of Object.entries(groupMatch.seats)) {
-      if (count > 0) seats[k] = count;
+  if (!isFptp) {
+    if (groupMatch) {
+      for (const [k, count] of Object.entries(groupMatch.seats)) {
+        if (count > 0) seats[k] = count;
+      }
+    } else {
+      // Composite regions/nations without a single matching group sum their
+      // members' distinct group allocations (one group per province, etc.).
+      const countedGroups = new Set<string>();
+      for (const m of members) {
+        if (!m.hasResult || !m.groupId || !m.groupSeats || countedGroups.has(m.groupId)) continue;
+        countedGroups.add(m.groupId);
+        for (const [k, count] of Object.entries(m.groupSeats)) {
+          if (count > 0) seats[k] = (seats[k] ?? 0) + count;
+        }
+      }
     }
   }
 
@@ -843,6 +866,11 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     });
   }
 
+  const singleDistrictGroups = config.groups.length > 0
+    && config.groups.every(group => group.districtIds.length === 1);
+  const seatAllocationLevel: 'district' | 'region' = !singleDistrictGroups && levels.includes('region')
+    ? 'region' : 'district';
+
   return {
     country: state.country,
     countryTitle: displayCountryName(state.country),
@@ -852,6 +880,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     isFptp,
     nationalList,
     nationalListThreshold,
+    seatAllocationLevel,
     hasRawVotes,
     bounds,
     districts,

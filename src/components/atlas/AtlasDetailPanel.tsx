@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
   leadStatText,
@@ -135,6 +136,11 @@ export function DistrictDetailBody({
           {model.nationalList && model.nationalListThreshold !== undefined && (
             <p className="atlas-dc-note">
               National list threshold: {model.nationalListThreshold}% of valid votes. The {model.unitWords.district.many} shown on the map are a regional breakdown, not separate constituencies.
+            </p>
+          )}
+          {!model.nationalList && !isFptp && unit.groupThreshold !== undefined && (
+            <p className="atlas-dc-note">
+              Lists below {thresholdPercentLabel(unit.groupThreshold)} of valid votes in this {model.unitWords.district.one} are excluded from seat allocation.
             </p>
           )}
           {prSeatsSorted.length > 0 && (

@@ -2171,6 +2171,9 @@
             "id": 5,
             "name": "Carles Puigdemont",
             "party": "Junts",
+            "scope": [
+                "Catalonia"
+            ],
             "prog_cons": -10,
             "nat_glob": -98,
             "env_eco": 20,
@@ -2184,6 +2187,9 @@
             "id": 6,
             "name": "Gabriel Rufi\u00e1n",
             "party": "ERC",
+            "scope": [
+                "Catalonia"
+            ],
             "prog_cons": -60,
             "nat_glob": -95,
             "env_eco": -40,
@@ -2197,6 +2203,9 @@
             "id": 7,
             "name": "Aitor Esteban",
             "party": "PNV",
+            "scope": [
+                "Basque Country"
+            ],
             "prog_cons": 15,
             "nat_glob": -60,
             "env_eco": 35,

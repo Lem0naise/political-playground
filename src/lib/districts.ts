@@ -18,7 +18,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'national-pr': 'The existing national campaign: the party or coalition with more than 50% of the national vote forms a government.',
   'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
-  'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with a vote threshold where the country sets one. A majority of seats forms a government.',
+  'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with any configured vote thresholds applied before seats are allocated. A majority of seats forms a government.',
 };
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {
@@ -123,6 +123,12 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (!districts || mode === 'national-pr') return 0;
   if (mode === 'district-fptp') return districts.districts.length;
   return districts.groups.reduce((total, group) => total + group.seats, 0);
+}
+
+/** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
+export function thresholdPercentLabel(threshold: number): string {
+  const percent = Math.round(threshold * 100) / 100;
+  return `${percent}%`;
 }
 
 export function modeSummary(country: string, mode: ElectionMode): string {
