@@ -5,7 +5,8 @@ export type ElectionMode =
   | 'district-block'
   | 'parallel-mixed'
   | 'mixed-member-pr'
-  | 'semi-linked-mixed';
+  | 'semi-linked-mixed'
+  | 'compensatory-pr';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 
@@ -62,7 +63,7 @@ export interface DistrictGroup {
   majorityBonus?: MajorityBonusRule;
 }
 
-export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder';
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder';
 
 export interface ElectionModeInfo {
   label?: string;
@@ -149,6 +150,21 @@ export interface SemiLinkedConfig {
   thresholdConstituencyWins?: number;
 }
 
+/**
+ * Two-tier compensatory list PR (for example South Africa's National Assembly):
+ * regional seats are allocated inside each group by Droop quota and largest
+ * remainder, while the overall chamber entitlement is allocated to parties from
+ * both ballots and reduced by their regional seats to give the national list.
+ */
+export interface CompensatoryPrConfig {
+  /** Fixed chamber size, including regional and national list seats. */
+  totalSeats: number;
+  /** National compensatory list seats. Sum of group seats is the regional tier. */
+  nationalListSeats: number;
+  /** Maximum national seats awarded by largest remainder before highest averages. Defaults to 5. */
+  maxRemainderSeats?: number;
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -163,6 +179,8 @@ export interface CountryDistricts {
   parallelMixed?: ParallelMixedConfig;
   /** Rules for the semi-linked-mixed mode. */
   semiLinked?: SemiLinkedConfig;
+  /** Rules for the compensatory-pr mode. */
+  compensatoryPr?: CompensatoryPrConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
   /**
@@ -232,5 +250,7 @@ export interface DistrictElectionResult {
   listSeatsByParty?: Record<string, number>;
   /** Mixed-member mode: constituency seats actually seated by candidate ID. */
   constituencySeatsByParty?: Record<string, number>;
+  /** Compensatory-pr mode: national list (compensatory) seats by candidate ID. */
+  nationalListSeatsByParty?: Record<string, number>;
   totalSeats: number;
 }

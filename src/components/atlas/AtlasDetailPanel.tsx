@@ -80,6 +80,12 @@ export function DistrictDetailBody({
         .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
     : [];
   const prTotalSeats = prSeatsSorted.reduce((sum, [, seats]) => sum + seats, 0);
+  const nationalListSorted = model.isCompensatoryPr
+    ? Object.entries(model.result.nationalListSeatsByParty ?? {})
+        .filter(([, seats]) => seats > 0)
+        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+    : [];
+  const nationalListTotal = nationalListSorted.reduce((sum, [, seats]) => sum + seats, 0);
   const nationalSeatLeader = model.nationalList && prSeatsSorted.length > 0
     ? partyMap.get(prSeatsSorted[0][0])
     : undefined;
@@ -106,7 +112,9 @@ export function DistrictDetailBody({
           ? isProjected ? 'Projected seats nationally' : 'Seats won nationally'
           : model.isParallelMixed
             ? `${isProjected ? 'Projected' : 'Elected'} ${model.prRegionNoun} seats (party-list)`
-            : isProjected ? 'Projected seats' : 'Seats'}
+            : model.isCompensatoryPr
+              ? isProjected ? 'Projected regional list seats' : 'Regional list seats'
+              : isProjected ? 'Projected seats' : 'Seats'}
       </h3>
       <ul className="atlas-dc-votes">
         {prSeatsSorted.map(([id, seats]) => {
@@ -255,7 +263,32 @@ export function DistrictDetailBody({
               {model.thresholdSummary}. Lists below the threshold win no seats and their votes are not transferred.
             </p>
           )}
+          {model.isCompensatoryPr && (
+            <p className="atlas-dc-note">
+              {unit.name} elects {prTotalSeats} regional list {prTotalSeats === 1 ? 'seat' : 'seats'} by Droop quota and largest remainder. The other {nationalListTotal} national list seats are compensatory and allocated nationwide so each party’s total matches its overall {model.totalSeats}-seat entitlement.
+            </p>
+          )}
           {prSeatList}
+          {model.isCompensatoryPr && nationalListSorted.length > 0 && (
+            <>
+              <h3 className="atlas-dc-list-title">National compensatory list seats</h3>
+              <ul className="atlas-dc-votes">
+                {nationalListSorted.map(([id, seats]) => {
+                  const p = partyMap.get(id);
+                  if (!p) return null;
+                  return (
+                    <li key={id} className="atlas-vote">
+                      <span className="atlas-vote-name">
+                        <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                        <span>{p.party}{p.isPlayer ? ' · You' : ''}</span>
+                      </span>
+                      <span className="atlas-vote-pct">{seats} {seats === 1 ? 'seat' : 'seats'}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
         </>
       )}
 
