@@ -1,6 +1,6 @@
 # District elections
 
-Twelve countries have bundled district maps in [districts.json](../src/data/districts.json): Belgium, France, Germany, Israel, Italy, Japan, the Netherlands, Poland, Singapore, Spain, the United Kingdom and the United States. The setup screen offers whichever modes are listed in a country's `modes` array. Detailed sources, derivations and limitations live in [docs/maps/README.md](maps/README.md) and each country's map page.
+Thirteen countries have bundled district maps in [districts.json](../src/data/districts.json): Belgium, France, Germany, Indonesia, Israel, Italy, Japan, the Netherlands, Poland, Singapore, Spain, the United Kingdom and the United States. The setup screen offers whichever modes are listed in a country's `modes` array. Detailed sources, derivations and limitations live in [docs/maps/README.md](maps/README.md) and each country's map page.
 
 ## Countries and real-world systems
 
@@ -16,6 +16,7 @@ Twelve countries have bundled district maps in [districts.json](../src/data/dist
 - **Poland:** **Sejm proportional (D’Hondt)** (`district-pr`): 460 seats across 41 okręgi with nationwide 5% party / 8% coalition thresholds.
 - **Israel:** **Knesset national list PR** (`district-pr`): 120 seats from one nationwide D’Hondt group with a 3.25% threshold; the 15-district map is retained only as a regional breakdown.
 - **Singapore:** **SMC & GRC block vote** (`district-block`): official GE2025 map with 15 Single Member Constituencies + 18 Group Representation Constituencies (eight 4-member, ten 5-member) = 97 seats; each division's winning party takes all its seats.
+- **Indonesia:** **People’s Representative Council (DPR)** (`district-pr`): 580 seats across 84 multi-member dapil in 38 provinces (3–10 seats each), Sainte-Laguë per dapil with a 4% national party threshold applied before allocation (votes not transferred); 2024 PKPU 6/2023 apportionment; 84 dapil are unions of 514 BIG kabupaten/kota polygons (`mapKind: admin`); open-list candidate ranking is not modelled.
 
 ## Data model
 
@@ -25,11 +26,12 @@ Twelve countries have bundled district maps in [districts.json](../src/data/dist
 - `districts`: stable district IDs, display names, population/elector weights, local `blocs` shares summing to 1, pre-projected SVG `path` and label point. Optional `kind` and `seats` support winner-take-all divisions (Singapore SMC/GRC labels and 4/5-seat GRCs). Optional `nation`/`region` define Atlas aggregates and party scope places.
 - `groups`: seat groups used by district PR and mixed modes, with optional `allocation` (`"sainte-lague"` default, `"d-hondt"` or `"hare-largest-remainder"`), `threshold` (per-group percentage 0–100), `thresholdVoteGroupIds` (groups summed for the threshold; defaults to the group itself) and `majorityBonus` (`thresholdPct`, `seats`, `capSeats`, optional `voteGroupIds` and `capGroupIds`). Special cases:
   - Spain, Israel and Italy use per-group `threshold` percentages; Israel/Italy can also rely on a single nationwide group or `nationalList: true`.
-  - Poland uses country-level `thresholds: { party, coalition }` pooled across all districts; party presets/candidates may carry `coalition: true`.
+  - Poland and Indonesia use country-level `thresholds: { party }` (Poland also `coalition`) pooled across all districts; Indonesia uses `thresholds: { party: 4 }` across 84 single-dapil groups, while Poland party presets/candidates may carry `coalition: true`.
+  - Indonesia's dapil groups use the explicit `sainte-lague` allocation with no per-group threshold, so the 4% test is national only (a per-dapil threshold would be wrong).
   - Japan uses 11 PR block groups (D’Hondt) alongside 289 FPTP districts in `parallel-mixed`.
   - Germany uses 16 Land groups whose `seats` are Wahlkreis-count metadata, with chamber rules in `mixedMember: { totalSeats, thresholdPercent, thresholdConstituencyWins, regionalLists }`.
   - Singapore's block-vote divisions carry one dormant metadata group per division because the schema requires group coverage; block mode produces no PR group results and offers no `district-pr`.
-- Optional `modes`: when omitted, setup offers `national-pr`, `district-fptp` and `district-pr`; country entries override this (for example Germany/USA/France presidential options, Italy/Spain/Poland/Israel offer `district-pr`, Singapore offers `district-block`, Japan offers `parallel-mixed`).
+- Optional `modes`: when omitted, setup offers `national-pr`, `district-fptp` and `district-pr`; country entries override this (for example Germany/USA/France presidential options, Italy/Spain/Poland/Israel/Indonesia offer `district-pr`, Singapore offers `district-block`, Japan offers `parallel-mixed`).
 - Optional `modeInfo`: per-mode labels, descriptions and summaries (`electionModeLabel`, `electionModeDescription`, `modeSummary`, `isNationalListMode`).
 
 ## Modes and allocation
@@ -47,16 +49,16 @@ Twelve countries have bundled district maps in [districts.json](../src/data/dist
 
 Country pages live in [docs/maps/README.md](maps/README.md). Highlights:
 
-- [UK FPTP](maps/uk-fptp.md), [France](maps/france.md), [Netherlands](maps/netherlands.md), [USA](maps/usa.md), [Belgium](maps/belgium.md), [Singapore](maps/singapore.md), [Israel](maps/israel.md), [Italy](maps/italy.md), [Germany](maps/germany.md), [Spain](maps/spain.md), [Japan](maps/japan.md), [Poland](maps/poland.md).
-- Builders: `build-uk-district-data.py`, `build-france-district-data.py`, `build-netherlands-district-data.py`, `build-usa-district-data.py`, `build-district-data.py` (Belgium + Israel; preserves Singapore/others), `build-singapore-district-data.py`, `build-germany-district-data.py`, `build-spain-district-data.py`, `build-italy-district-data.py`, `build-japan-district-data.py`, `build-poland-district-data.py`.
+- [UK FPTP](maps/uk-fptp.md), [France](maps/france.md), [Netherlands](maps/netherlands.md), [USA](maps/usa.md), [Belgium](maps/belgium.md), [Singapore](maps/singapore.md), [Israel](maps/israel.md), [Italy](maps/italy.md), [Germany](maps/germany.md), [Spain](maps/spain.md), [Japan](maps/japan.md), [Poland](maps/poland.md), [Indonesia](maps/indonesia.md).
+- Builders: `build-uk-district-data.py`, `build-france-district-data.py`, `build-netherlands-district-data.py`, `build-usa-district-data.py`, `build-district-data.py` (Belgium + Israel; preserves Singapore/others), `build-singapore-district-data.py`, `build-germany-district-data.py`, `build-spain-district-data.py`, `build-italy-district-data.py`, `build-japan-district-data.py`, `build-poland-district-data.py`, `build-indonesia-district-data.py`.
 - Regenerate one country at a time, preserving other entries; caches live under `/tmp/opencode/geo/`. Then run `npm run validate:data`, `npm run verify`, `npm run typecheck` and `npm run build`.
 
 ## Verification
 
-`npm run verify` runs `verify:districts` (UK, France, Netherlands, USA, Germany, Spain, Italy, Japan, Poland, Israel, Singapore), `verify:logic` (`scripts/verify-electoral-logic.mjs`, including scope fixtures and USA Electoral College tests) and `verify:presidential` (`scripts/verify-presidential.mjs`, France regional projection).
+`npm run verify` runs `verify:districts` (UK, France, Netherlands, USA, Germany, Spain, Italy, Japan, Poland, Israel, Singapore), `verify:logic` (`scripts/verify-electoral-logic.mjs`, including scope fixtures and USA Electoral College tests) and `verify:presidential` (`scripts/verify-presidential.mjs`, France regional projection). The Indonesia verifier runs directly via `node scripts/verify-indonesia-districts.mjs` until it is wired into `package.json`.
 
 Manual browser checklist:
 
-- Start each country's offered district modes and check setup preview, unit words, district counts and seat totals: Germany 299 Wahlkreise/630 seats; Spain 52/350; Italy 22 regions/400; Japan 289 districts + 11 blocks/465; Poland 41 okręgi/460; Israel 15 map districts/one 120-seat national list; Singapore 15 SMCs + 18 GRCs/97; USA 50 states (435 House / 50 Senate); Netherlands 20 kieskringen/150; UK 650; France 577; Belgium 11.
+- Start each country's offered district modes and check setup preview, unit words, district counts and seat totals: Germany 299 Wahlkreise/630 seats; Spain 52/350; Italy 22 regions/400; Japan 289 districts + 11 blocks/465; Poland 41 okręgi/460; Indonesia 84 dapil/38 provinces/580 seats with 291 majority; Israel 15 map districts/one 120-seat national list; Singapore 15 SMCs + 18 GRCs/97; USA 50 states (435 House / 50 Senate); Netherlands 20 kieskringen/150; UK 650; France 577; Belgium 11.
 - Verify FPTP/block details show tactical squeeze, multi-seat awards (Singapore GRCs), and zero-vote guards; district-PR tables show thresholds/majority bonuses/national-list copy; Japan shows separate PR block allocations; Germany shows direct/list Land breakdown and orphaned Wahlkreis explanations.
 - Run elections to results, exercise Declaration Night reveal (Skip/Esc, Replay, reduced motion), continue into a new term or snap election, save/export/import at results and mid-campaign, and check mobile layout.

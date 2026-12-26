@@ -223,6 +223,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   JAPAN: 'Japan',
   GERMANY: 'Germany',
   ITALY: 'Italy',
+  INDONESIA: 'Indonesia',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -271,6 +272,11 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   ITALY: {
     district: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  INDONESIA: {
+    district: { one: 'dapil', many: 'dapil', label: 'Electoral districts (dapil)' },
+    region: { one: 'province', many: 'provinces', label: 'Provinces' },
+    nation: { one: 'nation', many: 'nations', label: 'Nations' },
   },
 };
 
