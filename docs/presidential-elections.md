@@ -27,6 +27,10 @@ A **Presidential election** is a standalone campaign type, separate from the par
 
 Add the country key to `PRESIDENTIAL_COUNTRIES` in [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts). A region map appears only if the country also has district geometry with `region` fields and bloc data; otherwise the results screen shows the national tables only. The campaign uses the existing country blocs and party roster, so no new data file is required.
 
+## Scopes and mixed rosters
+
+Presidential campaigns are a single nationwide ballot and never use districts or party scopes. A party from another country (for example a UK party whose preset carries `scope: ["England","Scotland","Wales"]`) therefore contests the French presidential election nationwide rather than being excluded from every French district. Save loading, setup previews and polling all strip scopes that do not apply to the current country/campaign type; valid UK scopes still apply in UK parliamentary modes. See [uk-districts.md](uk-districts.md#scoped-parties).
+
 ## Limits of the contained version
 
 - No separate second-round campaign, second-round events or second-round polling weeks; the runoff is resolved at the first-round result.

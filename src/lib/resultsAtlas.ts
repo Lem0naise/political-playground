@@ -437,13 +437,14 @@ function buildDistrictUnit(
   groupResultById: Map<string, DistrictElectionResult['groups'][number]>,
   candidates: Candidate[],
   nationalList: boolean,
+  config: CountryDistricts,
 ): AtlasDistrictUnit {
   const res = resultById.get(def.id);
   const group = groupByDistrict.get(def.id);
   const groupRes = group ? groupResultById.get(group.id) : undefined;
   const standing = new Set<string>();
   for (const candidate of candidates) {
-    if (districtAllowsParty(def, candidate)) standing.add(String(candidate.id));
+    if (districtAllowsParty(def, candidate, config)) standing.add(String(candidate.id));
   }
 
   const finalVotes = res?.votes ?? {};
@@ -631,7 +632,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
 
   const districts = config.districts.map(def =>
-    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList),
+    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList, config),
   );
   const districtMap = new Map(districts.map(d => [d.id, d]));
   const bounds = mergeBounds(districts.map(d => d.bbox));

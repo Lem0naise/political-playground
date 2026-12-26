@@ -35,7 +35,7 @@ import { advanceAttachment, advanceOpening, attachedParty, attachmentStrength, h
 import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics } from '@/types/game';
 
 import { generateLeaderName } from '@/lib/leaderNames';
-import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
+import { districtAllowsParty, getCountryDistricts, sanitizeScopeForDistricts } from '@/lib/districts';
 import type { CountryDistricts } from '@/types/districts';
 
 // Generate random normal distribution using Box-Muller transform
@@ -1793,11 +1793,15 @@ export function conductPoll(
   const districtById = districtConfig && VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
     ? new Map(districtConfig.districts.map(district => [district.id, district])) : undefined;
   // Parties may be scoped to a nation or region (e.g. SNP, Plaid Cymru,
-  // Northern Ireland parties). Build the allowed-candidate list per district.
-  const allowedByDistrict = districtConfig && VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
-    && candidates.some(candidate => candidate.scope?.length)
+  // Northern Ireland parties). Build the allowed-candidate list per district,
+  // ignoring scopes that name no place in this country's district config.
+  const scopeByCandidate = districtConfig
+    ? candidates.map(candidate => sanitizeScopeForDistricts(candidate.scope, districtConfig))
+    : [];
+  const hasScopedCandidate = scopeByCandidate.some(scope => !!scope?.length);
+  const allowedByDistrict = districtConfig && districtById && hasScopedCandidate
     ? new Map(districtConfig.districts.map(district => {
-      const allowed = candidates.map(candidate => districtAllowsParty(district, candidate));
+      const allowed = scopeByCandidate.map(scope => districtAllowsParty(district, { scope }, districtConfig));
       return [district.id, allowed.some(Boolean) ? allowed : candidates.map(() => true)];
     }))
     : undefined;
