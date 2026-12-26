@@ -213,7 +213,7 @@ export default function NewsFeed({ onReviewMerger, onShowOnMap }: NewsFeedProps)
   const [lead, ...wires] = items;
 
   return (
-    <section className="desk-edition site-card" aria-label="Weekly edition">
+    <section className="desk-edition" aria-label="Weekly edition">
       {lead && (
         <LeadStory
           item={lead}

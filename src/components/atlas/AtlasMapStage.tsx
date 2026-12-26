@@ -1695,18 +1695,6 @@ export default function AtlasMapStage({
         </div>
       )}
 
-      {/* Attribution */}
-      {!isDesk && (
-        <div className="atlas-attribution">
-          {model.config.source
-            ? `${model.config.source.source} · ${model.config.source.license}`
-            : null}
-          {model.config.mapKind !== 'official'
-            ? ' · Simplified administrative geometry'
-            : ''}
-        </div>
-      )}
-
       <div ref={tooltipRef} className="atlas-tooltip" aria-hidden="true" hidden />
       <div className="atlas-sr-only" aria-live="polite">{liveMsg}</div>
     </RootTag>

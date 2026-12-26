@@ -1513,19 +1513,6 @@ html[data-theme='dark'] .atlas {
   );
 }
 
-.atlas-attribution {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 8;
-  font-size: 10.5px;
-  line-height: 1.42;
-  color: var(--attribution-fg);
-  text-align: right;
-  max-width: 52ch;
-  pointer-events: none;
-}
-
 .atlas-tooltip {
   position: absolute;
   z-index: 42;
@@ -2625,10 +2612,6 @@ html[data-theme='dark'] .atlas {
     padding: 0;
     border: 0;
     flex: 0 0 auto;
-  }
-
-  .atlas-attribution {
-    display: none;
   }
 
   .atlas-backdrop {

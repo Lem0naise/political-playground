@@ -433,6 +433,14 @@
   }
 }
 
+/* Phones/tablets use the fixed mobile bar for the date, countdown and CTA;
+   hide the duplicate top strip and leave just the News/Map switcher. */
+@media (max-width: 1023px) {
+  .desk-strip {
+    display: none;
+  }
+}
+
 .desk-cta {
   display: inline-flex;
   align-items: center;
@@ -577,21 +585,19 @@
    3. Weekly Edition — Lead Story + compact Wire rows
    -------------------------------------------------------------------------- */
 
-.desk-edition.site-card,
 .desk-edition {
   position: relative;
   overflow: hidden;
   padding: 0.95rem 0.95rem 0.65rem;
   background-color: var(--desk-surface);
-  border: 1px solid var(--desk-border);
-  border-radius: 0.875rem;
-  box-shadow: var(--site-shadow, 0 1px 2px rgba(28, 32, 37, 0.05), 0 10px 26px -14px rgba(28, 32, 37, 0.1));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   color: var(--desk-ink);
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
 }
 
 @media (min-width: 640px) {
-  .desk-edition.site-card,
   .desk-edition {
     padding: 1.15rem 1.25rem 0.8rem;
   }
@@ -645,7 +651,7 @@
 }
 
 .desk-badge-breaking {
-  box-shadow: 0 1px 2px rgba(28, 32, 37, 0.18);
+  box-shadow: none;
 }
 
 .desk-story-meta {

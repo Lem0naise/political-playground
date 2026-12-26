@@ -273,24 +273,6 @@ function AtlasTabsContent({
         )}
 
         <hr className="atlas-rule" />
-        {model.config.source && (
-          <p className="atlas-fine">
-            Boundaries: {model.config.source.url ? (
-              <a href={model.config.source.url} target="_blank" rel="noopener noreferrer">
-                {model.config.source.source}
-              </a>
-            ) : (
-              model.config.source.source
-            )}
-            {' '}({model.config.source.license}), simplified for the game map.
-          </p>
-        )}
-        {model.config.mapKind !== 'official' && (
-          <p className="atlas-fine">
-            {model.config.source?.mapNote ?? 'Administrative geometry simplified for the game; boundaries are approximate — see docs for boundary provenance and constituency status.'}
-          </p>
-        )}
-
         <details className="atlas-disclosure">
           <summary>Keyboard shortcuts</summary>
           <p className="atlas-fine">

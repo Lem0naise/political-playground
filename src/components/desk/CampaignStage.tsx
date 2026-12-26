@@ -384,12 +384,6 @@ function DistrictStageContent({
     { id: 'lead', label: 'Lead' },
   ], [model]);
   const modeLabel = electionModeLabel(model.country, model.mode);
-  const attribution = [
-    model.config.source ? `${model.config.source.source} · ${model.config.source.license}` : '',
-    model.config.mapKind !== 'official' ? 'Simplified administrative geometry' : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <section
@@ -495,8 +489,6 @@ function DistrictStageContent({
           )}
         </article>
       )}
-
-      {attribution && <p className="desk-stage-source">{attribution}</p>}
     </section>
   );
 }

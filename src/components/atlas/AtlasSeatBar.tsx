@@ -77,10 +77,11 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liv
         )}
         <span className="atlas-seat-tick" aria-hidden="true" />
       </div>
-      <p className="atlas-majority">
-        {projected && <span className="atlas-seatbar-projected">Projected seats if an election were held today · </span>}
-        <strong>{majoritySeats}</strong> of {totalSeats} seats for a majority
-      </p>
+      {projected && (
+        <p className="atlas-majority">
+          <span className="atlas-seatbar-projected">Projected seats if an election were held today</span>
+        </p>
+      )}
     </>
   );
 }
