@@ -63,6 +63,14 @@ ISRAEL_BLOCS = {
     "Be'er Sheva": (11, {"nationalist_security_hawks": .34, "arab_israeli_civic_bloc": .18, "secular_liberal_center": .20, "russian_national_secularists": .18, "haredi_loyalists": .10}),
 }
 ISRAEL_SEATS_TOTAL = 120
+ISRAEL_THRESHOLD_PERCENT = 3.25
+ISRAEL_MODE_INFO = {
+    "district-pr": {
+        "label": "Knesset national list PR",
+        "description": "One nationwide 120-seat Knesset election. Parties win seats in proportion to their national vote using the Bader–Ofer/D’Hondt highest-averages method, with a 3.25% threshold and closed party lists; 61 seats form a majority. The 15 districts on the map are a regional vote breakdown, not separate constituencies.",
+        "summary": "120 seats · national list across 15 districts · 3.25% threshold",
+    },
+}
 
 SGP_REGIONS = ["Central", "East", "North", "North-East", "West"]
 SGP_REGION_BLOCS = {
@@ -275,8 +283,18 @@ def build_country(key, geojson, region_geojson=None):
             weight, blocs = ISRAEL_BLOCS[raw]
             path, label = geometry_to_path_and_label(feature["geometry"], transform, min_area)
             districts.append({"id": slug(name), "name": name, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
-        seat_alloc = largest_remainder({d["id"]: d["weight"] for d in districts}, ISRAEL_SEATS_TOTAL)
-        groups = [{"id": d["id"], "name": d["name"], "districtIds": [d["id"]], "seats": seat_alloc[d["id"]]} for d in districts]
+        # The Knesset is elected from one nationwide 120-seat constituency by
+        # closed party-list PR using Bader–Ofer/D'Hondt with a 3.25% threshold.
+        # The 15 ADM2 districts are a visual/regional breakdown only and must
+        # not be treated as separate seat groups.
+        groups = [{
+            "id": "israel",
+            "name": "Israel",
+            "districtIds": [d["id"] for d in districts],
+            "seats": ISRAEL_SEATS_TOTAL,
+            "allocation": "d-hondt",
+            "threshold": ISRAEL_THRESHOLD_PERCENT,
+        }]
     else:
         region_transform = transform
         region_features = region_geojson["features"]
@@ -311,7 +329,11 @@ def build_country(key, geojson, region_geojson=None):
 
     for d in districts:
         d.pop("rawName", None)
-    return {"mapKind": "admin", "districts": districts, "groups": groups}
+    config = {"mapKind": "admin", "districts": districts, "groups": groups}
+    if key == "ISRAEL":
+        config["modes"] = ["district-pr", "national-pr"]
+        config["modeInfo"] = ISRAEL_MODE_INFO
+    return config
 
 
 def main():
@@ -330,6 +352,8 @@ def main():
         iso, level = SOURCES[key][:2]
         url = f"https://www.geoboundaries.org/api/current/gbOpen/{iso}/{level}/"
         meta_sources[key] = {"source": "geoBoundaries", "url": url, "license": "See geoBoundaries metadata (CC BY 4.0 / ODbL / CC0 / Public Domain)"}
+        if key == "ISRAEL":
+            meta_sources[key]["note"] = "ISR ADM2 administrative subdistricts used as a regional breakdown only; the Knesset is elected from one nationwide 120-seat constituency."
         countries[key]["source"] = meta_sources[key]
     out = {"version": 1, "countries": countries}
     target = ROOT / "src/data/districts.json"

@@ -126,10 +126,15 @@ export function DistrictDetailBody({
               {model.nationalList
                 ? isProjected
                   ? `National projection: ${prTotalSeats} seats are shared on one list across ${model.config.districts.length} ${model.unitWords.district.many}. ${prHeadline.party} currently leads.`
-                  : `${prTotalSeats} seats were shared on one national list across ${model.config.districts.length} ${model.unitWords.district.many}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won the most.`
+                  : `${prTotalSeats} seats were shared on one national list across ${model.config.districts.length} ${model.unitWords.district.many}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won the most seats.`
                 : isProjected
                   ? `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} projected across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} currently leads.`
                   : `${prTotalSeats} ${prTotalSeats === 1 ? 'seat' : 'seats'} shared across ${unit.groupName ?? unit.name}. ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} won ${prTotalSeats === 1 ? 'the seat' : 'the most'}.`}
+            </p>
+          )}
+          {model.nationalList && model.nationalListThreshold !== undefined && (
+            <p className="atlas-dc-note">
+              National list threshold: {model.nationalListThreshold}% of valid votes. The {model.unitWords.district.many} shown on the map are a regional breakdown, not separate constituencies.
             </p>
           )}
           {prSeatsSorted.length > 0 && (

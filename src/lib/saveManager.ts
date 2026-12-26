@@ -14,6 +14,7 @@ import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
 import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { allocateDistrictSeats } from '@/lib/electoralSystems';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.3';
@@ -289,6 +290,7 @@ function numericArray(raw: unknown): number[] | undefined {
 
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
     if (!isRecord(raw) || (raw.mode !== 'district-fptp' && raw.mode !== 'district-pr')) return undefined;
+    if (!availableElectionModes(country).includes(raw.mode)) return undefined;
     const config = getCountryDistricts(country);
     if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
     const seatsByParty = numericRecord(raw.seatsByParty);
@@ -330,6 +332,42 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         if (raw.groups.length !== 0) return undefined;
         if (raw.totalSeats !== config.districts.length) return undefined;
     } else {
+        // Older Israel saves stored one group per district before the Knesset
+        // became a single nationwide list. Rebuild that election under the
+        // current national-list rules from its saved district votes instead of
+        // discarding the result screen.
+        const national = config.groups.length === 1 ? config.groups[0] : undefined;
+        if (national && national.districtIds.length === config.districts.length
+            && config.districts.every(district => national.districtIds.includes(district.id))) {
+            const legacyGroupIds = new Set<string>();
+            const legacyPerDistrict = raw.groups.length === config.districts.length
+                && raw.groups.every(entry => isRecord(entry) && typeof entry.groupId === 'string'
+                    && national.districtIds.includes(entry.groupId) && !legacyGroupIds.has(entry.groupId)
+                    && (legacyGroupIds.add(entry.groupId), true));
+            if (legacyPerDistrict) {
+                const candidateIdSet = new Set<number>();
+                for (const entry of districts) {
+                    for (const key of Object.keys(entry.votes)) {
+                        const id = Number(key);
+                        if (Number.isSafeInteger(id) && id >= 0) candidateIdSet.add(id);
+                    }
+                }
+                const candidateIds = [...candidateIdSet].sort((a, b) => a - b);
+                if (candidateIds.length) {
+                    const rebuilt = allocateDistrictSeats('district-pr', config,
+                        districts.map(entry => ({ districtId: entry.districtId, votes: entry.votes })), candidateIds);
+                    if (Object.values(rebuilt.seatsByParty).reduce((sum, count) => sum + count, 0) > 0) {
+                        return {
+                            mode: 'district-pr',
+                            districts: rebuilt.districts,
+                            groups: rebuilt.groups,
+                            seatsByParty: rebuilt.seatsByParty,
+                            totalSeats: rebuilt.totalSeats,
+                        };
+                    }
+                }
+            }
+        }
         const groupEntries = new Map<string, Record<string, unknown>>();
         for (const entry of raw.groups) {
             if (!isRecord(entry) || typeof entry.groupId !== 'string'

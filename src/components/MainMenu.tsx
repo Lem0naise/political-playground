@@ -7,7 +7,7 @@ import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, modeSummary } from '@/lib/districts';
+import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, isNationalListMode, modeSummary } from '@/lib/districts';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 import { unitWordsForCountry } from '@/lib/resultsAtlas';
 import DistrictMap from '@/components/DistrictMap';
@@ -324,7 +324,11 @@ export default function MainMenu({
                     </div>
                     <div className="site-ink-secondary flex flex-col justify-center text-xs leading-relaxed">
                       <p className="site-tabular text-sm font-semibold text-[var(--site-ink)]">{modeSummary(selectedCountry, activeMode)}</p>
-                      <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                      {isNationalListMode(selectedCountry, activeMode) ? (
+                        <p className="mt-1.5">Seats are allocated from one nationwide list; the {districts.districts.length} {districtUnit.many} on the map show local vote strengths, not separate seats.</p>
+                      ) : (
+                        <p className="mt-1.5">Each {districtUnit.one} has its own local mix of voter blocs, so parties start from different geographical strengths.</p>
+                      )}
                       <p className="site-muted mt-2">Map source: {districts.source?.source ?? 'bundled open geographic data'} · {districts.source?.license ?? 'see docs'}</p>
                     </div>
                   </div>

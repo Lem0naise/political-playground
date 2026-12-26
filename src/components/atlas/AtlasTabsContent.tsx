@@ -9,6 +9,7 @@ import {
   leadText,
   normalizeText,
   unitsForLevel,
+  winnerModeNoun,
   type AtlasColorMode,
   type AtlasDetailLevel,
   type AtlasModel,
@@ -188,7 +189,7 @@ function AtlasTabsContent({
         </div>
         <div className="atlas-chips" role="group" aria-label="Map colour mode">
           <button type="button" className="atlas-chip" aria-pressed={mode === 'winner'} onClick={() => onModeChange('winner')}>
-            Winner
+            {winnerModeNoun(model).replace(/^./, letter => letter.toUpperCase())}
           </button>
           <button type="button" className="atlas-chip" aria-pressed={mode === 'share'} onClick={() => onModeChange('share')}>
             Party share
@@ -282,7 +283,7 @@ function AtlasTabsContent({
           </p>
         )}
         {model.config.mapKind !== 'official' && (
-          <p className="atlas-fine">Illustrative administrative boundaries; seat boundaries are a game abstraction.</p>
+          <p className="atlas-fine">Illustrative administrative boundaries; map areas are not legal electoral constituencies.</p>
         )}
 
         <details className="atlas-disclosure">
@@ -320,6 +321,9 @@ function AtlasTabsContent({
         <p className="atlas-results-summary">
           {model.turnoutPct.toFixed(1)}% turnout · {formatVotes(model.totalVotes, state.countryData.scale)} votes cast
           {' · '}Majority {model.majoritySeats} of {model.totalSeats}
+          {model.nationalList && model.nationalListThreshold !== undefined
+            ? ` · ${model.nationalListThreshold}% national list threshold`
+            : ''}
         </p>
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
@@ -757,7 +761,11 @@ function AtlasTabsContent({
                 let meta: string;
                 if (!unit.hasResult) {
                   meta = 'No result';
-                } else if (!model.isFptp && !model.nationalList) {
+                } else if (model.nationalList) {
+                  // National-list PR: a district is a local vote snapshot,
+                  // not a separate seat. Say so explicitly.
+                  meta = `${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}% local vote · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+                } else if (!model.isFptp) {
                   // District-PR: the polygon sits in a multi-member group.
                   // Name the local vote leader and the group's seat leader
                   // separately so a party's vote share is never attributed to

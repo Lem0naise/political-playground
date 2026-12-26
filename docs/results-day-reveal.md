@@ -53,7 +53,7 @@ Target: **dramatic, never tedious**. Nobody should wait 30 seconds to click *For
 | **UK** | 650 | Constituency | 0.35 s | 4.3 s (590 seats, ease-in-out batches of 8–22) | 2.1 s (final 60 closest seats, 2–3/tick → 1/tick) | **~6.8 s** | ~180 seats/s |
 | **France** | 577 | Constituency | 0.35 s | 3.9 s (522 seats, batches of 7–18) | 2.0 s (final 55 closest seats) | **~6.3 s** | ~165 seats/s |
 | **Singapore** | 55 (5 regions, PR) | **Group/region** (5 waves) | 0.35 s | — | 5 × 0.55 s region drops (lead desc) | **~3.1 s** | 1 region / 550 ms |
-| **Israel** | 15 (15 groups, PR) | District/group | 0.35 s | — | 15 × 0.20 s (lead desc) | **~3.4 s** | 5 districts/s |
+| **Israel** | 15 (nationwide list, PR) | District local lead; national allocation last | 0.35 s | — | 15 × 0.20 s (lead desc), then nationwide 120-seat allocation | **~3.4 s** | 5 districts/s |
 | **Belgium** | 11 (11 groups, PR) | Province/group | 0.35 s | — | 11 × 0.25 s (lead desc) | **~3.1 s** | 4 provinces/s |
 
 *Why group Singapore's 55 planning areas into 5 drops?* In `resultsAtlas.ts`, every planning area inside a Singapore PR region shares its group's `winnerId` and `groupSeats`. Declaring them one by one implies 55 separate FPTP counts; declaring all member polygons of a region together with a 550 ms beat is both faster and honest about district-PR.
@@ -217,7 +217,7 @@ Store seen keys in `sessionStorage` under `'atlas-revealed-elections'` (JSON arr
 | **Snap election** (`state.snapElection`) | Plays identically; `Snap election` badge stays visible in the header from frame 0. |
 | **Coalition formed / returning to Atlas** (`state.coalitionState?.negotiationPhase === 'complete'`) | Never auto-plays reveal; opens directly in settled final state showing the formed coalition. `Replay` remains available if desired. |
 | **No results** (`!model \|\| !state.pollResults.length`) | Existing empty-state fallback renders; reveal never initializes. |
-| **District-PR** (Singapore 55/5 regions, Belgium 11, Israel 15) | Queues by **group** so all polygons in a PR region flip simultaneously; never pretends planning areas won separate FPTP seats. |
+| **District-PR** (Singapore 55/5 regions, Belgium 11) and **National-list PR** (Netherlands 20 kieskringen, Israel 15 districts) | District-PR queues by **group** so all polygons in a PR region flip simultaneously; national-list countries flip districts by local vote lead and declare the nationwide seat allocation in the final wave. Neither pretends map polygons elect separate FPTP seats. |
 | **Presidential regional map** (`PresidentialResultsView.tsx`) | Implemented in 5.11.0: 24 regions over 577 paths reveal by vote lead descending in ~3.0s (plus 0.38s settle) on the active round. Switching round tabs stays settled; Replay re-runs the viewed round. Clicking/selecting an undeclared region reveals just that region and its panel. On phones/tablets the map card sits above the results table. |
 | **User switches tab mid-reveal** | Auto-completes reveal silently so `Results`, `Coalition`, `Blocs`, and `Places` always show consistent final data. |
 | **Browser reload on results screen** | If `electionKey` is already in `sessionStorage`, lands immediately on settled map. No flicker. |
