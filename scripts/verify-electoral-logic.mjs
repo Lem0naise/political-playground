@@ -30,6 +30,12 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/partyContinuity.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { buildPreviousElection, buildSittingParliament } from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
+import {
+  governmentPollingShare,
+  governmentProjectedSeats,
+  sittingGovernmentSeats,
+} from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
+import { recordGovernmentHistory } from ${JSON.stringify(path.join(root, 'src/lib/pollingHistory.ts'))};
 import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
 import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
 import {
@@ -359,6 +365,33 @@ assert(normalizedHolders?.previousElection?.districtHolders?.alabama === 'Alpha'
 assert(normalizedHolders.sittingParliament?.districtHolders?.alabama === 'Alpha',
   'save normalization must preserve sitting-parliament district holders');
 
+// Government metrics distinguish projected seats, polling vote share and sitting seats.
+const governmentPollFixture = [
+  { candidate: { id: 1, party: 'Alpha' }, percentage: 40, seats: 100 },
+  { candidate: { id: 2, party: 'Beta' }, percentage: 25, seats: 150 },
+  { candidate: { id: 3, party: 'Gamma' }, percentage: 35, seats: 200 },
+];
+assert(governmentPollingShare(governmentPollFixture, ['Alpha', 'Beta']) === 65,
+  'governmentPollingShare should sum current poll percentages');
+assert(governmentProjectedSeats(governmentPollFixture, ['Alpha', 'Beta']) === 250,
+  'governmentProjectedSeats should sum projected seats if election held today');
+assert(sittingGovernmentSeats({ sittingParliament: { mode: 'district-fptp', totalSeats: 650, seatsByParty: { Alpha: 300, Beta: 50 } } }, ['Alpha', 'Beta'])?.seats === 350,
+  'sittingGovernmentSeats should sum existing seats from the sitting parliament baseline');
+const historyState = {
+  country: 'UK',
+  currentPoll: 1,
+  candidates: [{ party: 'Alpha' }, { party: 'Beta' }, { party: 'Gamma' }],
+  incumbentGovernment: ['Alpha', 'Beta'],
+  governmentApproval: 55,
+  pollResults: governmentPollFixture,
+  pollingHistory: [{ week: 1, percentages: { Alpha: 40, Beta: 25, Gamma: 35 } }],
+};
+const recordedHistory = recordGovernmentHistory(historyState, historyState);
+assert(recordedHistory.pollingHistory[0].governmentPollingShare === 65,
+  'recordGovernmentHistory should snapshot polling vote share');
+assert(recordedHistory.pollingHistory[0].governmentSeats === 250,
+  'recordGovernmentHistory should snapshot projected government seats');
+
 // 8. USA presidential Electoral College projection, contingent election, reveal and saves.
 assert(supportsPresidentialCampaign('FRANCE'), 'France presidential campaign support must remain');
 assert(supportsPresidentialCampaign('POLAND'), 'Poland should support presidential campaigns');
@@ -671,6 +704,7 @@ console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation, district-holder round-trip');
+console.log('  Government graph metrics: polling vote share vs projected seats vs sitting seats');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');

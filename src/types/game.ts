@@ -195,7 +195,12 @@ export interface PollingSnapshot {
   percentages: Record<string, number>;
   reportedPollingTrends?: Record<number, 1 | -1>; // candidate ID and direction of published sustained changes
   approval?: number | null;
+  /** Mandate share used by confidence checks (seat share in district modes, vote share otherwise). */
   governmentVoteShare?: number | null;
+  /** Projected governing-party seats if an election were held at this poll (district modes). */
+  governmentSeats?: number | null;
+  /** Combined polling vote share of the governing parties at this poll, 0–100. */
+  governmentPollingShare?: number | null;
   governmentEvents?: string[];
   playerPartyChange?: { kind: 'merger' | 'split' | 'breakaway'; predecessors: string[]; successors: string[] };
   /** Presidential candidates who withdrew on or before this poll. */
@@ -569,7 +574,7 @@ export interface PreviousElection {
  *
  * Terms after the first record the previous election result. The first term
  * has no real prior election in the simulation, so it snapshots the opening
- * poll's allocation (district seats, or a 100-seat largest-remainder allocation of the opening national vote) as a documented baseline.
+ * poll's allocation (district seats, or a 100-dot largest-remainder vote-share diagram of the opening national vote) as a documented baseline.
  * Party names keep this stable across candidate-ID and roster changes.
  */
 export interface SittingParliament {
@@ -688,7 +693,7 @@ export interface GameState {
   previousApproval?: number;
   /** Approval points charged to political turmoil this poll, including player decisions. */
   governmentShockThisWeek?: number;
-  /** Share of votes cast for the parties that held office at the latest poll. */
+  /** Mandate share used by confidence checks: seat share in district modes, vote share otherwise. */
   governmentVoteShare?: number;
   lowConfidencePolls?: number;
   governmentCollapse?: GovernmentCollapse;

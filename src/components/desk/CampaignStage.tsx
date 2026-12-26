@@ -229,7 +229,7 @@ function NationalPrFallback({
             {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
           </span>
           <span className="desk-stage-stat-sub">
-            {hasSeats && totalSeats > 0 ? `${totalSeats} seats total` : '100-seat projection'}
+            {hasSeats && totalSeats > 0 ? `${totalSeats} seats total` : '100-dot vote-share diagram'}
           </span>
         </div>
       </div>
@@ -397,7 +397,7 @@ function DistrictStageContent({
       className={`desk-stage${className ? ` ${className}` : ''}`}
       aria-label={`Projected seats map, ${modeLabel}`}
     >
-      <AtlasSeatBar model={model} />
+      <AtlasSeatBar model={model} tense="projected" />
 
       <div className="desk-stage-toolbar">
         <div className="desk-stage-mode-group" role="group" aria-label="Map coloring">

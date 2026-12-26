@@ -869,8 +869,8 @@ export default function AtlasMapStage({
       if (model.mixedMember) {
         const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
         setLiveMsg(winner
-          ? `${unit.name} selected. ${winner.party} won the Wahlkreis with ${localShare.toFixed(1)} percent of first votes and takes the seat.`
-          : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} won the first vote with ${localShare.toFixed(1)} percent, but no MP is seated here because the party's second-vote entitlement is exhausted.`);
+          ? `${unit.name} selected. ${winner.party} ${effectiveTense === 'projected' ? 'leads' : 'won'} the Wahlkreis with ${localShare.toFixed(1)} percent of first votes${effectiveTense === 'projected' ? ' and would take the seat.' : ' and takes the seat.'}`
+          : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} ${effectiveTense === 'projected' ? 'leads the first vote with' : 'won the first vote with'} ${localShare.toFixed(1)} percent, but no MP ${effectiveTense === 'projected' ? 'would be' : 'is'} seated here because the party's second-vote entitlement is exhausted.`);
       } else if (!model.isFptp && !model.nationalList) {
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
         if (model.isCompensatoryPr) {
@@ -883,7 +883,9 @@ export default function AtlasMapStage({
         const elected = unit.winnerIds
           .map(id => model.partyMap.get(id)?.party)
           .filter((name): name is string => !!name);
-        setLiveMsg(`${unit.name} selected. ${elected.length ? `${elected.length} elected with one seat each: ${elected.join(', ')}.` : 'No candidates were elected.'} Top vote: ${localLeader?.party ?? 'none'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
+        setLiveMsg(`${unit.name} selected. ${elected.length
+          ? `${elected.length} ${effectiveTense === 'projected' ? 'projected elected (one seat each)' : 'elected (one seat each)'}: ${elected.join(', ')}.`
+          : effectiveTense === 'projected' ? 'No candidates projected elected.' : 'No candidates were elected.'} Top vote: ${localLeader?.party ?? 'none'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
       } else {
         const blockSeats = model.isBlockVote && winner && unit.winnerSeats > 0
           ? ` ${winner.party} ${effectiveTense === 'projected' ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}.`

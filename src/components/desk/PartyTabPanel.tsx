@@ -2,7 +2,7 @@ import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { isDistrictMode } from '@/lib/districts';
-import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { governmentPollingShare, sittingGovernmentSeats } from '@/lib/governmentConfidence';
 import { getIdeologyDescriptors } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
@@ -72,8 +72,12 @@ export default function PartyTabPanel({
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
     : 0;
-  const governingVoteShare = hasGovernment
-    ? recordedGovernmentVoteShare(state, governmentParties)
+  const districtMode = isDistrictMode(state.electoralSystem?.mode);
+  const governingPollingShare = hasGovernment
+    ? governmentPollingShare(state.pollResults, governmentParties)
+    : undefined;
+  const governmentSeats = hasGovernment && districtMode
+    ? sittingGovernmentSeats(state, governmentParties)
     : undefined;
   const descriptors = getIdeologyDescriptors(player.vals).slice(0, 4);
   const showActions = state.currentPoll > 0;
@@ -128,7 +132,7 @@ export default function PartyTabPanel({
         )}
       </div>
 
-      {hasGovernment && (approval !== undefined || governingVoteShare !== undefined) && (
+      {hasGovernment && (approval !== undefined || governingPollingShare !== undefined || governmentSeats !== undefined) && (
         <dl className="desk-sidebar-facts">
           {approval !== undefined && (
             <div className="desk-sidebar-fact">
@@ -146,10 +150,19 @@ export default function PartyTabPanel({
               </dd>
             </div>
           )}
-          {governingVoteShare !== undefined && (
+          {governmentSeats !== undefined ? (
             <div className="desk-sidebar-fact">
-              <dt>{isDistrictMode(state.electoralSystem?.mode) ? 'Government seat share' : 'Government vote share'}</dt>
-              <dd>{governingVoteShare.toFixed(1)}%</dd>
+              <dt>Government seats in parliament</dt>
+              <dd title="Seats held by the governing parties in the sitting parliament.">
+                {governmentSeats.seats} / {governmentSeats.total}
+              </dd>
+            </div>
+          ) : governingPollingShare !== undefined && (
+            <div className="desk-sidebar-fact">
+              <dt>Government vote share</dt>
+              <dd title="Combined polling vote share of the governing parties in the latest poll.">
+                {governingPollingShare.toFixed(1)}%
+              </dd>
             </div>
           )}
         </dl>

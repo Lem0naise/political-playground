@@ -15,7 +15,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { getGovernmentParties, getPlayerRole, ROLE_META } from '@/lib/roleEngine';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { getElectionWeek, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
-import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import { governmentPollingShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import {
@@ -52,7 +52,7 @@ export default function CampaignView() {
 
   const governingParties = getGovernmentParties(state);
   const hasGovernment = governingParties.length > 0;
-  const governingVoteShare = recordedGovernmentVoteShare(state, governingParties);
+  const governingPollingShare = governmentPollingShare(state.pollResults, governingParties);
   const strainedPartner = governingParties.slice(1).find(party => (state.coalitionTension?.[party] ?? 0) >= 10);
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
@@ -268,9 +268,12 @@ export default function CampaignView() {
                   )}
                 </span>
               )}
-              {governingVoteShare !== undefined && (
-                <span className="desk-status-figure">
-                  {districtMode ? 'Seat share' : 'Vote share'} <strong>{governingVoteShare.toFixed(1)}%</strong>
+              {governingPollingShare !== undefined && (
+                <span
+                  className="desk-status-figure"
+                  title="Combined polling vote share of the governing parties in the latest poll."
+                >
+                  Gov. vote share <strong>{governingPollingShare.toFixed(1)}%</strong>
                 </span>
               )}
             </div>

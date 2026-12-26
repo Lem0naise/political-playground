@@ -104,7 +104,7 @@ function partyShares(results: PollResult[]): Record<string, number> {
 /**
  * Snapshot the sitting parliament used by the Parliament graph during a
  * campaign. District modes keep the district election's seat totals; national
- * PR allocates a 100-seat dot chamber from the vote shares. The first term
+ * PR allocates a 100-dot vote-share diagram from the vote shares. The first term
  * passes openingBaseline because the simulation has no earlier election, so
  * the opening poll stands in as the documented baseline.
  */

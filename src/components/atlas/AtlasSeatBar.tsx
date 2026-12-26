@@ -7,11 +7,14 @@ interface AtlasSeatBarProps {
   declaredTotal?: number;
   /** Override the live accessible summary for indirect/national-list counts. */
   liveAriaLabel?: string;
+  /** `projected` is used by the live Campaign Desk (seats if an election were held today). */
+  tense?: 'final' | 'projected';
 }
 
-export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liveAriaLabel }: AtlasSeatBarProps) {
+export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liveAriaLabel, tense = 'final' }: AtlasSeatBarProps) {
   const { seatParties, totalSeats, majoritySeats } = model;
   const live = declaredCounts !== undefined && declaredTotal !== undefined;
+  const projected = tense === 'projected';
 
   const seatSwingText = (party: AtlasModel['seatParties'][number]) => {
     if (!model.previousElection) return '';
@@ -22,8 +25,8 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liv
   };
 
   const settledAria = seatParties.length
-    ? `Seats by party: ${seatParties.map(p => `${p.party} ${p.seats}${seatSwingText(p)}`).join(', ')}. ${majoritySeats} of ${totalSeats} seats for a majority.`
-    : `No seats recorded yet. ${majoritySeats} of ${totalSeats} seats for a majority.`;
+    ? `${projected ? 'Projected seats if an election were held today' : 'Seats'} by party: ${seatParties.map(p => `${p.party} ${p.seats}${seatSwingText(p)}`).join(', ')}. ${majoritySeats} of ${totalSeats} seats for a majority.`
+    : `No ${projected ? 'projected ' : ''}seats recorded yet. ${majoritySeats} of ${totalSeats} seats for a majority.`;
   const liveDeclared = live ? Math.max(0, Math.min(totalSeats, Math.round(declaredTotal ?? 0))) : totalSeats;
   const ariaSummary = live
     ? liveAriaLabel ?? `Declaring results: ${liveDeclared} of ${totalSeats} seats declared. ${majoritySeats} of ${totalSeats} seats for a majority.`
@@ -58,7 +61,7 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liv
               title={
                 live
                   ? `${party.party}: ${seats} ${seats === 1 ? 'seat' : 'seats'} declared`
-                  : `${party.party}: ${seats} ${seats === 1 ? 'seat' : 'seats'}${seatSwingText(party)}`
+                  : `${projected ? 'Projected: ' : ''}${party.party}: ${seats} ${seats === 1 ? 'seat' : 'seats'}${seatSwingText(party)}`
               }
             >
               {showLabel ? label : null}
@@ -75,6 +78,7 @@ export default function AtlasSeatBar({ model, declaredCounts, declaredTotal, liv
         <span className="atlas-seat-tick" aria-hidden="true" />
       </div>
       <p className="atlas-majority">
+        {projected && <span className="atlas-seatbar-projected">Projected seats if an election were held today · </span>}
         <strong>{majoritySeats}</strong> of {totalSeats} seats for a majority
       </p>
     </>

@@ -2,7 +2,11 @@ import { campaignWeekAt } from '@/lib/campaignCalendar';
 import type { GameState } from '@/types/game';
 import { calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { getGovernmentParties } from '@/lib/roleEngine';
-import { recordedGovernmentVoteShare } from '@/lib/governmentConfidence';
+import {
+  governmentPollingShare as computeGovernmentPollingShare,
+  governmentProjectedSeats as computeGovernmentProjectedSeats,
+  recordedGovernmentVoteShare,
+} from '@/lib/governmentConfidence';
 
 export function recordGovernmentHistory(previous: GameState, state: GameState): GameState {
   const latest = state.pollingHistory.at(-1);
@@ -22,12 +26,18 @@ export function recordGovernmentHistory(previous: GameState, state: GameState): 
   const approval = government.length ? state.governmentApproval ?? null : null;
   const governmentVoteShare = formed || latest.governmentVoteShare === undefined
     ? recordedGovernmentVoteShare(state, government) ?? null : latest.governmentVoteShare;
+  const governmentPollingShare = government.length
+    ? computeGovernmentPollingShare(state.pollResults, government) ?? null : null;
+  const governmentSeats = government.length
+    ? computeGovernmentProjectedSeats(state.pollResults, government) ?? null : null;
   if (latest.approval === approval && latest.governmentVoteShare === governmentVoteShare
+    && (latest.governmentPollingShare ?? null) === governmentPollingShare
+    && (latest.governmentSeats ?? null) === governmentSeats
     && events.size === (latest.governmentEvents?.length ?? 0)
     && (latest.governmentEvents ?? []).every(event => events.has(event))) return state;
   return {
     ...state, pollingHistory: [...state.pollingHistory.slice(0, -1), {
-      ...latest, approval, governmentVoteShare, governmentEvents: [...events],
+      ...latest, approval, governmentVoteShare, governmentPollingShare, governmentSeats, governmentEvents: [...events],
     }],
   };
 }

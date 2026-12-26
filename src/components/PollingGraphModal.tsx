@@ -251,6 +251,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const existingSource: 'results' | 'previous' | 'opening' | 'projection' = electionSettled ? 'results'
     : previousParliament.length ? 'previous'
       : openingParliament.length ? 'opening' : 'projection';
+  const existingParliamentLabel = existingSource === 'opening'
+    ? 'Opening-poll baseline'
+    : existingSource === 'projection' ? 'Latest poll projection' : 'Existing parliament';
   const existingParliament = existingSource === 'results' ? projectedParliament
     : existingSource === 'previous' ? previousParliament
       : existingSource === 'opening' ? openingParliament : projectedParliament;
@@ -268,13 +271,32 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         : existingSource === 'opening'
           ? parliamentHasSeats
             ? districtMode
-              ? "Each dot represents one seat in the chamber. Term 1 has no earlier election, so the sitting parliament baseline is taken from the opening poll's district seat allocation."
-              : "Each dot represents one seat in a 100-seat chamber. Term 1 has no earlier election, so the sitting parliament baseline allocates the opening poll's vote shares across 100 seats."
+              ? "Each dot represents one seat in the chamber. Term 1 has no earlier election, so the opening-poll baseline uses the opening poll's district seat allocation."
+              : "Each dot represents roughly 1% of the vote in a 100-dot vote-share diagram. Term 1 has no earlier election, so the opening-poll baseline allocates the opening poll's vote shares across 100 dots."
             : 'Each dot represents roughly 1% of the vote in the opening poll. Dots are grouped left to right by party ideology.'
           : existingSource === 'previous'
             ? 'Each dot represents one seat in the chamber. This is the parliament elected at the previous election.'
-            : 'Showing the latest poll projection; no earlier parliament snapshot is recorded for this save.';
-  const governmentVoteLabel = districtMode ? 'Governing-party seat share' : 'Governing-party vote share';
+            : 'Showing the latest poll projection; no earlier parliament baseline is recorded for this save.';
+  const governmentDescription = districtMode
+    ? 'Public approval and government seats if an election were held today. Seat projections break when the governing parties change; approval breaks when a new government takes office.'
+    : 'Public approval and the governing parties’ polling vote share. Vote share breaks when the governing parties change; approval breaks when a new government takes office.';
+  const governmentVoteLabel = districtMode
+    ? 'Government seats if an election were held today'
+    : 'Governing-party polling vote share';
+  const governmentSeatTotal = districtMode
+    ? state.districtResults?.totalSeats
+      ?? state.sittingParliament?.totalSeats
+      ?? (state.pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0) || undefined)
+    : undefined;
+  const governmentSeatsAt = (poll: PollingSnapshot) => {
+    if (poll.governmentSeats !== undefined && poll.governmentSeats !== null) return poll.governmentSeats;
+    if (poll.governmentVoteShare !== undefined && poll.governmentVoteShare !== null && governmentSeatTotal) {
+      return Math.round(poll.governmentVoteShare / 100 * governmentSeatTotal);
+    }
+    return null;
+  };
+  const governmentPollingShareAt = (poll: PollingSnapshot) => poll.governmentPollingShare ?? poll.governmentVoteShare ?? null;
+  const governmentSeatsView = government && districtMode;
   const governmentVoteColour = isDark ? '#7dd3fc' : '#1d4ed8';
   const approvalColour = isDark ? '#fcd34d' : '#b45309';
   const blocColour = isDark ? '#86efac' : '#15803d';
@@ -298,9 +320,19 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   }
 
   const datasets = government ? [
-    { ...series('Public approval', approvalColour, poll => poll.approval ?? null), segment: governmentSegment(approvalColour, true) },
     {
-      ...series(governmentVoteLabel, governmentVoteColour, poll => poll.governmentVoteShare ?? null, true),
+      ...series('Public approval', approvalColour, poll => poll.approval ?? null),
+      yAxisID: 'y',
+      segment: governmentSegment(approvalColour, true),
+    },
+    {
+      ...series(
+        governmentVoteLabel,
+        governmentVoteColour,
+        districtMode ? governmentSeatsAt : governmentPollingShareAt,
+        true,
+      ),
+      yAxisID: districtMode ? 'y1' : 'y',
       segment: governmentSegment(governmentVoteColour),
     },
   ] satisfies ChartDataset<'line', (number | null)[]>[] : partyControls ? visibleParties.map(party => series(party, partyColor(party), poll =>
@@ -311,20 +343,47 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     })];
 
   const values = datasets.flatMap(dataset => dataset.data.filter((value): value is number => value !== null));
+  const seatAxisMax = governmentSeatsView
+    ? Math.max(governmentSeatTotal ?? 0, ...weeks.map(poll => governmentSeatsAt(poll) ?? 0), 1)
+    : 0;
   const options: ChartOptions<'line'> = {
     responsive: true, maintainAspectRatio: false, animation: reducedMotion ? false : undefined,
     interaction: { mode: 'index', intersect: false },
     scales: {
       x: { title: { display: true, text: 'Campaign date', color: axisColour }, ticks: { color: axisColour }, grid: { color: gridColour } },
-      y: { min: 0, max: view === 'Party polling' ? Math.min(100, Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10)) : 100,
-        ticks: { color: axisColour, callback: value => `${value}%` }, grid: { color: gridColour } },
+      y: {
+        min: 0,
+        max: view === 'Party polling' ? Math.min(100, Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10)) : 100,
+        ticks: { color: axisColour, callback: value => `${value}%` },
+        grid: { color: gridColour },
+        ...(governmentSeatsView ? { title: { display: true, text: 'Approval (%)', color: axisColour } } : {}),
+      },
+      ...(governmentSeatsView ? {
+        y1: {
+          position: 'right' as const,
+          min: 0,
+          max: seatAxisMax,
+          ticks: {
+            color: governmentVoteColour,
+            precision: 0,
+            stepSize: Math.max(1, Math.ceil(seatAxisMax / 5)),
+          },
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: 'Government seats', color: governmentVoteColour },
+        },
+      } : {}),
     },
     plugins: { legend: { display: false }, tooltip: { callbacks: {
       title: items => labelAt(weeks[items[0]?.dataIndex]?.week) ?? '',
       label: item => {
         const parties = government && item.dataset.label === governmentVoteLabel
           ? governingParties.get(weeks[item.dataIndex].week) : undefined;
-        return `${item.dataset.label}${parties?.length ? ` (${parties.join(' + ')})` : ''} · ${format(item.parsed.y)}${districtMode && item.dataset.label === governmentVoteLabel ? ' of seats' : ''}`;
+        const partySuffix = parties?.length ? ` (${parties.join(' + ')})` : '';
+        if (governmentSeatsView && item.dataset.yAxisID === 'y1') {
+          const seats = item.parsed.y === null ? '—' : String(Math.round(item.parsed.y));
+          return `${item.dataset.label}${partySuffix} · ${seats}${governmentSeatTotal ? ` of ${governmentSeatTotal}` : ''} seats`;
+        }
+        return `${item.dataset.label}${partySuffix} · ${format(item.parsed.y)}`;
       },
       afterBody: items => markers.filter(marker => marker.week === weeks[items[0]?.dataIndex]?.week).map(marker => marker.event),
     } } },
@@ -371,7 +430,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
                 <div role="group" aria-label="Parliament shown" className="graph-tabs">
                   <button type="button" aria-pressed={parliamentView === 'existing'}
                     className={control}
-                    onClick={() => setParliamentView('existing')}>Existing parliament</button>
+                    onClick={() => setParliamentView('existing')}>{existingParliamentLabel}</button>
                   <button type="button" aria-pressed={parliamentView === 'today'}
                     className={control}
                     onClick={() => setParliamentView('today')}>Parliament if election held today</button>
@@ -397,7 +456,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         </div>
       )}
       <p className="graph-text graph-intro">
-        {government ? (districtMode ? 'Public approval and governing parties’ share of seats. Seat share breaks when the governing parties change. Approval breaks when a new government takes office.' : 'Public approval and governing parties’ share of votes cast. Vote share breaks when the governing parties change. Approval breaks when a new government takes office.')
+        {government ? governmentDescription
           : view === 'Party polling' ? 'Share of votes cast'
             : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
               : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}

@@ -12,6 +12,31 @@ export function governmentShareAtPoll(results: PollResult[], government: readonl
   return mandateShareForParties(results, government);
 }
 
+/** Combined current polling vote share (%) of the governing parties. */
+export function governmentPollingShare(results: PollResult[], government: readonly string[]) {
+  if (!government.length) return undefined;
+  const rows = results.filter(result => government.includes(result.candidate.party));
+  if (!rows.length) return undefined;
+  return rows.reduce((sum, result) => sum + (Number.isFinite(result.percentage) ? result.percentage : 0), 0);
+}
+
+/** Projected governing-party seat count if an election were held today (district modes). */
+export function governmentProjectedSeats(results: PollResult[], government: readonly string[]) {
+  if (!government.length || !results.some(result => result.seats !== undefined)) return undefined;
+  return results.reduce((sum, result) => government.includes(result.candidate.party)
+    ? sum + Math.max(0, Math.round(result.seats ?? 0)) : sum, 0);
+}
+
+/** Existing seats held by the governing parties in the sitting parliament baseline. */
+export function sittingGovernmentSeats(
+  state: Pick<GameState, 'sittingParliament'>, government: readonly string[]
+) {
+  const parliament = state.sittingParliament;
+  if (!government.length || !parliament || parliament.mode === 'national-pr' || parliament.totalSeats <= 0) return undefined;
+  const seats = government.reduce((sum, party) => sum + Math.max(0, Math.round(parliament.seatsByParty[party] ?? 0)), 0);
+  return { seats, total: parliament.totalSeats };
+}
+
 export function recordedGovernmentVoteShare(
   state: Pick<GameState, 'pollResults' | 'governmentVoteShare'>, government: readonly string[]
 ) {

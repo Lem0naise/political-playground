@@ -128,7 +128,9 @@ export default function BriefingResultsView() {
           {outgoing.length > 0 && <p className="site-muted mt-2 text-xs">GOV marks parties in the outgoing government.</p>}
           <p className="site-ink-secondary mt-2 text-sm">
             <strong className="site-tabular">{turnout.toFixed(1)}%</strong> turnout · {formatVotes(totalVotes, scale)} votes cast
-            {' '}· Majority 51 of 100 seats
+            {' '}· {districtMode && totalSeats > 0
+              ? `Majority ${Math.floor(totalSeats / 2) + 1} of ${totalSeats} seats`
+              : 'Majority: >50% of votes'}
           </p>
           {electionPolicy && <p className="site-muted mt-2 text-sm">{electionPolicy.text}</p>}
           <div className="paper-actions">

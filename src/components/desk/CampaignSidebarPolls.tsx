@@ -142,9 +142,9 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                 {result.seats !== undefined && (
                   <span
                     className="desk-sidebar-seats"
-                    title={`${presidential ? candidate.name : candidate.party}: ${result.seats} projected ${result.seats === 1 ? 'seat' : 'seats'}`}
+                    title={`Projected seats if an election were held today: ${presidential ? candidate.name : candidate.party} ${result.seats} ${result.seats === 1 ? 'seat' : 'seats'}`}
                   >
-                    {result.seats} {result.seats === 1 ? 'seat' : 'seats'}
+                    {result.seats} proj.
                   </span>
                 )}
               </div>

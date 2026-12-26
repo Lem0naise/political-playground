@@ -22,7 +22,7 @@ function coalitionSeatInfo(coalition: CoalitionState, pollResults: PollResult[])
   return { total, won };
 }
 
-function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionState; pollResults: PollResult[] }) {
+function CoalitionStrength({ coalition, pollResults, projected = false }: { coalition: CoalitionState; pollResults: PollResult[]; projected?: boolean }) {
   const percentages = Object.fromEntries(pollResults.map(result => [result.candidate.party, result.percentage]));
   const districtMode = pollResults.some(result => result.seats !== undefined);
   const mandate = mandateScores(pollResults);
@@ -36,17 +36,17 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
     <section className="site-card paper-section" aria-label="Coalition strength">
       <div className="coalition-strength-head">
         <div>
-          <h2 className="paper-kicker">Current coalition {districtMode ? 'seats' : 'strength'}</h2>
+          <h2 className="paper-kicker">{projected ? 'Projected coalition' : 'Current coalition'} {districtMode ? 'seats' : 'strength'}</h2>
           <strong className="coalition-strength-value">
             {districtMode
-              ? <>{seats.won} <span>/ {seats.total} seats</span></>
+              ? <>{seats.won} <span>/ {seats.total} {projected ? 'projected ' : ''}seats</span></>
               : `${current.toFixed(1)}%`}
           </strong>
         </div>
         <p className="site-ink-secondary text-sm">
           {current > MAJORITY_THRESHOLD ? 'Majority secured'
             : coalition.minorityMandate ? 'Minority government permitted'
-              : districtMode ? `${seatsNeeded} more ${seatsNeeded === 1 ? 'seat' : 'seats'} needed for a majority`
+              : districtMode ? `${seatsNeeded} more ${seatsNeeded === 1 ? 'seat' : 'seats'} needed for a majority${projected ? ' (projected from the current poll)' : ''}`
                 : `${majorityGap} percentage points needed to pass 50% of votes`}
         </p>
       </div>
@@ -63,7 +63,7 @@ function CoalitionStrength({ coalition, pollResults }: { coalition: CoalitionSta
             <span key={party.id} className="coalition-legend-item">
               <span className="paper-swatch" style={{ backgroundColor: party.colour, marginRight: 0 }} aria-hidden="true" />
               {party.party} · {districtMode
-                ? `${partySeats} ${partySeats === 1 ? 'seat' : 'seats'}`
+                ? `${partySeats} ${partySeats === 1 ? 'seat' : 'seats'}${projected ? ' (projected)' : ''}`
                 : `${(percentages[party.party] ?? 0).toFixed(1)}%`}
             </span>
           );
@@ -84,13 +84,14 @@ interface PackageEditorProps {
   partner: Candidate;
   pollResults: PollResult[];
   officeTitle: string;
+  projected?: boolean;
   offer?: CoalitionOffer;
   initial?: string[];
   onClose: () => void;
   onSend: (positions: string[]) => void;
 }
 
-function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, initial = [], onClose, onSend }: PackageEditorProps) {
+function PackageEditor({ coalition, partner, pollResults, officeTitle, projected = false, offer, initial = [], onClose, onSend }: PackageEditorProps) {
   const dialog = useDialogBehavior(onClose);
   const [positions, setPositions] = useState(initial);
   const counter = !!offer;
@@ -149,7 +150,7 @@ function PackageEditor({ coalition, partner, pollResults, officeTitle, offer, in
           <p><strong>{positions.length} {positions.length === 1 ? 'post' : 'posts'} · {offeredShare}% of cabinet influence</strong></p>
           <p>
             {districtMode
-              ? `${partnerSeats} ${partnerSeats === 1 ? 'seat' : 'seats'} ${coalition.minorityMandate || fit.pivotal
+              ? `${partnerSeats} ${projected ? 'projected ' : ''}${partnerSeats === 1 ? 'seat' : 'seats'} ${coalition.minorityMandate || fit.pivotal
                 ? 'in the proposed coalition'
                 : 'toward the majority threshold'}.`
               : `${expectedShare}% of ${coalition.minorityMandate || fit.pivotal
@@ -293,9 +294,12 @@ export default function CoalitionFormation() {
             </h1>
             <p className="site-ink-secondary mt-2">
               {lead.party} leads with {districtMode
-                ? `${seats.won} of ${seats.total} seats`
-                : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined support`}.
+                ? `${seats.won} of ${seats.total} ${inCampaign ? 'projected ' : ''}seats${inCampaign ? ' if an election were held today' : ''}`
+                : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined ${inCampaign ? 'polling ' : ''}support`}.
             </p>
+            {inCampaign && (
+              <p className="site-muted mt-2 text-sm">Based on the current poll projection; no election has been held yet.</p>
+            )}
             {latest?.detail && <p className="site-muted mt-2 text-sm">{latest.detail}</p>}
           </header>
           <div className="site-ink-plate paper-plate">
@@ -350,7 +354,7 @@ export default function CoalitionFormation() {
             {handoff ? 'Negotiations have ended' : coalition.isPlayerLead ? 'You are leading negotiations' : `${lead.party} is leading negotiations`}
           </p>
         </header>
-        <CoalitionStrength coalition={coalition} pollResults={state.pollResults} />
+        <CoalitionStrength coalition={coalition} pollResults={state.pollResults} projected={inCampaign} />
         <div className="coalition-grid">
           <section
             className={`site-card paper-section${handoff ? '' : coalition.isPlayerLead ? ' coalition-order-second' : ' coalition-order-last'}`}
@@ -408,7 +412,7 @@ export default function CoalitionFormation() {
                     >
                       <option value="usefulness">Usefulness</option>
                       <option value="compatibility">Compatibility</option>
-                      <option value="votes">{districtMode ? 'Seats' : 'Vote share'}</option>
+                      <option value="votes">{districtMode ? (inCampaign ? 'Projected seats' : 'Seats') : 'Vote share'}</option>
                     </select>
                   </label>
                 )}
@@ -424,7 +428,7 @@ export default function CoalitionFormation() {
                           </span>
                           <p className="site-ink-secondary mt-0.5 text-xs">
                             {districtMode
-                              ? `${partnerSeats} ${partnerSeats === 1 ? 'seat' : 'seats'}`
+                              ? `${partnerSeats} ${inCampaign ? 'projected ' : ''}${partnerSeats === 1 ? 'seat' : 'seats'}`
                               : `${fit.partnerShare.toFixed(1)}% vote`} · {fit.combinedFit.toFixed(0)}% policy fit
                             {fit.redLine && ` · Major disagreement over ${fit.objectionIssue}`}
                             {fit.pivotal && ' · Could secure a majority'}
@@ -491,7 +495,7 @@ export default function CoalitionFormation() {
         </CabinetOfferDialog>
       )}
       {editorPartner && (canPropose || offer?.partnerId === editorPartner.id) && (
-        <PackageEditor coalition={coalition} partner={editorPartner} pollResults={state.pollResults} officeTitle={officeTitle}
+        <PackageEditor coalition={coalition} partner={editorPartner} pollResults={state.pollResults} officeTitle={officeTitle} projected={inCampaign}
           initial={offer?.positions} offer={offer} onClose={() => setEditingPartner(null)}
           onSend={positions => {
             if (offer) negotiate({ type: 'counter', offer, positions });

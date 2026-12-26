@@ -230,7 +230,7 @@ export interface AtlasModel {
   totalVotes: number;
   turnoutPct: number;
   previousElection: PreviousElection | null;
-  /** Display name of the baseline used for seat swing (`last election` or `pre-election chamber`). */
+  /** Display name of the baseline used for seat swing (`last election` or `opening-poll baseline`). */
   seatSwingLabel: string;
   /** Compact column label for the seat swing baseline. */
   seatSwingShortLabel: string;
@@ -1031,9 +1031,9 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
   const displayedVotesByCandidateId = new Map(rankedResults.map((r, i) => [r.candidate.id, displayedVoteList[i]]));
 
-  // Seat swing compares the result with the pre-election chamber. On a fresh
-  // first term there is no recorded previous election yet, so the sitting
-  // parliament baseline (the opening allocation) stands in until the player
+  // Seat swing compares the result with the previous election when one is
+  // recorded. On a fresh first term there is no earlier election, so the
+  // opening-poll baseline (the opening allocation) stands in until the player
   // continues to a new term. Snap elections in later terms still have the last
   // election record.
   const sittingBaseline = !state.previousElection
@@ -1052,8 +1052,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       } satisfies PreviousElection
     : null;
   const previousElection = state.previousElection ?? sittingBaseline;
-  const seatSwingLabel = state.previousElection ? 'last election' : 'pre-election chamber';
-  const seatSwingShortLabel = state.previousElection ? 'last election' : 'start';
+  const seatSwingLabel = state.previousElection ? 'last election' : 'opening-poll baseline';
+  const seatSwingShortLabel = state.previousElection ? 'last election' : 'opening poll';
   const previousSeatsByParty = previousElection?.seatsByParty ?? {};
   const previousParties = new Set(previousElection?.parties ?? []);
   for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);
