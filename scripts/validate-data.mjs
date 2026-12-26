@@ -483,6 +483,10 @@ if (districts?.countries) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }
+      if (group.firstDivisor !== undefined && (typeof group.firstDivisor !== 'number'
+        || !Number.isFinite(group.firstDivisor) || group.firstDivisor <= 0)) {
+        errors.push(`districts.json: ${countryName}/${group.id} firstDivisor must be a positive number`);
+      }
       if (group.threshold !== undefined && (typeof group.threshold !== 'number'
         || !Number.isFinite(group.threshold) || group.threshold < 0 || group.threshold > 100)) {
         errors.push(`districts.json: ${countryName}/${group.id} threshold must be a percentage between 0 and 100`);
@@ -521,6 +525,86 @@ if (districts?.countries) {
     }
     for (const districtId of districtIds) {
       if (!covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} is not in a seat group`);
+    }
+    if (config.leveling !== undefined) {
+      const leveling = config.leveling;
+      if (!leveling || typeof leveling !== 'object' || Array.isArray(leveling)) {
+        errors.push(`districts.json: ${countryName} leveling must be an object`);
+      } else {
+        const allowedKeys = new Set([
+          'totalSeats', 'levelingSeats', 'thresholdPercent', 'firstDivisor', 'districtThresholdPercent',
+          'overhang', 'placement', 'onePerDistrict', 'tierLabels',
+        ]);
+        for (const key of Object.keys(leveling)) {
+          if (!allowedKeys.has(key)) errors.push(`districts.json: ${countryName} leveling has unknown key ${key}`);
+        }
+        if (!Number.isInteger(leveling.totalSeats) || leveling.totalSeats <= 0) {
+          errors.push(`districts.json: ${countryName} leveling.totalSeats must be a positive integer`);
+        }
+        if (!Number.isInteger(leveling.levelingSeats) || leveling.levelingSeats <= 0) {
+          errors.push(`districts.json: ${countryName} leveling.levelingSeats must be a positive integer`);
+        }
+        if (typeof leveling.thresholdPercent !== 'number' || !Number.isFinite(leveling.thresholdPercent)
+          || leveling.thresholdPercent <= 0 || leveling.thresholdPercent > 100) {
+          errors.push(`districts.json: ${countryName} leveling.thresholdPercent must be a percentage in (0, 100]`);
+        }
+        if (typeof leveling.firstDivisor !== 'number' || !Number.isFinite(leveling.firstDivisor)
+          || leveling.firstDivisor <= 0) {
+          errors.push(`districts.json: ${countryName} leveling.firstDivisor must be a positive number`);
+        }
+        if (leveling.districtThresholdPercent !== undefined
+          && (typeof leveling.districtThresholdPercent !== 'number'
+            || !Number.isFinite(leveling.districtThresholdPercent)
+            || leveling.districtThresholdPercent <= 0 || leveling.districtThresholdPercent > 100)) {
+          errors.push(`districts.json: ${countryName} leveling.districtThresholdPercent must be a percentage in (0, 100]`);
+        }
+        if (!['return-surplus', 'exclude-overhang'].includes(leveling.overhang)) {
+          errors.push(`districts.json: ${countryName} leveling.overhang must be return-surplus or exclude-overhang`);
+        }
+        if (!['comparison-number', 'weighted-quotient'].includes(leveling.placement)) {
+          errors.push(`districts.json: ${countryName} leveling.placement must be comparison-number or weighted-quotient`);
+        }
+        if (leveling.onePerDistrict !== undefined && typeof leveling.onePerDistrict !== 'boolean') {
+          errors.push(`districts.json: ${countryName} leveling.onePerDistrict must be a boolean`);
+        }
+        if (leveling.placement === 'weighted-quotient' && leveling.onePerDistrict !== true) {
+          errors.push(`districts.json: ${countryName} leveling weighted-quotient placement requires onePerDistrict`);
+        }
+        if (leveling.onePerDistrict === true && leveling.placement !== 'weighted-quotient') {
+          errors.push(`districts.json: ${countryName} leveling onePerDistrict requires weighted-quotient placement`);
+        }
+        if (leveling.tierLabels !== undefined) {
+          if (!leveling.tierLabels || typeof leveling.tierLabels !== 'object' || Array.isArray(leveling.tierLabels)) {
+            errors.push(`districts.json: ${countryName} leveling.tierLabels must be an object`);
+          } else {
+            for (const field of ['first', 'second']) {
+              if (typeof leveling.tierLabels[field] !== 'string' || !leveling.tierLabels[field].trim()) {
+                errors.push(`districts.json: ${countryName} leveling.tierLabels.${field} must be a non-empty string`);
+              }
+            }
+          }
+        }
+        if (Array.isArray(config.modes) && config.modes.length && !config.modes.includes('district-pr')) {
+          errors.push(`districts.json: ${countryName} leveling requires the district-pr mode`);
+        }
+        if (Number.isInteger(leveling.totalSeats) && Number.isInteger(leveling.levelingSeats)
+          && Array.isArray(config.groups)) {
+          const fixedSeats = config.groups.reduce((sum, group) =>
+            sum + (Number.isInteger(group?.seats) ? group.seats : 0), 0);
+          if (fixedSeats + leveling.levelingSeats !== leveling.totalSeats) {
+            errors.push(`districts.json: ${countryName} leveling.totalSeats must equal group seats + levelingSeats`);
+          }
+        }
+        if (Array.isArray(config.districts) && Array.isArray(config.groups)
+          && (config.groups.length !== config.districts.length
+            || config.groups.some(group => !Array.isArray(group?.districtIds) || group.districtIds.length !== 1))) {
+          errors.push(`districts.json: ${countryName} leveling requires one single-district seat group per district`);
+        }
+        if (leveling.onePerDistrict === true && Array.isArray(config.districts)
+          && Number.isInteger(leveling.levelingSeats) && leveling.levelingSeats !== config.districts.length) {
+          errors.push(`districts.json: ${countryName} leveling.onePerDistrict requires one leveling seat per district`);
+        }
+      }
     }
   }
 }

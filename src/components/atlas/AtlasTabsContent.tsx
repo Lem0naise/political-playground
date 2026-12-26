@@ -365,6 +365,15 @@ function AtlasTabsContent({
             {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
           </p>
         )}
+        {model.levelingSummary && (
+          <p className="atlas-fine atlas-threshold-note">
+            {model.levelingSummary} {model.result.mode === 'district-pr' && model.config.leveling
+              ? model.config.leveling.overhang === 'return-surplus'
+                ? 'Fixed seats above a party’s national entitlement are returned and reassigned within the same district; adjustment seats then fill each party’s remaining national entitlement.'
+                : 'Parties keep district seats won below the national threshold or above their national share; the remaining national seats are recalculated among the other qualifying parties before leveling seats are placed, one per district.'
+              : ''}
+          </p>
+        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
         <div className="atlas-table-scroll">
@@ -546,7 +555,9 @@ function AtlasTabsContent({
                       ? (model.prNationalList ? 'National party-list seat allocation' : `${model.prRegionNoun} seat allocation (party-list)`)
                       : model.isSemiLinked
                         ? 'National PR list seat allocation (semi-linked)'
-                        : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
+                        : model.isLeveling
+                          ? 'District and leveling seat allocation'
+                          : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
@@ -585,6 +596,42 @@ function AtlasTabsContent({
                           <th scope="row">{definition?.name ?? group.groupId}</th>
                           <td className="num">{directTotal}</td>
                           <td className="num">{listTotal}</td>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              ) : model.isLeveling ? (
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">
+                    Fixed district seats and leveling seats by {model.unitWords[model.seatAllocationLevel].one}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{model.unitWords[model.seatAllocationLevel].label}</th>
+                      <th scope="col" className="num">{model.tierLabels?.first ?? 'Fixed'}</th>
+                      <th scope="col" className="num">{model.tierLabels?.second ?? 'Leveling'}</th>
+                      <th scope="col" className="num">Total</th>
+                      <th scope="col">Seats by party</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.result.groups.map(group => {
+                      const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                      const total = Object.values(group.seats).reduce((sum, seats) => sum + seats, 0);
+                      const fixed = definition?.seats ?? 0;
+                      const leveling = Math.max(0, total - fixed);
+                      const breakdown = Object.entries(group.seats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr key={group.groupId}>
+                          <th scope="row">{definition?.name ?? group.groupId}</th>
+                          <td className="num">{fixed}</td>
+                          <td className="num">{leveling}</td>
                           <td className="num">{total}</td>
                           <td>{breakdown.join(', ')}</td>
                         </tr>
@@ -642,6 +689,9 @@ function AtlasTabsContent({
                   If linked seats exceed {semiLinked.prSeats}, they are scaled down to {semiLinked.prSeats} in proportion to linked seats; if below, the balance is allocated by PR vote share.
                   The map and list show {model.config.districts.length} FPTP constituency seats plus {semiLinked.prSeats} national PR list seats = {semiLinked.totalSeats}.
                 </p>
+              )}
+              {model.isLeveling && model.levelingSummary && (
+                <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
               )}
             </div>
             {model.isCompensatoryPr && (

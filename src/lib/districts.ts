@@ -164,6 +164,7 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (mode === 'district-block') {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
+  if (mode === 'district-pr' && districts.leveling) return districts.leveling.totalSeats;
   if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
   if (mode === 'semi-linked-mixed') return districts.semiLinked?.totalSeats ?? 0;
   if (mode === 'compensatory-pr') return districts.compensatoryPr?.totalSeats ?? 0;
@@ -206,6 +207,10 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     const national = config?.compensatoryPr?.nationalListSeats ?? 0;
     const regional = config?.groups.reduce((sum, group) => sum + group.seats, 0) ?? 0;
     return `${seats} seats · ${regional} regional list + ${national} national list`;
+  }
+  if (mode === 'district-pr' && config?.leveling) {
+    const fixed = config.groups.reduce((total, entry) => total + entry.seats, 0);
+    return `${config.leveling.totalSeats} seats · ${fixed} district seats + ${config.leveling.levelingSeats} leveling seats`;
   }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {

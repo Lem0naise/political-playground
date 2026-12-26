@@ -108,7 +108,7 @@ export function DistrictDetailBody({
       ? partyMap.get(prSeatsSorted[0][0])
       : winner;
   const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
-  const prMethod = allocationMethodLabel(prGroup?.allocation);
+  const prMethod = allocationMethodLabel(prGroup?.allocation, prGroup?.firstDivisor);
   const prThreshold = prGroup?.threshold;
   const parallelRules = model.isParallelMixed ? model.config.parallelMixed : undefined;
   const nationalPrPool = parallelRules?.nationalPr === true;
@@ -346,6 +346,12 @@ export function DistrictDetailBody({
           {model.isCompensatoryPr && (
             <p className="atlas-dc-note">
               {unit.name} elects {prTotalSeats} regional list {prTotalSeats === 1 ? 'seat' : 'seats'} by Droop quota and largest remainder. The other {nationalListTotal} national list seats are compensatory and allocated nationwide so each party’s total matches its overall {model.totalSeats}-seat entitlement.
+            </p>
+          )}
+          {model.isLeveling && model.levelingSummary && (
+            <p className="atlas-dc-note">
+              {model.levelingSummary} {unit.name} returns {prTotalSeats} {prTotalSeats === 1 ? 'seat' : 'seats'}
+              {prGroup ? ` (${prGroup.seats} fixed plus ${Math.max(0, prTotalSeats - prGroup.seats)} leveling)` : ''}.
             </p>
           )}
           {prSeatList}

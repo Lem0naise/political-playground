@@ -186,6 +186,10 @@ export interface AtlasModel {
   mixedMember: boolean;
   /** Two-tier regional + compensatory national list PR mode. */
   isCompensatoryPr: boolean;
+  /** District seats plus national leveling seats (Sweden, Norway). */
+  isLeveling: boolean;
+  /** Summary of the leveling rules, when configured. */
+  levelingSummary: string | null;
   /** Summary of the compensatory two-tier allocation, when configured. */
   compensatorySummary: string | null;
   /** District-PR with one nationwide seat allocation across all districts. */
@@ -249,6 +253,8 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   GERMANY: 'Germany',
   ITALY: 'Italy',
   GREECE: 'Greece',
+  SWEDEN: 'Sweden',
+  NORWAY: 'Norway',
   INDIA: 'India',
   CANADA: 'Canada',
   INDONESIA: 'Indonesia',
@@ -314,6 +320,12 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   GREECE: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
     region: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  SWEDEN: {
+    district: { one: 'valkrets', many: 'valkretsar', label: 'Valkretsar' },
+  },
+  NORWAY: {
+    district: { one: 'valgdistrikt', many: 'valgdistrikter', label: 'Valgdistrikter' },
   },
   INDIA: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
@@ -845,6 +857,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const mixedMember = result.mode === 'mixed-member-pr';
   const isSemiLinked = result.mode === 'semi-linked-mixed';
   const isCompensatoryPr = result.mode === 'compensatory-pr';
+  const isLeveling = result.mode === 'district-pr' && !!config.leveling;
   const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed || isSemiLinked;
   const hasSntv = config.districts.some(district => district.method === 'sntv');
   const prNationalList = isParallelMixed && config.groups.length === 1
@@ -970,7 +983,9 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop ? (totalVotes / state.countryData.pop) * 100 : 0;
   const scale = state.countryData.scale || 1;
-  const tierLabels: AtlasModel['tierLabels'] = result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
+  const tierLabels: AtlasModel['tierLabels'] = isLeveling
+    ? (config.leveling?.tierLabels ?? { first: 'District', second: 'Leveling' })
+    : result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
     ? { first: 'Constituency', second: 'List' }
     : result.mode === 'parallel-mixed'
       ? { first: 'District', second: 'PR' }
@@ -996,6 +1011,9 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     } else if (result.mode === 'compensatory-pr') {
       for (const group of result.groups) addTier(group.seats, 'first');
       addTier(result.nationalListSeatsByParty, 'second');
+    } else if (isLeveling) {
+      addTier(result.constituencySeatsByParty, 'first');
+      addTier(result.levelingSeatsByParty, 'second');
     }
   }
   // Same deterministic display-vote nudge as the old Briefing standings table,
@@ -1083,6 +1101,10 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const compensatorySummary = isCompensatoryPr && config.compensatoryPr
     ? `${config.compensatoryPr.totalSeats} seats: ${config.groups.reduce((sum, group) => sum + group.seats, 0)} regional list seats by Droop quota and largest remainder + ${config.compensatoryPr.nationalListSeats} compensatory national list seats`
     : null;
+  const levelingRules = isLeveling ? config.leveling : undefined;
+  const levelingSummary = levelingRules
+    ? `${levelingRules.totalSeats} seats: ${config.groups.reduce((sum, group) => sum + group.seats, 0)} ${(levelingRules.tierLabels?.first ?? 'district').toLowerCase()} seats + ${levelingRules.levelingSeats} ${(levelingRules.tierLabels?.second ?? 'leveling').toLowerCase()} seats; ${formatThreshold(levelingRules.thresholdPercent)} national threshold${levelingRules.districtThresholdPercent !== undefined ? ` (or ${formatThreshold(levelingRules.districtThresholdPercent)} in a ${unitWords.district.one} for fixed seats only)` : ''}; modified Sainte-Laguë (first divisor ${levelingRules.firstDivisor}).`
+    : null;
   const thresholdSummary = thresholds
     ? `National threshold: ${formatThreshold(thresholds.party)} for parties${thresholds.coalition !== undefined
       ? ` · ${formatThreshold(thresholds.coalition)} for coalitions` : ''}`
@@ -1148,6 +1170,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     hasSntv,
     mixedMember,
     isCompensatoryPr,
+    isLeveling,
+    levelingSummary,
     compensatorySummary,
     nationalList,
     nationalListThreshold,

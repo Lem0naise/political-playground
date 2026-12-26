@@ -1,0 +1,2057 @@
+{
+ "election": 2026,
+ "rules": {
+  "fixedSeats": 310,
+  "adjustmentSeats": 39,
+  "totalSeats": 349,
+  "firstDivisor": 1.2,
+  "nationalThresholdPercent": 4,
+  "constituencyThresholdPercent": 12
+ },
+ "source": {
+  "fixedSeats": "Valmyndigheten, beslut 5 May 2026: Antal fasta valkretsmandat, val till riksdag, region- och kommunfullmäktige 2026 (fasta-valkretsmandat-val-2026.xlsx); eligible voters 2 March 2026 (1 March fell on a Sunday).",
+  "results": "Valmyndigheten final 2026 Riksdag result (slutligt-valresultat-riksdagen-jamforande-statistik-2022-2026.xlsx): party votes and final mandates per valkrets; 13 September 2026 election.",
+  "parties": [
+   "Moderaterna",
+   "Centerpartiet",
+   "Liberalerna (tidigare Folkpartiet)",
+   "Kristdemokraterna",
+   "Arbetarepartiet-Socialdemokraterna",
+   "Vänsterpartiet",
+   "Miljöpartiet de gröna",
+   "Sverigedemokraterna"
+  ]
+ },
+ "valkrets": [
+  {
+   "id": "stockholms-kommun",
+   "code": "01",
+   "name": "Stockholms kommun",
+   "eligibleVoters": 757415,
+   "fixedSeats": 29,
+   "validVotes": 644457,
+   "partyVotes": {
+    "Moderaterna": 124639,
+    "Centerpartiet": 63857,
+    "Liberalerna (tidigare Folkpartiet)": 46361,
+    "Kristdemokraterna": 25450,
+    "Arbetarepartiet-Socialdemokraterna": 171898,
+    "Vänsterpartiet": 85059,
+    "Miljöpartiet de gröna": 72681,
+    "Sverigedemokraterna": 54512
+   },
+   "officialMandates": {
+    "Moderaterna": 6,
+    "Centerpartiet": 3,
+    "Liberalerna (tidigare Folkpartiet)": 3,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 9,
+    "Vänsterpartiet": 4,
+    "Miljöpartiet de gröna": 5,
+    "Sverigedemokraterna": 3
+   },
+   "municipalities": [
+    {
+     "code": "0180",
+     "name": "Stockholm"
+    }
+   ]
+  },
+  {
+   "id": "stockholms-lan",
+   "code": "02",
+   "name": "Stockholms län",
+   "eligibleVoters": 1055158,
+   "fixedSeats": 41,
+   "validVotes": 873938,
+   "partyVotes": {
+    "Moderaterna": 211111,
+    "Centerpartiet": 69312,
+    "Liberalerna (tidigare Folkpartiet)": 58824,
+    "Kristdemokraterna": 50651,
+    "Arbetarepartiet-Socialdemokraterna": 229173,
+    "Vänsterpartiet": 71843,
+    "Miljöpartiet de gröna": 50638,
+    "Sverigedemokraterna": 132386
+   },
+   "officialMandates": {
+    "Moderaterna": 10,
+    "Centerpartiet": 3,
+    "Liberalerna (tidigare Folkpartiet)": 3,
+    "Kristdemokraterna": 2,
+    "Arbetarepartiet-Socialdemokraterna": 12,
+    "Vänsterpartiet": 4,
+    "Miljöpartiet de gröna": 3,
+    "Sverigedemokraterna": 6
+   },
+   "municipalities": [
+    {
+     "code": "0114",
+     "name": "Upplands Väsby"
+    },
+    {
+     "code": "0115",
+     "name": "Vallentuna"
+    },
+    {
+     "code": "0117",
+     "name": "Österåker"
+    },
+    {
+     "code": "0120",
+     "name": "Värmdö"
+    },
+    {
+     "code": "0123",
+     "name": "Järfälla"
+    },
+    {
+     "code": "0125",
+     "name": "Ekerö"
+    },
+    {
+     "code": "0126",
+     "name": "Huddinge"
+    },
+    {
+     "code": "0127",
+     "name": "Botkyrka"
+    },
+    {
+     "code": "0128",
+     "name": "Salem"
+    },
+    {
+     "code": "0136",
+     "name": "Haninge"
+    },
+    {
+     "code": "0138",
+     "name": "Tyresö"
+    },
+    {
+     "code": "0139",
+     "name": "Upplands-Bro"
+    },
+    {
+     "code": "0140",
+     "name": "Nykvarn"
+    },
+    {
+     "code": "0160",
+     "name": "Täby"
+    },
+    {
+     "code": "0162",
+     "name": "Danderyd"
+    },
+    {
+     "code": "0163",
+     "name": "Sollentuna"
+    },
+    {
+     "code": "0181",
+     "name": "Södertälje"
+    },
+    {
+     "code": "0182",
+     "name": "Nacka"
+    },
+    {
+     "code": "0183",
+     "name": "Sundbyberg"
+    },
+    {
+     "code": "0184",
+     "name": "Solna"
+    },
+    {
+     "code": "0186",
+     "name": "Lidingö"
+    },
+    {
+     "code": "0187",
+     "name": "Vaxholm"
+    },
+    {
+     "code": "0188",
+     "name": "Norrtälje"
+    },
+    {
+     "code": "0191",
+     "name": "Sigtuna"
+    },
+    {
+     "code": "0192",
+     "name": "Nynäshamn"
+    }
+   ]
+  },
+  {
+   "id": "uppsala-lan",
+   "code": "03",
+   "name": "Uppsala län",
+   "eligibleVoters": 308261,
+   "fixedSeats": 12,
+   "validVotes": 261802,
+   "partyVotes": {
+    "Moderaterna": 48826,
+    "Centerpartiet": 20548,
+    "Liberalerna (tidigare Folkpartiet)": 13246,
+    "Kristdemokraterna": 17672,
+    "Arbetarepartiet-Socialdemokraterna": 72015,
+    "Vänsterpartiet": 25773,
+    "Miljöpartiet de gröna": 22199,
+    "Sverigedemokraterna": 41523
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 4,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "0305",
+     "name": "Håbo"
+    },
+    {
+     "code": "0319",
+     "name": "Älvkarleby"
+    },
+    {
+     "code": "0330",
+     "name": "Knivsta"
+    },
+    {
+     "code": "0331",
+     "name": "Heby"
+    },
+    {
+     "code": "0360",
+     "name": "Tierp"
+    },
+    {
+     "code": "0380",
+     "name": "Uppsala"
+    },
+    {
+     "code": "0381",
+     "name": "Enköping"
+    },
+    {
+     "code": "0382",
+     "name": "Östhammar"
+    }
+   ]
+  },
+  {
+   "id": "sodermanlands-lan",
+   "code": "04",
+   "name": "Södermanlands län",
+   "eligibleVoters": 228366,
+   "fixedSeats": 9,
+   "validVotes": 187788,
+   "partyVotes": {
+    "Moderaterna": 37380,
+    "Centerpartiet": 10664,
+    "Liberalerna (tidigare Folkpartiet)": 8654,
+    "Kristdemokraterna": 10977,
+    "Arbetarepartiet-Socialdemokraterna": 58319,
+    "Vänsterpartiet": 14005,
+    "Miljöpartiet de gröna": 9254,
+    "Sverigedemokraterna": 38535
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "0428",
+     "name": "Vingåker"
+    },
+    {
+     "code": "0461",
+     "name": "Gnesta"
+    },
+    {
+     "code": "0480",
+     "name": "Nyköping"
+    },
+    {
+     "code": "0481",
+     "name": "Oxelösund"
+    },
+    {
+     "code": "0482",
+     "name": "Flen"
+    },
+    {
+     "code": "0483",
+     "name": "Katrineholm"
+    },
+    {
+     "code": "0484",
+     "name": "Eskilstuna"
+    },
+    {
+     "code": "0486",
+     "name": "Strängnäs"
+    },
+    {
+     "code": "0488",
+     "name": "Trosa"
+    }
+   ]
+  },
+  {
+   "id": "ostergotlands-lan",
+   "code": "05",
+   "name": "Östergötlands län",
+   "eligibleVoters": 365364,
+   "fixedSeats": 14,
+   "validVotes": 306246,
+   "partyVotes": {
+    "Moderaterna": 63956,
+    "Centerpartiet": 21213,
+    "Liberalerna (tidigare Folkpartiet)": 15308,
+    "Kristdemokraterna": 20539,
+    "Arbetarepartiet-Socialdemokraterna": 88267,
+    "Vänsterpartiet": 21957,
+    "Miljöpartiet de gröna": 17510,
+    "Sverigedemokraterna": 57496
+   },
+   "officialMandates": {
+    "Moderaterna": 3,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 4,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 3
+   },
+   "municipalities": [
+    {
+     "code": "0509",
+     "name": "Ödeshög"
+    },
+    {
+     "code": "0512",
+     "name": "Ydre"
+    },
+    {
+     "code": "0513",
+     "name": "Kinda"
+    },
+    {
+     "code": "0560",
+     "name": "Boxholm"
+    },
+    {
+     "code": "0561",
+     "name": "Åtvidaberg"
+    },
+    {
+     "code": "0562",
+     "name": "Finspång"
+    },
+    {
+     "code": "0563",
+     "name": "Valdemarsvik"
+    },
+    {
+     "code": "0580",
+     "name": "Linköping"
+    },
+    {
+     "code": "0581",
+     "name": "Norrköping"
+    },
+    {
+     "code": "0582",
+     "name": "Söderköping"
+    },
+    {
+     "code": "0583",
+     "name": "Motala"
+    },
+    {
+     "code": "0584",
+     "name": "Vadstena"
+    },
+    {
+     "code": "0586",
+     "name": "Mjölby"
+    }
+   ]
+  },
+  {
+   "id": "jonkopings-lan",
+   "code": "06",
+   "name": "Jönköpings län",
+   "eligibleVoters": 277723,
+   "fixedSeats": 11,
+   "validVotes": 233145,
+   "partyVotes": {
+    "Moderaterna": 46733,
+    "Centerpartiet": 16567,
+    "Liberalerna (tidigare Folkpartiet)": 10874,
+    "Kristdemokraterna": 24225,
+    "Arbetarepartiet-Socialdemokraterna": 62904,
+    "Vänsterpartiet": 14106,
+    "Miljöpartiet de gröna": 9032,
+    "Sverigedemokraterna": 48704
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 3
+   },
+   "municipalities": [
+    {
+     "code": "0604",
+     "name": "Aneby"
+    },
+    {
+     "code": "0617",
+     "name": "Gnosjö"
+    },
+    {
+     "code": "0642",
+     "name": "Mullsjö"
+    },
+    {
+     "code": "0643",
+     "name": "Habo"
+    },
+    {
+     "code": "0662",
+     "name": "Gislaved"
+    },
+    {
+     "code": "0665",
+     "name": "Vaggeryd"
+    },
+    {
+     "code": "0680",
+     "name": "Jönköping"
+    },
+    {
+     "code": "0682",
+     "name": "Nässjö"
+    },
+    {
+     "code": "0683",
+     "name": "Värnamo"
+    },
+    {
+     "code": "0684",
+     "name": "Sävsjö"
+    },
+    {
+     "code": "0685",
+     "name": "Vetlanda"
+    },
+    {
+     "code": "0686",
+     "name": "Eksjö"
+    },
+    {
+     "code": "0687",
+     "name": "Tranås"
+    }
+   ]
+  },
+  {
+   "id": "kronobergs-lan",
+   "code": "07",
+   "name": "Kronobergs län",
+   "eligibleVoters": 151344,
+   "fixedSeats": 6,
+   "validVotes": 126773,
+   "partyVotes": {
+    "Moderaterna": 25662,
+    "Centerpartiet": 8008,
+    "Liberalerna (tidigare Folkpartiet)": 5626,
+    "Kristdemokraterna": 10256,
+    "Arbetarepartiet-Socialdemokraterna": 35565,
+    "Vänsterpartiet": 9798,
+    "Miljöpartiet de gröna": 5714,
+    "Sverigedemokraterna": 26144
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 2,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "0760",
+     "name": "Uppvidinge"
+    },
+    {
+     "code": "0761",
+     "name": "Lessebo"
+    },
+    {
+     "code": "0763",
+     "name": "Tingsryd"
+    },
+    {
+     "code": "0764",
+     "name": "Alvesta"
+    },
+    {
+     "code": "0765",
+     "name": "Älmhult"
+    },
+    {
+     "code": "0767",
+     "name": "Markaryd"
+    },
+    {
+     "code": "0780",
+     "name": "Växjö"
+    },
+    {
+     "code": "0781",
+     "name": "Ljungby"
+    }
+   ]
+  },
+  {
+   "id": "kalmar-lan",
+   "code": "08",
+   "name": "Kalmar län",
+   "eligibleVoters": 190411,
+   "fixedSeats": 7,
+   "validVotes": 159307,
+   "partyVotes": {
+    "Moderaterna": 30324,
+    "Centerpartiet": 10365,
+    "Liberalerna (tidigare Folkpartiet)": 6888,
+    "Kristdemokraterna": 13575,
+    "Arbetarepartiet-Socialdemokraterna": 46974,
+    "Vänsterpartiet": 9930,
+    "Miljöpartiet de gröna": 6686,
+    "Sverigedemokraterna": 34565
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 2,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "0821",
+     "name": "Högsby"
+    },
+    {
+     "code": "0834",
+     "name": "Torsås"
+    },
+    {
+     "code": "0840",
+     "name": "Mörbylånga"
+    },
+    {
+     "code": "0860",
+     "name": "Hultsfred"
+    },
+    {
+     "code": "0861",
+     "name": "Mönsterås"
+    },
+    {
+     "code": "0862",
+     "name": "Emmaboda"
+    },
+    {
+     "code": "0880",
+     "name": "Kalmar"
+    },
+    {
+     "code": "0881",
+     "name": "Nybro"
+    },
+    {
+     "code": "0882",
+     "name": "Oskarshamn"
+    },
+    {
+     "code": "0883",
+     "name": "Västervik"
+    },
+    {
+     "code": "0884",
+     "name": "Vimmerby"
+    },
+    {
+     "code": "0885",
+     "name": "Borgholm"
+    }
+   ]
+  },
+  {
+   "id": "gotlands-lan",
+   "code": "09",
+   "name": "Gotlands län",
+   "eligibleVoters": 48349,
+   "fixedSeats": 2,
+   "validVotes": 41018,
+   "partyVotes": {
+    "Moderaterna": 7599,
+    "Centerpartiet": 4457,
+    "Liberalerna (tidigare Folkpartiet)": 2193,
+    "Kristdemokraterna": 2175,
+    "Arbetarepartiet-Socialdemokraterna": 12920,
+    "Vänsterpartiet": 2799,
+    "Miljöpartiet de gröna": 3274,
+    "Sverigedemokraterna": 5601
+   },
+   "officialMandates": {
+    "Moderaterna": 1,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 1,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 0
+   },
+   "municipalities": [
+    {
+     "code": "0980",
+     "name": "Gotland"
+    }
+   ]
+  },
+  {
+   "id": "blekinge-lan",
+   "code": "10",
+   "name": "Blekinge län",
+   "eligibleVoters": 122779,
+   "fixedSeats": 5,
+   "validVotes": 102888,
+   "partyVotes": {
+    "Moderaterna": 19092,
+    "Centerpartiet": 5672,
+    "Liberalerna (tidigare Folkpartiet)": 5066,
+    "Kristdemokraterna": 7601,
+    "Arbetarepartiet-Socialdemokraterna": 29892,
+    "Vänsterpartiet": 6113,
+    "Miljöpartiet de gröna": 3985,
+    "Sverigedemokraterna": 25467
+   },
+   "officialMandates": {
+    "Moderaterna": 1,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 2,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1060",
+     "name": "Olofström"
+    },
+    {
+     "code": "1080",
+     "name": "Karlskrona"
+    },
+    {
+     "code": "1081",
+     "name": "Ronneby"
+    },
+    {
+     "code": "1082",
+     "name": "Karlshamn"
+    },
+    {
+     "code": "1083",
+     "name": "Sölvesborg"
+    }
+   ]
+  },
+  {
+   "id": "malmo-kommun",
+   "code": "11",
+   "name": "Malmö kommun",
+   "eligibleVoters": 265713,
+   "fixedSeats": 10,
+   "validVotes": 210458,
+   "partyVotes": {
+    "Moderaterna": 35076,
+    "Centerpartiet": 12475,
+    "Liberalerna (tidigare Folkpartiet)": 9820,
+    "Kristdemokraterna": 6927,
+    "Arbetarepartiet-Socialdemokraterna": 61724,
+    "Vänsterpartiet": 36572,
+    "Miljöpartiet de gröna": 19754,
+    "Sverigedemokraterna": 28110
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 2,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 1
+   },
+   "municipalities": [
+    {
+     "code": "1280",
+     "name": "Malmö"
+    }
+   ]
+  },
+  {
+   "id": "skane-lans-vastra",
+   "code": "12",
+   "name": "Skåne läns västra",
+   "eligibleVoters": 244160,
+   "fixedSeats": 9,
+   "validVotes": 198403,
+   "partyVotes": {
+    "Moderaterna": 40449,
+    "Centerpartiet": 10700,
+    "Liberalerna (tidigare Folkpartiet)": 11487,
+    "Kristdemokraterna": 10538,
+    "Arbetarepartiet-Socialdemokraterna": 52352,
+    "Vänsterpartiet": 15713,
+    "Miljöpartiet de gröna": 8803,
+    "Sverigedemokraterna": 48361
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 3
+   },
+   "municipalities": [
+    {
+     "code": "1214",
+     "name": "Svalöv"
+    },
+    {
+     "code": "1260",
+     "name": "Bjuv"
+    },
+    {
+     "code": "1266",
+     "name": "Hörby"
+    },
+    {
+     "code": "1267",
+     "name": "Höör"
+    },
+    {
+     "code": "1282",
+     "name": "Landskrona"
+    },
+    {
+     "code": "1283",
+     "name": "Helsingborg"
+    },
+    {
+     "code": "1284",
+     "name": "Höganäs"
+    },
+    {
+     "code": "1285",
+     "name": "Eslöv"
+    }
+   ]
+  },
+  {
+   "id": "skane-lans-sodra",
+   "code": "13",
+   "name": "Skåne läns södra",
+   "eligibleVoters": 311440,
+   "fixedSeats": 12,
+   "validVotes": 268134,
+   "partyVotes": {
+    "Moderaterna": 63035,
+    "Centerpartiet": 21600,
+    "Liberalerna (tidigare Folkpartiet)": 17665,
+    "Kristdemokraterna": 14469,
+    "Arbetarepartiet-Socialdemokraterna": 61755,
+    "Vänsterpartiet": 16340,
+    "Miljöpartiet de gröna": 19638,
+    "Sverigedemokraterna": 53632
+   },
+   "officialMandates": {
+    "Moderaterna": 3,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1230",
+     "name": "Staffanstorp"
+    },
+    {
+     "code": "1231",
+     "name": "Burlöv"
+    },
+    {
+     "code": "1233",
+     "name": "Vellinge"
+    },
+    {
+     "code": "1261",
+     "name": "Kävlinge"
+    },
+    {
+     "code": "1262",
+     "name": "Lomma"
+    },
+    {
+     "code": "1263",
+     "name": "Svedala"
+    },
+    {
+     "code": "1264",
+     "name": "Skurup"
+    },
+    {
+     "code": "1265",
+     "name": "Sjöbo"
+    },
+    {
+     "code": "1281",
+     "name": "Lund"
+    },
+    {
+     "code": "1286",
+     "name": "Ystad"
+    },
+    {
+     "code": "1287",
+     "name": "Trelleborg"
+    }
+   ]
+  },
+  {
+   "id": "skane-lans-norra-och-ostra",
+   "code": "14",
+   "name": "Skåne läns norra och östra",
+   "eligibleVoters": 247271,
+   "fixedSeats": 10,
+   "validVotes": 203557,
+   "partyVotes": {
+    "Moderaterna": 43027,
+    "Centerpartiet": 10953,
+    "Liberalerna (tidigare Folkpartiet)": 11348,
+    "Kristdemokraterna": 14154,
+    "Arbetarepartiet-Socialdemokraterna": 47960,
+    "Vänsterpartiet": 12279,
+    "Miljöpartiet de gröna": 7529,
+    "Sverigedemokraterna": 56307
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 3
+   },
+   "municipalities": [
+    {
+     "code": "1256",
+     "name": "Östra Göinge"
+    },
+    {
+     "code": "1257",
+     "name": "Örkelljunga"
+    },
+    {
+     "code": "1270",
+     "name": "Tomelilla"
+    },
+    {
+     "code": "1272",
+     "name": "Bromölla"
+    },
+    {
+     "code": "1273",
+     "name": "Osby"
+    },
+    {
+     "code": "1275",
+     "name": "Perstorp"
+    },
+    {
+     "code": "1276",
+     "name": "Klippan"
+    },
+    {
+     "code": "1277",
+     "name": "Åstorp"
+    },
+    {
+     "code": "1278",
+     "name": "Båstad"
+    },
+    {
+     "code": "1290",
+     "name": "Kristianstad"
+    },
+    {
+     "code": "1291",
+     "name": "Simrishamn"
+    },
+    {
+     "code": "1292",
+     "name": "Ängelholm"
+    },
+    {
+     "code": "1293",
+     "name": "Hässleholm"
+    }
+   ]
+  },
+  {
+   "id": "hallands-lan",
+   "code": "15",
+   "name": "Hallands län",
+   "eligibleVoters": 265945,
+   "fixedSeats": 10,
+   "validVotes": 227185,
+   "partyVotes": {
+    "Moderaterna": 53723,
+    "Centerpartiet": 17369,
+    "Liberalerna (tidigare Folkpartiet)": 13695,
+    "Kristdemokraterna": 16228,
+    "Arbetarepartiet-Socialdemokraterna": 58887,
+    "Vänsterpartiet": 12095,
+    "Miljöpartiet de gröna": 10124,
+    "Sverigedemokraterna": 45064
+   },
+   "officialMandates": {
+    "Moderaterna": 3,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1315",
+     "name": "Hylte"
+    },
+    {
+     "code": "1380",
+     "name": "Halmstad"
+    },
+    {
+     "code": "1381",
+     "name": "Laholm"
+    },
+    {
+     "code": "1382",
+     "name": "Falkenberg"
+    },
+    {
+     "code": "1383",
+     "name": "Varberg"
+    },
+    {
+     "code": "1384",
+     "name": "Kungsbacka"
+    }
+   ]
+  },
+  {
+   "id": "goteborgs-kommun",
+   "code": "16",
+   "name": "Göteborgs kommun",
+   "eligibleVoters": 458909,
+   "fixedSeats": 18,
+   "validVotes": 375115,
+   "partyVotes": {
+    "Moderaterna": 69144,
+    "Centerpartiet": 24749,
+    "Liberalerna (tidigare Folkpartiet)": 22580,
+    "Kristdemokraterna": 18463,
+    "Arbetarepartiet-Socialdemokraterna": 103234,
+    "Vänsterpartiet": 57509,
+    "Miljöpartiet de gröna": 34440,
+    "Sverigedemokraterna": 44996
+   },
+   "officialMandates": {
+    "Moderaterna": 3,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 5,
+    "Vänsterpartiet": 3,
+    "Miljöpartiet de gröna": 2,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1480",
+     "name": "Göteborg"
+    }
+   ]
+  },
+  {
+   "id": "vastra-gotalands-lans-vastra",
+   "code": "17",
+   "name": "Västra Götalands läns västra",
+   "eligibleVoters": 294768,
+   "fixedSeats": 11,
+   "validVotes": 255251,
+   "partyVotes": {
+    "Moderaterna": 55689,
+    "Centerpartiet": 19093,
+    "Liberalerna (tidigare Folkpartiet)": 16376,
+    "Kristdemokraterna": 18690,
+    "Arbetarepartiet-Socialdemokraterna": 65532,
+    "Vänsterpartiet": 16417,
+    "Miljöpartiet de gröna": 16323,
+    "Sverigedemokraterna": 47131
+   },
+   "officialMandates": {
+    "Moderaterna": 3,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1401",
+     "name": "Härryda"
+    },
+    {
+     "code": "1402",
+     "name": "Partille"
+    },
+    {
+     "code": "1407",
+     "name": "Öckerö"
+    },
+    {
+     "code": "1415",
+     "name": "Stenungsund"
+    },
+    {
+     "code": "1419",
+     "name": "Tjörn"
+    },
+    {
+     "code": "1440",
+     "name": "Ale"
+    },
+    {
+     "code": "1441",
+     "name": "Lerum"
+    },
+    {
+     "code": "1462",
+     "name": "Lilla Edet"
+    },
+    {
+     "code": "1481",
+     "name": "Mölndal"
+    },
+    {
+     "code": "1482",
+     "name": "Kungälv"
+    },
+    {
+     "code": "1489",
+     "name": "Alingsås"
+    }
+   ]
+  },
+  {
+   "id": "vastra-gotalands-lans-norra",
+   "code": "18",
+   "name": "Västra Götalands läns norra",
+   "eligibleVoters": 209020,
+   "fixedSeats": 8,
+   "validVotes": 173821,
+   "partyVotes": {
+    "Moderaterna": 33642,
+    "Centerpartiet": 10217,
+    "Liberalerna (tidigare Folkpartiet)": 8677,
+    "Kristdemokraterna": 12248,
+    "Arbetarepartiet-Socialdemokraterna": 50431,
+    "Vänsterpartiet": 12524,
+    "Miljöpartiet de gröna": 7966,
+    "Sverigedemokraterna": 38116
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1421",
+     "name": "Orust"
+    },
+    {
+     "code": "1427",
+     "name": "Sotenäs"
+    },
+    {
+     "code": "1430",
+     "name": "Munkedal"
+    },
+    {
+     "code": "1435",
+     "name": "Tanum"
+    },
+    {
+     "code": "1438",
+     "name": "Dals-Ed"
+    },
+    {
+     "code": "1439",
+     "name": "Färgelanda"
+    },
+    {
+     "code": "1460",
+     "name": "Bengtsfors"
+    },
+    {
+     "code": "1461",
+     "name": "Mellerud"
+    },
+    {
+     "code": "1484",
+     "name": "Lysekil"
+    },
+    {
+     "code": "1485",
+     "name": "Uddevalla"
+    },
+    {
+     "code": "1486",
+     "name": "Strömstad"
+    },
+    {
+     "code": "1487",
+     "name": "Vänersborg"
+    },
+    {
+     "code": "1488",
+     "name": "Trollhättan"
+    },
+    {
+     "code": "1492",
+     "name": "Åmål"
+    }
+   ]
+  },
+  {
+   "id": "vastra-gotalands-lans-sodra",
+   "code": "19",
+   "name": "Västra Götalands läns södra",
+   "eligibleVoters": 173459,
+   "fixedSeats": 7,
+   "validVotes": 143508,
+   "partyVotes": {
+    "Moderaterna": 28563,
+    "Centerpartiet": 9781,
+    "Liberalerna (tidigare Folkpartiet)": 6804,
+    "Kristdemokraterna": 11502,
+    "Arbetarepartiet-Socialdemokraterna": 39892,
+    "Vänsterpartiet": 10365,
+    "Miljöpartiet de gröna": 6299,
+    "Sverigedemokraterna": 30302
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 2,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1442",
+     "name": "Vårgårda"
+    },
+    {
+     "code": "1443",
+     "name": "Bollebygd"
+    },
+    {
+     "code": "1452",
+     "name": "Tranemo"
+    },
+    {
+     "code": "1463",
+     "name": "Mark"
+    },
+    {
+     "code": "1465",
+     "name": "Svenljunga"
+    },
+    {
+     "code": "1466",
+     "name": "Herrljunga"
+    },
+    {
+     "code": "1490",
+     "name": "Borås"
+    },
+    {
+     "code": "1491",
+     "name": "Ulricehamn"
+    }
+   ]
+  },
+  {
+   "id": "vastra-gotalands-lans-ostra",
+   "code": "20",
+   "name": "Västra Götalands läns östra",
+   "eligibleVoters": 209212,
+   "fixedSeats": 8,
+   "validVotes": 175946,
+   "partyVotes": {
+    "Moderaterna": 35717,
+    "Centerpartiet": 11654,
+    "Liberalerna (tidigare Folkpartiet)": 7924,
+    "Kristdemokraterna": 14363,
+    "Arbetarepartiet-Socialdemokraterna": 50259,
+    "Vänsterpartiet": 10390,
+    "Miljöpartiet de gröna": 7282,
+    "Sverigedemokraterna": 38357
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1444",
+     "name": "Grästorp"
+    },
+    {
+     "code": "1445",
+     "name": "Essunga"
+    },
+    {
+     "code": "1446",
+     "name": "Karlsborg"
+    },
+    {
+     "code": "1447",
+     "name": "Gullspång"
+    },
+    {
+     "code": "1470",
+     "name": "Vara"
+    },
+    {
+     "code": "1471",
+     "name": "Götene"
+    },
+    {
+     "code": "1472",
+     "name": "Tibro"
+    },
+    {
+     "code": "1473",
+     "name": "Töreboda"
+    },
+    {
+     "code": "1493",
+     "name": "Mariestad"
+    },
+    {
+     "code": "1494",
+     "name": "Lidköping"
+    },
+    {
+     "code": "1495",
+     "name": "Skara"
+    },
+    {
+     "code": "1496",
+     "name": "Skövde"
+    },
+    {
+     "code": "1497",
+     "name": "Hjo"
+    },
+    {
+     "code": "1498",
+     "name": "Tidaholm"
+    },
+    {
+     "code": "1499",
+     "name": "Falköping"
+    }
+   ]
+  },
+  {
+   "id": "varmlands-lan",
+   "code": "21",
+   "name": "Värmlands län",
+   "eligibleVoters": 218672,
+   "fixedSeats": 9,
+   "validVotes": 181831,
+   "partyVotes": {
+    "Moderaterna": 37149,
+    "Centerpartiet": 11185,
+    "Liberalerna (tidigare Folkpartiet)": 8208,
+    "Kristdemokraterna": 12668,
+    "Arbetarepartiet-Socialdemokraterna": 57395,
+    "Vänsterpartiet": 10740,
+    "Miljöpartiet de gröna": 8064,
+    "Sverigedemokraterna": 36422
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1715",
+     "name": "Kil"
+    },
+    {
+     "code": "1730",
+     "name": "Eda"
+    },
+    {
+     "code": "1737",
+     "name": "Torsby"
+    },
+    {
+     "code": "1760",
+     "name": "Storfors"
+    },
+    {
+     "code": "1761",
+     "name": "Hammarö"
+    },
+    {
+     "code": "1762",
+     "name": "Munkfors"
+    },
+    {
+     "code": "1763",
+     "name": "Forshaga"
+    },
+    {
+     "code": "1764",
+     "name": "Grums"
+    },
+    {
+     "code": "1765",
+     "name": "Årjäng"
+    },
+    {
+     "code": "1766",
+     "name": "Sunne"
+    },
+    {
+     "code": "1780",
+     "name": "Karlstad"
+    },
+    {
+     "code": "1781",
+     "name": "Kristinehamn"
+    },
+    {
+     "code": "1782",
+     "name": "Filipstad"
+    },
+    {
+     "code": "1783",
+     "name": "Hagfors"
+    },
+    {
+     "code": "1784",
+     "name": "Arvika"
+    },
+    {
+     "code": "1785",
+     "name": "Säffle"
+    }
+   ]
+  },
+  {
+   "id": "orebro-lan",
+   "code": "22",
+   "name": "Örebro län",
+   "eligibleVoters": 237870,
+   "fixedSeats": 9,
+   "validVotes": 192429,
+   "partyVotes": {
+    "Moderaterna": 35795,
+    "Centerpartiet": 11605,
+    "Liberalerna (tidigare Folkpartiet)": 9000,
+    "Kristdemokraterna": 12589,
+    "Arbetarepartiet-Socialdemokraterna": 61609,
+    "Vänsterpartiet": 15874,
+    "Miljöpartiet de gröna": 9901,
+    "Sverigedemokraterna": 36056
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1814",
+     "name": "Lekeberg"
+    },
+    {
+     "code": "1860",
+     "name": "Laxå"
+    },
+    {
+     "code": "1861",
+     "name": "Hallsberg"
+    },
+    {
+     "code": "1862",
+     "name": "Degerfors"
+    },
+    {
+     "code": "1863",
+     "name": "Hällefors"
+    },
+    {
+     "code": "1864",
+     "name": "Ljusnarsberg"
+    },
+    {
+     "code": "1880",
+     "name": "Örebro"
+    },
+    {
+     "code": "1881",
+     "name": "Kumla"
+    },
+    {
+     "code": "1882",
+     "name": "Askersund"
+    },
+    {
+     "code": "1883",
+     "name": "Karlskoga"
+    },
+    {
+     "code": "1884",
+     "name": "Nora"
+    },
+    {
+     "code": "1885",
+     "name": "Lindesberg"
+    }
+   ]
+  },
+  {
+   "id": "vastmanlands-lan",
+   "code": "23",
+   "name": "Västmanlands län",
+   "eligibleVoters": 212381,
+   "fixedSeats": 8,
+   "validVotes": 173498,
+   "partyVotes": {
+    "Moderaterna": 34854,
+    "Centerpartiet": 9360,
+    "Liberalerna (tidigare Folkpartiet)": 8893,
+    "Kristdemokraterna": 9894,
+    "Arbetarepartiet-Socialdemokraterna": 53813,
+    "Vänsterpartiet": 14087,
+    "Miljöpartiet de gröna": 6600,
+    "Sverigedemokraterna": 35997
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 1,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "1904",
+     "name": "Skinnskatteberg"
+    },
+    {
+     "code": "1907",
+     "name": "Surahammar"
+    },
+    {
+     "code": "1960",
+     "name": "Kungsör"
+    },
+    {
+     "code": "1961",
+     "name": "Hallstahammar"
+    },
+    {
+     "code": "1962",
+     "name": "Norberg"
+    },
+    {
+     "code": "1980",
+     "name": "Västerås"
+    },
+    {
+     "code": "1981",
+     "name": "Sala"
+    },
+    {
+     "code": "1982",
+     "name": "Fagersta"
+    },
+    {
+     "code": "1983",
+     "name": "Köping"
+    },
+    {
+     "code": "1984",
+     "name": "Arboga"
+    }
+   ]
+  },
+  {
+   "id": "dalarnas-lan",
+   "code": "24",
+   "name": "Dalarnas län",
+   "eligibleVoters": 222604,
+   "fixedSeats": 9,
+   "validVotes": 184591,
+   "partyVotes": {
+    "Moderaterna": 34477,
+    "Centerpartiet": 12200,
+    "Liberalerna (tidigare Folkpartiet)": 7579,
+    "Kristdemokraterna": 13294,
+    "Arbetarepartiet-Socialdemokraterna": 55451,
+    "Vänsterpartiet": 10814,
+    "Miljöpartiet de gröna": 8913,
+    "Sverigedemokraterna": 41863
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "2021",
+     "name": "Vansbro"
+    },
+    {
+     "code": "2023",
+     "name": "Malung-Sälen"
+    },
+    {
+     "code": "2026",
+     "name": "Gagnef"
+    },
+    {
+     "code": "2029",
+     "name": "Leksand"
+    },
+    {
+     "code": "2031",
+     "name": "Rättvik"
+    },
+    {
+     "code": "2034",
+     "name": "Orsa"
+    },
+    {
+     "code": "2039",
+     "name": "Älvdalen"
+    },
+    {
+     "code": "2061",
+     "name": "Smedjebacken"
+    },
+    {
+     "code": "2062",
+     "name": "Mora"
+    },
+    {
+     "code": "2080",
+     "name": "Falun"
+    },
+    {
+     "code": "2081",
+     "name": "Borlänge"
+    },
+    {
+     "code": "2082",
+     "name": "Säter"
+    },
+    {
+     "code": "2083",
+     "name": "Hedemora"
+    },
+    {
+     "code": "2084",
+     "name": "Avesta"
+    },
+    {
+     "code": "2085",
+     "name": "Ludvika"
+    }
+   ]
+  },
+  {
+   "id": "gavleborgs-lan",
+   "code": "25",
+   "name": "Gävleborgs län",
+   "eligibleVoters": 221829,
+   "fixedSeats": 9,
+   "validVotes": 181438,
+   "partyVotes": {
+    "Moderaterna": 32717,
+    "Centerpartiet": 11180,
+    "Liberalerna (tidigare Folkpartiet)": 7434,
+    "Kristdemokraterna": 11411,
+    "Arbetarepartiet-Socialdemokraterna": 58720,
+    "Vänsterpartiet": 12469,
+    "Miljöpartiet de gröna": 7780,
+    "Sverigedemokraterna": 39727
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "2101",
+     "name": "Ockelbo"
+    },
+    {
+     "code": "2104",
+     "name": "Hofors"
+    },
+    {
+     "code": "2121",
+     "name": "Ovanåker"
+    },
+    {
+     "code": "2132",
+     "name": "Nordanstig"
+    },
+    {
+     "code": "2161",
+     "name": "Ljusdal"
+    },
+    {
+     "code": "2180",
+     "name": "Gävle"
+    },
+    {
+     "code": "2181",
+     "name": "Sandviken"
+    },
+    {
+     "code": "2182",
+     "name": "Söderhamn"
+    },
+    {
+     "code": "2183",
+     "name": "Bollnäs"
+    },
+    {
+     "code": "2184",
+     "name": "Hudiksvall"
+    }
+   ]
+  },
+  {
+   "id": "vasternorrlands-lan",
+   "code": "26",
+   "name": "Västernorrlands län",
+   "eligibleVoters": 188619,
+   "fixedSeats": 7,
+   "validVotes": 156350,
+   "partyVotes": {
+    "Moderaterna": 25812,
+    "Centerpartiet": 10988,
+    "Liberalerna (tidigare Folkpartiet)": 5868,
+    "Kristdemokraterna": 11156,
+    "Arbetarepartiet-Socialdemokraterna": 54658,
+    "Vänsterpartiet": 10072,
+    "Miljöpartiet de gröna": 7315,
+    "Sverigedemokraterna": 30481
+   },
+   "officialMandates": {
+    "Moderaterna": 1,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "2260",
+     "name": "Ånge"
+    },
+    {
+     "code": "2262",
+     "name": "Timrå"
+    },
+    {
+     "code": "2280",
+     "name": "Härnösand"
+    },
+    {
+     "code": "2281",
+     "name": "Sundsvall"
+    },
+    {
+     "code": "2282",
+     "name": "Kramfors"
+    },
+    {
+     "code": "2283",
+     "name": "Sollefteå"
+    },
+    {
+     "code": "2284",
+     "name": "Örnsköldsvik"
+    }
+   ]
+  },
+  {
+   "id": "jamtlands-lan",
+   "code": "27",
+   "name": "Jämtlands län",
+   "eligibleVoters": 102949,
+   "fixedSeats": 4,
+   "validVotes": 85305,
+   "partyVotes": {
+    "Moderaterna": 15148,
+    "Centerpartiet": 8745,
+    "Liberalerna (tidigare Folkpartiet)": 3072,
+    "Kristdemokraterna": 4736,
+    "Arbetarepartiet-Socialdemokraterna": 27343,
+    "Vänsterpartiet": 5227,
+    "Miljöpartiet de gröna": 5762,
+    "Sverigedemokraterna": 15272
+   },
+   "officialMandates": {
+    "Moderaterna": 1,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 2,
+    "Vänsterpartiet": 0,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 1
+   },
+   "municipalities": [
+    {
+     "code": "2303",
+     "name": "Ragunda"
+    },
+    {
+     "code": "2305",
+     "name": "Bräcke"
+    },
+    {
+     "code": "2309",
+     "name": "Krokom"
+    },
+    {
+     "code": "2313",
+     "name": "Strömsund"
+    },
+    {
+     "code": "2321",
+     "name": "Åre"
+    },
+    {
+     "code": "2326",
+     "name": "Berg"
+    },
+    {
+     "code": "2361",
+     "name": "Härjedalen"
+    },
+    {
+     "code": "2380",
+     "name": "Östersund"
+    }
+   ]
+  },
+  {
+   "id": "vasterbottens-lan",
+   "code": "28",
+   "name": "Västerbottens län",
+   "eligibleVoters": 213689,
+   "fixedSeats": 8,
+   "validVotes": 178341,
+   "partyVotes": {
+    "Moderaterna": 27859,
+    "Centerpartiet": 13025,
+    "Liberalerna (tidigare Folkpartiet)": 6337,
+    "Kristdemokraterna": 10697,
+    "Arbetarepartiet-Socialdemokraterna": 66875,
+    "Vänsterpartiet": 16915,
+    "Miljöpartiet de gröna": 13552,
+    "Sverigedemokraterna": 23081
+   },
+   "officialMandates": {
+    "Moderaterna": 1,
+    "Centerpartiet": 1,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 1,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 1,
+    "Sverigedemokraterna": 1
+   },
+   "municipalities": [
+    {
+     "code": "2401",
+     "name": "Nordmaling"
+    },
+    {
+     "code": "2403",
+     "name": "Bjurholm"
+    },
+    {
+     "code": "2404",
+     "name": "Vindeln"
+    },
+    {
+     "code": "2409",
+     "name": "Robertsfors"
+    },
+    {
+     "code": "2417",
+     "name": "Norsjö"
+    },
+    {
+     "code": "2418",
+     "name": "Malå"
+    },
+    {
+     "code": "2421",
+     "name": "Storuman"
+    },
+    {
+     "code": "2422",
+     "name": "Sorsele"
+    },
+    {
+     "code": "2425",
+     "name": "Dorotea"
+    },
+    {
+     "code": "2460",
+     "name": "Vännäs"
+    },
+    {
+     "code": "2462",
+     "name": "Vilhelmina"
+    },
+    {
+     "code": "2463",
+     "name": "Åsele"
+    },
+    {
+     "code": "2480",
+     "name": "Umeå"
+    },
+    {
+     "code": "2481",
+     "name": "Lycksele"
+    },
+    {
+     "code": "2482",
+     "name": "Skellefteå"
+    }
+   ]
+  },
+  {
+   "id": "norrbottens-lan",
+   "code": "29",
+   "name": "Norrbottens län",
+   "eligibleVoters": 192716,
+   "fixedSeats": 8,
+   "validVotes": 157707,
+   "partyVotes": {
+    "Moderaterna": 26250,
+    "Centerpartiet": 8238,
+    "Liberalerna (tidigare Folkpartiet)": 5380,
+    "Kristdemokraterna": 10342,
+    "Arbetarepartiet-Socialdemokraterna": 60172,
+    "Vänsterpartiet": 10996,
+    "Miljöpartiet de gröna": 7289,
+    "Sverigedemokraterna": 29040
+   },
+   "officialMandates": {
+    "Moderaterna": 2,
+    "Centerpartiet": 0,
+    "Liberalerna (tidigare Folkpartiet)": 0,
+    "Kristdemokraterna": 0,
+    "Arbetarepartiet-Socialdemokraterna": 3,
+    "Vänsterpartiet": 1,
+    "Miljöpartiet de gröna": 0,
+    "Sverigedemokraterna": 2
+   },
+   "municipalities": [
+    {
+     "code": "2505",
+     "name": "Arvidsjaur"
+    },
+    {
+     "code": "2506",
+     "name": "Arjeplog"
+    },
+    {
+     "code": "2510",
+     "name": "Jokkmokk"
+    },
+    {
+     "code": "2513",
+     "name": "Överkalix"
+    },
+    {
+     "code": "2514",
+     "name": "Kalix"
+    },
+    {
+     "code": "2518",
+     "name": "Övertorneå"
+    },
+    {
+     "code": "2521",
+     "name": "Pajala"
+    },
+    {
+     "code": "2523",
+     "name": "Gällivare"
+    },
+    {
+     "code": "2560",
+     "name": "Älvsbyn"
+    },
+    {
+     "code": "2580",
+     "name": "Luleå"
+    },
+    {
+     "code": "2581",
+     "name": "Piteå"
+    },
+    {
+     "code": "2582",
+     "name": "Boden"
+    },
+    {
+     "code": "2583",
+     "name": "Haparanda"
+    },
+    {
+     "code": "2584",
+     "name": "Kiruna"
+    }
+   ]
+  }
+ ]
+}
