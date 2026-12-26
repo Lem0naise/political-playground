@@ -1237,7 +1237,7 @@ export default function AtlasMapStage({
             {highlightParty.short}
             {highlightParty.isPlayer ? ' · You' : ''}
             {model.isFptp
-              ? `: ${highlightSeats} ${highlightSeats === 1 ? 'seat' : 'seats'} highlighted`
+              ? `: ${highlightSeats} ${model.isSemiLinked ? 'constituency ' : ''}${highlightSeats === 1 ? 'seat' : 'seats'} highlighted`
               : model.mixedMember
                 ? `: ${highlightDistricts.length} constituency ${highlightDistricts.length === 1 ? 'seat' : 'seats'} highlighted`
                 : model.nationalList
@@ -1452,7 +1452,7 @@ export default function AtlasMapStage({
                         aria-pressed={isActive}
                         onClick={() => onToggleHighlightParty(party.key)}
                         title={model.isFptp || model.mixedMember
-                          ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
+                          ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : `${party.seats} ${effectiveTense === 'projected' ? 'projected ' : ''}${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                           : model.nationalList
                             ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                             : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}
@@ -1536,7 +1536,7 @@ export default function AtlasMapStage({
                           aria-pressed={isActive}
                           onClick={() => onToggleHighlightParty(party.key)}
                           title={model.isFptp || model.mixedMember
-                            ? `Highlight ${party.party}'s ${model.mixedMember ? 'constituency seats' : `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
+                            ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}`} on the map`
                             : model.nationalList
                               ? `Highlight ${model.unitWords.district.many} where ${party.short} led the local vote`
                               : `Highlight ${model.unitWords.district.many} where ${party.short} leads the seat allocation`}

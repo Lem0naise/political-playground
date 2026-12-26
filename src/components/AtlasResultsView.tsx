@@ -137,6 +137,10 @@ export default function AtlasResultsView() {
       : top && top.seats >= model.majoritySeats
         ? `${top.party} has a majority with ${top.seats} of ${model.totalSeats} seats.`
         : 'No party has a majority; coalition talks are needed.';
+    if (model.isSemiLinked) {
+      setRevealAnnouncement(`All ${model.totalSeats} seats declared. ${summary}`);
+      return;
+    }
     const unitTotal = revealPlan?.districtOrder.length || (model.nationalList ? model.config.districts.length : model.totalSeats);
     setRevealAnnouncement(`All ${unitTotal} ${model.unitWords.district.many} declared. ${summary}`);
   }, [model, electionKey, revealPlan, state.coalitionState?.negotiationPhase]);
@@ -168,6 +172,10 @@ export default function AtlasResultsView() {
   useEffect(() => {
     if (!revealActive || !model) return;
     majorityAnnouncedRef.current = false;
+    if (model.isSemiLinked) {
+      setRevealAnnouncement(`Declaring results for ${model.countryTitle}, ${model.totalSeats} seats.`);
+      return;
+    }
     const unitTotal = revealPlan?.districtOrder.length || (model.nationalList ? model.config.districts.length : model.totalSeats);
     setRevealAnnouncement(`Declaring results for ${model.countryTitle}, ${unitTotal} ${model.unitWords.district.many}.`);
   }, [revealActive, reveal.run, model, revealPlan]);
@@ -376,8 +384,9 @@ export default function AtlasResultsView() {
     .filter(entry => entry.seats > 0)
     .sort((a, b) => b.seats - a.seats || Number(a.party.key) - Number(b.party.key))[0]?.party;
   const revealDeclared = revealProgress.declaredSeatTotal;
-  const totalRevealUnits = model.isFptp || model.nationalList ? model.config.districts.length : model.totalSeats;
-  const declaredRevealUnits = model.isFptp || model.nationalList ? revealProgress.declaredCount : revealDeclared;
+  const usesDistrictRevealUnits = (model.isFptp || model.nationalList) && !model.isSemiLinked;
+  const totalRevealUnits = usesDistrictRevealUnits ? model.config.districts.length : model.totalSeats;
+  const declaredRevealUnits = usesDistrictRevealUnits ? revealProgress.declaredCount : revealDeclared;
   const districtUnitMany = model.unitWords.district.many;
 
   const footDotColour = revealActive
@@ -455,7 +464,7 @@ export default function AtlasResultsView() {
         {revealActive && (
           <div className="atlas-reveal-bar">
             <span className="atlas-reveal-count">
-              <strong>{declaredRevealUnits}</strong> of {totalRevealUnits}{model.nationalList || model.isBlockVote ? ` ${districtUnitMany}` : ''} declared
+              <strong>{declaredRevealUnits}</strong> of {totalRevealUnits}{model.isSemiLinked ? ' seats' : model.nationalList || model.isBlockVote ? ` ${districtUnitMany}` : ''} declared
             </span>
             <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
               Skip

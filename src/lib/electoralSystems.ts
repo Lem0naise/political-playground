@@ -480,6 +480,210 @@ export function allocateMixedMemberSeats(
   };
 }
 
+/**
+ * Highest-remainders allocation over arbitrary string keys. Quotas are
+ * proportional to `weights`; integer seats go first and remaining seats go to
+ * the largest fractional remainders, breaking ties by `tieVotes` then key.
+ */
+function allocateLargestRemainderByKeys(
+  weights: Record<string, number>,
+  keys: string[],
+  seats: number,
+  tieVotes: Record<string, number>,
+): Record<string, number> {
+  const allocation: Record<string, number> = {};
+  if (seats <= 0 || keys.length === 0) return allocation;
+  const total = keys.reduce((sum, key) => sum + Math.max(0, weights[key] ?? 0), 0);
+  if (total <= 0) return allocation;
+  const entries = keys.map(key => {
+    const value = Math.max(0, weights[key] ?? 0);
+    const exact = seats * value / total;
+    const base = Math.min(seats, Math.floor(exact + 1e-9));
+    return { key, base, remainder: Math.max(0, exact - base), votes: tieVotes[key] ?? 0 };
+  });
+  let assigned = entries.reduce((sum, entry) => sum + entry.base, 0);
+  if (assigned > seats) {
+    // Guard against floating-point floors nudging several near-integers up.
+    const ordered = [...entries].sort((a, b) => a.remainder - b.remainder || a.votes - b.votes
+      || Number(b.key) - Number(a.key));
+    for (let index = 0; index < assigned - seats && index < ordered.length; index++) {
+      if (ordered[index].base > 0) ordered[index].base -= 1;
+    }
+    assigned = entries.reduce((sum, entry) => sum + entry.base, 0);
+  }
+  for (const entry of entries) allocation[entry.key] = entry.base;
+  let remaining = seats - assigned;
+  const order = [...entries].sort((a, b) => b.remainder - a.remainder || b.votes - a.votes
+    || Number(a.key) - Number(b.key));
+  let index = 0;
+  while (remaining > 0 && order.length > 0) {
+    const entry = order[index % order.length];
+    allocation[entry.key] = (allocation[entry.key] ?? 0) + 1;
+    remaining -= 1;
+    index += 1;
+  }
+  return allocation;
+}
+
+/**
+ * Semi-linked mixed-member allocation (e.g. South Korea's National Assembly).
+ *
+ * 1. Single-member constituencies elect one FPTP winner each with tactical squeeze.
+ * 2. A separate nationwide party-list vote (the raw district projection, or
+ *    `secondTallies` when supplied) is aggregated across all districts.
+ * 3. Qualifying parties get linked seats from the statutory formula:
+ *      raw = ((totalSeats - constituency winners from non-qualifying parties)
+ *             * party PR vote share - party constituency wins) * linkagePercent / 100
+ *    rounded half-up, with values below 1 treated as 0. PR vote share is the
+ *    party's share among qualifying (seat-allocating) parties, as under
+ *    Article 189(3) of the Public Official Election Act.
+ * 4. If linked seats sum below prSeats, the balance is distributed by PR vote
+ *    share (Hare largest remainder). If they exceed prSeats, seats are scaled
+ *    down to prSeats in proportion to each party's linked seats. If a party did
+ *    not qualify (e.g. below threshold and fewer constituency wins), its
+ *    constituency winners stay seated but its votes are excluded from the
+ *    linked calculation and its winners reduce the base used in step 3.
+ *
+ * Constituency winners always keep their seats; only the fixed PR tier is
+ * allocated by this formula. Zero-vote parties never receive seats.
+ */
+export function allocateSemiLinkedMixedSeats(
+  districts: CountryDistricts,
+  tallies: DistrictTally[],
+  candidateIds: number[],
+  secondTallies?: DistrictTally[],
+): DistrictElectionResult {
+  const rules = districts.semiLinked;
+  if (!rules) {
+    return {
+      mode: 'semi-linked-mixed',
+      districts: districts.districts.map(district => ({
+        districtId: district.id,
+        votes: {},
+        squeezed: [],
+        race: [],
+        winners: [],
+        seats: {},
+      })),
+      groups: [],
+      seatsByParty: {},
+      listSeatsByParty: {},
+      constituencySeatsByParty: {},
+      totalSeats: 0,
+    };
+  }
+  const totalSeats = Math.max(0, Math.floor(rules.totalSeats));
+  const prSeats = Math.max(0, Math.floor(rules.prSeats));
+  const linkageRatio = Math.max(0, Math.min(100, rules.linkagePercent ?? 50)) / 100;
+  const firstTallies = sanitizeTallies(tallies, candidateIds, districts);
+  const listTallies = secondTallies ? sanitizeTallies(secondTallies, candidateIds, districts) : firstTallies;
+  const candidateKeys = candidateIds.map(id => String(id));
+  const zeroVotes = () => Object.fromEntries(candidateKeys.map(key => [key, 0])) as Record<string, number>;
+  const seatsByParty: Record<string, number> = {};
+  const addSeats = (seats: Record<string, number>) => {
+    for (const [partyId, count] of Object.entries(seats)) {
+      seatsByParty[partyId] = (seatsByParty[partyId] ?? 0) + count;
+    }
+  };
+
+  const districtResults = allocateWinnerTakeAllDistrictResults(
+    districts, firstTallies, candidateIds, addSeats, () => 1,
+  );
+  const districtWins = new Map<number, number>();
+  const constituencySeatsByParty: Record<string, number> = {};
+  for (const result of districtResults) {
+    const winner = result.winners[0];
+    if (winner === undefined) continue;
+    districtWins.set(winner, (districtWins.get(winner) ?? 0) + 1);
+    constituencySeatsByParty[String(winner)] = (constituencySeatsByParty[String(winner)] ?? 0) + 1;
+  }
+
+  const nationalVotes = zeroVotes();
+  for (const district of districts.districts) {
+    const votes = listTallies.get(district.id) ?? {};
+    for (const key of candidateKeys) nationalVotes[key] += votes[key] ?? 0;
+  }
+  const totalPrVotes = Object.values(nationalVotes).reduce((sum, count) => sum + count, 0);
+  const thresholdPercent = rules.thresholdPercent !== undefined && Number.isFinite(rules.thresholdPercent)
+    && rules.thresholdPercent > 0 ? rules.thresholdPercent : undefined;
+  const thresholdConstituencyWins = rules.thresholdConstituencyWins !== undefined
+    && Number.isFinite(rules.thresholdConstituencyWins) && rules.thresholdConstituencyWins >= 1
+    ? Math.floor(rules.thresholdConstituencyWins) : undefined;
+
+  const qualifying = new Set<number>();
+  for (const id of candidateIds) {
+    const votes = nationalVotes[String(id)] ?? 0;
+    const wins = districtWins.get(id) ?? 0;
+    if (thresholdPercent === undefined && thresholdConstituencyWins === undefined) {
+      // No eligibility barrier in force: any party with a PR vote or a
+      // constituency win is a seat-allocating party.
+      if (votes > 0 || wins > 0) qualifying.add(id);
+      continue;
+    }
+    const aboveThreshold = thresholdPercent !== undefined && votes > 0 && totalPrVotes > 0
+      && votes * 100 >= thresholdPercent * totalPrVotes - 1e-9;
+    const enoughWins = thresholdConstituencyWins !== undefined && wins >= thresholdConstituencyWins;
+    if (aboveThreshold || enoughWins) qualifying.add(id);
+  }
+  const eligibleIds = candidateIds.filter(id => (nationalVotes[String(id)] ?? 0) > 0 && qualifying.has(id));
+  const eligibleTotal = eligibleIds.reduce((sum, id) => sum + (nationalVotes[String(id)] ?? 0), 0);
+  let nonEligibleDistrictWins = 0;
+  for (const [id, wins] of districtWins) {
+    if (!qualifying.has(id)) nonEligibleDistrictWins += wins;
+  }
+  const baseSeats = Math.max(0, totalSeats - nonEligibleDistrictWins);
+
+  const prSeatsByParty: Record<string, number> = {};
+  if (eligibleIds.length > 0 && eligibleTotal > 0 && prSeats > 0) {
+    const linked: Record<number, number> = {};
+    let linkedTotal = 0;
+    for (const id of eligibleIds) {
+      const share = (nationalVotes[String(id)] ?? 0) / eligibleTotal;
+      const raw = (baseSeats * share - (districtWins.get(id) ?? 0)) * linkageRatio;
+      let rounded = Math.floor(raw + 0.5 + 1e-9);
+      if (rounded < 1) rounded = 0;
+      linked[id] = rounded;
+      linkedTotal += rounded;
+    }
+    const allocation: Record<number, number> = Object.fromEntries(eligibleIds.map(id => [id, linked[id] ?? 0]));
+    if (linkedTotal < prSeats) {
+      const residual = allocateLargestRemainderByKeys(
+        nationalVotes, eligibleIds.map(String), prSeats - linkedTotal, nationalVotes,
+      );
+      for (const id of eligibleIds) allocation[id] += residual[String(id)] ?? 0;
+    } else if (linkedTotal > prSeats) {
+      const linkedWeights = Object.fromEntries(eligibleIds.map(id => [String(id), linked[id] ?? 0]));
+      const adjusted = allocateLargestRemainderByKeys(
+        linkedWeights, eligibleIds.map(String), prSeats, nationalVotes,
+      );
+      for (const id of eligibleIds) allocation[id] = adjusted[String(id)] ?? 0;
+    }
+    for (const id of eligibleIds) {
+      const seats = allocation[id] ?? 0;
+      if (seats > 0) prSeatsByParty[String(id)] = seats;
+    }
+  }
+  const listSeatsByParty = positiveRecord(prSeatsByParty);
+  for (const [key, count] of Object.entries(listSeatsByParty)) {
+    seatsByParty[key] = (seatsByParty[key] ?? 0) + count;
+  }
+  const groupId = districts.groups[0]?.id ?? 'national-pr';
+  const groupResults: DistrictGroupResult[] = [{
+    groupId,
+    votes: nationalVotes,
+    seats: listSeatsByParty,
+  }];
+  return {
+    mode: 'semi-linked-mixed',
+    districts: districtResults,
+    groups: groupResults,
+    seatsByParty: positiveRecord(seatsByParty),
+    listSeatsByParty,
+    constituencySeatsByParty: positiveRecord(constituencySeatsByParty),
+    totalSeats,
+  };
+}
+
 function allocateWinnerTakeAllDistrictResults(
   districts: CountryDistricts,
   votesByDistrict: Map<string, Record<string, number>>,
@@ -620,6 +824,9 @@ export function allocateDistrictSeats(
   const candidateIds = candidates.map(candidate => typeof candidate === 'number' ? candidate : candidate.id);
   if (mode === 'mixed-member-pr') {
     return allocateMixedMemberSeats(districts, tallies, candidateIds, secondTallies);
+  }
+  if (mode === 'semi-linked-mixed') {
+    return allocateSemiLinkedMixedSeats(districts, tallies, candidateIds, secondTallies);
   }
   const coalitionIds = new Set(candidates.flatMap(candidate =>
     typeof candidate === 'number' || !candidate.coalition ? [] : [candidate.id]));

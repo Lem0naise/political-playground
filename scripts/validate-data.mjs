@@ -128,6 +128,7 @@ for (const [country, cities] of Object.entries(localElections ?? {})) {
 
 const ELECTION_MODES = [
   'national-pr', 'district-fptp', 'district-pr', 'district-block', 'parallel-mixed', 'mixed-member-pr',
+  'semi-linked-mixed',
 ];
 const ALLOCATION_METHODS = ['sainte-lague', 'd-hondt', 'hare-largest-remainder'];
 
@@ -207,6 +208,9 @@ if (districts?.countries) {
         if (seenModes.has('mixed-member-pr') && !config.mixedMember) {
           errors.push(`districts.json: ${countryName} offers mixed-member-pr without mixedMember rules`);
         }
+        if (seenModes.has('semi-linked-mixed') && !config.semiLinked) {
+          errors.push(`districts.json: ${countryName} offers semi-linked-mixed without semiLinked rules`);
+        }
       }
     }
     if (config.modeInfo !== undefined) {
@@ -246,6 +250,57 @@ if (districts?.countries) {
         }
         if (mixed.regionalLists !== undefined && typeof mixed.regionalLists !== 'boolean') {
           errors.push(`districts.json: ${countryName} mixedMember.regionalLists must be a boolean`);
+        }
+      }
+    }
+    if (config.semiLinked !== undefined) {
+      const linked = config.semiLinked;
+      if (!linked || typeof linked !== 'object' || Array.isArray(linked)) {
+        errors.push(`districts.json: ${countryName} semiLinked must be an object`);
+      } else {
+        if (!Number.isInteger(linked.totalSeats) || linked.totalSeats <= 0) {
+          errors.push(`districts.json: ${countryName} semiLinked.totalSeats must be a positive integer`);
+        }
+        if (!Number.isInteger(linked.prSeats) || linked.prSeats <= 0) {
+          errors.push(`districts.json: ${countryName} semiLinked.prSeats must be a positive integer`);
+        }
+        if (Number.isInteger(linked.totalSeats) && Number.isInteger(linked.prSeats)
+          && linked.totalSeats <= linked.prSeats) {
+          errors.push(`districts.json: ${countryName} semiLinked.totalSeats must exceed prSeats`);
+        }
+        if (linked.linkagePercent !== undefined
+          && (typeof linked.linkagePercent !== 'number' || !Number.isFinite(linked.linkagePercent)
+            || linked.linkagePercent < 0 || linked.linkagePercent > 100)) {
+          errors.push(`districts.json: ${countryName} semiLinked.linkagePercent must be between 0 and 100`);
+        }
+        if (linked.thresholdPercent !== undefined
+          && (typeof linked.thresholdPercent !== 'number' || !Number.isFinite(linked.thresholdPercent)
+            || linked.thresholdPercent < 0 || linked.thresholdPercent > 100)) {
+          errors.push(`districts.json: ${countryName} semiLinked.thresholdPercent must be between 0 and 100`);
+        }
+        if (linked.thresholdConstituencyWins !== undefined
+          && (!Number.isInteger(linked.thresholdConstituencyWins) || linked.thresholdConstituencyWins < 0)) {
+          errors.push(`districts.json: ${countryName} semiLinked.thresholdConstituencyWins must be a non-negative integer`);
+        }
+        const modes = Array.isArray(config.modes) ? config.modes : [];
+        if (modes.includes('semi-linked-mixed')) {
+          if (!Array.isArray(config.districts) || linked.totalSeats !== config.districts.length + linked.prSeats) {
+            errors.push(`districts.json: ${countryName} semiLinked.totalSeats must equal districts + prSeats`);
+          }
+          if (!Array.isArray(config.groups) || config.groups.length !== 1) {
+            errors.push(`districts.json: ${countryName} semi-linked-mixed requires one national PR seat group`);
+          } else {
+            const group = config.groups[0];
+            if (!group || group.seats !== linked.prSeats) {
+              errors.push(`districts.json: ${countryName} semi-linked national group seats must equal semiLinked.prSeats`);
+            }
+            if (group && Array.isArray(group.districtIds)
+              && Array.isArray(config.districts)
+              && (group.districtIds.length !== config.districts.length
+                || config.districts.some(district => !group.districtIds.includes(district.id)))) {
+              errors.push(`districts.json: ${countryName} semi-linked national group must cover every district`);
+            }
+          }
         }
       }
     }

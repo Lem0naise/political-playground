@@ -166,6 +166,8 @@ export interface AtlasModel {
   isBlockVote: boolean;
   /** Parallel mixed-member: district FPTP plus separate block PR seats. */
   isParallelMixed: boolean;
+  /** Semi-linked mixed-member: FPTP constituencies plus a nationwide linked PR list. */
+  isSemiLinked: boolean;
   /** Fixed-size mixed-member proportional mode. */
   mixedMember: boolean;
   /** District-PR with one nationwide seat allocation across all districts. */
@@ -260,6 +262,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     region: { one: 'PR block', many: 'PR blocks', label: 'PR blocks' },
     nation: { one: 'prefecture', many: 'prefectures', label: 'Prefectures' },
   },
+  'SOUTH KOREA': {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'region', many: 'regions', label: 'Provinces & regions' },
+  },
   SPAIN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
     region: { one: 'community', many: 'communities', label: 'Autonomous communities' },
@@ -342,8 +348,9 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember' | 'isSemiLinked'>): string {
   if (model.isParallelMixed) return 'district winner';
+  if (model.isSemiLinked) return 'constituency winner';
   if (model.isFptp) return 'winner';
   if (model.mixedMember) return 'elected MP';
   return model.nationalList ? 'local vote leader' : 'seat leader';
@@ -537,7 +544,8 @@ function buildDistrictUnit(
   } else {
     winnerId = leaderId;
   }
-  const isWinnerTakeAll = result.mode === 'district-fptp' || result.mode === 'district-block';
+  const isWinnerTakeAll = result.mode === 'district-fptp' || result.mode === 'district-block'
+    || result.mode === 'semi-linked-mixed';
   const winnerSeats = isWinnerTakeAll && res && res.winners[0] !== undefined
     ? res.seats[String(res.winners[0])] ?? 1
     : 0;
@@ -712,7 +720,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const isParallelMixed = result.mode === 'parallel-mixed';
   const isBlockVote = result.mode === 'district-block';
   const mixedMember = result.mode === 'mixed-member-pr';
-  const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed;
+  const isSemiLinked = result.mode === 'semi-linked-mixed';
+  const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed || isSemiLinked;
   const nationalList = isNationalListMode(state.country, result.mode);
   const nationalListThreshold = nationalList ? config.groups[0]?.threshold : undefined;
   const resultById = new Map(result.districts.map(d => [d.districtId, d]));
@@ -970,6 +979,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     isFptp,
     isBlockVote,
     isParallelMixed,
+    isSemiLinked,
     mixedMember,
     nationalList,
     nationalListThreshold,

@@ -283,7 +283,7 @@ function numericArray(raw: unknown): number[] | undefined {
 
 function isDistrictResultMode(value: unknown): value is Exclude<ElectionMode, 'national-pr'> {
     return value === 'district-fptp' || value === 'district-pr' || value === 'district-block'
-        || value === 'parallel-mixed' || value === 'mixed-member-pr';
+        || value === 'parallel-mixed' || value === 'mixed-member-pr' || value === 'semi-linked-mixed';
 }
 
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
@@ -387,6 +387,33 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
             });
         }
         if (groupSeatTotal !== raw.totalSeats) return undefined;
+    } else if (raw.mode === 'semi-linked-mixed') {
+        const rules = config.semiLinked;
+        if (!rules) return undefined;
+        const expectedPrSeats = Math.max(0, Math.floor(rules.prSeats));
+        const expectedTotalSeats = Math.max(0, Math.floor(rules.totalSeats));
+        if (raw.totalSeats !== expectedTotalSeats) return undefined;
+        if (config.districts.length + expectedPrSeats !== expectedTotalSeats) return undefined;
+        if (config.groups.length !== 1) return undefined;
+        const nationalGroup = config.groups[0];
+        if (nationalGroup.seats !== expectedPrSeats
+            || nationalGroup.districtIds.length !== config.districts.length) return undefined;
+        for (const entry of districts) {
+            const districtSeatTotal = Object.values(entry.seats).reduce((sum, count) => sum + count, 0);
+            if (districtSeatTotal > 1) return undefined;
+            if (districtSeatTotal === 1) {
+                if (entry.winners.length !== 1 || entry.seats[String(entry.winners[0])] !== 1) return undefined;
+            } else if (entry.winners.length !== 0) return undefined;
+        }
+        if (raw.groups.length !== 1) return undefined;
+        const entry = raw.groups[0];
+        if (!isRecord(entry) || entry.groupId !== nationalGroup.id) return undefined;
+        const votes = numericRecord(entry.votes);
+        const seats = numericRecord(entry.seats);
+        if (!votes || !seats) return undefined;
+        const groupSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+        if (groupSeatTotal !== expectedPrSeats) return undefined;
+        groups.push({ groupId: nationalGroup.id, votes, seats });
     } else {
         const expectedGroupSeats = config.groups.reduce((sum, group) => sum + group.seats, 0);
         // Older Israel saves stored one group per district before the Knesset
@@ -452,7 +479,8 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     }
 
     const partySeatTotal = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
-    if (raw.mode === 'district-pr' || raw.mode === 'parallel-mixed' || raw.mode === 'mixed-member-pr') {
+    if (raw.mode === 'district-pr' || raw.mode === 'parallel-mixed' || raw.mode === 'mixed-member-pr'
+        || raw.mode === 'semi-linked-mixed') {
         if (partySeatTotal !== raw.totalSeats) return undefined;
     } else if (partySeatTotal > raw.totalSeats) return undefined;
 
@@ -463,6 +491,12 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     if (listSeatsByParty && constituencySeatsByParty) {
         for (const key of new Set([...Object.keys(listSeatsByParty), ...Object.keys(constituencySeatsByParty)])) {
             if ((listSeatsByParty[key] ?? 0) + (constituencySeatsByParty[key] ?? 0) !== (seatsByParty[key] ?? 0)) return undefined;
+        }
+        if (raw.mode === 'semi-linked-mixed') {
+            const listTotal = Object.values(listSeatsByParty).reduce((sum, count) => sum + count, 0);
+            const constituencyTotal = Object.values(constituencySeatsByParty).reduce((sum, count) => sum + count, 0);
+            const expectedPrSeats = Math.max(0, Math.floor(config.semiLinked?.prSeats ?? 0));
+            if (listTotal !== expectedPrSeats || constituencyTotal !== config.districts.length) return undefined;
         }
     }
     return {
