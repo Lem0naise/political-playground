@@ -4011,5 +4011,59 @@
             "rel_sec": 75,
             "colour": "#ec4899"
         }
-    ]
+    ],
+  "MALTA": [
+    {
+      "id": 0,
+      "name": "Robert Abela",
+      "party": "Labour Party",
+      "prog_cons": -35,
+      "nat_glob": 45,
+      "env_eco": -20,
+      "soc_cap": -55,
+      "pac_mil": 25,
+      "auth_ana": 10,
+      "rel_sec": 25,
+      "colour": "#dc2626"
+    },
+    {
+      "id": 1,
+      "name": "Alex Borg",
+      "party": "Nationalist Party",
+      "prog_cons": 45,
+      "nat_glob": 15,
+      "env_eco": 35,
+      "soc_cap": 55,
+      "pac_mil": 10,
+      "auth_ana": -25,
+      "rel_sec": -55,
+      "colour": "#2563eb"
+    },
+    {
+      "id": 2,
+      "name": "Arnold Cassola",
+      "party": "Momentum",
+      "prog_cons": -35,
+      "nat_glob": 75,
+      "env_eco": -35,
+      "soc_cap": 10,
+      "pac_mil": -20,
+      "auth_ana": 45,
+      "rel_sec": 70,
+      "colour": "#0d9488"
+    },
+    {
+      "id": 3,
+      "name": "Sandra Gauci",
+      "party": "AD+PD",
+      "prog_cons": -70,
+      "nat_glob": 75,
+      "env_eco": -85,
+      "soc_cap": -35,
+      "pac_mil": -55,
+      "auth_ana": 55,
+      "rel_sec": 90,
+      "colour": "#16a34a"
+    }
+  ]
 }

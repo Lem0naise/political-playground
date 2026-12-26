@@ -24,6 +24,7 @@ export const COUNTRY_SEARCH_ALIASES: Readonly<Partial<Record<string, readonly st
   IRELAND: ['Éire', 'Republic of Ireland', 'Irish'],
   AUSTRIA: ['Österreich', 'Austrian'],
   GREECE: ['Hellas', 'Ellada', 'Hellenic Republic', 'Greek'],
+  MALTA: ['Republic of Malta', 'Repubblika ta’ Malta', 'Maltese'],
   PORTUGAL: ['Portuguese Republic', 'Portuguese'],
   EU: ['European Union', 'Europe', 'European'],
   RUSSIA: ['Russian Federation', 'Rossiya', 'Russian'],

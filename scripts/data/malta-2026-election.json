@@ -1,0 +1,132 @@
+{
+  "election": {
+    "date": "2026-05-30",
+    "name": "Maltese general election, 30 May 2026",
+    "registeredVoters": 356832,
+    "votesCast": 312129,
+    "validVotes": 306036,
+    "invalidVotes": 6093,
+    "nationalFirstCountVotes": {
+      "labour": 158444,
+      "nationalist": 136723,
+      "momentum": 4700,
+      "adpd": 3996,
+      "ahwa_maltin": 1845,
+      "imperium_europa": 167,
+      "independent": 161
+    },
+    "sources": [
+      "Electoral Commission of Malta, General Election 2026 - registered voters and turnout by district (press release, 31 May 2026)",
+      "Electoral Commission of Malta, General Election 2026 - result of the first count votes (press release, 31 May 2026)",
+      "Electoral Commission of Malta, General Election 2026 - additional seats (press release, 16 June 2026)",
+      "Electoral Commission of Malta, Electoral Divisions (boundaries last amended by Government Gazette notice, 22 July 2025)"
+    ]
+  },
+  "notes": "Official 2026 registered voters and first-count district votes. Local council shapeName values match geoBoundaries MLT ADM1 (2022, d-maps.com, Public Domain). Electoral divisions split five local councils at street level: Birkirkara (D1/D8), Fgura (D2/D4), Marsaskala (D2/D3), Naxxar (D8/D10) and Pietà (D1/D9). For the administrative map each is assigned whole to one division (majority locality assignment): Birkirkara -> D8, Fgura -> D4, Marsaskala -> D3, Naxxar -> D8, Pietà -> D9.",
+  "divisions": [
+    {
+      "number": 1,
+      "id": "district-1",
+      "name": "District 1",
+      "electorate": 26834,
+      "votes": { "labour": 12734, "nationalist": 9674, "adpd": 203, "momentum": 194, "ahwa_maltin": 148, "imperium_europa": 105, "independent": 0 },
+      "localCouncils": ["Valletta", "Floriana", "Ħamrun", "Marsa", "Santa Venera"]
+    },
+    {
+      "number": 2,
+      "id": "district-2",
+      "name": "District 2",
+      "electorate": 27347,
+      "votes": { "labour": 16025, "nationalist": 7092, "adpd": 317, "momentum": 224, "ahwa_maltin": 208, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Birgu", "Isla", "Bormla", "Żabbar", "Kalkara", "Xgħajra"]
+    },
+    {
+      "number": 3,
+      "id": "district-3",
+      "name": "District 3",
+      "electorate": 27903,
+      "votes": { "labour": 15843, "nationalist": 7410, "adpd": 258, "momentum": 440, "ahwa_maltin": 143, "imperium_europa": 0, "independent": 77 },
+      "localCouncils": ["Żejtun", "Għaxaq", "Marsaskala", "Marsaxlokk"]
+    },
+    {
+      "number": 4,
+      "id": "district-4",
+      "name": "District 4",
+      "electorate": 26438,
+      "votes": { "labour": 14810, "nationalist": 7482, "adpd": 260, "momentum": 276, "ahwa_maltin": 174, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Fgura", "Gudja", "Paola", "Saint Lucia's", "Tarxien"]
+    },
+    {
+      "number": 5,
+      "id": "district-5",
+      "name": "District 5",
+      "electorate": 27353,
+      "votes": { "labour": 14570, "nationalist": 8481, "adpd": 336, "momentum": 318, "ahwa_maltin": 204, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Birżebbuġa", "Mqabba", "Kirkop", "Qrendi", "Safi", "Żurrieq"]
+    },
+    {
+      "number": 6,
+      "id": "district-6",
+      "name": "District 6",
+      "electorate": 26779,
+      "votes": { "labour": 13320, "nationalist": 9478, "adpd": 455, "momentum": 100, "ahwa_maltin": 126, "imperium_europa": 0, "independent": 56 },
+      "localCouncils": ["Qormi", "Siġġiewi", "Luqa"]
+    },
+    {
+      "number": 7,
+      "id": "district-7",
+      "name": "District 7",
+      "electorate": 26511,
+      "votes": { "labour": 12395, "nationalist": 10128, "adpd": 339, "momentum": 258, "ahwa_maltin": 124, "imperium_europa": 0, "independent": 28 },
+      "localCouncils": ["Mdina", "Żebbuġ Malta", "Dingli", "Mtarfa", "Rabat Malta"]
+    },
+    {
+      "number": 8,
+      "id": "district-8",
+      "name": "District 8",
+      "electorate": 27882,
+      "votes": { "labour": 10179, "nationalist": 13022, "adpd": 415, "momentum": 409, "ahwa_maltin": 139, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Balzan", "Birkirkara", "Iklin", "Lija", "Naxxar"]
+    },
+    {
+      "number": 9,
+      "id": "district-9",
+      "name": "District 9",
+      "electorate": 27264,
+      "votes": { "labour": 9039, "nationalist": 12829, "adpd": 157, "momentum": 722, "ahwa_maltin": 73, "imperium_europa": 62, "independent": 0 },
+      "localCouncils": ["Għargħur", "Msida", "Pietà", "Saint John", "Swieqi", "Ta' Xbiex"]
+    },
+    {
+      "number": 10,
+      "id": "district-10",
+      "name": "District 10",
+      "electorate": 27658,
+      "votes": { "labour": 7701, "nationalist": 13633, "adpd": 146, "momentum": 820, "ahwa_maltin": 104, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Gżira", "Pembroke", "Saint Julian's", "Sliema"]
+    },
+    {
+      "number": 11,
+      "id": "district-11",
+      "name": "District 11",
+      "electorate": 26687,
+      "votes": { "labour": 9236, "nationalist": 12728, "adpd": 330, "momentum": 539, "ahwa_maltin": 127, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Attard", "Mosta"]
+    },
+    {
+      "number": 12,
+      "id": "district-12",
+      "name": "District 12",
+      "electorate": 26334,
+      "votes": { "labour": 8983, "nationalist": 11013, "adpd": 593, "momentum": 201, "ahwa_maltin": 139, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Mġarr", "Mellieħa", "Saint Paul's Bay"]
+    },
+    {
+      "number": 13,
+      "id": "district-13",
+      "name": "District 13",
+      "electorate": 31842,
+      "votes": { "labour": 13609, "nationalist": 13753, "adpd": 187, "momentum": 199, "ahwa_maltin": 136, "imperium_europa": 0, "independent": 0 },
+      "localCouncils": ["Rabat Gozo", "Fontana", "Ghajnsielem", "Gharb", "Ghasri", "Kerċem", "Munxar", "Nadur", "Qala", "Saint Lawerence", "Sannat", "Xagħra", "Xewkija", "Żebbuġ Gozo"]
+    }
+  ]
+}
