@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { getCountryDistricts } from '@/lib/districts';
-import { presidentialMapUnitKey, presidentialMapUnitLabel } from '@/lib/presidentialElection';
+import {
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialSpreadInfo,
+} from '@/lib/presidentialElection';
 import type { PresidentialRegionBreakdown, PresidentialResultRow } from '@/types/game';
 
 interface PresidentialRegionalProjectionProps {
@@ -33,6 +37,7 @@ export default function PresidentialRegionalProjection({
 
   const unitWord = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
+  const spreadInfo = presidentialSpreadInfo(config);
   const selectedRows = selectedRegion
     ? rows
         .map(row => ({
@@ -60,7 +65,9 @@ export default function PresidentialRegionalProjection({
         </h3>
         <p className="desk-stage-regions-sub">
           Projected from each {unitWord.one}&rsquo;s local voter-bloc mix on this poll.
-          The national popular vote still elects the President.
+          {spreadInfo
+            ? ` A ticket needs ${spreadInfo.conditionText} to win in round one; otherwise the top two advance to a runoff.`
+            : ' The national popular vote still elects the President.'}
         </p>
       </div>
 

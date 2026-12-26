@@ -52,6 +52,32 @@ import {
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { buildAtlasModel, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
+import {
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSpreadInfo,
+  presidentialSpreadStatus,
+  presidentialSystemForCountry,
+  projectPresidentialRegions,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -592,12 +618,333 @@ for (const step of plan.steps) {
     \`reveal step \${step.id} should award \${seatById.get(step.id)} seats, found \${step.seatsCount}\`);
 }
 
+// Presidential election mode: real Indonesian first-round rule — more than 50%
+// nationally and at least 20% in more than half of the 38 provinces (20+).
+assert(config.presidentialUnit === 'region', 'Indonesia presidential unit should be region');
+assert(config.presidentialUnitLabels?.one === 'province' && config.presidentialUnitLabels?.many === 'provinces',
+  'Indonesia presidential unit labels should be province/provinces');
+assert(JSON.stringify(config.presidentialSpread) === JSON.stringify({ thresholdPercent: 20, minRegions: 20 }),
+  'Indonesia presidential spread rule should be thresholdPercent 20, minRegions 20');
+assert(supportsPresidentialCampaign('INDONESIA'), 'Indonesia should support presidential campaigns');
+assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia presidential system should be two-round');
+const spreadInfo = presidentialSpreadInfo(config);
+assert(spreadInfo && spreadInfo.thresholdPercent === 20 && spreadInfo.minRegions === 20 && spreadInfo.totalRegions === 38,
+  'Indonesia spread info should expose 20% in 20 of 38 provinces');
+const indonesiaSummary = presidentialCampaignSummary('INDONESIA');
+assert(/Two-round/.test(indonesiaSummary) && />50%/.test(indonesiaSummary)
+  && /20%/.test(indonesiaSummary) && /20\\+ provinces/.test(indonesiaSummary),
+  'Indonesia campaign summary should mention >50% and 20% in 20+ provinces, got ' + indonesiaSummary);
+const indonesiaCard = presidentialCampaignCardDescription('INDONESIA');
+assert(/more than 50%/.test(indonesiaCard) && /20%/.test(indonesiaCard)
+  && /20 of 38 provinces/.test(indonesiaCard) && /more than half/.test(indonesiaCard)
+  && /runoff/.test(indonesiaCard),
+  'Indonesia campaign card should explain both first-round conditions, got ' + indonesiaCard);
+const indonesiaExplainer = presidentialCampaignExplainer('INDONESIA');
+assert(/more than 50%/.test(indonesiaExplainer) && /20%/.test(indonesiaExplainer)
+  && /20 of 38 provinces/.test(indonesiaExplainer) && /runoff/.test(indonesiaExplainer)
+  && /running mate/.test(indonesiaExplainer),
+  'Indonesia explainer should mention spread rule and ticket abstraction, got ' + indonesiaExplainer);
+const indonesiaCandidateExplainer = presidentialCandidateExplainer('INDONESIA');
+assert(/more than 50%/.test(indonesiaCandidateExplainer) && /20%/.test(indonesiaCandidateExplainer)
+  && /20 of 38 provinces/.test(indonesiaCandidateExplainer) && /runoff/.test(indonesiaCandidateExplainer),
+  'Indonesia candidate explainer should mention the spread rule');
+assert(presidentialCampaignSummary('FRANCE') === 'Two-round national vote',
+  'France presidential summary should remain generic without a spread rule');
+assert(!/provinces/.test(presidentialCampaignExplainer('FRANCE')),
+  'France presidential explainer should not mention provinces');
+
+// Real Indonesia presidential projection: 38 provinces over the 84 dapil polygons.
+const presPartyNames = ['PDI-P', 'Golkar', 'Gerindra'];
+const presRows = [
+  { candidateId: 1, party: presPartyNames[0], leader: 'Leader A', colour: '#112233', isPlayer: true, votes: 4200, percentage: 42 },
+  { candidateId: 2, party: presPartyNames[1], leader: 'Leader B', colour: '#445566', isPlayer: false, votes: 3500, percentage: 35 },
+  { candidateId: 3, party: presPartyNames[2], leader: 'Leader C', colour: '#778899', isPlayer: false, votes: 2300, percentage: 23 },
+];
+const blocOrder = (countries.INDONESIA.blocs ?? []).map(bloc => bloc.id);
+const presBlocPercentages = {
+  [blocOrder[0]]: { 0: 68, 1: 17, 2: 15 },
+  [blocOrder[1]]: { 0: 25, 1: 50, 2: 25 },
+  [blocOrder[2]]: { 0: 10, 1: 20, 2: 70 },
+  [blocOrder[3]]: { 0: 20, 1: 65, 2: 15 },
+  [blocOrder[4]]: { 0: 75, 1: 15, 2: 10 },
+};
+const presBlocStats = (countries.INDONESIA.blocs ?? []).map(bloc => ({
+  blocId: bloc.id,
+  blocName: bloc.id,
+  week: 1,
+  weight: bloc.weight,
+  size: 1000,
+  percentages: Object.fromEntries(presPartyNames.map((party, index) => [party, presBlocPercentages[bloc.id][index]])),
+  leadingParty: presPartyNames[0],
+  leadingPercentage: 52,
+  turnout: 0.9,
+  expectedVoters: 1000,
+  actualVoters: 900,
+  electorate: 1000,
+}));
+const indonesiaProjection = projectPresidentialRegions('INDONESIA', presBlocStats, presRows);
+assert(indonesiaProjection, 'Indonesia presidential projection should resolve over 38 provinces');
+const indonesiaProjectionRegions = Object.keys(indonesiaProjection.leaders);
+assert(indonesiaProjectionRegions.length === 38,
+  'Indonesia presidential projection should have 38 provinces, found ' + indonesiaProjectionRegions.length);
+const indonesiaRegionWeights = presidentialRegionWeights('INDONESIA');
+assert(indonesiaRegionWeights && Object.keys(indonesiaRegionWeights).length === 38,
+  'Indonesia presidential weights should cover 38 provinces');
+const indonesiaWeightSum = Object.values(indonesiaRegionWeights).reduce((sum, value) => sum + value, 0);
+assert(Math.abs(indonesiaWeightSum - 1) < 1e-9, 'Indonesia presidential weights should sum to 1, got ' + indonesiaWeightSum);
+const indonesiaLeaderIds = new Set(Object.values(indonesiaProjection.leaders));
+assert(indonesiaLeaderIds.size > 1, 'Indonesia presidential projection should vary by province');
+for (const region of indonesiaProjectionRegions) {
+  const shares = indonesiaProjection.shares[region];
+  assert(shares, 'missing province shares for ' + region);
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    region + ' has an invalid projected share');
+  const sum = values.reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01, region + ' shares should sum to 100, got ' + sum);
+  let bestId = presRows[0].candidateId;
+  let bestValue = -Infinity;
+  for (const row of presRows) {
+    const value = shares[String(row.candidateId)] ?? 0;
+    if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+      bestValue = value;
+      bestId = row.candidateId;
+    }
+  }
+  assert(indonesiaProjection.leaders[region] === bestId, region + ' leader should match top share');
+}
+for (const row of presRows) {
+  let aggregated = 0;
+  for (const region of indonesiaProjectionRegions) {
+    aggregated += indonesiaRegionWeights[region] * (indonesiaProjection.shares[region]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'Indonesia weighted province shares for ' + row.party + ' should match national result, got ' + aggregated);
+}
+const indonesiaMapUnits = presidentialMapUnits(config, indonesiaProjection);
+assert(indonesiaMapUnits.length === 38,
+  'Indonesia presidential map units should be 38 provinces, found ' + indonesiaMapUnits.length);
+assert(indonesiaMapUnits.every(unit => indonesiaProjection.leaders[unit.key] !== undefined),
+  'each Indonesia map unit should map to a province leader');
+assert(indonesiaMapUnits.every((unit, index) => index === 0 || indonesiaMapUnits[index - 1].name.localeCompare(unit.name) <= 0),
+  'Indonesia map units should be sorted by name');
+const mappedProvinceKeys = new Set();
+for (const district of config.districts) {
+  const key = presidentialMapUnitKey(district, indonesiaProjection, config);
+  assert(key && indonesiaProjection.leaders[key] !== undefined,
+    district.id + ' should map to a presidential province');
+  assert(presidentialMapUnitLabel(config, key) === district.region,
+    district.id + ' map label should match its province');
+  mappedProvinceKeys.add(key);
+}
+assert(mappedProvinceKeys.size === 38, 'all 38 provinces should be represented across the 84 dapil paths');
+assert(config.districts.length === 84, 'Indonesia presidential map should still draw all 84 dapil polygons');
+const indonesiaPresidentialPlan = buildPresidentialRevealPlan(config, indonesiaProjection);
+assert(indonesiaPresidentialPlan, 'Indonesia presidential reveal plan should build');
+assert(indonesiaPresidentialPlan.steps.length === 38,
+  'Indonesia presidential reveal plan should have 38 steps, found ' + indonesiaPresidentialPlan.steps.length);
+assert(new Set(indonesiaPresidentialPlan.regionOrder).size === 38,
+  'Indonesia presidential reveal plan should declare each province once');
+assert(indonesiaPresidentialPlan.totalMs > 0, 'Indonesia presidential reveal plan should have a duration');
+const indonesiaProjectedSpread = presidentialSpreadStatus(indonesiaProjection, 1, config.presidentialSpread);
+assert(indonesiaProjectedSpread.totalRegions === 38, 'projected spread status should count 38 provinces');
+assert(presidentialSpreadStatus(undefined, 1, config.presidentialSpread).met === false,
+  'missing regional breakdown should fail the spread rule closed');
+
+// Deterministic synthetic 38-province fixtures for spread boundaries and runoffs.
+const fixturePartyA = presPartyNames[0];
+const fixturePartyB = presPartyNames[1];
+const fixtureCandidates = [
+  { ...createCandidate(1, 'Leader A', fixturePartyA, 30, -20, 15, 5, 0, -10, -5, '#112233'), is_player: true },
+  { ...createCandidate(2, 'Leader B', fixturePartyB, -20, 15, -10, -5, 0, 10, 5, '#445566') },
+];
+const fixtureCountryData = {
+  vals,
+  pop: 120,
+  scale: 1,
+  hos: 'President',
+  headOfGovernmentTitle: 'President',
+  blocs: [],
+};
+resetEngineState();
+const fixtureVotingData = generateVotingData(fixtureCountryData);
+
+function buildSpreadFixture(sharesA, rule = { thresholdPercent: 20, minRegions: 20 }) {
+  assert(sharesA.length === 38, 'spread fixture should define 38 provinces');
+  const districts = [];
+  const blocStats = [];
+  let sumA = 0;
+  for (let index = 0; index < sharesA.length; index += 1) {
+    const shareA = sharesA[index];
+    assert(shareA >= 0 && shareA <= 100, 'spread fixture share must be 0..100');
+    const region = 'Test Province ' + String(index + 1).padStart(2, '0');
+    const blocId = 'test_bloc_' + index;
+    districts.push({
+      id: 'test-district-' + index,
+      name: 'Test District ' + (index + 1),
+      nation: 'Indonesia',
+      region,
+      weight: 1,
+      blocs: { [blocId]: 1 },
+      path: 'M0 0Z',
+      label: [0, 0],
+    });
+    blocStats.push({
+      blocId,
+      blocName: blocId,
+      week: 1,
+      weight: 1 / sharesA.length,
+      size: 100,
+      percentages: { [fixturePartyA]: shareA, [fixturePartyB]: 100 - shareA },
+      leadingParty: fixturePartyA,
+      leadingPercentage: shareA,
+      turnout: 0.9,
+      expectedVoters: 100,
+      actualVoters: 90,
+      electorate: 100,
+    });
+    sumA += shareA;
+  }
+  const avgA = sumA / sharesA.length;
+  const results = fixtureCandidates.map((candidate, index) => ({
+    candidate,
+    votes: Math.round((index === 0 ? avgA : 100 - avgA) * 1000),
+    percentage: index === 0 ? avgA : 100 - avgA,
+  }));
+  return {
+    config: {
+      mapKind: 'synthetic',
+      presidentialUnit: 'region',
+      presidentialUnitLabels: { one: 'province', many: 'provinces' },
+      presidentialSpread: rule,
+      districts,
+      groups: [],
+    },
+    blocStats,
+    results,
+    avgA,
+  };
+}
+
+function finalizeSpreadFixture(fixture, pollNumber = 10) {
+  return finalizePresidentialElection({
+    country: 'INDONESIA',
+    results: fixture.results,
+    blocStats: fixture.blocStats,
+    votingData: fixtureVotingData,
+    countryData: fixtureCountryData,
+    candidates: fixtureCandidates,
+    pollNumber,
+    districtConfig: fixture.config,
+  });
+}
+
+// Exact national 50% (not >50): all provinces clear 20% spread, but majority fails.
+const sharesExact50 = new Array(38).fill(50);
+const fixtureExact50 = buildSpreadFixture(sharesExact50);
+assert(Math.abs(fixtureExact50.avgA - 50) < 1e-9, 'exact 50 fixture must be exactly 50%');
+const resultExact50 = finalizeSpreadFixture(fixtureExact50);
+assert(resultExact50, 'exact 50 presidential fixture should finalize');
+assert(resultExact50.runoff === true, 'exactly 50% national vote must not win in round one');
+assert(resultExact50.firstRound.results[0].percentage === 50,
+  'exact 50 fixture should preserve a 50% first-round result, got ' + resultExact50.firstRound.results[0].percentage);
+assert(resultExact50.secondRound, 'exact 50 fixture should proceed to a runoff');
+const statusExact50 = presidentialSpreadStatus(resultExact50.firstRound.regions, 1, config.presidentialSpread);
+assert(statusExact50.met === true && statusExact50.qualifyingRegions === 38,
+  'exact 50 fixture should still satisfy the 20% spread in all 38 provinces');
+
+// Exact 20% provincial boundary is inclusive: 19 provinces at 100%, one at exactly
+// 20%, and 18 below 20% => 20 qualifying provinces, 51% national => first-round win.
+const sharesTwenty = [...new Array(19).fill(100), 20, ...new Array(18).fill(1)];
+const fixtureTwenty = buildSpreadFixture(sharesTwenty);
+assert(Math.abs(fixtureTwenty.avgA - 51) < 1e-9, '20-province fixture must average 51%, got ' + fixtureTwenty.avgA);
+const resultTwenty = finalizeSpreadFixture(fixtureTwenty);
+assert(resultTwenty, '20-province spread fixture should finalize');
+assert(resultTwenty.runoff === false, 'national majority plus 20 qualifying provinces should win round one');
+assert(resultTwenty.winnerId === 1, 'the national leader should win the 20-province fixture');
+assert(Object.keys(resultTwenty.firstRound.regions.leaders).length === 38,
+  'no-runoff fixture should retain 38 province regions');
+const statusTwenty = presidentialSpreadStatus(resultTwenty.firstRound.regions, 1, config.presidentialSpread);
+assert(statusTwenty.qualifyingRegions === 20 && statusTwenty.met === true,
+  'exact 20% province must be included: expected 20 qualifying provinces, got ' + statusTwenty.qualifyingRegions);
+const boundaryShare = resultTwenty.firstRound.regions.shares['Test Province 20']?.['1'];
+assert(typeof boundaryShare === 'number' && Math.abs(boundaryShare - 20) < 1e-6,
+  'Test Province 20 should project exactly 20% for the leader, got ' + boundaryShare);
+
+// 19 qualifying provinces (19 at 100%, 19 just below 20%) with >50% nationally =>
+// national majority passes but spread fails, so the top two go to a runoff.
+const sharesNineteen = [...new Array(19).fill(100), ...new Array(19).fill(19.99)];
+const fixtureNineteen = buildSpreadFixture(sharesNineteen);
+assert(fixtureNineteen.avgA > 50,
+  '19-province fixture should have a national majority, got ' + fixtureNineteen.avgA);
+const resultNineteen = finalizeSpreadFixture(fixtureNineteen);
+assert(resultNineteen, '19-province spread fixture should finalize');
+assert(resultNineteen.runoff === true,
+  '19 qualifying provinces must fail the spread rule and trigger a runoff despite >50% national');
+assert(resultNineteen.firstRound.results[0].percentage > 50,
+  '19-province fixture should retain a >50% first-round leader');
+const statusNineteen = presidentialSpreadStatus(resultNineteen.firstRound.regions, 1, config.presidentialSpread);
+assert(statusNineteen.qualifyingRegions === 19 && statusNineteen.met === false,
+  '19 qualifying provinces should fail spread: got ' + JSON.stringify(statusNineteen));
+assert(resultNineteen.secondRound && resultNineteen.secondRound.results.length === 2,
+  '19-province fixture should record a two-candidate runoff');
+assert(resultNineteen.finalistIds?.length === 2 && resultNineteen.finalistIds[0] === 1
+  && resultNineteen.finalistIds[1] === 2, 'top two should advance to the runoff');
+
+// Save normalization: presidential saves force national-pr, clear district data,
+// and preserve 38-province regional breakdowns for both no-runoff and runoff results.
+const presSaveBase = structuredClone(rawSave);
+presSaveBase.country = 'INDONESIA';
+presSaveBase.campaignType = 'presidential';
+presSaveBase.electoralSystem = { mode: 'district-pr' };
+presSaveBase.districtResults = official;
+presSaveBase.presidential = resultTwenty;
+const normalizedNoRunoff = normalizeGameState(presSaveBase);
+assert(normalizedNoRunoff, 'Indonesia no-runoff presidential save should normalize');
+assert(normalizedNoRunoff.campaignType === 'presidential', 'Indonesia presidential campaign type should survive save');
+assert(normalizedNoRunoff.electoralSystem?.mode === 'national-pr',
+  'Indonesia presidential save must force national-pr');
+assert(normalizedNoRunoff.districtResults === undefined,
+  'Indonesia presidential save must clear district results');
+assert(normalizedNoRunoff.presidential?.system === 'two-round',
+  'Indonesia presidential save should retain the two-round system');
+assert(normalizedNoRunoff.presidential?.runoff === false && normalizedNoRunoff.presidential?.secondRound === undefined,
+  'Indonesia no-runoff presidential save should preserve runoff=false');
+assert(Object.keys(normalizedNoRunoff.presidential?.firstRound.regions?.leaders ?? {}).length === 38,
+  'Indonesia no-runoff save should preserve 38 first-round provinces');
+assert(normalizedNoRunoff.presidential?.firstRound.results[0].percentage === 51,
+  'Indonesia no-runoff save should preserve the 51% national result');
+
+const runoffSave = structuredClone(presSaveBase);
+const runoffResult = structuredClone(resultNineteen);
+assert(runoffResult.secondRound, 'runoff fixture should have a second round');
+if (!runoffResult.secondRound.regions) {
+  runoffResult.secondRound.regions = structuredClone(resultNineteen.firstRound.regions);
+}
+runoffSave.presidential = runoffResult;
+const normalizedRunoff = normalizeGameState(runoffSave);
+assert(normalizedRunoff, 'Indonesia runoff presidential save should normalize');
+assert(normalizedRunoff.presidential?.runoff === true && !!normalizedRunoff.presidential.secondRound,
+  'Indonesia runoff save should preserve the second round');
+assert(normalizedRunoff.presidential?.finalistIds?.length === 2
+  && normalizedRunoff.presidential.finalistIds[0] === 1 && normalizedRunoff.presidential.finalistIds[1] === 2,
+  'Indonesia runoff save should preserve finalist IDs');
+assert(Object.keys(normalizedRunoff.presidential?.firstRound.regions?.leaders ?? {}).length === 38,
+  'Indonesia runoff save should preserve 38 first-round provinces');
+assert(Object.keys(normalizedRunoff.presidential?.secondRound?.regions?.leaders ?? {}).length === 38,
+  'Indonesia runoff save should preserve 38 second-round provinces');
+assert(presidentialRevealKey({ country: 'INDONESIA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 }, resultTwenty)
+  !== presidentialRevealKey({ country: 'INDONESIA', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 }, runoffResult),
+  'Indonesia presidential reveal keys should distinguish no-runoff and runoff results');
+
 console.log('Indonesia district verification');
 console.log(\`  \${config.districts.length} dapil · \${model.regions.length} provinces · \${totalSeats} seats · Sainte-Laguë · 4% national threshold\`);
 console.log('  2024 official result: PDI-P 110 · Golkar 102 · Gerindra 86 · NasDem 69 · PKB 68 · PKS 53 · PAN 48 · Demokrat 44');
 console.log(\`  Threshold fixture: exact 4% included (even at 3% locally) · 3.99995% excluded in all dapil · zero-vote guard passed\`);
 console.log('  Atlas: 84 dapil / 38 provinces / 580 seats / 291 majority · reveal plan 84 waves summing to 580');
-console.log('Assertions passed: geometry, blocs, apportionment, threshold, Sainte-Laguë reference, Atlas, reveal, save round-trip.');
+console.log('  Presidential: 38 provinces over 84 dapil paths · reveal 38 steps · >50% and ≥20% in 20+ provinces rule');
+console.log('  Presidential fixtures: exact 50% runoff · exact 20% included · 20 wins vs 19 runoff · save round-trip');
+console.log('Assertions passed: geometry, blocs, apportionment, threshold, Sainte-Laguë reference, Atlas, reveal, presidential, save round-trip.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'indonesia-districts-'));

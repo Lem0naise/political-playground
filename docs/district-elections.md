@@ -16,7 +16,7 @@ Thirteen countries have bundled district maps in [districts.json](../src/data/di
 - **Poland:** **Sejm proportional (D’Hondt)** (`district-pr`): 460 seats across 41 okręgi with nationwide 5% party / 8% coalition thresholds.
 - **Israel:** **Knesset national list PR** (`district-pr`): 120 seats from one nationwide D’Hondt group with a 3.25% threshold; the 15-district map is retained only as a regional breakdown.
 - **Singapore:** **SMC & GRC block vote** (`district-block`): official GE2025 map with 15 Single Member Constituencies + 18 Group Representation Constituencies (eight 4-member, ten 5-member) = 97 seats; each division's winning party takes all its seats.
-- **Indonesia:** **People’s Representative Council (DPR)** (`district-pr`): 580 seats across 84 multi-member dapil in 38 provinces (3–10 seats each), Sainte-Laguë per dapil with a 4% national party threshold applied before allocation (votes not transferred); 2024 PKPU 6/2023 apportionment; 84 dapil are unions of 514 BIG kabupaten/kota polygons (`mapKind: admin`); open-list candidate ranking is not modelled.
+- **Indonesia:** **People’s Representative Council (DPR)** (`district-pr`): 580 seats across 84 multi-member dapil in 38 provinces (3–10 seats each), Sainte-Laguë per dapil with a 4% national party threshold applied before allocation (votes not transferred); 2024 PKPU 6/2023 apportionment; 84 dapil are unions of 514 BIG kabupaten/kota polygons (`mapKind: admin`); open-list candidate ranking is not modelled; plus a separate **Presidential election** campaign type using the same 84 dapil polygons grouped into 38 provinces (two-round: >50% nationally and ≥20% in at least 20 of 38 provinces, else top-two runoff).
 
 ## Data model
 
@@ -31,7 +31,8 @@ Thirteen countries have bundled district maps in [districts.json](../src/data/di
   - Japan uses 11 PR block groups (D’Hondt) alongside 289 FPTP districts in `parallel-mixed`.
   - Germany uses 16 Land groups whose `seats` are Wahlkreis-count metadata, with chamber rules in `mixedMember: { totalSeats, thresholdPercent, thresholdConstituencyWins, regionalLists }`.
   - Singapore's block-vote divisions carry one dormant metadata group per division because the schema requires group coverage; block mode produces no PR group results and offers no `district-pr`.
-- Optional `modes`: when omitted, setup offers `national-pr`, `district-fptp` and `district-pr`; country entries override this (for example Germany/USA/France presidential options, Italy/Spain/Poland/Israel/Indonesia offer `district-pr`, Singapore offers `district-block`, Japan offers `parallel-mixed`).
+- Optional `modes`: when omitted, setup offers `national-pr`, `district-fptp` and `district-pr`; country entries override this (for example Germany/USA/France/Indonesia presidential options, Italy/Spain/Poland/Israel/Indonesia offer `district-pr`, Singapore offers `district-block`, Japan offers `parallel-mixed`).
+- Optional presidential fields: `presidentialUnit` (`region`, `district` or `nation`), `presidentialUnitLabels: { one, many }` and `presidentialSpread: { thresholdPercent, minRegions }` for two-round first-round qualifying rules. Indonesia uses `presidentialUnit: "region"`, labels `province/provinces` and spread `{ thresholdPercent: 20, minRegions: 20 }` (counted on 38 provinces, inclusive share test).
 - Optional `modeInfo`: per-mode labels, descriptions and summaries (`electionModeLabel`, `electionModeDescription`, `modeSummary`, `isNationalListMode`).
 
 ## Modes and allocation

@@ -235,11 +235,15 @@ def build_entry() -> dict:
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
         'thresholds': {'party': 4},
+        'presidentialUnit': 'region',
+        'presidentialUnitLabels': {'one': 'province', 'many': 'provinces'},
+        'presidentialSpread': {'thresholdPercent': 20, 'minRegions': 20},
         'source': {
             'source': (
                 'BIG BATAS_KABKOTA_AR 2026 administrative boundaries via dmxsan/indonesia-admin-boundaries; '
                 'KPU PKPU 6/2023 Lampiran I (84 dapil, 580 seats, 38 provinces); KPU 2024 DPR results via '
-                'BIG DATA PEMILU (bedahdapil.com); UU 7/2017 arts. 414-415 and MK Decision 116/PUU-XXI/2023'
+                'BIG DATA PEMILU (bedahdapil.com); UU 7/2017 arts. 414-416 and MK Decisions 116/PUU-XXI/2023, '
+                '39/PUU-XVII/2019 and 62/PUU-XXII/2024; 1945 Constitution art. 6A(3)-(4)'
             ),
             'url': 'https://github.com/dmxsan/indonesia-admin-boundaries',
             'license': (
@@ -254,7 +258,12 @@ def build_entry() -> dict:
                 '(votes not transferred). Local bloc profiles renormalise 2024 dapil party votes mapped by a '
                 'documented party-to-bloc heuristic (not survey data), and weights are 2024 valid votes. '
                 'Open-list candidate-level ranking is not modelled: only party/list votes decide seats. '
-                'DKI Jakarta II includes 129 overseas polling posts that have no polygon but remain in its votes.'
+                'DKI Jakarta II includes 129 overseas polling posts that have no polygon but remain in its votes. '
+                'Presidential mode projects the 84 dapil polygons into 38 provinces (presidentialUnit region): '
+                'a ticket wins in round one only with more than 50% of the national vote and at least 20% in '
+                'at least 20 of 38 provinces (UU 7/2017 art. 416; 1945 Constitution art. 6A(3)-(4)); otherwise '
+                'the top two advance to a runoff. Party leaders stand as presidential tickets without a modelled '
+                'vice-presidential running mate or presidential nomination threshold.'
             ),
         },
         'modeInfo': {

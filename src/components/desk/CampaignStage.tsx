@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { electionModeLabel } from '@/lib/districts';
+import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
@@ -11,9 +11,14 @@ import {
   type AtlasModel,
 } from '@/lib/resultsAtlas';
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
-import { projectPresidentialRegions, toPresidentialResultRows } from '@/lib/presidentialElection';
+import {
+  presidentialSpreadInfo,
+  presidentialSpreadStatus,
+  presidentialSystemForCountry,
+  projectPresidentialRegions,
+  toPresidentialResultRows,
+} from '@/lib/presidentialElection';
 import type { GameState } from '@/types/game';
-import { presidentialSystemForCountry } from '@/lib/presidentialElection';
 import AtlasSeatBar from '../atlas/AtlasSeatBar';
 import AtlasMapStage from '../atlas/AtlasMapStage';
 import { AggregateDetailBody, DistrictDetailBody } from '../atlas/AtlasDetailPanel';
@@ -515,8 +520,9 @@ function PresidentialStage({
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
   const plural = presidentialSystemForCountry(state.country) === 'plurality';
+  const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
+  const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
   const playerDelta = formatDelta(playerResult?.change);
-  const leaderWinsOutright = !!leader && leader.percentage > 50;
   const barAria = rankedResults
     .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
     .join(', ');
@@ -525,6 +531,11 @@ function PresidentialStage({
     const breakdown = projectPresidentialRegions(state.country, state.blocStats, rows);
     return breakdown ? { breakdown, rows } : null;
   }, [state.country, state.pollResults, state.blocStats]);
+  const leaderWinsOutright = !!leader && leader.percentage > 50 && (
+    !spreadInfo
+    || (!!regionalProjection
+      && presidentialSpreadStatus(regionalProjection.breakdown, leader.candidate.id, spreadInfo).met)
+  );
 
   return (
     <section
@@ -559,6 +570,8 @@ function PresidentialStage({
         <p className="atlas-majority">
           {plural ? (
             <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+          ) : spreadInfo ? (
+            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
           ) : (
             <><strong>More than 50%</strong> wins in round one, otherwise the top two advance to a runoff</>
           )}

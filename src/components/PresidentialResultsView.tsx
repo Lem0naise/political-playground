@@ -15,6 +15,7 @@ import {
   presidentialDeclaredShares,
   presidentialMapUnits,
   presidentialRegionWeights,
+  presidentialSpreadInfo,
   presidentialSystemForResult,
   presidentialSystemLabel,
   usElectoralCollegeSummary,
@@ -201,6 +202,8 @@ export default function PresidentialResultsView() {
         }
       : { one: 'region', many: 'regions', label: 'Region' };
   const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
+  const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
+  const declaredUnitWord = isElectoralCollege ? 'states' : config?.presidentialUnitLabels ? unitWord.many : 'regions';
   const revealKey = useMemo(
     () => (presidential ? presidentialRevealKey(state, presidential) : ''),
     [state, presidential],
@@ -293,9 +296,9 @@ export default function PresidentialResultsView() {
     setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
     if (plan) {
       if (currentRevealKey) markRevealSeen(currentRevealKey);
-      setRevealAnnouncement(`All ${plan.steps.length} ${isElectoralCollege ? 'states' : 'regions'} declared.`);
+      setRevealAnnouncement(`All ${plan.steps.length} ${declaredUnitWord} declared.`);
     }
-  }, [plan, currentRevealKey, isElectoralCollege]);
+  }, [plan, currentRevealKey, declaredUnitWord]);
   const finishRevealRef = useRef(finishReveal);
   finishRevealRef.current = finishReveal;
 
@@ -586,7 +589,13 @@ export default function PresidentialResultsView() {
             <span className="presidential-hero-monogram" aria-hidden="true">…</span>
             <div className="presidential-hero-text">
               <p className="presidential-hero-kicker">Declaration Night</p>
-              <h2>Declaring the {isElectoralCollege ? 'state results' : 'regional results'}…</h2>
+              <h2>
+                {isElectoralCollege
+                  ? 'Declaring the state results…'
+                  : config?.presidentialUnitLabels
+                    ? `Declaring the ${unitWord.many}…`
+                    : 'Declaring the regional results…'}
+              </h2>
               <p>
                 {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                 The result will be announced when every {unitWord.one} has reported.
@@ -764,7 +773,9 @@ export default function PresidentialResultsView() {
             )}
             {!isElectoralCollege && presidential.runoff && activeRound === 1 && presidential.secondRound && (
               <p className="presidential-card-note">
-                No candidate won more than 50% in round one. The top two advanced to the second round.
+                {spreadInfo
+                  ? `No ticket met both first-round conditions: ${spreadInfo.conditionText}. The top two advanced to the second round.`
+                  : 'No candidate won more than 50% in round one. The top two advanced to the second round.'}
               </p>
             )}
             {!isElectoralCollege && presidential.runoff && activeRound === 2 && (

@@ -1,6 +1,6 @@
 # Presidential elections
 
-A **Presidential election** is a standalone campaign type, separate from the parliamentary electoral systems (`national-pr`, `district-fptp`, `district-pr`, `district-block`, `parallel-mixed`, `mixed-member-pr`). France and the United States offer it; the setup screen shows a **What are you electing?** choice with *Parliamentary election* and *Presidential election*, using country-specific explanations and summaries.
+A **Presidential election** is a standalone campaign type, separate from the parliamentary electoral systems (`national-pr`, `district-fptp`, `district-pr`, `district-block`, `parallel-mixed`, `mixed-member-pr`). France, the United States and Indonesia offer it; the setup screen shows a **What are you electing?** choice with *Parliamentary election* and *Presidential election*, using country-specific explanations and summaries.
 
 ## France: two-round national vote
 
@@ -34,12 +34,40 @@ The USA uses the same 50-state map as **State proportional** and **Senate First 
 
 The general-election table sorts candidates by electoral votes, then national votes, then candidate ID; the contingent round sorts finalists by state delegations. The state map uses the existing north-up Alaska/Hawaii-inset geometry from `src/data/districts.json` (`presidentialMapUnitKey` resolves France regions and US state IDs against the same district paths).
 
+## Indonesia: two-round national vote with provincial spread
+
+1. **Setup:** choose Indonesia → **Presidential election** → choose a party. The party leader is the presidential candidate; the campaign length controls apply to the first-round campaign. Setup copy states the two first-round conditions: more than 50% of the national vote **and** at least 20% in more than half of the 38 provinces (at least 20 provinces).
+2. **Campaign:** the Campaign Desk shows the national first-round race (vote-share bar, 50% marker, first place, your candidate, estimated turnout, top-two runoff pairing on the poll) plus a live **Province projection** map/list covering all **38 provinces** over the existing **84 dapil polygons**. Province shares are projected from each province's local dapil voter-bloc mix and anchored to the national poll shares; the map groups all dapil paths belonging to each province under one province leader.
+3. **First round:** at the final poll, a ticket wins outright only if it has **more than 50% of the national vote** (strictly >50%; exactly 50% is not enough) **and at least 20% of the vote in more than half of the 38 provinces**. The provincial share test is inclusive (`>= 20%`, matching KPU Decision 503/2024's "lebih dari atau sama dengan 20%"); "more than half" of 38 provinces means more than 19, i.e. **at least 20 provinces**. If no ticket meets both conditions, the top two advance to a runoff.
+4. **Runoff:** as with France, contained second-round resolution uses the actual electorate's preferences between the two finalists via the same voting model; no separate second-round campaign week is played.
+5. **Results:** the results screen uses the shared two-round layout with **province** unit words (38 map units over 84 dapil paths, a 38-step Declaration Night reveal, and 38-selector/summary breakdown). First-round and runoff tabs behave like France: the first round reveals automatically; selecting **Second round** manually starts the runoff reveal. When a runoff occurs the first-round note states that no ticket met both the >50% national and 20%-province spread conditions. Save normalization preserves the 38-province breakdowns and runoff/no-runoff status.
+
+### Law and sources checked (26 December 2026)
+
+- **1945 Constitution art. 6A(3)–(4)** (Third/Fourth Amendment): the President/Vice-President pair is elected if it obtains more than 50% of the votes in the presidential election and at least 20% of the votes in each province spread over more than half the number of provinces in Indonesia; if no pair qualifies, the two pairs with the most votes contest a second round, won by the pair with the most votes.
+- **UU No. 7 of 2017 on General Elections (UU Pemilu) art. 416(1)–(2)** repeats the two-condition first-round rule and top-two runoff; art. 416(3)–(5) provides regional-spread tie-breaks for equal vote totals. **KPU Decision No. 503 of 2024** (*Tata Cara Penetapan Pasangan Calon Terpilih...*) sets out the counting table: national >50%, provincial status "ya" when a ticket's share is **≥20%**, and the required count of provinces with ≥20% is "more than 1/2" (its example computes `(4:2)+1 = 3` for four provinces; with 38 provinces, more than 19 = at least 20). <https://jdih.kpu.go.id/data/data_kepkpu/2024kpt503.pdf>; UU 7/2017 text <https://peraturan.bpk.go.id/Details/37644/uu-no-7-tahun-2017>.
+- **38 provinces:** the four new Papua provinces (Papua Selatan, Papua Tengah, Papua Pegunungan, Papua Barat Daya) were created in 2022 and appear in the 2024 election and the current 2026/2029 map; the same 38 provinces are used by the bundled DPR map (PKPU 6/2023) and the presidential projection. No successor election law was enacted as of 26 December 2026: the RUU Pemilu was still being drafted in December 2026 with article deliberation targeted for 2027, so the UU 7/2017 art. 416 rule and current 38-province count are implemented and documented as current law.
+- **Two-pair caveat:** MK Decision No. 39/PUU-XVII/2019 (30 September 2019, following MK 50/PUU-XII/2014) held art. 416(1) not applicable when only two candidate pairs contest the election. The game does not model that exception (see limitations).
+- **Nomination threshold:** the old art. 222 requirement of 20% of DPR seats or 25% of national valid votes to nominate a ticket was struck down by MK Decision No. 62/PUU-XXII/2024 (2 January 2025) with effect for 2029. The game does not model a presidential nomination threshold.
+
+### Spread rule configuration
+
+Indonesia sets `presidentialUnit: "region"`, `presidentialUnitLabels: { one: "province", many: "provinces" }` and `presidentialSpread: { thresholdPercent: 20, minRegions: 20 }` in `src/data/districts.json`. `presidentialSpread` is a generic optional `CountryDistricts` field validated by `scripts/validate-data.mjs`; `finalizePresidentialElection` enforces it for configured two-round countries after projecting first-round regions. Exact boundary tests in `scripts/verify-indonesia-districts.mjs` cover 50% national (strictly not enough), 20% provincial share (inclusive), 20 versus 19 qualifying provinces, and runoff fallback when either the national-majority or spread condition fails. When the field is absent (France, United States, other two-round countries) behaviour is unchanged.
+
+### Constraints and approximations
+
+- **Party leader as ticket:** the game has candidates/parties, not separate President/Vice-President tickets. Each party leader stands as the presidential candidate with no modelled running mate, pair nomination, or coalition-ticket mechanic; the 2024 roster is the existing three-party Indonesia roster. The old 20%/25% nomination threshold is not modelled (and was struck down for 2029).
+- **Dapil map vs province projection:** the 84 dapil polygons are the only bundled Indonesian map geometry; each dapil carries `region` = one of 38 provinces, so presidential mode groups the 84 paths into 38 province units rather than inventing province-only polygons. Province weights are sums of the 2024 dapil valid-vote weights; local province profiles derive from the documented partisan 2024 vote-to-bloc heuristic, not province polling.
+- **Overseas votes:** KPU Decision 503/2024 notes that valid votes from abroad are not counted in the art. 416 determination. The bundled map folds DKI Jakarta II's 129 overseas polling posts into that dapil's votes and thus into the national/province totals; this is not separately modelled.
+- **Two-pair exception and tie-breaks:** MK 39/PUU-XVII/2019's rule that art. 416(1) does not apply to a two-pair election is not modelled; every race with a spread config applies both conditions before a runoff. Art. 416(3)–(5)'s regional-spread ranking for exact vote ties is not modelled; existing deterministic sorting uses votes then candidate ID.
+- **No separate second-round campaign or parliamentary linkage:** like France, the runoff is simulated at the final result; presidential campaigns do not feed a parliamentary term and parliamentary government mechanics remain disabled.
+
 ## Key files
 
 | File | Responsibility |
 | --- | --- |
 | [`src/types/game.ts`](../src/types/game.ts) | `CampaignType`, `PresidentialSystem`, `PresidentialElectionState`, round/result/region/state snapshot types; optional `GameState.campaignType` and `GameState.presidential`. |
-| [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts) | `PRESIDENTIAL_COUNTRIES` (`FRANCE`, `USA`), `supportsPresidentialCampaign`, setup copy helpers, `projectPresidentialRegions`, `presidentialRegionWeights`, `projectElectoralCollegeStates`, `presidentialMapUnitKey`/`presidentialMapUnits`, and `finalizePresidentialElection` (France majority + runoff poll; US Electoral College + contingent election). |
+| [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts) | `PRESIDENTIAL_COUNTRIES` (`FRANCE`, `USA`, `INDONESIA`), `supportsPresidentialCampaign`, setup copy helpers, `projectPresidentialRegions`, `presidentialRegionWeights`, `presidentialSpreadInfo`/`presidentialSpreadStatus`, `projectElectoralCollegeStates`, `presidentialMapUnitKey`/`presidentialMapUnits`, and `finalizePresidentialElection` (France/Indonesia two-round majority + optional spread rule + runoff poll; US Electoral College + contingent election). |
 | [`src/lib/presidentialReveal.ts`](../src/lib/presidentialReveal.ts) | Declaration Night reveal plan and session fingerprint; resolves either region or state units from the district map. |
 | [`src/contexts/GameContext.tsx`](../src/contexts/GameContext.tsx) | `SET_CAMPAIGN_TYPE` setup action; presidential campaigns skip districts and parliamentary government formation/lifecycle mechanics. |
 | [`src/lib/reducerLogic.ts`](../src/lib/reducerLogic.ts) | Final-poll branch that stores `GameState.presidential` instead of a parliamentary result. |
@@ -53,7 +81,7 @@ The general-election table sorts candidates by electoral votes, then national vo
 
 `PresidentialSystem` supports three systems configured per country in `PRESIDENTIAL_SYSTEMS` (`src/lib/presidentialElection.ts`):
 
-- **`two-round`** — a candidate over 50% in round one wins; otherwise the top two advance to a simulated runoff (France, and candidates such as Poland, Brazil, Indonesia and Turkey).
+- **`two-round`** — a candidate over 50% in round one wins; otherwise the top two advance to a simulated runoff (France and Indonesia; candidates such as Poland, Brazil and Turkey use this default). A country can add `presidentialSpread: { thresholdPercent, minRegions }` to also require the winning candidate to meet the threshold in at least `minRegions` presidential units (inclusive share threshold; Indonesia uses 20% in 20 of 38 provinces).
 - **`electoral-college`** — the US 50-state Electoral College with a contingent election (USA).
 - **`plurality`** — a single nationwide round where the candidate with the most votes wins, with no runoff (for example Mexico, South Korea and Taiwan).
 
@@ -69,7 +97,7 @@ Optional `presidentialUnitLabels: { one, many }` supplies display words (e.g. `s
 
 ## Adding another country
 
-Add the country key to `PRESIDENTIAL_COUNTRIES` in [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts) and choose its system in `presidentialSystemForCountry`. A region map appears only if the country also has district geometry with `region` fields and bloc data; the USA path requires one district per state group (`district-pr`-style groups with seats) and uses the district ID as the map key. The campaign uses the existing country blocs and party roster, so no new data file is required.
+Add the country key to `PRESIDENTIAL_COUNTRIES` in [`src/lib/presidentialElection.ts`](../src/lib/presidentialElection.ts) and choose its system in `presidentialSystemForCountry`. A region map appears only if the country also has district geometry with `region` fields and bloc data; the USA path requires one district per state group (`district-pr`-style groups with seats) and uses the district ID as the map key. A two-round country can add `presidentialSpread: { thresholdPercent, minRegions }` to require a first-round regional vote spread (inclusive threshold; validated by `validate-data.mjs`) without changing France/USA defaults. The campaign uses the existing country blocs and party roster, so no new data file is required.
 
 ## Scopes and mixed rosters
 
@@ -79,7 +107,8 @@ Presidential campaigns are a single nationwide ballot and never use districts or
 
 - No separate second-round campaign, second-round events or second-round polling weeks; France's runoff and the US contingent election are resolved at the final result.
 - The US model uses statewide winner-take-all electoral votes and does not split Maine or Nebraska by congressional district, and DC's three electoral votes are excluded because DC is not on the 50-state map.
-- No vice-president/running mate, primary selection, endorsements UI, or coalition/cohabitation handling with the parliament.
+- No vice-president/running mate, primary selection, endorsements UI, or coalition/cohabitation handling with the parliament. Indonesia's party leader is treated as the presidential ticket without a separately modelled running mate, pair nomination or presidential nomination threshold.
 - Presidential campaigns are standalone: they do not feed a subsequent parliamentary term and do not chain into a second election.
 - Parliamentary government mechanics are disabled during a presidential campaign (no snap elections, party mergers/splits, or formation news); the weekly news/event deck and policy announcements still run.
+- Indonesia's provincial spread check applies the UU 7/2017 art. 416(1) two-condition rule to every race; the MK 39/PUU-XVII/2019 exception for elections with only two pairs, the art. 416(3)–(5) regional-spread tie-breaks, and exclusion of overseas votes from the art. 416 tally are not modelled. Overseas voters remain folded into DKI Jakarta II's dapil.
 - Save format `4.4` adds the optional presidential `system` and state breakdown fields while remaining compatible with older saves.
