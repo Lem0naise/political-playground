@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { formatVotes } from '@/lib/gameEngine';
 import { getCountryDistricts } from '@/lib/districts';
 import { contrastWithPaperText, displayCountryName } from '@/lib/resultsAtlas';
@@ -16,7 +15,6 @@ import {
   presidentialMapUnits,
   presidentialRegionWeights,
   presidentialSystemForResult,
-  presidentialSystemLabel,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type {
@@ -26,6 +24,7 @@ import type {
   PresidentialSystem,
 } from '@/types/game';
 import PresidentialMap from './PresidentialMap';
+import PresidentialRunoffSankey from './PresidentialRunoffSankey';
 import '../app/presidential.css';
 
 type RoundNumber = 1 | 2;
@@ -124,9 +123,6 @@ function PresidentialMapPanel({
         svgClassName="presidential-map-svg"
         unitClassName="presidential-map-region"
         ariaLabel={`${unitLabel} presidential results map for ${units.length} ${unitWord.many}.${revealing ? ` Some ${unitWord.many} are awaiting declaration.` : ''} Use the ${unitWord.one} selector to inspect a ${unitWord.one}.`}
-        caption={revealing
-          ? `Click a ${unitWord.one} to reveal and inspect its result.`
-          : `Click a ${unitWord.one} to inspect its result.`}
       />
       <div className="presidential-region-panel">
         <label className="presidential-region-select">
@@ -440,7 +436,6 @@ export default function PresidentialResultsView() {
   const firstRound = presidential.firstRound;
   const firstRows = firstRound.results;
   const firstLeader = firstRows[0] ?? rows[0] ?? firstRound.results[0];
-  const firstRunnerUp = firstRows[1];
   const winnerSource = presidential.runoff && presidential.secondRound ? presidential.secondRound.results : firstRound.results;
   const winner = winnerSource.find(row => row.candidateId === presidential.winnerId) ?? winnerSource[0] ?? firstLeader;
   const winnerGeneral = firstRound.results.find(row => row.candidateId === presidential.winnerId) ?? winner;
@@ -449,25 +444,11 @@ export default function PresidentialResultsView() {
   const totalVotes = statsRound.results.reduce((sum, row) => sum + row.votes, 0);
   const scale = state.countryData.scale || 1;
   const turnout = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
-  const date = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
   const roundLabel = isElectoralCollege
     ? activeRound === 2 ? 'Contingent election' : 'General election'
     : isPlurality
       ? 'Presidential election'
       : activeRound === 2 ? 'Second round' : 'First round';
-  const heroKicker = isElectoralCollege
-    ? showingSecondStage
-      ? 'Contingent election result · Elected by state delegations'
-      : presidential.runoff
-        ? 'General election result · No electoral-vote majority'
-        : 'General election result · Won a majority of electoral votes'
-    : isPlurality
-      ? 'Presidential election result · Won the most votes'
-      : showingSecondStage
-        ? 'Second round result · Won the runoff'
-        : presidential.runoff
-          ? 'First round result · Top two advance'
-          : 'First round result · Won in the first round';
   const heroContrast = contrastWithPaperText(heroRow.colour);
   const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
   const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
@@ -482,6 +463,11 @@ export default function PresidentialResultsView() {
     ? presidential.secondRound.states.totals[String(presidential.winnerId)] ?? 0
     : undefined;
   const generalMajority = usInfo.majority;
+  const showSwing = !isElectoralCollege && showingSecondStage && presidential.runoff;
+  const firstPercentById = new Map(firstRows.map(row => [row.candidateId, row.percentage]));
+  const runoffTransfers = !isElectoralCollege && showingSecondStage && presidential.runoff
+    ? presidential.secondRound?.transfers
+    : undefined;
   return (
     <div className="presidential">
       <div className="presidential-shell">
@@ -493,21 +479,6 @@ export default function PresidentialResultsView() {
                 ? 'The road to the White House'
                 : state.country === 'FRANCE' ? 'La course à la présidence' : 'Race for the presidency'}
             </h1>
-            <p className="presidential-meta">
-              {isElectoralCollege ? (
-                <>
-                  <span>Electoral College</span>
-                  <span className="presidential-dot" aria-hidden="true" />
-                  <span>{usInfo.total} electoral votes · {usInfo.majority} to win</span>
-                </>
-              ) : (
-                <span>{presidentialSystemLabel(presidentialSystemForResult(presidential, state.country))}</span>
-              )}
-              <span className="presidential-dot" aria-hidden="true" />
-              <span>{date}</span>
-              <span className="presidential-dot" aria-hidden="true" />
-              <span>{rows.length} candidates{isPlurality ? '' : ` in ${roundLabel.toLowerCase()}`}</span>
-            </p>
           </div>
           {!isPlurality && (
           <div className="presidential-round-tabs" role="tablist" aria-label="Election round">
@@ -604,7 +575,6 @@ export default function PresidentialResultsView() {
               {initials(heroRow.leader)}
             </span>
             <div className="presidential-hero-text">
-              <p className="presidential-hero-kicker">{heroKicker}</p>
               {showingSecondStage || !presidential.runoff ? (
                 <h2>{heroRow.isPlayer ? `${heroRow.leader} — your candidate is elected President` : `${heroRow.leader} is elected President`}</h2>
               ) : (
@@ -618,7 +588,7 @@ export default function PresidentialResultsView() {
                       : `${heroRow.leader} leads the first round`}
                 </h2>
               )}
-              {isElectoralCollege ? (
+              {isElectoralCollege && (
                 <p>
                   {heroEv} electoral votes · {heroRow.percentage.toFixed(1)}% of the national vote
                   {showingSecondStage
@@ -626,20 +596,6 @@ export default function PresidentialResultsView() {
                     : presidential.runoff
                       ? '. Top two by electoral votes advance to a contingent election.'
                       : ' in the general election'}.
-                </p>
-              ) : isPlurality ? (
-                <p>
-                  {heroRow.percentage.toFixed(1)}% of the national vote in the presidential election.
-                </p>
-              ) : (
-                <p>
-                  {heroRow.percentage.toFixed(1)}% of the national vote
-                  {showingSecondStage
-                    ? ` in the runoff after taking ${winnerGeneral.percentage.toFixed(1)}% in round one`
-                    : ' in round one'}
-                  {!showingSecondStage && presidential.runoff && firstRunnerUp
-                    ? ` ${firstRunnerUp.leader} (${firstRunnerUp.party}) also advances to the runoff.`
-                    : '.'}
                 </p>
               )}
             </div>
@@ -690,6 +646,7 @@ export default function PresidentialResultsView() {
                     {isElectoralCollege && activeRound === 1 && (
                       <th scope="col" className="num">Electoral votes</th>
                     )}
+                    {showSwing && <th scope="col" className="num">Swing</th>}
                     <th scope="col">Result</th>
                   </tr>
                 </thead>
@@ -697,6 +654,8 @@ export default function PresidentialResultsView() {
                   {rows.map(row => {
                     const status = winnerBadge(row, activeRound, presidential.runoff, isElectoralCollege ? 'electoral-college' : 'two-round', presidential.finalistIds, presidential.winnerId);
                     const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
+                    const firstShare = firstPercentById.get(row.candidateId);
+                    const swing = firstShare !== undefined ? row.percentage - firstShare : undefined;
                     return (
                       <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
                         <th scope="row">
@@ -739,6 +698,15 @@ export default function PresidentialResultsView() {
                             )}
                           </td>
                         )}
+                        {showSwing && (
+                          <td className="num presidential-swing-cell">
+                            {swing !== undefined ? (
+                              <span className={swing > 0 ? 'is-gain' : swing < 0 ? 'is-loss' : ''}>
+                                {swing > 0 ? '+' : swing < 0 ? '−' : ''}{Math.abs(swing).toFixed(1)} pp
+                              </span>
+                            ) : '—'}
+                          </td>
+                        )}
                         <td>
                           {status && (
                             <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
@@ -762,16 +730,6 @@ export default function PresidentialResultsView() {
                 Contingent election result: {winner.leader} ({winner.party}) won {winnerDelegations} state delegations and the presidency.
               </p>
             )}
-            {!isElectoralCollege && presidential.runoff && activeRound === 1 && presidential.secondRound && (
-              <p className="presidential-card-note">
-                No candidate won more than 50% in round one. The top two advanced to the second round.
-              </p>
-            )}
-            {!isElectoralCollege && presidential.runoff && activeRound === 2 && (
-              <p className="presidential-card-note">
-                Second-round result: {winner.leader} ({winner.party}) defeated {rows.find(row => row.candidateId !== winner.candidateId)?.leader ?? 'the runner-up'}.
-              </p>
-            )}
               </>
             )}
           </section>
@@ -784,13 +742,6 @@ export default function PresidentialResultsView() {
                     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
                     : `Results by ${unitWord.one}`}
                 </h2>
-                <p className="presidential-card-sub">
-                  {isElectoralCollege
-                    ? activeRound === 2
-                      ? 'Each state delegation votes for the finalist with the higher state share.'
-                      : 'State winners and electoral votes projected from local voter-bloc results.'
-                    : `Winners in each ${unitWord.one} projected from local voter-bloc results.`}
-                </p>
               </div>
               {plan && revealActive && (
                 <div className="presidential-reveal-bar">
@@ -844,6 +795,19 @@ export default function PresidentialResultsView() {
             )}
           </section>
         </div>
+
+        {!revealActive && runoffTransfers && runoffTransfers.length > 0 && presidential.secondRound && (
+          <section className="presidential-card presidential-sankey-card" aria-labelledby="presidential-sankey-heading">
+            <div className="presidential-card-head">
+              <h2 id="presidential-sankey-heading">Second-round voter flows</h2>
+            </div>
+            <PresidentialRunoffSankey
+              transfers={runoffTransfers}
+              firstRows={firstRows}
+              secondRows={presidential.secondRound.results}
+            />
+          </section>
+        )}
 
         <footer className="presidential-foot">
           <button type="button" className="presidential-btn" onClick={actions.resetGame}>Start a new campaign</button>

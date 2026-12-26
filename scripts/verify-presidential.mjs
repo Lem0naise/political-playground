@@ -294,6 +294,20 @@ for (const seed of [1, 42, 98765]) {
     assert(finalized.winnerId === secondSorted[0].candidateId,
       \`seed \${seed}: runoff winner should be the national runoff leader\`);
     assert(finalized.finalistIds?.length === 2, \`seed \${seed}: runoff should record two finalists\`);
+    const transfers = finalized.secondRound.transfers;
+    assert(Array.isArray(transfers) && transfers.length > 0, \`seed \${seed}: runoff transfers are missing\`);
+    const finalists = new Set(finalized.finalistIds);
+    const candidateIds = new Set(candidates.map(candidate => candidate.id));
+    assert(transfers.every(entry => entry.count > 0
+      && (entry.fromCandidateId === null || candidateIds.has(entry.fromCandidateId))
+      && (entry.toCandidateId === null || finalists.has(entry.toCandidateId))),
+      \`seed \${seed}: runoff transfers reference invalid candidates\`);
+    const totalFlow = transfers.reduce((sum, entry) => sum + entry.count, 0);
+    assert(totalFlow === data[0].length,
+      \`seed \${seed}: runoff transfers should cover every voter (got \${totalFlow}, expected \${data[0].length})\`);
+    assert(transfers.some(entry => entry.fromCandidateId !== null && !finalists.has(entry.fromCandidateId)
+      && entry.toCandidateId !== null),
+      \`seed \${seed}: eliminated first-round voters should flow into a runoff finalist\`);
   }
 }
 assert(sawRunoff, 'expected at least one seeded sample to reach the two-round runoff');

@@ -12,6 +12,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Presidential elections are now person-first: setup cards, campaign stage stats and runoff pairings, sidebar polls/blocs, state/region breakdowns and map labels show the candidate name instead of using the party as the primary identity.',
       'Declaration Night no longer spoils the result: while a presidential reveal is running, the winner hero and results table/summary hide behind a neutral declaring placeholder and return only when the reveal settles (or is skipped). This applies to both French rounds and the US general/contingent elections.',
       'Two-candidate French runoff declarations now show live vote bars for both finalists growing from 0% as each region reports, with a 50% marker beside the revealing region map, so the result suspense builds until the final regions land.',
+      'Second-round results now put each finalist’s swing vs round one into the results table and add a voter-flow Sankey showing how first-round voters split between the finalists and abstention; the presidential results layout is wider for the map and results cards.',
+      'General copy and layout cleanup: light-mode party ideology chips and the cross-country roster picker follow the active theme, the presidential stage is a compact top-two race list (with your candidate below when outside the top two), analyst reports sit directly beneath the analysed voter bloc, your party is highlighted in bloc support rows, redundant presidential status/meta/hero/result/map/story labels were removed, empty Read more buttons were removed, and the “How will you respond?” decision heading was dropped.',
     ],
   },
   {

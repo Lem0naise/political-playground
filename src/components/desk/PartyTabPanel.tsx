@@ -120,7 +120,9 @@ export default function PartyTabPanel({
           <h3 className="desk-sidebar-party-name">{presidential ? player.name : player.party}</h3>
           <p className="desk-sidebar-party-leader">{presidential ? player.party : player.name}</p>
         </div>
-        <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
+        {!presidential && (
+          <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
+        )}
       </div>
 
       {hasGovernment && (approval !== undefined || governingVoteShare !== undefined) && (

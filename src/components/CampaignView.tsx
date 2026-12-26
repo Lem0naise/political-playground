@@ -206,6 +206,7 @@ export default function CampaignView() {
             onHighlightPartyKeyChange={setStageHighlightPartyKey}
           />
 
+          {!presidential && (
           <div className="desk-status" role="group" aria-label="Campaign status">
             <div className="desk-status-main">
               <span
@@ -279,6 +280,7 @@ export default function CampaignView() {
               </div>
             )}
           </div>
+          )}
 
           <CampaignSidebarTabs
             onOpenGraph={setGraphView}

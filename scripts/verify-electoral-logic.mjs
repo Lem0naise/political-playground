@@ -475,6 +475,39 @@ franceDefaultSystem.presidential = {
 };
 const franceDefaultNormalized = normalizeGameState(franceDefaultSystem);
 assert(franceDefaultNormalized?.presidential?.system === 'two-round', 'legacy France presidential saves should default to two-round');
+const franceRunoffTransferSave = structuredClone(rawSave);
+franceRunoffTransferSave.candidates = [candidate(1, 'Alpha', { is_player: true }), candidate(2, 'Beta')];
+franceRunoffTransferSave.playerCandidate = franceRunoffTransferSave.candidates[0];
+franceRunoffTransferSave.presidential = {
+  system: 'two-round',
+  firstRound: { round: 1, results: [
+    { candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 60, percentage: 60 },
+    { candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#445566', isPlayer: false, votes: 40, percentage: 40 },
+  ] },
+  secondRound: {
+    round: 2,
+    results: [
+      { candidateId: 2, party: 'Beta', leader: 'Beta leader', colour: '#445566', isPlayer: false, votes: 60, percentage: 60 },
+      { candidateId: 1, party: 'Alpha', leader: 'Alpha leader', colour: '#112233', isPlayer: true, votes: 40, percentage: 40 },
+    ],
+    transfers: [
+      { fromCandidateId: 1, toCandidateId: 2, count: 35 },
+      { fromCandidateId: 1, toCandidateId: 1, count: 25 },
+      { fromCandidateId: null, toCandidateId: 2, count: 5 },
+      { fromCandidateId: 2, toCandidateId: 2, count: 35 },
+      { fromCandidateId: 'bad', toCandidateId: 1, count: 9 },
+    ],
+  },
+  winnerId: 2,
+  finalistIds: [1, 2],
+  runoff: true,
+};
+const franceRunoffNormalized = normalizeGameState(franceRunoffTransferSave);
+assert(franceRunoffNormalized?.presidential?.secondRound?.transfers?.length === 4,
+  'runoff transfer matrix should round-trip and drop malformed entries');
+assert(franceRunoffNormalized.presidential.secondRound.transfers.some(entry =>
+  entry.fromCandidateId === null && entry.toCandidateId === 2 && entry.count === 5),
+  'abstention runoff flows should preserve null candidate ids');
 
 // 9. Presidential saves bypass caretaker/coalition recovery.
 const presidentialState = { campaignType: 'presidential', phase: 'campaign', currentPoll: 5 };

@@ -43,11 +43,6 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
   const style: NewsPaperStyle = getPaperStyle(undefined, paperName);
   const description = event.description;
   const storySoFar = context?.headlines?.slice(-3) ?? [];
-  const storyMeta = context?.storyTitle
-    ? context.storyWeek !== undefined && context.storyTotalWeeks !== undefined
-      ? `${context.storyTitle} · Pt ${context.storyWeek}/${context.storyTotalWeeks}`
-      : context.storyTitle
-    : 'Breaking News';
 
   return (
     <section
@@ -68,7 +63,6 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
           {style.uppercase ? paperName.toUpperCase() : paperName}
         </span>
         <span className="desk-decision-exclusive">Exclusive</span>
-        <span className="desk-decision-story">{storyMeta}</span>
       </div>
 
       <h2
@@ -101,7 +95,6 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
       )}
 
       <div className="desk-decision-choices">
-        <h3 className="desk-decision-prompt">How will you respond?</h3>
         <div className="desk-decision-options">
           {event.choices.map((choice, index) => (
             <button

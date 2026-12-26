@@ -58,10 +58,6 @@ export default function PresidentialRegionalProjection({
         <h3 id="desk-stage-regions-title" className="desk-stage-regions-title">
           {unitLabel === 'Region' ? 'Regional projection' : `${unitLabel} projection`}
         </h3>
-        <p className="desk-stage-regions-sub">
-          Projected from each {unitWord.one}&rsquo;s local voter-bloc mix on this poll.
-          The national popular vote still elects the President.
-        </p>
       </div>
 
       <div className="desk-stage-regions-layout">
@@ -102,9 +98,6 @@ export default function PresidentialRegionalProjection({
               );
             })}
           </svg>
-          <p className="desk-stage-regions-caption">
-            Click a {unitWord.one} on the map or pick one below to inspect its top candidates.
-          </p>
         </div>
 
         <div className="desk-stage-regions-panel">

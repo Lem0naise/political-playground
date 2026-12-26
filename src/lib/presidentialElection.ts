@@ -10,10 +10,11 @@ import type {
   PresidentialRoundResult,
   PresidentialStateBreakdown,
   PresidentialSystem,
+  PresidentialTransferEntry,
 } from '@/types/game';
 import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
 import { MAJORITY_THRESHOLD } from '@/types/game';
-import { cloneCandidate, conductPoll } from '@/lib/gameEngine';
+import { cloneCandidate, conductPoll, getEngineState } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 
 /** Countries currently offering the standalone presidential campaign type. */
@@ -664,6 +665,28 @@ function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): Pre
   };
 }
 
+function buildRunoffTransfers(
+  firstChoices: readonly number[] | undefined,
+  runoffChoices: readonly number[] | undefined,
+): PresidentialTransferEntry[] | undefined {
+  if (!firstChoices?.length || !runoffChoices?.length || firstChoices.length !== runoffChoices.length) return undefined;
+  const flows = new Map<string, PresidentialTransferEntry>();
+  for (let voter = 0; voter < firstChoices.length; voter++) {
+    const rawFrom = firstChoices[voter];
+    const rawTo = runoffChoices[voter];
+    const fromCandidateId = Number.isSafeInteger(rawFrom) && rawFrom >= 0 ? rawFrom : null;
+    const toCandidateId = Number.isSafeInteger(rawTo) && rawTo >= 0 ? rawTo : null;
+    const key = `${fromCandidateId ?? 'abstain'}->${toCandidateId ?? 'abstain'}`;
+    const existing = flows.get(key);
+    if (existing) existing.count += 1;
+    else flows.set(key, { fromCandidateId, toCandidateId, count: 1 });
+  }
+  return [...flows.values()].sort((a, b) =>
+    b.count - a.count
+    || (a.fromCandidateId ?? Number.MAX_SAFE_INTEGER) - (b.fromCandidateId ?? Number.MAX_SAFE_INTEGER)
+    || (a.toCandidateId ?? Number.MAX_SAFE_INTEGER) - (b.toCandidateId ?? Number.MAX_SAFE_INTEGER));
+}
+
 /**
  * Resolve a presidential election at the final first-round poll.
  *
@@ -711,6 +734,9 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
     const live = candidates.find(candidate => candidate.id === row.candidate.id);
     return cloneCandidate(live ?? row.candidate);
   });
+  const firstRoundChoices = getEngineState().lastChoices
+    ? [...getEngineState().lastChoices!]
+    : undefined;
   const runoff = conductPoll(
     votingData.map(row => [...row]),
     finalistPairs,
@@ -719,8 +745,13 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
     true,
     input.approvalVote,
     input.approvalTurnout,
+    undefined,
+    undefined,
+    { recordChoices: true },
   );
+  const transfers = buildRunoffTransfers(firstRoundChoices, runoff.voterChoices);
   const secondRound = roundResult(2, runoff.results, runoff.blocStats, country);
+  if (transfers) secondRound.snapshot.transfers = transfers;
   const secondSorted = [...runoff.results].sort((a, b) =>
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);
   const winner = secondSorted[0];

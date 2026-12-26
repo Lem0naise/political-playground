@@ -152,10 +152,8 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
             const isTargeted = !!blocId && state.targetedBlocId === blocId;
 
             return (
-              <li
-                key={blocId}
-                className={`desk-sidebar-bloc-card${isTargeted ? ' is-targeted' : ''}`}
-              >
+              <li key={blocId} className="desk-sidebar-bloc-item">
+                <div className={`desk-sidebar-bloc-card${isTargeted ? ' is-targeted' : ''}`}>
                 <div className="desk-sidebar-bloc-top">
                   <div className="desk-sidebar-bloc-id">
                     <div className="desk-sidebar-bloc-title-row">
@@ -178,17 +176,18 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                           ({sizeChange > 0 ? '+' : ''}{sizeChange.toFixed(1)} pp)
                         </span>
                       )}
-                    </p>
-                    <p className={`desk-sidebar-bloc-turnout${turnoutClass}`}>
-                      <span>{turnoutPct.toFixed(1)}% turnout</span>
-                      {hasTurnoutChange && (
-                        <>
-                          <span aria-hidden="true">{turnoutChange > 0 ? '▲' : '▼'}</span>
-                          <span className="desk-sidebar-sr-only">
-                            {turnoutChange > 0 ? 'Up' : 'Down'} {Math.abs(turnoutChange).toFixed(1)} points since last poll
-                          </span>
-                        </>
-                      )}
+                      <span className="desk-sidebar-bloc-meta-sep" aria-hidden="true">·</span>
+                      <span className={`desk-sidebar-bloc-turnout${turnoutClass}`}>
+                        <span>{turnoutPct.toFixed(1)}% turnout</span>
+                        {hasTurnoutChange && (
+                          <>
+                            <span aria-hidden="true">{turnoutChange > 0 ? '▲' : '▼'}</span>
+                            <span className="desk-sidebar-sr-only">
+                              {turnoutChange > 0 ? 'Up' : 'Down'} {Math.abs(turnoutChange).toFixed(1)} points since last poll
+                            </span>
+                          </>
+                        )}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -207,9 +206,11 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                       const supportLabel = state.campaignType === 'presidential'
                         ? partyResult.candidate.name
                         : party;
+                      const isPlayerParty = partyResult.candidate.is_player
+                        || partyResult.candidate.party === playerResult?.candidate.party;
                       return (
                         <li key={party} className="desk-sidebar-bloc-support-row">
-                          <span className="desk-sidebar-bloc-support-name">
+                          <span className={`desk-sidebar-bloc-support-name${isPlayerParty ? ' is-player' : ''}`}>
                             <span title={partyResult.candidate.party}>{supportLabel}</span>
                             {state.incumbentGovernment?.includes(party) && (
                               <span className="desk-sidebar-g-badge" title="Incumbent Government">G</span>
@@ -247,15 +248,18 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                       );
                     })}
                 </ul>
+                </div>
+                {isTargeted && analystPanel && (
+                  <div className="desk-sidebar-bloc-analysis">{analystPanel}</div>
+                )}
               </li>
             );
           })}
         </ul>
       )}
 
-      {analystPanel && (
+      {analystPanel && !sortedGroups.some(group => group.blocId === state.targetedBlocId) && (
         <section aria-label="Your analysts say">
-          <h3 className="desk-sidebar-heading" style={{ marginBottom: '0.4rem' }}>Your analysts say</h3>
           {analystPanel}
         </section>
       )}

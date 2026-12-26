@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -582,6 +582,27 @@ function normalizePresidentialStates(raw: unknown): PresidentialStateBreakdown |
     return { unit, leaders, shares, electoralVotes, totals, totalUnits, majorityUnits };
 }
 
+function normalizePresidentialTransfers(raw: unknown): PresidentialTransferEntry[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const entries: PresidentialTransferEntry[] = [];
+    for (const entry of raw) {
+        if (!isRecord(entry)) continue;
+        const from = entry.fromCandidateId;
+        const to = entry.toCandidateId;
+        const count = entry.count;
+        const validId = (value: unknown): value is number | null =>
+            value === null || (typeof value === 'number' && Number.isFinite(value));
+        if (!validId(from) || !validId(to)) continue;
+        if (typeof count !== 'number' || !Number.isFinite(count) || count <= 0) continue;
+        entries.push({
+            fromCandidateId: from === null ? null : from,
+            toCandidateId: to === null ? null : to,
+            count: Math.max(1, Math.round(count)),
+        });
+    }
+    return entries.length ? entries : undefined;
+}
+
 function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRoundResult | undefined {
     if (!isRecord(raw) || raw.round !== round || !Array.isArray(raw.results)) return undefined;
     const results: PresidentialResultRow[] = [];
@@ -611,11 +632,13 @@ function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRou
     if (!results.length) return undefined;
     const regions = normalizePresidentialRegions(raw.regions);
     const states = normalizePresidentialStates(raw.states);
+    const transfers = round === 2 ? normalizePresidentialTransfers(raw.transfers) : undefined;
     return {
         round,
         results,
         ...(regions ? { regions } : {}),
         ...(states ? { states } : {}),
+        ...(transfers ? { transfers } : {}),
     };
 }
 

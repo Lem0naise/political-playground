@@ -52,7 +52,7 @@
 }
 
 .presidential-shell {
-  width: min(1160px, 100%);
+  width: min(1360px, 100%);
   margin: 0 auto;
   display: grid;
   gap: 1rem;
@@ -193,7 +193,7 @@
 
 @media (min-width: 1080px) {
   .presidential-grid {
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   }
 }
 
@@ -452,7 +452,7 @@
 
 @media (min-width: 560px) {
   .presidential-map-layout {
-    grid-template-columns: minmax(0, 1.25fr) minmax(170px, 0.75fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(180px, 0.62fr);
     align-items: start;
   }
 }
@@ -845,4 +845,50 @@
   font-size: 0.7rem;
   line-height: 1.4;
   color: var(--pres-muted);
+}
+
+.presidential-swing-cell {
+  font-weight: 650;
+  color: var(--pres-muted);
+}
+
+.presidential-swing-cell .is-gain {
+  color: var(--pres-gain);
+}
+
+.presidential-swing-cell .is-loss {
+  color: var(--pres-accent);
+}
+
+/* Second-round runoff voter-flow Sankey */
+.presidential-sankey-card {
+  padding-bottom: 1.1rem;
+}
+
+.presidential-sankey {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.presidential-sankey-heads {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pres-muted);
+}
+
+.presidential-sankey-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.presidential-sankey-canvas canvas {
+  display: block;
+  width: 100% !important;
 }

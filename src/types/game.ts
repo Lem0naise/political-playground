@@ -500,11 +500,22 @@ export interface PresidentialStateBreakdown {
   majorityUnits: number;
 }
 
+export interface PresidentialTransferEntry {
+  /** First-round candidate id, or null for voters who did not vote in round one. */
+  fromCandidateId: number | null;
+  /** Runoff candidate id, or null for voters who did not vote in the runoff. */
+  toCandidateId: number | null;
+  /** Number of voters making this choice. */
+  count: number;
+}
+
 export interface PresidentialRoundResult {
   round: 1 | 2;
   results: PresidentialResultRow[];
   regions?: PresidentialRegionBreakdown;
   states?: PresidentialStateBreakdown;
+  /** Optional voter-flow matrix for a simulated runoff (round 2). */
+  transfers?: PresidentialTransferEntry[];
 }
 
 export interface PresidentialElectionState {

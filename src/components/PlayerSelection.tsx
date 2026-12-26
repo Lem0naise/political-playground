@@ -5,6 +5,7 @@ import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { electionModeLabel, modeSummary, sanitizePartyScope } from '@/lib/districts';
 import { presidentialCampaignSummary, presidentialCandidateExplainer } from '@/lib/presidentialElection';
+import { useTheme } from '@/lib/theme';
 
 interface Props {
   country: string;
@@ -35,6 +36,8 @@ export default function PlayerSelection({
   onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message,
 }: Props) {
   const [search, setSearch] = useState('');
+  const { theme } = useTheme();
+  const tone = theme === 'dark' ? 'dark' : 'paper';
   const selected = parties.find(party => party.draftId === selectedId);
   const query = search.trim().toLowerCase();
   const showSearch = parties.length > 10;
@@ -148,8 +151,8 @@ export default function PlayerSelection({
                     </label>
                     {candidate && (
                       <div className="mb-1.5 px-3.5">
-                        <div className="site-ink-plate inline-flex max-w-full rounded-md px-2 py-0.5">
-                          {getIdeologyProfile(candidate.vals, 'inline')}
+                        <div className="party-ideology-chip inline-flex max-w-full rounded-md px-2 py-0.5">
+                          {getIdeologyProfile(candidate.vals, 'inline', tone)}
                         </div>
                       </div>
                     )}
