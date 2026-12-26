@@ -456,6 +456,9 @@ export interface SnapElection {
 
 export type CampaignType = 'parliamentary' | 'presidential';
 
+/** Presidential contest ruleset: France's two-round vote or the US Electoral College. */
+export type PresidentialSystem = 'two-round' | 'electoral-college';
+
 export interface PresidentialResultRow {
   candidateId: number;
   party: string;
@@ -464,6 +467,10 @@ export interface PresidentialResultRow {
   isPlayer: boolean;
   votes: number;
   percentage: number;
+  /** Electoral votes won in a US presidential general election round. */
+  electoralVotes?: number;
+  /** States carried (or state delegations won in a contingent election). */
+  statesWon?: number;
 }
 
 export interface PresidentialRegionBreakdown {
@@ -473,13 +480,31 @@ export interface PresidentialRegionBreakdown {
   shares: Record<string, Record<string, number>>;
 }
 
+export interface PresidentialStateBreakdown {
+  /** Electoral votes in the general election, or state delegations in a contingent election. */
+  unit: 'electoral-votes' | 'state-delegations';
+  /** State district ID -> winning candidate ID. */
+  leaders: Record<string, number>;
+  /** State district ID -> candidate ID -> projected share (0–100). */
+  shares: Record<string, Record<string, number>>;
+  /** State district ID -> electoral votes at stake in that state. */
+  electoralVotes: Record<string, number>;
+  /** Candidate ID string -> units won (electoral votes or state delegations). */
+  totals: Record<string, number>;
+  totalUnits: number;
+  majorityUnits: number;
+}
+
 export interface PresidentialRoundResult {
   round: 1 | 2;
   results: PresidentialResultRow[];
   regions?: PresidentialRegionBreakdown;
+  states?: PresidentialStateBreakdown;
 }
 
 export interface PresidentialElectionState {
+  /** Defaults to 'two-round' for legacy France saves. */
+  system?: PresidentialSystem;
   firstRound: PresidentialRoundResult;
   secondRound?: PresidentialRoundResult;
   winnerId: number;

@@ -8,7 +8,12 @@ import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } f
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { availableElectionModes, electionModeDescription, electionModeLabel, getCountryDistricts, modeSummary } from '@/lib/districts';
-import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
+import {
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  supportsPresidentialCampaign,
+} from '@/lib/presidentialElection';
 import { unitWordsForCountry } from '@/lib/resultsAtlas';
 import DistrictMap from '@/components/DistrictMap';
 
@@ -258,7 +263,7 @@ export default function MainMenu({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold">What are you electing?</h3>
                   <span className="site-muted site-tabular text-xs">
-                    {presidential ? 'Two-round national vote' : modeSummary(selectedCountry, activeMode)}
+                    {presidential ? presidentialCampaignSummary(selectedCountry) : modeSummary(selectedCountry, activeMode)}
                   </span>
                 </div>
                 <fieldset className="mt-2.5 grid gap-2 sm:grid-cols-2">
@@ -276,7 +281,7 @@ export default function MainMenu({
                       onChange={() => onSelectCampaignType('presidential')} className="peer sr-only" />
                     <span className="site-choice-card h-full p-3 text-sm">
                       <span className="block font-semibold">Presidential election</span>
-                      <span className="site-muted mt-1 block text-xs leading-snug">Each party’s leader stands as a candidate in a two-round national vote.</span>
+                      <span className="site-muted mt-1 block text-xs leading-snug">{presidentialCampaignCardDescription(selectedCountry)}</span>
                     </span>
                   </label>
                 </fieldset>
@@ -285,8 +290,7 @@ export default function MainMenu({
 
             {presidential ? (
               <p className="site-muted mt-2.5 text-xs leading-relaxed">
-                All voters across {selectedCountry} choose one candidate. A candidate who wins more than 50% in round one becomes president;
-                otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.
+                {presidentialCampaignExplainer(selectedCountry)}
               </p>
             ) : (
               <div className={presidentialAvailable ? 'mt-4 border-t border-[var(--site-border)] pt-4' : undefined}>

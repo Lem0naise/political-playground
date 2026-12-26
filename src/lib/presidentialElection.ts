@@ -8,13 +8,25 @@ import type {
   PresidentialRegionBreakdown,
   PresidentialResultRow,
   PresidentialRoundResult,
+  PresidentialStateBreakdown,
+  PresidentialSystem,
 } from '@/types/game';
+import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { cloneCandidate, conductPoll } from '@/lib/gameEngine';
-import { getCountryDistricts } from '@/lib/districts';
+import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
+
+/**
+ * The US Electoral College on the 50-state map: 435 House seats allocated by
+ * the 2020 Census apportionment plus two Senate seats per state. DC and the
+ * territories are excluded from the map, so the total is 535 and 268 are needed
+ * for a majority.
+ */
+export const US_ELECTORAL_COLLEGE_TOTAL = 535;
+export const US_ELECTORAL_COLLEGE_MAJORITY = 268;
 
 export function supportsPresidentialCampaign(country: string): boolean {
   return (PRESIDENTIAL_COUNTRIES as readonly string[]).includes(country);
@@ -24,7 +36,78 @@ export function isPresidentialCampaign(state: Pick<GameState, 'campaignType'>): 
   return state.campaignType === 'presidential';
 }
 
-function toResultRows(results: PollResult[]): PresidentialResultRow[] {
+export function presidentialSystemForCountry(country: string): PresidentialSystem {
+  return country === 'USA' ? 'electoral-college' : 'two-round';
+}
+
+export function presidentialSystemForResult(
+  presidential: Pick<PresidentialElectionState, 'system'> | undefined,
+  country: string,
+): PresidentialSystem {
+  return presidential?.system ?? presidentialSystemForCountry(country);
+}
+
+function usaElectoralVoteInfo(config: CountryDistricts): {
+  total: number;
+  majority: number;
+  byDistrict: Map<string, number>;
+} {
+  const houseByDistrict = new Map<string, number>();
+  for (const group of config.groups) {
+    for (const districtId of group.districtIds) {
+      houseByDistrict.set(districtId, (houseByDistrict.get(districtId) ?? 0) + group.seats);
+    }
+  }
+  const byDistrict = new Map(config.districts.map(district => [
+    district.id,
+    (houseByDistrict.get(district.id) ?? 0) + 2,
+  ]));
+  const total = [...byDistrict.values()].reduce((sum, value) => sum + value, 0);
+  return { total, majority: Math.floor(total / 2) + 1, byDistrict };
+}
+
+export function usElectoralCollegeSummary(): { total: number; majority: number } {
+  const config = getCountryDistricts('USA');
+  if (!config) {
+    return { total: US_ELECTORAL_COLLEGE_TOTAL, majority: US_ELECTORAL_COLLEGE_MAJORITY };
+  }
+  const { total, majority } = usaElectoralVoteInfo(config);
+  return { total, majority };
+}
+
+export function presidentialCampaignSummary(country: string): string {
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    const { total, majority } = usElectoralCollegeSummary();
+    return `Electoral College · ${total} electoral votes · ${majority} to win`;
+  }
+  return 'Two-round national vote';
+}
+
+export function presidentialCampaignCardDescription(country: string): string {
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    const { total, majority } = usElectoralCollegeSummary();
+    return `Each party’s leader stands in the general election. States award their electoral votes to the state winner; ${majority} of ${total} win the presidency.`;
+  }
+  return 'Each party’s leader stands as a candidate in a two-round national vote.';
+}
+
+export function presidentialCampaignExplainer(country: string): string {
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    const { total, majority } = usElectoralCollegeSummary();
+    return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
+  }
+  return `All voters across ${country} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
+}
+
+export function presidentialCandidateExplainer(country: string): string {
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    const { total, majority } = usElectoralCollegeSummary();
+    return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
+  }
+  return 'Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.';
+}
+
+export function buildPresidentialResultRows(results: PollResult[]): PresidentialResultRow[] {
   return [...results]
     .sort((a, b) => b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id)
     .map(result => ({
@@ -36,6 +119,64 @@ function toResultRows(results: PollResult[]): PresidentialResultRow[] {
       votes: result.votes,
       percentage: result.percentage,
     }));
+}
+
+/**
+ * Resolve the map key for a district in a presidential map breakdown. France
+ * keys projections by region; the USA keys them by state district ID, with
+ * name fallbacks for robustness.
+ */
+export function presidentialMapUnitKey(
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region'>,
+  breakdown: { leaders: Record<string, number> },
+): string | undefined {
+  if (district.region && Object.hasOwn(breakdown.leaders, district.region)) return district.region;
+  if (Object.hasOwn(breakdown.leaders, district.id)) return district.id;
+  if (district.name && Object.hasOwn(breakdown.leaders, district.name)) return district.name;
+  return undefined;
+}
+
+export function presidentialMapUnitLabel(config: CountryDistricts | undefined, key: string): string {
+  if (!config) return key;
+  for (const district of config.districts) {
+    if (district.region === key) return district.region;
+    if (district.id === key || district.name === key) return district.name;
+  }
+  return key;
+}
+
+export interface PresidentialMapUnit {
+  key: string;
+  name: string;
+  electoralVotes?: number;
+}
+
+export function presidentialMapUnits(
+  config: CountryDistricts | undefined,
+  breakdown: { leaders: Record<string, number>; electoralVotes?: Record<string, number> },
+): PresidentialMapUnit[] {
+  if (!config) return [];
+  const units = new Map<string, PresidentialMapUnit>();
+  for (const district of config.districts) {
+    const key = presidentialMapUnitKey(district, breakdown);
+    if (!key || units.has(key)) continue;
+    const electoralVotes = breakdown.electoralVotes?.[key];
+    units.set(key, {
+      key,
+      name: presidentialMapUnitLabel(config, key),
+      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
+    });
+  }
+  for (const key of Object.keys(breakdown.leaders)) {
+    if (units.has(key)) continue;
+    const electoralVotes = breakdown.electoralVotes?.[key];
+    units.set(key, {
+      key,
+      name: presidentialMapUnitLabel(config, key),
+      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
+    });
+  }
+  return [...units.values()].sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
 }
 
 /**
@@ -96,6 +237,118 @@ export function projectPresidentialRegions(
   return { leaders, shares };
 }
 
+function projectStateShares(
+  district: DistrictDefinition,
+  results: PollResult[],
+  blocById: Map<string, BlocStatistics>,
+): Record<string, number> {
+  const allowed = results.filter(result => districtAllowsParty(district, result.candidate));
+  const support = new Map<number, number>();
+  let grand = 0;
+  for (const result of allowed) {
+    let value = 0;
+    for (const [blocId, localShare] of Object.entries(district.blocs ?? {})) {
+      const bloc = blocById.get(blocId);
+      if (!bloc) continue;
+      value += localShare * ((bloc.percentages[result.candidate.party] ?? 0) / 100);
+    }
+    support.set(result.candidate.id, value);
+    grand += value;
+  }
+  // Old or partial saves may lack bloc statistics; fall back to the national
+  // ballot shares so state projections remain deterministic instead of empty.
+  if (grand <= 0) {
+    grand = 0;
+    for (const result of allowed) {
+      const value = result.percentage / 100;
+      support.set(result.candidate.id, value);
+      grand += value;
+    }
+  }
+  if (grand <= 0) {
+    for (const result of allowed) support.set(result.candidate.id, 1);
+    grand = Math.max(1, allowed.length);
+  }
+  const shares: Record<string, number> = {};
+  for (const result of results) {
+    shares[String(result.candidate.id)] = ((support.get(result.candidate.id) ?? 0) / grand) * 100;
+  }
+  return shares;
+}
+
+/**
+ * Project the USA presidential general election onto the 50 states. Each state
+ * is its own bloc-composed electorate; the state's top candidate wins its
+ * electoral votes (2020 House apportionment + two Senate seats).
+ */
+export function projectElectoralCollegeStates(
+  country: string,
+  blocStats: BlocStatistics[] | undefined,
+  results: PollResult[],
+): PresidentialStateBreakdown | undefined {
+  if (presidentialSystemForCountry(country) !== 'electoral-college') return undefined;
+  const config = getCountryDistricts(country);
+  if (!config || !results.length) return undefined;
+  const info = usaElectoralVoteInfo(config);
+  const blocById = new Map((blocStats ?? []).map(bloc => [bloc.blocId, bloc]));
+  const leaders: Record<string, number> = {};
+  const shares: Record<string, Record<string, number>> = {};
+  const electoralVotes: Record<string, number> = {};
+  const totals: Record<string, number> = {};
+  for (const result of results) totals[String(result.candidate.id)] = 0;
+  for (const district of config.districts) {
+    const stateShares = projectStateShares(district, results, blocById);
+    shares[district.id] = stateShares;
+    let leaderId: number | undefined;
+    let leaderShare = -Infinity;
+    for (const result of results) {
+      const value = stateShares[String(result.candidate.id)] ?? 0;
+      if (value > leaderShare || (value === leaderShare && (leaderId === undefined || result.candidate.id < leaderId))) {
+        leaderShare = value;
+        leaderId = result.candidate.id;
+      }
+    }
+    if (leaderId === undefined) continue;
+    const ev = info.byDistrict.get(district.id) ?? 0;
+    leaders[district.id] = leaderId;
+    electoralVotes[district.id] = ev;
+    totals[String(leaderId)] = (totals[String(leaderId)] ?? 0) + ev;
+  }
+  if (!Object.keys(leaders).length) return undefined;
+  const totalUnits = Object.values(electoralVotes).reduce((sum, value) => sum + value, 0);
+  return {
+    unit: 'electoral-votes',
+    leaders,
+    shares,
+    electoralVotes,
+    totals,
+    totalUnits,
+    majorityUnits: Math.floor(totalUnits / 2) + 1,
+  };
+}
+
+function attachElectoralTotals(
+  rows: PresidentialResultRow[],
+  states: PresidentialStateBreakdown,
+): PresidentialResultRow[] {
+  const statesWon: Record<string, number> = {};
+  for (const winnerId of Object.values(states.leaders)) {
+    statesWon[String(winnerId)] = (statesWon[String(winnerId)] ?? 0) + 1;
+  }
+  return rows.map(row => ({
+    ...row,
+    electoralVotes: states.totals[String(row.candidateId)] ?? 0,
+    statesWon: statesWon[String(row.candidateId)] ?? 0,
+  }));
+}
+
+function sortElectoralRows(rows: PresidentialResultRow[]): PresidentialResultRow[] {
+  return [...rows].sort((a, b) =>
+    (b.electoralVotes ?? 0) - (a.electoralVotes ?? 0)
+    || b.votes - a.votes
+    || a.candidateId - b.candidateId);
+}
+
 export interface FinalizePresidentialInput {
   country: string;
   results: PollResult[];
@@ -114,7 +367,7 @@ function roundResult(
   blocStats: BlocStatistics[] | undefined,
   country: string,
 ): { snapshot: PresidentialRoundResult; rows: PresidentialResultRow[] } {
-  const rows = toResultRows(results);
+  const rows = buildPresidentialResultRows(results);
   const regions = projectPresidentialRegions(country, blocStats, rows);
   return {
     snapshot: { round, results: rows, ...(regions ? { regions } : {}) },
@@ -122,18 +375,131 @@ function roundResult(
   };
 }
 
+function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): PresidentialElectionState | undefined {
+  const { country, results, blocStats } = input;
+  const states = projectElectoralCollegeStates(country, blocStats, results);
+  if (!states) return undefined;
+  const config = getCountryDistricts(country);
+  const rows = sortElectoralRows(attachElectoralTotals(buildPresidentialResultRows(results), states));
+  const firstRound: PresidentialRoundResult = { round: 1, results: rows, states };
+  const majorityWinner = rows.find(row => (row.electoralVotes ?? 0) >= states.majorityUnits);
+  if (majorityWinner) {
+    return {
+      system: 'electoral-college',
+      firstRound,
+      winnerId: majorityWinner.candidateId,
+      runoff: false,
+    };
+  }
+
+  // No electoral-vote majority: the top two advance to a contingent election in
+  // which each state delegation casts one vote for the finalist with the higher
+  // state share. 26 of 50 state delegations are needed to win.
+  const finalists = [...rows]
+    .sort((a, b) =>
+      (b.electoralVotes ?? 0) - (a.electoralVotes ?? 0)
+      || (b.statesWon ?? 0) - (a.statesWon ?? 0)
+      || b.votes - a.votes
+      || a.candidateId - b.candidateId)
+    .slice(0, 2);
+  const firstFinalist = finalists[0];
+  const secondFinalist = finalists[1];
+  if (!firstFinalist || !secondFinalist) {
+    return { system: 'electoral-college', firstRound, winnerId: rows[0].candidateId, runoff: false };
+  }
+  const firstId = firstFinalist.candidateId;
+  const secondId = secondFinalist.candidateId;
+  const delegationLeaders: Record<string, number> = {};
+  const delegationShares: Record<string, Record<string, number>> = {};
+  const delegationTotals: Record<string, number> = { [String(firstId)]: 0, [String(secondId)]: 0 };
+  const districtIds = config
+    ? config.districts.map(district => district.id).filter(id => states.leaders[id] !== undefined)
+    : Object.keys(states.leaders).sort((a, b) => a.localeCompare(b));
+  for (const districtId of districtIds) {
+    const stateShares = states.shares[districtId] ?? {};
+    const firstShare = stateShares[String(firstId)] ?? 0;
+    const secondShare = stateShares[String(secondId)] ?? 0;
+    const sum = firstShare + secondShare;
+    const normalizedFirst = sum > 0 ? (firstShare / sum) * 100 : 50;
+    const normalizedSecond = 100 - normalizedFirst;
+    let winnerId: number;
+    if (firstShare > secondShare) winnerId = firstId;
+    else if (secondShare > firstShare) winnerId = secondId;
+    else if (firstFinalist.votes !== secondFinalist.votes) {
+      winnerId = firstFinalist.votes > secondFinalist.votes ? firstId : secondId;
+    } else {
+      winnerId = firstId < secondId ? firstId : secondId;
+    }
+    delegationLeaders[districtId] = winnerId;
+    delegationShares[districtId] = {
+      [String(firstId)]: normalizedFirst,
+      [String(secondId)]: normalizedSecond,
+    };
+    delegationTotals[String(winnerId)] = (delegationTotals[String(winnerId)] ?? 0) + 1;
+  }
+  const totalUnits = Object.values(delegationTotals).reduce((sum, value) => sum + value, 0);
+  const majorityUnits = Math.floor(totalUnits / 2) + 1;
+  let winnerId: number;
+  if ((delegationTotals[String(firstId)] ?? 0) >= majorityUnits) winnerId = firstId;
+  else if ((delegationTotals[String(secondId)] ?? 0) >= majorityUnits) winnerId = secondId;
+  else if ((firstFinalist.electoralVotes ?? 0) !== (secondFinalist.electoralVotes ?? 0)) {
+    winnerId = (firstFinalist.electoralVotes ?? 0) > (secondFinalist.electoralVotes ?? 0) ? firstId : secondId;
+  } else if (firstFinalist.votes !== secondFinalist.votes) {
+    winnerId = firstFinalist.votes > secondFinalist.votes ? firstId : secondId;
+  } else {
+    winnerId = firstId < secondId ? firstId : secondId;
+  }
+  const secondRows: PresidentialResultRow[] = finalists.map(row => {
+    const count = delegationTotals[String(row.candidateId)] ?? 0;
+    return {
+      candidateId: row.candidateId,
+      party: row.party,
+      leader: row.leader,
+      colour: row.colour,
+      isPlayer: row.isPlayer,
+      votes: count,
+      percentage: totalUnits > 0 ? (count / totalUnits) * 100 : 0,
+      statesWon: count,
+    };
+  }).sort((a, b) => b.votes - a.votes || a.candidateId - b.candidateId);
+  const secondStates: PresidentialStateBreakdown = {
+    unit: 'state-delegations',
+    leaders: delegationLeaders,
+    shares: delegationShares,
+    electoralVotes: states.electoralVotes,
+    totals: delegationTotals,
+    totalUnits,
+    majorityUnits,
+  };
+  return {
+    system: 'electoral-college',
+    firstRound,
+    secondRound: { round: 2, results: secondRows, states: secondStates },
+    winnerId,
+    finalistIds: [firstId, secondId],
+    runoff: true,
+  };
+}
+
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * A candidate over 50% wins in round one. Otherwise the top two advance and
- * the runoff is simulated directly from the actual electorate's preferences
- * between those two candidates (each voter choosing among the finalists). This
- * keeps the two-round system playable without adding a second campaign length
- * to every save; the first-round campaign is the player-facing campaign.
+ * France uses the two-round system: a candidate over 50% wins in round one,
+ * otherwise the top two advance and the runoff is simulated directly from the
+ * actual electorate's preferences between those two candidates.
+ *
+ * The USA uses the Electoral College projected onto the 50-state map: each
+ * state's top candidate wins its electoral votes (2020 House seats + two
+ * Senators), 268 of 535 win the presidency, and a contingent election between
+ * the top two electoral-vote finishers resolves a hung college by state
+ * delegations.
  */
 export function finalizePresidentialElection(input: FinalizePresidentialInput): PresidentialElectionState | undefined {
   const { country, results, votingData, countryData, candidates, pollNumber } = input;
   if (!results.length) return undefined;
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    return finalizeElectoralCollegeElection(input);
+  }
   const firstRound = roundResult(1, results, input.blocStats, country);
   const sorted = [...results].sort((a, b) =>
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);
@@ -142,6 +508,7 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
 
   if (sorted.length < 2 || first.percentage > MAJORITY_THRESHOLD) {
     return {
+      system: 'two-round',
       firstRound: firstRound.snapshot,
       winnerId: first.candidate.id,
       runoff: false,
@@ -169,6 +536,7 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
   if (!winner || !runnerUp) return undefined;
 
   return {
+    system: 'two-round',
     firstRound: firstRound.snapshot,
     secondRound: secondRound.snapshot,
     winnerId: winner.candidate.id,

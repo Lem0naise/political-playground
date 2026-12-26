@@ -1,6 +1,6 @@
-# United States multiparty House and Senate map
+# United States multiparty House, Senate and presidential map
 
-The USA entry in [`src/data/districts.json`](../../src/data/districts.json) models two alternate federal elections on the same 50-state map:
+The USA entry in [`src/data/districts.json`](../../src/data/districts.json) models two alternate federal elections on the same 50-state map, and the same map also hosts the standalone **Presidential election** campaign type:
 
 - **State proportional** (`district-pr`, default): a fictional multiparty House of Representatives where each state elects its whole delegation at large by party-list proportional representation using Sainte-Laguë. The 435 seats follow the 2020 Census apportionment (218 for a majority).
 - **Senate First Past the Post** (`district-fptp`): each state elects one Senator by first-past-the-post. Each state is a single-member district, the 50 Senate seats are separate from the 435-seat House, and 26 seats form a majority.
@@ -15,6 +15,7 @@ The map is drawn with north up: standard Albers equal-area coordinates are conve
 - **50 Senate seats:** the same 50 state districts are used in `district-fptp` mode, where each state awards one seat to its highest-polling party; `districtSeatCount('USA', 'district-fptp')` is 50 and 26 seats form a majority. `groups[]` remain House PR metadata and are not used for FPTP allocation.
 - **Local profiles:** each state stores a five-bloc local mix (`maga_populists`, `progressive_urbanites`, `suburban_moderates`, `libertarian_disrupters`, `traditionalist_minorities`). The profiles are curated from broad regional and urban/suburban/rural patterns and are game constants, not official census or election data.
 - **Roster:** `public/data/parties.json` under `USA` contains an eight-party multiparty roster: Republican Party, Democratic Party, America First Party, Forward Party, Libertarian Party, Green Party, Progressive Party and American Solidarity Party. The party platforms, leaders and colours are calibrated as a plausible, playable multiparty United States; several pairings remain incompatible across the coalition red-line model.
+- **Presidential election** (standalone campaign type, not an `ElectionMode`): the same 50 state polygons and local bloc profiles are used for a US general election. Each state awards its electoral votes — its 2020 House apportionment seats plus two Senate seats — to its top candidate by projected vote share. Alaska/Hawaii remain insets and DC/territories remain excluded, so the map carries **535 electoral votes** and **268 are needed for a majority** (California 54, Texas 40, Wyoming 3, and so on). If no candidate reaches 268, a contingent election gives each of the 50 state delegations one vote between the top two electoral-vote finishers (26 to win). See [Presidential elections](../presidential-elections.md). This mode does not change `modes`, `groups[]` or any map geometry; the House and Senate modes below are unchanged.
 - **Country entry:** offers `district-pr` (label **State proportional**, summary “435 House seats · 50 state delegations”), `district-fptp` (label **Senate First Past the Post**, summary “50 Senate seats · one per state”), and `national-pr`. `isNationalListMode` is false: each state is its own group and seat pool.
 
 ## Election mechanics
@@ -24,6 +25,7 @@ The map is drawn with north up: standard Albers equal-area coordinates are conve
 - If a state’s delegation has a tied seat total, the higher vote total breaks the tie, then lower candidate ID. In Senate FPTP, a tied state vote uses the same higher-votes/candidate-ID/state order tie rules as other FPTP districts.
 - A state delegation never elects fewer or more than its apportioned seats. At results, the seat bar shows all 435 seats and the majority marker sits at 218.
 - Coalition formation, government confidence and mandate tests use seats rather than vote shares.
+- In the separate presidential campaign type, the map is repainted by each state's projected presidential winner and labels show electoral votes; the House (218 of 435) and Senate (26 of 50) majorities are untouched.
 
 ## Regenerating
 

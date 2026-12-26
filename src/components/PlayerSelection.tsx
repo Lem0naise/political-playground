@@ -4,6 +4,7 @@ import type { RosterMode, SetupParty } from '@/lib/setupParties';
 import type { Candidate, CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { electionModeLabel, modeSummary } from '@/lib/districts';
+import { presidentialCampaignSummary, presidentialCandidateExplainer } from '@/lib/presidentialElection';
 
 interface Props {
   country: string;
@@ -50,7 +51,7 @@ export default function PlayerSelection({
       <section aria-labelledby="choose-party-heading" className="site-card p-5 sm:p-7">
         <p className="site-accent-text site-tabular text-sm font-semibold">
           {country} · {totalPolls} weeks · {campaignType === 'presidential'
-            ? 'Presidential election (two-round national vote)'
+            ? `Presidential election (${presidentialCampaignSummary(country)})`
             : `${electionModeLabel(country, electoralMode)} (${modeSummary(country, electoralMode)})`}
         </p>
         <h1 ref={headingRef} tabIndex={-1} id="choose-party-heading" className="site-display mt-1 text-3xl focus:outline-none sm:text-4xl">
@@ -58,7 +59,7 @@ export default function PlayerSelection({
         </h1>
         {campaignType === 'presidential' && (
           <p className="site-ink-secondary mt-2 text-sm leading-relaxed">
-            Each party’s leader stands as its presidential candidate. If nobody wins more than 50% in round one, the top two advance to a runoff.
+            {presidentialCandidateExplainer(country)}
           </p>
         )}
 

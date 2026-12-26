@@ -9,7 +9,7 @@ Detailed country write-ups:
 - [UK FPTP map](uk-fptp.md) — 650 Westminster constituencies built from ONS boundaries and calibrated to 2024 results.
 - [France FPTP map](france.md) — 577 Assemblée nationale constituencies built from data.gouv.fr contours and 2024 legislative results, covering metropolitan France, overseas constituencies and Français établis hors de France.
 - [Netherlands national list](netherlands.md) — 20 kieskringen feeding one 150-seat D’Hondt national list, with a schematic Bonaire inset and calibrated blocs.
-- [USA multiparty House and Senate](usa.md) — 50 states and Alaska/Hawaii insets with two modes: 435 House seats under 2020 Census apportionment by Sainte-Laguë state delegations, or 50 Senate seats by state first-past-the-post.
+- [USA House, Senate and presidential map](usa.md) — 50 states and Alaska/Hawaii insets with two federal modes (435 House seats under 2020 Census apportionment by Sainte-Laguë state delegations, or 50 Senate seats by state first-past-the-post) and the shared 535-EV/268-to-win US presidential map.
 - [Belgium district map](belgium.md) — 11 provinces/Brussels built from geoBoundaries `ADM2` with curated weights, blocs and 150 PR seats.
 - [Singapore district map](singapore.md) — 55 planning areas from geoBoundaries `ADM2`, grouped into five `ADM1` regions with a 93-seat PR allocation and distinct per-area local profiles.
 
@@ -20,14 +20,14 @@ Israel also has an entry in `src/data/districts.json` built by the same script a
 | | UK | France | Netherlands | USA |
 | --- | --- | --- | --- | --- |
 | Bundled districts | 650 constituencies | 577 constituencies (539 metropolitan, 27 overseas, 11 French abroad) | 20 kieskringen | 50 states |
-| Group / PR layer | 12 regions, 100 PR metadata seats (not used in FPTP) | 24 regions, group seats equal district counts (577 metadata; district-pr not offered) | 1 nationwide group, 150 seats, `allocation: "d-hondt"`, offered as **National list PR** | 50 one-state groups, 435 House seats by 2020 Census apportionment/default Sainte-Laguë; `district-fptp` mode elects 50 Senate seats (one per state) |
+| Group / PR layer | 12 regions, 100 PR metadata seats (not used in FPTP) | 24 regions, group seats equal district counts (577 metadata; district-pr not offered) | 1 nationwide group, 150 seats, `allocation: "d-hondt"`, offered as **National list PR** | 50 one-state groups, 435 House seats by 2020 Census apportionment/default Sainte-Laguë; `district-fptp` mode elects 50 Senate seats (one per state); separate presidential campaign type reuses the map for 535 electoral votes (268 to win) |
 | Boundary source | ONS Open Geography Portal, July 2024 Westminster constituencies (BUC) | data.gouv.fr `Contours géographiques des circonscriptions législatives` (`p10`, June 2024): 559 real polygons + 18 schematic inset tiles | Kiesraad `electionmaps` CBS 2022 municipality unions + province layer; Bonaire schematic tile | geoBoundaries USA ADM1 from U.S. Census cartographic boundaries; Alaska/Hawaii insets; DC and territories excluded |
 | Result / calibration source | 2024 constituency results (Wikipedia + House of Commons Library) fitted to the game's engine matrix | 2024 legislative results (Ministry of the Interior via data.gouv.fr, both rounds + candidate affiliations) fitted to the game's engine matrix | None — curated local bloc profiles and calibrated national blocs/rosters; 2023/2025-style playable Dutch politics | None — curated state bloc profiles; hypothetical multiparty House with 2020 Census apportionment |
 | Builder | `scripts/build-uk-district-data.py` (+ `scripts/calibrate-uk-districts.py`) | `scripts/build-france-district-data.py` (+ `scripts/calibrate-france-districts.py`, `scripts/generate-france-matrix.mjs`) | `scripts/build-netherlands-district-data.py` | `scripts/build-usa-district-data.py` |
 | `mapKind` / licence recorded in data | `official` / Open Government Licence v3.0 | `official` / Licence Ouverte v2.0 (Etalab) | `admin` / CC BY 4.0 (CBS, Kadaster); province geometry CC0 | `admin` / Public Domain (U.S. Census Bureau) |
 | Specific verify script | `scripts/verify-uk-districts.mjs` | `scripts/verify-france-districts.mjs` | `scripts/verify-netherlands-districts.mjs` | `scripts/verify-usa-districts.mjs` |
 
-Belgium, Israel and Singapore also use geoBoundaries `ADM2` with curated profiles; Singapore groups its 55 planning areas into five regions with 93 PR seats. England/Wales/Scotland/Northern Ireland carry `nation` and `region` on UK districts; France carries `nation` and `region`; the Netherlands and USA carry no sub-district aggregation levels in Atlas.
+Belgium, Israel and Singapore also use geoBoundaries `ADM2` with curated profiles; Singapore groups its 55 planning areas into five regions with 93 PR seats. England/Wales/Scotland/Northern Ireland carry `nation` and `region` on UK districts; France carries `nation` and `region`; the USA carries no sub-district aggregation levels in Atlas and its presidential campaign uses state district IDs as map keys.
 
 ## Shared format
 

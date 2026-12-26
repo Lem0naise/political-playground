@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **6.0.1**.
+Current game version: **6.1.0**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -22,12 +22,13 @@ The simulator models a complex political landscape using a 7-axis ideological mo
 
 ### Electoral systems
 
-Belgium, France, Israel, the Netherlands, Singapore, the United Kingdom and the United States offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election, and a separate **Presidential election** campaign type using a two-round national vote; see [Presidential elections](docs/presidential-elections.md).
+Belgium, France, Israel, the Netherlands, Singapore, the United Kingdom and the United States offer district-based elections at setup. The UK offers First Past the Post across its 650 parliamentary constituencies, modelled with regional party scopes and local voter-bloc profiles calibrated to the 2024 general election. France offers First Past the Post across its 577 Assemblée nationale constituencies (including overseas constituencies and Français établis hors de France), calibrated to the 2024 legislative election, and a separate **Presidential election** campaign type using a two-round national vote. The United States also offers a separate **Presidential election** campaign type: a general election on the 50-state map for 535 electoral votes (each state’s 2020 House seats plus two Senate seats), with 268 needed to win and a state-delegation contingent election if no candidate reaches a majority; see [Presidential elections](docs/presidential-elections.md).
 
 - **First Past the Post:** single-member districts, with Electland-style tactical squeeze moving support from squeezed third parties to the district's top two. A majority of seats governs.
 - **District proportional:** multi-member regions or states allocate seats by highest averages using Sainte-Laguë by default, or D’Hondt where a country's data specifies it. A majority of seats governs.
 - **National list PR (Netherlands):** 20 kieskringen share one nationwide 150-seat Tweede Kamer list using D’Hondt; map colours show each kieskring’s local vote leader while the national list allocates the seats, and 76 seats form a majority.
 - **State proportional (United States):** a multiparty House simulation where 50 states elect 435 seats under the 2020 Census apportionment. Each state elects its delegation at large by Sainte-Laguë; Alaska and Hawaii sit in insets, DC and territories are excluded, and 218 seats form a majority.
+- **US Presidential election:** each party’s leader stands in a general election on the 50-state map. Each state awards its electoral votes — its 2020 House apportionment seats plus two Senate seats — to its top candidate; 535 electoral votes are in play and 268 win the presidency. If no candidate reaches 268, the top two by electoral votes meet in a contingent election decided by the 50 state delegations (26 to win). DC and territories are excluded, consistent with the House and Senate modes.
 - **Senate First Past the Post (United States):** the alternate US map mode where each state elects one Senator by FPTP across 50 single-member Senate seats (26 seats form a majority), separate from the 435-seat House.
 
 Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable kieskringen/constituencies/states, region/nation aggregation where defined, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [France](docs/maps/france.md), [Netherlands](docs/maps/netherlands.md), [USA](docs/maps/usa.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
@@ -92,7 +93,7 @@ npm run typecheck
 npm run dev
 ```
 
-`npm run verify` runs standalone Node verifiers for the UK, France, Netherlands and USA district data plus deterministic electoral, save-normalization and party-continuity checks. Frontend CI runs the same checks on pull requests.
+`npm run verify` runs standalone Node verifiers for the UK, France, Netherlands and USA district data plus deterministic electoral, USA Electoral College, save-normalization and party-continuity checks. Frontend CI runs the same checks on pull requests.
 
 ### CLI Simulation Tool
 You can run a standalone simulation for a specific country and bloc to test parameter changes without the UI:
