@@ -116,7 +116,14 @@ export default function BriefingResultsView() {
             {state.country} · {campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll))} · {electionModeLabel(state.country, state.electoralSystem?.mode ?? 'national-pr')}
           </p>
           <div className="site-ink-plate paper-plate">
-            <ParliamentChart results={ranked} playerResult={playerResult} incumbentGovernment={outgoing} showLegend />
+            <ParliamentChart
+              results={ranked}
+              playerResult={playerResult}
+              incumbentGovernment={coalition
+                ? coalition.coalitionPartners.map(party => party.party)
+                : outgoing}
+              showLegend
+            />
           </div>
           {outgoing.length > 0 && <p className="site-muted mt-2 text-xs">GOV marks parties in the outgoing government.</p>}
           <p className="site-ink-secondary mt-2 text-sm">

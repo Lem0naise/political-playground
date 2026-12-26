@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Build the United States multiparty state-delegation map in src/data/districts.json.
+"""Build the United States multiparty state map in src/data/districts.json.
 
-The game models a hypothetical multiparty US House: the 435 seats of the 2020
-Census apportionment are elected by party-list proportional representation in
-each state (Sainte-Laguë), with a state's full delegation elected at large.
+The game models two alternate federal elections on the same 50-state map:
+- district-pr: 435 House seats under the 2020 Census apportionment, elected
+  by party-list proportional representation in each state (Sainte-Laguë), with
+  each state's full delegation elected at large.
+- district-fptp: 50 Senate seats, one per state, elected by first-past-the-post.
+
 Alaska and Hawaii are placed in standard insets; the 48 contiguous states use
-an Albers equal-area projection. The District of Columbia and territories are
-not separate voting delegations, so they are not districts.
+an Albers equal-area projection converted to SVG's downward y-axis (north up).
+The District of Columbia and territories are not separate voting delegations,
+so they are not districts.
 
 Boundary source: geoBoundaries USA ADM1 (U.S. Census Bureau cartographic
 boundary file, public domain). Election-system weighting is a game abstraction.
@@ -171,7 +175,9 @@ def albers_projector(lon0: float, lat0: float, lat1: float, lat2: float):
     def project(lon: float, lat: float) -> tuple[float, float]:
         rho = math.sqrt(max(0.0, c - 2 * n * math.sin(rad(lat)))) / n
         theta = n * rad(lon - lon0)
-        return rho * math.sin(theta), rho0 - rho * math.cos(theta)
+        # Standard Albers has y increasing north; SVG coordinates increase
+        # downward, so negate y here to keep north at the top in every inset.
+        return rho * math.sin(theta), rho * math.cos(theta) - rho0
 
     return project
 
@@ -291,7 +297,7 @@ def build_entry() -> dict:
 
     return {
         'mapKind': 'admin',
-        'modes': ['district-pr', 'national-pr'],
+        'modes': ['district-pr', 'district-fptp', 'national-pr'],
         'source': {
             'source': 'U.S. Census Bureau cartographic boundaries via geoBoundaries',
             'url': 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html',
@@ -302,6 +308,11 @@ def build_entry() -> dict:
                 'label': 'State proportional',
                 'description': 'Each state elects its House delegation in proportion to the party vote there using Sainte-Laguë. The 435 seats follow the 2020 Census apportionment; 218 seats form a majority.',
                 'summary': '435 House seats · 50 state delegations',
+            },
+            'district-fptp': {
+                'label': 'Senate First Past the Post',
+                'description': 'Each state elects one Senator by first-past-the-post, with the winner taking that state\'s Senate seat. These 50 Senate seats are separate from the 435-seat House; 26 seats form a majority.',
+                'summary': '50 Senate seats · one per state',
             },
         },
         'districts': districts,
@@ -326,6 +337,7 @@ def main() -> None:
     total_seats = sum(group['seats'] for group in entry['groups'])
     print(f'Updated USA: {len(entry["districts"])} states, {total_seats} House seats, {total_chars} path chars')
     assert len(entry['districts']) == 50 and len(entry['groups']) == 50 and total_seats == 435
+    assert entry['modes'] == ['district-pr', 'district-fptp', 'national-pr']
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert sorted(len(group['districtIds']) for group in entry['groups']) == [1] * 50
 

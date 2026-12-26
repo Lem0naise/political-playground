@@ -1,0 +1,76 @@
+/* Government highlight control for ParliamentChart (shown on dark ink plates). */
+.parliament-government {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.55rem;
+  text-align: center;
+}
+
+.parliament-government-btn {
+  display: inline-flex;
+  min-height: 1.9rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background-color: #0f172a;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.parliament-government-btn:hover {
+  border-color: #94a3b8;
+  background-color: #1e293b;
+}
+
+.parliament-government-btn[aria-pressed='true'] {
+  border-color: #fde047;
+  background-color: #facc15;
+  color: #1a1204;
+}
+
+.parliament-government-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+.parliament-government-icon {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background-color: #facc15;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22);
+}
+
+.parliament-government-btn[aria-pressed='true'] .parliament-government-icon {
+  background-color: #1a1204;
+}
+
+.parliament-government-meta {
+  color: #94a3b8;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+
+.parliament-government-btn[aria-pressed='true'] .parliament-government-meta {
+  color: #422006;
+}
+
+.parliament-government-list {
+  flex-basis: 100%;
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}

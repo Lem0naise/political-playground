@@ -85,13 +85,25 @@ for (const group of config.groups) {
 assert(totalSeats === 435, \`expected 435 House seats, found \${totalSeats}\`);
 assert(config.districts.every(district => groupIds.has(district.id)), 'every state district needs a seat group');
 assert(availableElectionModes('USA').includes('district-pr'), 'state proportional mode is not offered');
+assert(availableElectionModes('USA').includes('district-fptp'), 'Senate first-past-the-post mode is not offered');
 assert(availableElectionModes('USA').includes('national-pr'), 'national vote mode is not offered');
 assert(!isNationalListMode('USA', 'district-pr'), 'USA should be 50 state delegations, not one national list');
-assert(districtSeatCount('USA', 'district-pr') === 435, 'districtSeatCount should be 435');
+assert(districtSeatCount('USA', 'district-pr') === 435, 'districtSeatCount for House mode should be 435');
+assert(districtSeatCount('USA', 'district-fptp') === 50, 'districtSeatCount for Senate mode should be 50');
 assert(electionModeLabel('USA', 'district-pr') === 'State proportional', 'country mode label override missing');
+assert(electionModeLabel('USA', 'district-fptp') === 'Senate First Past the Post', 'Senate mode label override missing');
 assert(/Sainte-Lagu/.test(electionModeDescription('USA', 'district-pr')), 'mode description should mention Sainte-Laguë');
+assert(/one Senator/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention one Senator per state');
+assert(/26 seats form a majority/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention 26-seat majority');
 assert(/435 House seats/.test(modeSummary('USA', 'district-pr')), 'mode summary should mention 435 House seats');
+assert(/50 Senate seats/.test(modeSummary('USA', 'district-fptp')), 'mode summary should mention 50 Senate seats');
 assert(/Census/.test(config.source?.source ?? ''), 'source attribution should credit the U.S. Census Bureau');
+
+// North must be at the top in SVG coordinates (lower y means further north).
+const stateLabels = new Map(config.districts.map(district => [district.name, district.label]));
+assert(stateLabels.get('Maine')[1] < stateLabels.get('Florida')[1], 'USA map is upside down: Maine should be above Florida');
+assert(stateLabels.get('Washington')[1] < stateLabels.get('California')[1], 'USA map is upside down: Washington should be above California');
+assert(stateLabels.get('Minnesota')[1] < stateLabels.get('Texas')[1], 'USA map is upside down: Minnesota should be above Texas');
 
 // Reference Sainte-Laguë allocation for the fixed uniform fixture.
 function referenceSainteLague(votes, ids, seats) {
@@ -140,10 +152,31 @@ for (const seats of Object.values(result.seatsByParty)) {
   assert(Number.isInteger(seats) && seats >= 0, \`invalid seat count \${seats}\`);
 }
 
+// Senate First Past the Post: one winner per state, 50 seats total.
+const senateTallies = config.districts.map((district, index) => ({
+  districtId: district.id,
+  // Party 2 wins Alabama; party 1 wins the other 49 states.
+  votes: index === 0 ? { 1: 10, 2: 20, 3: 5 } : { 1: 20, 2: 10, 3: 5 },
+}));
+const senate = allocateDistrictSeats('district-fptp', config, senateTallies, [1, 2, 3]);
+assert(senate.mode === 'district-fptp', 'Senate allocation mode mismatch');
+assert(senate.totalSeats === 50, \`Senate should total 50 seats, found \${senate.totalSeats}\`);
+assert(senate.groups.length === 0, 'FPTP Senate allocation should not create PR groups');
+assert((senate.seatsByParty['1'] ?? 0) === 49 && (senate.seatsByParty['2'] ?? 0) === 1,
+  \`Senate fixture expected 49/1 seats, found \${JSON.stringify(senate.seatsByParty)}\`);
+assert(senate.districts.length === 50 && senate.districts.every(district => district.seats && Object.values(district.seats).reduce((sum, count) => sum + count, 0) === 1),
+  'each state should award exactly one FPTP Senate seat');
+const zeroVote = allocateDistrictSeats('district-fptp', config, config.districts.map(district => ({
+  districtId: district.id, votes: {},
+})), [1, 2, 3]);
+assert((zeroVote.seatsByParty['1'] ?? 0) === 0 && Object.values(zeroVote.seatsByParty).reduce((sum, count) => sum + count, 0) === 0,
+  'zero-vote Senate districts must award no seats');
+
 console.log('USA district verification');
-console.log(\`  \${config.districts.length} states · \${config.groups.length} state delegations · \${totalSeats} House seats\`);
-console.log(\`  Fixed uniform fixture (435 seats): \${ids.map(id => \`party \${id} \${result.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
-console.log('Assertions passed: 50 states, 2020 Census apportionment totals 435, Sainte-Laguë state allocations.');
+console.log(\`  \${config.districts.length} states · \${config.groups.length} state delegations · \${totalSeats} House seats · 50 Senate seats\`);
+console.log(\`  Fixed uniform fixture (435 House seats): \${ids.map(id => \`party \${id} \${result.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
+console.log('  Senate FPTP fixture: party 1 49 seats · party 2 1 seat (50 total, one per state)');
+console.log('Assertions passed: 50 states, upright map, House 2020 apportionment 435, Sainte-Laguë delegations, Senate FPTP 50.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'usa-districts-'));

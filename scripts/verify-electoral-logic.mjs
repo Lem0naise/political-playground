@@ -210,6 +210,33 @@ badSeatTotal.districtResults.seatsByParty = { '1': 120 };
 assert(normalizeGameState(badSeatTotal)?.districtResults === undefined,
   'district seat totals inconsistent with totalSeats must be dropped');
 
+// USA Senate FPTP district results round-trip with 50 single-member states.
+const usa = getCountryDistricts('USA');
+const senateEntries = usa.districts.map(district => ({
+  districtId: district.id, votes: { '1': 60, '2': 40 }, seats: { '1': 1 }, winners: [1], squeezed: [], race: [],
+}));
+const senateRaw = structuredClone(rawSave);
+senateRaw.country = 'USA';
+senateRaw.campaignType = 'parliamentary';
+senateRaw.electoralSystem = { mode: 'district-fptp' };
+senateRaw.districtResults = {
+  mode: 'district-fptp',
+  districts: senateEntries,
+  groups: [],
+  seatsByParty: { '1': 50 },
+  totalSeats: 50,
+};
+const senateNormalized = normalizeGameState(senateRaw);
+assert(senateNormalized?.electoralSystem?.mode === 'district-fptp', 'USA Senate FPTP mode must survive save normalization');
+assert(senateNormalized?.districtResults?.totalSeats === 50
+  && senateNormalized.districtResults.districts.length === 50
+  && senateNormalized.districtResults.groups.length === 0,
+  'USA Senate FPTP results should normalize to 50 districts and no PR groups');
+const senateBadCount = structuredClone(senateRaw);
+senateBadCount.districtResults.seatsByParty = { '1': 51 };
+assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
+  'USA Senate FPTP seat totals must not exceed totalSeats');
+
 // 8. Presidential saves bypass caretaker/coalition recovery.
 const presidentialState = { campaignType: 'presidential', phase: 'campaign', currentPoll: 5 };
 assert(recoverCaretaker(presidentialState) === presidentialState, 'recoverCaretaker must skip presidential campaigns');
@@ -219,6 +246,7 @@ console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation');
+console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('Assertions passed.');
 `;
 

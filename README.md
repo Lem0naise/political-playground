@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **6.0.0**.
+Current game version: **6.0.1**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -28,6 +28,7 @@ Belgium, France, Israel, the Netherlands, Singapore, the United Kingdom and the 
 - **District proportional:** multi-member regions or states allocate seats by highest averages using Sainte-Laguë by default, or D’Hondt where a country's data specifies it. A majority of seats governs.
 - **National list PR (Netherlands):** 20 kieskringen share one nationwide 150-seat Tweede Kamer list using D’Hondt; map colours show each kieskring’s local vote leader while the national list allocates the seats, and 76 seats form a majority.
 - **State proportional (United States):** a multiparty House simulation where 50 states elect 435 seats under the 2020 Census apportionment. Each state elects its delegation at large by Sainte-Laguë; Alaska and Hawaii sit in insets, DC and territories are excluded, and 218 seats form a majority.
+- **Senate First Past the Post (United States):** the alternate US map mode where each state elects one Senator by FPTP across 50 single-member Senate seats (26 seats form a majority), separate from the 435-seat House.
 
 Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable kieskringen/constituencies/states, region/nation aggregation where defined, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for the [UK](docs/maps/uk-fptp.md), [France](docs/maps/france.md), [Netherlands](docs/maps/netherlands.md), [USA](docs/maps/usa.md), [Belgium](docs/maps/belgium.md) and [Singapore](docs/maps/singapore.md) maps) for the data pipeline, sources and maintenance notes.
 

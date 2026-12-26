@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import '../app/parliament.css';
 import type { Candidate } from '@/types/game';
 import { VALUES } from '@/types/game';
 
@@ -138,8 +139,9 @@ function dotAllocation(results: ResultRow[]) {
   return { hasSeats, total, counts };
 }
 
-export default function ParliamentChart({ results, playerResult, showLegend = false }: Props) {
+export default function ParliamentChart({ results, playerResult, incumbentGovernment = [], showLegend = false }: Props) {
   const [activeId, setActiveId] = useState<number | null>(null);
+  const [governmentActive, setGovernmentActive] = useState(false);
 
   // Same left/right ordering as the original ideological chart: 70% economic
   // axis + 30% social axis, with a stable name tie-break.
@@ -169,22 +171,51 @@ export default function ParliamentChart({ results, playerResult, showLegend = fa
   const majority = Math.floor(allocation.total / 2) + 1;
   const activeParty = activeId === null ? undefined : paths.find(party => party.id === activeId);
 
+  // Parties currently in government stay highlighted together when the
+  // Government control is active, mirroring a selected-party dot highlight.
+  const governmentParties = useMemo(() => {
+    if (!incumbentGovernment.length) return [];
+    const names = new Set(incumbentGovernment);
+    return parties.filter(party => names.has(party.party));
+  }, [parties, incumbentGovernment]);
+  const governmentIds = useMemo(() => new Set(governmentParties.map(party => party.id)), [governmentParties]);
+  const governmentSeats = governmentParties.reduce((sum, party) => sum + party.seats, 0);
+  const governmentShare = governmentParties.reduce((sum, party) => sum + party.percentage, 0);
+  const governmentShown = governmentActive && governmentParties.length > 0;
+  const highlightedIds = activeId !== null ? new Set([activeId]) : governmentShown ? governmentIds : null;
+  const governmentMeta = hasSeats
+    ? `${governmentSeats} ${governmentSeats === 1 ? 'seat' : 'seats'}`
+    : `${governmentShare.toFixed(1)}% vote`;
+  const governmentDetail = governmentParties
+    .map(party => `${party.party} (${hasSeats ? `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}` : `${party.percentage.toFixed(1)}%`})`)
+    .join(' · ');
+
   const firstLine = activeParty
     ? hasSeats ? String(activeParty.seats) : `${activeParty.percentage.toFixed(1)}%`
-    : hasSeats ? String(allocation.total)
-      : playerResult ? `${playerResult.percentage.toFixed(1)}%` : '100%';
+    : governmentShown
+      ? hasSeats ? String(governmentSeats) : `${governmentShare.toFixed(1)}%`
+      : hasSeats ? String(allocation.total)
+        : playerResult ? `${playerResult.percentage.toFixed(1)}%` : '100%';
   const secondLine = activeParty
     ? activeParty.party
-    : hasSeats ? 'seats'
-      : playerResult ? 'your vote share' : 'vote share';
+    : governmentShown
+      ? hasSeats
+        ? governmentParties.length === 1 ? 'government seat' : 'government seats'
+        : 'government vote'
+      : hasSeats ? 'seats'
+        : playerResult ? 'your vote share' : 'vote share';
   const thirdLine = activeParty
     ? hasSeats ? `${(activeParty.seats / Math.max(1, allocation.total) * 100).toFixed(1)}% of seats` : 'vote share'
-    : hasSeats ? `majority: ${majority}`
-      : '1 dot ≈ 1%';
+    : governmentShown
+      ? hasSeats
+        ? `${(governmentSeats / Math.max(1, allocation.total) * 100).toFixed(1)}% of seats`
+        : `${governmentParties.length} ${governmentParties.length === 1 ? 'party' : 'parties'}`
+      : hasSeats ? `majority: ${majority}`
+        : '1 dot ≈ 1%';
 
   const ariaLabel = hasSeats
-    ? `Parliament diagram: ${paths.map(party => `${party.party} ${party.seats}`).join(', ')}`
-    : `Vote-share diagram: ${parties.map(party => `${party.party} ${party.percentage.toFixed(1)}%`).join(', ')}`;
+    ? `Parliament diagram: ${paths.map(party => `${party.party} ${party.seats}`).join(', ')}${governmentParties.length ? `. Government: ${governmentDetail}` : ''}`
+    : `Vote-share diagram: ${parties.map(party => `${party.party} ${party.percentage.toFixed(1)}%`).join(', ')}${governmentParties.length ? `. Government: ${governmentDetail}` : ''}`;
 
   return (
     <div className="w-full">
@@ -203,10 +234,13 @@ export default function ParliamentChart({ results, playerResult, showLegend = fa
               fill={party.colour}
               stroke="transparent"
               strokeWidth={1.5}
-              className={`cursor-pointer transition-opacity duration-150 ${activeId !== null && activeId !== party.id ? 'opacity-20' : 'opacity-100'}`}
+              className={`cursor-pointer transition-opacity duration-150 ${highlightedIds !== null && !highlightedIds.has(party.id) ? 'opacity-20' : 'opacity-100'}`}
               onPointerEnter={() => setActiveId(party.id)}
               onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
-              onClick={() => setActiveId(previous => previous === party.id ? null : party.id)}
+              onClick={() => {
+                setGovernmentActive(false);
+                setActiveId(previous => previous === party.id ? null : party.id);
+              }}
             />
           ))}
           <path className="stroke-slate-500" d={`M${CX} 0V8`} strokeWidth={1.2} fill="none" aria-hidden="true" />
@@ -224,6 +258,29 @@ export default function ParliamentChart({ results, playerResult, showLegend = fa
           </text>
         </svg>
       </div>
+      {governmentParties.length > 0 && (
+        <div className="parliament-government">
+          <button
+            type="button"
+            className="parliament-government-btn"
+            aria-pressed={governmentShown}
+            title={governmentShown ? 'Stop highlighting government parties' : 'Highlight parties in government'}
+            onClick={() => {
+              setActiveId(null);
+              setGovernmentActive(previous => !previous);
+            }}
+          >
+            <span className="parliament-government-icon" aria-hidden="true" />
+            <span>Government</span>
+            <span className="parliament-government-meta">{governmentMeta}</span>
+          </button>
+          {governmentShown && (
+            <p className="parliament-government-list" role="status">
+              {governmentDetail}
+            </p>
+          )}
+        </div>
+      )}
       {showLegend && (
         <ul className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-300" aria-label="Parties in ideological order">
           {parties.map(party => (
@@ -235,7 +292,10 @@ export default function ParliamentChart({ results, playerResult, showLegend = fa
                 onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
                 onFocus={() => setActiveId(party.id)}
                 onBlur={() => setActiveId(previous => previous === party.id ? null : previous)}
-                onClick={() => setActiveId(previous => previous === party.id ? null : party.id)}
+                onClick={() => {
+                  setGovernmentActive(false);
+                  setActiveId(previous => previous === party.id ? null : party.id);
+                }}
                 aria-pressed={activeId === party.id}
               >
                 <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ backgroundColor: party.colour }} />

@@ -359,7 +359,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
           </div>
           {displayedParliament.length
             ? <div className="site-ink-plate paper-plate"><ParliamentChart results={displayedParliament} playerResult={displayedPlayerResult}
-              incumbentGovernment={state.incumbentGovernment} showLegend /></div>
+              incumbentGovernment={state.phase === 'results' && state.coalitionState?.negotiationPhase === 'complete'
+                ? state.coalitionState.coalitionPartners.map(party => party.party)
+                : state.incumbentGovernment} showLegend /></div>
             : <p className="graph-empty" role="status">No polling results yet.</p>}
         </> : <>
       {view === 'Voter blocs' && blocs.size > 0 && (

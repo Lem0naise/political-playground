@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.0.1',
+    date: '2026-12-26',
+    changes: [
+      'Hotfix: the United States map now renders north-up, including the Alaska and Hawaii insets; the Albers projection is converted to SVG\'s downward y-axis when the map is built.',
+      'Added USA Senate First Past the Post as a third election mode alongside State proportional and National vote share: each state elects one Senator by FPTP for 50 single-member Senate seats, with 26 seats forming a majority.',
+      'Parliament charts now include a Government toggle that highlights every governing party together (dimming the opposition like a party-dot selection), shows the government\'s combined seats, and lists its parties and seat totals.',
+    ],
+  },
+  {
     version: '6.0.0',
     date: '2026-12-26',
     changes: [

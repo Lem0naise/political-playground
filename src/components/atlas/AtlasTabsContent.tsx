@@ -445,7 +445,9 @@ function AtlasTabsContent({
           <ParliamentChart
             results={model.rankedResults}
             playerResult={model.rankedResults.find(r => r.candidate.is_player)}
-            incumbentGovernment={state.incumbentGovernment ?? []}
+            incumbentGovernment={coalition
+              ? coalition.coalitionPartners.map(party => party.party)
+              : state.incumbentGovernment ?? []}
           />
         </div>
 
