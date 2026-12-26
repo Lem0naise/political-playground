@@ -79,8 +79,9 @@ function allocateHighestAverages(
   const allocation: Record<string, number> = {};
   const total = totalVotes(votes);
   const positive = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
+  // threshold is a percentage of valid votes (0–100), e.g. 3 for 3%.
   const eligible = threshold > 0 && total > 0
-    ? positive.filter(id => (votes[String(id)] ?? 0) / total >= threshold - 1e-12)
+    ? positive.filter(id => ((votes[String(id)] ?? 0) / total) * 100 >= threshold - 1e-12)
     : positive;
   // If no list clears the threshold, fall back to all positive-vote lists so
   // the constituency's seats are still allocated.

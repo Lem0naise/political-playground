@@ -21,7 +21,7 @@ export interface DistrictGroup {
   seats: number;
   /** Highest-averages seat allocation method. Defaults to sainte-lague. */
   allocation?: SeatAllocationMethod;
-  /** Optional legal threshold as a fraction of valid votes in the group (0..1). */
+  /** Optional legal threshold as a percentage of valid votes in the group (0–100, e.g. 3 for 3%). */
   threshold?: number;
 }
 

@@ -456,7 +456,7 @@ def build_entry() -> dict:
             'districtIds': [info['id']],
             'seats': info['seats'],
             'allocation': 'd-hondt',
-            'threshold': 0.03,
+            'threshold': 3,
         }
         for feature_name in sorted(PROVINCES, key=lambda name: PROVINCES[name]['id'])
         for info in [PROVINCES[feature_name]]
@@ -496,7 +496,7 @@ def main() -> None:
     assert len(entry['districts']) == 52 and len(entry['groups']) == 52 and total_seats == 350
     assert entry['modes'] == ['district-pr', 'national-pr']
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
-    assert all(group['allocation'] == 'd-hondt' and group['threshold'] == 0.03 for group in entry['groups'])
+    assert all(group['allocation'] == 'd-hondt' and group['threshold'] == 3 for group in entry['groups'])
     assert sorted(len(group['districtIds']) for group in entry['groups']) == [1] * 52
 
 

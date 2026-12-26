@@ -65,9 +65,9 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   return districts.groups.reduce((total, group) => total + group.seats, 0);
 }
 
-/** Human-readable label for a district-group vote threshold fraction (0.03 -> "3%"). */
+/** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
 export function thresholdPercentLabel(threshold: number): string {
-  const percent = Math.round(threshold * 10000) / 100;
+  const percent = Math.round(threshold * 100) / 100;
   return `${percent}%`;
 }
 

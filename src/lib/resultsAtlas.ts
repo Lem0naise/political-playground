@@ -86,7 +86,7 @@ export interface AtlasDistrictUnit {
   race: number[];
   /** Regional seat map for district PR. */
   groupSeats: Record<string, number> | null;
-  /** Optional group vote threshold fraction (e.g. 0.03 for 3%). */
+  /** Optional group vote threshold percentage (0–100, e.g. 3 for 3%). */
   groupThreshold?: number;
   /** Whether candidate id is on the ballot in this district. */
   standing: Set<string>;

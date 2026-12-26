@@ -137,7 +137,7 @@ for (const group of config.groups) {
   assert(group.seats === APPORTIONMENT_2026[group.id],
     \`\${group.id}: expected \${APPORTIONMENT_2026[group.id]} seats, found \${group.seats}\`);
   assert(group.allocation === 'd-hondt', \`\${group.id} should use D'Hondt\`);
-  assert(group.threshold === 0.03, \`\${group.id} should use a 3% threshold, found \${group.threshold}\`);
+  assert(group.threshold === 3, \`\${group.id} should use a 3% threshold, found \${group.threshold}\`);
   seatById.set(group.id, group.seats);
   totalSeats += group.seats;
 }
@@ -162,7 +162,8 @@ assert(/176/.test(electionModeDescription('SPAIN', 'district-pr')), 'mode descri
 assert(/350 seats/.test(modeSummary('SPAIN', 'district-pr')), 'mode summary should mention 350 seats');
 assert(/52 constituencies/.test(modeSummary('SPAIN', 'district-pr')), 'mode summary should mention 52 constituencies');
 assert(/3% threshold/.test(modeSummary('SPAIN', 'district-pr')), 'mode summary should mention the 3% threshold');
-assert(thresholdPercentLabel(0.03) === '3%' && thresholdPercentLabel(0.035) === '3.5%', 'threshold label formatting mismatch');
+assert(thresholdPercentLabel(3) === '3%' && thresholdPercentLabel(3.5) === '3.5%'
+  && thresholdPercentLabel(3.25) === '3.25%', 'threshold label formatting mismatch');
 assert(unitWordsForCountry('SPAIN').district.one === 'constituency', 'Spain district unit word should be constituency');
 assert(unitWordsForCountry('SPAIN').region.one === 'community', 'Spain region unit word should be community');
 assert(/geoBoundaries/.test(config.source?.source ?? '') && /INE/.test(config.source?.source ?? ''),
@@ -203,13 +204,13 @@ assert(labelOf('santa-cruz-de-tenerife')[0] > 650 && labelOf('santa-cruz-de-tene
 assert(labelOf('ceuta')[0] > 850 && labelOf('ceuta')[1] < 120
   && labelOf('melilla')[0] > 850 && labelOf('melilla')[1] < 160, 'Ceuta/Melilla insets are misplaced');
 
-// Reference D'Hondt + threshold allocation.
+// Reference D'Hondt + threshold allocation (threshold is a percentage 0–100).
 function referenceDHondt(votes, ids, seats, threshold = 0) {
   const result = Object.fromEntries(ids.map(id => [String(id), 0]));
   const total = ids.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
   const positive = ids.filter(id => (votes[String(id)] ?? 0) > 0);
   const eligible = threshold > 0 && total > 0
-    ? positive.filter(id => (votes[String(id)] ?? 0) / total >= threshold - 1e-12)
+    ? positive.filter(id => ((votes[String(id)] ?? 0) / total) * 100 >= threshold - 1e-12)
     : positive;
   const candidates = eligible.length ? eligible : positive;
   for (let seat = 0; seat < seats; seat++) {
@@ -239,8 +240,8 @@ const thresholdConfig = {
     { id: 'b', name: 'B', weight: 1, blocs: {}, path: 'M0 0', label: [0, 0] },
   ],
   groups: [
-    { id: 'a', name: 'A', districtIds: ['a'], seats: 100, allocation: 'd-hondt', threshold: 0.03 },
-    { id: 'b', name: 'B', districtIds: ['b'], seats: 100, allocation: 'd-hondt', threshold: 0.03 },
+    { id: 'a', name: 'A', districtIds: ['a'], seats: 100, allocation: 'd-hondt', threshold: 3 },
+    { id: 'b', name: 'B', districtIds: ['b'], seats: 100, allocation: 'd-hondt', threshold: 3 },
   ],
 };
 const ids = [1, 2, 3, 4, 5];
@@ -256,8 +257,8 @@ const groupA = thresholdResult.groups.find(group => group.groupId === 'a');
 const groupB = thresholdResult.groups.find(group => group.groupId === 'b');
 assert((groupA?.seats['5'] ?? 0) === 0, 'party below 3% must win no seat in group A');
 assert((groupB?.seats['5'] ?? 0) > 0, 'party exactly on 3% must remain eligible in group B');
-const expectedA = referenceDHondt(belowVotes, ids, 100, 0.03);
-const expectedB = referenceDHondt(exactVotes, ids, 100, 0.03);
+const expectedA = referenceDHondt(belowVotes, ids, 100, 3);
+const expectedB = referenceDHondt(exactVotes, ids, 100, 3);
 for (const id of ids) {
   assert((groupA?.seats[String(id)] ?? 0) === expectedA[String(id)],
     \`group A party \${id}: expected \${expectedA[String(id)]}, found \${groupA?.seats[String(id)] ?? 0}\`);
@@ -302,7 +303,7 @@ assert(uniform.totalSeats === 350, \`expected totalSeats 350, found \${uniform.t
 assert(uniform.groups.length === 52, \`expected 52 group allocations, found \${uniform.groups.length}\`);
 for (const group of uniform.groups) {
   const definition = config.groups.find(entry => entry.id === group.groupId);
-  const expected = referenceDHondt(uniformVotes, ids, definition.seats, 0.03);
+  const expected = referenceDHondt(uniformVotes, ids, definition.seats, 3);
   for (const id of ids) {
     assert((group.seats[String(id)] ?? 0) === expected[String(id)],
       \`\${group.groupId} party \${id}: expected \${expected[String(id)]}, found \${group.seats[String(id)] ?? 0}\`);
