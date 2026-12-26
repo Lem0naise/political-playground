@@ -73,7 +73,7 @@ export default function PresidentialMap({
             : isUndeclared
               ? `${label}: Awaiting declaration`
               : leader
-                ? `${label}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%${ev !== undefined ? ` · ${ev} electoral votes` : ''}`
+                ? `${label}: ${leader.leader} — ${share.toFixed(1)}%${ev !== undefined ? ` · ${ev} electoral votes` : ''}`
                 : undefined;
           const classes = [unitClassName];
           if (isSelected) classes.push('is-selected');

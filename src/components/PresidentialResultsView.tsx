@@ -152,9 +152,9 @@ function PresidentialMapPanel({
                 .slice(0, 5)
                 .map(({ row, share }) => (
                   <li key={row.candidateId} className="presidential-region-row">
-                    <span className="presidential-region-candidate">
+                    <span className="presidential-region-candidate" title={`${row.leader} — ${row.party}`}>
                       <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
-                      <span>{row.party}</span>
+                      <span>{row.leader}</span>
                     </span>
                     <span className="presidential-region-track" aria-hidden="true">
                       <i style={{ width: `${share}%`, backgroundColor: row.colour }} />
@@ -493,69 +493,89 @@ export default function PresidentialResultsView() {
           </div>
         </header>
 
-        <section className="presidential-hero" aria-label="Presidential result">
-          <span
-            className="presidential-hero-monogram"
-            style={{ backgroundColor: heroRow.colour, color: heroContrast.color }}
-            aria-hidden="true"
-          >
-            {initials(heroRow.leader)}
-          </span>
-          <div className="presidential-hero-text">
-            <p className="presidential-hero-kicker">{heroKicker}</p>
-            {showingSecondStage || !presidential.runoff ? (
-              <h2>{heroRow.isPlayer ? `${heroRow.leader} — your candidate is elected President` : `${heroRow.leader} is elected President`}</h2>
-            ) : (
-              <h2>
-                {isElectoralCollege
-                  ? heroRow.isPlayer
-                    ? `${heroRow.leader} — your candidate leads the general election`
-                    : `${heroRow.leader} leads the general election`
-                  : heroRow.isPlayer
-                    ? `${heroRow.leader} — your candidate leads the first round`
-                    : `${heroRow.leader} leads the first round`}
-              </h2>
-            )}
-            {isElectoralCollege ? (
+        {revealActive ? (
+          <section className="presidential-hero presidential-hero-pending" aria-label="Declaration Night in progress">
+            <span className="presidential-hero-monogram" aria-hidden="true">…</span>
+            <div className="presidential-hero-text">
+              <p className="presidential-hero-kicker">Declaration Night</p>
+              <h2>Declaring the {isElectoralCollege ? 'state results' : 'regional results'}…</h2>
               <p>
-                <strong style={{ color: heroRow.colour }}>{heroRow.party}</strong>
-                {' · '}{heroEv} electoral votes · {heroRow.percentage.toFixed(1)}% of the national vote
-                {showingSecondStage
-                  ? ` · won ${winnerDelegations} state delegations in the contingent election after ${winnerGeneral.percentage.toFixed(1)}% in the general election`
-                  : presidential.runoff
-                    ? '. Top two by electoral votes advance to a contingent election.'
-                    : ' in the general election'}.
+                {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
+                The result will be announced when every {unitWord.one} has reported.
               </p>
-            ) : (
-              <p>
-                <strong style={{ color: heroRow.colour }}>{heroRow.party}</strong>
-                {' · '}{heroRow.percentage.toFixed(1)}% of the national vote
-                {showingSecondStage
-                  ? ` in the runoff after taking ${winnerGeneral.percentage.toFixed(1)}% in round one`
-                  : ' in round one'}
-                {!showingSecondStage && presidential.runoff && firstRunnerUp
-                  ? ` ${firstRunnerUp.leader} (${firstRunnerUp.party}) also advances to the runoff.`
-                  : '.'}
-              </p>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        ) : (
+          <section className="presidential-hero" aria-label="Presidential result">
+            <span
+              className="presidential-hero-monogram"
+              style={{ backgroundColor: heroRow.colour, color: heroContrast.color }}
+              aria-hidden="true"
+            >
+              {initials(heroRow.leader)}
+            </span>
+            <div className="presidential-hero-text">
+              <p className="presidential-hero-kicker">{heroKicker}</p>
+              {showingSecondStage || !presidential.runoff ? (
+                <h2>{heroRow.isPlayer ? `${heroRow.leader} — your candidate is elected President` : `${heroRow.leader} is elected President`}</h2>
+              ) : (
+                <h2>
+                  {isElectoralCollege
+                    ? heroRow.isPlayer
+                      ? `${heroRow.leader} — your candidate leads the general election`
+                      : `${heroRow.leader} leads the general election`
+                    : heroRow.isPlayer
+                      ? `${heroRow.leader} — your candidate leads the first round`
+                      : `${heroRow.leader} leads the first round`}
+                </h2>
+              )}
+              {isElectoralCollege ? (
+                <p>
+                  {heroEv} electoral votes · {heroRow.percentage.toFixed(1)}% of the national vote
+                  {showingSecondStage
+                    ? ` · won ${winnerDelegations} state delegations in the contingent election after ${winnerGeneral.percentage.toFixed(1)}% in the general election`
+                    : presidential.runoff
+                      ? '. Top two by electoral votes advance to a contingent election.'
+                      : ' in the general election'}.
+                </p>
+              ) : (
+                <p>
+                  {heroRow.percentage.toFixed(1)}% of the national vote
+                  {showingSecondStage
+                    ? ` in the runoff after taking ${winnerGeneral.percentage.toFixed(1)}% in round one`
+                    : ' in round one'}
+                  {!showingSecondStage && presidential.runoff && firstRunnerUp
+                    ? ` ${firstRunnerUp.leader} (${firstRunnerUp.party}) also advances to the runoff.`
+                    : '.'}
+                </p>
+              )}
+            </div>
+          </section>
+        )}
 
         <div className="presidential-grid">
           <section className="presidential-card presidential-results-card" aria-labelledby="presidential-results-heading">
             <div className="presidential-card-head">
               <h2 id="presidential-results-heading">{roundLabel} results</h2>
-              <div className="presidential-summary-stats">
-                <span><strong>{turnout !== null ? `${turnout.toFixed(1)}%` : '—'}</strong> turnout</span>
-                <span><strong>{formatVotes(totalVotes, scale)}</strong> votes cast</span>
-                {isElectoralCollege && stateBreakdown && (
-                  <span>
-                    <strong>{stateBreakdown.totalUnits}</strong>{' '}
-                    {stateBreakdown.unit === 'state-delegations' ? 'state delegations' : 'electoral votes'}
-                  </span>
-                )}
-              </div>
+              {!revealActive && (
+                <div className="presidential-summary-stats">
+                  <span><strong>{turnout !== null ? `${turnout.toFixed(1)}%` : '—'}</strong> turnout</span>
+                  <span><strong>{formatVotes(totalVotes, scale)}</strong> votes cast</span>
+                  {isElectoralCollege && stateBreakdown && (
+                    <span>
+                      <strong>{stateBreakdown.totalUnits}</strong>{' '}
+                      {stateBreakdown.unit === 'state-delegations' ? 'state delegations' : 'electoral votes'}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
+            {revealActive ? (
+              <p className="presidential-card-note">
+                Live {roundLabel.toLowerCase()} totals will appear as the {unitWord.many} finish reporting.
+              </p>
+            ) : (
+              <>
             <div className="presidential-table-wrap">
               <table className="presidential-table">
                 <caption className="presidential-sr-only">{roundLabel} presidential results by candidate</caption>
@@ -658,6 +678,8 @@ export default function PresidentialResultsView() {
               <p className="presidential-card-note">
                 Second-round result: {winner.leader} ({winner.party}) defeated {rows.find(row => row.candidateId !== winner.candidateId)?.leader ?? 'the runner-up'}.
               </p>
+            )}
+              </>
             )}
           </section>
 

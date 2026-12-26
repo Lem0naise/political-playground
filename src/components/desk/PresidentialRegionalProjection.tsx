@@ -40,13 +40,13 @@ export default function PresidentialRegionalProjection({
         .slice(0, 5)
     : [];
 
-  const leaderParties = new Set(
+  const leaderNames = new Set(
     regions
-      .map(region => rowById.get(breakdown.leaders[region])?.party)
-      .filter((party): party is string => !!party),
+      .map(region => rowById.get(breakdown.leaders[region])?.leader)
+      .filter((name): name is string => !!name),
   );
   const mapAria = `Regional presidential projection map for ${regions.length} regions. `
-    + `${leaderParties.size} ${leaderParties.size === 1 ? 'party leads' : 'parties lead'} across the regions. `
+    + `${leaderNames.size} ${leaderNames.size === 1 ? 'candidate leads' : 'candidates lead'} across the regions. `
     + 'Use the region selector or list to inspect projected shares.';
 
   return (
@@ -76,7 +76,7 @@ export default function PresidentialRegionalProjection({
                 : 0;
               const isSelected = !!region && selectedRegion === region;
               const title = region && leader
-                ? `${region}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%`
+                ? `${region}: ${leader.leader} — ${share.toFixed(1)}%`
                 : region
                   ? `${region}: no projection`
                   : undefined;
@@ -147,7 +147,7 @@ export default function PresidentialRegionalProjection({
                     type="button"
                     className="desk-stage-region-item"
                     aria-pressed={isSelected}
-                    title={leader ? `${region}: ${leader.leader} (${leader.party}) — ${share.toFixed(1)}%` : region}
+                    title={leader ? `${region}: ${leader.leader} — ${share.toFixed(1)}%` : region}
                     onClick={() => setSelectedRegion(isSelected ? null : region)}
                   >
                     <i
@@ -158,7 +158,7 @@ export default function PresidentialRegionalProjection({
                     <span className="desk-stage-region-text">
                       <span className="desk-stage-region-name">{region}</span>
                       <span className="desk-stage-region-leader">
-                        {leader ? `${leader.party} · ${leader.leader}` : 'No projection'}
+                        {leader ? leader.leader : 'No projection'}
                       </span>
                     </span>
                     <span className="desk-stage-region-pct">{share.toFixed(1)}%</span>

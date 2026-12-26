@@ -517,7 +517,7 @@ function PresidentialStage({
   const playerDelta = formatDelta(playerResult?.change);
   const leaderWinsOutright = !!leader && leader.percentage > 50;
   const barAria = rankedResults
-    .map(r => `${r.candidate.party} ${r.percentage.toFixed(1)}%`)
+    .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
     .join(', ');
   const regionalProjection = useMemo(() => {
     const rows = toPresidentialResultRows(state.pollResults);
@@ -547,7 +547,7 @@ function PresidentialStage({
                 key={row.candidate.id}
                 className="atlas-seat-seg"
                 style={{ width: `${row.percentage}%`, backgroundColor: colour, color: contrast.color }}
-                title={`${row.candidate.party} — ${row.candidate.name}: ${row.percentage.toFixed(1)}%`}
+                title={`${row.candidate.name} (${row.candidate.party}): ${row.percentage.toFixed(1)}%`}
               >
                 {showLabel ? label : null}
               </span>
@@ -568,7 +568,7 @@ function PresidentialStage({
               <i className="desk-stage-swatch" style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
               <span>{leader.percentage.toFixed(1)}%</span>
             </span>
-            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
+            <span className="desk-stage-stat-sub" title={`${leader.candidate.name} (${leader.candidate.party})`}>
               {leader.candidate.name} · {leader.candidate.party}
             </span>
           </div>
@@ -592,7 +592,7 @@ function PresidentialStage({
                 <i className="desk-stage-swatch" style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
                 <span>{runnerUp.percentage.toFixed(1)}%</span>
               </span>
-              <span className="desk-stage-stat-sub" title={runnerUp.candidate.party}>
+              <span className="desk-stage-stat-sub" title={`${runnerUp.candidate.name} (${runnerUp.candidate.party})`}>
                 {runnerUp.candidate.name} · {runnerUp.candidate.party}
               </span>
             </div>
@@ -612,11 +612,11 @@ function PresidentialStage({
           </span>
           <span className="desk-stage-runoff-pair">
             <i style={{ backgroundColor: leader.candidate.colour || '#64748b' }} aria-hidden="true" />
-            <span>{leader.candidate.party}</span>
+            <span>{leader.candidate.name}</span>
             <small>{leader.percentage.toFixed(1)}%</small>
             <b aria-hidden="true">vs</b>
             <i style={{ backgroundColor: runnerUp.candidate.colour || '#64748b' }} aria-hidden="true" />
-            <span>{runnerUp.candidate.party}</span>
+            <span>{runnerUp.candidate.name}</span>
             <small>{runnerUp.percentage.toFixed(1)}%</small>
           </span>
         </div>

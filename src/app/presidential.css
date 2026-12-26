@@ -695,3 +695,8 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+.presidential-hero-pending .presidential-hero-monogram {
+  background: var(--pres-border);
+  color: var(--pres-ink-2);
+}

@@ -204,10 +204,13 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                       const change = pct - previousPct;
                       const hasChange = Math.abs(change) > 0.5;
 
+                      const supportLabel = state.campaignType === 'presidential'
+                        ? partyResult.candidate.name
+                        : party;
                       return (
                         <li key={party} className="desk-sidebar-bloc-support-row">
                           <span className="desk-sidebar-bloc-support-name">
-                            <span>{party}</span>
+                            <span title={partyResult.candidate.party}>{supportLabel}</span>
                             {state.incumbentGovernment?.includes(party) && (
                               <span className="desk-sidebar-g-badge" title="Incumbent Government">G</span>
                             )}

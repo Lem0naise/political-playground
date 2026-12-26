@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '6.1.1',
+    date: '2026-12-26',
+    changes: [
+      'Presidential elections are now person-first: setup cards, campaign stage stats and runoff pairings, sidebar polls/blocs, state/region breakdowns and map labels show the candidate name instead of using the party as the primary identity.',
+      'Declaration Night no longer spoils the result: while a presidential reveal is running, the winner hero and results table/summary hide behind a neutral declaring placeholder and return only when the reveal settles (or is skipped). This applies to both French rounds and the US general/contingent elections.',
+    ],
+  },
+  {
     version: '6.1.0',
     date: '2026-12-26',
     changes: [

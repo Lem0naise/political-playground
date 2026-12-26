@@ -18,6 +18,7 @@ export interface CampaignSidebarPollsProps {
  */
 export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: CampaignSidebarPollsProps) {
   const { state } = useGame();
+  const presidential = state.campaignType === 'presidential';
   const sortedResults = [...state.pollResults].sort(comparePollResults);
   const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
     <button
@@ -110,7 +111,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
               />
               <div className="desk-sidebar-poll-party">
                 <div className="desk-sidebar-party-line">
-                  <span>{candidate.party}</span>
+                  <span>{presidential ? candidate.name : candidate.party}</span>
                   {inGovernment && (
                     <span className="desk-sidebar-badge" title="Incumbent Government">GOV</span>
                   )}
@@ -118,12 +119,12 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                     <span className="desk-sidebar-badge desk-sidebar-badge-you">You</span>
                   )}
                 </div>
-                <span className="desk-sidebar-leader">{candidate.name}</span>
+                <span className="desk-sidebar-leader">{presidential ? candidate.party : candidate.name}</span>
               </div>
               <div
                 className="desk-sidebar-poll-bar"
                 role="img"
-                aria-label={`${candidate.party}: ${percentage.toFixed(1)}%`}
+                aria-label={`${presidential ? candidate.name : candidate.party}: ${percentage.toFixed(1)}%`}
               >
                 <span
                   className="desk-sidebar-bar-fill"
@@ -141,7 +142,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                 {result.seats !== undefined && (
                   <span
                     className="desk-sidebar-seats"
-                    title={`${candidate.party}: ${result.seats} projected ${result.seats === 1 ? 'seat' : 'seats'}`}
+                    title={`${presidential ? candidate.name : candidate.party}: ${result.seats} projected ${result.seats === 1 ? 'seat' : 'seats'}`}
                   >
                     {result.seats} {result.seats === 1 ? 'seat' : 'seats'}
                   </span>

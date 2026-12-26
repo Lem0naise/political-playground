@@ -86,7 +86,7 @@ export default function UsPresidentialStage({
     || b.votes - a.votes
     || a.candidateId - b.candidateId);
   const barAria = evRows
-    .map(row => `${row.party} ${row.electoralVotes ?? 0} electoral votes`)
+    .map(row => `${row.leader} ${row.electoralVotes ?? 0} electoral votes`)
     .join(', ');
   const selectedShares = selectedKey
     ? rows
@@ -123,7 +123,7 @@ export default function UsPresidentialStage({
                 key={row.candidateId}
                 className="atlas-seat-seg"
                 style={{ width: `${width}%`, backgroundColor: colour, color: contrast.color }}
-                title={`${row.party} — ${row.leader}: ${ev} electoral votes (${row.percentage.toFixed(1)}% national vote)`}
+                title={`${row.leader}: ${ev} electoral votes (${row.percentage.toFixed(1)}% national vote)`}
               >
                 {showLabel ? label : null}
               </span>
@@ -148,8 +148,8 @@ export default function UsPresidentialStage({
               <i className="desk-stage-swatch" style={{ backgroundColor: leader.colour || '#64748b' }} aria-hidden="true" />
               <span>{leader.electoralVotes ?? 0}</span>
             </span>
-            <span className="desk-stage-stat-sub" title={`${leader.leader} · ${leader.party}`}>
-              {leader.party} · {leader.percentage.toFixed(1)}%
+            <span className="desk-stage-stat-sub" title={`${leader.leader} (${leader.party})`}>
+              {leader.leader} · {leader.percentage.toFixed(1)}%
             </span>
           </div>
         )}
@@ -172,8 +172,8 @@ export default function UsPresidentialStage({
                 <i className="desk-stage-swatch" style={{ backgroundColor: rows[1].colour || '#64748b' }} aria-hidden="true" />
                 <span>{rows[1].electoralVotes ?? 0}</span>
               </span>
-              <span className="desk-stage-stat-sub" title={`${rows[1].leader} · ${rows[1].party}`}>
-                {rows[1].party} · {rows[1].percentage.toFixed(1)}%
+              <span className="desk-stage-stat-sub" title={`${rows[1].leader} (${rows[1].party})`}>
+                {rows[1].leader} · {rows[1].percentage.toFixed(1)}%
               </span>
             </div>
           )
@@ -203,7 +203,7 @@ export default function UsPresidentialStage({
         {evRows.map(row => (
           <li key={row.candidateId} className={row.isPlayer ? 'is-player' : undefined}>
             <i style={{ backgroundColor: row.colour || '#64748b' }} aria-hidden="true" />
-            <span>{row.party}</span>
+            <span title={row.party}>{row.leader}</span>
             <strong>{row.electoralVotes ?? 0} EV</strong>
             <small>{row.percentage.toFixed(1)}%</small>
           </li>
@@ -232,14 +232,14 @@ export default function UsPresidentialStage({
             <h3 className="desk-us-state-title">{selectedUnit.name}</h3>
             <p className="desk-us-state-meta">
               {projection.electoralVotes[selectedKey] ?? 0} electoral votes
-              {selectedLeader ? ` · ${selectedLeader.leader} (${selectedLeader.party}) leads on this poll` : ''}
+              {selectedLeader ? ` · ${selectedLeader.leader} leads on this poll` : ''}
             </p>
             <ul className="desk-us-state-list">
               {selectedShares.map(({ row, share }) => (
                 <li key={row.candidateId} className="desk-us-state-row">
                   <span className="desk-us-state-party">
                     <i style={{ backgroundColor: row.colour || '#64748b' }} aria-hidden="true" />
-                    <span>{row.party}</span>
+                    <span title={row.party}>{row.leader}</span>
                   </span>
                   <span className="desk-us-state-track" aria-hidden="true">
                     <i style={{ width: `${share}%`, backgroundColor: row.colour || '#64748b' }} />

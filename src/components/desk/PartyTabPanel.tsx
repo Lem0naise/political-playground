@@ -32,7 +32,7 @@ export default function PartyTabPanel({
   const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player) ?? null;
 
   if (!player) {
-    return <p className="desk-sidebar-empty">Select a party to see its platform and campaign actions.</p>;
+    return <p className="desk-sidebar-empty">{state.campaignType === 'presidential' ? 'Select a candidate to see their platform and campaign actions.' : 'Select a party to see its platform and campaign actions.'}</p>;
   }
 
   const governmentParties = getGovernmentParties(state);
@@ -117,8 +117,8 @@ export default function PartyTabPanel({
     <div className="desk-sidebar-party">
       <div className="desk-sidebar-party-id">
         <div>
-          <h3 className="desk-sidebar-party-name">{player.party}</h3>
-          <p className="desk-sidebar-party-leader">{player.name}</p>
+          <h3 className="desk-sidebar-party-name">{presidential ? player.name : player.party}</h3>
+          <p className="desk-sidebar-party-leader">{presidential ? player.party : player.name}</p>
         </div>
         <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
       </div>
@@ -151,7 +151,7 @@ export default function PartyTabPanel({
       )}
 
       <div className="desk-sidebar-ideology">
-        <h3 className="desk-sidebar-ideology-title">Overall view of {player.party}</h3>
+        <h3 className="desk-sidebar-ideology-title">Overall view of {presidential ? player.name : player.party}</h3>
         {descriptors.length > 0 ? (
           <ol className="desk-sidebar-ideology-list">
             {descriptors.map((descriptor, idx) => (
