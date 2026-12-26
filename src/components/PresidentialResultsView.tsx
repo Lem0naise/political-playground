@@ -12,10 +12,12 @@ import {
 } from '@/lib/presidentialReveal';
 import {
   presidentialDeclaredShares,
+  presidentialMapUnitLabel,
   presidentialMapUnits,
   presidentialRegionWeights,
   presidentialSpreadInfo,
   presidentialSystemForResult,
+  summarizePresidentialUnits,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type {
@@ -471,6 +473,11 @@ export default function PresidentialResultsView() {
   const runoffTransfers = !isElectoralCollege && showingSecondStage && presidential.runoff
     ? presidential.secondRound?.transfers
     : undefined;
+  const highlightRound = isElectoralCollege && activeRound === 2 ? firstRound : round;
+  const highlightBreakdown = isElectoralCollege ? highlightRound.states : highlightRound.regions;
+  const unitSummary = summarizePresidentialUnits(highlightRound.results, highlightBreakdown);
+  const withdrawnPlayer = state.presidentialWithdrawals?.find(withdrawal => withdrawal.isPlayer);
+  const highlightUnitLabel = (unit: string) => presidentialMapUnitLabel(config, unit);
   return (
     <div className="presidential">
       <div className="presidential-shell">
@@ -508,6 +515,14 @@ export default function PresidentialResultsView() {
           </div>
           )}
         </header>
+
+        {withdrawnPlayer && (
+          <p className="presidential-withdrawal-note" role="status">
+            <strong>You withdrew from the presidential race.</strong>{' '}
+            {withdrawnPlayer.leader} ({withdrawnPlayer.party}) stood down in week {withdrawnPlayer.week};
+            the election went ahead without your candidacy.
+          </p>
+        )}
 
         {revealActive ? (
           liveRace ? (
@@ -812,6 +827,76 @@ export default function PresidentialResultsView() {
             )}
           </section>
         </div>
+
+        {!revealActive && unitSummary && (
+          <section className="presidential-card presidential-highlights-card" aria-labelledby="presidential-highlights-heading">
+            <div className="presidential-card-head">
+              <div>
+                <h2 id="presidential-highlights-heading">{unitLabel} highlights by candidate</h2>
+                <p className="presidential-card-sub">
+                  Each candidate’s strongest {unitWord.one}, {unitWord.many} won and closest contest.
+                </p>
+              </div>
+            </div>
+            <div className="presidential-highlight-summary">
+              {unitSummary.closest && (
+                <div className="presidential-highlight-summary-item">
+                  <span>Closest {unitWord.one}</span>
+                  <strong>{highlightUnitLabel(unitSummary.closest.unit)}</strong>
+                  <small>
+                    {unitSummary.closest.leader.leader} +{unitSummary.closest.margin.toFixed(1)} pts over {unitSummary.closest.runnerUp.leader}
+                  </small>
+                </div>
+              )}
+              {unitSummary.biggest && (
+                <div className="presidential-highlight-summary-item">
+                  <span>Most one-sided</span>
+                  <strong>{highlightUnitLabel(unitSummary.biggest.unit)}</strong>
+                  <small>
+                    {unitSummary.biggest.leader.leader} ({unitSummary.biggest.leader.party}) {unitSummary.biggest.leader.share.toFixed(1)}%
+                    {' '}· +{unitSummary.biggest.margin.toFixed(1)} pts
+                  </small>
+                </div>
+              )}
+            </div>
+            <div className="presidential-highlight-grid">
+              {unitSummary.byCandidate.map(item => (
+                <article
+                  key={item.candidateId}
+                  className={`presidential-highlight${item.isPlayer ? ' is-player' : ''}`}
+                >
+                  <header className="presidential-highlight-head">
+                    <i className="presidential-highlight-dot" style={{ backgroundColor: item.colour }} aria-hidden="true" />
+                    <span>
+                      <strong>{item.leader}</strong>
+                      <small>{item.party}</small>
+                    </span>
+                  </header>
+                  <dl className="presidential-highlight-stats">
+                    <div>
+                      <dt>Best {unitWord.one}</dt>
+                      <dd>{item.bestUnit ? `${highlightUnitLabel(item.bestUnit.unit)} — ${item.bestUnit.share.toFixed(1)}%` : '—'}</dd>
+                    </div>
+                    <div>
+                      <dt>{unitLabel} won</dt>
+                      <dd>{item.unitsWon} of {item.totalUnits}</dd>
+                    </div>
+                    <div>
+                      <dt>{item.closestWin ? 'Closest win' : item.closestMiss ? 'Closest miss' : `Closest ${unitWord.one}`}</dt>
+                      <dd>
+                        {item.closestWin
+                          ? `${highlightUnitLabel(item.closestWin.unit)} — +${item.closestWin.margin.toFixed(1)} pts over ${item.closestWin.runnerUp.leader} (${item.closestWin.runnerUp.party})`
+                          : item.closestMiss
+                            ? `${highlightUnitLabel(item.closestMiss.unit)} — ${item.closestMiss.margin.toFixed(1)} pts behind ${item.closestMiss.leader.leader} (${item.closestMiss.leader.party})`
+                            : '—'}
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {!revealActive && runoffTransfers && runoffTransfers.length > 0 && presidential.secondRound && (
           <section className="presidential-card presidential-sankey-card" aria-labelledby="presidential-sankey-heading">

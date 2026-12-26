@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.1.0',
+    date: '2026-12-26',
+    changes: [
+      'Presidential candidates can drop out: AI candidates polling below 5% for 10 consecutive polls face pressure to stand down, and once below 5% for 15 consecutive polls they may withdraw (at most one per poll, never leaving fewer than two candidates). A withdrawing candidate only sometimes endorses their closest remaining ideological ally (50%); without an endorsement their voters realign in later polls.',
+      'Players can withdraw from a presidential race from the Party tab; the election is resolved among the remaining candidates and the results screen records that the player stood down. Withdrawal headlines and polling-graph markers are saved, and supporters of an endorsed candidate receive a loyalty boost.',
+      'Presidential results now include candidate highlights for every country: the closest and most one-sided state/region, plus each candidate\'s best state/region, units won and closest win (or closest miss). The USA uses state wording and the same highlights.',
+    ],
+  },
+  {
     version: '7.0.0',
     date: '2026-12-26',
     changes: [

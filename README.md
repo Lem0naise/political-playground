@@ -2,7 +2,7 @@
 
 **The Political Playground** is a fictional election simulator game. Players manage a political campaign, navigating weekly polls, dynamic events, and shifting public opinion trends to win the ultimate democratic prize.
 
-Current game version: **7.0.0**.
+Current game version: **7.1.0**.
 
 [**Play Now at polplay.app**](https://polplay.app)
 
@@ -29,7 +29,7 @@ Twenty-one countries offer district-based elections at setup in addition to nati
 - **Mixed-member systems:** **Parallel mixed-member** adds separate district and party-list PR tiers without compensation (Japan; Taiwan also has SNTV indigenous districts; Mexico pools PR nationally). **Mixed-member proportional** allocates a fixed chamber by second-vote Sainte-Laguë with constituency winners seated only within their party/Land entitlement (Germany). **Semi-linked mixed-member** links a nationwide PR list to constituency deficits (South Korea), and **compensatory list PR** adds a national compensatory tier over regional lists (South Africa).
 - **National list PR:** 20 Dutch kieskringen share one 150-seat D’Hondt list (76 majority); Israel uses one nationwide 120-seat D’Hondt list with a 3.25% threshold (61 majority).
 - **State proportional (United States):** 50 states elect 435 House seats under the 2020 Census apportionment by Sainte-Laguë; Alaska and Hawaii sit in insets, DC and territories are excluded, and 218 seats form a majority.
-- **Presidential elections:** France (two-round), USA (Electoral College), Poland, Brazil, Indonesia and Turkey (two-round; Indonesia also requires ≥20% in at least 20 provinces), and Mexico, South Korea and Taiwan (single-round plurality). Each party’s leader stands as candidate; Declaration Night reveals results without spoiling the winner and second-round runoffs include a voter-flow Sankey.
+- **Presidential elections:** France (two-round), USA (Electoral College), Poland, Brazil, Indonesia and Turkey (two-round; Indonesia also requires ≥20% in at least 20 provinces), and Mexico, South Korea and Taiwan (single-round plurality). Each party’s leader stands as candidate; low-polling candidates can drop out (sometimes endorsing an ideological ally), players can withdraw from the Party tab, Declaration Night reveals results without spoiling the winner, second-round runoffs include a voter-flow Sankey, and results show per-candidate state/region highlights (best state/region, units won, closest win or miss and the closest/most one-sided unit).
 - **Senate First Past the Post (United States):** 50 states elect one Senator each by FPTP (26 majority), separate from the 435-seat House.
 
 Each district has a local mix of the country's voter blocs. District results open in an Ostrakon-inspired **Results Atlas** with a map-first layout, clickable districts/constituencies/states/regions, region/nation aggregation where defined, party-share and lead colour modes, and the former Briefing information merged inside Atlas. The game also uses a unified light/dark website shell; see [Design system](docs/design-system.md) and [Results Atlas design](docs/ostrakon-results-design.md). See [District elections](docs/district-elections.md), [UK districts](docs/uk-districts.md) and the [district map READMEs](docs/maps/README.md) (sources and build steps for all bundled maps) for the data pipeline, sources and maintenance notes.

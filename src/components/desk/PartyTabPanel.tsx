@@ -16,6 +16,8 @@ export interface PartyTabPanelProps {
   onOpenMergerDialog?: () => void;
   /** The parent shows its confirmation and calls actions.callElection(). */
   onCallSnapElection?: () => void;
+  /** The parent shows its confirmation and ends the presidential campaign. */
+  onWithdrawPresidential?: () => void;
 }
 
 /**
@@ -27,6 +29,7 @@ export default function PartyTabPanel({
   onOpenPolicyDialog,
   onOpenMergerDialog,
   onCallSnapElection,
+  onWithdrawPresidential,
 }: PartyTabPanelProps) {
   const { state } = useGame();
   const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player) ?? null;
@@ -236,6 +239,27 @@ export default function PartyTabPanel({
                     ? `Merger offer from ${merger.partnerParty} open until ${campaignDate(merger.expires)}.`
                     : `Merger proposal sent to ${merger.partnerParty}.`}
               </p>
+            )}
+
+            {presidential && (
+              <>
+                <button
+                  type="button"
+                  className="desk-sidebar-action-btn is-danger"
+                  disabled={deciding || !onWithdrawPresidential}
+                  title={deciding
+                    ? 'Resolve this week’s decision before withdrawing from the race.'
+                    : !onWithdrawPresidential ? 'Withdrawing is unavailable here.' : undefined}
+                  onClick={() => {
+                    if (!deciding && onWithdrawPresidential) onWithdrawPresidential();
+                  }}
+                >
+                  Withdraw from the race
+                </button>
+                <p className="desk-sidebar-hint">
+                  End your presidential campaign and let the election go ahead without you.
+                </p>
+              </>
             )}
           </div>
         </div>

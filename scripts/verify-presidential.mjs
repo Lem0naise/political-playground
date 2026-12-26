@@ -39,8 +39,20 @@ import {
   presidentialSystemForResult,
   presidentialSystemLabel,
   projectPresidentialRegions,
+  summarizePresidentialUnits,
   toPresidentialResultRows,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  checkForPresidentialWithdrawals,
+  pickPresidentialEndorsement,
+  PRESIDENTIAL_WITHDRAWAL_CHANCE,
+  PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE,
+  PRESIDENTIAL_WITHDRAWAL_POLLS,
+  PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE,
+  PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS,
+  PRESIDENTIAL_WITHDRAWAL_THRESHOLD,
+  MIN_PRESIDENTIAL_CANDIDATES,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
 import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 
 const root = process.env.PRESIDENTIAL_VERIFY_ROOT;
@@ -160,6 +172,141 @@ const fixtureBlocStats = (country.blocs ?? []).map((bloc, index) => {
 const fixtureProjection = projectPresidentialRegions('FRANCE', fixtureBlocStats, fixtureRows);
 checkBreakdown('fixture', fixtureProjection, fixtureRows);
 
+// Candidate state/region highlights: each candidate gets their best unit,
+// units won and closest win/miss, and the round gets closest/most one-sided.
+const unitSummary = summarizePresidentialUnits(fixtureRows, fixtureProjection);
+assert(unitSummary && unitSummary.byCandidate.length === fixtureRows.length,
+  'unit summary should cover every candidate');
+const fixtureUnitNames = Object.keys(fixtureProjection.shares);
+assert(unitSummary.byCandidate.every(candidate => candidate.totalUnits === fixtureUnitNames.length),
+  'every candidate summary should cover all units');
+assert(unitSummary.byCandidate.reduce((sum, candidate) => sum + candidate.unitsWon, 0) === fixtureUnitNames.length,
+  'unit wins across candidates should equal the number of units');
+function fixtureUnitMargin(unit) {
+  const ranked = fixtureRows
+    .map(row => ({ id: row.candidateId, share: fixtureProjection.shares[unit][String(row.candidateId)] ?? 0 }))
+    .sort((a, b) => b.share - a.share || a.id - b.id);
+  return { leaderId: ranked[0].id, runnerUpId: ranked[1].id, margin: ranked[0].share - ranked[1].share };
+}
+const fixtureMargins = fixtureUnitNames.map(unit => ({ unit, ...fixtureUnitMargin(unit) }));
+assert(unitSummary.closest && Math.abs(unitSummary.closest.margin
+  - Math.min(...fixtureMargins.map(entry => entry.margin))) < 1e-9,
+  'closest unit highlight should carry the smallest margin');
+assert(unitSummary.biggest && Math.abs(unitSummary.biggest.margin
+  - Math.max(...fixtureMargins.map(entry => entry.margin))) < 1e-9,
+  'biggest unit highlight should carry the largest margin');
+for (const candidate of unitSummary.byCandidate) {
+  const shares = fixtureUnitNames.map(unit => ({
+    unit,
+    share: fixtureProjection.shares[unit][String(candidate.candidateId)] ?? 0,
+  }));
+  const best = shares.reduce((winner, item) =>
+    item.share > winner.share || (item.share === winner.share && item.unit.localeCompare(winner.unit) < 0) ? item : winner);
+  assert(candidate.bestUnit && candidate.bestUnit.unit === best.unit
+    && Math.abs(candidate.bestUnit.share - best.share) < 1e-9,
+    'best unit should be the candidate highest-share unit');
+  const wins = fixtureMargins.filter(entry => entry.leaderId === candidate.candidateId);
+  assert(candidate.unitsWon === wins.length, 'units won should match the candidate unit leads');
+  if (wins.length) {
+    assert(candidate.closestWin && Math.abs(candidate.closestWin.margin
+      - Math.min(...wins.map(entry => entry.margin))) < 1e-9,
+      'candidate closest win should be their narrowest won unit');
+    assert(!candidate.closestMiss, 'candidate with wins should not also carry a closest miss');
+  } else {
+    const misses = fixtureMargins.filter(entry => entry.runnerUpId === candidate.candidateId);
+    assert(!candidate.closestWin, 'candidate without wins should not carry a closest win');
+    if (misses.length) {
+      assert(candidate.closestMiss && Math.abs(candidate.closestMiss.margin
+        - Math.min(...misses.map(entry => entry.margin))) < 1e-9,
+        'candidate closest miss should be their narrowest runner-up unit');
+    }
+  }
+}
+assert(summarizePresidentialUnits([], fixtureProjection) === undefined,
+  'unit summary should be undefined with no candidates');
+assert(summarizePresidentialUnits(fixtureRows, undefined) === undefined,
+  'unit summary should be undefined with no breakdown');
+
+// Presidential withdrawals: 5% threshold, 10-poll pressure, 15-poll exit,
+// endorsement only sometimes, player protected, at least two candidates stay.
+assert(PRESIDENTIAL_WITHDRAWAL_THRESHOLD === 5, 'presidential withdrawal threshold should be 5%');
+assert(PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS === 10, 'withdrawal pressure should start at 10 polls');
+assert(PRESIDENTIAL_WITHDRAWAL_POLLS === 15, 'withdrawal should unlock at 15 polls');
+assert(MIN_PRESIDENTIAL_CANDIDATES === 2, 'withdrawal guard should keep at least two candidates');
+const withdrawalCandidates = [
+  { id: 1, name: 'Player', party: 'Player Party', is_player: true, colour: '#111111', vals: [0, 0, 0, 0, 0, 0, 0] },
+  { id: 2, name: 'Low A', party: 'Low A', is_player: false, colour: '#222222', vals: [-80, 0, 0, 0, 0, 0, 0] },
+  { id: 3, name: 'Low B', party: 'Low B', is_player: false, colour: '#333333', vals: [80, 0, 0, 0, 0, 0, 0] },
+  { id: 4, name: 'Centre', party: 'Centre', is_player: false, colour: '#444444', vals: [0, 0, 0, 0, 0, 0, 0] },
+  { id: 5, name: 'Big', party: 'Big', is_player: false, colour: '#555555', vals: [-10, 0, 0, 0, 0, 0, 0] },
+];
+const lowHistory = (count, lowShare = 4) => Array.from({ length: count }, (_, index) => ({
+  week: index + 1,
+  percentages: { 'Low A': lowShare, 'Low B': lowShare, 'Player Party': 1, Centre: 30, Big: 50 },
+}));
+const lowCurrent = { 'Low A': 4, 'Low B': 4, 'Player Party': 1, Centre: 30, Big: 51 };
+const sequenceRandom = (...values) => {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)];
+};
+const shortWithdrawal = checkForPresidentialWithdrawals(withdrawalCandidates, [], lowCurrent, () => 0);
+assert(shortWithdrawal.notices.length === 0 && shortWithdrawal.candidates.length === withdrawalCandidates.length,
+  'a single low poll should not trigger withdrawal pressure');
+const earlyWithdrawal = checkForPresidentialWithdrawals(withdrawalCandidates, lowHistory(13), lowCurrent, () => 0);
+assert(earlyWithdrawal.notices.length === 2
+  && earlyWithdrawal.notices.every(notice => notice.withdrawn === false && !notice.endorsement),
+  '14 low polls should produce only pressure warnings');
+assert(earlyWithdrawal.candidates.length === withdrawalCandidates.length,
+  'pressure warnings must not remove a candidate');
+const withdrawWithEndorsement = checkForPresidentialWithdrawals(withdrawalCandidates, lowHistory(14), lowCurrent, () => 0);
+assert(withdrawWithEndorsement.notices.length === 1 && withdrawWithEndorsement.notices[0].withdrawn === true,
+  '15 low polls should allow withdrawal on a successful roll');
+assert(withdrawWithEndorsement.notices[0].endorsement?.candidateId === 5,
+  'endorsement should pick the withdrawing candidate closest ideological ally');
+assert(withdrawWithEndorsement.candidates.length === 4
+  && !withdrawWithEndorsement.candidates.some(candidate => candidate.id === 2),
+  'withdrawn candidate should leave the roster');
+const withdrawWithoutEndorsement = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(14), lowCurrent, sequenceRandom(0, 0.9),
+);
+assert(withdrawWithoutEndorsement.notices.length === 1 && withdrawWithoutEndorsement.notices[0].withdrawn === true
+  && !withdrawWithoutEndorsement.notices[0].endorsement,
+  'a withdrawal roll can succeed without an endorsement');
+assert(withdrawWithoutEndorsement.candidates.length === 4
+  && !withdrawWithoutEndorsement.candidates.some(candidate => candidate.id === 2),
+  'non-endorsing withdrawal should still leave the roster');
+const thresholdCurrent = { 'Low A': 5, 'Low B': 4, 'Player Party': 1, Centre: 30, Big: 60 };
+const thresholdCheck = checkForPresidentialWithdrawals(
+  withdrawalCandidates, lowHistory(14), thresholdCurrent, () => 0,
+);
+assert(thresholdCheck.notices.length === 1 && thresholdCheck.notices[0].party === 'Low B'
+  && thresholdCheck.candidates.length === 4 && thresholdCheck.candidates.some(candidate => candidate.id === 2),
+  'a candidate at exactly 5% should be spared while a sub-5% candidate withdraws');
+const playerProtected = checkForPresidentialWithdrawals(
+  withdrawalCandidates,
+  lowHistory(14, 4).map(snapshot => ({ ...snapshot, percentages: { ...snapshot.percentages, 'Low A': 20, 'Low B': 20, Centre: 30, Big: 29, 'Player Party': 1 } })),
+  { 'Low A': 20, 'Low B': 20, 'Player Party': 1, Centre: 30, Big: 29 },
+  () => 0,
+);
+assert(playerProtected.notices.length === 0
+  && playerProtected.candidates.some(candidate => candidate.id === 1 && candidate.is_player),
+  'player candidate must not be removed by the AI withdrawal check');
+const twoCandidateGuard = checkForPresidentialWithdrawals(
+  withdrawalCandidates.slice(1, 3), lowHistory(14), lowCurrent, () => 0,
+);
+assert(twoCandidateGuard.notices.length === 0 && twoCandidateGuard.candidates.length === 2,
+  'withdrawals must never leave fewer than two candidates');
+const threeCandidateGuard = checkForPresidentialWithdrawals(
+  [withdrawalCandidates[0], withdrawalCandidates[1], withdrawalCandidates[2]], lowHistory(14), lowCurrent, () => 0,
+);
+assert(threeCandidateGuard.notices.length === 1 && threeCandidateGuard.candidates.length === 2,
+  'a three-candidate race can lose one candidate but keep two');
+assert(pickPresidentialEndorsement(withdrawalCandidates[1], withdrawalCandidates)?.candidateId === 5,
+  'endorsement helper should choose nearest remaining ally');
+assert(PRESIDENTIAL_WITHDRAWAL_CHANCE === 0.10 && PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE === 0.5
+  && PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE === 0.15,
+  'withdrawal probability constants should stay explicit');
+
 // Live Declaration Night race shares start at zero and converge on the
 // national percentages once every weighted region has reported.
 const emptyDeclared = presidentialDeclaredShares(fixtureProjection, [], weights);
@@ -269,6 +416,10 @@ for (const seed of [1, 42, 98765]) {
 
   const firstRound = finalized.firstRound;
   checkBreakdown(\`seed \${seed} round 1\`, firstRound.regions, firstRound.results);
+  const seededSummary = summarizePresidentialUnits(firstRound.results, firstRound.regions);
+  assert(seededSummary && seededSummary.byCandidate.length === firstRound.results.length
+    && seededSummary.byCandidate.every(candidate => candidate.totalUnits === 24),
+    \`seed \${seed}: finalized first-round highlights should cover every candidate and region\`);
 
   // Campaign uses the shared helper on the live poll rows; it must match.
   const campaignProjection = projectPresidentialRegions(
@@ -316,6 +467,8 @@ console.log('Presidential regional projection verification');
 console.log('  Fixture: local bloc mix yields distinct regional leaders/profiles, shares total 100');
 console.log('  Weighted regional aggregation matches national vote shares');
 console.log('  Live race bars: empty start, declared-region shares, weighted convergence, duplicate/missing guards');
+console.log('  Candidate highlights: closest/biggest unit, per-candidate best unit, wins and closest win/miss');
+console.log('  Withdrawals: 5% threshold, 10-poll pressure, 15-poll exit, optional endorsement, player protected, 2-candidate guard');
 console.log('  Framework: plurality system mapping/labels and district/nation presidential map units');
 console.log('  Seeded French finalize: campaign helper matches snapshot; runoff regions valid; national vote elects winner');
 console.log('Assertions passed.');

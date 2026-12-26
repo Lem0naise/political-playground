@@ -892,3 +892,142 @@
   display: block;
   width: 100% !important;
 }
+
+/* Candidate withdrawal notice and per-candidate unit highlights */
+.presidential-withdrawal-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--pres-border);
+  border-left: 3px solid var(--pres-accent);
+  border-radius: 10px;
+  background: var(--pres-surface);
+  color: var(--pres-ink-2);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.presidential-withdrawal-note strong {
+  color: var(--pres-ink);
+}
+
+.presidential-highlight-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+
+.presidential-highlight-summary-item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--pres-border);
+  border-radius: 9px;
+  background: var(--pres-muted-bg);
+}
+
+.presidential-highlight-summary-item span {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pres-muted);
+}
+
+.presidential-highlight-summary-item strong {
+  font-size: 0.95rem;
+  color: var(--pres-ink);
+}
+
+.presidential-highlight-summary-item small {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--pres-ink-2);
+}
+
+.presidential-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.7rem;
+}
+
+.presidential-highlight {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--pres-border);
+  border-radius: 10px;
+  background: var(--pres-surface);
+  min-width: 0;
+}
+
+.presidential-highlight.is-player {
+  border-color: var(--pres-border-strong);
+}
+
+.presidential-highlight-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.presidential-highlight-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.presidential-highlight-head > span {
+  display: grid;
+  min-width: 0;
+}
+
+.presidential-highlight-head strong {
+  color: var(--pres-ink);
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.presidential-highlight-head small {
+  color: var(--pres-muted);
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.presidential-highlight-stats {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.presidential-highlight-stats > div {
+  display: grid;
+  grid-template-columns: minmax(6.4rem, auto) minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.presidential-highlight-stats dt {
+  color: var(--pres-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.presidential-highlight-stats dd {
+  margin: 0;
+  color: var(--pres-ink-2);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .presidential-highlight-stats > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.05rem;
+  }
+}

@@ -409,6 +409,120 @@ export function presidentialDeclaredShares(
   return result;
 }
 
+export interface PresidentialUnitHighlight {
+  unit: string;
+  leader: { candidateId: number; leader: string; party: string; share: number };
+  runnerUp: { candidateId: number; leader: string; party: string; share: number };
+  margin: number;
+}
+
+export interface PresidentialCandidateUnitHighlight {
+  candidateId: number;
+  leader: string;
+  party: string;
+  colour: string;
+  isPlayer: boolean;
+  unitsWon: number;
+  totalUnits: number;
+  bestUnit?: { unit: string; share: number };
+  closestWin?: PresidentialUnitHighlight;
+  closestMiss?: PresidentialUnitHighlight;
+}
+
+export interface PresidentialUnitSummary {
+  closest?: PresidentialUnitHighlight;
+  biggest?: PresidentialUnitHighlight;
+  byCandidate: PresidentialCandidateUnitHighlight[];
+}
+
+/**
+ * Per-candidate and overall state/region highlights for a presidential round:
+ * the closest and most one-sided unit, plus for every candidate their strongest
+ * unit (highest projected share), units won, and closest win (or closest miss
+ * when they did not carry a unit). Pure and deterministic for tests.
+ */
+export function summarizePresidentialUnits(
+  rows: readonly PresidentialResultRow[],
+  breakdown: Pick<PresidentialRegionBreakdown, 'leaders' | 'shares'> | undefined,
+): PresidentialUnitSummary | undefined {
+  if (!breakdown || !rows.length) return undefined;
+  const unitNames = Object.keys(breakdown.shares).sort((a, b) => a.localeCompare(b));
+  if (!unitNames.length) return undefined;
+
+  const shareFor = (unit: string, candidateId: number): number => {
+    const value = breakdown.shares[unit]?.[String(candidateId)];
+    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  };
+
+  const unitHighlights: PresidentialUnitHighlight[] = [];
+  for (const unit of unitNames) {
+    const ranked = rows
+      .map(row => ({ row, share: shareFor(unit, row.candidateId) }))
+      .sort((a, b) => b.share - a.share || a.row.candidateId - b.row.candidateId);
+    const first = ranked[0];
+    const second = ranked[1];
+    if (!first || !second) continue;
+    unitHighlights.push({
+      unit,
+      leader: {
+        candidateId: first.row.candidateId,
+        leader: first.row.leader,
+        party: first.row.party,
+        share: first.share,
+      },
+      runnerUp: {
+        candidateId: second.row.candidateId,
+        leader: second.row.leader,
+        party: second.row.party,
+        share: second.share,
+      },
+      margin: Math.max(0, first.share - second.share),
+    });
+  }
+  if (!unitHighlights.length) return undefined;
+
+  const closest = unitHighlights.reduce((best, item) =>
+    item.margin < best.margin || (item.margin === best.margin && item.unit.localeCompare(best.unit) < 0) ? item : best);
+  const biggest = unitHighlights.reduce((best, item) =>
+    item.margin > best.margin || (item.margin === best.margin && item.unit.localeCompare(best.unit) < 0) ? item : best);
+
+  const byCandidate = rows.map(row => {
+    let bestUnit: { unit: string; share: number } | undefined;
+    const wins: PresidentialUnitHighlight[] = [];
+    const misses: PresidentialUnitHighlight[] = [];
+    for (const highlight of unitHighlights) {
+      const share = shareFor(highlight.unit, row.candidateId);
+      if (!bestUnit || share > bestUnit.share || (share === bestUnit.share && highlight.unit.localeCompare(bestUnit.unit) < 0)) {
+        bestUnit = { unit: highlight.unit, share };
+      }
+      if (highlight.leader.candidateId === row.candidateId) wins.push(highlight);
+      else if (highlight.runnerUp.candidateId === row.candidateId) misses.push(highlight);
+    }
+    const closestWin = wins.length
+      ? wins.reduce((best, item) =>
+          item.margin < best.margin || (item.margin === best.margin && item.unit.localeCompare(best.unit) < 0) ? item : best)
+      : undefined;
+    const closestMiss = !wins.length && misses.length
+      ? misses.reduce((best, item) =>
+          item.margin < best.margin || (item.margin === best.margin && item.unit.localeCompare(best.unit) < 0) ? item : best)
+      : undefined;
+    return {
+      candidateId: row.candidateId,
+      leader: row.leader,
+      party: row.party,
+      colour: row.colour,
+      isPlayer: row.isPlayer,
+      unitsWon: wins.length,
+      totalUnits: unitHighlights.length,
+      ...(bestUnit ? { bestUnit } : {}),
+      ...(closestWin ? { closestWin } : {}),
+      ...(closestMiss ? { closestMiss } : {}),
+    };
+  });
+
+  return { closest, biggest, byCandidate };
+}
+
 /**
  * Project a national presidential vote onto each region using the region's
  * local voter-bloc composition and the per-bloc party support observed in the
