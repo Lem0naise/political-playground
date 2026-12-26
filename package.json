@@ -12,7 +12,8 @@
     "validate:data": "node scripts/validate-data.mjs",
     "verify:districts": "node scripts/verify-uk-districts.mjs --runs 1 && node scripts/verify-france-districts.mjs --runs 1 && node scripts/verify-netherlands-districts.mjs && node scripts/verify-usa-districts.mjs",
     "verify:logic": "node scripts/verify-electoral-logic.mjs",
-    "verify": "npm run verify:districts && npm run verify:logic"
+    "verify:presidential": "node scripts/verify-presidential.mjs",
+    "verify": "npm run verify:districts && npm run verify:logic && npm run verify:presidential"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
