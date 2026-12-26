@@ -41,7 +41,7 @@ export default function DistrictMap({ districts, colours = {}, details = {}, tit
       </svg>
       {districts.mapKind !== 'official' && (
         <figcaption className="mt-1 text-xs text-slate-400">
-          Administrative geometry simplified for the game; map areas are not legal electoral constituencies — see docs for boundary provenance.
+          Administrative geometry simplified for the game — see docs for boundary provenance and constituency status.
         </figcaption>
       )}
     </figure>

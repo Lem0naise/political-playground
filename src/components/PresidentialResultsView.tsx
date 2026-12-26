@@ -289,9 +289,9 @@ export default function PresidentialResultsView() {
     setMarks({ declared: new Set(plan?.regionOrder ?? []), justDeclared: new Set() });
     if (plan) {
       if (currentRevealKey) markRevealSeen(currentRevealKey);
-      setRevealAnnouncement(`All ${plan.steps.length} ${isElectoralCollege ? 'states' : 'regions'} declared.`);
+      setRevealAnnouncement(`All ${plan.steps.length} ${unitWord.many} declared.`);
     }
-  }, [plan, currentRevealKey, isElectoralCollege]);
+  }, [plan, currentRevealKey, unitWord.many]);
   const finishRevealRef = useRef(finishReveal);
   finishRevealRef.current = finishReveal;
 
@@ -557,7 +557,7 @@ export default function PresidentialResultsView() {
             <span className="presidential-hero-monogram" aria-hidden="true">…</span>
             <div className="presidential-hero-text">
               <p className="presidential-hero-kicker">Declaration Night</p>
-              <h2>Declaring the {isElectoralCollege ? 'state results' : 'regional results'}…</h2>
+              <h2>Declaring the {isElectoralCollege || config?.presidentialUnitLabels ? `${unitWord.one} ` : 'regional '}results…</h2>
               <p>
                 {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                 The result will be announced when every {unitWord.one} has reported.
@@ -790,7 +790,7 @@ export default function PresidentialResultsView() {
               <p className="presidential-card-note">
                 {isElectoralCollege
                   ? 'State breakdown is not available for this save.'
-                  : 'Regional breakdown is not available for this save.'}
+                  : `${unitWord.one === 'region' ? 'Regional' : unitWord.label} breakdown is not available for this save.`}
               </p>
             )}
           </section>

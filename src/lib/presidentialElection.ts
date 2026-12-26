@@ -16,9 +16,10 @@ import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { cloneCandidate, conductPoll, getEngineState } from '@/lib/gameEngine';
 import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
+import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -127,9 +128,9 @@ export function presidentialCampaignExplainer(country: string): string {
     return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
-    return `All voters across ${country} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
+    return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
   }
-  return `All voters across ${country} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
+  return `All voters across ${displayCountryName(country)} choose one candidate. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a second round. Parliamentary seats are not used in this campaign.`;
 }
 
 export function presidentialCandidateExplainer(country: string): string {
@@ -692,7 +693,8 @@ function buildRunoffTransfers(
  *
  * France uses the two-round system: a candidate over 50% wins in round one,
  * otherwise the top two advance and the runoff is simulated directly from the
- * actual electorate's preferences between those two candidates.
+ * actual electorate's preferences between those two candidates. Brazil uses
+ * the same two-round national ballot with its 27 states as the map layer.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

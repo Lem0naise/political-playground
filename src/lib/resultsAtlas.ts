@@ -219,6 +219,7 @@ export const INK_RAMP_DARK: [number, number, number] = [142, 189, 238];
 const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   UK: 'United Kingdom',
   USA: 'United States',
+  BRAZIL: 'Brazil',
   NETHERLANDS: 'Netherlands',
   JAPAN: 'Japan',
   GERMANY: 'Germany',
@@ -281,6 +282,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   CANADA: {
     district: { one: 'riding', many: 'ridings', label: 'Ridings' },
     region: { one: 'province or territory', many: 'provinces and territories', label: 'Provinces & territories' },
+  },
+  BRAZIL: {
+    district: { one: 'state', many: 'states', label: 'States' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
   },
 };
 
