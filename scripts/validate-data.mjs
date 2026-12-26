@@ -496,10 +496,20 @@ if (districts?.countries) {
           || !Number.isInteger(bonus.seats) || bonus.seats < 1 || bonus.seats > group.seats
           || !Number.isInteger(bonus.capSeats) || bonus.capSeats < bonus.seats || bonus.capSeats > 10000) {
           errors.push(`districts.json: ${countryName}/${group.id} has invalid majorityBonus`);
+          continue;
         }
-        if (bonus && typeof bonus === 'object') {
-          validGroupRefs(bonus.voteGroupIds, 'majorityBonus.voteGroupIds', group.id);
-          validGroupRefs(bonus.capGroupIds, 'majorityBonus.capGroupIds', group.id);
+        validGroupRefs(bonus.voteGroupIds, 'majorityBonus.voteGroupIds', group.id);
+        validGroupRefs(bonus.capGroupIds, 'majorityBonus.capGroupIds', group.id);
+        if (bonus.sliding !== undefined) {
+          const sliding = bonus.sliding;
+          if (!sliding || typeof sliding !== 'object' || Array.isArray(sliding)
+            || typeof sliding.stepPct !== 'number' || !Number.isFinite(sliding.stepPct)
+            || sliding.stepPct <= 0 || sliding.stepPct > 100
+            || !Number.isInteger(sliding.seatsPerStep) || sliding.seatsPerStep < 1
+            || !Number.isInteger(sliding.maxSeats) || sliding.maxSeats < bonus.seats
+            || sliding.maxSeats > group.seats || sliding.maxSeats > bonus.capSeats) {
+            errors.push(`districts.json: ${countryName}/${group.id} has invalid majorityBonus.sliding`);
+          }
         }
       }
       if (!Array.isArray(group.districtIds) || group.districtIds.length === 0) errors.push(`districts.json: ${countryName}/${group.id} has no districts`);

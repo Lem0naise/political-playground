@@ -248,6 +248,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   JAPAN: 'Japan',
   GERMANY: 'Germany',
   ITALY: 'Italy',
+  GREECE: 'Greece',
   INDIA: 'India',
   CANADA: 'Canada',
   INDONESIA: 'Indonesia',
@@ -306,6 +307,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   ITALY: {
     district: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  GREECE: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
   },
   INDIA: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },

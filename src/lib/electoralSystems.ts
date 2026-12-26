@@ -1,7 +1,7 @@
 import type { PollResult } from '@/types/game';
 import type {
   CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally,
-  ElectionMode, SeatAllocationMethod,
+  ElectionMode, MajorityBonusRule, SeatAllocationMethod,
 } from '@/types/districts';
 import { districtSeatsAtStake } from '@/lib/districts';
 
@@ -1110,6 +1110,27 @@ function allocateWinnerTakeAllDistrictResults(
   return districtResults;
 }
 
+/**
+ * Bonus seats due to the leading list for a majority-bonus rule.
+ * Fixed rules return `rule.seats` at or above `thresholdPct`; sliding rules
+ * add `seatsPerStep` for each full `stepPct` above the threshold, capped at
+ * `maxSeats`. Shares are percentages of valid votes; the threshold and all
+ * step boundaries are inclusive. Below the threshold no bonus is awarded.
+ */
+export function majorityBonusSeats(
+  rule: Pick<MajorityBonusRule, 'thresholdPct' | 'seats' | 'sliding'>,
+  leaderSharePct: number,
+): number {
+  if (!Number.isFinite(leaderSharePct) || leaderSharePct < rule.thresholdPct - 1e-9) return 0;
+  const base = Math.max(0, Math.floor(rule.seats));
+  const sliding = rule.sliding;
+  if (!sliding) return base;
+  const { stepPct, seatsPerStep, maxSeats } = sliding;
+  if (!(stepPct > 0) || !(seatsPerStep >= 0) || !(maxSeats >= base)) return base;
+  const steps = Math.max(0, Math.floor((leaderSharePct - rule.thresholdPct) / stepPct + 1e-9));
+  return Math.min(Math.floor(maxSeats), base + steps * seatsPerStep);
+}
+
 function allocateDistrictPrGroups(
   districts: CountryDistricts,
   votesByDistrict: Map<string, Record<string, number>>,
@@ -1171,7 +1192,7 @@ function allocateDistrictPrGroups(
       const leaderShare = leader !== undefined && bonusTotal > 0
         ? ((bonusVotes[String(leader)] ?? 0) / bonusTotal) * 100 : 0;
       if (leader !== undefined && leaderShare >= bonus.thresholdPct - 1e-9) {
-        const bonusSeats = Math.max(0, Math.min(group.seats, Math.floor(bonus.seats)));
+        const bonusSeats = Math.max(0, Math.min(group.seats, majorityBonusSeats(bonus, leaderShare)));
         const proportionalSeats = group.seats - bonusSeats;
         const admittedSet = new Set(admitted);
         admittedSet.add(leader);
