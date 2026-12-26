@@ -1153,6 +1153,20 @@ export default function AtlasMapStage({
       ? `Party vote share, ${unitMany}`
       : `Lead over second, ${unitMany}`;
   const legendShort = mode === 'winner' ? `Legend · ${winnerNoun}s` : mode === 'share' ? 'Legend · share' : 'Legend · lead';
+  // A map-colour legend should only list parties that actually colour a unit
+  // at the current detail level; seat-winning parties absent from the map stay
+  // in the seat bar instead of appearing as unexplained swatches.
+  const legendLeaderKeys = new Set<string>();
+  if (mode === 'winner') {
+    for (const unit of unitsForLevel(model, detail)) {
+      if (!unit.hasResult) continue;
+      const key = unit.level === 'district' ? unit.winnerId : unit.seatLeaderId;
+      if (key) legendLeaderKeys.add(key);
+    }
+  }
+  const legendSeatParties = mode === 'winner' && legendLeaderKeys.size > 0
+    ? model.seatParties.filter(party => legendLeaderKeys.has(party.key))
+    : model.seatParties;
   const paperRgb = isDark ? PAPER_RGB_DARK : PAPER_RGB_LIGHT;
   const inkRampRgb = isDark ? INK_RAMP_DARK : INK_RAMP_LIGHT;
   const activePartyInfo = partyKey ? model.partyMap.get(partyKey) : undefined;
@@ -1483,7 +1497,7 @@ export default function AtlasMapStage({
           {mode === 'winner' && (
             <>
               <ul className="atlas-legend-desk-sw">
-                {model.seatParties.map(party => {
+                {legendSeatParties.map(party => {
                   const isActive = highlightPartyKey === party.key;
                   return (
                     <li key={party.key}>
@@ -1552,7 +1566,7 @@ export default function AtlasMapStage({
           )}
         </div>
       ) : (
-        <div className={`atlas-legend${legendOpen ? ' open' : ''}`}>
+        <div className={`atlas-legend atlas-legend-${mode}${legendOpen ? ' open' : ''}`}>
           <h2 className="atlas-legend-title">{legendTitle}</h2>
           <button
             type="button"
@@ -1567,7 +1581,7 @@ export default function AtlasMapStage({
             {mode === 'winner' && (
               <>
                 <ul className="atlas-legend-sw">
-                  {model.seatParties.map(party => {
+                  {legendSeatParties.map(party => {
                     const isActive = highlightPartyKey === party.key;
                     return (
                       <li key={party.key}>
