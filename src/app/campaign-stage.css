@@ -116,6 +116,7 @@ html[data-theme='dark'] .desk-stage {
 
 .desk-stage button:focus-visible,
 .desk-stage input:focus-visible,
+.desk-stage select:focus-visible,
 .desk-stage summary:focus-visible,
 .desk-stage svg:focus-visible {
   outline: 2px solid var(--focus);
@@ -452,6 +453,266 @@ html[data-theme='dark'] .desk-stage {
 }
 
 /* ---------- Presidential stage (national two-round contest) ---------- */
+.desk-stage-regions {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+}
+
+.desk-stage-regions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.desk-stage-regions-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.desk-stage-regions-sub {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.desk-stage-regions-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (min-width: 640px) {
+  .desk-stage-regions-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+}
+
+.desk-stage-regions-map {
+  min-width: 0;
+}
+
+.desk-stage-regions-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+
+.desk-stage-region-path {
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.desk-stage-region-path:hover {
+  opacity: 0.82;
+}
+
+.desk-stage-region-path.is-selected {
+  opacity: 1;
+}
+
+.desk-stage-regions-caption {
+  margin: 4px 1px 0;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.desk-stage-regions-panel {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.desk-stage-regions-select {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.desk-stage-regions-select select {
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 4px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.desk-stage-region-detail {
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--paper-2);
+  padding: 7px 8px;
+}
+
+.desk-stage-region-detail-title {
+  margin: 0 0 5px;
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.desk-stage-region-detail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.desk-stage-region-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.1fr auto;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--ink-2);
+}
+
+.desk-stage-region-detail-candidate {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.desk-stage-region-detail-candidate i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.desk-stage-region-detail-candidate span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.desk-stage-region-detail-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.desk-stage-region-detail-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.desk-stage-region-detail-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.desk-stage-regions-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+  display: grid;
+  gap: 2px;
+  max-height: 214px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-strong) transparent;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.desk-stage-region-item {
+  appearance: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  padding: 5px 6px;
+  min-height: 30px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.desk-stage-region-item:hover {
+  background: var(--paper-2);
+}
+
+.desk-stage-region-item[aria-pressed='true'] {
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+
+.desk-stage-region-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.desk-stage-region-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.desk-stage-region-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.desk-stage-region-leader {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+
+.desk-stage-region-pct {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
 .desk-stage-runoff {
   display: flex;
   flex-wrap: wrap;
@@ -746,6 +1007,11 @@ html[data-theme='dark'] .desk-stage {
   .desk-stage-party-chip {
     min-height: 36px;
     padding-block: 0.35rem;
+  }
+
+  .desk-stage-regions-select select,
+  .desk-stage-region-item {
+    min-height: 36px;
   }
 
   .desk-stage .atlas-controls button {
