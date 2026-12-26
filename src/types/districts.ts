@@ -1,4 +1,4 @@
-export type ElectionMode = 'national-pr' | 'district-fptp' | 'district-pr' | 'district-block';
+export type ElectionMode = 'national-pr' | 'district-fptp' | 'district-pr' | 'district-block' | 'parallel-mixed';
 
 export type DistrictMapKind = 'official' | 'admin' | 'synthetic';
 

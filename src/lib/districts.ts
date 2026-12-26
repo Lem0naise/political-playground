@@ -14,6 +14,7 @@ export const ELECTION_MODE_LABELS: Record<ElectionMode, string> = {
   'district-fptp': 'First Past the Post',
   'district-pr': 'District proportional',
   'district-block': 'Block vote',
+  'parallel-mixed': 'Parallel mixed-member',
 };
 
 export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
@@ -21,6 +22,7 @@ export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'district-fptp': 'The country is split into single-member districts. The highest-polling party in each district wins its seat. A majority of seats forms a government.',
   'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with any configured vote thresholds applied before seats are allocated. A majority of seats forms a government.',
   'district-block': 'Districts elect one or more MPs as a block. The highest-polling party in each district takes every seat there, whether the district is single-member or multi-member. A majority of seats forms a government.',
+  'parallel-mixed': 'Voters elect single-member districts by first past the post and multi-member areas by party-list proportional representation on separate tiers. Seats from the two tiers are added together with no compensation; a majority of seats forms a government.',
 };
 
 /** Winner-take-all seats per district (1 unless the division elects a team/block). */
@@ -123,7 +125,7 @@ export function districtAllowsParty(
 
 
 export function isDistrictMode(mode: ElectionMode | undefined): mode is Exclude<ElectionMode, 'national-pr'> {
-  return mode === 'district-fptp' || mode === 'district-pr' || mode === 'district-block';
+  return mode === 'district-fptp' || mode === 'district-pr' || mode === 'district-block' || mode === 'parallel-mixed';
 }
 
 export function districtSeatCount(country: string, mode: ElectionMode): number {
@@ -133,7 +135,8 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (mode === 'district-block') {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
-  return districts.groups.reduce((total, group) => total + group.seats, 0);
+  const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
+  return mode === 'parallel-mixed' ? districts.districts.length + prSeats : prSeats;
 }
 
 /** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
@@ -154,6 +157,11 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     return `${districtSeatCount(country, mode)} seats across ${config?.districts.length ?? 0} districts · winner takes all`;
   }
   const groupCount = config?.groups.length ?? 0;
+  if (mode === 'parallel-mixed') {
+    const districtSeats = config?.districts.length ?? 0;
+    const prSeats = config?.groups.reduce((total, group) => total + group.seats, 0) ?? 0;
+    return `${districtSeats + prSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})`;
+  }
   if (isNationalListMode(country, mode)) {
     return `${districtSeatCount(country, mode)} seats · national list across ${config?.districts.length ?? 0} districts`;
   }

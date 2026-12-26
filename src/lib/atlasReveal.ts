@@ -242,6 +242,55 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
     };
   }
 
+  if (model.isParallelMixed) {
+    // Parallel mixed: declare the 289 single-member winners first, then add
+    // the 11 proportional-block waves as separate party-list seat awards.
+    // Block steps carry no district IDs so districts are not re-declared.
+    const districtEntities = model.districts
+      .map(fpEntity)
+      .filter((entity): entity is RevealEntity => !!entity)
+      .sort((a, b) =>
+        b.lead - a.lead
+        || b.weight - a.weight
+        || a.name.localeCompare(b.name)
+        || a.id.localeCompare(b.id));
+    const groupDefinitions = new Map(model.config.groups.map(group => [group.id, group]));
+    const prEntities: RevealEntity[] = [];
+    for (const groupResult of model.result.groups) {
+      const definition = groupDefinitions.get(groupResult.groupId);
+      if (!definition) continue;
+      const { seats, total } = cleanSeats(groupResult.seats);
+      if (total <= 0) continue;
+      prEntities.push({
+        id: `pr:${groupResult.groupId}`,
+        districtIds: [],
+        seats,
+        seatsCount: total,
+        lead: 0,
+        weight: total,
+        name: definition.name,
+      });
+    }
+    prEntities.sort((a, b) => b.seatsCount - a.seatsCount || a.name.localeCompare(b.name));
+    const entities = [...districtEntities, ...prEntities];
+    if (!entities.length) return null;
+    const times = revealTimes(entities.length);
+    const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+      id: entity.id,
+      districtIds: entity.districtIds,
+      seats: entity.seats,
+      seatsCount: entity.seatsCount,
+      atMs: times[index],
+    }));
+    const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || fallbackTotal,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
   let entities: RevealEntity[];
   if (model.isFptp) {
     entities = model.districts.map(fpEntity).filter((entity): entity is RevealEntity => !!entity);
