@@ -36,7 +36,8 @@ import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics 
 
 import { generateLeaderName } from '@/lib/leaderNames';
 import { districtAllowsParty, getCountryDistricts, sanitizeScopeForDistricts } from '@/lib/districts';
-import type { CountryDistricts } from '@/types/districts';
+import { calibrateDistrictBlocShares } from '@/lib/districtProjection';
+import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
 
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
@@ -1996,30 +1997,81 @@ export function conductPoll(
   const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
   let districtVotes: Array<{ districtId: string; votes: Record<string, number> }> | undefined;
   if (districtProjection && districtConfig) {
-    districtVotes = districtConfig.districts.map(district => {
-      const group = districtGroupKeys!.get(district.id) ?? 'all';
-      const members = groupMembers!.get(group);
-      const votesForGroup = groupVotes!.get(group);
-      const projected = new Array<number>(candidates.length).fill(0);
-      for (const [blocId, share] of Object.entries(district.blocs)) {
-        const blocIndex = blocs.findIndex(bloc => bloc.id === blocId);
-        if (blocIndex < 0) continue;
-        const useGroup = members && votesForGroup && members[blocIndex] > 0;
-        const memberCount = useGroup ? members![blocIndex] : blocTotalMembers![blocIndex];
-        if (memberCount <= 0) continue;
-        const sourceVotes = useGroup ? votesForGroup![blocIndex] : blocTotalVotes![blocIndex];
-        const allowed = allowedByDistrict?.get(district.id);
-        for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-          if (allowed && !allowed[candidateIndex]) continue;
-          projected[candidateIndex] += share * (sourceVotes[candidateIndex] / memberCount);
-        }
+    // Calibrate each allowed-candidate group's raw district bloc profiles to the
+    // group's live bloc membership, then rescale group votes so the national
+    // weighted totals equal the actual poll. This preserves relative local
+    // geography while making district and national results mutually consistent
+    // — including when bloc weights drift during a long campaign or when a map
+    // was built from a different historical electorate.
+    const blocIds = blocs.map(bloc => bloc.id);
+    const districtWeight = (district: DistrictDefinition) => {
+      const weight = Number(district.weight);
+      return Number.isFinite(weight) && weight > 0 ? weight : 1;
+    };
+    const totalDistrictWeight = districtConfig.districts.reduce((sum, district) => sum + districtWeight(district), 0) || 1;
+    const totalBlocMembers = blocTotalMembers!.reduce((sum, count) => sum + count, 0);
+    const districtsByGroup = new Map<string, DistrictDefinition[]>();
+    for (const district of districtConfig.districts) {
+      const groupKey = districtGroupKeys?.get(district.id) ?? 'all';
+      const list = districtsByGroup.get(groupKey) ?? [];
+      list.push(district);
+      districtsByGroup.set(groupKey, list);
+    }
+    const profilesByDistrict = new Map<string, {
+      shares: number[];
+      members: number[];
+      votesByBloc: number[][] | undefined;
+      scale: number;
+    }>();
+    for (const [groupKey, groupDistricts] of districtsByGroup) {
+      const groupMemberRows = groupMembers?.get(groupKey);
+      const groupVoteRows = groupVotes?.get(groupKey);
+      const members = groupMemberRows ?? blocTotalMembers!;
+      const groupMemberTotal = members.reduce((sum, count) => sum + count, 0);
+      if (groupMemberTotal <= 0) continue;
+      const targetShares = members.map(count => count / groupMemberTotal);
+      const calibrated = calibrateDistrictBlocShares(groupDistricts, blocIds, targetShares);
+      const groupWeight = groupDistricts.reduce((sum, district) => sum + districtWeight(district), 0) || 1;
+      const groupScale = totalBlocMembers > 0
+        ? (totalDistrictWeight / totalBlocMembers) * (groupMemberTotal / groupWeight)
+        : 1;
+      for (const district of groupDistricts) {
+        const shares = calibrated.sharesByDistrictId.get(district.id)
+          ?? blocIds.map(blocId => district.blocs?.[blocId] ?? 0);
+        profilesByDistrict.set(district.id, {
+          shares,
+          members,
+          votesByBloc: groupVoteRows,
+          scale: groupScale,
+        });
       }
-      const scale = district.weight > 0 ? district.weight : 1;
-      return {
-        districtId: district.id,
-        votes: Object.fromEntries(projected.flatMap((share, index) =>
-          share > 0 ? [[String(candidates[index].id), share * scale]] : [])),
-      };
+    }
+    districtVotes = districtConfig.districts.map(district => {
+      const profile = profilesByDistrict.get(district.id);
+      const projected = new Array<number>(candidates.length).fill(0);
+      if (profile) {
+        const { shares, members, votesByBloc, scale } = profile;
+        const allowed = allowedByDistrict?.get(district.id);
+        for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
+          const share = shares[blocIndex] ?? 0;
+          if (share <= 0) continue;
+          const memberCount = members[blocIndex] ?? 0;
+          if (memberCount <= 0) continue;
+          const sourceVotes = votesByBloc?.[blocIndex] ?? blocTotalVotes![blocIndex];
+          for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
+            if (allowed && !allowed[candidateIndex]) continue;
+            if (!sourceVotes) continue;
+            projected[candidateIndex] += share * (sourceVotes[candidateIndex] / memberCount);
+          }
+        }
+        const effectiveWeight = districtWeight(district) * scale;
+        return {
+          districtId: district.id,
+          votes: Object.fromEntries(projected.flatMap((value, index) =>
+            value > 0 ? [[String(candidates[index].id), value * effectiveWeight]] : [])),
+        };
+      }
+      return { districtId: district.id, votes: {} };
     });
   }
   return {

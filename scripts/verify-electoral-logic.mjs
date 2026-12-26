@@ -18,11 +18,13 @@ function fail(message) {
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import fs from 'node:fs';
 import {
   allocateDistrictSeats,
   comparePollResults,
   sortResultsByMandate,
 } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
+import { calibrateDistrictBlocShares } from ${JSON.stringify(path.join(root, 'src/lib/districtProjection.ts'))};
 import { prepareCountry } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
 import {
   successorCabinet,
@@ -700,11 +702,80 @@ if (finalized.secondRound) {
     'presidential runoff shares should sum to 100, got ' + secondRoundSum);
 }
 
+// 11. District projections reconcile exactly with national poll totals and
+// retain local geographic differences (Finland's old miscalibrated profiles
+// were the regression trigger).
+const verifyRoot = ${JSON.stringify(root)};
+const cal = calibrateDistrictBlocShares([
+  { id: 'a', weight: 100, blocs: { x: 0.7, y: 0.2, z: 0.1 } },
+  { id: 'b', weight: 300, blocs: { x: 0.1, y: 0.7, z: 0.2 } },
+], ['x', 'y', 'z'], [0.5, 0.3, 0.2]);
+assert(cal.converged, 'district bloc calibration should converge');
+const calMargins = cal.weightedMix;
+assert(Math.abs(calMargins[0] - 0.5) < 1e-6
+  && Math.abs(calMargins[1] - 0.3) < 1e-6
+  && Math.abs(calMargins[2] - 0.2) < 1e-6,
+  'calibrated weighted bloc mix should match target, got ' + JSON.stringify(calMargins));
+for (const shares of cal.sharesByDistrictId.values()) {
+  assert(Math.abs(shares.reduce((sum, value) => sum + value, 0) - 1) < 1e-8,
+    'each calibrated district should remain a valid composition');
+}
+const calA = cal.sharesByDistrictId.get('a');
+const calB = cal.sharesByDistrictId.get('b');
+assert(calA[0] > calB[0] && calB[1] > calA[1],
+  'calibration should preserve relative local bloc differences');
+
+const finlandCountryRaw = JSON.parse(fs.readFileSync(verifyRoot + '/public/data/countries.json', 'utf8')).FINLAND;
+const finlandPartiesRaw = JSON.parse(fs.readFileSync(verifyRoot + '/public/data/parties.json', 'utf8')).FINLAND;
+const finlandConfig = getCountryDistricts('FINLAND');
+assert(finlandConfig && finlandPartiesRaw.length > 1, 'Finland fixture should be available');
+let finSeed = 0x51a7;
+Math.random = () => { finSeed = (Math.imul(finSeed, 1664525) + 1013904223) >>> 0; return finSeed / 4294967296; };
+resetEngineState();
+const finlandCountry = prepareCountry(structuredClone(finlandCountryRaw));
+const finlandCandidates = finlandPartiesRaw.map((p, i) => createCandidate(
+  i + 1, p.name, p.party, p.prog_cons, p.nat_glob, p.env_eco, p.soc_cap, p.pac_mil, p.auth_ana, p.rel_sec,
+  p.colour, undefined, undefined, p.scope, p.coalition,
+));
+const finlandData = generateVotingData(finlandCountry);
+assignVoterDistricts('FINLAND', finlandCountry);
+const finlandPoll = conductPoll(finlandData, finlandCandidates, 1, finlandCountry, false, undefined, undefined, undefined, finlandConfig);
+const finPartyById = new Map(finlandPoll.results.map(row => [String(row.candidate.id), row.candidate.party]));
+const finDistrictTotals = new Map();
+for (const district of finlandPoll.districtVotes ?? []) {
+  for (const [id, votes] of Object.entries(district.votes)) {
+    const party = finPartyById.get(id);
+    if (!party) continue;
+    finDistrictTotals.set(party, (finDistrictTotals.get(party) ?? 0) + votes);
+  }
+}
+const finDistrictTotalVotes = [...finDistrictTotals.values()].reduce((sum, value) => sum + value, 0);
+assert(finDistrictTotalVotes > 0, 'Finland district projection should produce votes');
+let finMaxDiff = 0;
+for (const row of finlandPoll.results) {
+  const districtShare = (finDistrictTotals.get(row.candidate.party) ?? 0) / finDistrictTotalVotes * 100;
+  finMaxDiff = Math.max(finMaxDiff, Math.abs(districtShare - row.percentage));
+}
+assert(finMaxDiff < 1e-4, 'Finland district aggregate should match national poll shares, max diff ' + finMaxDiff);
+const finLocalShares = (finlandPoll.districtVotes ?? []).map(district => {
+  const votes = district.votes;
+  const total = Object.values(votes).reduce((sum, value) => sum + value, 0);
+  return { votes, total };
+});
+let finLocalRange = 0;
+for (const row of finlandPoll.results) {
+  const shares = finLocalShares.filter(entry => entry.total > 0).map(entry =>
+    (Number(entry.votes[String(row.candidate.id)] ?? 0) / entry.total) * 100);
+  if (shares.length) finLocalRange = Math.max(finLocalRange, Math.max(...shares) - Math.min(...shares));
+}
+assert(finLocalRange > 1, 'Finland districts should retain local variation after calibration, got ' + finLocalRange);
+
 console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');
 console.log('  prepareCountry clamping, cabinet continuity, merged local slate opening shares');
 console.log('  Save normalization: presidential cleanup, duplicate rejection, player resolution, district validation, district-holder round-trip');
 console.log('  Government graph metrics: polling vote share vs projected seats vs sitting seats');
+console.log('  District projection calibration: exact national reconciliation with preserved local variation');
 console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');
