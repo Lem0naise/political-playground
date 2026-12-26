@@ -30,6 +30,13 @@ Geometry:
   Rest of World are clearly labelled schematic, non-geographic inset tiles.
   mapKind is "admin" because the source is the administrative district layer.
 
+Presidential mode:
+  The presidential election is a single nationwide constituency with a
+  two-round absolute majority (CRP art. 126; LEPR arts. 7-11). The 22
+  constituencies are reused as an analytical local projection/map layer via
+  presidentialUnit "district" and presidentialUnitLabels
+  constituency/constituencies, including the two schematic overseas tiles.
+
 Local blocs:
   Each constituency's five game bloc shares come from the official 18 May 2025
   valid votes (VVE): PS -> urban_socialists, AD -> conservative_traditionalists
@@ -321,6 +328,8 @@ def build_entry() -> dict:
     return {
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
+        'presidentialUnit': 'district',
+        'presidentialUnitLabels': { 'one': 'constituency', 'many': 'constituencies' },
         'source': {
             'source': 'Constituency geometry from geoBoundaries PRT ADM1 (DG Territory, ODbL 1.0); seat apportionment and elector weights from CNE Mapa Oficial n.º 1/2025 under Lei n.º 14/79 arts. 12-16; 18 May 2025 constituency votes from CNE Mapa Oficial n.º 2-A/2025',
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/PRT/ADM1/',
@@ -358,6 +367,8 @@ def main() -> None:
     print(f'Updated PORTUGAL: {len(entry["districts"])} constituencies, {total_seats} seats, {total_chars} path chars')
     assert len(entry['districts']) == 22 and len(entry['groups']) == 22 and total_seats == 230
     assert entry['modes'] == ['district-pr', 'national-pr']
+    assert entry['presidentialUnit'] == 'district'
+    assert entry['presidentialUnitLabels'] == {'one': 'constituency', 'many': 'constituencies'}
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert all(group['allocation'] == 'd-hondt' and group.get('threshold') is None for group in entry['groups'])
     assert sorted(len(group['districtIds']) for group in entry['groups']) == [1] * 22

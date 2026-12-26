@@ -12,6 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const districtsFile = path.join(root, 'src/data/districts.json');
 const referenceFile = path.join(root, 'scripts/data/portugal-2025-results.json');
 const countriesFile = path.join(root, 'public/data/countries.json');
+const partiesFile = path.join(root, 'public/data/parties.json');
 const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 
 function fail(message) {
@@ -22,12 +23,16 @@ function fail(message) {
 if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(referenceFile)) fail('scripts/data/portugal-2025-results.json is missing');
 if (!fs.existsSync(countriesFile)) fail('public/data/countries.json is missing');
+if (!fs.existsSync(partiesFile)) fail('public/data/parties.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const reference = JSON.parse(fs.readFileSync(referenceFile, 'utf8'));
 const countries = JSON.parse(fs.readFileSync(countriesFile, 'utf8'));
+const partyCatalog = JSON.parse(fs.readFileSync(partiesFile, 'utf8'));
 const portugalBlocs = (countries.PORTUGAL?.blocs ?? []).map(bloc => bloc.id);
 if (portugalBlocs.length !== 5) fail(`PORTUGAL in countries.json should define five blocs, found ${portugalBlocs.length}`);
+const portugalPresets = partyCatalog.PORTUGAL ?? [];
+if (portugalPresets.length !== 5) fail(`PORTUGAL in parties.json should define five party presets, found ${portugalPresets.length}`);
 
 const harness = `
 import {
@@ -46,6 +51,37 @@ import {
   isNationalListMode,
   modeSummary,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import {
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSpreadInfo,
+  presidentialSystemForCountry,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  summarizePresidentialUnits,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 import { buildAtlasModel, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 
@@ -55,6 +91,8 @@ function assert(condition, message) {
 
 const REFERENCE = ${JSON.stringify(reference)};
 const COUNTRY_BLOCS = ${JSON.stringify(portugalBlocs)};
+const PORTUGAL_COUNTRY = ${JSON.stringify(countries.PORTUGAL)};
+const PORTUGAL_PRESETS = ${JSON.stringify(portugalPresets)};
 
 const EXPECTED_SEATS = {
   aveiro: 16, beja: 3, braga: 19, braganca: 3, 'castelo-branco': 4,
@@ -293,6 +331,11 @@ assert(modeSummary('PORTUGAL', 'district-pr') === '230 seats · 22 constituencie
   'Portugal mode summary mismatch: ' + modeSummary('PORTUGAL', 'district-pr'));
 assert(unitWordsForCountry('PORTUGAL').district.one === 'constituency',
   'Portugal district unit word should be constituency');
+assert(config.presidentialUnit === 'district',
+  'Portugal presidentialUnit should be district, found ' + JSON.stringify(config.presidentialUnit));
+assert(config.presidentialUnitLabels?.one === 'constituency' && config.presidentialUnitLabels?.many === 'constituencies',
+  'Portugal presidentialUnitLabels should be constituency/constituencies, found ' + JSON.stringify(config.presidentialUnitLabels));
+assert(config.presidentialSpread === undefined, 'Portugal should not configure a presidential spread rule');
 
 // 3. North-up / west-left orientation on mainland districts only.
 const labelOf = id => districtById.get(id).label;
@@ -491,13 +534,411 @@ badGroupSave.districtResults.groups[0] = { ...badGroupSave.districtResults.group
 assert(normalizeGameState(badGroupSave)?.districtResults === undefined,
   'a group with missing seats should be rejected during save normalization');
 
+// 8. Presidential election mode: two-round national vote with the 22
+//    constituencies as a local projection/map layer (18 mainland districts,
+//    Azores, Madeira, Europe and Rest of World; the overseas units are
+//    schematic non-geographic tiles).
+assert(supportsPresidentialCampaign('PORTUGAL'), 'Portugal should offer the presidential campaign type');
+assert(presidentialSystemForCountry('PORTUGAL') === 'two-round', 'Portugal presidential system should be two-round');
+assert(presidentialSystemLabel('PORTUGAL') === 'Two-round national vote', 'Portugal presidential system label mismatch');
+assert(presidentialCampaignSummary('PORTUGAL') === 'Two-round national vote', 'Portugal presidential summary mismatch');
+const portugalCard = presidentialCampaignCardDescription('PORTUGAL');
+assert(portugalCard.includes('two-round national vote') && portugalCard.includes('validly expressed votes')
+  && portugalCard.includes('blank ballots excluded'),
+  'Portugal presidential card should describe the two-round national vote and blank-ballot exclusion');
+const portugalExplainer = presidentialCampaignExplainer('PORTUGAL');
+assert(portugalExplainer.includes('single nationwide constituency')
+  && portugalExplainer.includes('more than 50%') && portugalExplainer.includes('blank ballots excluded')
+  && portugalExplainer.includes('second round') && portugalExplainer.includes('21st day')
+  && portugalExplainer.includes('five-year term')
+  && portugalExplainer.includes('22 constituencies')
+  && portugalExplainer.includes('do not elect the President'),
+  'Portugal presidential explainer should describe the national two-round law, five-year term and local-only 22-constituency map');
+const portugalCandidateExplainer = presidentialCandidateExplainer('PORTUGAL');
+assert(portugalCandidateExplainer.includes('validly expressed votes')
+  && portugalCandidateExplainer.includes('blank ballots excluded')
+  && portugalCandidateExplainer.includes('second round'),
+  'Portugal candidate explainer should describe the valid-vote majority and second round');
+
+const portugalWeights = presidentialRegionWeights('PORTUGAL');
+assert(portugalWeights, 'Portugal presidential constituency weights should resolve');
+const portugalWeightKeys = Object.keys(portugalWeights);
+assert(portugalWeightKeys.length === 22,
+  'Portugal presidential weights should cover 22 constituencies, found ' + portugalWeightKeys.length);
+assert(portugalWeightKeys.every(key => districtIds.has(key)),
+  'Portugal presidential weights should use the 22 district ids');
+const portugalWeightSum = portugalWeightKeys.reduce((sum, key) => sum + portugalWeights[key], 0);
+assert(Math.abs(portugalWeightSum - 1) < 1e-9,
+  'Portugal presidential weights should sum to 1, got ' + portugalWeightSum);
+const portugalWeightTotal = config.districts.reduce((sum, district) => sum + district.weight, 0);
+for (const district of config.districts) {
+  assert(Math.abs((portugalWeights[district.id] ?? 0) - district.weight / portugalWeightTotal) < 1e-12,
+    district.id + ' presidential weight should equal its 2025 elector share');
+  assert(presidentialDistrictUnitKey(district, config) === district.id,
+    district.id + ' should resolve to its own presidential district unit');
+}
+
+const portugalCountry = PORTUGAL_COUNTRY;
+const portugalPresets = PORTUGAL_PRESETS;
+assert(portugalCountry && Array.isArray(portugalPresets) && portugalPresets.length === 5,
+  'PORTUGAL country definition and five-party roster should be loaded for presidential fixtures');
+function makePortugalCandidates() {
+  return portugalPresets.map((party, index) => createCandidate(
+    index + 1,
+    party.name,
+    party.party,
+    party.prog_cons,
+    party.nat_glob,
+    party.env_eco,
+    party.soc_cap,
+    party.pac_mil,
+    party.auth_ana,
+    party.rel_sec,
+    party.colour,
+    party.swing,
+    party.nascent_penalty,
+    party.scope,
+  ));
+}
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const portugalFixtureParties = makePortugalCandidates().map(candidate => candidate.party);
+const portugalSharesToPollResults = shares => shares.map((percentage, index) => ({
+  candidate: makePortugalCandidates()[index],
+  votes: Math.round(percentage * 10000),
+  percentage,
+}));
+const portugalBlocProfiles = [
+  [40, 30, 15, 9, 6],
+  [25, 38, 12, 15, 10],
+  [32, 24, 22, 10, 12],
+];
+const portugalFixtureBlocStats = (portugalCountry.blocs ?? []).map((bloc, index) => {
+  const profile = portugalBlocProfiles[index % portugalBlocProfiles.length];
+  const percentages = Object.fromEntries(
+    portugalFixtureParties.map((party, partyIndex) => [party, profile[partyIndex]]),
+  );
+  return {
+    blocId: bloc.id,
+    blocName: bloc.id,
+    week: 1,
+    weight: bloc.weight,
+    size: 1000,
+    percentages,
+    leadingParty: portugalFixtureParties[0],
+    leadingPercentage: profile[0],
+    turnout: 0.9,
+    expectedVoters: 1000,
+    actualVoters: 900,
+    electorate: 1000,
+  };
+});
+
+function checkPortugalPresidentialBreakdown(label, breakdown, rows) {
+  assert(breakdown, label + ': constituency breakdown is missing');
+  const units = Object.keys(breakdown.leaders);
+  assert(units.length === 22, label + ': expected 22 constituency units, found ' + units.length);
+  assert(new Set(units).size === 22, label + ': constituency keys must be unique');
+  assert(units.every(unit => districtIds.has(unit) && breakdown.shares[unit]),
+    label + ': every presidential unit should be a district id with shares');
+  const profiles = new Set(units.map(unit => Object.values(breakdown.shares[unit])
+    .map(value => value.toFixed(1))
+    .join('/')));
+  assert(profiles.size > 1, label + ': constituency share profiles are identical');
+  for (const unit of units) {
+    const shares = breakdown.shares[unit];
+    const values = Object.values(shares);
+    assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+      label + ': ' + unit + ' has an invalid share');
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert(Math.abs(sum - 100) < 0.01, label + ': ' + unit + ' shares sum to ' + sum + ', expected ~100');
+    let bestId = rows[0].candidateId;
+    let bestValue = -Infinity;
+    for (const row of rows) {
+      const value = shares[String(row.candidateId)] ?? 0;
+      if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+        bestValue = value;
+        bestId = row.candidateId;
+      }
+    }
+    assert(breakdown.leaders[unit] === bestId,
+      label + ': ' + unit + ' leader ' + breakdown.leaders[unit] + ' does not match top share ' + bestId);
+  }
+  for (const row of rows) {
+    let weighted = 0;
+    for (const unit of units) {
+      weighted += (portugalWeights[unit] ?? 0) * (breakdown.shares[unit]?.[String(row.candidateId)] ?? 0);
+    }
+    assert(Math.abs(weighted - row.percentage) < 0.05,
+      label + ': ' + row.party + ' weighted constituency average ' + weighted.toFixed(3) + ' differs from national ' + row.percentage.toFixed(3));
+  }
+}
+
+// 8a. Over-50% fixture: strictly more than 50% of validly expressed votes wins
+//     round one outright, with no runoff.
+const portugalMajorityCandidates = makePortugalCandidates();
+const portugalMajorityPollResults = [52, 24, 12, 7, 5].map((percentage, index) => ({
+  candidate: portugalMajorityCandidates[index],
+  votes: Math.round(percentage * 10000),
+  percentage,
+}));
+const portugalMajorityRows = toPresidentialResultRows(portugalMajorityPollResults);
+const portugalMajorityProjection = projectPresidentialRegions(
+  'PORTUGAL',
+  portugalFixtureBlocStats,
+  portugalMajorityRows,
+);
+assert(portugalMajorityProjection, 'Portugal majority fixture projection should resolve');
+checkPortugalPresidentialBreakdown('majority fixture projection', portugalMajorityProjection, portugalMajorityRows);
+const portugalMajorityFinal = finalizePresidentialElection({
+  country: 'PORTUGAL',
+  results: portugalMajorityPollResults,
+  blocStats: portugalFixtureBlocStats,
+  votingData: [],
+  countryData: portugalCountry,
+  candidates: portugalMajorityCandidates,
+  pollNumber: 1,
+});
+assert(portugalMajorityFinal, 'Portugal majority fixture should finalize');
+assert(portugalMajorityFinal.system === 'two-round' && portugalMajorityFinal.runoff === false,
+  'Portugal majority fixture should record a first-round two-round win without a runoff');
+assert(!portugalMajorityFinal.secondRound && !portugalMajorityFinal.finalistIds,
+  'Portugal first-round majority should not include runoff fields');
+assert(portugalMajorityFinal.winnerId === portugalMajorityCandidates[0].id,
+  'Portugal majority fixture should elect the over-50% candidate');
+assert(JSON.stringify(portugalMajorityFinal.firstRound.regions) === JSON.stringify(portugalMajorityProjection),
+  'Portugal majority finalize breakdown should match the campaign projection');
+checkPortugalPresidentialBreakdown('majority fixture final', portugalMajorityFinal.firstRound.regions, portugalMajorityFinal.firstRound.results);
+
+// 8b. Exact-50%/runoff boundary fixture: exactly 50% is not a first-round win.
+seedRandom(20260118);
+resetEngineState();
+const portugalSmallCountry = { ...portugalCountry, pop: 1200, scale: 1 };
+const portugalHalfCandidates = makePortugalCandidates();
+const portugalHalfVotingData = generateVotingData(portugalSmallCountry);
+assignVoterDistricts('PORTUGAL', portugalSmallCountry);
+const portugalHalfPoll = conductPoll(portugalHalfVotingData, portugalHalfCandidates, 1, portugalSmallCountry, false);
+assert(portugalHalfPoll.blocStats?.length, 'Portugal boundary fixture poll should include bloc statistics');
+const portugalHalfResults = [50, 25, 13, 7, 5].map((percentage, index) => ({
+  candidate: portugalHalfCandidates[index],
+  votes: Math.round(percentage * 10000),
+  percentage,
+}));
+const portugalHalfFinal = finalizePresidentialElection({
+  country: 'PORTUGAL',
+  results: portugalHalfResults,
+  blocStats: portugalFixtureBlocStats,
+  votingData: portugalHalfVotingData,
+  countryData: portugalSmallCountry,
+  candidates: portugalHalfCandidates,
+  pollNumber: 1,
+});
+assert(portugalHalfFinal, 'Portugal exact-50% fixture should finalize');
+assert(portugalHalfFinal.system === 'two-round' && portugalHalfFinal.runoff === true
+  && !!portugalHalfFinal.secondRound,
+  'Portugal fixture with exactly 50% should advance to a runoff');
+assert(portugalHalfFinal.finalistIds?.length === 2
+  && portugalHalfFinal.finalistIds[0] === portugalHalfCandidates[0].id
+  && portugalHalfFinal.finalistIds[1] === portugalHalfCandidates[1].id,
+  'Portugal exact-50% fixture finalists should be the top two candidates');
+assert(portugalHalfFinal.secondRound.results.length === 2,
+  'Portugal exact-50% runoff should contain two finalist rows');
+checkPortugalPresidentialBreakdown('exact-50% fixture first round', portugalHalfFinal.firstRound.regions, portugalHalfFinal.firstRound.results);
+checkPortugalPresidentialBreakdown('exact-50% fixture runoff', portugalHalfFinal.secondRound.regions, portugalHalfFinal.secondRound.results);
+const portugalHalfTransfers = portugalHalfFinal.secondRound.transfers;
+assert(Array.isArray(portugalHalfTransfers) && portugalHalfTransfers.length > 0,
+  'Portugal runoff fixture should record voter transfer flows');
+const portugalHalfFlow = portugalHalfTransfers.reduce((sum, entry) => sum + entry.count, 0);
+assert(portugalHalfFlow === portugalHalfVotingData[0].length,
+  'Portugal runoff transfers should cover every voter, got ' + portugalHalfFlow + ' expected ' + portugalHalfVotingData[0].length);
+
+// 8c. Seeded campaign poll + finalize: campaign projection matches the
+//     finalized first-round breakdown; runoff carries 22-unit breakdowns and
+//     transfer flows covering the whole electorate.
+seedRandom(20260126);
+resetEngineState();
+const portugalSeededCountry = { ...portugalCountry, pop: 1500, scale: 1 };
+const portugalSeededCandidates = makePortugalCandidates();
+const portugalVotingData = generateVotingData(portugalSeededCountry);
+assignVoterDistricts('PORTUGAL', portugalSeededCountry);
+const portugalPoll = conductPoll(portugalVotingData, portugalSeededCandidates, 1, portugalSeededCountry, false);
+assert(portugalPoll.blocStats?.length, 'Portugal seeded poll should include bloc statistics');
+const portugalFinalized = finalizePresidentialElection({
+  country: 'PORTUGAL',
+  results: portugalPoll.results,
+  blocStats: portugalPoll.blocStats,
+  votingData: portugalVotingData,
+  countryData: portugalSeededCountry,
+  candidates: portugalSeededCandidates,
+  pollNumber: 1,
+});
+assert(portugalFinalized, 'Portugal seeded presidential finalize should return a result');
+assert(portugalFinalized.system === 'two-round', 'Portugal seeded result should record the two-round system');
+assert(portugalFinalized.runoff === true && !!portugalFinalized.secondRound,
+  'Portugal seeded result should advance to a runoff');
+assert(portugalFinalized.finalistIds?.length === 2, 'Portugal seeded runoff should record two finalists');
+assert(portugalFinalized.secondRound.results.length === 2, 'Portugal seeded runoff should contain two finalist rows');
+assert(portugalFinalized.firstRound.results.every(row => typeof row.leader === 'string' && row.leader.length > 0),
+  'Portugal presidential rows should be person-first with candidate names');
+checkPortugalPresidentialBreakdown('seeded round 1', portugalFinalized.firstRound.regions, portugalFinalized.firstRound.results);
+checkPortugalPresidentialBreakdown('seeded round 2', portugalFinalized.secondRound.regions, portugalFinalized.secondRound.results);
+const portugalCampaignProjection = projectPresidentialRegions(
+  'PORTUGAL',
+  portugalPoll.blocStats,
+  toPresidentialResultRows(portugalPoll.results),
+);
+assert(JSON.stringify(portugalCampaignProjection) === JSON.stringify(portugalFinalized.firstRound.regions),
+  'Portugal campaign constituency projection should match the finalized first-round breakdown');
+const portugalUnitSummary = summarizePresidentialUnits(
+  portugalFinalized.firstRound.results,
+  portugalFinalized.firstRound.regions,
+);
+assert(portugalUnitSummary && portugalUnitSummary.byCandidate.length === portugalSeededCandidates.length
+  && portugalUnitSummary.byCandidate.every(candidate => candidate.totalUnits === 22),
+  'Portugal first-round highlights should cover every candidate and all 22 constituencies');
+
+const portugalSeededTransfers = portugalFinalized.secondRound.transfers;
+assert(Array.isArray(portugalSeededTransfers) && portugalSeededTransfers.length > 0,
+  'Portugal seeded runoff should record transfer flows');
+const portugalFinalists = new Set(portugalFinalized.finalistIds);
+const portugalCandidateIds = new Set(portugalSeededCandidates.map(candidate => candidate.id));
+assert(portugalSeededTransfers.every(entry => entry.count > 0
+  && (entry.fromCandidateId === null || portugalCandidateIds.has(entry.fromCandidateId))
+  && (entry.toCandidateId === null || portugalFinalists.has(entry.toCandidateId))),
+  'Portugal runoff transfers should reference valid candidates');
+const portugalSeededFlow = portugalSeededTransfers.reduce((sum, entry) => sum + entry.count, 0);
+assert(portugalSeededFlow === portugalVotingData[0].length,
+  'Portugal seeded transfers should cover every voter, got ' + portugalSeededFlow);
+assert(portugalSeededTransfers.some(entry => entry.fromCandidateId !== null && !portugalFinalists.has(entry.fromCandidateId)
+  && entry.toCandidateId !== null),
+  'Portugal eliminated first-round voters should flow into a runoff finalist');
+
+// 8d. Map units, Declaration Night reveal and live runoff shares.
+const portugalUnits = presidentialMapUnits(config, portugalFinalized.firstRound.regions);
+assert(portugalUnits.length === 22, 'Portugal presidential map should yield 22 constituency units, found ' + portugalUnits.length);
+assert(new Set(portugalUnits.map(unit => unit.key)).size === 22, 'Portugal presidential map unit keys must be unique');
+assert(portugalUnits.every(unit => districtIds.has(unit.key)
+  && unit.name === EXPECTED_NAMES[unit.key] && unit.electoralVotes === undefined),
+  'Portugal map units should be the 22 named constituencies with no electoral votes');
+assert(portugalUnits.some(unit => unit.key === 'europe' && unit.name === 'Europe')
+  && portugalUnits.some(unit => unit.key === 'rest-of-world' && unit.name === 'Rest of World'),
+  'Portugal presidential map should include the Europe and Rest of World schematic tiles');
+for (const district of config.districts) {
+  assert(presidentialMapUnitKey(district, portugalFinalized.firstRound.regions, config) === district.id,
+    district.id + ' should map to its own presidential constituency unit');
+  assert(presidentialMapUnitLabel(config, district.id) === district.name,
+    district.id + ' presidential map label should use the constituency name');
+}
+const portugalFirstRevealPlan = buildPresidentialRevealPlan(config, portugalFinalized.firstRound.regions);
+assert(portugalFirstRevealPlan && portugalFirstRevealPlan.steps.length === 22,
+  'Portugal first-round Declaration Night plan should have 22 steps');
+assert(portugalFirstRevealPlan.regionOrder.length === 22
+  && new Set(portugalFirstRevealPlan.regionOrder).size === 22,
+  'Portugal Declaration Night should declare all 22 constituencies exactly once');
+assert(portugalFirstRevealPlan.regionOrder.every(unit => districtIds.has(unit)),
+  'Portugal Declaration Night order should use district ids');
+assert(portugalFirstRevealPlan.steps.every((step, index) =>
+  index === 0 || step.atMs > portugalFirstRevealPlan.steps[index - 1].atMs),
+  'Portugal Declaration Night step times should increase');
+assert(portugalFirstRevealPlan.totalMs === portugalFirstRevealPlan.steps[21].atMs
+  && portugalFirstRevealPlan.lastRegion === portugalFirstRevealPlan.steps[21].region,
+  'Portugal Declaration Night total duration and last unit should match the final step');
+const portugalSecondRevealPlan = buildPresidentialRevealPlan(config, portugalFinalized.secondRound.regions);
+assert(portugalSecondRevealPlan && portugalSecondRevealPlan.steps.length === 22,
+  'Portugal runoff Declaration Night plan should have 22 steps');
+const portugalRevealState = { country: 'PORTUGAL', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 4 };
+const portugalMajorityRevealKey = presidentialRevealKey(portugalRevealState, portugalMajorityFinal);
+const portugalRunoffRevealKey = presidentialRevealKey(portugalRevealState, portugalFinalized);
+assert(portugalMajorityRevealKey.startsWith('presidential|PORTUGAL|') && portugalMajorityRevealKey.includes('|first|'),
+  'Portugal majority reveal key should identify the first-round result');
+assert(portugalRunoffRevealKey.startsWith('presidential|PORTUGAL|') && portugalRunoffRevealKey.includes('|runoff|'),
+  'Portugal runoff reveal key should identify the runoff result');
+assert(portugalMajorityRevealKey !== portugalRunoffRevealKey,
+  'Portugal reveal keys should distinguish majority and runoff results');
+const portugalRunoffRace = presidentialDeclaredShares(
+  portugalFinalized.secondRound.regions,
+  portugalSecondRevealPlan.regionOrder,
+  portugalWeights,
+);
+for (const row of portugalFinalized.secondRound.results) {
+  assert(Math.abs((portugalRunoffRace[row.candidateId] ?? 0) - row.percentage) < 0.05,
+    'Portugal fully declared runoff share for ' + row.party + ' should converge to national ' + row.percentage);
+}
+
+// 8e. Presidential snapshot save round-trip and legacy default.
+const portugalSaveCandidates = portugalSeededCandidates.map((candidate, index) => ({
+  id: candidate.id,
+  party: candidate.party,
+  name: candidate.name,
+  colour: candidate.colour,
+  vals: [...candidate.vals],
+  is_player: index === 0,
+}));
+const portugalPresidentialSave = {
+  country: 'PORTUGAL',
+  phase: 'results',
+  totalPolls: 10,
+  currentPoll: 10,
+  countryData: {
+    vals: portugalCountry.vals,
+    pop: portugalCountry.pop,
+    scale: portugalCountry.scale,
+    headOfGovernmentTitle: portugalCountry.headOfGovernmentTitle ?? 'Prime Minister',
+  },
+  candidates: portugalSaveCandidates,
+  playerCandidate: { ...portugalSaveCandidates[0] },
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: actualResult,
+  presidential: portugalFinalized,
+};
+const portugalNormalized = normalizeGameState(JSON.parse(JSON.stringify(portugalPresidentialSave)));
+assert(portugalNormalized, 'Portugal presidential snapshot should normalize');
+assert(portugalNormalized.campaignType === 'presidential', 'Portugal presidential campaign type should survive save normalization');
+assert(portugalNormalized.electoralSystem?.mode === 'national-pr', 'Portugal presidential save must force national-pr');
+assert(portugalNormalized.districtResults === undefined, 'Portugal presidential save must clear district results');
+assert(portugalNormalized.presidential?.system === 'two-round', 'Portugal presidential system should round-trip');
+assert(portugalNormalized.presidential?.winnerId === portugalFinalized.winnerId,
+  'Portugal presidential winner should round-trip');
+assert(portugalNormalized.presidential?.runoff === true && !!portugalNormalized.presidential.secondRound,
+  'Portugal runoff round should round-trip');
+assert(portugalNormalized.presidential?.finalistIds?.length === 2,
+  'Portugal presidential finalist ids should round-trip');
+assert(Object.keys(portugalNormalized.presidential?.firstRound.regions?.leaders ?? {}).length === 22,
+  'Portugal first-round 22-constituency breakdown should round-trip');
+assert(Object.keys(portugalNormalized.presidential?.secondRound?.regions?.leaders ?? {}).length === 22,
+  'Portugal runoff 22-constituency breakdown should round-trip');
+assert(JSON.stringify(portugalNormalized.presidential?.firstRound.regions) === JSON.stringify(portugalFinalized.firstRound.regions),
+  'Portugal first-round constituency shares should survive unchanged');
+assert(JSON.stringify(portugalNormalized.presidential?.secondRound?.regions) === JSON.stringify(portugalFinalized.secondRound.regions),
+  'Portugal runoff constituency shares should survive unchanged');
+assert(portugalNormalized.presidential?.firstRound.regions?.shares.europe !== undefined
+  && portugalNormalized.presidential?.firstRound.regions?.shares['rest-of-world'] !== undefined,
+  'Portugal presidential save should retain the schematic overseas constituency projections');
+assert(Array.isArray(portugalNormalized.presidential?.secondRound?.transfers)
+  && portugalNormalized.presidential.secondRound.transfers.length > 0,
+  'Portugal runoff transfer flows should survive save normalization');
+const legacyPortugalSave = structuredClone(portugalPresidentialSave);
+delete legacyPortugalSave.presidential.system;
+const legacyPortugalNormalized = normalizeGameState(JSON.parse(JSON.stringify(legacyPortugalSave)));
+assert(legacyPortugalNormalized?.presidential?.system === 'two-round',
+  'Legacy Portugal presidential snapshots without a system should default to two-round');
+
 console.log('Portugal district verification');
 console.log('  ' + config.districts.length + ' constituencies · ' + config.groups.length + " D'Hondt groups · " + totalSeats + ' seats · no legal threshold');
 console.log('  Official 2025 apportionment: Lisbon 48 · Porto 40 · Braga/Setúbal 19 · Aveiro 16 · Portalegre/Europe/Rest of World 2');
 console.log('  Weights: 10,850,615 registered electors (CNE Mapa Oficial n.º 1/2025, 20 March 2025)');
 console.log('  2025 5-bloc vote fixture: ' + ids.map(id => 'bloc ' + id + ' ' + (actualResult.seatsByParty[String(id)] ?? 0)).join(' · '));
 console.log('  Atlas: 5 regions (Mainland 215, Azores 5, Madeira 6, Europe 2, Rest of World 2); majority 116');
-console.log("  Assertions passed: 22 constituencies, 230 seats, official apportionment, D'Hondt fixtures, zero-vote guard, mandate helpers, save round-trip.");
+console.log('  Presidential: two-round national vote; 22-constituency map/projection/reveal; >50% valid-vote win; 21-day runoff; transfers and save round-trip.');
+console.log("  Assertions passed: 22 constituencies, 230 seats, official apportionment, D'Hondt fixtures, zero-vote guard, mandate helpers, save round-trip, Portugal presidential mode.");
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portugal-districts-'));

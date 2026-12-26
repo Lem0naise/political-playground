@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -33,6 +33,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   TAIWAN: 'plurality',
   CHILE: 'two-round',
   FINLAND: 'two-round',
+  PORTUGAL: 'two-round',
 };
 
 /**
@@ -216,6 +217,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (country === 'FINLAND') {
     return 'Each party’s leader stands in a two-round direct national vote; a candidate who wins more than 50% of valid (approved) votes in round one becomes president, otherwise the top two meet two weeks later.';
   }
+  if (country === 'PORTUGAL') {
+    return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -239,6 +243,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'FINLAND') {
     return 'All voters across Finland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid (approved) votes in round one becomes president; otherwise the top two advance to a second round two weeks later. Presidential elections are held every six years on the fourth Sunday of January. The president is the head of state and directs foreign policy together with the government, while the prime minister leads the government. The 13 vaalipiirit on the map show how the vote is counted and projected regionally; they do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'PORTUGAL') {
+    return 'All voters across Portugal, including voters abroad, choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round on the 21st day after the first ballot. The President serves a five-year term. The 22 constituencies on the map (18 mainland districts, Azores, Madeira, Europe and Rest of World) show local projections only and do not elect the President. Parliamentary seats are not used in this campaign.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -264,6 +271,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'FINLAND') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. In Finnish law candidates are nominated by a parliamentary party or a constituency association of at least 20,000 eligible voters.';
+  }
+  if (country === 'PORTUGAL') {
+    return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -937,14 +947,14 @@ function buildRunoffTransfers(
 /**
  * Resolve a presidential election at the final first-round poll.
  *
- * Two-round countries (France, Brazil, Turkey, Poland, Indonesia, Chile and Finland)
- * use this path: a candidate over 50% wins in round one, otherwise the top two
- * advance and the runoff is simulated from the actual electorate's preferences
- * between them. Indonesia additionally requires its configured provincial
- * spread (at least 20% in at least 20 of 38 provinces). Brazil uses its 27
- * states, Turkey its 81 provinces, Poland its 16 voivodeships and Finland its
- * 13 vaalipiirit as map layers. Chile has no district map, so its breakdown is
- * national-only.
+ * Two-round countries (France, Brazil, Turkey, Poland, Portugal, Indonesia, Chile and
+ * Finland) use this path: a candidate over 50% wins in round one, otherwise the top two advance
+ * and the runoff is simulated from the actual electorate's preferences between
+ * them. Indonesia additionally requires its configured provincial spread
+ * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
+ * Turkey its 81 provinces, Poland its 16 voivodeships, Portugal its 22
+ * Assembly constituencies and Finland its 13 vaalipiirit as map layers. Chile
+ * has no district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two
