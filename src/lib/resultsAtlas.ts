@@ -337,6 +337,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   'SOUTH AFRICA': {
     district: { one: 'province', many: 'provinces', label: 'Provinces' },
   },
+  FINLAND: {
+    district: { one: 'vaalipiiri', many: 'vaalipiirit', label: 'Vaalipiirit' },
+  },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
     region: { one: 'county or city', many: 'counties and cities', label: 'Counties and cities' },

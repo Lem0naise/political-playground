@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": 1,
+  "electionDate": "2027-04-18",
+  "sources": {
+    "apportionment": "Valtioneuvoston asetus 968/2026 (5 Nov 2026; in force 6 Nov 2026 - 30 Apr 2027), confirmed by the Ministry of Justice on 2 Nov 2026; 2027 Eduskuntavaalit apportionment of 199 mainland seats plus Åland 1.",
+    "composition": "Vaalilaki (714/1998) 5 §; vaalit.fi \"Kuntien sijoittuminen vaalipiireihin 2027\" (situation 1 Jan 2027); 13 districts and 308 municipalities.",
+    "results": "Official 2023 Eduskuntavaalit result service (tulospalvelu.vaalit.fi/EKV-2023), party votes by electoral district, checked 26 Dec 2026.",
+    "electors": "Official 2023 Eduskuntavaalit eligible voters by electoral district (tulospalvelu.vaalit.fi/EKV-2023/fi/aoik_kokomaa.html).",
+    "geometry": "Statistics Finland WFS tilastointialueet:kunta4500k_2026 and vaalipiiri4500k_2026 (CC BY 4.0), 2026 municipality and electoral-district boundaries in EPSG:3067."
+  },
+  "sourceUrls": {
+    "apportionment": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2026/968",
+    "justiceMinistryRelease": "https://oikeusministerio.fi/-/eduskuntavaalit-kustakin-vaalipiirista-valittavien-kansanedustajien-maarat-nyt-selvilla-",
+    "composition": "https://vaalit.fi/vaalipiirit-eduskuntavaaleissa",
+    "compositionPdf": "https://vaalit.fi/documents/5430845/0/Kuntien%20sijoittuminen%20vaalipiireihin%202027.pdf/814ffd55-ef4c-7cba-e522-07fca6c4e822?t=1793344333620",
+    "results": "https://tulospalvelu.vaalit.fi/EKV-2023/fi/lasktila.html",
+    "electors": "https://tulospalvelu.vaalit.fi/EKV-2023/fi/aoik_kokomaa.html",
+    "geometry": "https://geo.stat.fi/geoserver/tilastointialueet/wfs"
+  },
+  "partyNames": {
+    "kokoomus": "Kansallinen Kokoomus",
+    "sdp": "Suomen Sosialidemokraattinen Puolue",
+    "ps": "Perussuomalaiset",
+    "keskusta": "Suomen Keskusta",
+    "vihreat": "Vihreä liitto",
+    "vasemmistoliitto": "Vasemmistoliitto",
+    "rkp": "Suomen ruotsalainen kansanpuolue",
+    "kd": "Suomen Kristillisdemokraatit (KD)",
+    "liike_nyt": "Liike Nyt",
+    "aland_fa": "För Åland, gemensam lista",
+    "aland_hi": "Hållbart Initiativ, gemensam lista",
+    "aland_os": "Obunden Samling, gemensam lista",
+    "aland_vj": "Välfärd och jämlikhet, gemensam lista"
+  },
+  "districts": [
+    {
+      "id": "helsinki",
+      "code": "01",
+      "name": "Helsinki",
+      "officialName": "Helsingin vaalipiiri",
+      "seats2027": 23,
+      "seats2023": 23,
+      "electors2023": 546375,
+      "municipalities": [
+        {
+          "code": "091",
+          "name": "Helsinki"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 81314,
+        "ps": 43872,
+        "kokoomus": 102592,
+        "keskusta": 6106,
+        "vihreat": 59479,
+        "vasemmistoliitto": 45862,
+        "rkp": 19679,
+        "kd": 7372,
+        "liike_nyt": 8944
+      },
+      "validVotes2023": 388501
+    },
+    {
+      "id": "uusimaa",
+      "code": "02",
+      "name": "Uusimaa",
+      "officialName": "Uudenmaan vaalipiiri",
+      "seats2027": 37,
+      "seats2023": 37,
+      "electors2023": 801205,
+      "municipalities": [
+        {
+          "code": "018",
+          "name": "Askola"
+        },
+        {
+          "code": "049",
+          "name": "Espoo"
+        },
+        {
+          "code": "078",
+          "name": "Hanko"
+        },
+        {
+          "code": "092",
+          "name": "Vantaa"
+        },
+        {
+          "code": "106",
+          "name": "Hyvinkää"
+        },
+        {
+          "code": "149",
+          "name": "Inkoo"
+        },
+        {
+          "code": "186",
+          "name": "Järvenpää"
+        },
+        {
+          "code": "224",
+          "name": "Karkkila"
+        },
+        {
+          "code": "235",
+          "name": "Kauniainen"
+        },
+        {
+          "code": "245",
+          "name": "Kerava"
+        },
+        {
+          "code": "257",
+          "name": "Kirkkonummi"
+        },
+        {
+          "code": "407",
+          "name": "Lapinjärvi"
+        },
+        {
+          "code": "434",
+          "name": "Loviisa"
+        },
+        {
+          "code": "444",
+          "name": "Lohja"
+        },
+        {
+          "code": "504",
+          "name": "Myrskylä"
+        },
+        {
+          "code": "505",
+          "name": "Mäntsälä"
+        },
+        {
+          "code": "543",
+          "name": "Nurmijärvi"
+        },
+        {
+          "code": "611",
+          "name": "Pornainen"
+        },
+        {
+          "code": "616",
+          "name": "Pukkila"
+        },
+        {
+          "code": "638",
+          "name": "Porvoo"
+        },
+        {
+          "code": "710",
+          "name": "Raasepori"
+        },
+        {
+          "code": "753",
+          "name": "Sipoo"
+        },
+        {
+          "code": "755",
+          "name": "Siuntio"
+        },
+        {
+          "code": "858",
+          "name": "Tuusula"
+        },
+        {
+          "code": "927",
+          "name": "Vihti"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 112361,
+        "ps": 102689,
+        "kokoomus": 148145,
+        "keskusta": 26949,
+        "vihreat": 43214,
+        "vasemmistoliitto": 25754,
+        "rkp": 48959,
+        "kd": 19717,
+        "liike_nyt": 21111
+      },
+      "validVotes2023": 565306
+    },
+    {
+      "id": "varsinais-suomi",
+      "code": "03",
+      "name": "Varsinais-Suomi",
+      "officialName": "Varsinais-Suomen vaalipiiri",
+      "seats2027": 18,
+      "seats2023": 17,
+      "electors2023": 398903,
+      "municipalities": [
+        {
+          "code": "019",
+          "name": "Aura"
+        },
+        {
+          "code": "202",
+          "name": "Kaarina"
+        },
+        {
+          "code": "284",
+          "name": "Koski Tl"
+        },
+        {
+          "code": "304",
+          "name": "Kustavi"
+        },
+        {
+          "code": "322",
+          "name": "Kemiönsaari"
+        },
+        {
+          "code": "400",
+          "name": "Laitila"
+        },
+        {
+          "code": "423",
+          "name": "Lieto"
+        },
+        {
+          "code": "430",
+          "name": "Loimaa"
+        },
+        {
+          "code": "445",
+          "name": "Parainen"
+        },
+        {
+          "code": "480",
+          "name": "Marttila"
+        },
+        {
+          "code": "481",
+          "name": "Masku"
+        },
+        {
+          "code": "503",
+          "name": "Mynämäki"
+        },
+        {
+          "code": "529",
+          "name": "Naantali"
+        },
+        {
+          "code": "538",
+          "name": "Nousiainen"
+        },
+        {
+          "code": "561",
+          "name": "Oripää"
+        },
+        {
+          "code": "577",
+          "name": "Paimio"
+        },
+        {
+          "code": "631",
+          "name": "Pyhäranta"
+        },
+        {
+          "code": "636",
+          "name": "Pöytyä"
+        },
+        {
+          "code": "680",
+          "name": "Raisio"
+        },
+        {
+          "code": "704",
+          "name": "Rusko"
+        },
+        {
+          "code": "734",
+          "name": "Salo"
+        },
+        {
+          "code": "738",
+          "name": "Sauvo"
+        },
+        {
+          "code": "761",
+          "name": "Somero"
+        },
+        {
+          "code": "833",
+          "name": "Taivassalo"
+        },
+        {
+          "code": "853",
+          "name": "Turku"
+        },
+        {
+          "code": "895",
+          "name": "Uusikaupunki"
+        },
+        {
+          "code": "918",
+          "name": "Vehmaa"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 50543,
+        "ps": 55705,
+        "kokoomus": 64179,
+        "keskusta": 23426,
+        "vihreat": 19411,
+        "vasemmistoliitto": 32208,
+        "rkp": 13785,
+        "kd": 7861,
+        "liike_nyt": 6538
+      },
+      "validVotes2023": 278772
+    },
+    {
+      "id": "satakunta",
+      "code": "04",
+      "name": "Satakunta",
+      "officialName": "Satakunnan vaalipiiri",
+      "seats2027": 8,
+      "seats2023": 8,
+      "electors2023": 176653,
+      "municipalities": [
+        {
+          "code": "050",
+          "name": "Eura"
+        },
+        {
+          "code": "051",
+          "name": "Eurajoki"
+        },
+        {
+          "code": "079",
+          "name": "Harjavalta"
+        },
+        {
+          "code": "102",
+          "name": "Huittinen"
+        },
+        {
+          "code": "181",
+          "name": "Jämijärvi"
+        },
+        {
+          "code": "214",
+          "name": "Kankaanpää"
+        },
+        {
+          "code": "230",
+          "name": "Karvia"
+        },
+        {
+          "code": "271",
+          "name": "Kokemäki"
+        },
+        {
+          "code": "484",
+          "name": "Merikarvia"
+        },
+        {
+          "code": "531",
+          "name": "Nakkila"
+        },
+        {
+          "code": "608",
+          "name": "Pomarkku"
+        },
+        {
+          "code": "609",
+          "name": "Pori"
+        },
+        {
+          "code": "684",
+          "name": "Rauma"
+        },
+        {
+          "code": "747",
+          "name": "Siikainen"
+        },
+        {
+          "code": "783",
+          "name": "Säkylä"
+        },
+        {
+          "code": "886",
+          "name": "Ulvila"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 29427,
+        "ps": 31875,
+        "kokoomus": 20381,
+        "keskusta": 16637,
+        "vihreat": 3235,
+        "vasemmistoliitto": 9903,
+        "rkp": 417,
+        "kd": 3838,
+        "liike_nyt": 2098
+      },
+      "validVotes2023": 119611
+    },
+    {
+      "id": "aland",
+      "code": "05",
+      "name": "Åland",
+      "officialName": "Ahvenanmaan maakunnan vaalipiiri",
+      "seats2027": 1,
+      "seats2023": 1,
+      "electors2023": 28236,
+      "municipalities": [
+        {
+          "code": "035",
+          "name": "Brändö"
+        },
+        {
+          "code": "043",
+          "name": "Eckerö"
+        },
+        {
+          "code": "060",
+          "name": "Finström"
+        },
+        {
+          "code": "062",
+          "name": "Föglö"
+        },
+        {
+          "code": "065",
+          "name": "Geta"
+        },
+        {
+          "code": "076",
+          "name": "Hammarland"
+        },
+        {
+          "code": "170",
+          "name": "Jomala"
+        },
+        {
+          "code": "295",
+          "name": "Kumlinge"
+        },
+        {
+          "code": "318",
+          "name": "Kökar"
+        },
+        {
+          "code": "417",
+          "name": "Lemland"
+        },
+        {
+          "code": "438",
+          "name": "Lumparland"
+        },
+        {
+          "code": "478",
+          "name": "Maarianhamina - Mariehamn"
+        },
+        {
+          "code": "736",
+          "name": "Saltvik"
+        },
+        {
+          "code": "766",
+          "name": "Sottunga"
+        },
+        {
+          "code": "771",
+          "name": "Sund"
+        },
+        {
+          "code": "941",
+          "name": "Vårdö"
+        }
+      ],
+      "partyVotes2023": {
+        "aland_hi": 494,
+        "aland_fa": 11452,
+        "aland_os": 514,
+        "aland_vj": 923
+      },
+      "validVotes2023": 13383
+    },
+    {
+      "id": "hame",
+      "code": "06",
+      "name": "Häme",
+      "officialName": "Hämeen vaalipiiri",
+      "seats2027": 13,
+      "seats2023": 14,
+      "electors2023": 310047,
+      "municipalities": [
+        {
+          "code": "016",
+          "name": "Asikkala"
+        },
+        {
+          "code": "061",
+          "name": "Forssa"
+        },
+        {
+          "code": "081",
+          "name": "Hartola"
+        },
+        {
+          "code": "082",
+          "name": "Hattula"
+        },
+        {
+          "code": "086",
+          "name": "Hausjärvi"
+        },
+        {
+          "code": "098",
+          "name": "Hollola"
+        },
+        {
+          "code": "103",
+          "name": "Humppila"
+        },
+        {
+          "code": "109",
+          "name": "Hämeenlinna"
+        },
+        {
+          "code": "111",
+          "name": "Heinola"
+        },
+        {
+          "code": "142",
+          "name": "Iitti"
+        },
+        {
+          "code": "165",
+          "name": "Janakkala"
+        },
+        {
+          "code": "169",
+          "name": "Jokioinen"
+        },
+        {
+          "code": "316",
+          "name": "Kärkölä"
+        },
+        {
+          "code": "398",
+          "name": "Lahti"
+        },
+        {
+          "code": "433",
+          "name": "Loppi"
+        },
+        {
+          "code": "560",
+          "name": "Orimattila"
+        },
+        {
+          "code": "576",
+          "name": "Padasjoki"
+        },
+        {
+          "code": "694",
+          "name": "Riihimäki"
+        },
+        {
+          "code": "781",
+          "name": "Sysmä"
+        },
+        {
+          "code": "834",
+          "name": "Tammela"
+        },
+        {
+          "code": "981",
+          "name": "Ypäjä"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 49137,
+        "ps": 50611,
+        "kokoomus": 44555,
+        "keskusta": 17902,
+        "vihreat": 9818,
+        "vasemmistoliitto": 12171,
+        "rkp": 559,
+        "kd": 11444,
+        "liike_nyt": 6500
+      },
+      "validVotes2023": 207266
+    },
+    {
+      "id": "pirkanmaa",
+      "code": "07",
+      "name": "Pirkanmaa",
+      "officialName": "Pirkanmaan vaalipiiri",
+      "seats2027": 20,
+      "seats2023": 20,
+      "electors2023": 437155,
+      "municipalities": [
+        {
+          "code": "020",
+          "name": "Akaa"
+        },
+        {
+          "code": "108",
+          "name": "Hämeenkyrö"
+        },
+        {
+          "code": "143",
+          "name": "Ikaalinen"
+        },
+        {
+          "code": "177",
+          "name": "Juupajoki"
+        },
+        {
+          "code": "211",
+          "name": "Kangasala"
+        },
+        {
+          "code": "250",
+          "name": "Kihniö"
+        },
+        {
+          "code": "291",
+          "name": "Kuhmoinen"
+        },
+        {
+          "code": "418",
+          "name": "Lempäälä"
+        },
+        {
+          "code": "508",
+          "name": "Mänttä-Vilppula"
+        },
+        {
+          "code": "536",
+          "name": "Nokia"
+        },
+        {
+          "code": "562",
+          "name": "Orivesi"
+        },
+        {
+          "code": "581",
+          "name": "Parkano"
+        },
+        {
+          "code": "604",
+          "name": "Pirkkala"
+        },
+        {
+          "code": "619",
+          "name": "Punkalaidun"
+        },
+        {
+          "code": "635",
+          "name": "Pälkäne"
+        },
+        {
+          "code": "702",
+          "name": "Ruovesi"
+        },
+        {
+          "code": "790",
+          "name": "Sastamala"
+        },
+        {
+          "code": "837",
+          "name": "Tampere"
+        },
+        {
+          "code": "887",
+          "name": "Urjala"
+        },
+        {
+          "code": "908",
+          "name": "Valkeakoski"
+        },
+        {
+          "code": "922",
+          "name": "Vesilahti"
+        },
+        {
+          "code": "936",
+          "name": "Virrat"
+        },
+        {
+          "code": "980",
+          "name": "Ylöjärvi"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 80131,
+        "ps": 62496,
+        "kokoomus": 66545,
+        "keskusta": 22010,
+        "vihreat": 23241,
+        "vasemmistoliitto": 21307,
+        "rkp": 937,
+        "kd": 16912,
+        "liike_nyt": 7899
+      },
+      "validVotes2023": 309941
+    },
+    {
+      "id": "southeast-finland",
+      "code": "08",
+      "name": "Southeast Finland",
+      "officialName": "Kaakkois-Suomen vaalipiiri",
+      "seats2027": 15,
+      "seats2023": 15,
+      "electors2023": 353468,
+      "municipalities": [
+        {
+          "code": "046",
+          "name": "Enonkoski"
+        },
+        {
+          "code": "075",
+          "name": "Hamina"
+        },
+        {
+          "code": "097",
+          "name": "Hirvensalmi"
+        },
+        {
+          "code": "153",
+          "name": "Imatra"
+        },
+        {
+          "code": "178",
+          "name": "Juva"
+        },
+        {
+          "code": "213",
+          "name": "Kangasniemi"
+        },
+        {
+          "code": "285",
+          "name": "Kotka"
+        },
+        {
+          "code": "286",
+          "name": "Kouvola"
+        },
+        {
+          "code": "405",
+          "name": "Lappeenranta"
+        },
+        {
+          "code": "416",
+          "name": "Lemi"
+        },
+        {
+          "code": "441",
+          "name": "Luumäki"
+        },
+        {
+          "code": "489",
+          "name": "Miehikkälä"
+        },
+        {
+          "code": "491",
+          "name": "Mikkeli"
+        },
+        {
+          "code": "507",
+          "name": "Mäntyharju"
+        },
+        {
+          "code": "580",
+          "name": "Parikkala"
+        },
+        {
+          "code": "593",
+          "name": "Pieksämäki"
+        },
+        {
+          "code": "623",
+          "name": "Puumala"
+        },
+        {
+          "code": "624",
+          "name": "Pyhtää"
+        },
+        {
+          "code": "681",
+          "name": "Rantasalmi"
+        },
+        {
+          "code": "689",
+          "name": "Rautjärvi"
+        },
+        {
+          "code": "700",
+          "name": "Ruokolahti"
+        },
+        {
+          "code": "739",
+          "name": "Savitaipale"
+        },
+        {
+          "code": "740",
+          "name": "Savonlinna"
+        },
+        {
+          "code": "768",
+          "name": "Sulkava"
+        },
+        {
+          "code": "831",
+          "name": "Taipalsaari"
+        },
+        {
+          "code": "935",
+          "name": "Virolahti"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 54115,
+        "ps": 52026,
+        "kokoomus": 50218,
+        "keskusta": 31063,
+        "vihreat": 11721,
+        "vasemmistoliitto": 8570,
+        "rkp": 477,
+        "kd": 8023,
+        "liike_nyt": 8026
+      },
+      "validVotes2023": 228628
+    },
+    {
+      "id": "savo-karelia",
+      "code": "09",
+      "name": "Savo-Karelia",
+      "officialName": "Savo-Karjalan vaalipiiri",
+      "seats2027": 15,
+      "seats2023": 15,
+      "electors2023": 343887,
+      "municipalities": [
+        {
+          "code": "090",
+          "name": "Heinävesi"
+        },
+        {
+          "code": "140",
+          "name": "Iisalmi"
+        },
+        {
+          "code": "146",
+          "name": "Ilomantsi"
+        },
+        {
+          "code": "167",
+          "name": "Joensuu"
+        },
+        {
+          "code": "171",
+          "name": "Joroinen"
+        },
+        {
+          "code": "176",
+          "name": "Juuka"
+        },
+        {
+          "code": "204",
+          "name": "Kaavi"
+        },
+        {
+          "code": "239",
+          "name": "Keitele"
+        },
+        {
+          "code": "260",
+          "name": "Kitee"
+        },
+        {
+          "code": "263",
+          "name": "Kiuruvesi"
+        },
+        {
+          "code": "276",
+          "name": "Kontiolahti"
+        },
+        {
+          "code": "297",
+          "name": "Kuopio"
+        },
+        {
+          "code": "309",
+          "name": "Outokumpu"
+        },
+        {
+          "code": "402",
+          "name": "Lapinlahti"
+        },
+        {
+          "code": "420",
+          "name": "Leppävirta"
+        },
+        {
+          "code": "422",
+          "name": "Lieksa"
+        },
+        {
+          "code": "426",
+          "name": "Liperi"
+        },
+        {
+          "code": "541",
+          "name": "Nurmes"
+        },
+        {
+          "code": "595",
+          "name": "Pielavesi"
+        },
+        {
+          "code": "607",
+          "name": "Polvijärvi"
+        },
+        {
+          "code": "686",
+          "name": "Rautalampi"
+        },
+        {
+          "code": "687",
+          "name": "Rautavaara"
+        },
+        {
+          "code": "707",
+          "name": "Rääkkylä"
+        },
+        {
+          "code": "749",
+          "name": "Siilinjärvi"
+        },
+        {
+          "code": "762",
+          "name": "Sonkajärvi"
+        },
+        {
+          "code": "778",
+          "name": "Suonenjoki"
+        },
+        {
+          "code": "844",
+          "name": "Tervo"
+        },
+        {
+          "code": "848",
+          "name": "Tohmajärvi"
+        },
+        {
+          "code": "857",
+          "name": "Tuusniemi"
+        },
+        {
+          "code": "915",
+          "name": "Varkaus"
+        },
+        {
+          "code": "921",
+          "name": "Vesanto"
+        },
+        {
+          "code": "925",
+          "name": "Vieremä"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 42903,
+        "ps": 44961,
+        "kokoomus": 36692,
+        "keskusta": 44204,
+        "vihreat": 12701,
+        "vasemmistoliitto": 12266,
+        "rkp": 134,
+        "kd": 22023,
+        "liike_nyt": 4687
+      },
+      "validVotes2023": 224357
+    },
+    {
+      "id": "vaasa",
+      "code": "10",
+      "name": "Vaasa",
+      "officialName": "Vaasan vaalipiiri",
+      "seats2027": 16,
+      "seats2023": 16,
+      "electors2023": 365027,
+      "municipalities": [
+        {
+          "code": "005",
+          "name": "Alajärvi"
+        },
+        {
+          "code": "010",
+          "name": "Alavus"
+        },
+        {
+          "code": "052",
+          "name": "Evijärvi"
+        },
+        {
+          "code": "074",
+          "name": "Halsua"
+        },
+        {
+          "code": "145",
+          "name": "Ilmajoki"
+        },
+        {
+          "code": "151",
+          "name": "Isojoki"
+        },
+        {
+          "code": "152",
+          "name": "Isokyrö"
+        },
+        {
+          "code": "217",
+          "name": "Kannus"
+        },
+        {
+          "code": "218",
+          "name": "Karijoki"
+        },
+        {
+          "code": "231",
+          "name": "Kaskinen"
+        },
+        {
+          "code": "232",
+          "name": "Kauhajoki"
+        },
+        {
+          "code": "233",
+          "name": "Kauhava"
+        },
+        {
+          "code": "236",
+          "name": "Kaustinen"
+        },
+        {
+          "code": "272",
+          "name": "Kokkola"
+        },
+        {
+          "code": "280",
+          "name": "Korsnäs"
+        },
+        {
+          "code": "287",
+          "name": "Kristiinankaupunki"
+        },
+        {
+          "code": "288",
+          "name": "Kruunupyy"
+        },
+        {
+          "code": "300",
+          "name": "Kuortane"
+        },
+        {
+          "code": "301",
+          "name": "Kurikka"
+        },
+        {
+          "code": "399",
+          "name": "Laihia"
+        },
+        {
+          "code": "403",
+          "name": "Lappajärvi"
+        },
+        {
+          "code": "408",
+          "name": "Lapua"
+        },
+        {
+          "code": "421",
+          "name": "Lestijärvi"
+        },
+        {
+          "code": "440",
+          "name": "Luoto"
+        },
+        {
+          "code": "475",
+          "name": "Maalahti"
+        },
+        {
+          "code": "499",
+          "name": "Mustasaari"
+        },
+        {
+          "code": "545",
+          "name": "Närpiö"
+        },
+        {
+          "code": "584",
+          "name": "Perho"
+        },
+        {
+          "code": "598",
+          "name": "Pietarsaari"
+        },
+        {
+          "code": "599",
+          "name": "Pedersören kunta"
+        },
+        {
+          "code": "743",
+          "name": "Seinäjoki"
+        },
+        {
+          "code": "759",
+          "name": "Soini"
+        },
+        {
+          "code": "846",
+          "name": "Teuva"
+        },
+        {
+          "code": "849",
+          "name": "Toholampi"
+        },
+        {
+          "code": "893",
+          "name": "Uusikaarlepyy"
+        },
+        {
+          "code": "905",
+          "name": "Vaasa"
+        },
+        {
+          "code": "924",
+          "name": "Veteli"
+        },
+        {
+          "code": "934",
+          "name": "Vimpeli"
+        },
+        {
+          "code": "946",
+          "name": "Vöyri"
+        },
+        {
+          "code": "989",
+          "name": "Ähtäri"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 28983,
+        "ps": 52532,
+        "kokoomus": 35116,
+        "keskusta": 44270,
+        "vihreat": 6752,
+        "vasemmistoliitto": 5965,
+        "rkp": 47596,
+        "kd": 17120,
+        "liike_nyt": 3715
+      },
+      "validVotes2023": 246966
+    },
+    {
+      "id": "central-finland",
+      "code": "11",
+      "name": "Central Finland",
+      "officialName": "Keski-Suomen vaalipiiri",
+      "seats2027": 10,
+      "seats2023": 10,
+      "electors2023": 226335,
+      "municipalities": [
+        {
+          "code": "077",
+          "name": "Hankasalmi"
+        },
+        {
+          "code": "172",
+          "name": "Joutsa"
+        },
+        {
+          "code": "179",
+          "name": "Jyväskylä"
+        },
+        {
+          "code": "182",
+          "name": "Jämsä"
+        },
+        {
+          "code": "216",
+          "name": "Kannonkoski"
+        },
+        {
+          "code": "226",
+          "name": "Karstula"
+        },
+        {
+          "code": "249",
+          "name": "Keuruu"
+        },
+        {
+          "code": "256",
+          "name": "Kinnula"
+        },
+        {
+          "code": "265",
+          "name": "Kivijärvi"
+        },
+        {
+          "code": "275",
+          "name": "Konnevesi"
+        },
+        {
+          "code": "312",
+          "name": "Kyyjärvi"
+        },
+        {
+          "code": "410",
+          "name": "Laukaa"
+        },
+        {
+          "code": "435",
+          "name": "Luhanka"
+        },
+        {
+          "code": "495",
+          "name": "Multia"
+        },
+        {
+          "code": "500",
+          "name": "Muurame"
+        },
+        {
+          "code": "592",
+          "name": "Petäjävesi"
+        },
+        {
+          "code": "601",
+          "name": "Pihtipudas"
+        },
+        {
+          "code": "729",
+          "name": "Saarijärvi"
+        },
+        {
+          "code": "850",
+          "name": "Toivakka"
+        },
+        {
+          "code": "892",
+          "name": "Uurainen"
+        },
+        {
+          "code": "931",
+          "name": "Viitasaari"
+        },
+        {
+          "code": "992",
+          "name": "Äänekoski"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 34956,
+        "ps": 31360,
+        "kokoomus": 24926,
+        "keskusta": 27194,
+        "vihreat": 11681,
+        "vasemmistoliitto": 9991,
+        "rkp": 182,
+        "kd": 8103,
+        "liike_nyt": 2044
+      },
+      "validVotes2023": 153254
+    },
+    {
+      "id": "oulu",
+      "code": "12",
+      "name": "Oulu",
+      "officialName": "Oulun vaalipiiri",
+      "seats2027": 18,
+      "seats2023": 18,
+      "electors2023": 393643,
+      "municipalities": [
+        {
+          "code": "009",
+          "name": "Alavieska"
+        },
+        {
+          "code": "069",
+          "name": "Haapajärvi"
+        },
+        {
+          "code": "071",
+          "name": "Haapavesi"
+        },
+        {
+          "code": "072",
+          "name": "Hailuoto"
+        },
+        {
+          "code": "105",
+          "name": "Hyrynsalmi"
+        },
+        {
+          "code": "139",
+          "name": "Ii"
+        },
+        {
+          "code": "205",
+          "name": "Kajaani"
+        },
+        {
+          "code": "208",
+          "name": "Kalajoki"
+        },
+        {
+          "code": "244",
+          "name": "Kempele"
+        },
+        {
+          "code": "290",
+          "name": "Kuhmo"
+        },
+        {
+          "code": "305",
+          "name": "Kuusamo"
+        },
+        {
+          "code": "317",
+          "name": "Kärsämäki"
+        },
+        {
+          "code": "425",
+          "name": "Liminka"
+        },
+        {
+          "code": "436",
+          "name": "Lumijoki"
+        },
+        {
+          "code": "483",
+          "name": "Merijärvi"
+        },
+        {
+          "code": "494",
+          "name": "Muhos"
+        },
+        {
+          "code": "535",
+          "name": "Nivala"
+        },
+        {
+          "code": "563",
+          "name": "Oulainen"
+        },
+        {
+          "code": "564",
+          "name": "Oulu"
+        },
+        {
+          "code": "578",
+          "name": "Paltamo"
+        },
+        {
+          "code": "615",
+          "name": "Pudasjärvi"
+        },
+        {
+          "code": "620",
+          "name": "Puolanka"
+        },
+        {
+          "code": "625",
+          "name": "Pyhäjoki"
+        },
+        {
+          "code": "626",
+          "name": "Pyhäjärvi"
+        },
+        {
+          "code": "630",
+          "name": "Pyhäntä"
+        },
+        {
+          "code": "678",
+          "name": "Raahe"
+        },
+        {
+          "code": "691",
+          "name": "Reisjärvi"
+        },
+        {
+          "code": "697",
+          "name": "Ristijärvi"
+        },
+        {
+          "code": "746",
+          "name": "Sievi"
+        },
+        {
+          "code": "748",
+          "name": "Siikajoki"
+        },
+        {
+          "code": "765",
+          "name": "Sotkamo"
+        },
+        {
+          "code": "777",
+          "name": "Suomussalmi"
+        },
+        {
+          "code": "785",
+          "name": "Vaala"
+        },
+        {
+          "code": "791",
+          "name": "Siikalatva"
+        },
+        {
+          "code": "832",
+          "name": "Taivalkoski"
+        },
+        {
+          "code": "859",
+          "name": "Tyrnävä"
+        },
+        {
+          "code": "889",
+          "name": "Utajärvi"
+        },
+        {
+          "code": "977",
+          "name": "Ylivieska"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 35997,
+        "ps": 66655,
+        "kokoomus": 39228,
+        "keskusta": 65558,
+        "vihreat": 13156,
+        "vasemmistoliitto": 24702,
+        "rkp": 496,
+        "kd": 7206,
+        "liike_nyt": 2793
+      },
+      "validVotes2023": 261715
+    },
+    {
+      "id": "lapland",
+      "code": "13",
+      "name": "Lapland",
+      "officialName": "Lapin vaalipiiri",
+      "seats2027": 6,
+      "seats2023": 6,
+      "electors2023": 159503,
+      "municipalities": [
+        {
+          "code": "047",
+          "name": "Enontekiö"
+        },
+        {
+          "code": "148",
+          "name": "Inari"
+        },
+        {
+          "code": "240",
+          "name": "Kemi"
+        },
+        {
+          "code": "241",
+          "name": "Keminmaa"
+        },
+        {
+          "code": "261",
+          "name": "Kittilä"
+        },
+        {
+          "code": "273",
+          "name": "Kolari"
+        },
+        {
+          "code": "320",
+          "name": "Kemijärvi"
+        },
+        {
+          "code": "498",
+          "name": "Muonio"
+        },
+        {
+          "code": "583",
+          "name": "Pelkosenniemi"
+        },
+        {
+          "code": "614",
+          "name": "Posio"
+        },
+        {
+          "code": "683",
+          "name": "Ranua"
+        },
+        {
+          "code": "698",
+          "name": "Rovaniemi"
+        },
+        {
+          "code": "732",
+          "name": "Salla"
+        },
+        {
+          "code": "742",
+          "name": "Savukoski"
+        },
+        {
+          "code": "751",
+          "name": "Simo"
+        },
+        {
+          "code": "758",
+          "name": "Sodankylä"
+        },
+        {
+          "code": "845",
+          "name": "Tervola"
+        },
+        {
+          "code": "851",
+          "name": "Tornio"
+        },
+        {
+          "code": "854",
+          "name": "Pello"
+        },
+        {
+          "code": "890",
+          "name": "Utsjoki"
+        },
+        {
+          "code": "976",
+          "name": "Ylitornio"
+        }
+      ],
+      "partyVotes2023": {
+        "sdp": 17685,
+        "ps": 26199,
+        "kokoomus": 11978,
+        "keskusta": 24321,
+        "vihreat": 3386,
+        "vasemmistoliitto": 9731,
+        "rkp": 297,
+        "kd": 1075,
+        "liike_nyt": 640
+      },
+      "validVotes2023": 97904
+    }
+  ]
+}
