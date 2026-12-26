@@ -299,5 +299,120 @@
     {"id": "jurong", "city": "Jurong", "region": "West", "tags": ["industry"]},
     {"id": "tuas", "city": "Tuas", "region": "West", "tags": ["port", "industry"]},
     {"id": "punggol", "city": "Punggol", "region": "North-East", "tags": ["housing"], "blocs": ["heartland_conservatives"]}
+  ],
+  "MALTA": [
+    {
+      "id": "valletta",
+      "city": "Valletta",
+      "region": "the Grand Harbour",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "labour_working_class",
+        "urban_professionals"
+      ]
+    },
+    {
+      "id": "sliema",
+      "city": "Sliema",
+      "region": "the east coast",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "urban_professionals",
+        "nationalist_traditionalists"
+      ]
+    },
+    {
+      "id": "birkirkara",
+      "city": "Birkirkara",
+      "region": "the central belt",
+      "tags": [
+        "housing",
+        "industry"
+      ],
+      "blocs": [
+        "labour_working_class",
+        "nationalist_traditionalists"
+      ]
+    },
+    {
+      "id": "mosta",
+      "city": "Mosta",
+      "region": "the north",
+      "tags": [
+        "housing"
+      ],
+      "blocs": [
+        "parish_traditionalists",
+        "nationalist_traditionalists"
+      ]
+    },
+    {
+      "id": "rabat",
+      "city": "Rabat",
+      "region": "the west",
+      "tags": [
+        "housing"
+      ],
+      "blocs": [
+        "nationalist_traditionalists",
+        "parish_traditionalists"
+      ]
+    },
+    {
+      "id": "victoria",
+      "city": "Victoria",
+      "region": "Gozo",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "parish_traditionalists",
+        "labour_working_class"
+      ]
+    },
+    {
+      "id": "marsaskala",
+      "city": "Marsaskala",
+      "region": "the south-east",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "nationalist_traditionalists",
+        "urban_professionals"
+      ]
+    },
+    {
+      "id": "birzebbuga",
+      "city": "Birżebbuġa",
+      "region": "the south",
+      "tags": [
+        "port",
+        "industry"
+      ],
+      "blocs": [
+        "labour_working_class"
+      ]
+    },
+    {
+      "id": "qormi",
+      "city": "Qormi",
+      "region": "the central belt",
+      "tags": [
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "labour_working_class"
+      ]
+    }
   ]
 }

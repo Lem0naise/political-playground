@@ -2982,6 +2982,57 @@
         "Grab",
         "Sea Group"
       ]
+    },
+    "MALTA": {
+      "newspaper": [
+        "Times of Malta",
+        "The Sunday Times of Malta",
+        "MaltaToday",
+        "The Malta Independent",
+        "Illum",
+        "Kullħadd"
+      ],
+      "company": [
+        "Bank of Valletta",
+        "HSBC Malta",
+        "KM Malta Airlines",
+        "Malta Freeport Terminals",
+        "Melita",
+        "GO",
+        "Epic"
+      ],
+      "region": [
+        "the Grand Harbour",
+        "the east coast",
+        "the north",
+        "the south",
+        "the south-east",
+        "the west",
+        "the central belt",
+        "Gozo"
+      ],
+      "city": [
+        "Valletta",
+        "Sliema",
+        "Birkirkara",
+        "Mosta",
+        "Rabat",
+        "Victoria",
+        "Marsaskala",
+        "Birżebbuġa",
+        "Qormi",
+        "Żabbar",
+        "Paola",
+        "Mellieħa"
+      ],
+      "foreign_country": [
+        "Italy",
+        "the United Kingdom",
+        "Libya",
+        "Tunisia",
+        "the United States",
+        "the European Union"
+      ]
     }
   }
 }

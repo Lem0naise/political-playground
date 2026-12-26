@@ -1379,6 +1379,34 @@
         "Prosperity"
       ],
       "legacy": []
+    },
+    "MALTA": {
+      "modifiers": [
+        "Labour",
+        "Nationalist",
+        "Democratic",
+        "Green",
+        "Reform",
+        "Maltese",
+        "Progressive",
+        "People's"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Front",
+        "Union",
+        "Forum"
+      ],
+      "themes": [
+        "Solidarity",
+        "Heritage",
+        "Governance",
+        "Prosperity",
+        "Environment"
+      ],
+      "legacy": []
     }
   }
 }
