@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.1.0',
+    date: '2026-12-26',
+    changes: [
+      'Presidential candidates can drop out: AI candidates polling below 5% for 10 consecutive polls face pressure to stand down, and once below 5% for 15 consecutive polls they may withdraw (at most one per poll, never leaving fewer than two candidates). A withdrawing candidate only sometimes endorses their closest remaining ideological ally (50%); without an endorsement their voters realign in later polls. Players can withdraw from the Party tab; the election is resolved among the remaining candidates and the results screen records that the player stood down.',
+      'Presidential results now show opening and swing columns, voter blocs with turnout/participation, poor-fit and expected-vs-actual voter stats, party strongholds by bloc, all bloc swings, first-round voter-transfer flows, graph access, spread-rule province counts, withdrawn candidates and endorsements, and a fuller map panel (all candidates plus unit margin). US contingent elections show general-election reference columns and live state-delegation bars.',
+      'District results now show votes, vote swing, seat bonus, Gallagher index, unrepresented-party votes and per-party tier breakdowns (constituency/list, district/PR, regional/national) directly in the standings; seat allocation tables and first-choice-vs-final stats open by default; district/aggregate vote totals, Places aggregate vote leaders, bloc participation stats and party strongholds by bloc are surfaced. Briefing adds explicit majority, bloc participation and party strongholds, and all bloc swings in every results view.',
+    ],
+  },
+  {
     version: '7.0.0',
     date: '2026-12-26',
     changes: [

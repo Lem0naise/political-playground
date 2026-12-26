@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { allocationMethodLabel } from '@/lib/electoralSystems';
+import { formatVotes } from '@/lib/gameEngine';
 import { thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
@@ -179,6 +180,14 @@ export function DistrictDetailBody({
   return (
     <>
       {sub && <p className="atlas-dc-sub">{sub}</p>}
+      {unit.hasResult && (
+        <p className="atlas-dc-note">
+          {formatVotes(unit.totalVotes, model.scale)} votes counted locally
+          {unit.rawTotalVotes > 0 && Math.abs(unit.rawTotalVotes - unit.totalVotes) > 0.5
+            ? ` · ${formatVotes(unit.rawTotalVotes, model.scale)} first-choice votes before tactical squeeze`
+            : ''}
+        </p>
+      )}
 
       {!unit.hasResult ? (
         <p className="atlas-dc-result">No result recorded for this {model.unitWords.district.one}.</p>
@@ -395,8 +404,8 @@ export function DistrictDetailBody({
       )}
 
       {hasAdvancedStats && !isSntv && (
-        <details className="atlas-advanced-stats atlas-disclosure">
-          <summary>Advanced stats</summary>
+        <details className="atlas-advanced-stats atlas-disclosure" open>
+          <summary>First-choice vs final shares</summary>
           <div className="atlas-advanced-stats-body">
             {(squeezedNames.length > 0 || raceNames.length > 0) && (
               <p className="atlas-dc-note">
@@ -480,6 +489,14 @@ export function AggregateDetailBody({
   return (
     <>
       <p className="atlas-dc-sub">{sub}</p>
+      {unit.hasResult && (
+        <p className="atlas-dc-note">
+          {formatVotes(unit.totalVotes, model.scale)} votes added across {unit.members.length} {memberWord}
+          {unit.rawTotalVotes > 0 && Math.abs(unit.rawTotalVotes - unit.totalVotes) > 0.5
+            ? ` · ${formatVotes(unit.rawTotalVotes, model.scale)} first-choice votes before tactical squeeze`
+            : ''}
+        </p>
+      )}
 
       {leader ? (
         <p className="atlas-dc-result">

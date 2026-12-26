@@ -27,6 +27,11 @@ export interface CampaignSidebarTabsProps {
    * confirmation prompt and calling actions.callElection().
    */
   onCallSnapElection?: () => void;
+  /**
+   * Invoked by "Withdraw from the race" in a presidential campaign. The parent
+   * owns the confirmation prompt and calls actions.withdrawPresidential().
+   */
+  onWithdrawPresidential?: () => void;
   /** Initial tab; defaults to 'polls' and falls back if the tab is unavailable. */
   initialTab?: CampaignSidebarTab;
   /**
@@ -55,6 +60,7 @@ export default function CampaignSidebarTabs({
   onOpenPolicyDialog,
   onOpenMergerDialog,
   onCallSnapElection,
+  onWithdrawPresidential,
   initialTab = 'polls',
   hideLocal = false,
   className,
@@ -182,6 +188,7 @@ export default function CampaignSidebarTabs({
           onOpenPolicyDialog={onOpenPolicyDialog}
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
+          onWithdrawPresidential={onWithdrawPresidential}
         />
       </div>
 

@@ -46,7 +46,7 @@ import {
   stanceFromBoost,
 } from '@/lib/roleEngine';
 
-import { calculateNextPollState } from '@/lib/reducerLogic';
+import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
 import { availableElectionModes, getCountryDistricts, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
@@ -81,6 +81,7 @@ interface GameContextType {
     setPartyList: (partyList: string, parties: PartyPreset[]) => void;
     startCampaign: (candidateId?: number, analytics?: AnalyticsProperties) => boolean;
     nextPoll: () => void;
+    withdrawPresidential: () => void;
     callElection: () => void;
     debug?: (command: CampaignDebugCommand) => boolean;
     continueCampaign: () => void;
@@ -106,6 +107,7 @@ type GameAction =
   | { type: 'SET_PARTY_LIST'; payload: { partyList: string; parties: PartyPreset[] } }
   | { type: 'START_CAMPAIGN'; candidateId?: number }
   | { type: 'NEXT_POLL' }
+  | { type: 'WITHDRAW_PRESIDENTIAL' }
   | { type: 'CALL_SNAP_ELECTION' }
   | { type: 'DEBUG_CAMPAIGN'; command: CampaignDebugCommand }
   | { type: 'HANDLE_EVENT'; payload: { event: Event; choice: EventChoice } }
@@ -452,6 +454,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         || state.pendingEventContext?.source === 'faction' || state.pendingEventContext?.source === 'coalition') return state;
 
       return calculateNextPollState(state);
+
+    case 'WITHDRAW_PRESIDENTIAL':
+      if (state.phase !== 'campaign' || state.pendingPlayerEvent) return state;
+      return withdrawPlayerFromPresidentialRace(state);
 
     case 'HANDLE_EVENT':
       if (!state.playerCandidate || state.pendingPlayerEvent !== action.payload.event
@@ -1092,6 +1098,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     nextPoll: useCallback(() => {
       apply({ type: 'NEXT_POLL' });
+    }, [apply]),
+
+    withdrawPresidential: useCallback(() => {
+      apply({ type: 'WITHDRAW_PRESIDENTIAL' });
     }, [apply]),
 
     handleEvent: useCallback((event: Event, choice: EventChoice) => {

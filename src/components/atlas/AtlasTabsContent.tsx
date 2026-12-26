@@ -159,6 +159,13 @@ function AtlasTabsContent({
   const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
   const outgoingGovernment = state.incumbentGovernment ?? [];
   const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
+  const gallagher = model.totalSeats > 0
+    ? Math.sqrt(model.parties.reduce((sum, party) => {
+        const seatShare = (party.seats / model.totalSeats) * 100;
+        return sum + (seatShare - party.voteShare) ** 2;
+      }, 0) / 2)
+    : 0;
+  const unrepresentedVotes = model.parties.reduce((sum, party) => party.seats === 0 ? sum + party.voteShare : sum, 0);
 
   const standings = useMemo(() => {
     const list = [...model.parties];
@@ -333,6 +340,7 @@ function AtlasTabsContent({
           {model.isSemiLinked && semiLinked
             ? ` · ${model.config.districts.length} constituencies + ${semiLinked.prSeats} national PR list seats`
             : ''}
+          {model.totalSeats > 0 ? ` · Gallagher index ${gallagher.toFixed(1)} · votes for parties winning no seats: ${unrepresentedVotes.toFixed(1)}%` : ''}
           {model.nationalList && model.nationalListThreshold !== undefined
             ? ` · ${model.nationalListThreshold}% national list threshold`
             : ''}
@@ -382,6 +390,12 @@ function AtlasTabsContent({
                 <th scope="col" className="num">#</th>
                 <th scope="col">Party</th>
                 <th scope="col" className="num">Seats</th>
+                {model.tierLabels && (
+                  <>
+                    <th scope="col" className="num">{model.tierLabels.first}</th>
+                    <th scope="col" className="num">{model.tierLabels.second}</th>
+                  </>
+                )}
                 {model.previousElection && (
                   <th
                     scope="col"
@@ -393,6 +407,10 @@ function AtlasTabsContent({
                   </th>
                 )}
                 <th scope="col" className="num">Share</th>
+                <th scope="col" className="num" title="Seat share minus national vote share">Seat bonus</th>
+                <th scope="col" className="num">Votes</th>
+                {standingsSort === 'swing' && <th scope="col" className="num">Opening</th>}
+                <th scope="col" className="num">Swing</th>
               </tr>
             </thead>
             <tbody>
@@ -448,47 +466,40 @@ function AtlasTabsContent({
                       </button>
                     </th>
                     <td className="num strong">{party.seats}</td>
+                    {model.tierLabels && (
+                      <>
+                        <td className="num">{party.tierSeats?.first ?? 0}</td>
+                        <td className="num">{party.tierSeats?.second ?? 0}</td>
+                      </>
+                    )}
                     {model.previousElection && (
                       <td className={`num atlas-seat-swing ${swingClass}`} title={swingTitle}>{swingLabel}</td>
                     )}
                     <td className="num">{party.voteShare.toFixed(1)}%</td>
+                    {(() => {
+                      const seatBonus = model.totalSeats > 0 ? (party.seats / model.totalSeats) * 100 - party.voteShare : 0;
+                      return (
+                        <td
+                          className={`num ${seatBonus > 0.05 ? 'is-gain' : seatBonus < -0.05 ? 'is-loss' : 'is-unchanged'}`}
+                          title={`${party.seats} of ${model.totalSeats} seats (${((party.seats / Math.max(1, model.totalSeats)) * 100).toFixed(1)}%) vs ${party.voteShare.toFixed(1)}% vote share`}
+                        >
+                          {Math.abs(seatBonus) < 0.05 ? '—' : `${seatBonus > 0 ? '+' : '−'}${Math.abs(seatBonus).toFixed(1)} pp`}
+                        </td>
+                      );
+                    })()}
+                    <td className="num">{formatVotes(party.displayedVotes, 1)}</td>
+                    {standingsSort === 'swing' && (
+                      <td className="num">{party.opening === undefined ? 'New' : `${party.opening.toFixed(1)}%`}</td>
+                    )}
+                    <td className={`num ${party.swing === undefined ? 'is-unchanged' : party.swing > 0.05 ? 'is-gain' : party.swing < -0.05 ? 'is-loss' : 'is-unchanged'}`}>
+                      {party.swing === undefined || Math.abs(party.swing) < 0.05 ? '—' : pp(party.swing)}
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-
-        <details className="atlas-disclosure atlas-vote-details">
-          <summary>Votes &amp; poll swing</summary>
-          <div className="atlas-table-scroll">
-            <table className="atlas-res-table atlas-res-table-detail">
-              <caption className="atlas-sr-only">Opening poll, final share, votes cast and vote swing by party</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Party</th>
-                  <th scope="col" className="num">Opening</th>
-                  <th scope="col" className="num">Final</th>
-                  <th scope="col" className="num">Votes</th>
-                  <th scope="col" className="num">Swing</th>
-                </tr>
-              </thead>
-              <tbody>
-                {standings.map(party => (
-                  <tr key={party.key} className={party.isPlayer ? 'is-player' : undefined}>
-                    <th scope="row">{party.party}</th>
-                    <td className="num">{party.opening === undefined ? 'New' : `${party.opening.toFixed(1)}%`}</td>
-                    <td className="num">{party.voteShare.toFixed(1)}%</td>
-                    <td className="num">{formatVotes(party.displayedVotes, 1)}</td>
-                    <td className={`num ${party.swing === undefined ? 'is-unchanged' : party.swing > 0.05 ? 'is-gain' : party.swing < -0.05 ? 'is-loss' : 'is-unchanged'}`}>
-                      {party.swing === undefined || Math.abs(party.swing) < 0.05 ? '—' : pp(party.swing)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
 
         <hr className="atlas-rule" />
         <h2 className="atlas-section-label">Parliament</h2>
@@ -534,7 +545,7 @@ function AtlasTabsContent({
         </div>
 
         {(!model.isFptp || model.isParallelMixed || model.isSemiLinked) && model.result.groups.length > 0 && (
-          <details className="atlas-disclosure atlas-region-allocation">
+          <InitiallyOpenDetails className="atlas-disclosure atlas-region-allocation" initialOpen>
             <summary>
               {model.mixedMember
                 ? 'Direct and list seats by Land'
@@ -675,7 +686,7 @@ function AtlasTabsContent({
                 </table>
               </div>
             )}
-          </details>
+          </InitiallyOpenDetails>
         )}
       </section>
 
@@ -773,7 +784,7 @@ function AtlasTabsContent({
                     .map(r => ({ candidate: r.candidate, support: bloc.percentages[r.candidate.party] ?? 0 }))
                     .sort((a, b) => b.support - a.support);
                   return (
-                    <InitiallyOpenDetails key={bloc.blocId} className="atlas-bloc-card" initialOpen={i < 2}>
+                    <InitiallyOpenDetails key={bloc.blocId} className="atlas-bloc-card" initialOpen>
                       <summary className="atlas-bloc-summary">
                         <span>{bloc.blocName}</span>
                         <span className="atlas-bloc-meta">
@@ -783,6 +794,10 @@ function AtlasTabsContent({
                       </summary>
                       <p className="atlas-bloc-electorate">
                         {formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), state.countryData.scale)} eligible voters
+                        {' '}· {formatVotes(bloc.actualVoters, state.countryData.scale)} voted (expected {formatVotes(bloc.expectedVoters, state.countryData.scale)})
+                        {bloc.poorFitShare !== undefined && bloc.poorFitShare >= 0.005
+                          ? ` · ${(bloc.poorFitShare * 100).toFixed(1)}% poor fit`
+                          : ''}
                       </p>
                       <ul className="atlas-bloc-list">
                         {sorted.map(({ candidate, support }) => (
@@ -806,7 +821,7 @@ function AtlasTabsContent({
                     .map(b => ({ bloc: b, support: b.percentages[candidate.party] ?? 0 }))
                     .sort((a, b) => b.support - a.support);
                   return (
-                    <InitiallyOpenDetails key={candidate.id} className="atlas-bloc-card" initialOpen={i === 0}>
+                    <InitiallyOpenDetails key={candidate.id} className="atlas-bloc-card" initialOpen>
                       <summary className="atlas-bloc-summary">
                         <span>
                           <i
@@ -843,7 +858,7 @@ function AtlasTabsContent({
                 })}
 
             {stats && (stats.blocSwings.length > 0 || stats.biggestTurnoutIncrease || stats.biggestTurnoutDecrease) && (
-              <details className="atlas-disclosure atlas-biggest-changes">
+              <InitiallyOpenDetails className="atlas-disclosure atlas-biggest-changes" initialOpen>
                 <summary>Biggest changes</summary>
                 <ul className="atlas-change-list">
                   {stats.biggestTurnoutIncrease && (
@@ -852,11 +867,27 @@ function AtlasTabsContent({
                   {stats.biggestTurnoutDecrease && (
                     <li>Biggest turnout fall · {stats.biggestTurnoutDecrease.blocName} {pp(-stats.biggestTurnoutDecrease.decrease * 100)}</li>
                   )}
-                  {stats.blocSwings.slice(0, 5).map(swing => (
+                  {stats.blocSwings.map(swing => (
                     <li key={swing.blocId}>{swing.blocName} · {swing.party} {pp(swing.swing)}</li>
                   ))}
                 </ul>
-              </details>
+              </InitiallyOpenDetails>
+            )}
+            {!!stats?.partyBlocSupport?.length && (
+              <>
+                <h3 className="atlas-section-label" style={{ marginTop: 14 }}>Party strongholds by bloc</h3>
+                <p className="atlas-fine" style={{ marginTop: 0, marginBottom: 8 }}>
+                  Each party’s strongest and weakest bloc support among all bloc members, including non-voters.
+                </p>
+                <ul className="atlas-change-list">
+                  {stats.partyBlocSupport.map(item => (
+                    <li key={item.party}>
+                      <strong>{item.party}</strong> · strongest {item.strongestBlocName} {item.strongestBlocPercentage.toFixed(1)}%
+                      {' '}· weakest {item.weakestBlocName} {item.weakestBlocPercentage.toFixed(1)}%
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </>
         )}
@@ -987,6 +1018,8 @@ function AtlasTabsContent({
               }
               const leader = unit.seatLeaderId ? model.partyMap.get(unit.seatLeaderId) : undefined;
               const leaderSeats = leader ? unit.seats[leader.key] ?? 0 : 0;
+              const voteLeader = unit.voteLeaderId ? model.partyMap.get(unit.voteLeaderId) : undefined;
+              const voteLeaderShare = unit.voteLeaderId ? unit.shares[unit.voteLeaderId] ?? 0 : 0;
               return (
                 <button
                   key={unit.id}
@@ -999,7 +1032,9 @@ function AtlasTabsContent({
                   <span className="atlas-place-text">
                     <span className="atlas-place-name">{unit.name}</span>
                     <span className="atlas-place-meta">
-                      {leader?.short ?? '—'} most seats · {leaderSeats} of {unit.totalSeats}
+                      {leader?.short ?? '—'} most seats · {leaderSeats} of {unit.totalSeats} seats
+                      {' '}· votes: {voteLeader?.short ?? '—'} {voteLeaderShare.toFixed(1)}%
+                      {unit.lead > 0 ? ` (+${leadText(unit.lead)} pts)` : ''}
                     </span>
                   </span>
                 </button>

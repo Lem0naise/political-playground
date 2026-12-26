@@ -1071,6 +1071,16 @@
   background-color: var(--desk-accent-soft);
 }
 
+.desk-sidebar-action-btn.is-danger {
+  border-color: var(--desk-loss);
+  color: var(--desk-loss);
+}
+
+.desk-sidebar-action-btn.is-danger:hover:not(:disabled) {
+  background-color: var(--desk-paper-soft);
+  border-color: var(--desk-loss);
+}
+
 .desk-sidebar-status {
   margin: 0;
   padding: 0.4rem 0.55rem;

@@ -212,6 +212,11 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       if (partyChange.kind === 'split') events.push(`${partyChange.predecessors[0]} split into ${first} and ${second}`);
       if (partyChange.kind === 'breakaway') events.push(`${second} broke away from ${first}`);
     }
+    for (const withdrawal of poll.withdrawals ?? []) {
+      events.push(withdrawal.endorsement
+        ? `${withdrawal.leader} (${withdrawal.party}) withdrew and endorsed ${withdrawal.endorsement.leader} (${withdrawal.endorsement.party})`
+        : `${withdrawal.leader} (${withdrawal.party}) withdrew`);
+    }
     if ((showTimeline || government) && milestone) events.push(milestone);
     else if (showTimeline && !government && isGovernmentChange(poll)) {
       const formation = poll.governmentEvents?.find(event => event.startsWith('Government formed · '));

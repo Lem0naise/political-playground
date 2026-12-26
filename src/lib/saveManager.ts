@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -775,6 +775,41 @@ function normalizePresidentialState(raw: unknown, country: string): Presidential
     };
 }
 
+function normalizePresidentialWithdrawals(raw: unknown): PresidentialWithdrawal[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const entries: PresidentialWithdrawal[] = [];
+    for (const entry of raw) {
+        if (!isRecord(entry)) continue;
+        if (typeof entry.candidateId !== 'number' || !Number.isFinite(entry.candidateId)
+            || typeof entry.party !== 'string' || typeof entry.leader !== 'string'
+            || typeof entry.colour !== 'string' || typeof entry.week !== 'number' || !Number.isFinite(entry.week)
+            || typeof entry.voteShare !== 'number' || !Number.isFinite(entry.voteShare)) continue;
+        const endorsement = isRecord(entry.endorsement)
+            && typeof entry.endorsement.candidateId === 'number' && Number.isFinite(entry.endorsement.candidateId)
+            && typeof entry.endorsement.party === 'string' && typeof entry.endorsement.leader === 'string'
+            ? {
+                candidateId: entry.endorsement.candidateId,
+                party: entry.endorsement.party,
+                leader: entry.endorsement.leader,
+              }
+            : undefined;
+        const withdrawal: PresidentialWithdrawal = {
+            candidateId: entry.candidateId,
+            party: entry.party,
+            leader: entry.leader,
+            colour: entry.colour,
+            week: entry.week,
+            voteShare: entry.voteShare,
+            ...(typeof entry.lowPolls === 'number' && Number.isFinite(entry.lowPolls) && entry.lowPolls >= 0
+                ? { lowPolls: entry.lowPolls } : {}),
+            ...(entry.isPlayer === true ? { isPlayer: true } : {}),
+            ...(endorsement ? { endorsement } : {}),
+        };
+        entries.push(withdrawal);
+    }
+    return entries.length ? entries : undefined;
+}
+
 function normalizeCampaignType(raw: unknown): CampaignType {
     return raw === 'presidential' ? 'presidential' : 'parliamentary';
 }
@@ -898,6 +933,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         ? { mode: 'national-pr' as const }
         : normalizeElectoralSystem(base.electoralSystem, raw.country);
     const presidential = campaignType === 'presidential' ? normalizePresidentialState(base.presidential, raw.country) : undefined;
+    const presidentialWithdrawals = campaignType === 'presidential'
+        ? normalizePresidentialWithdrawals(base.presidentialWithdrawals) : undefined;
     const districtResults = campaignType === 'presidential' ? undefined : normalizeDistrictResults(base.districtResults, raw.country);
     return {
         country: raw.country,
@@ -935,6 +972,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         electoralSystem,
         campaignType,
         presidential,
+        ...(presidentialWithdrawals ? { presidentialWithdrawals } : {}),
         districtResults,
         previousElection: campaignType === 'presidential' ? undefined : normalizePreviousElection(base.previousElection),
         sittingParliament: campaignType === 'presidential' ? undefined : normalizeSittingParliament(base.sittingParliament),

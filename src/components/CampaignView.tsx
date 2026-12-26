@@ -135,6 +135,13 @@ export default function CampaignView() {
     }
   };
 
+  const handleWithdrawPresidential = () => {
+    if (window.confirm('Withdraw from the presidential race? The election will be held without you and your campaign will end.')) {
+      actions.withdrawPresidential();
+      scrollToTop();
+    }
+  };
+
   return (
     <div className="desk">
       <CampaignDeskBar
@@ -290,6 +297,7 @@ export default function CampaignView() {
             onOpenPolicyDialog={() => setShowPolicyDialog(true)}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={handleCallSnapElection}
+            onWithdrawPresidential={presidential ? handleWithdrawPresidential : undefined}
           />
         </div>
 

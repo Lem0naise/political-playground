@@ -87,6 +87,8 @@ export interface Candidate {
   leaderCooldown?: number;
   leadershipBaseline?: number;
   nascent_penalty?: number;
+  /** True once a presidential candidate has withdrawn from the race. */
+  withdrawn?: boolean;
 }
 
 export interface PartyPreset extends PoliticalValues {
@@ -196,6 +198,8 @@ export interface PollingSnapshot {
   governmentVoteShare?: number | null;
   governmentEvents?: string[];
   playerPartyChange?: { kind: 'merger' | 'split' | 'breakaway'; predecessors: string[]; successors: string[] };
+  /** Presidential candidates who withdrew on or before this poll. */
+  withdrawals?: PresidentialWithdrawal[];
 }
 
 export interface PartyMergerOffer {
@@ -311,7 +315,7 @@ export interface PostElectionStats {
 
 export type NewsItemCategory =
   | 'policy' | 'local-election'
-  | 'dissolution' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
+  | 'dissolution' | 'withdrawal' | 'leadership' | 'split' | 'merger' | 'formation' | 'coalition'
   | 'polling' | 'trend' | 'event' | 'gaffe' | 'boost' | 'government' | 'drift'
   | 'flavor' | 'story' | 'outcome' | 'ambient';
 
@@ -517,6 +521,24 @@ export interface PresidentialRoundResult {
   transfers?: PresidentialTransferEntry[];
 }
 
+export interface PresidentialWithdrawalEndorsement {
+  candidateId: number;
+  party: string;
+  leader: string;
+}
+
+export interface PresidentialWithdrawal {
+  candidateId: number;
+  party: string;
+  leader: string;
+  colour: string;
+  week: number;
+  voteShare: number;
+  lowPolls?: number;
+  isPlayer?: boolean;
+  endorsement?: PresidentialWithdrawalEndorsement;
+}
+
 export interface PresidentialElectionState {
   /** Defaults to 'two-round' for legacy France saves. */
   system?: PresidentialSystem;
@@ -597,6 +619,8 @@ export interface GameState {
   campaignType?: CampaignType;
   /** Result snapshot for a presidential campaign. */
   presidential?: PresidentialElectionState;
+  /** Presidential candidates who withdrew during the campaign. */
+  presidentialWithdrawals?: PresidentialWithdrawal[];
   districtResults?: DistrictElectionResult;
   /** Previous election's seat totals, for the next election's seat swing. */
   previousElection?: PreviousElection;

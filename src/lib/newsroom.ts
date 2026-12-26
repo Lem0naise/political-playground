@@ -12,6 +12,7 @@ import {
 } from '@/types/game';
 import type { BlocStatistics, PollingSnapshot } from '@/types/game';
 import type { PartyDissolutionNotice } from '@/lib/gameEngine';
+import type { PresidentialWithdrawalNotice } from '@/lib/presidentialWithdrawals';
 import type { EventVariables } from '@/lib/eventTemplates';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
@@ -172,6 +173,57 @@ export function partyDissolutionCoverage(
     id: `dissolution:${week}:${notice.id}`, category: 'dissolution',
     priority: dissolved && !quietExit ? 'high' : 'medium',
     detail: [latest, streak, context].filter(Boolean).join(' '),
+  });
+}
+
+export function presidentialWithdrawalCoverage(
+  notice: PresidentialWithdrawalNotice, week: number,
+  openingShares: Record<string, number>, blocs: readonly BlocStatistics[] = [],
+): NewsItem {
+  const { party, leader, voteShare, lowPolls, withdrawn, endorsement } = notice;
+  const openingShare = openingShares[party];
+  const headlines = !withdrawn
+    ? [
+        `${leader} faces pressure to stand down`,
+        `${party} campaign struggles to break 5%`,
+        `${leader} urged to reconsider presidential bid`,
+      ]
+    : endorsement
+      ? [
+          `${leader} drops out and backs ${endorsement.leader}`,
+          `${party} candidate withdraws, endorses ${endorsement.party}`,
+          `${leader} ends presidential bid and endorses ${endorsement.leader}`,
+        ]
+      : [
+          `${leader} withdraws from presidential race`,
+          `${party} presidential bid ends as ${leader} drops out`,
+          `${leader} ends presidential campaign without an endorsement`,
+        ];
+  const latest = `The ${party} candidate polled ${coverageShare(voteShare)} in the latest poll.`;
+  const streak = withdrawn
+    ? `They had been below 5% for at least ${lowPolls} consecutive polls.`
+    : `They have been below 5% for ${lowPolls} consecutive polls.`;
+  const parts = [latest, streak];
+  if (openingShare !== undefined && openingShare >= 5) {
+    parts.push(`They opened the campaign on ${coverageShare(openingShare)}.`);
+  }
+  if (withdrawn) {
+    parts.push(endorsement
+      ? `They endorsed ${endorsement.leader} (${endorsement.party}).`
+      : 'No endorsement was made.');
+    const strongest = blocs.reduce<BlocStatistics | undefined>((best, bloc) => {
+      const support = bloc.percentages[party] ?? 0;
+      return bloc.weight >= 0.04 && support >= 8 && (!best || support > best.percentages[party]) ? bloc : best;
+    }, undefined);
+    if (!endorsement && strongest) {
+      parts.push(`Support still reached ${coverageShare(strongest.percentages[party])} among ${strongest.blocName} bloc members.`);
+    }
+  }
+  return newsItem(headlines[(week + notice.candidateId) % headlines.length], {
+    id: `withdrawal:${week}:${notice.candidateId}`,
+    category: 'withdrawal',
+    priority: withdrawn ? 'high' : 'medium',
+    detail: parts.join(' '),
   });
 }
 

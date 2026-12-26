@@ -3,10 +3,11 @@ import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { finalizePresidentialElection } from '@/lib/presidentialElection';
+import { checkForPresidentialWithdrawals } from '@/lib/presidentialWithdrawals';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
-import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD } from '@/types/game';
+import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
@@ -55,6 +56,7 @@ import {
   governmentPressureNews,
   governmentCollapseAnnouncement,
   partyDissolutionCoverage,
+  presidentialWithdrawalCoverage,
   partySplitDetail,
   partyMergerDetail,
 } from '@/lib/newsroom';
@@ -451,6 +453,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let governmentShock = partyChange?.shock ?? 0;
   let headResignation: { party: string; leader: string } | undefined;
   const partyDissolutionNews: NewsItem[] = [];
+  const presidentialWithdrawalNews: NewsItem[] = [];
+  const presidentialWithdrawalRecords: PresidentialWithdrawal[] = [];
   const partyMergerNews: NewsItem[] = [];
   const partyFormationNews: NewsItem[] = [];
   let splitNews: NewsItem[] = [];
@@ -601,6 +605,39 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       }
     }
     // --- END: Check for Party Mergers ---
+  }
+
+  // Presidential campaigns have no party mergers/splits/dissolutions; instead,
+  // low-polling AI candidates can face pressure to stand down and withdraw.
+  if (presidentialCampaign && nextPollNum < electionWeek) {
+    const withdrawal = checkForPresidentialWithdrawals(activeCandidates, state.pollingHistory, newPreviousResults);
+    const survivingIds = new Set(withdrawal.candidates.map(candidate => candidate.id));
+    for (const removed of activeCandidates) {
+      if (survivingIds.has(removed.id)) continue;
+      redirectVotes(removed.id, null);
+      const notice = withdrawal.notices.find(entry => entry.candidateId === removed.id && entry.withdrawn);
+      if (notice?.endorsement) {
+        carryVoterAttachments(new Map([[removed.id, new Map([[notice.endorsement.candidateId, 0.55]])]]));
+      }
+    }
+    activeCandidates = withdrawal.candidates;
+    for (const notice of withdrawal.notices) {
+      presidentialWithdrawalNews.push(presidentialWithdrawalCoverage(
+        notice, nextPollNum, state.initialPollResults, newBlocStats,
+      ));
+      if (notice.withdrawn) {
+        presidentialWithdrawalRecords.push({
+          candidateId: notice.candidateId,
+          party: notice.party,
+          leader: notice.leader,
+          colour: notice.colour,
+          week: nextPollNum,
+          voteShare: notice.voteShare,
+          lowPolls: notice.lowPolls,
+          ...(notice.endorsement ? { endorsement: notice.endorsement } : {}),
+        });
+      }
+    }
   }
 
   // --- END: Check for AI Leadership Changes ---
@@ -1161,6 +1198,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     partyColours: Object.fromEntries(newResults.map(({ candidate }) => [candidate.party, candidate.colour])),
     percentages: { ...newPreviousResults },
     playerPartyChange: partyChange?.history,
+    ...(presidentialWithdrawalRecords.length ? { withdrawals: presidentialWithdrawalRecords } : {}),
   };
   const pollingHistory = [...state.pollingHistory, pollingSnapshot];
   const partyPolitics = !presidentialCampaign && !coalitionEvent && !openingFormation && !partyChange && nextPollNum < finalPoll ? openPlayerPartyPolitics({
@@ -1422,6 +1460,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...partyMergerNews,
       ...leadershipNews.map(text => newsItem(text, { priority: 'critical', category: 'leadership' })),
       ...partyDissolutionNews,
+      ...presidentialWithdrawalNews,
       ...polling.weekly.filter(item => item.priority === 'high'),
     ],
     event: eventItems,
@@ -1504,7 +1543,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     // Only a standalone deck event resets the generic-event clock: a story climax
     // must not push the deck out of its own cadence.
     lastEventWeek: pendingEventContext?.source === 'random' ? nextPollNum : (state.lastEventWeek ?? 0),
-    recentEventTitles: recentEventTitles.slice(-EVENT_TITLE_MEMORY)
+    recentEventTitles: recentEventTitles.slice(-EVENT_TITLE_MEMORY),
+    ...(presidentialWithdrawalRecords.length || state.presidentialWithdrawals?.length ? {
+      presidentialWithdrawals: [...(state.presidentialWithdrawals ?? []), ...presidentialWithdrawalRecords],
+    } : {}),
   };
   if (presidentialCampaign && !isCampaignWeek) {
     const presidential = finalizePresidentialElection({
@@ -1521,4 +1563,96 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     if (presidential) return { ...polledState, presidential };
   }
   return openingFormation && isCampaignWeek ? startGovernmentFormation(polledState) : polledState;
+}
+
+/**
+ * Player-initiated withdrawal from a presidential campaign. The player leaves
+ * the ballot and the election is resolved immediately among the remaining
+ * candidates using a fresh poll, so the campaign ends cleanly on the results
+ * screen with the withdrawing candidate excluded from the tally.
+ */
+export function withdrawPlayerFromPresidentialRace(state: GameState): GameState {
+  if (state.campaignType !== 'presidential' || state.phase !== 'campaign') return state;
+  const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player);
+  if (!player || !player.is_player) return state;
+  const remaining = state.candidates
+    .filter(candidate => candidate.id !== player.id)
+    .map(candidate => cloneCandidate(candidate));
+  if (!remaining.length) return state;
+
+  const votingData = state.votingData.map(row => [...row]);
+  const pollNumber = state.currentPoll + 1;
+  const priorShare = state.previousPollResults[player.party]
+    ?? state.pollResults.find(result => result.candidate.id === player.id)?.percentage
+    ?? player.poll_percentage
+    ?? 0;
+  const poll = conductPoll(votingData, remaining, pollNumber, state.countryData, false);
+  const results = poll.results.map(result => ({
+    ...result,
+    change: state.previousPollResults[result.candidate.party] !== undefined
+      ? result.percentage - state.previousPollResults[result.candidate.party]
+      : undefined,
+  }));
+  const presidential = finalizePresidentialElection({
+    country: state.country,
+    results,
+    blocStats: poll.blocStats,
+    votingData,
+    countryData: state.countryData,
+    candidates: remaining,
+    pollNumber,
+  });
+  if (!presidential) return state;
+
+  const postElectionStats = calculatePostElectionStats(
+    results,
+    state.initialPollResults,
+    state.initialBlocStats,
+    poll.blocStats,
+  );
+  const transfers = getVoterTransferMatrix(remaining).filter(entry => entry.percentage >= 1.0);
+  if (transfers.length) postElectionStats.voterTransfers = transfers;
+
+  const withdrawnPlayer = { ...player, withdrawn: true };
+  const withdrawal: PresidentialWithdrawal = {
+    candidateId: player.id,
+    party: player.party,
+    leader: player.name,
+    colour: player.colour,
+    week: pollNumber,
+    voteShare: priorShare,
+    isPlayer: true,
+  };
+  const withdrawalNews = newsItem(`${player.name} withdraws from the presidential race`, {
+    id: `withdrawal:${pollNumber}:${player.id}`,
+    category: 'withdrawal',
+    priority: 'high',
+    detail: `${player.name} (${player.party}) stood down after polling ${priorShare.toFixed(1)}%. The election was held without them.`,
+  });
+  const percentages = Object.fromEntries(results.map(result => [result.candidate.party, result.percentage]));
+  return {
+    ...state,
+    candidates: state.candidates.map(candidate => candidate.id === player.id ? withdrawnPlayer : candidate),
+    playerCandidate: withdrawnPlayer,
+    phase: 'results',
+    currentPoll: getElectionWeek(state),
+    votingData,
+    pollResults: results,
+    previousPollResults: percentages,
+    politicalNews: [withdrawalNews, ...state.politicalNews].slice(0, 12),
+    pollingHistory: [...state.pollingHistory, {
+      week: pollNumber,
+      partyColours: Object.fromEntries(results.map(({ candidate }) => [candidate.party, candidate.colour])),
+      percentages,
+      withdrawals: [withdrawal],
+    }],
+    blocStats: poll.blocStats ?? state.blocStats,
+    unaffiliatedVoters: poll.unaffiliatedVoters ?? state.unaffiliatedVoters,
+    postElectionStats,
+    presidential,
+    presidentialWithdrawals: [...(state.presidentialWithdrawals ?? []), withdrawal],
+    pendingPolicyId: undefined,
+    pendingPlayerEvent: null,
+    pendingEventContext: null,
+  };
 }
