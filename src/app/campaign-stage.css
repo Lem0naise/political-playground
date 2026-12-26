@@ -1152,6 +1152,11 @@ html[data-theme='dark'] .desk-stage {
     min-height: 320px;
     max-height: 440px;
   }
+
+  /* The horizontally scrolling desk legend bar crowds the map on phones/tablets. */
+  .desk-stage .atlas-legend-desk {
+    display: none;
+  }
 }
 
 @media (max-width: 520px) {
