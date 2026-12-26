@@ -223,6 +223,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   JAPAN: 'Japan',
   GERMANY: 'Germany',
   ITALY: 'Italy',
+  INDIA: 'India',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -271,6 +272,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   ITALY: {
     district: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  INDIA: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'state/UT', many: 'states and UTs', label: 'State / UT' },
   },
 };
 
@@ -342,9 +347,9 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'country' | 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember'>): string {
   if (model.isParallelMixed) return 'district winner';
-  if (model.isFptp) return 'winner';
+  if (model.isFptp) return model.country === 'INDIA' ? 'MP' : 'winner';
   if (model.mixedMember) return 'elected MP';
   return model.nationalList ? 'local vote leader' : 'seat leader';
 }
