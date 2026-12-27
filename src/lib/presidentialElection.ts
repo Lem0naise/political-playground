@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -28,6 +28,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   BRAZIL: 'two-round',
   ARGENTINA: 'two-round',
   INDONESIA: 'two-round',
+  KENYA: 'two-round',
   TURKEY: 'two-round',
   MEXICO: 'plurality',
   'SOUTH KOREA': 'plurality',
@@ -390,6 +391,9 @@ export function presidentialCampaignSummary(country: string): string {
     }
     return 'Qualified plurality · highest votes + state spread';
   }
+  if (country === 'KENYA') {
+    return 'Two-round national vote · >50% and ≥25% in 24 of 47 counties';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -432,6 +436,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'COLOMBIA') {
     return 'Each party’s leader stands in Colombia’s direct two-round presidential vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff three weeks later and the candidate with the most votes wins.';
+  }
+  if (country === 'KENYA') {
+    return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; otherwise the top two contest a fresh election within 30 days, where the most votes wins.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -477,6 +484,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (country === 'COLOMBIA') {
     return 'All voters across Colombia choose a President–Vice-President formula in a national popular vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round three weeks later, where the candidate with the most votes wins. The 33 departments on the map show how the vote is projected locally; they are not an electoral college and do not elect the president. Each party’s leader stands as its presidential candidate; the Vice-President, running mates, blank ballots, coalition tickets, primaries and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
   }
+  if (country === 'KENYA') {
+    return 'All voters across Kenya choose one candidate. Under Article 138 of the Constitution, a candidate is declared President only by receiving more than half of all the votes cast in the election and at least 25% of the votes cast in each of more than half of the 47 counties — at least 24 counties. If no candidate meets both conditions, a fresh election is held within 30 days between the top two candidates, and the candidate with the most votes wins. The 47 counties are the constitutional spread units and the results map; they do not choose the President separately like an electoral college. Each party’s leader stands as its presidential candidate; a deputy-president running mate, coalition tickets, primaries, nomination rules and the two-term limit are not modelled. Blank and rejected ballots are not separately modelled in the game. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -513,6 +523,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'COLOMBIA') {
     return 'Each party’s leader stands as its presidential candidate in Colombia’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff three weeks later, where the candidate with the most votes wins. No running mate, blank-ballot repeat rule, coalition ticket, primary or eligibility test is modelled.';
+  }
+  if (country === 'KENYA') {
+    return 'Each party’s leader stands as its presidential candidate in Kenya’s two-round national vote. To win in round one, a candidate needs more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; if no candidate meets both conditions, the top two contest a fresh election within 30 days, in which the candidate with the most votes wins. A running mate, primaries and nomination rules are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1343,6 +1356,12 @@ function finalizePluralitySpreadElection(
  *
  * Nigeria uses 'plurality-spread': a qualified-plurality first election with
  * the section 134 spread requirement and special second/third elections.
+ * (at least 20% in at least 20 of 38 provinces) and Kenya requires at least 25%
+ * in at least 24 of its 47 counties. Brazil uses its 27 states, Turkey its 81
+ * provinces, Argentina its 24 provincial districts, Kenya its 47 counties,
+ * Poland its 16 voivodeships, Portugal its 22 Assembly constituencies, Finland
+ * its 13 vaalipiirit and Czechia its 14 regions as map layers. Chile has no
+ * district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

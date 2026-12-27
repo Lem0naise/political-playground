@@ -1060,7 +1060,7 @@ export default function PresidentialResultsView() {
             )}
             {!isElectoralCollege && !isPluralitySpread && spreadInfo && presidential.runoff && activeRound === 1 && presidential.secondRound && (
               <p className="presidential-card-note">
-                No ticket met both first-round conditions: {spreadInfo.conditionText}. The top two advanced to the second round.
+                No {state.country === 'INDONESIA' ? 'ticket' : 'candidate'} met both first-round conditions: {spreadInfo.conditionText}. The top two advanced to the second round.
               </p>
             )}
             {!isElectoralCollege && firstRoundRule.custom && activeRound === 1 && (

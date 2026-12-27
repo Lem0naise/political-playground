@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 1,
+  "checkedDate": "2026-12-27",
+  "source": {
+    "title": "Declaration of Results for the Election of President of the Republic of Kenya at the National Tallying Centre, 15 August 2022",
+    "publisher": "Independent Electoral and Boundaries Commission (IEBC)",
+    "url": "https://www.iebc.or.ke/uploads/resources/QLTlLJx0Vr.pdf",
+    "note": "Official county totals (registered voters, Odinga, Ruto, Waihiga, Wajackoyah, valid votes, rejected ballots). The PDF national and county totals include a separate Diaspora row (10,443 registered voters; 5,988 valid votes) that has no county polygon and is excluded from the 47-county snapshot. The PDF printed valid-vote column for Kilifi (285,496) and West Pokot (173,705) is 10 and 100 votes above the sum of the four candidate columns; bloc normalisation uses the sum of candidate votes."
+  },
+  "blocs": [
+    "hustler_nation_loyalists",
+    "gen_z_tribeless_activists",
+    "mount_kenya_pragmatists",
+    "broad_based_coalitionists",
+    "marginalized_pastoralists"
+  ],
+  "national": {
+    "registeredVoters": 22120458,
+    "countyRegisteredVoters": 22110015,
+    "diasporaRegisteredVoters": 10443,
+    "validVotes": 14213137,
+    "countyValidVotes": 14207149,
+    "diasporaValidVotes": 5988,
+    "rejectedBallots": 113614,
+    "candidateVotes": {
+      "ruto": 7176141,
+      "odinga": 6942930,
+      "wajackoyah": 61969,
+      "waihiga": 31987
+    },
+    "countiesAtLeast25Percent": {
+      "ruto": 39,
+      "odinga": 34
+    }
+  },
+  "diaspora": {
+    "registeredVoters": 10443,
+    "validVotes": 5988,
+    "rejectedBallots": 44,
+    "votes": {
+      "ruto": 2190,
+      "odinga": 3727,
+      "wajackoyah": 40,
+      "waihiga": 31
+    }
+  },
+  "counties": [
+    {
+      "code": 1,
+      "id": "mombasa",
+      "name": "Mombasa",
+      "registeredVoters": 642362,
+      "validVotes": 277301,
+      "rejectedBallots": 3812,
+      "votes": {
+        "ruto": 113700,
+        "odinga": 161015,
+        "wajackoyah": 2104,
+        "waihiga": 482
+      }
+    },
+    {
+      "code": 2,
+      "id": "kwale",
+      "name": "Kwale",
+      "registeredVoters": 328316,
+      "validVotes": 179009,
+      "rejectedBallots": 1359,
+      "votes": {
+        "ruto": 51918,
+        "odinga": 125541,
+        "wajackoyah": 1137,
+        "waihiga": 413
+      }
+    },
+    {
+      "code": 3,
+      "id": "kilifi",
+      "name": "Kilifi",
+      "registeredVoters": 588842,
+      "validVotes": 285496,
+      "rejectedBallots": 3191,
+      "votes": {
+        "ruto": 77331,
+        "odinga": 204536,
+        "wajackoyah": 2552,
+        "waihiga": 1067
+      }
+    },
+    {
+      "code": 4,
+      "id": "tana-river",
+      "name": "Tana River",
+      "registeredVoters": 141110,
+      "validVotes": 93505,
+      "rejectedBallots": 1068,
+      "votes": {
+        "ruto": 41505,
+        "odinga": 51390,
+        "wajackoyah": 412,
+        "waihiga": 198
+      }
+    },
+    {
+      "code": 5,
+      "id": "lamu",
+      "name": "Lamu",
+      "registeredVoters": 81468,
+      "validVotes": 50070,
+      "rejectedBallots": 887,
+      "votes": {
+        "ruto": 22876,
+        "odinga": 26160,
+        "wajackoyah": 848,
+        "waihiga": 186
+      }
+    },
+    {
+      "code": 6,
+      "id": "taita-taveta",
+      "name": "Taita Taveta",
+      "registeredVoters": 182126,
+      "validVotes": 111494,
+      "rejectedBallots": 999,
+      "votes": {
+        "ruto": 29148,
+        "odinga": 81271,
+        "wajackoyah": 826,
+        "waihiga": 249
+      }
+    },
+    {
+      "code": 7,
+      "id": "garissa",
+      "name": "Garissa",
+      "registeredVoters": 201513,
+      "validVotes": 109960,
+      "rejectedBallots": 590,
+      "votes": {
+        "ruto": 28111,
+        "odinga": 81376,
+        "wajackoyah": 396,
+        "waihiga": 77
+      }
+    },
+    {
+      "code": 8,
+      "id": "wajir",
+      "name": "Wajir",
+      "registeredVoters": 207767,
+      "validVotes": 133391,
+      "rejectedBallots": 1014,
+      "votes": {
+        "ruto": 49062,
+        "odinga": 83486,
+        "wajackoyah": 626,
+        "waihiga": 217
+      }
+    },
+    {
+      "code": 9,
+      "id": "mandera",
+      "name": "Mandera",
+      "registeredVoters": 217034,
+      "validVotes": 135565,
+      "rejectedBallots": 846,
+      "votes": {
+        "ruto": 28351,
+        "odinga": 106279,
+        "wajackoyah": 676,
+        "waihiga": 259
+      }
+    },
+    {
+      "code": 10,
+      "id": "marsabit",
+      "name": "Marsabit",
+      "registeredVoters": 166944,
+      "validVotes": 114904,
+      "rejectedBallots": 481,
+      "votes": {
+        "ruto": 58782,
+        "odinga": 55675,
+        "wajackoyah": 303,
+        "waihiga": 144
+      }
+    },
+    {
+      "code": 11,
+      "id": "isiolo",
+      "name": "Isiolo",
+      "registeredVoters": 89535,
+      "validVotes": 58978,
+      "rejectedBallots": 536,
+      "votes": {
+        "ruto": 32302,
+        "odinga": 26449,
+        "wajackoyah": 175,
+        "waihiga": 52
+      }
+    },
+    {
+      "code": 12,
+      "id": "meru",
+      "name": "Meru",
+      "registeredVoters": 772573,
+      "validVotes": 506476,
+      "rejectedBallots": 4809,
+      "votes": {
+        "ruto": 398946,
+        "odinga": 103679,
+        "wajackoyah": 2798,
+        "waihiga": 1053
+      }
+    },
+    {
+      "code": 13,
+      "id": "tharaka-nithi",
+      "name": "Tharaka-Nithi",
+      "registeredVoters": 231966,
+      "validVotes": 161578,
+      "rejectedBallots": 980,
+      "votes": {
+        "ruto": 145081,
+        "odinga": 15062,
+        "wajackoyah": 974,
+        "waihiga": 461
+      }
+    },
+    {
+      "code": 14,
+      "id": "embu",
+      "name": "Embu",
+      "registeredVoters": 334684,
+      "validVotes": 221048,
+      "rejectedBallots": 1899,
+      "votes": {
+        "ruto": 187981,
+        "odinga": 31209,
+        "wajackoyah": 1335,
+        "waihiga": 523
+      }
+    },
+    {
+      "code": 15,
+      "id": "kitui",
+      "name": "Kitui",
+      "registeredVoters": 532833,
+      "validVotes": 329073,
+      "rejectedBallots": 3324,
+      "votes": {
+        "ruto": 89419,
+        "odinga": 235402,
+        "wajackoyah": 2840,
+        "waihiga": 1412
+      }
+    },
+    {
+      "code": 16,
+      "id": "machakos",
+      "name": "Machakos",
+      "registeredVoters": 687691,
+      "validVotes": 410238,
+      "rejectedBallots": 3759,
+      "votes": {
+        "ruto": 101456,
+        "odinga": 304809,
+        "wajackoyah": 2903,
+        "waihiga": 1070
+      }
+    },
+    {
+      "code": 17,
+      "id": "makueni",
+      "name": "Makueni",
+      "registeredVoters": 479516,
+      "validVotes": 290819,
+      "rejectedBallots": 1908,
+      "votes": {
+        "ruto": 59195,
+        "odinga": 229213,
+        "wajackoyah": 1836,
+        "waihiga": 575
+      }
+    },
+    {
+      "code": 18,
+      "id": "nyandarua",
+      "name": "Nyandarua",
+      "registeredVoters": 361217,
+      "validVotes": 240616,
+      "rejectedBallots": 1622,
+      "votes": {
+        "ruto": 189519,
+        "odinga": 49228,
+        "wajackoyah": 1048,
+        "waihiga": 821
+      }
+    },
+    {
+      "code": 19,
+      "id": "nyeri",
+      "name": "Nyeri",
+      "registeredVoters": 482000,
+      "validVotes": 326880,
+      "rejectedBallots": 2271,
+      "votes": {
+        "ruto": 272507,
+        "odinga": 52052,
+        "wajackoyah": 1339,
+        "waihiga": 982
+      }
+    },
+    {
+      "code": 20,
+      "id": "kirinyaga",
+      "name": "Kirinyaga",
+      "registeredVoters": 376137,
+      "validVotes": 260900,
+      "rejectedBallots": 1823,
+      "votes": {
+        "ruto": 220984,
+        "odinga": 37909,
+        "wajackoyah": 1367,
+        "waihiga": 640
+      }
+    },
+    {
+      "code": 21,
+      "id": "murang-a",
+      "name": "Murang'a",
+      "registeredVoters": 621027,
+      "validVotes": 420343,
+      "rejectedBallots": 2554,
+      "votes": {
+        "ruto": 343349,
+        "odinga": 73526,
+        "wajackoyah": 1938,
+        "waihiga": 1530
+      }
+    },
+    {
+      "code": 22,
+      "id": "kiambu",
+      "name": "Kiambu",
+      "registeredVoters": 1275168,
+      "validVotes": 825191,
+      "rejectedBallots": 5635,
+      "votes": {
+        "ruto": 606429,
+        "odinga": 210580,
+        "wajackoyah": 4377,
+        "waihiga": 3805
+      }
+    },
+    {
+      "code": 23,
+      "id": "turkana",
+      "name": "Turkana",
+      "registeredVoters": 238554,
+      "validVotes": 143532,
+      "rejectedBallots": 1099,
+      "votes": {
+        "ruto": 46696,
+        "odinga": 96117,
+        "wajackoyah": 445,
+        "waihiga": 274
+      }
+    },
+    {
+      "code": 24,
+      "id": "west-pokot",
+      "name": "West Pokot",
+      "registeredVoters": 220042,
+      "validVotes": 173705,
+      "rejectedBallots": 1258,
+      "votes": {
+        "ruto": 109944,
+        "odinga": 63092,
+        "wajackoyah": 375,
+        "waihiga": 194
+      }
+    },
+    {
+      "code": 25,
+      "id": "samburu",
+      "name": "Samburu",
+      "registeredVoters": 100052,
+      "validVotes": 70348,
+      "rejectedBallots": 340,
+      "votes": {
+        "ruto": 28329,
+        "odinga": 41737,
+        "wajackoyah": 220,
+        "waihiga": 62
+      }
+    },
+    {
+      "code": 26,
+      "id": "trans-nzoia",
+      "name": "Trans Nzoia",
+      "registeredVoters": 399230,
+      "validVotes": 250513,
+      "rejectedBallots": 2470,
+      "votes": {
+        "ruto": 116776,
+        "odinga": 132440,
+        "wajackoyah": 883,
+        "waihiga": 414
+      }
+    },
+    {
+      "code": 27,
+      "id": "uasin-gishu",
+      "name": "Uasin Gishu",
+      "registeredVoters": 506317,
+      "validVotes": 349863,
+      "rejectedBallots": 2083,
+      "votes": {
+        "ruto": 272868,
+        "odinga": 76009,
+        "wajackoyah": 594,
+        "waihiga": 392
+      }
+    },
+    {
+      "code": 28,
+      "id": "elgeyo-marakwet",
+      "name": "Elgeyo-Marakwet",
+      "registeredVoters": 213904,
+      "validVotes": 165224,
+      "rejectedBallots": 1537,
+      "votes": {
+        "ruto": 160033,
+        "odinga": 4893,
+        "wajackoyah": 176,
+        "waihiga": 122
+      }
+    },
+    {
+      "code": 29,
+      "id": "nandi",
+      "name": "Nandi",
+      "registeredVoters": 406393,
+      "validVotes": 307575,
+      "rejectedBallots": 1492,
+      "votes": {
+        "ruto": 280813,
+        "odinga": 26034,
+        "wajackoyah": 447,
+        "waihiga": 281
+      }
+    },
+    {
+      "code": 30,
+      "id": "baringo",
+      "name": "Baringo",
+      "registeredVoters": 281107,
+      "validVotes": 217091,
+      "rejectedBallots": 1014,
+      "votes": {
+        "ruto": 175170,
+        "odinga": 41227,
+        "wajackoyah": 474,
+        "waihiga": 220
+      }
+    },
+    {
+      "code": 31,
+      "id": "laikipia",
+      "name": "Laikipia",
+      "registeredVoters": 263273,
+      "validVotes": 169084,
+      "rejectedBallots": 1336,
+      "votes": {
+        "ruto": 119142,
+        "odinga": 48908,
+        "wajackoyah": 602,
+        "waihiga": 432
+      }
+    },
+    {
+      "code": 32,
+      "id": "nakuru",
+      "name": "Nakuru",
+      "registeredVoters": 1055515,
+      "validVotes": 686170,
+      "rejectedBallots": 5503,
+      "votes": {
+        "ruto": 455864,
+        "odinga": 226052,
+        "wajackoyah": 2435,
+        "waihiga": 1819
+      }
+    },
+    {
+      "code": 33,
+      "id": "narok",
+      "name": "Narok",
+      "registeredVoters": 398852,
+      "validVotes": 308432,
+      "rejectedBallots": 1597,
+      "votes": {
+        "ruto": 148310,
+        "odinga": 159455,
+        "wajackoyah": 439,
+        "waihiga": 228
+      }
+    },
+    {
+      "code": 34,
+      "id": "kajiado",
+      "name": "Kajiado",
+      "registeredVoters": 463389,
+      "validVotes": 308624,
+      "rejectedBallots": 1647,
+      "votes": {
+        "ruto": 148449,
+        "odinga": 158556,
+        "wajackoyah": 933,
+        "waihiga": 686
+      }
+    },
+    {
+      "code": 35,
+      "id": "kericho",
+      "name": "Kericho",
+      "registeredVoters": 428126,
+      "validVotes": 334516,
+      "rejectedBallots": 1821,
+      "votes": {
+        "ruto": 318861,
+        "odinga": 15053,
+        "wajackoyah": 395,
+        "waihiga": 207
+      }
+    },
+    {
+      "code": 36,
+      "id": "bomet",
+      "name": "Bomet",
+      "registeredVoters": 377023,
+      "validVotes": 299606,
+      "rejectedBallots": 1545,
+      "votes": {
+        "ruto": 285428,
+        "odinga": 13383,
+        "wajackoyah": 561,
+        "waihiga": 234
+      }
+    },
+    {
+      "code": 37,
+      "id": "kakamega",
+      "name": "Kakamega",
+      "registeredVoters": 844709,
+      "validVotes": 503719,
+      "rejectedBallots": 5562,
+      "votes": {
+        "ruto": 141166,
+        "odinga": 357857,
+        "wajackoyah": 3459,
+        "waihiga": 1237
+      }
+    },
+    {
+      "code": 38,
+      "id": "vihiga",
+      "name": "Vihiga",
+      "registeredVoters": 310063,
+      "validVotes": 184333,
+      "rejectedBallots": 2115,
+      "votes": {
+        "ruto": 67633,
+        "odinga": 114714,
+        "wajackoyah": 1471,
+        "waihiga": 515
+      }
+    },
+    {
+      "code": 39,
+      "id": "bungoma",
+      "name": "Bungoma",
+      "registeredVoters": 646612,
+      "validVotes": 405151,
+      "rejectedBallots": 5516,
+      "votes": {
+        "ruto": 255906,
+        "odinga": 145280,
+        "wajackoyah": 2384,
+        "waihiga": 1581
+      }
+    },
+    {
+      "code": 40,
+      "id": "busia",
+      "name": "Busia",
+      "registeredVoters": 416818,
+      "validVotes": 276730,
+      "rejectedBallots": 2889,
+      "votes": {
+        "ruto": 48801,
+        "odinga": 226042,
+        "wajackoyah": 1414,
+        "waihiga": 473
+      }
+    },
+    {
+      "code": 41,
+      "id": "siaya",
+      "name": "Siaya",
+      "registeredVoters": 533602,
+      "validVotes": 376354,
+      "rejectedBallots": 1894,
+      "votes": {
+        "ruto": 4320,
+        "odinga": 371092,
+        "wajackoyah": 734,
+        "waihiga": 208
+      }
+    },
+    {
+      "code": 42,
+      "id": "kisumu",
+      "name": "Kisumu",
+      "registeredVoters": 607496,
+      "validVotes": 431005,
+      "rejectedBallots": 2572,
+      "votes": {
+        "ruto": 10011,
+        "odinga": 419997,
+        "wajackoyah": 744,
+        "waihiga": 253
+      }
+    },
+    {
+      "code": 43,
+      "id": "homa-bay",
+      "name": "Homa Bay",
+      "registeredVoters": 551111,
+      "validVotes": 404112,
+      "rejectedBallots": 2045,
+      "votes": {
+        "ruto": 3497,
+        "odinga": 399784,
+        "wajackoyah": 709,
+        "waihiga": 122
+      }
+    },
+    {
+      "code": 44,
+      "id": "migori",
+      "name": "Migori",
+      "registeredVoters": 469053,
+      "validVotes": 347773,
+      "rejectedBallots": 1611,
+      "votes": {
+        "ruto": 52525,
+        "odinga": 294136,
+        "wajackoyah": 815,
+        "waihiga": 297
+      }
+    },
+    {
+      "code": 45,
+      "id": "kisii",
+      "name": "Kisii",
+      "registeredVoters": 637111,
+      "validVotes": 402836,
+      "rejectedBallots": 4391,
+      "votes": {
+        "ruto": 135326,
+        "odinga": 265078,
+        "wajackoyah": 1678,
+        "waihiga": 754
+      }
+    },
+    {
+      "code": 46,
+      "id": "nyamira",
+      "name": "Nyamira",
+      "registeredVoters": 323283,
+      "validVotes": 208651,
+      "rejectedBallots": 1997,
+      "votes": {
+        "ruto": 78356,
+        "odinga": 129025,
+        "wajackoyah": 925,
+        "waihiga": 345
+      }
+    },
+    {
+      "code": 47,
+      "id": "nairobi",
+      "name": "Nairobi",
+      "registeredVoters": 2416551,
+      "validVotes": 1339367,
+      "rejectedBallots": 12869,
+      "votes": {
+        "ruto": 561775,
+        "odinga": 767395,
+        "wajackoyah": 5807,
+        "waihiga": 4390
+      }
+    }
+  ]
+}
