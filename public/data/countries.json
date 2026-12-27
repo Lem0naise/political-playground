@@ -2568,7 +2568,7 @@
     "blocs": [
       {
         "id": "welfare_nationalists",
-        "weight": 0.32,
+        "weight": 0.25,
         "variance": 22,
         "center": {
           "prog_cons": -35,
@@ -2587,7 +2587,7 @@
       },
       {
         "id": "green_progressives",
-        "weight": 0.26,
+        "weight": 0.24,
         "variance": 18,
         "center": {
           "prog_cons": -90,
@@ -2607,7 +2607,7 @@
       },
       {
         "id": "market_liberals",
-        "weight": 0.2,
+        "weight": 0.24,
         "variance": 25,
         "center": {
           "prog_cons": -25,
@@ -2627,7 +2627,7 @@
       },
       {
         "id": "national_conservatives",
-        "weight": 0.14,
+        "weight": 0.13,
         "variance": 28,
         "center": {
           "prog_cons": 45,
@@ -2646,7 +2646,7 @@
       },
       {
         "id": "provincial_pragmatists",
-        "weight": 0.08,
+        "weight": 0.14,
         "variance": 30,
         "center": {
           "prog_cons": -10,

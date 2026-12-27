@@ -46,8 +46,8 @@
     "lastNames": ["Novák", "Dvořák", "Černý", "Procházka", "Kučera", "Veselý", "Horák", "Němec", "Marek", "Pospíšil", "Krejčí", "Pokorný"]
   },
   "danish": {
-    "firstNames": ["Anders", "Anne", "Birgitte", "Camilla", "Christian", "Frederik", "Hanne", "Henrik", "Ida", "Jakob", "Jan", "Jesper", "Karen", "Kirsten", "Lars", "Lene", "Mads", "Mette", "Michael", "Niels", "Peter", "Pia", "Rasmus", "Sofie", "Søren", "Thomas"],
-    "lastNames": ["Andersen", "Christensen", "Frederiksen", "Hansen", "Holm", "Jensen", "Jørgensen", "Kristensen", "Larsen", "Madsen", "Mortensen", "Nielsen", "Nørgaard", "Olesen", "Pedersen", "Petersen", "Poulsen", "Rasmussen", "Sørensen", "Thomsen"]
+    "firstNames": ["Anders", "Anne", "Birgitte", "Camilla", "Christian", "Frederik", "Hanne", "Henrik", "Ida", "Jakob", "Jan", "Jesper", "Karen", "Kirsten", "Lars", "Lene", "Mads", "Mette", "Michael", "Niels", "Peter", "Pia", "Rasmus", "Sofie", "Søren", "Thomas", "Emil", "Freja", "Jonas", "Magnus", "Maja", "Mathilde", "Nikolaj", "Oliver", "Signe", "Tobias", "Alma", "Clara", "Ella", "Josefine", "Emma", "Lucas", "Malthe", "Noah", "Astrid", "Caroline", "Mikkel", "Morten", "Louise", "Line"],
+    "lastNames": ["Andersen", "Christensen", "Frederiksen", "Hansen", "Holm", "Jensen", "Jørgensen", "Kristensen", "Larsen", "Madsen", "Mortensen", "Nielsen", "Nørgaard", "Olesen", "Pedersen", "Petersen", "Poulsen", "Rasmussen", "Sørensen", "Thomsen", "Bang", "Berg", "Carlsen", "Dahl", "Eriksen", "Gregersen", "Iversen", "Johansen", "Kjær", "Klausen", "Lauridsen", "Lind", "Mikkelsen", "Møller", "Olsen", "Schmidt", "Simonsen", "Skov", "Steffensen", "Svendsen", "Vestergaard", "Winther"]
   },
   "dutch": {
     "firstNames": ["Johannes", "Jan", "Cornelis", "Pieter", "Hendrik", "Willem", "Dirk", "Albertus", "Nicolaas", "Gerrit", "Maria", "Johanna", "Anna", "Cornelia", "Wilhelmina", "Catharina", "Elisabeth", "Margaretha", "Helena", "Aaltje", "Sem", "Lucas", "Milan", "Daan", "Jayden", "Levi", "Jesse", "Finn", "Thomas", "Bram", "Emma", "Julia", "Sophie", "Lotte", "Isa", "Lisa", "Tess", "Maud", "Sanne", "Zoë"],

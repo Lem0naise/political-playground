@@ -251,11 +251,20 @@ export interface CompensatoryPrConfig {
   maxRemainderSeats?: number;
 }
 
+/** A region grouping fixed-seat districts for Danish-style leveling placement. */
+export interface LevelingRegion {
+  id: string;
+  name?: string;
+  districtIds: string[];
+  /** Fixed number of leveling seats this region receives (Denmark's landsdele). */
+  levelingSeats: number;
+}
+
 /**
  * Two-tier district seats plus national leveling seats (for example Sweden's
- * Riksdag and Norway's Storting). `groups[]` hold the fixed district seats
- * (one group per district); `levelingSeats` are allocated nationally and then
- * placed into the district groups.
+ * Riksdag, Norway's Storting and Denmark's Folketing). `groups[]` hold the
+ * fixed district seats (one group per district); `levelingSeats` are allocated
+ * nationally and then placed into the district groups.
  */
 export interface LevelingConfig {
   /** Fixed chamber size: sum(groups[].seats) + levelingSeats. */
@@ -277,7 +286,8 @@ export interface LevelingConfig {
    * - `return-surplus`: return lowest-quotient fixed seats and redistribute
    *   them to under-represented parties in the same district (Sweden).
    * - `exclude-overhang`: keep the district seats, exclude the party from the
-   *   national allocation and recalculate among the remaining parties (Norway).
+   *   national allocation and recalculate among the remaining parties (Norway,
+   *   Denmark).
    */
   overhang: 'return-surplus' | 'exclude-overhang';
   /**
@@ -286,10 +296,29 @@ export interface LevelingConfig {
    *   its next odd-number comparison number is highest (Sweden).
    * - `weighted-quotient`: one leveling seat per district, awarded by weighted
    *   mandate quotient (Norway; requires `onePerDistrict`).
+   * - `danish-regions`: first place each party's leveling seats across
+   *   `regions` by Sainte-Laguë (1, 3, 5… skips fixed seats), respecting each
+   *   region's fixed leveling-seat total, then across each region's districts
+   *   with Danish divisors (1, 4, 7… skips fixed seats) (Denmark; requires
+   *   `regions`).
    */
-  placement: 'comparison-number' | 'weighted-quotient';
+  placement: 'comparison-number' | 'weighted-quotient' | 'danish-regions';
   /** True when every district must receive exactly one leveling seat (Norway). */
   onePerDistrict?: boolean;
+  /**
+   * National total entitlement method. Defaults to modified Sainte-Laguë;
+   * `hare-largest-remainder` uses the Hare quota on qualifying parties' votes
+   * (Denmark's Folketing, Folketingsvalgloven §77).
+   */
+  nationalAllocation?: 'sainte-lague' | 'hare-largest-remainder';
+  /**
+   * When true, winning at least one fixed constituency seat also qualifies a
+   * party for the national/leveling allocation even below the national
+   * threshold (Denmark's Folketingsvalgloven §77(1)).
+   */
+  constituencyWinQualifies?: boolean;
+  /** Region-leveling groupings and fixed seat totals for `danish-regions` placement. */
+  regions?: LevelingRegion[];
   /** Optional Atlas tier labels (district/fixed vs leveling seats). */
   tierLabels?: { first: string; second: string };
 }
