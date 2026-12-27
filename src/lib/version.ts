@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Egypt as the 15th standalone presidential campaign country: direct two-round national vote with a strict >50% first-round majority, a top-two runoff (at least seven days later) and a six-year term, using the existing three-party Egypt roster and five-bloc model.',
+      'Added a 27-governorate Egyptian map from geoBoundaries EGY ADM1 (OpenStreetMap/Wambacher, ODbL 1.0), weighted by CAPMAS September 2026 governorate population estimates and carrying curated five-bloc profiles derived from official NEA 2023 presidential governorate results by a documented heuristic. Governorates are an analytical presidential projection layer only; no parliamentary district mode is invented.',
+      'Egypt presidential projection, map display, Declaration Night 27-governorate reveal, governorate breakdown/highlights, withdrawals, continuation and save normalization/round-trip are wired into the shared framework, with country-specific setup/methodology copy explaining the law, map limits and unmodelled candidate nomination/vetting, state dominance and vice-presidential ticket.',
+      'Added scripts/build-egypt-district-data.py, scripts/data/egypt-2023.json, docs/maps/egypt.md and scripts/verify-egypt-districts.mjs (wired into npm run verify), covering the official NEA/CAPMAS reference totals, map geometry/orientation, projection anchoring and variation, reveal units, runoff transfers, continuation and save round-trip.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
