@@ -256,6 +256,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   SWEDEN: 'Sweden',
   NORWAY: 'Norway',
   INDIA: 'India',
+  AUSTRALIA: 'Australia',
   CANADA: 'Canada',
   INDONESIA: 'Indonesia',
   MEXICO: 'Mexico',
@@ -335,6 +336,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   CANADA: {
     district: { one: 'riding', many: 'ridings', label: 'Ridings' },
     region: { one: 'province or territory', many: 'provinces and territories', label: 'Provinces & territories' },
+  },
+  AUSTRALIA: {
+    district: { one: 'division', many: 'divisions', label: 'Divisions' },
+    region: { one: 'state or territory', many: 'states and territories', label: 'States & territories' },
   },
   BRAZIL: {
     district: { one: 'state', many: 'states', label: 'States' },
@@ -443,7 +448,7 @@ export function winnerModeNoun(model: Pick<AtlasModel, 'country' | 'isFptp' | 'i
   if (model.hasSntv) return 'elected member';
   if (model.isParallelMixed) return 'district winner';
   if (model.isSemiLinked) return 'constituency winner';
-  if (model.isFptp) return model.country === 'INDIA' ? 'MP' : 'winner';
+  if (model.isFptp) return model.country === 'INDIA' || model.country === 'AUSTRALIA' ? 'MP' : 'winner';
   if (model.mixedMember) return 'elected MP';
   if (model.isCompensatoryPr) return 'regional list leader';
   return model.nationalList ? 'local vote leader' : 'seat leader';

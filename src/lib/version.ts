@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked Australia with an official 150-division House of Representatives map from the AEC March 2025 federal election boundaries (150 seats, 76 for a majority; the brief’s 151-seat figure was the 2022 House — North Sydney and Higgins were abolished and Bullwinkel created for 2025, and the 23 July 2026 determination kept 150). Geometry is projected north-up with eight enlarged real-geometry insets (Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Hobart/Clark, Darwin/Solomon; 93 inset divisions), AEC 2025 certified-list elector weights (18,098,797), and curated five-bloc profiles from official 2025 division first-preference geography plus documented density adjustments.',
+      'Configured Australia with House `district-fptp` (documented approximation of full-preferential IRV via tactical squeeze and incumbency), a new Senate `district-pr` layer of eight state/territory groups (12 seats per state, 2 per territory = 76 seats; party-level Droop quota/largest-remainder STV approximation over the division votes), and `national-pr`; added Australia Atlas unit words (division, state or territory; MP), mode copy, source/licence notes and a committed 2025 results reference snapshot.',
+      'Expanded the Australia roster from four to nine current-leader parties/factions: Australian Labor Party (Anthony Albanese), Liberal Party (Angus Taylor), The Nationals (Matt Canavan), The Greens (David Shoebridge), Pauline Hanson’s One Nation (Pauline Hanson), Centre Alliance (Rebekha Sharkie, scoped South Australia), Community Strong Party (Zali Steggall, co-leader placeholder; renamed from Community Strong Australia on 25 November 2026), Katter’s Australian Party (Robbie Katter, scoped Queensland) and Independent (Andrew Wilkie placeholder). Updated country bloc weights, reviewed leader-name weights (adding Italian and Greek pools) and tuned platforms/colours for competitive House and Senate elections.',
+      'Added the missing Australia `organisation` event-variable bank, expanded Australian regions, cities, newspapers, companies and foreign-country banks, expanded curated places from three to seven with region/tag/bloc metadata, and broadened the Australia party-name lexicon.',
+      'Added `scripts/build-australia-district-data.py`, the committed `scripts/data/australia-2025-results.json` reference, `docs/maps/australia.md`, and the deterministic `scripts/verify-australia-districts.mjs` verifier wired into `npm run verify`; updated README, AGENTS.md, docs/maps/README.md and docs/district-elections.md for 30 map countries and 29 country verifiers.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

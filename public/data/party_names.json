@@ -115,23 +115,39 @@
         "Greens",
         "Country",
         "Democratic",
-        "Western Australian"
+        "Western Australian",
+        "Federal",
+        "United",
+        "Progressive",
+        "Regional",
+        "Australian"
       ],
       "nouns": [
         "Party",
         "Alliance",
         "Movement",
         "League",
-        "Union"
+        "Union",
+        "Coalition",
+        "Network",
+        "Voice"
       ],
       "themes": [
         "Fairness",
         "Mateship",
         "Opportunity",
-        "Environment"
+        "Environment",
+        "Cost of Living",
+        "Strong Regions",
+        "Economic Responsibility",
+        "Climate Action"
       ],
       "legacy": [
-        "Australian Democrats"
+        "Australian Democrats",
+        "United Australia Party",
+        "Palmer United Party",
+        "Nick Xenophon Team",
+        "Family First Party"
       ]
     },
     "BRAZIL": {
