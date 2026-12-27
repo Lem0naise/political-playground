@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added a standalone **Presidential election** campaign for Ukraine using the two-round national vote (Constitution Art. 103; Electoral Code of Ukraine Arts. 74–80 and 127–128): every party’s leader stands in a direct five-year presidential election, more than 50% of votes cast wins round one, and otherwise the top two contest a repeat vote on the third Sunday after election day. Setup/methodology copy explains the current martial-law suspension of national elections since 24 February 2022 and notes that the regular 2024 election did not take place; the game models the election as if held without modelling occupation or war administration.',
+      'Added Ukraine’s 27-region administrative map from geoBoundaries UKR ADM1 (24 oblasts, Autonomous Republic of Crimea, Kyiv and Sevastopol; internationally recognised territory including Crimea/Sevastopol and occupied areas) as a presidential-only projection layer, with pre-war population weights (43,941,483: 1 Jan 2021 mainland, last 2014 Crimea/Sevastopol), curated 2019 first-round-derived five-bloc regional profiles (Crimea/Sevastopol placeholders documented), 27-step Declaration Night reveal, regional results/highlights, withdrawals, continuation and save normalization/round-trip. Ukraine keeps its existing national vote-share parliamentary mode; no parliamentary district mode was added.',
+      'Added `scripts/build-ukraine-district-data.py`, committed reference data `scripts/data/ukraine-2026-reference.json`, `docs/maps/ukraine.md`, and `scripts/verify-ukraine-districts.mjs` wired into `verify:districts` (29 country verifiers covering 30 map entries); updated presidential/district/map documentation and country coverage counts.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

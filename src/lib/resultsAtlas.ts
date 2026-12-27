@@ -361,6 +361,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   FINLAND: {
     district: { one: 'vaalipiiri', many: 'vaalipiirit', label: 'Vaalipiirit' },
   },
+  UKRAINE: {
+    district: { one: 'region', many: 'regions', label: 'Regions' },
+  },
   MALTA: {
     district: { one: 'electoral division', many: 'electoral divisions', label: 'Electoral divisions' },
   },
