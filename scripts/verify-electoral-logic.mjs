@@ -535,9 +535,10 @@ assert(supportsPresidentialCampaign('PORTUGAL'), 'PORTUGAL should support presid
 assert(supportsPresidentialCampaign('CZECHIA'), 'CZECHIA should support presidential campaigns');
 assert(supportsPresidentialCampaign('NIGERIA'), 'NIGERIA should support presidential campaigns');
 assert(supportsPresidentialCampaign('COLOMBIA'), 'COLOMBIA should support presidential campaigns');
+assert(supportsPresidentialCampaign('EGYPT'), 'EGYPT should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 17 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA');
+assert(PRESIDENTIAL_COUNTRIES.length === 18 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA, EGYPT');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'FRANCE should use two-round');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use electoral-college');
 assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'BRAZIL should use two-round');
@@ -555,6 +556,7 @@ assert(presidentialSystemForCountry('PORTUGAL') === 'two-round', 'PORTUGAL shoul
 assert(presidentialSystemForCountry('CZECHIA') === 'two-round', 'CZECHIA should use two-round');
 assert(presidentialSystemForCountry('NIGERIA') === 'plurality-spread', 'NIGERIA should use plurality-spread');
 assert(presidentialSystemForCountry('COLOMBIA') === 'two-round', 'COLOMBIA should use two-round');
+assert(presidentialSystemForCountry('EGYPT') === 'two-round', 'EGYPT should use two-round');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);

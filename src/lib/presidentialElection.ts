@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -39,6 +39,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   CZECHIA: 'two-round',
   NIGERIA: 'plurality-spread',
   COLOMBIA: 'two-round',
+  EGYPT: 'two-round',
 };
 
 /**
@@ -394,6 +395,7 @@ export function presidentialCampaignSummary(country: string): string {
   if (country === 'KENYA') {
     return 'Two-round national vote · >50% and ≥25% in 24 of 47 counties';
   }
+  if (country === 'EGYPT') return 'Two-round national vote · 27 governorates';
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -439,6 +441,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'KENYA') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; otherwise the top two contest a fresh election within 30 days, where the most votes wins.';
+  }
+  if (country === 'EGYPT') {
+    return 'Each party’s leader stands in a direct two-round presidential vote. A candidate who wins an absolute majority (more than 50%) of valid votes in round one becomes president; otherwise the top two contest a runoff. The 27 governorates are a projection layer only.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -487,6 +492,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (country === 'KENYA') {
     return 'All voters across Kenya choose one candidate. Under Article 138 of the Constitution, a candidate is declared President only by receiving more than half of all the votes cast in the election and at least 25% of the votes cast in each of more than half of the 47 counties — at least 24 counties. If no candidate meets both conditions, a fresh election is held within 30 days between the top two candidates, and the candidate with the most votes wins. The 47 counties are the constitutional spread units and the results map; they do not choose the President separately like an electoral college. Each party’s leader stands as its presidential candidate; a deputy-president running mate, coalition tickets, primaries, nomination rules and the two-term limit are not modelled. Blank and rejected ballots are not separately modelled in the game. Parliamentary seats are not used in this campaign.';
   }
+  if (country === 'EGYPT') {
+    return 'All voters across Egypt choose one candidate in a direct secret ballot for a six-year term (maximum two consecutive terms). A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff held at least seven days later, where the candidate with the most valid votes wins. The 27 governorates on the map are analytical projection and reporting units, not an electoral college or separate presidential constituencies; the national popular vote decides the presidency. Each party’s leader stands as its presidential candidate; candidate nomination and vetting, state dominance of the media and campaign field, a vice-presidential running mate and term limits are not modelled. Local governorate profiles are curated approximations, not official polling. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -526,6 +534,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'KENYA') {
     return 'Each party’s leader stands as its presidential candidate in Kenya’s two-round national vote. To win in round one, a candidate needs more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; if no candidate meets both conditions, the top two contest a fresh election within 30 days, in which the candidate with the most votes wins. A running mate, primaries and nomination rules are not modelled.';
+  }
+  if (country === 'EGYPT') {
+    return 'Each party’s leader stands as its presidential candidate in Egypt’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff, where the candidate with the most valid votes wins. Candidate nomination and vetting, state dominance, a vice-presidential running mate, primaries, eligibility rules and two-term limits are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {

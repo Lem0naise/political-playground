@@ -1,0 +1,448 @@
+{
+  "source": "National Elections Authority (NEA), Egypt: 2023 presidential election results by governorate (result page for each governorate, 2023/2024), plus CAPMAS population estimates reported September 2026.",
+  "neaUrl": "https://www.elections.eg/2023-09-19-22-59-19/pres-2024-mob/2024",
+  "capmasUrl": "https://egypttoday.com/Article/1/149579/Egypt%E2%80%99s-domestic-population-reaches-109-5-Million-CAPMAS",
+  "checkedDate": "2026-12-27",
+  "note": "Official NEA governorate vote counts for Abdel Fattah el-Sisi, Hazem Omar, Farid Zahran and Abdel-Sanad Yamama; population weights are rounded CAPMAS September 2026 governorate estimates. Local bloc profiles in districts.json are derived by build-egypt-district-data.py using a curated heuristic, not official polling.",
+  "blocs": [
+    "state_security_loyalists",
+    "urban_secular_modernists",
+    "squeezed_working_class",
+    "underground_traditionalists",
+    "nile_basin_farmers"
+  ],
+  "governorates": [
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "population": 10500000,
+      "region": "Greater Cairo",
+      "neaPageId": 19,
+      "turnout": 5532768,
+      "invalid": 21699,
+      "valid": 5511069,
+      "votes": {
+        "el_sisi": 4944152,
+        "omar": 259819,
+        "zahran": 233370,
+        "yamama": 73728
+      }
+    },
+    {
+      "id": "alexandria",
+      "name": "Alexandria",
+      "population": 5700000,
+      "region": "Urban coastal",
+      "neaPageId": 27,
+      "turnout": 2923978,
+      "invalid": 10536,
+      "valid": 2913442,
+      "votes": {
+        "el_sisi": 2569131,
+        "omar": 167221,
+        "zahran": 130434,
+        "yamama": 46656
+      }
+    },
+    {
+      "id": "port-said",
+      "name": "Port Said",
+      "population": 806400,
+      "region": "Urban coastal",
+      "neaPageId": 35,
+      "turnout": 337606,
+      "invalid": 14563,
+      "valid": 323043,
+      "votes": {
+        "el_sisi": 283348,
+        "omar": 17714,
+        "zahran": 16348,
+        "yamama": 5633
+      }
+    },
+    {
+      "id": "suez",
+      "name": "Suez",
+      "population": 818000,
+      "region": "Urban coastal",
+      "neaPageId": 43,
+      "turnout": 348453,
+      "invalid": 15687,
+      "valid": 332766,
+      "votes": {
+        "el_sisi": 299846,
+        "omar": 11820,
+        "zahran": 20213,
+        "yamama": 887
+      }
+    },
+    {
+      "id": "damietta",
+      "name": "Damietta",
+      "population": 1700000,
+      "region": "Urban coastal",
+      "neaPageId": 51,
+      "turnout": 705846,
+      "invalid": 13587,
+      "valid": 692259,
+      "votes": {
+        "el_sisi": 606960,
+        "omar": 39852,
+        "zahran": 33548,
+        "yamama": 11899
+      }
+    },
+    {
+      "id": "dakahlia",
+      "name": "Dakahlia",
+      "population": 7300000,
+      "region": "Nile Delta",
+      "neaPageId": 61,
+      "turnout": 3153315,
+      "invalid": 28366,
+      "valid": 3124949,
+      "votes": {
+        "el_sisi": 2772651,
+        "omar": 126440,
+        "zahran": 109636,
+        "yamama": 116222
+      }
+    },
+    {
+      "id": "sharqia",
+      "name": "Sharqia",
+      "population": 8200000,
+      "region": "Nile Delta",
+      "neaPageId": 78,
+      "turnout": 3251924,
+      "invalid": 18320,
+      "valid": 3233604,
+      "votes": {
+        "el_sisi": 2803413,
+        "omar": 212138,
+        "zahran": 199675,
+        "yamama": 18378
+      }
+    },
+    {
+      "id": "qalyubia",
+      "name": "Qalyubia",
+      "population": 6400000,
+      "region": "Greater Cairo",
+      "neaPageId": 86,
+      "turnout": 2439446,
+      "invalid": 27356,
+      "valid": 2412090,
+      "votes": {
+        "el_sisi": 2123062,
+        "omar": 99658,
+        "zahran": 71017,
+        "yamama": 118353
+      }
+    },
+    {
+      "id": "kafr-el-sheikh",
+      "name": "Kafr El-Sheikh",
+      "population": 3800000,
+      "region": "Nile Delta",
+      "neaPageId": 94,
+      "turnout": 1500663,
+      "invalid": 18875,
+      "valid": 1481788,
+      "votes": {
+        "el_sisi": 1337828,
+        "omar": 52884,
+        "zahran": 68586,
+        "yamama": 22490
+      }
+    },
+    {
+      "id": "gharbia",
+      "name": "Gharbia",
+      "population": 5600000,
+      "region": "Nile Delta",
+      "neaPageId": 108,
+      "turnout": 2209423,
+      "invalid": 19222,
+      "valid": 2190201,
+      "votes": {
+        "el_sisi": 1979471,
+        "omar": 83439,
+        "zahran": 54947,
+        "yamama": 72344
+      }
+    },
+    {
+      "id": "menoufia",
+      "name": "Menoufia",
+      "population": 4900000,
+      "region": "Nile Delta",
+      "neaPageId": 116,
+      "turnout": 2039500,
+      "invalid": 20535,
+      "valid": 2018965,
+      "votes": {
+        "el_sisi": 1833415,
+        "omar": 57136,
+        "zahran": 93110,
+        "yamama": 35304
+      }
+    },
+    {
+      "id": "beheira",
+      "name": "Beheira",
+      "population": 7200000,
+      "region": "Nile Delta",
+      "neaPageId": 124,
+      "turnout": 2993722,
+      "invalid": 18634,
+      "valid": 2975088,
+      "votes": {
+        "el_sisi": 2716834,
+        "omar": 111847,
+        "zahran": 97538,
+        "yamama": 48869
+      }
+    },
+    {
+      "id": "ismailia",
+      "name": "Ismailia",
+      "population": 1500000,
+      "region": "Suez Canal",
+      "neaPageId": 132,
+      "turnout": 584707,
+      "invalid": 16325,
+      "valid": 568382,
+      "votes": {
+        "el_sisi": 485255,
+        "omar": 29230,
+        "zahran": 34713,
+        "yamama": 19184
+      }
+    },
+    {
+      "id": "giza",
+      "name": "Giza",
+      "population": 9900000,
+      "region": "Greater Cairo",
+      "neaPageId": 141,
+      "turnout": 4133571,
+      "invalid": 10586,
+      "valid": 4122985,
+      "votes": {
+        "el_sisi": 3767631,
+        "omar": 221259,
+        "zahran": 117375,
+        "yamama": 16720
+      }
+    },
+    {
+      "id": "beni-suef",
+      "name": "Beni Suef",
+      "population": 3800000,
+      "region": "Upper Egypt",
+      "neaPageId": 159,
+      "turnout": 1284853,
+      "invalid": 15252,
+      "valid": 1269601,
+      "votes": {
+        "el_sisi": 1119843,
+        "omar": 73723,
+        "zahran": 72592,
+        "yamama": 3443
+      }
+    },
+    {
+      "id": "faiyum",
+      "name": "Faiyum",
+      "population": 4300000,
+      "region": "Upper Egypt",
+      "neaPageId": 167,
+      "turnout": 1299873,
+      "invalid": 23351,
+      "valid": 1276522,
+      "votes": {
+        "el_sisi": 1146749,
+        "omar": 65822,
+        "zahran": 43481,
+        "yamama": 20470
+      }
+    },
+    {
+      "id": "minya",
+      "name": "Minya",
+      "population": 6700000,
+      "region": "Upper Egypt",
+      "neaPageId": 175,
+      "turnout": 2503982,
+      "invalid": 28882,
+      "valid": 2475100,
+      "votes": {
+        "el_sisi": 2276643,
+        "omar": 80785,
+        "zahran": 85341,
+        "yamama": 32331
+      }
+    },
+    {
+      "id": "asyut",
+      "name": "Asyut",
+      "population": 5400000,
+      "region": "Upper Egypt",
+      "neaPageId": 183,
+      "turnout": 1814968,
+      "invalid": 23657,
+      "valid": 1791311,
+      "votes": {
+        "el_sisi": 1597270,
+        "omar": 65007,
+        "zahran": 73992,
+        "yamama": 55042
+      }
+    },
+    {
+      "id": "sohag",
+      "name": "Sohag",
+      "population": 6100000,
+      "region": "Upper Egypt",
+      "neaPageId": 191,
+      "turnout": 2142225,
+      "invalid": 25634,
+      "valid": 2116591,
+      "votes": {
+        "el_sisi": 1942872,
+        "omar": 74512,
+        "zahran": 78633,
+        "yamama": 20574
+      }
+    },
+    {
+      "id": "qena",
+      "name": "Qena",
+      "population": 3800000,
+      "region": "Upper Egypt",
+      "neaPageId": 205,
+      "turnout": 1364844,
+      "invalid": 30684,
+      "valid": 1334160,
+      "votes": {
+        "el_sisi": 1198663,
+        "omar": 49322,
+        "zahran": 63912,
+        "yamama": 22263
+      }
+    },
+    {
+      "id": "aswan",
+      "name": "Aswan",
+      "population": 1700000,
+      "region": "Upper Egypt",
+      "neaPageId": 213,
+      "turnout": 701739,
+      "invalid": 20464,
+      "valid": 681275,
+      "votes": {
+        "el_sisi": 618723,
+        "omar": 11600,
+        "zahran": 24511,
+        "yamama": 26441
+      }
+    },
+    {
+      "id": "luxor",
+      "name": "Luxor",
+      "population": 1500000,
+      "region": "Upper Egypt",
+      "neaPageId": 311,
+      "turnout": 542463,
+      "invalid": 5698,
+      "valid": 536765,
+      "votes": {
+        "el_sisi": 484062,
+        "omar": 8572,
+        "zahran": 26827,
+        "yamama": 17304
+      }
+    },
+    {
+      "id": "red-sea",
+      "name": "Red Sea",
+      "population": 422100,
+      "region": "Frontier",
+      "neaPageId": 221,
+      "turnout": 333659,
+      "invalid": 11062,
+      "valid": 322597,
+      "votes": {
+        "el_sisi": 264163,
+        "omar": 41817,
+        "zahran": 14786,
+        "yamama": 1831
+      }
+    },
+    {
+      "id": "new-valley",
+      "name": "New Valley",
+      "population": 278200,
+      "region": "Frontier",
+      "neaPageId": 231,
+      "turnout": 132172,
+      "invalid": 10235,
+      "valid": 121937,
+      "votes": {
+        "el_sisi": 106388,
+        "omar": 6559,
+        "zahran": 5721,
+        "yamama": 3269
+      }
+    },
+    {
+      "id": "matrouh",
+      "name": "Matrouh",
+      "population": 606600,
+      "region": "Frontier",
+      "neaPageId": 248,
+      "turnout": 237470,
+      "invalid": 13473,
+      "valid": 223997,
+      "votes": {
+        "el_sisi": 202639,
+        "omar": 8089,
+        "zahran": 3451,
+        "yamama": 9818
+      }
+    },
+    {
+      "id": "north-sinai",
+      "name": "North Sinai",
+      "population": 481500,
+      "region": "Frontier",
+      "neaPageId": 256,
+      "turnout": 173791,
+      "invalid": 9883,
+      "valid": 163908,
+      "votes": {
+        "el_sisi": 153879,
+        "omar": 5604,
+        "zahran": 1946,
+        "yamama": 2479
+      }
+    },
+    {
+      "id": "south-sinai",
+      "name": "South Sinai",
+      "population": 120700,
+      "region": "Frontier",
+      "neaPageId": 264,
+      "turnout": 90707,
+      "invalid": 16741,
+      "valid": 73966,
+      "votes": {
+        "el_sisi": 67560,
+        "omar": 4483,
+        "zahran": 1249,
+        "yamama": 674
+      }
+    }
+  ]
+}
