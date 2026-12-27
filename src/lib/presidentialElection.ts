@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'RUSSIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  RUSSIA: 'two-round',
 };
 
 /**
@@ -281,6 +282,7 @@ export function presidentialCampaignSummary(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Single-round national vote · most votes wins';
   }
+  if (country === 'RUSSIA') return 'Two-round national vote · 6-year term';
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -315,6 +317,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
+  }
+  if (country === 'RUSSIA') {
+    return 'Each party’s leader stands in a six-year, two-round direct national vote. A candidate who wins more than 50% of votes cast becomes president; otherwise the top two contest a runoff 21 days later. The game treats the ballot as a normal two-round contest, but Russian elections are held under severe state control and repression with candidate-registration and media restrictions; those conditions and the 2020 constitutional term reset are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -354,6 +359,9 @@ export function presidentialCampaignExplainer(country: string): string {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
     return `All voters across Argentina choose one candidate in a single nationwide district. A candidate wins the presidency in round one with ${firstRound.conditionText}; otherwise the top two advance to a second round within 30 days. Blank and spoilt ballots are excluded from the valid affirmative vote in law and are not modelled separately in the game. Each party’s leader stands as its presidential candidate; the Vice-President, running mates and nomination rules are not modelled. The 24 districts on the map show provincial projections only and do not elect the president. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'RUSSIA') {
+    return 'All voters across Russia choose one candidate in a single nationwide constituency. Under the Constitution the President is elected for a six-year term by universal, equal, direct and secret ballot; a candidate who wins more than 50% of votes cast in round one is elected, otherwise the two highest-placed candidates contest a repeat vote 21 days later. The 50% turnout threshold was abolished in 2006. In practice, Russian elections are held under severe state control and repression: independent opposition and anti-war candidates are barred or unable to register, media and campaigning are tightly restricted, and independent observation and civil society are suppressed. The game models the formal two-round rule while noting that the real electoral environment is not free or fair; the 2020 constitutional term reset covering Vladimir Putin’s prior terms, candidate-registration, eligibility, campaign-finance and media rules are not modelled. Each party’s leader stands as its presidential candidate. The 83 internationally recognised federal subjects on the map are a projection layer only and do not elect the President; the map excludes Crimea, Sevastopol and the four Ukrainian regions claimed or occupied since 2014 and 2022. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -384,6 +392,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'RUSSIA') {
+    return 'Each party’s leader stands as its presidential candidate in Russia’s formal two-round national vote. A candidate who wins more than 50% of votes cast in round one becomes president; otherwise the top two advance to a repeat vote 21 days later. No running mate (the Prime Minister is appointed separately), primaries, nomination signatures, candidate-registration rules, eligibility tests, the 2020 constitutional term reset or the severe state control, repression, media restrictions and candidate exclusions of the real electoral environment are modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1072,8 +1083,9 @@ function buildRunoffTransfers(
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
- * map, so its breakdown is national-only.
+ * vaalipiirit, Czechia its 14 regions and Russia its 83 internationally
+ * recognised federal subjects as map layers. Chile has no district map, so
+ * its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

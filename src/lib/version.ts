@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Russia as a standalone two-round presidential democracy in the game: six-year term, >50% first-round win or top-two runoff 21 days later, and country-specific setup card, explainer and candidate explainer copy stating the formal rules while flagging the severe state control/repression, candidate-registration and media restrictions, and the non-modelled 2020 constitutional term reset.',
+      'Added Russia’s bundled 83-federal-subject map from geoBoundaries RUS ADM1 (OpenStreetMap / Wambacher, ODbL 1.0) with north-up equirectangular projection, antimeridian-shifted Chukotka, 2021 Rosstat Census population weights, and curated five-bloc local profiles derived from official 2024 presidential shares. Crimea, Sevastopol and the four Ukrainian regions claimed/occupied in 2022 are excluded; no parliamentary district mode is offered (presidential projection only).',
+      'Presidential projection, Campaign Desk map, 83-step Declaration Night reveal, results selector/highlights, withdrawals, Continue, and save normalization/legacy defaults now work for Russia. Added `scripts/build-russia-district-data.py`, `docs/maps/russia.md` and the wired `scripts/verify-russia-districts.mjs` verifier (29 country verifiers across 30 bundled maps).',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
