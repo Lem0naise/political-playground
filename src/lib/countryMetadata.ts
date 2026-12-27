@@ -59,6 +59,10 @@ export const COUNTRY_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   TAIWAN: 'Taiwan',
   SINGAPORE: 'Singapore',
   MALTA: 'Malta',
+  'NEW ZEALAND': 'New Zealand',
+  COLOMBIA: 'Colombia',
+  MALAYSIA: 'Malaysia',
+  HUNGARY: 'Hungary',
 };
 
 export function countryDisplayName(country: string): string {
@@ -142,6 +146,10 @@ export const COUNTRY_EMBLEMS: Readonly<Record<string, CountryEmblemData>> = {
   TAIWAN: { short: 'TW', bg: '#14532d', fg: '#ffffff', accent: '#fde047' },
   SINGAPORE: { short: 'SG', bg: '#991b1b', fg: '#ffffff', accent: '#f8fafc' },
   MALTA: { short: 'MT', bg: '#475569', fg: '#ffffff', accent: '#fca5a5' },
+  'NEW ZEALAND': { short: 'NZ', bg: '#0f172a', fg: '#ffffff', accent: '#dc2626' },
+  COLOMBIA: { short: 'CO', bg: '#facc15', fg: '#111827', accent: '#1d4ed8' },
+  MALAYSIA: { short: 'MY', bg: '#1e3a8a', fg: '#ffffff', accent: '#dc2626' },
+  HUNGARY: { short: 'HU', bg: '#166534', fg: '#ffffff', accent: '#dc2626' },
 };
 
 const FALLBACK_EMBLEM: CountryEmblemData = { short: '?', bg: '#475569', fg: '#ffffff', accent: '#cbd5e1' };
