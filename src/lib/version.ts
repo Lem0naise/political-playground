@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
+      'Widened the 9 French voter blocs from variance 5 to 35, restoring competitive party support, realistic turnout and meaningful polling swing instead of near-deterministic ~99-100% single-party blocs.',
       'Atlas results now label the Places tab **Seats**. FPTP/block/mixed local-seat modes add a **Seats which changed hands** section comparing each seat with the last election (or opening-poll baseline), with clickable rows that zoom to the seat and a detail-panel note showing whether it changed hands. The Seats list and changed-hands section can be sorted by A–Z, changed hands first, your party vote share, winning party lead or population.',
       'Removed the redundant summary block from aggregate region previews in the campaign map and Atlas detail panel (constituency count, votes-added note, seat-leader sentence and seats/lead/top-seats stat cards), leaving the seat and vote breakdown lists.',
       'Presidential Declaration Night no longer shows share-bar explanatory notes. The results table drops the Result column and status pills, widens share bars, and highlights advancing rows in gold instead; desktop Campaign Desk polls use thicker bars without taller rows, desktop C triggers the primary campaign action outside decisions/dialogs, and the mobile presidential regional inspector starts collapsed so the polls below the map stay visible.',

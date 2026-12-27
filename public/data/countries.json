@@ -1289,7 +1289,7 @@
       {
         "id": "metropolitan_centrists",
         "weight": 0.2387,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -10,
           "nat_glob": 70,
@@ -1310,7 +1310,7 @@
       {
         "id": "sovereigntist_populists",
         "weight": 0.3035,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": 90,
           "nat_glob": -85,
@@ -1330,7 +1330,7 @@
       {
         "id": "radical_left_youth",
         "weight": 0.1274,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -76,
           "nat_glob": -18,
@@ -1349,7 +1349,7 @@
       {
         "id": "provincial_conservatives",
         "weight": 0.1094,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": 60,
           "nat_glob": 10,
@@ -1368,7 +1368,7 @@
       {
         "id": "ecological_secularists",
         "weight": 0.0508,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -60,
           "nat_glob": 50,
@@ -1388,7 +1388,7 @@
       {
         "id": "socialist_heartlands",
         "weight": 0.0989,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -35,
           "nat_glob": 55,
@@ -1407,7 +1407,7 @@
       {
         "id": "communist_workers",
         "weight": 0.0296,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -46,
           "nat_glob": -12,
@@ -1426,7 +1426,7 @@
       {
         "id": "far_right_identitarians",
         "weight": 0.0033,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": 100,
           "nat_glob": -100,
@@ -1445,7 +1445,7 @@
       {
         "id": "peripheral_regionalists",
         "weight": 0.0384,
-        "variance": 5,
+        "variance": 35,
         "center": {
           "prog_cons": -10,
           "nat_glob": 10,

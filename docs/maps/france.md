@@ -80,23 +80,23 @@ This captures the final-round consolidation for the game's single-round baseline
 
 ### Voter blocs and the support matrix
 
-`public/data/countries.json` `FRANCE.blocs` now has 9 low-variance baseline blocs, one aligned with each party's ideological space (keeping the original five ids so existing references such as Marseille in `places.json` remain valid):
+`public/data/countries.json` `FRANCE.blocs` has 9 party-neighbourhood baseline blocs (keeping the original five ids so existing references such as Marseille in `places.json` remain valid):
 
 | Bloc | Core party support in probe | Calibrated country bloc weight (electorate-weighted map mean) |
 | --- | --- | ---: |
-| `metropolitan_centrists` | Renaissance ~100% | 0.2387 |
-| `sovereigntist_populists` | National Rally ~97% (Reconquête ~2.5%) | 0.3035 |
-| `radical_left_youth` | La France Insoumise ~97.5% (PCF ~2.5%) | 0.1274 |
-| `provincial_conservatives` | The Republicans ~100% | 0.1094 |
-| `ecological_secularists` | The Ecologists ~99.8% | 0.0508 |
-| `socialist_heartlands` | Socialist Party ~99% | 0.0989 |
-| `communist_workers` | Communist Party ~98% | 0.0296 |
-| `far_right_identitarians` | Reconquête ~99% | 0.0033 |
-| `peripheral_regionalists` | Regionalists ~99.9% | 0.0384 |
+| `metropolitan_centrists` | Renaissance ~75% | 0.2387 |
+| `sovereigntist_populists` | National Rally ~76% | 0.3035 |
+| `radical_left_youth` | La France Insoumise ~73% | 0.1274 |
+| `provincial_conservatives` | The Republicans ~80% | 0.1094 |
+| `ecological_secularists` | The Ecologists ~76% | 0.0508 |
+| `socialist_heartlands` | Socialist Party ~61% | 0.0989 |
+| `communist_workers` | Communist Party ~63% | 0.0296 |
+| `far_right_identitarians` | Reconquête ~78% | 0.0033 |
+| `peripheral_regionalists` | Regionalists ~68% | 0.0384 |
 
-The blocs use variance 5 (the original blocks used variance 38–45) and centres placed in each party's ideological neighbourhood. Why: with 9 parties and only the original 5 blocs, the engine's conditional support matrix had too few basis distributions and SLSQP fit errors were around 4–5 percentage points; making the 9 blocs distinct party-aligned social bases gives a well-conditioned 9×9 basis and reduces the mean absolute share error to 0.187 pp, while the engine still applies normal national polling, candidate utility, events, dynamics and tactical squeeze. The calibrated country bloc weights in `countries.json` match the calibration report's `countryBlocWeights` exactly; `calibrate-france-districts.py` keeps an explicit fixed `CONFIG["prior_weights"]` copy for deterministic reruns.
+The blocs use variance 35 (the original blocks used variance 38–45) with centres placed in each party's ideological neighbourhood. Earlier they used variance 5 to make the nine-bloc support matrix well-conditioned for district calibration, but that produced near-deterministic party fiefdoms with ~100% bloc support and turnout; variance 35 restores competitive support and meaningful swing while keeping party-aligned social bases. The calibrated country bloc weights in `countries.json` match the calibration report's `countryBlocWeights` exactly; `calibrate-france-districts.py` keeps an explicit fixed `CONFIG["prior_weights"]` copy for deterministic reruns.
 
-The support matrix is regenerated with `node scripts/generate-france-matrix.mjs --runs=30`. The probe equalises bloc weights while sampling (conditional bloc support does not depend on bloc population weight) and averages `conductPoll(..., isMock=true)` bloc percentages. Each row's sum is the bloc's turnout propensity × 100; in this model every bloc party is close enough that mock turnout is ~100%.
+The support matrix is regenerated with `node scripts/generate-france-matrix.mjs --runs=30`. The probe equalises bloc weights while sampling (conditional bloc support does not depend on bloc population weight) and averages `conductPoll(..., isMock=true)` bloc percentages. If rebuilding the France district calibration, regenerate this matrix first so it reflects the current bloc variance.
 
 ## Pipeline overview
 
@@ -264,7 +264,7 @@ npm run build
 - **Two-round system vs game FPTP:** the calibration fits a single-round FPTP baseline to the two-round effective result and then the game's tactical squeeze runs on top. It does not dynamically model between-round withdrawals, alliance agreements, or candidate-level incumbency. This is why 15 modelled-party seats have a different leading party in the calibrated target than the actual elected party, and why the simulated seat totals differ slightly from the 2024 actuals (largest gaps: PS −5, Renaissance +3, Republicans +2, RN about +1, LFI about −2).
 - **Unmodelled candidates:** 1 elected `DIV` (Nord 13) and ~1.6% of first-round votes are in `Other` and excluded from calibration after renormalisation; far-left Lutte ouvrière/NPA and miscellaneous independents are not separate parties.
 - **Schematic geometry:** 18 of 577 districts are drawn as rectangular inset tiles (7 small overseas collectivity constituencies absent from the data.gouv.fr p10 contour file + 11 Français établis hors de France). The other 559 are simplified/projected official contour polygons, not legal boundary GIS data. Overseas / abroad labels are small tiles in the right panel and bottom strip by design.
-- **Low-variance, party-aligned blocs:** the 9 France blocs were reshaped from 5 broad blocs to 9 party-neighbourhood blocs with variance 5 to make the support matrix well-conditioned. This is a game-model design change (not an external fact) and affects national France polling as well as districts; national baseline shares from a 10-run mock poll are approximately Renaissance 23.9%, RN 29.6%, LFI 12.5%, LR 10.9%, PS 9.8%, Ecologists 5.2%, Regionalists 3.9%, PCF 3.2%, Reconquête 1.1%. `places.json` (`marseille`) still references `metropolitan_centrists`, which exists.
+- **Party-aligned blocs (variance 35):** the 9 France blocs were reshaped from 5 broad blocs to 9 party-neighbourhood blocs; their variance was later widened from 5 to 35 because the narrow distributions produced near-fixed party fiefdoms with almost no swing. This is a game-model design change (not an external fact) and affects national France polling as well as districts; national baseline shares from a mock poll are approximately Renaissance 20.9%, RN 26.4%, LFI 11.3%, LR 11.8%, PS 9.3%, Ecologists 6.1%, Regionalists 5.9%, PCF 4.5%, Reconquête 3.9%. `places.json` (`marseille`) still references `metropolitan_centrists`, which exists.
 - **Fixed prior weights:** `CONFIG["prior_weights"]` in the calibrator is hardcoded and currently equals the calibrated electorate-weighted bloc weights; changing `countries.json` weights alone will not change the prior, matching the UK calibrator's documented design. Rerun calibration after changing the support matrix, parties or blocs, then rebuild.
 - **Support matrix Monte Carlo:** `france-2024-matrix.json` is a 30-run engine probe with equalised bloc sampling weights; rerunning `generate-france-matrix.mjs` can change the last few decimals and slightly perturb fitted profiles. The committed matrix is the source of truth for the checked-in calibration.
 - **Data licences:** boundary contours and election results are Licence Ouverte v2.0 (Etalab); the rattachement XLSX has no explicit data.gouv licence (Ministry data released under CADA opinion) and is cited transparently. Keep attribution if redistributing.
