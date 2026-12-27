@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Uruguay as a standalone **Presidential election** campaign (two-round national vote under Constitution Article 151) with country-specific setup/results copy explaining the absolute-majority-of-voters rule, the Corte Electoral blank/null ballot nuance, the five-year term and the limits of the game model (party leaders stand as candidates; no joint Vice-President ticket, double simultaneous vote or party primaries).',
+      'Added a 19-department Uruguay projection map from geoBoundaries URY ADM1 (ODbL 1.0), weighted by the 27 October 2024 registered electorate (2,727,120) and using curated local bloc profiles derived from the official 2024 presidential first-round returns by department; the map supports campaign projection, Declaration Night reveal, results breakdown, highlights, withdrawals, continuation and save round-trips.',
+      'Added a documented five-bloc Uruguay voter model (`broad_front_progressives`, `national_party_traditionalists`, `colorado_liberals`, `cabildo_open_nationalists`, `independent_social_liberals`) with balanced weights and country values aligned to the weighted bloc mean, plus the `verify-uruguay-presidential.mjs` verifier wired into `npm run verify`.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'URUGUAY'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  URUGUAY: 'two-round',
 };
 
 /**
@@ -316,6 +317,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
   }
+  if (country === 'URUGUAY') {
+    return 'Each party’s leader stands in Uruguay’s two-round presidential vote. The President and Vice-President are elected jointly for five years; a candidacy wins in round one only with an absolute majority of voters (blank and null ballots count towards that majority), and if none does, the two most-voted candidacies meet in a second election on the last Sunday of November. The game models a win with more than 50% of valid candidate votes and a top-two runoff; the joint ticket and party primaries are not modelled.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -349,6 +353,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'All voters across Czechia choose one candidate in a single nationwide electoral district. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round 14 days after the first. The 14 regions on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'URUGUAY') {
+    return 'All voters across Uruguay choose one candidacy in a direct national vote. Under Constitution Article 151 the President and Vice-President are elected jointly and directly for a five-year term by an absolute majority of voters; if no candidacy obtains that majority on the last Sunday of October, a second election is held on the last Sunday of November between the two most-voted candidacies. Corte Electoral rules count blank and null ballots when determining whether a candidacy has that majority, so the real first-round bar is an absolute majority of all votes cast; the game has no blank or null ballots and treats more than 50% of valid candidate votes as a round-one win, otherwise the top two advance to a simulated runoff. Real Uruguay uses a double simultaneous vote and party primaries to select each party’s single presidential candidacy and elects a President–Vice-President ticket; the game does not model the double simultaneous vote, party primaries or the joint Vice-President ticket — each party’s leader stands as its presidential candidate. The 19 departments on the map show local projections only and are not an electoral college; the national popular vote decides the presidency. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'ARGENTINA') {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -384,6 +391,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'URUGUAY') {
+    return 'Each party’s leader stands as its presidential candidate in Uruguay’s direct two-round national vote. The President and Vice-President are elected jointly for a five-year term; a candidacy needs an absolute majority of voters in round one (blank and null ballots count towards that majority under Corte Electoral rules), otherwise the two most-voted candidacies contest a second election on the last Sunday of November. The game models more than 50% of valid candidate votes as a round-one win and otherwise a top-two runoff. A joint Vice-President ticket, party primaries and the double simultaneous vote are not modelled, and neither are the natural-citizen and age-35 eligibility rules or the five-year wait before re-election.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1062,7 +1072,7 @@ function buildRunoffTransfers(
  * Resolve a presidential election at the final first-round poll.
  *
  * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
- * Indonesia, Chile, Finland and Czechia) use this path: a candidate who meets
+ * Indonesia, Chile, Finland, Czechia and Uruguay) use this path: a candidate who meets
  * the first-round win rule wins outright, otherwise the top two advance and the
  * runoff is simulated from the actual electorate's preferences between them.
  * The default rule is more than 50%; a country config can supply
@@ -1072,8 +1082,8 @@ function buildRunoffTransfers(
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
- * map, so its breakdown is national-only.
+ * vaalipiirit, Czechia its 14 regions and Uruguay its 19 departments as map layers.
+ * Chile has no district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two
