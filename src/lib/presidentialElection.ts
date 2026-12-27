@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -28,6 +28,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   BRAZIL: 'two-round',
   ARGENTINA: 'two-round',
   INDONESIA: 'two-round',
+  KENYA: 'two-round',
   TURKEY: 'two-round',
   MEXICO: 'plurality',
   'SOUTH KOREA': 'plurality',
@@ -281,6 +282,9 @@ export function presidentialCampaignSummary(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Single-round national vote · most votes wins';
   }
+  if (country === 'KENYA') {
+    return 'Two-round national vote · >50% and ≥25% in 24 of 47 counties';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -315,6 +319,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
+  }
+  if (country === 'KENYA') {
+    return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; otherwise the top two contest a fresh election within 30 days, where the most votes wins.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -354,6 +361,9 @@ export function presidentialCampaignExplainer(country: string): string {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
     return `All voters across Argentina choose one candidate in a single nationwide district. A candidate wins the presidency in round one with ${firstRound.conditionText}; otherwise the top two advance to a second round within 30 days. Blank and spoilt ballots are excluded from the valid affirmative vote in law and are not modelled separately in the game. Each party’s leader stands as its presidential candidate; the Vice-President, running mates and nomination rules are not modelled. The 24 districts on the map show provincial projections only and do not elect the president. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'KENYA') {
+    return 'All voters across Kenya choose one candidate. Under Article 138 of the Constitution, a candidate is declared President only by receiving more than half of all the votes cast in the election and at least 25% of the votes cast in each of more than half of the 47 counties — at least 24 counties. If no candidate meets both conditions, a fresh election is held within 30 days between the top two candidates, and the candidate with the most votes wins. The 47 counties are the constitutional spread units and the results map; they do not choose the President separately like an electoral college. Each party’s leader stands as its presidential candidate; a deputy-president running mate, coalition tickets, primaries, nomination rules and the two-term limit are not modelled. Blank and rejected ballots are not separately modelled in the game. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -384,6 +394,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'KENYA') {
+    return 'Each party’s leader stands as its presidential candidate in Kenya’s two-round national vote. To win in round one, a candidate needs more than 50% of the votes cast nationally and at least 25% of the votes cast in at least 24 of the 47 counties; if no candidate meets both conditions, the top two contest a fresh election within 30 days, in which the candidate with the most votes wins. A running mate, primaries and nomination rules are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1069,11 +1082,12 @@ function buildRunoffTransfers(
  * `presidentialFirstRound` (Argentina: more than 45% of valid affirmative votes,
  * or at least 40% with a lead of more than 10 percentage points over the
  * runner-up). Indonesia additionally requires its configured provincial spread
- * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
- * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
- * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
- * map, so its breakdown is national-only.
+ * (at least 20% in at least 20 of 38 provinces) and Kenya requires at least 25%
+ * in at least 24 of its 47 counties. Brazil uses its 27 states, Turkey its 81
+ * provinces, Argentina its 24 provincial districts, Kenya its 47 counties,
+ * Poland its 16 voivodeships, Portugal its 22 Assembly constituencies, Finland
+ * its 13 vaalipiirit and Czechia its 14 regions as map layers. Chile has no
+ * district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

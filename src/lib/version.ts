@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Kenya as a standalone two-round presidential campaign using Constitution of Kenya art. 138: a candidate needs strictly more than 50% of the national vote and at least 25% in at least 24 of the 47 counties, otherwise the top two contest a fresh election within 30 days. Kenya carries the validated optional `presidentialSpread: { thresholdPercent: 25, minRegions: 24 }` over 47 county units; setup, methodology, campaign and results copy explain the county-spread rule, runoff, party-leader-as-candidate abstraction and county map role.',
+      'Added a bundled 47-county Kenya map for presidential projection only (`modes: ["national-pr"]`, no parliamentary district mode): geoBoundaries KEN ADM1 administrative geometry (`mapKind: "admin"`), IEBC 2022 registered-voter weights (22,110,015 across 47 counties; Diaspora excluded), and curated five-bloc local profiles derived from the official 2022 county presidential declaration with documented Mount Kenya, arid/rangeland and urban coefficients. The map supports county projection anchored to the national result, 47-county results breakdown/highlights, 47-step Declaration Night reveal and presidential save/continuation round-trips.',
+      'Added deterministic Kenya presidential verifier (`scripts/verify-kenya-presidential.mjs`, wired into `verify:presidential` / `npm run verify`) covering copy, exact >50% and inclusive ≥25% boundaries, 24-vs-23 county spread failures, 47 county units, official 2022 snapshot/blocs, geometry orientation, projection anchoring, reveal units, withdrawals and presidential save round-trips; updated docs/maps/kenya.md, map/district/presidential documentation and README coverage lists.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

@@ -71,8 +71,11 @@ export default function Methodology() {
           <h2 className="site-display text-lg">Presidential races</h2>
           <p className="site-muted mt-2">
             Presidential elections use two-round national votes, the US Electoral College or a
-            single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            single-round plurality. Some two-round systems also require a subnational vote spread:
+            Indonesia needs at least 20% in 20 of 38 provinces, and Kenya needs at least 25% in
+            24 of 47 counties, besides a national majority. In two-round systems, low-polling
+            candidates are a quarter as likely to face withdrawal pressure or stand down before
+            the first round.
           </p>
         </div>
       </section>
