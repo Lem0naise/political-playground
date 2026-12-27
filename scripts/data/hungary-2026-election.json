@@ -1,0 +1,1689 @@
+{
+  "checked": "2026-12-27",
+  "election": {
+    "date": "2026-04-12",
+    "system": "199-seat National Assembly: 106 single-member constituencies (FPTP) + 93 national-list seats (D'Hondt with surplus/wasted constituency votes); 5% single-party list threshold, 10% two-party joint list, 15% three-or-more-party joint list",
+    "registeredVoters": 8112646,
+    "turnoutPercent": 78.99,
+    "totalVotes": 6404403,
+    "validListVotes": 6366733,
+    "validConstituencyVotes": 6032396,
+    "listVotes": {
+      "tisza": 3385890,
+      "fidesz_kdnp": 2458337,
+      "mi_hazank": 358372,
+      "dk": 70298,
+      "mkkp": 51965,
+      "minorities": 41871
+    },
+    "constituencyVotes": {
+      "tisza": 3333415,
+      "fidesz_kdnp": 2215225,
+      "mi_hazank": 345252,
+      "dk": 65302,
+      "mkkp": 38924
+    },
+    "seats": {
+      "tisza": {
+        "constituency": 96,
+        "list": 45,
+        "total": 141
+      },
+      "fidesz_kdnp": {
+        "constituency": 10,
+        "list": 42,
+        "total": 52
+      },
+      "mi_hazank": {
+        "constituency": 0,
+        "list": 6,
+        "total": 6
+      },
+      "dk": {
+        "constituency": 0,
+        "list": 0,
+        "total": 0
+      },
+      "mkkp": {
+        "constituency": 0,
+        "list": 0,
+        "total": 0
+      }
+    },
+    "majoritySeats": 100,
+    "listAllocationVotes": {
+      "tisza": {
+        "list": 3385890,
+        "surplusOrWasted": 1364783,
+        "total": 4750673,
+        "listSeats": 45
+      },
+      "fidesz_kdnp": {
+        "list": 2458337,
+        "surplusOrWasted": 1982535,
+        "total": 4440872,
+        "listSeats": 42
+      },
+      "mi_hazank": {
+        "list": 358372,
+        "surplusOrWasted": 345252,
+        "total": 703624,
+        "listSeats": 6
+      }
+    },
+    "officeholders": {
+      "president": "András Baka",
+      "presidentSince": "2026-08-19",
+      "primeMinister": "Péter Magyar",
+      "primeMinisterSince": "2026-05-09",
+      "speaker": "Ágnes Forsthoffer"
+    }
+  },
+  "domesticOevkListVotes": {
+    "total": 5989267,
+    "tisza": 3339527,
+    "fidesz_kdnp": 2175671,
+    "mi_hazank": 353513,
+    "dk": 69767,
+    "mkkp": 50789,
+    "note": "Sum of party-list votes at domestic polling stations assigned to the 106 single-member constituencies; excludes postal/diaspora, foreign-representation/absentee votes and national-minority lists, so national totals are larger."
+  },
+  "sources": [
+    "Nemzeti Választási Iroda (NVI), 2026 parliamentary election downloadable and processable data: https://www.valasztas.hu/ogy2026-letoltheto-es-tovabbfeldolgozhato-adatok (individual-constituency spatial data oevk.json/csv, 16 Apr 2026; county OEVK individual and list polling-station workbooks, 20-21 Apr 2026; OEVK electorate register, 10 Apr 2026)",
+    "NVI, 2026 parliamentary election results: https://vtr.valasztas.hu/ogy2026 and election FAQ/law: https://www.valasztas.hu/en/general-faq; Act CCIII of 2011 on the Election of Members of the National Assembly (as in force 31 Dec 2024)",
+    "2026 election results compiled at https://en.wikipedia.org/wiki/2026_Hungarian_parliamentary_election (checked 27 Dec 2026); officeholders: Sándor Palace https://www.sandorpalota.hu/en/statement-sandor-palace-dr-andras-baka-takes-office-president-hungary and Parliament https://www.parlament.hu/-/baka-andr%C3%A1s-magyarorsz%C3%A1g-%C3%BAj-k%C3%B6zt%C3%A1rsas%C3%A1gi-eln%C3%B6ke",
+    "County overview cross-check: geoBoundaries HUN ADM1 (19 counties, CC0; https://www.geoboundaries.org/api/current/gbOpen/HUN/ADM1/); Budapest overview uses the union of the 16 official NVI Budapest constituency polygons because the ADM1 release contains 19 county features and omits the capital."
+  ],
+  "districts": [
+    {
+      "id": "oevk-01-01",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "01",
+      "name": "Budapest 01",
+      "electorate": 73914,
+      "listVotes": {
+        "tisza": 37764,
+        "fidesz_kdnp": 17776,
+        "mi_hazank": 2334,
+        "dk": 834,
+        "mkkp": 1122
+      }
+    },
+    {
+      "id": "oevk-01-02",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "02",
+      "name": "Budapest 02",
+      "electorate": 76449,
+      "listVotes": {
+        "tisza": 35746,
+        "fidesz_kdnp": 16217,
+        "mi_hazank": 2237,
+        "dk": 732,
+        "mkkp": 943
+      }
+    },
+    {
+      "id": "oevk-01-03",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "03",
+      "name": "Budapest 03",
+      "electorate": 78431,
+      "listVotes": {
+        "tisza": 43053,
+        "fidesz_kdnp": 19718,
+        "mi_hazank": 2630,
+        "dk": 954,
+        "mkkp": 1269
+      }
+    },
+    {
+      "id": "oevk-01-04",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "04",
+      "name": "Budapest 04",
+      "electorate": 80326,
+      "listVotes": {
+        "tisza": 44825,
+        "fidesz_kdnp": 19581,
+        "mi_hazank": 2495,
+        "dk": 966,
+        "mkkp": 1109
+      }
+    },
+    {
+      "id": "oevk-01-05",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "05",
+      "name": "Budapest 05",
+      "electorate": 76968,
+      "listVotes": {
+        "tisza": 42859,
+        "fidesz_kdnp": 14933,
+        "mi_hazank": 2287,
+        "dk": 1165,
+        "mkkp": 897
+      }
+    },
+    {
+      "id": "oevk-01-06",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "06",
+      "name": "Budapest 06",
+      "electorate": 78254,
+      "listVotes": {
+        "tisza": 42021,
+        "fidesz_kdnp": 16533,
+        "mi_hazank": 2692,
+        "dk": 995,
+        "mkkp": 951
+      }
+    },
+    {
+      "id": "oevk-01-07",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "07",
+      "name": "Budapest 07",
+      "electorate": 75379,
+      "listVotes": {
+        "tisza": 39206,
+        "fidesz_kdnp": 16899,
+        "mi_hazank": 2816,
+        "dk": 1170,
+        "mkkp": 833
+      }
+    },
+    {
+      "id": "oevk-01-08",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "08",
+      "name": "Budapest 08",
+      "electorate": 79277,
+      "listVotes": {
+        "tisza": 40115,
+        "fidesz_kdnp": 18831,
+        "mi_hazank": 3295,
+        "dk": 1198,
+        "mkkp": 839
+      }
+    },
+    {
+      "id": "oevk-01-09",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "09",
+      "name": "Budapest 09",
+      "electorate": 75105,
+      "listVotes": {
+        "tisza": 37149,
+        "fidesz_kdnp": 17202,
+        "mi_hazank": 3265,
+        "dk": 1006,
+        "mkkp": 714
+      }
+    },
+    {
+      "id": "oevk-01-10",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "10",
+      "name": "Budapest 10",
+      "electorate": 77060,
+      "listVotes": {
+        "tisza": 41512,
+        "fidesz_kdnp": 18938,
+        "mi_hazank": 3197,
+        "dk": 1034,
+        "mkkp": 972
+      }
+    },
+    {
+      "id": "oevk-01-11",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "11",
+      "name": "Budapest 11",
+      "electorate": 79524,
+      "listVotes": {
+        "tisza": 43226,
+        "fidesz_kdnp": 18309,
+        "mi_hazank": 3325,
+        "dk": 1226,
+        "mkkp": 963
+      }
+    },
+    {
+      "id": "oevk-01-12",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "12",
+      "name": "Budapest 12",
+      "electorate": 78751,
+      "listVotes": {
+        "tisza": 42317,
+        "fidesz_kdnp": 16760,
+        "mi_hazank": 2868,
+        "dk": 1386,
+        "mkkp": 868
+      }
+    },
+    {
+      "id": "oevk-01-13",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "13",
+      "name": "Budapest 13",
+      "electorate": 76565,
+      "listVotes": {
+        "tisza": 39968,
+        "fidesz_kdnp": 17740,
+        "mi_hazank": 3311,
+        "dk": 1494,
+        "mkkp": 837
+      }
+    },
+    {
+      "id": "oevk-01-14",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "14",
+      "name": "Budapest 14",
+      "electorate": 77330,
+      "listVotes": {
+        "tisza": 40724,
+        "fidesz_kdnp": 20026,
+        "mi_hazank": 3162,
+        "dk": 1039,
+        "mkkp": 761
+      }
+    },
+    {
+      "id": "oevk-01-15",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "15",
+      "name": "Budapest 15",
+      "electorate": 79322,
+      "listVotes": {
+        "tisza": 41351,
+        "fidesz_kdnp": 20743,
+        "mi_hazank": 3619,
+        "dk": 1133,
+        "mkkp": 725
+      }
+    },
+    {
+      "id": "oevk-01-16",
+      "countyCode": "01",
+      "county": "Budapest",
+      "evk": "16",
+      "name": "Budapest 16",
+      "electorate": 83447,
+      "listVotes": {
+        "tisza": 42067,
+        "fidesz_kdnp": 20619,
+        "mi_hazank": 3587,
+        "dk": 1025,
+        "mkkp": 782
+      }
+    },
+    {
+      "id": "oevk-02-01",
+      "countyCode": "02",
+      "county": "Baranya",
+      "evk": "01",
+      "name": "Baranya 01",
+      "electorate": 70739,
+      "listVotes": {
+        "tisza": 35280,
+        "fidesz_kdnp": 16316,
+        "mi_hazank": 2736,
+        "dk": 966,
+        "mkkp": 507
+      }
+    },
+    {
+      "id": "oevk-02-02",
+      "countyCode": "02",
+      "county": "Baranya",
+      "evk": "02",
+      "name": "Baranya 02",
+      "electorate": 74934,
+      "listVotes": {
+        "tisza": 35375,
+        "fidesz_kdnp": 17447,
+        "mi_hazank": 3029,
+        "dk": 934,
+        "mkkp": 477
+      }
+    },
+    {
+      "id": "oevk-02-03",
+      "countyCode": "02",
+      "county": "Baranya",
+      "evk": "03",
+      "name": "Baranya 03",
+      "electorate": 68656,
+      "listVotes": {
+        "tisza": 24381,
+        "fidesz_kdnp": 20467,
+        "mi_hazank": 3115,
+        "dk": 434,
+        "mkkp": 304
+      }
+    },
+    {
+      "id": "oevk-02-04",
+      "countyCode": "02",
+      "county": "Baranya",
+      "evk": "04",
+      "name": "Baranya 04",
+      "electorate": 73779,
+      "listVotes": {
+        "tisza": 27434,
+        "fidesz_kdnp": 22308,
+        "mi_hazank": 2699,
+        "dk": 582,
+        "mkkp": 307
+      }
+    },
+    {
+      "id": "oevk-03-01",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "01",
+      "name": "Bács-Kiskun 01",
+      "electorate": 67906,
+      "listVotes": {
+        "tisza": 27426,
+        "fidesz_kdnp": 21025,
+        "mi_hazank": 3582,
+        "dk": 424,
+        "mkkp": 503
+      }
+    },
+    {
+      "id": "oevk-03-02",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "02",
+      "name": "Bács-Kiskun 02",
+      "electorate": 71504,
+      "listVotes": {
+        "tisza": 32622,
+        "fidesz_kdnp": 20187,
+        "mi_hazank": 3645,
+        "dk": 540,
+        "mkkp": 561
+      }
+    },
+    {
+      "id": "oevk-03-03",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "03",
+      "name": "Bács-Kiskun 03",
+      "electorate": 63227,
+      "listVotes": {
+        "tisza": 25071,
+        "fidesz_kdnp": 19803,
+        "mi_hazank": 3053,
+        "dk": 678,
+        "mkkp": 273
+      }
+    },
+    {
+      "id": "oevk-03-04",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "04",
+      "name": "Bács-Kiskun 04",
+      "electorate": 70065,
+      "listVotes": {
+        "tisza": 26816,
+        "fidesz_kdnp": 22265,
+        "mi_hazank": 3683,
+        "dk": 432,
+        "mkkp": 392
+      }
+    },
+    {
+      "id": "oevk-03-05",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "05",
+      "name": "Bács-Kiskun 05",
+      "electorate": 65594,
+      "listVotes": {
+        "tisza": 24286,
+        "fidesz_kdnp": 18452,
+        "mi_hazank": 4037,
+        "dk": 533,
+        "mkkp": 245
+      }
+    },
+    {
+      "id": "oevk-03-06",
+      "countyCode": "03",
+      "county": "Bács-Kiskun",
+      "evk": "06",
+      "name": "Bács-Kiskun 06",
+      "electorate": 62134,
+      "listVotes": {
+        "tisza": 24195,
+        "fidesz_kdnp": 18001,
+        "mi_hazank": 3093,
+        "dk": 425,
+        "mkkp": 243
+      }
+    },
+    {
+      "id": "oevk-04-01",
+      "countyCode": "04",
+      "county": "Békés",
+      "evk": "01",
+      "name": "Békés 01",
+      "electorate": 66019,
+      "listVotes": {
+        "tisza": 31088,
+        "fidesz_kdnp": 17224,
+        "mi_hazank": 3654,
+        "dk": 646,
+        "mkkp": 379
+      }
+    },
+    {
+      "id": "oevk-04-02",
+      "countyCode": "04",
+      "county": "Békés",
+      "evk": "02",
+      "name": "Békés 02",
+      "electorate": 66392,
+      "listVotes": {
+        "tisza": 26131,
+        "fidesz_kdnp": 19631,
+        "mi_hazank": 3575,
+        "dk": 455,
+        "mkkp": 331
+      }
+    },
+    {
+      "id": "oevk-04-03",
+      "countyCode": "04",
+      "county": "Békés",
+      "evk": "03",
+      "name": "Békés 03",
+      "electorate": 65263,
+      "listVotes": {
+        "tisza": 26142,
+        "fidesz_kdnp": 19544,
+        "mi_hazank": 2776,
+        "dk": 410,
+        "mkkp": 310
+      }
+    },
+    {
+      "id": "oevk-04-04",
+      "countyCode": "04",
+      "county": "Békés",
+      "evk": "04",
+      "name": "Békés 04",
+      "electorate": 68154,
+      "listVotes": {
+        "tisza": 27941,
+        "fidesz_kdnp": 18187,
+        "mi_hazank": 3040,
+        "dk": 498,
+        "mkkp": 278
+      }
+    },
+    {
+      "id": "oevk-05-01",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "01",
+      "name": "Borsod-Abaúj-Zemplén 01",
+      "electorate": 69135,
+      "listVotes": {
+        "tisza": 32790,
+        "fidesz_kdnp": 16990,
+        "mi_hazank": 3030,
+        "dk": 656,
+        "mkkp": 387
+      }
+    },
+    {
+      "id": "oevk-05-02",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "02",
+      "name": "Borsod-Abaúj-Zemplén 02",
+      "electorate": 68266,
+      "listVotes": {
+        "tisza": 31764,
+        "fidesz_kdnp": 16050,
+        "mi_hazank": 3011,
+        "dk": 599,
+        "mkkp": 344
+      }
+    },
+    {
+      "id": "oevk-05-03",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "03",
+      "name": "Borsod-Abaúj-Zemplén 03",
+      "electorate": 67593,
+      "listVotes": {
+        "tisza": 20765,
+        "fidesz_kdnp": 19829,
+        "mi_hazank": 2755,
+        "dk": 433,
+        "mkkp": 170
+      }
+    },
+    {
+      "id": "oevk-05-04",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "04",
+      "name": "Borsod-Abaúj-Zemplén 04",
+      "electorate": 71309,
+      "listVotes": {
+        "tisza": 27557,
+        "fidesz_kdnp": 18906,
+        "mi_hazank": 3131,
+        "dk": 554,
+        "mkkp": 225
+      }
+    },
+    {
+      "id": "oevk-05-05",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "05",
+      "name": "Borsod-Abaúj-Zemplén 05",
+      "electorate": 70017,
+      "listVotes": {
+        "tisza": 24939,
+        "fidesz_kdnp": 20918,
+        "mi_hazank": 2516,
+        "dk": 379,
+        "mkkp": 243
+      }
+    },
+    {
+      "id": "oevk-05-06",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "06",
+      "name": "Borsod-Abaúj-Zemplén 06",
+      "electorate": 73582,
+      "listVotes": {
+        "tisza": 29344,
+        "fidesz_kdnp": 21660,
+        "mi_hazank": 3250,
+        "dk": 508,
+        "mkkp": 278
+      }
+    },
+    {
+      "id": "oevk-05-07",
+      "countyCode": "05",
+      "county": "Borsod-Abaúj-Zemplén",
+      "evk": "07",
+      "name": "Borsod-Abaúj-Zemplén 07",
+      "electorate": 74213,
+      "listVotes": {
+        "tisza": 29957,
+        "fidesz_kdnp": 21249,
+        "mi_hazank": 3727,
+        "dk": 489,
+        "mkkp": 355
+      }
+    },
+    {
+      "id": "oevk-06-01",
+      "countyCode": "06",
+      "county": "Csongrád-Csanád",
+      "evk": "01",
+      "name": "Csongrád-Csanád 01",
+      "electorate": 81952,
+      "listVotes": {
+        "tisza": 44358,
+        "fidesz_kdnp": 16248,
+        "mi_hazank": 3347,
+        "dk": 913,
+        "mkkp": 714
+      }
+    },
+    {
+      "id": "oevk-06-02",
+      "countyCode": "06",
+      "county": "Csongrád-Csanád",
+      "evk": "02",
+      "name": "Csongrád-Csanád 02",
+      "electorate": 80113,
+      "listVotes": {
+        "tisza": 36765,
+        "fidesz_kdnp": 20422,
+        "mi_hazank": 5102,
+        "dk": 659,
+        "mkkp": 638
+      }
+    },
+    {
+      "id": "oevk-06-03",
+      "countyCode": "06",
+      "county": "Csongrád-Csanád",
+      "evk": "03",
+      "name": "Csongrád-Csanád 03",
+      "electorate": 77761,
+      "listVotes": {
+        "tisza": 33300,
+        "fidesz_kdnp": 21855,
+        "mi_hazank": 4462,
+        "dk": 836,
+        "mkkp": 484
+      }
+    },
+    {
+      "id": "oevk-06-04",
+      "countyCode": "06",
+      "county": "Csongrád-Csanád",
+      "evk": "04",
+      "name": "Csongrád-Csanád 04",
+      "electorate": 76377,
+      "listVotes": {
+        "tisza": 35760,
+        "fidesz_kdnp": 19899,
+        "mi_hazank": 3940,
+        "dk": 512,
+        "mkkp": 413
+      }
+    },
+    {
+      "id": "oevk-07-01",
+      "countyCode": "07",
+      "county": "Fejér",
+      "evk": "01",
+      "name": "Fejér 01",
+      "electorate": 69963,
+      "listVotes": {
+        "tisza": 33063,
+        "fidesz_kdnp": 20506,
+        "mi_hazank": 3544,
+        "dk": 735,
+        "mkkp": 641
+      }
+    },
+    {
+      "id": "oevk-07-02",
+      "countyCode": "07",
+      "county": "Fejér",
+      "evk": "02",
+      "name": "Fejér 02",
+      "electorate": 66228,
+      "listVotes": {
+        "tisza": 29324,
+        "fidesz_kdnp": 20201,
+        "mi_hazank": 3661,
+        "dk": 679,
+        "mkkp": 558
+      }
+    },
+    {
+      "id": "oevk-07-03",
+      "countyCode": "07",
+      "county": "Fejér",
+      "evk": "03",
+      "name": "Fejér 03",
+      "electorate": 69239,
+      "listVotes": {
+        "tisza": 30998,
+        "fidesz_kdnp": 21575,
+        "mi_hazank": 3329,
+        "dk": 595,
+        "mkkp": 647
+      }
+    },
+    {
+      "id": "oevk-07-04",
+      "countyCode": "07",
+      "county": "Fejér",
+      "evk": "04",
+      "name": "Fejér 04",
+      "electorate": 66729,
+      "listVotes": {
+        "tisza": 31034,
+        "fidesz_kdnp": 17174,
+        "mi_hazank": 3004,
+        "dk": 782,
+        "mkkp": 428
+      }
+    },
+    {
+      "id": "oevk-07-05",
+      "countyCode": "07",
+      "county": "Fejér",
+      "evk": "05",
+      "name": "Fejér 05",
+      "electorate": 65460,
+      "listVotes": {
+        "tisza": 22161,
+        "fidesz_kdnp": 22585,
+        "mi_hazank": 3455,
+        "dk": 456,
+        "mkkp": 347
+      }
+    },
+    {
+      "id": "oevk-08-01",
+      "countyCode": "08",
+      "county": "Győr-Moson-Sopron",
+      "evk": "01",
+      "name": "Győr-Moson-Sopron 01",
+      "electorate": 65652,
+      "listVotes": {
+        "tisza": 32041,
+        "fidesz_kdnp": 17594,
+        "mi_hazank": 2860,
+        "dk": 642,
+        "mkkp": 433
+      }
+    },
+    {
+      "id": "oevk-08-02",
+      "countyCode": "08",
+      "county": "Győr-Moson-Sopron",
+      "evk": "02",
+      "name": "Győr-Moson-Sopron 02",
+      "electorate": 73257,
+      "listVotes": {
+        "tisza": 33019,
+        "fidesz_kdnp": 22778,
+        "mi_hazank": 3829,
+        "dk": 572,
+        "mkkp": 478
+      }
+    },
+    {
+      "id": "oevk-08-03",
+      "countyCode": "08",
+      "county": "Győr-Moson-Sopron",
+      "evk": "03",
+      "name": "Győr-Moson-Sopron 03",
+      "electorate": 66633,
+      "listVotes": {
+        "tisza": 24570,
+        "fidesz_kdnp": 26240,
+        "mi_hazank": 3493,
+        "dk": 445,
+        "mkkp": 337
+      }
+    },
+    {
+      "id": "oevk-08-04",
+      "countyCode": "08",
+      "county": "Győr-Moson-Sopron",
+      "evk": "04",
+      "name": "Győr-Moson-Sopron 04",
+      "electorate": 75117,
+      "listVotes": {
+        "tisza": 33069,
+        "fidesz_kdnp": 24764,
+        "mi_hazank": 4130,
+        "dk": 610,
+        "mkkp": 496
+      }
+    },
+    {
+      "id": "oevk-08-05",
+      "countyCode": "08",
+      "county": "Győr-Moson-Sopron",
+      "evk": "05",
+      "name": "Győr-Moson-Sopron 05",
+      "electorate": 78547,
+      "listVotes": {
+        "tisza": 34091,
+        "fidesz_kdnp": 25474,
+        "mi_hazank": 3735,
+        "dk": 561,
+        "mkkp": 507
+      }
+    },
+    {
+      "id": "oevk-09-01",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "01",
+      "name": "Hajdú-Bihar 01",
+      "electorate": 65177,
+      "listVotes": {
+        "tisza": 32254,
+        "fidesz_kdnp": 17428,
+        "mi_hazank": 2952,
+        "dk": 541,
+        "mkkp": 511
+      }
+    },
+    {
+      "id": "oevk-09-02",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "02",
+      "name": "Hajdú-Bihar 02",
+      "electorate": 69491,
+      "listVotes": {
+        "tisza": 32108,
+        "fidesz_kdnp": 18800,
+        "mi_hazank": 3094,
+        "dk": 590,
+        "mkkp": 483
+      }
+    },
+    {
+      "id": "oevk-09-03",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "03",
+      "name": "Hajdú-Bihar 03",
+      "electorate": 77974,
+      "listVotes": {
+        "tisza": 29539,
+        "fidesz_kdnp": 23459,
+        "mi_hazank": 3161,
+        "dk": 403,
+        "mkkp": 329
+      }
+    },
+    {
+      "id": "oevk-09-04",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "04",
+      "name": "Hajdú-Bihar 04",
+      "electorate": 67072,
+      "listVotes": {
+        "tisza": 21380,
+        "fidesz_kdnp": 22250,
+        "mi_hazank": 2668,
+        "dk": 348,
+        "mkkp": 234
+      }
+    },
+    {
+      "id": "oevk-09-05",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "05",
+      "name": "Hajdú-Bihar 05",
+      "electorate": 68301,
+      "listVotes": {
+        "tisza": 25760,
+        "fidesz_kdnp": 21458,
+        "mi_hazank": 3302,
+        "dk": 391,
+        "mkkp": 271
+      }
+    },
+    {
+      "id": "oevk-09-06",
+      "countyCode": "09",
+      "county": "Hajdú-Bihar",
+      "evk": "06",
+      "name": "Hajdú-Bihar 06",
+      "electorate": 68093,
+      "listVotes": {
+        "tisza": 26996,
+        "fidesz_kdnp": 19557,
+        "mi_hazank": 3430,
+        "dk": 549,
+        "mkkp": 302
+      }
+    },
+    {
+      "id": "oevk-10-01",
+      "countyCode": "10",
+      "county": "Heves",
+      "evk": "01",
+      "name": "Heves 01",
+      "electorate": 79000,
+      "listVotes": {
+        "tisza": 34983,
+        "fidesz_kdnp": 22631,
+        "mi_hazank": 3899,
+        "dk": 626,
+        "mkkp": 421
+      }
+    },
+    {
+      "id": "oevk-10-02",
+      "countyCode": "10",
+      "county": "Heves",
+      "evk": "02",
+      "name": "Heves 02",
+      "electorate": 74007,
+      "listVotes": {
+        "tisza": 30080,
+        "fidesz_kdnp": 22258,
+        "mi_hazank": 3720,
+        "dk": 702,
+        "mkkp": 334
+      }
+    },
+    {
+      "id": "oevk-10-03",
+      "countyCode": "10",
+      "county": "Heves",
+      "evk": "03",
+      "name": "Heves 03",
+      "electorate": 78352,
+      "listVotes": {
+        "tisza": 30511,
+        "fidesz_kdnp": 23847,
+        "mi_hazank": 4696,
+        "dk": 548,
+        "mkkp": 272
+      }
+    },
+    {
+      "id": "oevk-11-01",
+      "countyCode": "11",
+      "county": "Jász-Nagykun-Szolnok",
+      "evk": "01",
+      "name": "Jász-Nagykun-Szolnok 01",
+      "electorate": 74779,
+      "listVotes": {
+        "tisza": 35137,
+        "fidesz_kdnp": 18934,
+        "mi_hazank": 4153,
+        "dk": 812,
+        "mkkp": 452
+      }
+    },
+    {
+      "id": "oevk-11-02",
+      "countyCode": "11",
+      "county": "Jász-Nagykun-Szolnok",
+      "evk": "02",
+      "name": "Jász-Nagykun-Szolnok 02",
+      "electorate": 69530,
+      "listVotes": {
+        "tisza": 26530,
+        "fidesz_kdnp": 21662,
+        "mi_hazank": 3374,
+        "dk": 414,
+        "mkkp": 302
+      }
+    },
+    {
+      "id": "oevk-11-03",
+      "countyCode": "11",
+      "county": "Jász-Nagykun-Szolnok",
+      "evk": "03",
+      "name": "Jász-Nagykun-Szolnok 03",
+      "electorate": 72187,
+      "listVotes": {
+        "tisza": 24314,
+        "fidesz_kdnp": 23947,
+        "mi_hazank": 3099,
+        "dk": 414,
+        "mkkp": 258
+      }
+    },
+    {
+      "id": "oevk-11-04",
+      "countyCode": "11",
+      "county": "Jász-Nagykun-Szolnok",
+      "evk": "04",
+      "name": "Jász-Nagykun-Szolnok 04",
+      "electorate": 71419,
+      "listVotes": {
+        "tisza": 28610,
+        "fidesz_kdnp": 19359,
+        "mi_hazank": 3839,
+        "dk": 511,
+        "mkkp": 326
+      }
+    },
+    {
+      "id": "oevk-12-01",
+      "countyCode": "12",
+      "county": "Komárom-Esztergom",
+      "evk": "01",
+      "name": "Komárom-Esztergom 01",
+      "electorate": 77401,
+      "listVotes": {
+        "tisza": 36824,
+        "fidesz_kdnp": 19882,
+        "mi_hazank": 3075,
+        "dk": 946,
+        "mkkp": 521
+      }
+    },
+    {
+      "id": "oevk-12-02",
+      "countyCode": "12",
+      "county": "Komárom-Esztergom",
+      "evk": "02",
+      "name": "Komárom-Esztergom 02",
+      "electorate": 80817,
+      "listVotes": {
+        "tisza": 36091,
+        "fidesz_kdnp": 22002,
+        "mi_hazank": 3995,
+        "dk": 703,
+        "mkkp": 486
+      }
+    },
+    {
+      "id": "oevk-12-03",
+      "countyCode": "12",
+      "county": "Komárom-Esztergom",
+      "evk": "03",
+      "name": "Komárom-Esztergom 03",
+      "electorate": 81088,
+      "listVotes": {
+        "tisza": 33373,
+        "fidesz_kdnp": 25029,
+        "mi_hazank": 4108,
+        "dk": 728,
+        "mkkp": 476
+      }
+    },
+    {
+      "id": "oevk-13-01",
+      "countyCode": "13",
+      "county": "Nógrád",
+      "evk": "01",
+      "name": "Nógrád 01",
+      "electorate": 71832,
+      "listVotes": {
+        "tisza": 27194,
+        "fidesz_kdnp": 21702,
+        "mi_hazank": 3496,
+        "dk": 650,
+        "mkkp": 279
+      }
+    },
+    {
+      "id": "oevk-13-02",
+      "countyCode": "13",
+      "county": "Nógrád",
+      "evk": "02",
+      "name": "Nógrád 02",
+      "electorate": 77051,
+      "listVotes": {
+        "tisza": 26373,
+        "fidesz_kdnp": 26014,
+        "mi_hazank": 4697,
+        "dk": 532,
+        "mkkp": 287
+      }
+    },
+    {
+      "id": "oevk-14-01",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "01",
+      "name": "Pest 01",
+      "electorate": 79671,
+      "listVotes": {
+        "tisza": 40106,
+        "fidesz_kdnp": 21061,
+        "mi_hazank": 3760,
+        "dk": 866,
+        "mkkp": 689
+      }
+    },
+    {
+      "id": "oevk-14-02",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "02",
+      "name": "Pest 02",
+      "electorate": 77871,
+      "listVotes": {
+        "tisza": 41804,
+        "fidesz_kdnp": 19539,
+        "mi_hazank": 3594,
+        "dk": 703,
+        "mkkp": 732
+      }
+    },
+    {
+      "id": "oevk-14-03",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "03",
+      "name": "Pest 03",
+      "electorate": 81963,
+      "listVotes": {
+        "tisza": 40049,
+        "fidesz_kdnp": 23197,
+        "mi_hazank": 4002,
+        "dk": 610,
+        "mkkp": 775
+      }
+    },
+    {
+      "id": "oevk-14-04",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "04",
+      "name": "Pest 04",
+      "electorate": 76341,
+      "listVotes": {
+        "tisza": 35408,
+        "fidesz_kdnp": 23139,
+        "mi_hazank": 4104,
+        "dk": 676,
+        "mkkp": 772
+      }
+    },
+    {
+      "id": "oevk-14-05",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "05",
+      "name": "Pest 05",
+      "electorate": 75965,
+      "listVotes": {
+        "tisza": 41346,
+        "fidesz_kdnp": 18743,
+        "mi_hazank": 3585,
+        "dk": 705,
+        "mkkp": 666
+      }
+    },
+    {
+      "id": "oevk-14-06",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "06",
+      "name": "Pest 06",
+      "electorate": 76890,
+      "listVotes": {
+        "tisza": 40117,
+        "fidesz_kdnp": 20556,
+        "mi_hazank": 4058,
+        "dk": 621,
+        "mkkp": 621
+      }
+    },
+    {
+      "id": "oevk-14-07",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "07",
+      "name": "Pest 07",
+      "electorate": 76365,
+      "listVotes": {
+        "tisza": 32691,
+        "fidesz_kdnp": 23289,
+        "mi_hazank": 4089,
+        "dk": 687,
+        "mkkp": 520
+      }
+    },
+    {
+      "id": "oevk-14-08",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "08",
+      "name": "Pest 08",
+      "electorate": 70426,
+      "listVotes": {
+        "tisza": 33910,
+        "fidesz_kdnp": 18666,
+        "mi_hazank": 3550,
+        "dk": 607,
+        "mkkp": 516
+      }
+    },
+    {
+      "id": "oevk-14-09",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "09",
+      "name": "Pest 09",
+      "electorate": 76078,
+      "listVotes": {
+        "tisza": 32706,
+        "fidesz_kdnp": 22473,
+        "mi_hazank": 4033,
+        "dk": 613,
+        "mkkp": 432
+      }
+    },
+    {
+      "id": "oevk-14-10",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "10",
+      "name": "Pest 10",
+      "electorate": 74474,
+      "listVotes": {
+        "tisza": 37903,
+        "fidesz_kdnp": 18151,
+        "mi_hazank": 3353,
+        "dk": 775,
+        "mkkp": 596
+      }
+    },
+    {
+      "id": "oevk-14-11",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "11",
+      "name": "Pest 11",
+      "electorate": 74824,
+      "listVotes": {
+        "tisza": 33838,
+        "fidesz_kdnp": 22738,
+        "mi_hazank": 4045,
+        "dk": 582,
+        "mkkp": 559
+      }
+    },
+    {
+      "id": "oevk-14-12",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "12",
+      "name": "Pest 12",
+      "electorate": 73911,
+      "listVotes": {
+        "tisza": 28090,
+        "fidesz_kdnp": 22613,
+        "mi_hazank": 4045,
+        "dk": 482,
+        "mkkp": 376
+      }
+    },
+    {
+      "id": "oevk-14-13",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "13",
+      "name": "Pest 13",
+      "electorate": 70090,
+      "listVotes": {
+        "tisza": 27417,
+        "fidesz_kdnp": 21739,
+        "mi_hazank": 4335,
+        "dk": 434,
+        "mkkp": 347
+      }
+    },
+    {
+      "id": "oevk-14-14",
+      "countyCode": "14",
+      "county": "Pest",
+      "evk": "14",
+      "name": "Pest 14",
+      "electorate": 73447,
+      "listVotes": {
+        "tisza": 28795,
+        "fidesz_kdnp": 22122,
+        "mi_hazank": 3889,
+        "dk": 509,
+        "mkkp": 334
+      }
+    },
+    {
+      "id": "oevk-15-01",
+      "countyCode": "15",
+      "county": "Somogy",
+      "evk": "01",
+      "name": "Somogy 01",
+      "electorate": 59107,
+      "listVotes": {
+        "tisza": 27009,
+        "fidesz_kdnp": 16120,
+        "mi_hazank": 2765,
+        "dk": 660,
+        "mkkp": 294
+      }
+    },
+    {
+      "id": "oevk-15-02",
+      "countyCode": "15",
+      "county": "Somogy",
+      "evk": "02",
+      "name": "Somogy 02",
+      "electorate": 57032,
+      "listVotes": {
+        "tisza": 20242,
+        "fidesz_kdnp": 18031,
+        "mi_hazank": 2146,
+        "dk": 439,
+        "mkkp": 212
+      }
+    },
+    {
+      "id": "oevk-15-03",
+      "countyCode": "15",
+      "county": "Somogy",
+      "evk": "03",
+      "name": "Somogy 03",
+      "electorate": 60981,
+      "listVotes": {
+        "tisza": 22538,
+        "fidesz_kdnp": 20698,
+        "mi_hazank": 2672,
+        "dk": 509,
+        "mkkp": 262
+      }
+    },
+    {
+      "id": "oevk-15-04",
+      "countyCode": "15",
+      "county": "Somogy",
+      "evk": "04",
+      "name": "Somogy 04",
+      "electorate": 63489,
+      "listVotes": {
+        "tisza": 25736,
+        "fidesz_kdnp": 20458,
+        "mi_hazank": 2932,
+        "dk": 672,
+        "mkkp": 379
+      }
+    },
+    {
+      "id": "oevk-16-01",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "01",
+      "name": "Szabolcs-Szatmár-Bereg 01",
+      "electorate": 71764,
+      "listVotes": {
+        "tisza": 36470,
+        "fidesz_kdnp": 17622,
+        "mi_hazank": 2844,
+        "dk": 723,
+        "mkkp": 352
+      }
+    },
+    {
+      "id": "oevk-16-02",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "02",
+      "name": "Szabolcs-Szatmár-Bereg 02",
+      "electorate": 70921,
+      "listVotes": {
+        "tisza": 27605,
+        "fidesz_kdnp": 20590,
+        "mi_hazank": 2762,
+        "dk": 445,
+        "mkkp": 293
+      }
+    },
+    {
+      "id": "oevk-16-03",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "03",
+      "name": "Szabolcs-Szatmár-Bereg 03",
+      "electorate": 75649,
+      "listVotes": {
+        "tisza": 28097,
+        "fidesz_kdnp": 23942,
+        "mi_hazank": 2681,
+        "dk": 429,
+        "mkkp": 201
+      }
+    },
+    {
+      "id": "oevk-16-04",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "04",
+      "name": "Szabolcs-Szatmár-Bereg 04",
+      "electorate": 70013,
+      "listVotes": {
+        "tisza": 20874,
+        "fidesz_kdnp": 25840,
+        "mi_hazank": 2109,
+        "dk": 310,
+        "mkkp": 142
+      }
+    },
+    {
+      "id": "oevk-16-05",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "05",
+      "name": "Szabolcs-Szatmár-Bereg 05",
+      "electorate": 70904,
+      "listVotes": {
+        "tisza": 21893,
+        "fidesz_kdnp": 25593,
+        "mi_hazank": 2376,
+        "dk": 356,
+        "mkkp": 165
+      }
+    },
+    {
+      "id": "oevk-16-06",
+      "countyCode": "16",
+      "county": "Szabolcs-Szatmár-Bereg",
+      "evk": "06",
+      "name": "Szabolcs-Szatmár-Bereg 06",
+      "electorate": 70408,
+      "listVotes": {
+        "tisza": 23945,
+        "fidesz_kdnp": 24759,
+        "mi_hazank": 2547,
+        "dk": 279,
+        "mkkp": 223
+      }
+    },
+    {
+      "id": "oevk-17-01",
+      "countyCode": "17",
+      "county": "Tolna",
+      "evk": "01",
+      "name": "Tolna 01",
+      "electorate": 57094,
+      "listVotes": {
+        "tisza": 22758,
+        "fidesz_kdnp": 17908,
+        "mi_hazank": 2845,
+        "dk": 472,
+        "mkkp": 261
+      }
+    },
+    {
+      "id": "oevk-17-02",
+      "countyCode": "17",
+      "county": "Tolna",
+      "evk": "02",
+      "name": "Tolna 02",
+      "electorate": 56292,
+      "listVotes": {
+        "tisza": 19960,
+        "fidesz_kdnp": 18641,
+        "mi_hazank": 2869,
+        "dk": 393,
+        "mkkp": 194
+      }
+    },
+    {
+      "id": "oevk-17-03",
+      "countyCode": "17",
+      "county": "Tolna",
+      "evk": "03",
+      "name": "Tolna 03",
+      "electorate": 56773,
+      "listVotes": {
+        "tisza": 20766,
+        "fidesz_kdnp": 19344,
+        "mi_hazank": 2713,
+        "dk": 406,
+        "mkkp": 269
+      }
+    },
+    {
+      "id": "oevk-18-01",
+      "countyCode": "18",
+      "county": "Vas",
+      "evk": "01",
+      "name": "Vas 01",
+      "electorate": 67196,
+      "listVotes": {
+        "tisza": 31379,
+        "fidesz_kdnp": 20953,
+        "mi_hazank": 2832,
+        "dk": 823,
+        "mkkp": 423
+      }
+    },
+    {
+      "id": "oevk-18-02",
+      "countyCode": "18",
+      "county": "Vas",
+      "evk": "02",
+      "name": "Vas 02",
+      "electorate": 66913,
+      "listVotes": {
+        "tisza": 26420,
+        "fidesz_kdnp": 24762,
+        "mi_hazank": 3472,
+        "dk": 561,
+        "mkkp": 378
+      }
+    },
+    {
+      "id": "oevk-18-03",
+      "countyCode": "18",
+      "county": "Vas",
+      "evk": "03",
+      "name": "Vas 03",
+      "electorate": 64940,
+      "listVotes": {
+        "tisza": 22982,
+        "fidesz_kdnp": 25830,
+        "mi_hazank": 3383,
+        "dk": 412,
+        "mkkp": 380
+      }
+    },
+    {
+      "id": "oevk-19-01",
+      "countyCode": "19",
+      "county": "Veszprém",
+      "evk": "01",
+      "name": "Veszprém 01",
+      "electorate": 68896,
+      "listVotes": {
+        "tisza": 33445,
+        "fidesz_kdnp": 18465,
+        "mi_hazank": 3480,
+        "dk": 654,
+        "mkkp": 536
+      }
+    },
+    {
+      "id": "oevk-19-02",
+      "countyCode": "19",
+      "county": "Veszprém",
+      "evk": "02",
+      "name": "Veszprém 02",
+      "electorate": 73585,
+      "listVotes": {
+        "tisza": 34018,
+        "fidesz_kdnp": 20742,
+        "mi_hazank": 3916,
+        "dk": 701,
+        "mkkp": 563
+      }
+    },
+    {
+      "id": "oevk-19-03",
+      "countyCode": "19",
+      "county": "Veszprém",
+      "evk": "03",
+      "name": "Veszprém 03",
+      "electorate": 65381,
+      "listVotes": {
+        "tisza": 27847,
+        "fidesz_kdnp": 20131,
+        "mi_hazank": 3198,
+        "dk": 688,
+        "mkkp": 413
+      }
+    },
+    {
+      "id": "oevk-19-04",
+      "countyCode": "19",
+      "county": "Veszprém",
+      "evk": "04",
+      "name": "Veszprém 04",
+      "electorate": 66523,
+      "listVotes": {
+        "tisza": 24978,
+        "fidesz_kdnp": 22843,
+        "mi_hazank": 3040,
+        "dk": 654,
+        "mkkp": 336
+      }
+    },
+    {
+      "id": "oevk-20-01",
+      "countyCode": "20",
+      "county": "Zala",
+      "evk": "01",
+      "name": "Zala 01",
+      "electorate": 72857,
+      "listVotes": {
+        "tisza": 31667,
+        "fidesz_kdnp": 23786,
+        "mi_hazank": 3683,
+        "dk": 670,
+        "mkkp": 490
+      }
+    },
+    {
+      "id": "oevk-20-02",
+      "countyCode": "20",
+      "county": "Zala",
+      "evk": "02",
+      "name": "Zala 02",
+      "electorate": 72849,
+      "listVotes": {
+        "tisza": 28032,
+        "fidesz_kdnp": 25288,
+        "mi_hazank": 3805,
+        "dk": 571,
+        "mkkp": 426
+      }
+    },
+    {
+      "id": "oevk-20-03",
+      "countyCode": "20",
+      "county": "Zala",
+      "evk": "03",
+      "name": "Zala 03",
+      "electorate": 69407,
+      "listVotes": {
+        "tisza": 29869,
+        "fidesz_kdnp": 20481,
+        "mi_hazank": 3095,
+        "dk": 733,
+        "mkkp": 300
+      }
+    }
+  ]
+}

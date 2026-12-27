@@ -266,6 +266,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   MALTA: 'Malta',
   'NEW ZEALAND': 'New Zealand',
   SWITZERLAND: 'Switzerland',
+  HUNGARY: 'Hungary',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -381,6 +382,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   'NEW ZEALAND': {
     district: { one: 'electorate', many: 'electorates', label: 'Electorates' },
     region: { one: 'region', many: 'regions', label: 'Regions' },
+  },
+  HUNGARY: {
+    district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
+    region: { one: 'county or Budapest', many: 'counties and Budapest', label: 'Counties & Budapest' },
   },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },

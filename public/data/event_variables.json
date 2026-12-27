@@ -303,13 +303,13 @@
         "Kingdom of Kruhlstutt",
         "Valkari States"
       ],
-       "historical_figure": [
-      "Filip Novak",
-      "Dominik Loncar",
-      "Revolutionary Wartime General",
-      "Eward Matek",
-      "Ljubo Sanjakorin"
-    ]
+      "historical_figure": [
+        "Filip Novak",
+        "Dominik Loncar",
+        "Revolutionary Wartime General",
+        "Eward Matek",
+        "Ljubo Sanjakorin"
+      ]
     },
     "IRELAND": {
       "newspaper": [
@@ -380,15 +380,15 @@
     "ESTONIA": {
       "newspaper": [
         "Postimees",
-        "\u00d5htuleht",
-        "Eesti P\u00e4evaleht",
-        "\u00c4rip\u00e4ev",
+        "Õhtuleht",
+        "Eesti Päevaleht",
+        "Äripäev",
         "ERR Uudised",
         "Delfi",
         "Maaleht",
-        "L\u00e4\u00e4ne Elu",
+        "Lääne Elu",
         "Virumaa Teataja",
-        "P\u00e4rnu Postimees"
+        "Pärnu Postimees"
       ],
       "company": [
         "Skype",
@@ -418,11 +418,11 @@
         "Harju County",
         "Tartu County",
         "Ida-Viru County",
-        "P\u00e4rnu County",
-        "L\u00e4\u00e4ne County",
+        "Pärnu County",
+        "Lääne County",
         "Saare County",
-        "J\u00f5geva County",
-        "V\u00f5ru County",
+        "Jõgeva County",
+        "Võru County",
         "Valga County",
         "Rapla County"
       ],
@@ -430,17 +430,17 @@
         "Tallinn",
         "Tartu",
         "Narva",
-        "P\u00e4rnu",
-        "Kohtla-J\u00e4rve",
+        "Pärnu",
+        "Kohtla-Järve",
         "Rakvere",
-        "J\u00f5hvi",
+        "Jõhvi",
         "Kuressaare",
-        "V\u00f5ru",
+        "Võru",
         "Haapsalu",
         "Viljandi",
         "Valga",
         "Paide",
-        "Sillam\u00e4e"
+        "Sillamäe"
       ],
       "foreign_country": [
         "Russia",
@@ -603,7 +603,7 @@
     },
     "GERMANY": {
       "newspaper": [
-        "S\u00fcddeutsche Zeitung",
+        "Süddeutsche Zeitung",
         "Frankfurter Allgemeine",
         "Die Zeit",
         "Der Spiegel",
@@ -629,7 +629,7 @@
       "region": [
         "Bavaria",
         "North Rhine-Westphalia",
-        "Baden-W\u00fcrttemberg",
+        "Baden-Württemberg",
         "Berlin",
         "Saxony",
         "the Ruhr Valley",
@@ -665,10 +665,10 @@
       "newspaper": [
         "Le Monde",
         "Le Figaro",
-        "Lib\u00e9ration",
+        "Libération",
         "Le Parisien",
-        "L'\u00c9quipe",
-        "Les \u00c9chos",
+        "L'Équipe",
+        "Les Échos",
         "L'Express",
         "Paris Match",
         "La Croix",
@@ -680,14 +680,14 @@
         "BNP Paribas",
         "Renault",
         "Airbus",
-        "L'Or\u00e9al",
+        "L'Oréal",
         "Carrefour",
         "EDF",
         "Orange",
         "Danone"
       ],
       "region": [
-        "\u00cele-de-France",
+        "Île-de-France",
         "Provence",
         "Brittany",
         "Normandy",
@@ -747,7 +747,7 @@
         "Innsbruck",
         "Klagenfurt",
         "Bregenz",
-        "Sankt P\u00f6lten",
+        "Sankt Pölten",
         "Wels",
         "Villach",
         "Dornbirn",
@@ -810,7 +810,7 @@
         "Saskatoon",
         "Regina",
         "Victoria",
-        "St. John\u2019s",
+        "St. John’s",
         "Moncton"
       ],
       "foreign_country": [
@@ -957,7 +957,7 @@
         "Nanjing",
         "Xiamen",
         "Qingdao",
-        "Xi\u2019an",
+        "Xi’an",
         "Harbin",
         "Dalian",
         "Kunming",
@@ -1195,14 +1195,14 @@
         "Folha de S.Paulo",
         "O Globo",
         "Estado de Minas",
-        "Valor Econ\u00f4mico",
+        "Valor Econômico",
         "Gazeta do Povo",
         "Correio Braziliense"
       ],
       "company": [
         "Petrobras",
         "Vale",
-        "Ita\u00fa Unibanco",
+        "Itaú Unibanco",
         "Ambev",
         "Bradesco",
         "JBS",
@@ -1220,8 +1220,8 @@
         "the Pantanal Wetlands"
       ],
       "city": [
-        "Bras\u00edlia",
-        "S\u00e3o Paulo",
+        "Brasília",
+        "São Paulo",
         "Rio de Janeiro",
         "Salvador",
         "Belo Horizonte",
@@ -1230,10 +1230,10 @@
         "Recife",
         "Porto Alegre",
         "Manaus",
-        "Bel\u00e9m",
-        "Florian\u00f3polis",
-        "Goi\u00e2nia",
-        "Vit\u00f3ria",
+        "Belém",
+        "Florianópolis",
+        "Goiânia",
+        "Vitória",
         "Santos",
         "Natal"
       ],
@@ -1312,18 +1312,18 @@
     },
     "SPAIN": {
       "newspaper": [
-        "El Pa\u00eds",
+        "El País",
         "El Mundo",
         "ABC",
         "La Vanguardia",
         "El Confidencial",
-        "La Raz\u00f3n",
+        "La Razón",
         "20 minutos"
       ],
       "company": [
         "Santander",
         "Inditex",
-        "Telef\u00f3nica",
+        "Telefónica",
         "Iberdrola",
         "BBVA",
         "Repsol",
@@ -1346,14 +1346,14 @@
         "Valencia",
         "Seville",
         "Zaragoza",
-        "M\u00e1laga",
+        "Málaga",
         "Murcia",
         "Palma",
         "Bilbao",
         "Vigo",
-        "A Coru\u00f1a",
+        "A Coruña",
         "Granada",
-        "C\u00e1diz",
+        "Cádiz",
         "Santander",
         "Alicante",
         "Las Palmas"
@@ -1370,10 +1370,10 @@
     },
     "ARGENTINA": {
       "newspaper": [
-        "La Naci\u00f3n",
-        "Clar\u00edn",
-        "P\u00e1gina/12",
-        "\u00c1mbito Financiero",
+        "La Nación",
+        "Clarín",
+        "Página/12",
+        "Ámbito Financiero",
         "Infobae",
         "Perfil"
       ],
@@ -1384,7 +1384,7 @@
         "Banca Galicia",
         "Arcor",
         "Globant",
-        "Pampa Energ\u00eda",
+        "Pampa Energía",
         "Despegar"
       ],
       "region": [
@@ -1398,16 +1398,16 @@
       ],
       "city": [
         "Buenos Aires",
-        "C\u00f3rdoba",
+        "Córdoba",
         "Rosario",
         "Mendoza",
         "La Plata",
-        "San Miguel de Tucum\u00e1n",
+        "San Miguel de Tucumán",
         "Mar del Plata",
         "Salta",
         "Santa Fe",
-        "Bah\u00eda Blanca",
-        "Neuqu\u00e9n",
+        "Bahía Blanca",
+        "Neuquén",
         "Comodoro Rivadavia",
         "Posadas",
         "Ushuaia"
@@ -1427,7 +1427,7 @@
       "newspaper": [
         "El Mercurio",
         "La Tercera",
-        "Las \u00daltimas Noticias",
+        "Las Últimas Noticias",
         "La Cuarta",
         "The Clinic"
       ],
@@ -1449,12 +1449,12 @@
       ],
       "city": [
         "Santiago",
-        "Valpara\u00edso",
-        "Concepci\u00f3n",
+        "Valparaíso",
+        "Concepción",
         "La Serena",
         "Antofagasta",
         "Temuco",
-        "Vi\u00f1a del Mar",
+        "Viña del Mar",
         "Iquique",
         "Puerto Montt",
         "Valdivia",
@@ -1477,17 +1477,17 @@
         "El Universal",
         "Reforma",
         "La Jornada",
-        "Exc\u00e9lsior",
+        "Excélsior",
         "Milenio",
         "El Economista"
       ],
       "company": [
         "Pemex",
-        "Am\u00e9rica M\u00f3vil",
+        "América Móvil",
         "Cemex",
         "Bimbo",
         "Femsa",
-        "Grupo M\u00e9xico",
+        "Grupo México",
         "Televisa"
       ],
       "region": [
@@ -1504,11 +1504,11 @@
         "Monterrey",
         "Puebla",
         "Tijuana",
-        "Le\u00f3n",
-        "Ciudad Ju\u00e1rez",
-        "M\u00e9rida",
+        "León",
+        "Ciudad Juárez",
+        "Mérida",
         "Veracruz",
-        "Quer\u00e9taro",
+        "Querétaro",
         "Chihuahua",
         "Oaxaca",
         "Tampico",
@@ -1556,7 +1556,7 @@
         "Antwerp",
         "Ghent",
         "Charleroi",
-        "Li\u00e8ge",
+        "Liège",
         "Bruges",
         "Namur",
         "Leuven",
@@ -1661,18 +1661,18 @@
       ],
       "city": [
         "Warsaw",
-        "Krak\u00f3w",
-        "\u0141\u00f3d\u017a",
-        "Wroc\u0142aw",
-        "Pozna\u0144",
-        "Gda\u0144sk",
+        "Kraków",
+        "Łódź",
+        "Wrocław",
+        "Poznań",
+        "Gdańsk",
         "Szczecin",
         "Bydgoszcz",
         "Gdynia",
         "Katowice",
         "Lublin",
-        "Rzesz\u00f3w",
-        "Bia\u0142ystok",
+        "Rzeszów",
+        "Białystok",
         "Olsztyn"
       ],
       "foreign_country": [
@@ -1691,7 +1691,7 @@
         "Aftonbladet",
         "Expressen",
         "Svenska Dagbladet",
-        "G\u00f6teborgs-Posten",
+        "Göteborgs-Posten",
         "Sydsvenskan"
       ],
       "company": [
@@ -1709,7 +1709,7 @@
         "Scania",
         "Lapland",
         "the Stockholm Archipelago",
-        "G\u00f6taland",
+        "Götaland",
         "Svealand",
         "Norrland",
         "Gotland"
@@ -1717,15 +1717,15 @@
       "city": [
         "Stockholm",
         "Gothenburg",
-        "Malm\u00f6",
+        "Malmö",
         "Uppsala",
-        "V\u00e4ster\u00e5s",
-        "\u00d6rebro",
-        "Link\u00f6ping",
+        "Västerås",
+        "Örebro",
+        "Linköping",
         "Lund",
         "Helsingborg",
-        "Ume\u00e5",
-        "Lule\u00e5",
+        "Umeå",
+        "Luleå",
         "Sundsvall",
         "Visby"
       ],
@@ -1744,7 +1744,7 @@
         "Aftenposten",
         "Verdens Gang",
         "Dagbladet",
-        "Dagens N\u00e6ringsliv",
+        "Dagens Næringsliv",
         "Klassekampen",
         "Bergens Tidende"
       ],
@@ -1760,14 +1760,14 @@
       "region": [
         "Oslo",
         "Vestland",
-        "Tr\u00f8ndelag",
+        "Trøndelag",
         "Rogaland",
         "Agder",
         "Nordland",
         "Troms",
-        "\u00d8stfold",
+        "Østfold",
         "Telemark",
-        "M\u00f8re og Romsdal",
+        "Møre og Romsdal",
         "Finnmark",
         "Buskerud"
       ],
@@ -1778,10 +1778,10 @@
         "Stavanger",
         "Drammen",
         "Fredrikstad",
-        "Troms\u00f8",
+        "Tromsø",
         "Kristiansand",
-        "Bod\u00f8",
-        "\u00c5lesund",
+        "Bodø",
+        "Ålesund",
         "Arendal",
         "Skien",
         "Sarpsborg",
@@ -1828,7 +1828,7 @@
         "Vantaa",
         "Oulu",
         "Turku",
-        "Jyv\u00e4skyl\u00e4",
+        "Jyväskylä",
         "Rovaniemi",
         "Vaasa",
         "Joensuu",
@@ -1879,12 +1879,12 @@
         "Esbjerg",
         "Randers",
         "Kolding",
-        "Helsing\u00f8r",
+        "Helsingør",
         "Roskilde",
         "Vejle",
         "Horsens",
         "Svendborg",
-        "R\u00f8nne"
+        "Rønne"
       ],
       "foreign_country": [
         "Germany",
@@ -1947,19 +1947,19 @@
     },
     "TURKEY": {
       "newspaper": [
-        "H\u00fcrriyet",
+        "Hürriyet",
         "Sabah",
-        "S\u00f6zc\u00fc",
+        "Sözcü",
         "Milliyet",
         "Cumhuriyet",
-        "Habert\u00fcrk"
+        "Habertürk"
       ],
       "company": [
-        "Ko\u00e7 Holding",
-        "Sabanc\u0131 Holding",
+        "Koç Holding",
+        "Sabancı Holding",
         "Turkish Airlines",
-        "Ere\u011fli Iron and Steel",
-        "T\u00fcpra\u015f",
+        "Ereğli Iron and Steel",
+        "Tüpraş",
         "Aselsan",
         "Garanti BBVA"
       ],
@@ -1983,9 +1983,9 @@
         "Trabzon",
         "Samsun",
         "Edirne",
-        "Eski\u015fehir",
+        "Eskişehir",
         "Mersin",
-        "Diyarbak\u0131r"
+        "Diyarbakır"
       ],
       "foreign_country": [
         "Greece",
@@ -2671,7 +2671,7 @@
       "newspaper": [
         "Borba",
         "Politika",
-        "Oslobo\u0111enje",
+        "Oslobođenje",
         "Vjesnik",
         "Delo"
       ],
@@ -2702,7 +2702,7 @@
         "Split",
         "Rijeka",
         "Novi Sad",
-        "Ni\u0161",
+        "Niš",
         "Mostar",
         "Maribor",
         "Pristina"
@@ -2942,10 +2942,10 @@
         "Coimbra",
         "Faro",
         "Aveiro",
-        "Set\u00fabal",
-        "\u00c9vora",
+        "Setúbal",
+        "Évora",
         "Leiria",
-        "Bragan\u00e7a",
+        "Bragança",
         "Funchal",
         "Viana do Castelo"
       ],
@@ -3049,20 +3049,20 @@
         "Prague",
         "Brno",
         "Ostrava",
-        "Plze\u0148",
+        "Plzeň",
         "Olomouc",
         "Liberec",
-        "\u010cesk\u00e9 Bud\u011bjovice",
-        "Hradec Kr\u00e1lov\u00e9",
+        "České Budějovice",
+        "Hradec Králové",
         "Pardubice",
-        "Zl\u00edn",
+        "Zlín",
         "Jihlava"
       ],
       "region": [
         "Bohemia",
         "Moravia",
         "Silesia",
-        "Vyso\u010dina",
+        "Vysočina",
         "Prague"
       ],
       "company": [
@@ -3084,11 +3084,11 @@
       "city": [
         "Montevideo",
         "Salto",
-        "Paysand\u00fa",
+        "Paysandú",
         "Maldonado",
         "Colonia",
         "Rivera",
-        "Tacuaremb\u00f3",
+        "Tacuarembó",
         "Mercedes",
         "Durazno",
         "Rocha",
@@ -3099,7 +3099,7 @@
         "Canelones",
         "Maldonado",
         "Salto",
-        "Paysand\u00fa"
+        "Paysandú"
       ],
       "company": [
         "ANCAP",
@@ -3307,6 +3307,77 @@
         "Pacific Island countries",
         "the European Union",
         "Japan"
+      ]
+    },
+    "HUNGARY": {
+      "newspaper": [
+        "Népszava",
+        "Magyar Nemzet",
+        "Telex",
+        "444",
+        "HVG",
+        "Index",
+        "Magyar Hang",
+        "Blikk",
+        "Világgazdaság",
+        "24.hu"
+      ],
+      "company": [
+        "MOL",
+        "OTP Bank",
+        "Richter Gedeon",
+        "MVM Group",
+        "Magyar Telekom",
+        "Rába",
+        "Zwack Unicum",
+        "Wizz Air",
+        "Pick Szeged",
+        "Herendi Porcelánmanufaktúra"
+      ],
+      "region": [
+        "Transdanubia",
+        "the Great Hungarian Plain",
+        "northern Hungary",
+        "western Hungary",
+        "southern Transdanubia",
+        "the Danube Bend",
+        "the Balaton region",
+        "Central Hungary"
+      ],
+      "city": [
+        "Budapest",
+        "Debrecen",
+        "Szeged",
+        "Miskolc",
+        "Pécs",
+        "Győr",
+        "Nyíregyháza",
+        "Kecskemét",
+        "Székesfehérvár",
+        "Szombathely",
+        "Szolnok",
+        "Tatabánya",
+        "Kaposvár",
+        "Veszprém",
+        "Békéscsaba",
+        "Eger",
+        "Sopron",
+        "Zalaegerszeg",
+        "Dunaújváros",
+        "Hódmezővásárhely"
+      ],
+      "foreign_country": [
+        "Germany",
+        "Austria",
+        "Ukraine",
+        "Russia",
+        "China",
+        "the United States",
+        "the European Union",
+        "Serbia",
+        "Slovakia",
+        "Romania",
+        "Croatia"
       ]
     }
   }

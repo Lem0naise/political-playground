@@ -56,6 +56,7 @@ export const COUNTRY_SEARCH_ALIASES: Readonly<Partial<Record<string, readonly st
   TAIWAN: ['Republic of China', 'ROC', 'Formosa', 'Taiwanese'],
   SINGAPORE: ['Republic of Singapore', 'Singapura', 'Singaporean'],
   'NEW ZEALAND': ['Aotearoa', 'NZ', 'Kiwi', 'New Zealander', 'New Zealanders'],
+  HUNGARY: ['Magyarország', 'Hungarian', 'Republic of Hungary', 'Magyar Köztársaság', 'Magyars'],
 };
 
 export function normalizeCountrySearch(text: string): string {
