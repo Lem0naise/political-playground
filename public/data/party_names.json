@@ -1407,6 +1407,39 @@
         "Environment"
       ],
       "legacy": []
+    },
+    "HUNGARY": {
+      "modifiers": [
+        "Civic",
+        "National",
+        "Christian",
+        "Social",
+        "Democratic",
+        "Hungarian",
+        "Green",
+        "People's",
+        "Sovereign"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Movement",
+        "Union",
+        "Front",
+        "Forum"
+      ],
+      "themes": [
+        "Freedom",
+        "Solidarity",
+        "Sovereignty",
+        "Heritage",
+        "Renewal"
+      ],
+      "legacy": [
+        "Alliance of Young Democrats",
+        "Hungarian Democratic Forum",
+        "Alliance of Free Democrats"
+      ]
     }
   }
 }

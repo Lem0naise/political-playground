@@ -3033,6 +3033,78 @@
         "the United States",
         "the European Union"
       ]
-    }
+    },
+      "HUNGARY": {
+        "newspaper": [
+          "Népszava",
+          "Magyar Nemzet",
+          "Telex",
+          "444",
+          "HVG",
+          "Index",
+          "Magyar Hang",
+          "Blikk",
+          "Világgazdaság",
+          "24.hu"
+        ],
+        "company": [
+          "MOL",
+          "OTP Bank",
+          "Richter Gedeon",
+          "MVM Group",
+          "Magyar Telekom",
+          "Rába",
+          "Zwack Unicum",
+          "Wizz Air",
+          "Pick Szeged",
+          "Herendi Porcelánmanufaktúra"
+        ],
+        "region": [
+          "Transdanubia",
+          "the Great Hungarian Plain",
+          "northern Hungary",
+          "western Hungary",
+          "southern Transdanubia",
+          "the Danube Bend",
+          "the Balaton region",
+          "Central Hungary"
+        ],
+        "city": [
+          "Budapest",
+          "Debrecen",
+          "Szeged",
+          "Miskolc",
+          "Pécs",
+          "Győr",
+          "Nyíregyháza",
+          "Kecskemét",
+          "Székesfehérvár",
+          "Szombathely",
+          "Szolnok",
+          "Tatabánya",
+          "Kaposvár",
+          "Veszprém",
+          "Békéscsaba",
+          "Eger",
+          "Sopron",
+          "Zalaegerszeg",
+          "Dunaújváros",
+          "Hódmezővásárhely"
+        ],
+        "foreign_country": [
+          "Germany",
+          "Austria",
+          "Ukraine",
+          "Russia",
+          "China",
+          "the United States",
+          "the European Union",
+          "Serbia",
+          "Slovakia",
+          "Romania",
+          "Croatia"
+        ]
+      }
+
   }
 }

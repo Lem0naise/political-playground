@@ -202,7 +202,7 @@ function buildTooltipContent(
         title: unit.name,
         sub: isProjected
           ? `${firstVoteWinner.short} ${localShare.toFixed(1)}% first vote · seat not covered by second votes`
-          : `${firstVoteWinner.short} ${localShare.toFixed(1)}% first vote · won Wahlkreis, no seat (second-vote entitlement exhausted)`,
+          : `${firstVoteWinner.short} ${localShare.toFixed(1)}% first vote · won the ${model.unitWords.district.one}, no seat (second-vote entitlement exhausted)`,
       };
     }
     if (model.mixedMember && winner) {
@@ -875,7 +875,7 @@ export default function AtlasMapStage({
       if (model.mixedMember) {
         const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
         setLiveMsg(winner
-          ? `${unit.name} selected. ${winner.party} ${effectiveTense === 'projected' ? 'leads' : 'won'} the Wahlkreis with ${localShare.toFixed(1)} percent of first votes${effectiveTense === 'projected' ? ' and would take the seat.' : ' and takes the seat.'}`
+          ? `${unit.name} selected. ${winner.party} ${effectiveTense === 'projected' ? 'leads' : 'won'} the ${model.unitWords.district.one} with ${localShare.toFixed(1)} percent of first votes${effectiveTense === 'projected' ? ' and would take the seat.' : ' and takes the seat.'}`
           : `${unit.name} selected. ${firstVoteWinner?.party ?? 'First-vote winner'} ${effectiveTense === 'projected' ? 'leads the first vote with' : 'won the first vote with'} ${localShare.toFixed(1)} percent, but no MP ${effectiveTense === 'projected' ? 'would be' : 'is'} seated here because the party's second-vote entitlement is exhausted.`);
       } else if (!model.isFptp && !model.nationalList) {
         const seats = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;

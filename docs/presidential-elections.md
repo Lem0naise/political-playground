@@ -1,6 +1,6 @@
 # Presidential elections
 
-A **Presidential election** is a standalone campaign type, separate from the parliamentary electoral systems (`national-pr`, `district-fptp`, `district-pr`, `district-block`, `parallel-mixed`, `mixed-member-pr`, `semi-linked-mixed`, `compensatory-pr`). **France, the United States, Poland, Brazil, Argentina, Indonesia, Turkey, Mexico, South Korea, Taiwan, Chile, Finland, Portugal and Czechia** offer it; the setup screen shows a compact **What are you electing?** choice with *Parliamentary election* and *Presidential election* and short summaries, while the full country-specific rules and explainers live on the dedicated `/methodology` page.
+A **Presidential election** is a standalone campaign type, separate from the parliamentary electoral systems (`national-pr`, `district-fptp`, `district-pr`, `district-block`, `parallel-mixed`, `mixed-member-pr`, `semi-linked-mixed`, `compensatory-pr`). **France, the United States, Poland, Brazil, Argentina, Indonesia, Turkey, Mexico, South Korea, Taiwan, Chile, Finland, Portugal and Czechia** offer it; **Hungary** does not, because its President is elected by the National Assembly rather than by direct popular vote. The setup screen shows a compact **What are you electing?** choice with *Parliamentary election* and *Presidential election* and short summaries, while the full country-specific rules and explainers live on the dedicated `/methodology` page.
 
 ## Candidate withdrawals and results highlights
 

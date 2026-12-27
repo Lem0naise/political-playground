@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Hungary as a playable country with 199-seat National Assembly elections: 106 official 2026 NVI single-member constituencies (OEVK) across 19 counties and Budapest plus 93 national-list seats, 5% threshold and 100-seat majority, mapped to six Hungarian voter blocs from official 12 April 2026 OEVK electorates and domestic party-list results. The setup roster includes Fidesz, Tisza Party, DK, MSZP, Jobbik, Momentum, LMP, Mi Hazánk and KDNP with current leaders, colours and platforms, plus Hungarian name pools, event-variable banks, places, party-name lexicon and search aliases. The game uses the existing `mixed-member-pr` engine as a documented fixed-chamber approximation; Hungary’s separate 93-seat D’Hondt list allocation, surplus/winner-compensation votes, joint-list 10%/15% thresholds, minority lists and independents are not modelled. No standalone presidential election is offered (the President is elected by the National Assembly). Updated officeholders: President András Baka (since 19 August 2026) and Prime Minister Péter Magyar (since 9 May 2026).',
+      'Added the Hungary map builder, `scripts/data/hungary-2026-election.json` reference data, `docs/maps/hungary.md`, the deterministic `verify-hungary-districts.mjs` verifier wired into `npm run verify:districts`, and updated country/map documentation and counts.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

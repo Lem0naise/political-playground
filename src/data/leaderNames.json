@@ -322,5 +322,13 @@
       "Schembri",
       "Buttigieg"
     ]
+  },
+  "hungarian_m": {
+    "firstNames": ["Bence", "Dávid", "Gábor", "Gergely", "István", "János", "László", "Márton", "Miklós", "Péter", "Tamás", "Zoltán", "Balázs", "Csaba", "Ferenc", "Ádám", "Norbert", "Róbert", "Szabolcs", "Viktor"],
+    "lastNames": ["Nagy", "Kovács", "Tóth", "Szabó", "Horváth", "Varga", "Kiss", "Molnár", "Németh", "Farkas", "Balogh", "Papp", "Takács", "Juhász", "Lakatos", "Mészáros", "Oláh", "Simon", "Rácz", "Fekete"]
+  },
+  "hungarian_f": {
+    "firstNames": ["Ágnes", "Anna", "Anikó", "Boglárka", "Dóra", "Erzsébet", "Éva", "Judit", "Katalin", "Krisztina", "Mária", "Márta", "Nikolett", "Orsolya", "Petra", "Réka", "Szilvia", "Tímea", "Zsófia", "Zsuzsanna"],
+    "lastNames": ["Nagy", "Kovács", "Tóth", "Szabó", "Horváth", "Varga", "Kiss", "Molnár", "Németh", "Farkas", "Balogh", "Papp", "Takács", "Juhász", "Lakatos", "Mészáros", "Oláh", "Simon", "Rácz", "Fekete"]
   }
 }

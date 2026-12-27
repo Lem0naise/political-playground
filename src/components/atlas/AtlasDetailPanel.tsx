@@ -41,6 +41,7 @@ export function DistrictDetailBody({
   tense?: AtlasDetailTense;
 }) {
   const { partyMap, isFptp, mixedMember } = model;
+  const districtWord = model.unitWords.district.one;
   const isProjected = tense === 'projected';
   const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
   const firstVoteWinner = unit.firstVoteWinnerId ? partyMap.get(unit.firstVoteWinnerId) : undefined;
@@ -243,12 +244,12 @@ export function DistrictDetailBody({
             <i className="atlas-dc-dot" style={{ backgroundColor: (winner ?? firstVoteWinner).colour }} aria-hidden="true" />
             {winner ? (
               isProjected
-                ? `${winner.party} leads the first vote and would take this Wahlkreis seat.`
-                : `${winner.party} wins this Wahlkreis and takes the seat.`
+                ? `${winner.party} leads the first vote and would take this ${districtWord} seat.`
+                : `${winner.party} wins this ${districtWord} and takes the seat.`
             ) : (
               isProjected
-                ? `${firstVoteWinner.party} leads the first vote, but the Wahlkreis would have no seated MP: the party's second-vote entitlement is already used.`
-                : `${firstVoteWinner.party} wins the first vote in this Wahlkreis, but no MP is seated: the party's second-vote entitlement is already used.`
+                ? `${firstVoteWinner.party} leads the first vote, but this ${districtWord} would have no seated MP: the party's second-vote entitlement is already used.`
+                : `${firstVoteWinner.party} wins the first vote in this ${districtWord}, but no MP is seated: the party's second-vote entitlement is already used.`
             )}
             {(winner ?? firstVoteWinner).isPlayer && (
               <>

@@ -414,5 +414,14 @@
         "labour_working_class"
       ]
     }
+  ],
+  "HUNGARY": [
+    {"id": "budapest", "city": "Budapest", "region": "Central Hungary", "tags": ["housing", "industry"], "blocs": ["tisza_centrists", "urban_liberals"]},
+    {"id": "debrecen", "city": "Debrecen", "region": "the Great Hungarian Plain", "tags": ["industry", "housing"], "blocs": ["fidesz_heartland", "tisza_centrists"]},
+    {"id": "miskolc", "city": "Miskolc", "region": "northern Hungary", "tags": ["industry", "housing"], "blocs": ["fidesz_heartland", "rural_working_class"]},
+    {"id": "pecs", "city": "Pécs", "region": "southern Transdanubia", "tags": ["housing"], "blocs": ["tisza_centrists", "fidesz_heartland"]},
+    {"id": "gyor", "city": "Győr", "region": "western Hungary", "tags": ["industry", "housing"], "blocs": ["fidesz_heartland", "tisza_centrists"]},
+    {"id": "szeged", "city": "Szeged", "region": "the Great Hungarian Plain", "tags": ["border", "housing"], "blocs": ["tisza_centrists", "urban_liberals"]},
+    {"id": "eger", "city": "Eger", "region": "northern Hungary", "tags": ["housing"], "blocs": ["fidesz_heartland", "rural_working_class"]}
   ]
 }

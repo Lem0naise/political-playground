@@ -268,7 +268,7 @@ function AtlasTabsContent({
     } else if (model.mixedMember) {
       const region = unit.region ? ` · ${unit.region}` : '';
       meta = winner
-        ? `${winner.short} won Wahlkreis · ${leaderShare.toFixed(1)}% first vote${region}`
+        ? `${winner.short} won the ${model.unitWords.district.one} · ${leaderShare.toFixed(1)}% first vote${region}`
         : firstVoteWinner
           ? `${firstVoteWinner.short} won first vote · no seat (entitlement exhausted)${region}`
           : 'No first-vote result';
@@ -684,7 +684,9 @@ function AtlasTabsContent({
           <InitiallyOpenDetails className="atlas-disclosure atlas-region-allocation" initialOpen>
             <summary>
               {model.mixedMember
-                ? 'Direct and list seats by Land'
+                ? model.config.mixedMember?.regionalLists === false
+                  ? 'Direct and list seats'
+                  : `Direct and list seats by ${model.unitWords.region.label}`
                 : model.isCompensatoryPr
                   ? 'Regional and national list seat allocation'
                   : model.nationalList
@@ -700,10 +702,18 @@ function AtlasTabsContent({
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
                 <table className="atlas-res-table atlas-res-table-detail">
-                  <caption className="atlas-sr-only">Direct and list seats by Land</caption>
+                  <caption className="atlas-sr-only">
+                    {model.config.mixedMember?.regionalLists === false
+                      ? 'Direct and list seats'
+                      : `Direct and list seats by ${model.unitWords.region.label}`}
+                  </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Land</th>
+                      <th scope="col">
+                        {model.config.mixedMember?.regionalLists === false
+                          ? 'List group'
+                          : model.unitWords.region.label}
+                      </th>
                       <th scope="col" className="num">Direct</th>
                       <th scope="col" className="num">List</th>
                       <th scope="col" className="num">Total</th>
