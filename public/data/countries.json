@@ -4102,7 +4102,7 @@
       "rel_sec": 50
     },
     "scale": 10000,
-    "hos": "Yoon Suk Yeol",
+    "hos": "Lee Jae-myung",
     "headOfGovernmentTitle": "President",
     "blocs": [
       {
@@ -4202,7 +4202,8 @@
       }
     ],
     "leaderNameWeights": {
-      "korean": 1
+      "korean_m": 0.5,
+      "korean_f": 0.5
     }
   },
   "INDONESIA": {

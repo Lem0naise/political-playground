@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Deterministic verification for the SOUTH KOREA National Assembly map,
-// 300-seat semi-linked mixed-member system (254 FPTP + 46 PR list), and saves.
+// Deterministic verification for the SOUTH KOREA country data, National Assembly
+// map, 300-seat semi-linked mixed-member system (254 FPTP + 46 PR list), saves
+// and 17-region presidential mode.
 // Run directly: node scripts/verify-south-korea-districts.mjs
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,6 +24,126 @@ if (!fs.existsSync(prReferenceFile)) fail('scripts/data/south-korea-2024-pr.json
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const prReference = JSON.parse(fs.readFileSync(prReferenceFile, 'utf8'));
+
+// ---- Country data depth (checked 27 Dec 2026) -----------------------------
+function readJsonFile(relativePath) {
+  const filePath = path.join(root, relativePath);
+  if (!fs.existsSync(filePath)) fail(`${relativePath} is missing`);
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+function checkData(condition, message) {
+  if (!condition) fail(`country data: ${message}`);
+}
+
+const countries = readJsonFile('public/data/countries.json');
+const parties = readJsonFile('public/data/parties.json');
+const eventVariables = readJsonFile('public/data/event_variables.json');
+const places = readJsonFile('src/data/places.json');
+const leaderNames = readJsonFile('src/data/leaderNames.json');
+const southKorea = countries['SOUTH KOREA'];
+checkData(southKorea, 'SOUTH KOREA is missing from countries.json');
+checkData(southKorea.hos === 'Lee Jae-myung', 'head of state should be President Lee Jae-myung (in office since 4 June 2025)');
+checkData(southKorea.headOfGovernmentTitle === 'President', 'head of government title should remain President');
+checkData(JSON.stringify(southKorea.leaderNameWeights) === JSON.stringify({ korean_m: 0.5, korean_f: 0.5 }),
+  'leaderNameWeights should use the gendered korean_m/korean_f pools at 0.5/0.5');
+const koreanPoolIds = ['korean_m', 'korean_f'];
+for (const poolId of koreanPoolIds) {
+  const pool = leaderNames[poolId];
+  checkData(pool && Array.isArray(pool.firstNames) && pool.firstNames.length >= 10
+    && Array.isArray(pool.lastNames) && pool.lastNames.length >= 10 && pool.order === 'family-first',
+    `leaderNames.json ${poolId} should have at least 10 first/last names and family-first order`);
+  checkData(new Set(pool.firstNames.map(name => name.toLowerCase())).size === pool.firstNames.length
+    && new Set(pool.lastNames.map(name => name.toLowerCase())).size === pool.lastNames.length,
+    `leaderNames.json ${poolId} should not repeat names`);
+}
+const koreanMaleNames = new Set(leaderNames.korean_m.firstNames.map(name => name.toLowerCase()));
+checkData(!leaderNames.korean_f.firstNames.some(name => koreanMaleNames.has(name.toLowerCase())),
+  'korean_m and korean_f first-name pools should be disjoint');
+checkData(leaderNames.korean && leaderNames.korean.order === 'family-first',
+  'legacy korean pool should remain available for existing countries such as North Korea');
+
+const EXPECTED_ROSTER = [
+  ['Kim Min-seok', 'Democratic Party of Korea', '#2563eb'],
+  ['Jang Dong-hyeok', 'People Power Party', '#dc2626'],
+  ['Shin Jang-sik', 'Rebuilding Korea Party', '#0ea5e9'],
+  ['Lee Ki-in', 'Reform Party', '#f97316'],
+  ['Kim Jong-hoon', 'Progressive Party', '#9333ea'],
+  ['Yang Gyeong-gyu', 'Justice Party', '#eab308'],
+  ['Oh Jun-ho', 'Basic Income Party', '#2dd4bf'],
+  ['Song Chi-yong', 'Social Democratic Party', '#16a34a'],
+];
+const AXES = ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec'];
+const koreaRoster = parties['SOUTH KOREA'];
+checkData(Array.isArray(koreaRoster) && koreaRoster.length === EXPECTED_ROSTER.length,
+  `expected ${EXPECTED_ROSTER.length} playable South Korea parties, found ${koreaRoster?.length}`);
+for (const [index, [leader, partyName, colour]] of EXPECTED_ROSTER.entries()) {
+  const party = koreaRoster[index];
+  checkData(party?.id === index && party?.name === leader && party?.party === partyName && party?.colour === colour,
+    `roster entry ${index} should be ${leader} / ${partyName} / ${colour}`);
+  checkData(/^#[0-9a-f]{6}$/i.test(party?.colour ?? ''), `${partyName} colour should be a 6-digit hex value`);
+  for (const axis of AXES) {
+    checkData(Number.isFinite(party?.[axis]) && party[axis] >= -100 && party[axis] <= 100,
+      `${partyName} ${axis} should be a number in -100..100`);
+  }
+}
+checkData(new Set(koreaRoster.map(party => party.party)).size === koreaRoster.length, 'party names should be unique');
+checkData(new Set(koreaRoster.map(party => party.name)).size === koreaRoster.length, 'leader names should be unique');
+checkData(new Set(koreaRoster.map(party => party.colour.toLowerCase())).size === koreaRoster.length,
+  'party colours should be visually distinct');
+const partyByParty = Object.fromEntries(koreaRoster.map(party => [party.party, party]));
+checkData(partyByParty['People Power Party'].prog_cons > 0 && partyByParty['People Power Party'].soc_cap > 0
+  && partyByParty['People Power Party'].pac_mil > 50, 'People Power Party platform should be conservative, pro-market and security-focused');
+checkData(partyByParty['Democratic Party of Korea'].prog_cons < 0 && partyByParty['Democratic Party of Korea'].soc_cap < 0
+  && partyByParty['Democratic Party of Korea'].nat_glob > 0, 'Democratic Party platform should be centre-left and internationalist');
+checkData(partyByParty['Rebuilding Korea Party'].prog_cons < partyByParty['Democratic Party of Korea'].prog_cons
+  && partyByParty['Rebuilding Korea Party'].soc_cap < partyByParty['Democratic Party of Korea'].soc_cap,
+  'Rebuilding Korea Party should sit to the left of the Democratic Party');
+checkData(partyByParty['Progressive Party'].soc_cap < -60 && partyByParty['Progressive Party'].env_eco < -50
+  && partyByParty['Progressive Party'].pac_mil < -30, 'Progressive Party platform should be left-wing, ecological and anti-militarist');
+checkData(partyByParty['Reform Party'].soc_cap > 60 && partyByParty['Reform Party'].auth_ana > 50,
+  'Reform Party platform should be market-liberal and anti-statist');
+checkData(partyByParty['Basic Income Party'].prog_cons < -60 && partyByParty['Basic Income Party'].soc_cap < 0,
+  'Basic Income Party platform should be socially liberal and redistribution-focused');
+
+const koreaBank = eventVariables.countrySpecific?.['SOUTH KOREA'];
+checkData(koreaBank && typeof koreaBank === 'object', 'event_variables.json is missing the SOUTH KOREA bank');
+const EXPECTED_BANK_MINIMUMS = {
+  newspaper: 8, company: 12, organisation: 8, region: 8, city: 16, foreign_country: 8,
+};
+for (const [key, minimum] of Object.entries(EXPECTED_BANK_MINIMUMS)) {
+  const list = koreaBank?.[key];
+  checkData(Array.isArray(list) && list.length >= minimum,
+    `event_variables SOUTH KOREA ${key} should have at least ${minimum} entries`);
+  checkData(list.every(entry => typeof entry === 'string' && entry.trim() === entry && entry.length > 0 && !/[{}]/.test(entry)),
+    `event_variables SOUTH KOREA ${key} entries should be clean non-empty strings`);
+  checkData(new Set(list.map(entry => entry.normalize('NFC').toLowerCase())).size === list.length,
+    `event_variables SOUTH KOREA ${key} should not repeat entries`);
+}
+for (const organisation of ['National Assembly', 'Bank of Korea', 'Constitutional Court', 'National Election Commission']) {
+  checkData(koreaBank.organisation.includes(organisation),
+    `event_variables SOUTH KOREA organisation bank should include ${organisation}`);
+}
+
+const koreaPlaces = places['SOUTH KOREA'];
+const EXPECTED_PLACE_IDS = ['incheon', 'busan', 'mokpo', 'seoul', 'daegu', 'gwangju', 'sejong'];
+checkData(Array.isArray(koreaPlaces) && koreaPlaces.length >= 5 && koreaPlaces.length <= 7,
+  'places.json SOUTH KOREA should have 5–7 curated places');
+checkData(koreaPlaces.length === 7 && EXPECTED_PLACE_IDS.every(id => koreaPlaces.some(place => place.id === id)),
+  'places.json SOUTH KOREA should list the seven curated cities');
+checkData(new Set(koreaPlaces.map(place => place.id)).size === koreaPlaces.length
+  && new Set(koreaPlaces.map(place => place.city)).size === koreaPlaces.length,
+  'places.json SOUTH KOREA ids and cities should be unique');
+const koreaBlocIds = new Set(southKorea.blocs.map(bloc => bloc.id));
+for (const place of koreaPlaces) {
+  checkData(koreaBank.city.includes(place.city), `place ${place.id} city should appear in the city bank`);
+  checkData(koreaBank.region.includes(place.region), `place ${place.id} region should appear in the region bank`);
+  checkData(Array.isArray(place.tags) && place.tags.length > 0
+    && place.tags.every(tag => ['port', 'housing', 'industry', 'border'].includes(tag)),
+    `place ${place.id} should have curated place tags`);
+  checkData(Array.isArray(place.blocs) && place.blocs.length > 0 && place.blocs.every(bloc => koreaBlocIds.has(bloc)),
+    `place ${place.id} should map to known South Korea voter blocs`);
+}
 
 const harness = `
 import fs from 'node:fs';
@@ -706,6 +827,7 @@ try {
     `--alias:@=${path.join(root, 'src')}`,
   ], { cwd: root, stdio: 'pipe' });
   execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
+  console.log('  Country data: President Lee Jae-myung, 8-party roster, 7 bloc-tagged places, enriched event variables and korean_m/korean_f name pools passed.');
 } catch (error) {
   if (error?.status) process.exitCode = error.status;
   else {

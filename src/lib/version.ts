@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked South Korea country data depth: President updated to Lee Jae-myung (in office since 4 June 2025); the default roster expands from two to eight parties (Democratic Party of Korea, People Power Party, Rebuilding Korea Party, Reform Party, Progressive Party, Justice Party, Basic Income Party and Social Democratic Party) with leaders checked on 27 December 2026, coherent seven-axis platforms and distinct colours.',
+      'Expanded South Korea places from three to seven curated city records with region, place-tag and voter-bloc links, enriched the event-variable bank with 10 newspapers, 14 companies, 10 public organisations, 10 regions, 18 cities and 10 foreign countries/entities, and added `korean_m`/`korean_f` family-first leader-name pools (0.5/0.5 weights).',
+      'Extended the South Korea verifier to check the refreshed country data, roster, name pools, event variables and places; the 254-constituency map, semi-linked mixed mode, 17-region presidential projection and all existing map/seat checks are unchanged. Updated South Korea documentation, map index, district/presidential docs and README.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
