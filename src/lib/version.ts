@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Austria as a standalone two-round presidential campaign (B-VG Art. 60; BPräsWG 1971: >50% of all valid votes in round one, otherwise a second ballot between the top two; six-year term with at most one immediate re-election). Party leaders stand as candidates; independent candidacies, the 6,000-signature nomination rule, running mates, age-35 eligibility and term-limit enforcement are documented as not modelled.',
+      'Added a 9-Bundesländer presidential map for Austria from geoBoundaries AUT ADM1 (Federal Office for Metrology and Survey administrative state boundaries, CC BY-SA 2.0), with official 2024 National Council registered-voter weights (6,346,059), curated 5-bloc profiles derived from 2024 state party votes (2022 presidential results kept as a geography check), and state/states projection, results-map, highlights and 9-step Declaration Night reveal units. No Austrian parliamentary district mode is offered.',
+      'Added Austria presidential copy on the setup card, country explainer, candidate explainer and /methodology, plus a deterministic verifier (scripts/verify-austria-presidential.mjs, wired into verify:presidential) covering law/copy, map geometry/units/weights/blocs, projection anchoring/variation, reveal, withdrawals, continuation and save round-trips. Updated presidential and map documentation, map credits and the Austria map provenance page.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

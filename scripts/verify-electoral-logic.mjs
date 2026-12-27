@@ -480,13 +480,15 @@ assert(supportsPresidentialCampaign('CHILE'), 'Chile should support presidential
 assert(supportsPresidentialCampaign('FINLAND'), 'Finland should support presidential campaigns');
 assert(supportsPresidentialCampaign('PORTUGAL'), 'Portugal should support presidential campaigns');
 assert(supportsPresidentialCampaign('CZECHIA'), 'Czechia should support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 14 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Argentina, Indonesia, Mexico, South Korea, Taiwan, Chile, Finland, Portugal and Czechia');
+assert(supportsPresidentialCampaign('AUSTRIA'), 'Austria should support presidential campaigns');
+assert(PRESIDENTIAL_COUNTRIES.length === 15 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'AUSTRIA'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include France, USA, Brazil, Turkey, Poland, Argentina, Indonesia, Mexico, South Korea, Taiwan, Chile, Finland, Portugal, Czechia and Austria');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use the Electoral College system');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'France should still use the two-round system');
 assert(presidentialSystemForCountry('TURKEY') === 'two-round', 'Turkey should use the two-round system');
 assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should use the two-round system');
 assert(presidentialSystemForCountry('CZECHIA') === 'two-round', 'Czechia should use the two-round system');
+assert(presidentialSystemForCountry('AUSTRIA') === 'two-round', 'Austria should use the two-round system');
 assert(presidentialSystemForCountry('ARGENTINA') === 'two-round', 'Argentina should use the two-round system');
 assert(presidentialSystemForCountry('INDONESIA') === 'two-round', 'Indonesia should use the two-round system');
 assert(presidentialSystemForCountry('FINLAND') === 'two-round', 'Finland should use the two-round system');

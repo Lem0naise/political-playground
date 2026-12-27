@@ -1,6 +1,6 @@
 {
   "name": "political-playground",
-  "version": "7.3.0",
+  "version": "7.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "validate:data": "node scripts/validate-data.mjs",
     "verify:districts": "node scripts/verify-uk-districts.mjs --runs 1 && node scripts/verify-france-districts.mjs --runs 1 && node scripts/verify-netherlands-districts.mjs && node scripts/verify-usa-districts.mjs && node scripts/verify-germany-districts.mjs && node scripts/verify-spain-districts.mjs && node scripts/verify-italy-districts.mjs && node scripts/verify-japan-districts.mjs && node scripts/verify-poland-districts.mjs && node scripts/verify-israel-districts.mjs && node scripts/verify-singapore-districts.mjs && node scripts/verify-india-districts.mjs && node scripts/verify-brazil-districts.mjs && node scripts/verify-canada-districts.mjs && node scripts/verify-indonesia-districts.mjs && node scripts/verify-mexico-districts.mjs && node scripts/verify-south-korea-districts.mjs && node scripts/verify-south-africa-districts.mjs && node scripts/verify-turkey-districts.mjs && node scripts/verify-taiwan-districts.mjs && node scripts/verify-finland-districts.mjs && node scripts/verify-portugal-districts.mjs && node scripts/verify-czechia-districts.mjs && node scripts/verify-argentina-districts.mjs && node scripts/verify-greece-districts.mjs && node scripts/verify-sweden-districts.mjs && node scripts/verify-norway-districts.mjs && node scripts/verify-malta-districts.mjs",
     "verify:logic": "node scripts/verify-electoral-logic.mjs",
-    "verify:presidential": "node scripts/verify-presidential.mjs && node scripts/verify-chile-presidential.mjs",
+    "verify:presidential": "node scripts/verify-presidential.mjs && node scripts/verify-chile-presidential.mjs && node scripts/verify-austria-presidential.mjs",
     "verify": "npm run verify:districts && npm run verify:logic && npm run verify:presidential"
   },
   "dependencies": {

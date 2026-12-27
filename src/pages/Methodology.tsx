@@ -71,8 +71,11 @@ export default function Methodology() {
           <h2 className="site-display text-lg">Presidential races</h2>
           <p className="site-muted mt-2">
             Presidential elections use two-round national votes, the US Electoral College or a
-            single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            single-round plurality. Each party&rsquo;s leader stands as its candidate. Where a country
+            has a map, the campaign also projects the race onto its states, provinces or regions for
+            the map and Declaration Night; those units are an analytical layer, not an electoral
+            college. In two-round systems, low-polling candidates are a quarter as likely to face
+            withdrawal pressure or stand down before the first round.
           </p>
         </div>
       </section>

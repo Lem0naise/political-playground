@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "checkedDate": "2026-12-27",
+  "blocs": [
+    "sovereigntist_blue_collar",
+    "urban_progressive_liberals",
+    "catholic_conservative_farmers",
+    "secular_socialist_workers",
+    "neutrality_loyalists"
+  ],
+  "sources": {
+    "nationalCouncil2024": {
+      "electionDate": "2024-09-29",
+      "resultPage": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024/start.html",
+      "resultWorkbook": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024/files/endgueltiges_ergebnis_beschluss_bundeswahlbehoerde_16102024.xlsx",
+      "finalDeclaration": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024",
+      "stateSeatAllocation": "BGBl. II Nr. 180/2023 (https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2023_II_180/BGBLA_2023_II_180.pdfsig)",
+      "license": "Official public data of the Austrian Federal Ministry of the Interior (BMI) / Bundeswahlbehörde"
+    },
+    "presidential2022": {
+      "electionDate": "2022-10-09",
+      "resultPage": "https://www.bmi.gv.at/412/Bundespraesidentenwahlen/Bundespraesidentenwahl_2022",
+      "finalDeclaration": "https://www.ots.at/presseaussendung/OTS_20221017_OTS0132/bundespraesidentenwahl-2022-endgueltiges-ergebnis",
+      "license": "Official public data of the Austrian Federal Ministry of the Interior (BMI) / Bundeswahlbehörde"
+    },
+    "geometry": {
+      "source": "geoBoundaries AUT ADM1 (Federal Office for Metrology and Survey, Austria; boundaryYear 2017)",
+      "metadata": "https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM1/",
+      "download": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/AUT/ADM1/geoBoundaries-AUT-ADM1_simplified.geojson",
+      "license": "Creative Commons Attribution-ShareAlike 2.0"
+    }
+  },
+  "parties": [
+    {
+      "id": "ÖVP",
+      "name": "Austrian People’s Party"
+    },
+    {
+      "id": "SPÖ",
+      "name": "Social Democratic Party of Austria"
+    },
+    {
+      "id": "FPÖ",
+      "name": "Freedom Party of Austria"
+    },
+    {
+      "id": "GRÜNE",
+      "name": "The Greens – The Green Alternative"
+    },
+    {
+      "id": "NEOS",
+      "name": "NEOS – The New Austria and Liberal Forum"
+    },
+    {
+      "id": "BIER",
+      "name": "The Beer Party"
+    },
+    {
+      "id": "MFG",
+      "name": "MFG – Austria People – Freedom – Fundamental Rights"
+    },
+    {
+      "id": "BGE",
+      "name": "Die Gelben"
+    },
+    {
+      "id": "LMP",
+      "name": "Madeleine Petrovic List"
+    },
+    {
+      "id": "GAZA",
+      "name": "List GAZA – Voices Against Genocide"
+    },
+    {
+      "id": "KPÖ",
+      "name": "Communist Party of Austria – KPÖ Plus"
+    },
+    {
+      "id": "KEINE",
+      "name": "None of Them"
+    }
+  ],
+  "nationalCouncil2024": {
+    "national": {
+      "registeredVoters": 6346059,
+      "validVotes": 4882888,
+      "partyVotes": {
+        "ÖVP": 1282734,
+        "SPÖ": 1032233,
+        "FPÖ": 1408512,
+        "GRÜNE": 402109,
+        "NEOS": 446379,
+        "BIER": 98395,
+        "MFG": 19785,
+        "BGE": 156,
+        "LMP": 28488,
+        "GAZA": 19376,
+        "KPÖ": 116891,
+        "KEINE": 27830
+      }
+    },
+    "states": [
+      {
+        "id": "burgenland",
+        "name": "Burgenland",
+        "officialCode": "G10000",
+        "registeredVoters": 233738,
+        "validVotes": 190099,
+        "nationalCouncilStateSeats": 7,
+        "partyVotes": {
+          "ÖVP": 54287,
+          "SPÖ": 51374,
+          "FPÖ": 54718,
+          "GRÜNE": 8926,
+          "NEOS": 12300,
+          "BIER": 3817,
+          "MFG": 0,
+          "BGE": 156,
+          "LMP": 858,
+          "GAZA": 344,
+          "KPÖ": 2425,
+          "KEINE": 894
+        }
+      },
+      {
+        "id": "kaernten",
+        "name": "Kärnten",
+        "officialCode": "G20000",
+        "registeredVoters": 432330,
+        "validVotes": 328828,
+        "nationalCouncilStateSeats": 12,
+        "partyVotes": {
+          "ÖVP": 68404,
+          "SPÖ": 76034,
+          "FPÖ": 126219,
+          "GRÜNE": 15511,
+          "NEOS": 25785,
+          "BIER": 7293,
+          "MFG": 0,
+          "BGE": 0,
+          "LMP": 1845,
+          "GAZA": 0,
+          "KPÖ": 5438,
+          "KEINE": 2299
+        }
+      },
+      {
+        "id": "niederoesterreich",
+        "name": "Niederösterreich",
+        "officialCode": "G30000",
+        "registeredVoters": 1296084,
+        "validVotes": 1050964,
+        "nationalCouncilStateSeats": 37,
+        "partyVotes": {
+          "ÖVP": 314587,
+          "SPÖ": 212564,
+          "FPÖ": 306506,
+          "GRÜNE": 69912,
+          "NEOS": 89256,
+          "BIER": 21711,
+          "MFG": 3743,
+          "BGE": 0,
+          "LMP": 6619,
+          "GAZA": 3227,
+          "KPÖ": 16738,
+          "KEINE": 6101
+        }
+      },
+      {
+        "id": "oberoesterreich",
+        "name": "Oberösterreich",
+        "officialCode": "G40000",
+        "registeredVoters": 1097771,
+        "validVotes": 868253,
+        "nationalCouncilStateSeats": 32,
+        "partyVotes": {
+          "ÖVP": 228759,
+          "SPÖ": 176003,
+          "FPÖ": 264515,
+          "GRÜNE": 71700,
+          "NEOS": 72630,
+          "BIER": 16467,
+          "MFG": 7283,
+          "BGE": 0,
+          "LMP": 5041,
+          "GAZA": 2322,
+          "KPÖ": 17534,
+          "KEINE": 5999
+        }
+      },
+      {
+        "id": "salzburg",
+        "name": "Salzburg",
+        "officialCode": "G50000",
+        "registeredVoters": 391220,
+        "validVotes": 303439,
+        "nationalCouncilStateSeats": 11,
+        "partyVotes": {
+          "ÖVP": 95736,
+          "SPÖ": 50955,
+          "FPÖ": 83981,
+          "GRÜNE": 25883,
+          "NEOS": 27376,
+          "BIER": 4635,
+          "MFG": 1279,
+          "BGE": 0,
+          "LMP": 1585,
+          "GAZA": 0,
+          "KPÖ": 10081,
+          "KEINE": 1928
+        }
+      },
+      {
+        "id": "steiermark",
+        "name": "Steiermark",
+        "officialCode": "G60000",
+        "registeredVoters": 951115,
+        "validVotes": 740246,
+        "nationalCouncilStateSeats": 27,
+        "partyVotes": {
+          "ÖVP": 199697,
+          "SPÖ": 137646,
+          "FPÖ": 238267,
+          "GRÜNE": 55994,
+          "NEOS": 60429,
+          "BIER": 13932,
+          "MFG": 2750,
+          "BGE": 0,
+          "LMP": 3746,
+          "GAZA": 1128,
+          "KPÖ": 22764,
+          "KEINE": 3893
+        }
+      },
+      {
+        "id": "tirol",
+        "name": "Tirol",
+        "officialCode": "G70000",
+        "registeredVoters": 539833,
+        "validVotes": 398754,
+        "nationalCouncilStateSeats": 16,
+        "partyVotes": {
+          "ÖVP": 123612,
+          "SPÖ": 61270,
+          "FPÖ": 114510,
+          "GRÜNE": 32414,
+          "NEOS": 42284,
+          "BIER": 8798,
+          "MFG": 1995,
+          "BGE": 0,
+          "LMP": 2173,
+          "GAZA": 1534,
+          "KPÖ": 8094,
+          "KEINE": 2070
+        }
+      },
+      {
+        "id": "vorarlberg",
+        "name": "Vorarlberg",
+        "officialCode": "G80000",
+        "registeredVoters": 276039,
+        "validVotes": 197268,
+        "nationalCouncilStateSeats": 8,
+        "partyVotes": {
+          "ÖVP": 57435,
+          "SPÖ": 25828,
+          "FPÖ": 53508,
+          "GRÜNE": 22415,
+          "NEOS": 24931,
+          "BIER": 4692,
+          "MFG": 1110,
+          "BGE": 0,
+          "LMP": 1474,
+          "GAZA": 1768,
+          "KPÖ": 2972,
+          "KEINE": 1135
+        }
+      },
+      {
+        "id": "wien",
+        "name": "Wien",
+        "officialCode": "G90000",
+        "registeredVoters": 1127929,
+        "validVotes": 805037,
+        "nationalCouncilStateSeats": 33,
+        "partyVotes": {
+          "ÖVP": 140217,
+          "SPÖ": 240559,
+          "FPÖ": 166288,
+          "GRÜNE": 99354,
+          "NEOS": 91388,
+          "BIER": 17050,
+          "MFG": 1625,
+          "BGE": 0,
+          "LMP": 5147,
+          "GAZA": 9053,
+          "KPÖ": 30845,
+          "KEINE": 3511
+        }
+      }
+    ]
+  },
+  "presidential2022": {
+    "candidates": [
+      {
+        "id": "brunner",
+        "name": "Dr. Michael Brunner"
+      },
+      {
+        "id": "grosz",
+        "name": "Gerald Grosz"
+      },
+      {
+        "id": "rosenkranz",
+        "name": "Dr. Walter Rosenkranz"
+      },
+      {
+        "id": "staudinger",
+        "name": "Heinrich Staudinger"
+      },
+      {
+        "id": "van_der_bellen",
+        "name": "Dr. Alexander Van der Bellen"
+      },
+      {
+        "id": "wallentin",
+        "name": "Dr. Tassilo Wallentin"
+      },
+      {
+        "id": "wlazny",
+        "name": "Dr. Dominik Wlazny"
+      }
+    ],
+    "national": {
+      "registeredVoters": 6363336,
+      "validVotes": 4056729,
+      "candidateVotes": {
+        "brunner": 85465,
+        "grosz": 225942,
+        "rosenkranz": 717097,
+        "staudinger": 64411,
+        "van_der_bellen": 2299590,
+        "wallentin": 327214,
+        "wlazny": 337010
+      }
+    },
+    "states": [
+      {
+        "id": "burgenland",
+        "name": "Burgenland",
+        "validVotes": 159110,
+        "candidateVotes": {
+          "brunner": 2716,
+          "grosz": 9999,
+          "rosenkranz": 27395,
+          "staudinger": 1586,
+          "van_der_bellen": 84279,
+          "wallentin": 18419,
+          "wlazny": 14716
+        }
+      },
+      {
+        "id": "kaernten",
+        "name": "Kärnten",
+        "validVotes": 271847,
+        "candidateVotes": {
+          "brunner": 5683,
+          "grosz": 20986,
+          "rosenkranz": 64851,
+          "staudinger": 4015,
+          "van_der_bellen": 127191,
+          "wallentin": 26793,
+          "wlazny": 22328
+        }
+      },
+      {
+        "id": "niederoesterreich",
+        "name": "Niederösterreich",
+        "validVotes": 914101,
+        "candidateVotes": {
+          "brunner": 19693,
+          "grosz": 52787,
+          "rosenkranz": 169769,
+          "staudinger": 18388,
+          "van_der_bellen": 494206,
+          "wallentin": 80202,
+          "wlazny": 79056
+        }
+      },
+      {
+        "id": "oberoesterreich",
+        "name": "Oberösterreich",
+        "validVotes": 731530,
+        "candidateVotes": {
+          "brunner": 17730,
+          "grosz": 38307,
+          "rosenkranz": 148552,
+          "staudinger": 14689,
+          "van_der_bellen": 404829,
+          "wallentin": 54422,
+          "wlazny": 53001
+        }
+      },
+      {
+        "id": "salzburg",
+        "name": "Salzburg",
+        "validVotes": 254102,
+        "candidateVotes": {
+          "brunner": 5060,
+          "grosz": 11111,
+          "rosenkranz": 42855,
+          "staudinger": 4209,
+          "van_der_bellen": 152200,
+          "wallentin": 22222,
+          "wlazny": 16445
+        }
+      },
+      {
+        "id": "steiermark",
+        "name": "Steiermark",
+        "validVotes": 602620,
+        "candidateVotes": {
+          "brunner": 12884,
+          "grosz": 44464,
+          "rosenkranz": 117772,
+          "staudinger": 8341,
+          "van_der_bellen": 319228,
+          "wallentin": 54343,
+          "wlazny": 45588
+        }
+      },
+      {
+        "id": "tirol",
+        "name": "Tirol",
+        "validVotes": 301613,
+        "candidateVotes": {
+          "brunner": 5745,
+          "grosz": 14824,
+          "rosenkranz": 50824,
+          "staudinger": 3894,
+          "van_der_bellen": 185037,
+          "wallentin": 20060,
+          "wlazny": 21229
+        }
+      },
+      {
+        "id": "vorarlberg",
+        "name": "Vorarlberg",
+        "validVotes": 152561,
+        "candidateVotes": {
+          "brunner": 4699,
+          "grosz": 7747,
+          "rosenkranz": 25201,
+          "staudinger": 2421,
+          "van_der_bellen": 94776,
+          "wallentin": 4706,
+          "wlazny": 13011
+        }
+      },
+      {
+        "id": "wien",
+        "name": "Wien",
+        "validVotes": 669245,
+        "candidateVotes": {
+          "brunner": 11255,
+          "grosz": 25717,
+          "rosenkranz": 69878,
+          "staudinger": 6868,
+          "van_der_bellen": 437844,
+          "wallentin": 46047,
+          "wlazny": 71636
+        }
+      }
+    ]
+  }
+}

@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'AUSTRIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  AUSTRIA: 'two-round',
 };
 
 /**
@@ -281,6 +282,7 @@ export function presidentialCampaignSummary(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Single-round national vote · most votes wins';
   }
+  if (country === 'AUSTRIA') return 'Two-round national vote · 6-year term';
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -316,6 +318,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
   }
+  if (country === 'AUSTRIA') {
+    return 'Each party’s leader stands in a direct two-round vote for a six-year term. A candidate who wins more than 50% of all valid votes is elected in round one; otherwise the top two contest a second ballot, with the nine states shown only as a projection.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -349,6 +354,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'All voters across Czechia choose one candidate in a single nationwide electoral district. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round 14 days after the first. The 14 regions on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'AUSTRIA') {
+    return 'All voters across Austria choose one candidate for Federal President by equal, direct, personal, free and secret suffrage. A candidate who wins more than 50% of all valid votes in round one is elected for a six-year term; otherwise the top two candidates contest a second ballot on the fourth Sunday after the first ballot (or the fifth Sunday if the first ballot is not held on a Sunday), and the candidate with the most valid votes wins. A president may be re-elected only once for the immediately following term, limiting a person to two consecutive six-year terms. The nine Bundesländer (states) on the map — Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Steiermark, Tirol, Vorarlberg and Wien — are the presidential Landeswahlkreise used for reporting and regional projections; they do not elect the president. Each party’s leader stands as its presidential candidate; Austria’s 6,000-signature nomination requirement, independent candidacies, the age-35 eligibility rule, running mates and term-limit enforcement are not modelled. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'ARGENTINA') {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -384,6 +392,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'AUSTRIA') {
+    return 'Each party’s leader stands as its presidential candidate in Austria’s direct two-round national vote. A candidate who wins more than 50% of all valid votes becomes Federal President; otherwise the top two advance to a second ballot. There is no running mate, and independent candidacies, the 6,000-signature nomination requirement, the age-35 eligibility rule and term-limit enforcement are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1062,7 +1073,7 @@ function buildRunoffTransfers(
  * Resolve a presidential election at the final first-round poll.
  *
  * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
- * Indonesia, Chile, Finland and Czechia) use this path: a candidate who meets
+ * Indonesia, Chile, Finland, Czechia and Austria) use this path: a candidate who meets
  * the first-round win rule wins outright, otherwise the top two advance and the
  * runoff is simulated from the actual electorate's preferences between them.
  * The default rule is more than 50%; a country config can supply
