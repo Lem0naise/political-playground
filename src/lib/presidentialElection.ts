@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  NIGERIA: 'plurality-spread',
 };
 
 /**
@@ -72,6 +73,8 @@ export interface PresidentialSpreadInfo {
   totalRegions: number;
   unitOne: string;
   unitMany: string;
+  /** Scope phrase used in condition copy, e.g. "state and FCT units". */
+  scopeText: string;
   /** Full first-round condition, e.g. "more than 50% ... and at least 20% ...". */
   conditionText: string;
   /** Compact form for setup summaries. */
@@ -86,6 +89,89 @@ function formatPresidentialPercent(value: number): string {
 function formatPresidentialNumber(value: number): string {
   if (!Number.isFinite(value)) return '0';
   return `${Number.isInteger(value) ? value : Number(value.toFixed(2))}`;
+}
+
+const SPREAD_STATE_MAJORITY_EPSILON = 1e-9;
+
+/**
+ * Count presidential units in which a candidate has a strict majority of the
+ * votes cast (more than half, not merely a plurality). Used by Nigeria's
+ * section 134(3)(b) rule selecting the second-election challenger among the
+ * remaining candidates with "a majority of votes in the highest number of
+ * States". Units with invalid/missing shares do not count.
+ */
+export function presidentialStateMajorityCount(
+  regions: Pick<PresidentialRegionBreakdown, 'leaders' | 'shares'> | undefined,
+  candidateId: number,
+): number {
+  if (!regions) return 0;
+  const keys = new Set([...Object.keys(regions.leaders ?? {}), ...Object.keys(regions.shares ?? {})]);
+  let count = 0;
+  for (const key of keys) {
+    const share = regions.shares?.[key]?.[String(candidateId)];
+    if (typeof share === 'number' && Number.isFinite(share) && share > 50 + SPREAD_STATE_MAJORITY_EPSILON) count += 1;
+  }
+  return count;
+}
+
+export interface PresidentialSecondElectionSelection {
+  firstId: number;
+  secondId: number;
+  firstStateMajorities: number;
+  secondStateMajorities: number;
+}
+
+/**
+ * Choose the two candidates for Nigeria's second election under section
+ * 134(3): (a) the candidate with the highest number of votes cast in the first
+ * election; and (b) among the remaining candidates, the one with a majority of
+ * votes in the highest number of states, breaking a tie on state majorities by
+ * highest total votes at the first election. The game's final deterministic
+ * fallback is the lower candidate ID (documented simplification; INEC
+ * Regulation 70 would order a fresh election for an exact vote tie).
+ */
+export function selectPresidentialSecondElectionCandidates(
+  results: readonly Pick<PresidentialResultRow, 'candidateId' | 'percentage' | 'votes'>[],
+  regions: Pick<PresidentialRegionBreakdown, 'leaders' | 'shares'> | undefined,
+): PresidentialSecondElectionSelection | undefined {
+  if (results.length < 2) return undefined;
+  const byVotes = (a: Pick<PresidentialResultRow, 'candidateId' | 'percentage' | 'votes'>, b: typeof a) =>
+    b.votes - a.votes
+    || (Number.isFinite(b.percentage) && Number.isFinite(a.percentage) ? b.percentage - a.percentage : 0)
+    || a.candidateId - b.candidateId;
+  const sorted = [...results].sort(byVotes);
+  const first = sorted[0];
+  if (results.length === 2) {
+    const second = sorted[1];
+    return {
+      firstId: first.candidateId,
+      secondId: second.candidateId,
+      firstStateMajorities: presidentialStateMajorityCount(regions, first.candidateId),
+      secondStateMajorities: presidentialStateMajorityCount(regions, second.candidateId),
+    };
+  }
+  const remaining = sorted.slice(1).map(row => ({
+    row,
+    stateMajorities: presidentialStateMajorityCount(regions, row.candidateId),
+  })).sort((a, b) =>
+    b.stateMajorities - a.stateMajorities
+    || byVotes(a.row, b.row));
+  const challenger = remaining[0]?.row;
+  if (!challenger) return undefined;
+  return {
+    firstId: first.candidateId,
+    secondId: challenger.candidateId,
+    firstStateMajorities: presidentialStateMajorityCount(regions, first.candidateId),
+    secondStateMajorities: remaining[0].stateMajorities,
+  };
+}
+
+/** Strict majority of votes cast among the supplied first-election results. */
+function hasMajorityOfVotesCast(candidateId: number, results: readonly Pick<PresidentialResultRow, 'candidateId' | 'votes'>[]): boolean {
+  const total = results.reduce((sum, row) => sum + (Number.isFinite(row.votes) && row.votes > 0 ? row.votes : 0), 0);
+  if (total <= 0) return false;
+  const votes = results.find(row => row.candidateId === candidateId)?.votes ?? 0;
+  return votes * 2 > total;
 }
 
 export interface PresidentialFirstRoundInfo {
@@ -195,15 +281,30 @@ export function presidentialSpreadInfo(config: CountryDistricts | undefined): Pr
   const labels = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
   const totalRegions = presidentialUnitCount(config);
   const threshold = formatPresidentialPercent(rule.thresholdPercent);
+  const highestNationalVotes = rule.nationalRule === 'highest';
+  const scopeUnits = rule.scopeLabel?.trim() || labels.many;
   const scope = totalRegions > 0
-    ? `${rule.minRegions} of ${totalRegions} ${labels.many}${rule.minRegions * 2 > totalRegions ? ' (more than half)' : ''}`
-    : `${rule.minRegions} ${labels.many}`;
+    ? `${rule.minRegions} of ${totalRegions} ${scopeUnits}${rule.minRegions * 2 > totalRegions ? ' (more than half)' : ''}`
+    : `${rule.minRegions} ${scopeUnits}`;
+  if (highestNationalVotes) {
+    return {
+      thresholdPercent: rule.thresholdPercent,
+      minRegions: rule.minRegions,
+      totalRegions,
+      unitOne: labels.one,
+      unitMany: labels.many,
+      scopeText: scopeUnits,
+      conditionText: `the highest number of votes cast nationally (a majority of votes cast if there are only two candidates) and at least ${threshold} of the votes cast in at least ${scope}`,
+      shortText: `highest votes + ≥${threshold} in ${rule.minRegions} of ${totalRegions || '?'} ${labels.many}`,
+    };
+  }
   return {
     thresholdPercent: rule.thresholdPercent,
     minRegions: rule.minRegions,
     totalRegions,
     unitOne: labels.one,
     unitMany: labels.many,
+    scopeText: scopeUnits,
     conditionText: `more than ${MAJORITY_THRESHOLD}% of the national vote and at least ${threshold} in at least ${scope}`,
     shortText: `>${MAJORITY_THRESHOLD}% national and ≥${threshold} in ${rule.minRegions}+ ${labels.many}`,
   };
@@ -281,6 +382,13 @@ export function presidentialCampaignSummary(country: string): string {
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Single-round national vote · most votes wins';
   }
+  if (presidentialSystemForCountry(country) === 'plurality-spread') {
+    const spread = presidentialSpreadInfoForCountry(country);
+    if (spread) {
+      return `Qualified plurality · ${spread.thresholdPercent}% in ${spread.minRegions} of ${spread.totalRegions} state/FCT units`;
+    }
+    return 'Qualified plurality · highest votes + state spread';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -292,10 +400,12 @@ export function presidentialSystemLabel(systemOrCountry: string): string {
   const system = systemOrCountry === 'two-round'
     || systemOrCountry === 'electoral-college'
     || systemOrCountry === 'plurality'
+    || systemOrCountry === 'plurality-spread'
     ? systemOrCountry
     : presidentialSystemForCountry(systemOrCountry);
   if (system === 'electoral-college') return 'Electoral College';
   if (system === 'plurality') return 'Single-round national vote · plurality';
+  if (system === 'plurality-spread') return 'Qualified plurality · 25% spread';
   return 'Two-round national vote';
 }
 
@@ -306,6 +416,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
+  }
+  if (country === 'NIGERIA') {
+    return 'Each party’s leader stands in a single nationwide presidential election. A candidate wins the first election with the highest number of votes cast (a majority if there are exactly two candidates) and at least 25% of the votes cast in at least 25 of the 37 state/FCT units (the 36 states plus the Federal Capital Territory); otherwise a second election is held between the leading candidate and the rival with a majority in the most states, and a third election by simple majority if needed.';
   }
   if (country === 'CHILE') {
     return 'Each party’s leader stands in a direct two-round vote. A candidate who wins more than 50% of valid votes becomes president in round one; otherwise the top two contest a runoff and the candidate with the most votes wins.';
@@ -334,6 +447,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
+  }
+  if (country === 'NIGERIA') {
+    return 'All voters across Nigeria choose one candidate under section 134 of the 1999 Constitution (as amended). A candidate is elected in the first election only with the highest number of votes cast nationally (a majority when there are exactly two candidates) and at least 25% of the votes cast in at least two-thirds of the 36 states and the Federal Capital Territory, counted as 25 of 37 state-equivalent units following the Supreme Court’s 2023 decision and INEC guidance. If no candidate meets both tests, a second election is held within 21 days between the national vote leader and the remaining candidate with a majority of votes in the highest number of states (ties on state majorities go to the candidate with more national votes); the second election again requires a majority of votes cast and the 25% spread. If neither candidate qualifies, a third election between the same two candidates is held within 21 days and a simple majority of votes cast decides the presidency. The 36 states and FCT on the map show local projections only and are not an electoral college. Each party’s leader stands as its presidential candidate; a vice-presidential running mate, party primaries and INEC nomination or eligibility rules are not modelled. Parliamentary seats are not used in this campaign; the next election is scheduled for 16 January 2027.';
   }
   if (country === 'CHILE') {
     return 'All voters across Chile choose one candidate in a direct national vote. A candidate who wins more than 50% of valid votes in round one becomes president; blank and null ballots count as not cast. If no candidate clears that bar, the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. Chile’s 16 regions are reporting units, not an electoral college, and no regional map is used in this campaign. Each party’s leader stands as its presidential candidate; a running mate, primaries, nomination patronage and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
@@ -369,6 +485,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
+  }
+  if (country === 'NIGERIA') {
+    return 'Each party’s leader stands as its presidential candidate. To win the first election, a candidate needs the highest number of votes cast nationally (a majority when there are exactly two candidates) and at least 25% of the votes cast in at least 25 of the 37 state/FCT units (the 36 states plus the Federal Capital Territory); otherwise the leading candidate and the rival with a majority in the most states contest a second election, where a majority plus the 25% spread is required, followed by a third election decided by simple majority if needed. A Vice-President running mate, primaries and nomination rules are not modelled.';
   }
   if (country === 'CHILE') {
     return 'Each party’s leader stands as its presidential candidate in Chile’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. No running mate, primary, nomination patronage, eligibility test or term-limit enforcement is modelled.';
@@ -916,7 +1035,7 @@ export interface FinalizePresidentialInput {
 }
 
 function roundResult(
-  round: 1 | 2,
+  round: 1 | 2 | 3,
   results: PollResult[],
   blocStats: BlocStatistics[] | undefined,
   country: string,
@@ -1059,6 +1178,143 @@ function buildRunoffTransfers(
 }
 
 /**
+ * Resolve Nigeria's section 134 presidential election (1999 Constitution, as
+ * amended). First election: the candidate with the highest number of votes
+ * cast must also have at least one-quarter of the votes cast in at least
+ * two-thirds of the 36 states and the FCT (counted as 25 of 37 units). With
+ * only two candidates the national condition is a strict majority of votes
+ * cast (section 134(1)). If nobody qualifies, section 134(3)–(4) holds a
+ * second election within 21 days between the vote leader and the remaining
+ * candidate with a majority of votes in the highest number of states (ties
+ * broken by total votes), requiring a majority of votes cast and the same
+ * 25% spread. If neither qualifies, section 134(5) holds a third election
+ * within 21 days between the same two candidates, decided by a simple majority
+ * of votes cast. The game simulates the second and third elections from the
+ * actual electorate's preferences between the two candidates, with no
+ * separate campaign weeks in between.
+ */
+function finalizePluralitySpreadElection(
+  input: FinalizePresidentialInput,
+  districtConfig: CountryDistricts | undefined,
+): PresidentialElectionState | undefined {
+  const { country, results, votingData, countryData, candidates, pollNumber } = input;
+  const firstRound = roundResult(1, results, input.blocStats, country, districtConfig);
+  const firstRows = firstRound.snapshot.results;
+  if (!firstRows.length) return undefined;
+  const sortedByVotes = [...firstRows].sort((a, b) =>
+    b.votes - a.votes
+    || (Number.isFinite(b.percentage) && Number.isFinite(a.percentage) ? b.percentage - a.percentage : 0)
+    || a.candidateId - b.candidateId);
+  const leader = sortedByVotes[0];
+  if (!leader) return undefined;
+  if (sortedByVotes.length < 2) {
+    return {
+      system: 'plurality-spread',
+      firstRound: firstRound.snapshot,
+      winnerId: leader.candidateId,
+      runoff: false,
+    };
+  }
+
+  const spreadRule = districtConfig?.presidentialSpread;
+  const firstSpreadMet = !spreadRule
+    || presidentialSpreadStatus(firstRound.snapshot.regions, leader.candidateId, spreadRule).met;
+  // More than two candidates: the national test is the highest number of
+  // votes cast (section 134(2)). Exactly two candidates: a majority of votes
+  // cast is required (section 134(1)).
+  const firstNationalMet = sortedByVotes.length > 2 || hasMajorityOfVotesCast(leader.candidateId, firstRows);
+  if (firstNationalMet && firstSpreadMet) {
+    return {
+      system: 'plurality-spread',
+      firstRound: firstRound.snapshot,
+      winnerId: leader.candidateId,
+      runoff: false,
+    };
+  }
+
+  const selection = selectPresidentialSecondElectionCandidates(firstRows, firstRound.snapshot.regions);
+  if (!selection) return undefined;
+  const pair = [selection.firstId, selection.secondId].map(candidateId => {
+    const live = candidates.find(candidate => candidate.id === candidateId);
+    return live ? cloneCandidate(live) : undefined;
+  });
+  const firstFinalist = pair[0];
+  const secondFinalist = pair[1];
+  if (!firstFinalist || !secondFinalist) return undefined;
+  const finalistPairs = [firstFinalist, secondFinalist] as [Candidate, Candidate];
+
+  const firstRoundChoices = getEngineState().lastChoices
+    ? [...getEngineState().lastChoices!]
+    : undefined;
+  const secondPoll = conductPoll(
+    votingData.map(row => [...row]),
+    finalistPairs.map(candidate => cloneCandidate(candidate)),
+    pollNumber + 1,
+    countryData,
+    true,
+    input.approvalVote,
+    input.approvalTurnout,
+    undefined,
+    undefined,
+    { recordChoices: true },
+  );
+  const secondTransfers = buildRunoffTransfers(firstRoundChoices, secondPoll.voterChoices);
+  const secondRound = roundResult(2, secondPoll.results, secondPoll.blocStats, country, districtConfig);
+  if (secondTransfers) secondRound.snapshot.transfers = secondTransfers;
+
+  const secondWinner = secondRound.snapshot.results.find(row => {
+    const majority = hasMajorityOfVotesCast(row.candidateId, secondRound.snapshot.results);
+    const spread = !spreadRule
+      || presidentialSpreadStatus(secondRound.snapshot.regions, row.candidateId, spreadRule).met;
+    return majority && spread;
+  });
+  const finalistIds: [number, number] = [firstFinalist.id, secondFinalist.id];
+  if (secondWinner) {
+    return {
+      system: 'plurality-spread',
+      firstRound: firstRound.snapshot,
+      secondRound: secondRound.snapshot,
+      winnerId: secondWinner.candidateId,
+      finalistIds,
+      runoff: true,
+    };
+  }
+
+  // Section 134(5): another election between the same two candidates within
+  // 21 days; a simple majority of votes cast decides the presidency.
+  const thirdPoll = conductPoll(
+    votingData.map(row => [...row]),
+    finalistPairs.map(candidate => cloneCandidate(candidate)),
+    pollNumber + 2,
+    countryData,
+    true,
+    input.approvalVote,
+    input.approvalTurnout,
+    undefined,
+    undefined,
+    { recordChoices: true },
+  );
+  const thirdRound = roundResult(3, thirdPoll.results, thirdPoll.blocStats, country, districtConfig);
+  const thirdRows = thirdRound.snapshot.results;
+  const majorityWinner = thirdRows.find(row => hasMajorityOfVotesCast(row.candidateId, thirdRows));
+  const fallbackWinner = [...thirdRows].sort((a, b) =>
+    b.votes - a.votes
+    || (Number.isFinite(b.percentage) && Number.isFinite(a.percentage) ? b.percentage - a.percentage : 0)
+    || a.candidateId - b.candidateId)[0];
+  const thirdWinner = majorityWinner ?? fallbackWinner;
+  if (!thirdWinner) return undefined;
+  return {
+    system: 'plurality-spread',
+    firstRound: firstRound.snapshot,
+    secondRound: secondRound.snapshot,
+    thirdRound: thirdRound.snapshot,
+    winnerId: thirdWinner.candidateId,
+    finalistIds,
+    runoff: true,
+  };
+}
+
+/**
  * Resolve a presidential election at the final first-round poll.
  *
  * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
@@ -1075,6 +1331,9 @@ function buildRunoffTransfers(
  * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
  * map, so its breakdown is national-only.
  *
+ * Nigeria uses 'plurality-spread': a qualified-plurality first election with
+ * the section 134 spread requirement and special second/third elections.
+ *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two
  * Senators), 268 of 535 win the presidency, and a contingent election between
@@ -1088,6 +1347,9 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
     return finalizeElectoralCollegeElection(input);
   }
   const districtConfig = input.districtConfig ?? getCountryDistricts(country);
+  if (presidentialSystemForCountry(country) === 'plurality-spread') {
+    return finalizePluralitySpreadElection(input, districtConfig);
+  }
   const firstRound = roundResult(1, results, input.blocStats, country, districtConfig);
   const sorted = [...results].sort((a, b) =>
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);

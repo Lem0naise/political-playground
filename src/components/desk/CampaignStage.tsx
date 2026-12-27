@@ -512,7 +512,9 @@ function PresidentialStage({
   const leader = rankedResults[0];
   const runnerUp = rankedResults[1];
   const playerResult = rankedResults.find(r => r.candidate.is_player);
-  const plural = presidentialSystemForCountry(state.country) === 'plurality';
+  const system = presidentialSystemForCountry(state.country);
+  const plural = system === 'plurality';
+  const spreadPlurality = system === 'plurality-spread';
   const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
   const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
   const firstRoundInfo = useMemo(() => presidentialFirstRoundInfo(config), [config]);
@@ -528,11 +530,17 @@ function PresidentialStage({
   const firstRoundStatus = leader
     ? presidentialFirstRoundStatus(leader.percentage, runnerUp?.percentage, config?.presidentialFirstRound)
     : undefined;
-  const leaderWinsOutright = !!firstRoundStatus?.met && (
-    !spreadInfo
-    || (!!regionalProjection
-      && presidentialSpreadStatus(regionalProjection.breakdown, leader!.candidate.id, spreadInfo).met)
-  );
+  const leaderWinsOutright = spreadPlurality
+    ? !!leader
+      && (rankedResults.length <= 2 ? leader.percentage > 50 : true)
+      && (!spreadInfo
+        || (!!regionalProjection
+          && presidentialSpreadStatus(regionalProjection.breakdown, leader.candidate.id, spreadInfo).met))
+    : !!firstRoundStatus?.met && (
+      !spreadInfo
+      || (!!regionalProjection
+        && presidentialSpreadStatus(regionalProjection.breakdown, leader!.candidate.id, spreadInfo).met)
+    );
 
   return (
     <section
@@ -543,7 +551,7 @@ function PresidentialStage({
         <div
           className="atlas-seatbar"
           role="img"
-          aria-label={`${plural ? 'Presidential' : 'First-round presidential'} vote share: ${barAria}`}
+          aria-label={`${plural || spreadPlurality ? 'Presidential' : 'First-round presidential'} vote share: ${barAria}`}
         >
           {rankedResults.map(row => {
             if (row.percentage <= 0) return null;
@@ -562,11 +570,13 @@ function PresidentialStage({
               </span>
             );
           })}
-          {!plural && <span className="atlas-seat-tick" style={{ left: `${firstRoundInfo.outrightPercent}%` }} aria-hidden="true" />}
+          {!plural && !spreadPlurality && <span className="atlas-seat-tick" style={{ left: `${firstRoundInfo.outrightPercent}%` }} aria-hidden="true" />}
         </div>
         <p className="atlas-majority">
           {plural ? (
             <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+          ) : spreadPlurality ? (
+            <><strong>Highest votes</strong> nationally and <strong>at least {spreadInfo?.thresholdPercent ?? 25}% in {spreadInfo?.minRegions ?? 25} of {spreadInfo?.totalRegions ?? 37} state/FCT units</strong> wins the first election; otherwise a second election is held</>
           ) : spreadInfo ? (
             <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
           ) : firstRoundInfo.minimumPercent !== undefined && firstRoundInfo.leadPercent !== undefined ? (

@@ -26,7 +26,9 @@ export function continuePresidentialElection(state: GameState): GameState {
     ?? state.candidates.find(candidate =>
       candidate.party === presidential.firstRound.results.find(row => row.candidateId === presidential.winnerId)?.party)
     ?? state.candidates.find(candidate =>
-      candidate.party === presidential.secondRound?.results.find(row => row.candidateId === presidential.winnerId)?.party);
+      candidate.party === presidential.secondRound?.results.find(row => row.candidateId === presidential.winnerId)?.party)
+    ?? state.candidates.find(candidate =>
+      candidate.party === presidential.thirdRound?.results.find(row => row.candidateId === presidential.winnerId)?.party);
   if (!winner) return state;
 
   const candidates: Candidate[] = state.candidates.map(candidate => {

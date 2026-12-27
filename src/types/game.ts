@@ -469,8 +469,12 @@ export interface SnapElection {
 
 export type CampaignType = 'parliamentary' | 'presidential';
 
-/** Two-round runoff (with optional country spread rule), US Electoral College, or single-round nationwide plurality. */
-export type PresidentialSystem = 'two-round' | 'electoral-college' | 'plurality';
+/**
+ * Two-round runoff (with optional country spread rule), US Electoral College,
+ * single-round nationwide plurality, or Nigeria's qualified plurality with a
+ * constitutional state-spread requirement and special second/third elections.
+ */
+export type PresidentialSystem = 'two-round' | 'electoral-college' | 'plurality' | 'plurality-spread';
 
 export interface PresidentialResultRow {
   candidateId: number;
@@ -518,11 +522,11 @@ export interface PresidentialTransferEntry {
 }
 
 export interface PresidentialRoundResult {
-  round: 1 | 2;
+  round: 1 | 2 | 3;
   results: PresidentialResultRow[];
   regions?: PresidentialRegionBreakdown;
   states?: PresidentialStateBreakdown;
-  /** Optional voter-flow matrix for a simulated runoff (round 2). */
+  /** Optional voter-flow matrix for a simulated runoff or second election (round 2+). */
   transfers?: PresidentialTransferEntry[];
 }
 
@@ -545,10 +549,16 @@ export interface PresidentialWithdrawal {
 }
 
 export interface PresidentialElectionState {
-  /** Defaults to 'two-round' for legacy France saves. */
+  /** Defaults to the country's system for legacy saves. */
   system?: PresidentialSystem;
   firstRound: PresidentialRoundResult;
   secondRound?: PresidentialRoundResult;
+  /**
+   * Nigeria's section 134(5) third election: held only when neither candidate
+   * met the majority-plus-spread test in the second election. Decided by a
+   * simple majority of votes cast.
+   */
+  thirdRound?: PresidentialRoundResult;
   winnerId: number;
   finalistIds?: [number, number];
   runoff: boolean;

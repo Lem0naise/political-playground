@@ -3,7 +3,7 @@ import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { finalizePresidentialElection, presidentialSystemForCountry } from '@/lib/presidentialElection';
-import { checkForPresidentialWithdrawals } from '@/lib/presidentialWithdrawals';
+import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from '@/lib/presidentialWithdrawals';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
@@ -623,7 +623,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       state.pollingHistory,
       newPreviousResults,
       Math.random,
-      { twoRound: system === 'two-round', singleRound: system === 'plurality' },
+      presidentialWithdrawalOptionsForSystem(system),
     );
     const survivingIds = new Set(withdrawal.candidates.map(candidate => candidate.id));
     for (const removed of activeCandidates) {

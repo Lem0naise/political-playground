@@ -777,7 +777,7 @@ function normalizePresidentialTransfers(raw: unknown): PresidentialTransferEntry
     return entries.length ? entries : undefined;
 }
 
-function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRoundResult | undefined {
+function normalizePresidentialRound(raw: unknown, round: 1 | 2 | 3): PresidentialRoundResult | undefined {
     if (!isRecord(raw) || raw.round !== round || !Array.isArray(raw.results)) return undefined;
     const results: PresidentialResultRow[] = [];
     for (const entry of raw.results) {
@@ -806,7 +806,7 @@ function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRou
     if (!results.length) return undefined;
     const regions = normalizePresidentialRegions(raw.regions);
     const states = normalizePresidentialStates(raw.states);
-    const transfers = round === 2 ? normalizePresidentialTransfers(raw.transfers) : undefined;
+    const transfers = round >= 2 ? normalizePresidentialTransfers(raw.transfers) : undefined;
     return {
         round,
         results,
@@ -817,7 +817,7 @@ function normalizePresidentialRound(raw: unknown, round: 1 | 2): PresidentialRou
 }
 
 function normalizePresidentialSystem(raw: unknown, country: string): PresidentialSystem {
-    if (raw === 'electoral-college' || raw === 'two-round' || raw === 'plurality') return raw;
+    if (raw === 'electoral-college' || raw === 'two-round' || raw === 'plurality' || raw === 'plurality-spread') return raw;
     return presidentialSystemForCountry(country);
 }
 
@@ -826,19 +826,23 @@ function normalizePresidentialState(raw: unknown, country: string): Presidential
     const firstRound = normalizePresidentialRound(raw.firstRound, 1);
     if (!firstRound || typeof raw.winnerId !== 'number' || !Number.isFinite(raw.winnerId)) return undefined;
     const secondRound = normalizePresidentialRound(raw.secondRound, 2);
+    const thirdRound = normalizePresidentialRound(raw.thirdRound, 3);
     const finalistIds = Array.isArray(raw.finalistIds) && raw.finalistIds.length === 2
         && raw.finalistIds.every(id => typeof id === 'number' && Number.isFinite(id))
         ? [raw.finalistIds[0], raw.finalistIds[1]] as [number, number]
         : undefined;
     const system = normalizePresidentialSystem(raw.system, country);
     const singleRound = system === 'plurality';
+    const pluralitySpread = system === 'plurality-spread';
+    const keptThirdRound = pluralitySpread && secondRound ? thirdRound : undefined;
     return {
         system,
         firstRound,
         ...(!singleRound && secondRound ? { secondRound } : {}),
+        ...(keptThirdRound ? { thirdRound: keptThirdRound } : {}),
         winnerId: raw.winnerId,
         ...(!singleRound && finalistIds ? { finalistIds } : {}),
-        runoff: singleRound ? false : raw.runoff === true || !!secondRound,
+        runoff: singleRound ? false : raw.runoff === true || !!secondRound || !!keptThirdRound,
     };
 }
 

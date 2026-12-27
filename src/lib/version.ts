@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Nigeria as the 15th standalone presidential campaign with its own `plurality-spread` system: the national vote leader is elected only with at least 25% of the vote in at least 25 of 37 state-equivalent units (36 states plus the Federal Capital Territory, following the Supreme Court’s 2023 FCT ruling and INEC guidance). If nobody qualifies, section 134(3)–(4) selects the vote leader and the remaining candidate with the most strict state majorities for a second election requiring a majority and the 25% spread; section 134(5) third election between the same two is decided by simple majority. Campaign stage, results tabs/notes, spread checks, Declaration Night reveal (37 units), withdrawals, continuation and saves support all stages.',
+      'Added a 37-unit Nigeria map layer and five-bloc model: 36 states plus FCT geometry from geoBoundaries NGA ADM1 (GRID3, CC BY 4.0), official INEC 2023 registered-voter weights (93,469,008), curated local bloc profiles from 2023 state presidential votes, a reproducible builder (`scripts/build-nigeria-district-data.py`), map documentation (`docs/maps/nigeria.md`) and a deterministic verifier (`scripts/verify-nigeria-districts.mjs`) covering geometry, weights, spread boundaries, second/third-election fixtures, withdrawals, reveal and save round-trips.',
+      'Extended the district-map schema and validator for map-only presidential configs (`modes: ["national-pr"]`, empty seat groups when no district mode is offered) and added optional `presidentialSpread.nationalRule` (`highest`) and `scopeLabel` fields for country-specific spread copy.',
+      'Added optional third-election snapshots to presidential saves, reveal fingerprints, results views and continuation; two-round, plurality and Electoral College countries keep their existing behaviour.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
