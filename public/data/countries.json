@@ -2196,7 +2196,7 @@
       "rel_sec": 23
     },
     "scale": 10000,
-    "hos": "Andrés Manuel López Obrador",
+    "hos": "Claudia Sheinbaum Pardo",
     "headOfGovernmentTitle": "President",
     "blocs": [
       {
@@ -2298,7 +2298,10 @@
       }
     ],
     "leaderNameWeights": {
-      "hispanic": 1
+      "hispanic": 0.95,
+      "arabic": 0.025,
+      "chinese_diaspora": 0.015,
+      "japanese": 0.01
     }
   },
   "FINLAND": {

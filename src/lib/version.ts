@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked Mexico country data: updated the head of state/government to President Claudia Sheinbaum Pardo (checked 27 December 2026); replaced the three-entry roster with the eight INE-registered national parties (MORENA, PAN, PRI, PVEM, PT, Citizens\' Movement, SOMOS and PAZ) with their current leaders, distinct colours and curated platforms; removed the 2024 Broad Front coalition from the party roster and documented the PRD\'s 2024 loss of national registration.',
+      'Expanded Mexico leader-name weights to the existing hispanic, arabic, chinese_diaspora and japanese pools, and expanded curated Mexican places from four to seven with region/bloc links (adding Mexico City, Monterrey and Querétaro, adding the Gulf Coast region and fixing Veracruz\'s missing region).',
+      'Extended the Mexico verifier to cover the current President, eight-party roster/leaders, colour and platform validity, leader-name pools and curated places, and documented the data sources, platforms, approximations and limitations in the Mexico map, district and presidential docs.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
