@@ -238,29 +238,18 @@ export default function CampaignView() {
             <div className="desk-status-main">
               <span
                 className={`desk-status-role${
-                  presidential
-                    ? ' is-presidential'
-                    : state.governmentCollapse
-                      ? ' is-caretaker'
-                      : playerRole === 'government'
-                        ? ' is-government'
-                        : playerRole === 'opposition'
-                          ? ' is-opposition'
-                          : ''
+                  state.governmentCollapse
+                    ? ' is-caretaker'
+                    : playerRole === 'government'
+                      ? ' is-government'
+                      : playerRole === 'opposition'
+                        ? ' is-opposition'
+                        : ''
                 }`}
               >
                 {roleLabel}
               </span>
-              {presidential ? (
-                <span className="desk-status-leader">
-                  <strong>
-                    {presidentialSystemForCountry(state.country) === 'electoral-college'
-                      ? `Electoral College · ${usElectoralInfo.majority} to win`
-                      : presidentialSystemLabel(state.country)}
-                  </strong>
-                  <span className="desk-status-party">· {state.pollResults.length} candidates</span>
-                </span>
-              ) : hasGovernment ? (
+              {hasGovernment ? (
                 <span className="desk-status-leader">
                   <strong>{leaderTitle}: {leader?.name || 'Unknown'}</strong>
                   <span className="desk-status-party">({governingParties[0]})</span>
@@ -275,23 +264,29 @@ export default function CampaignView() {
             <div className="desk-status-figures">
               {hasGovernment && approval !== undefined && (
                 <span
-                  className="desk-status-figure"
+                  className="desk-status-stat"
                   title="Approval affects the next poll. Low approval can also make some government supporters stay home."
                 >
-                  Approval <strong>{Math.round(approval)}%</strong>
-                  {Math.abs(approvalDelta) >= 0.05 && (
-                    <span className={approvalDelta > 0 ? 'is-gain' : 'is-loss'}>
-                      {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
-                    </span>
-                  )}
+                  <span className="desk-status-stat-label">Approval</span>
+                  <span className="desk-status-stat-value">
+                    <strong>{Math.round(approval)}%</strong>
+                    {Math.abs(approvalDelta) >= 0.05 && (
+                      <span className={approvalDelta > 0 ? 'is-gain' : 'is-loss'}>
+                        {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                      </span>
+                    )}
+                  </span>
                 </span>
               )}
               {governingPollingShare !== undefined && (
                 <span
-                  className="desk-status-figure"
+                  className="desk-status-stat"
                   title="Combined polling vote share of the governing parties in the latest poll."
                 >
-                  Gov. vote share <strong>{governingPollingShare.toFixed(1)}%</strong>
+                  <span className="desk-status-stat-label">Gov. vote share</span>
+                  <span className="desk-status-stat-value">
+                    <strong>{governingPollingShare.toFixed(1)}%</strong>
+                  </span>
                 </span>
               )}
             </div>

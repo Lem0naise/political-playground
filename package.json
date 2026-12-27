@@ -14,7 +14,8 @@
     "verify:logic": "node scripts/verify-electoral-logic.mjs",
     "verify:presidential": "node scripts/verify-presidential.mjs && node scripts/verify-chile-presidential.mjs",
     "verify:hygiene": "node scripts/verify-data-hygiene.mjs",
-    "verify": "npm run verify:districts && npm run verify:logic && npm run verify:presidential && npm run verify:hygiene"
+    "verify": "npm run verify:districts && npm run verify:logic && npm run verify:presidential && npm run verify:hygiene && npm run verify:ui",
+    "verify:ui": "node scripts/verify-ui-helpers.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",

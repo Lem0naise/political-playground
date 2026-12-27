@@ -29,11 +29,12 @@ interface Props {
   headingRef: Ref<HTMLHeadingElement>;
   activeTool?: ReactNode;
   message: string;
+  busy?: boolean;
 }
 
 export default function PlayerSelection({
   country, totalPolls, electoralMode, campaignType = 'parliamentary', mode, hasCountryRoster, parties, candidates, selectedId, onChoose, onUseCountry, onMix, onCreate,
-  onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message,
+  onEdit, onRemove, onReviewMergers, onBack, onStart, headingRef, activeTool, message, busy = false,
 }: Props) {
   const [search, setSearch] = useState('');
   const { theme } = useTheme();
@@ -51,10 +52,9 @@ export default function PlayerSelection({
     .filter(({ party }) => !showSearch || `${party.party} ${party.name}`.toLowerCase().includes(query));
 
   return (
-    <div className="site-container py-7 sm:py-11">
-      <header className="mb-5 flex items-center justify-between gap-3">
-        <button type="button" className="site-btn-secondary text-sm" onClick={onBack}>Back to countries</button>
-        <span className="site-badge site-tabular">Step 2 of 2</span>
+    <div className="site-home py-7 sm:py-11" aria-busy={busy ? 'true' : undefined}>
+      <header className="mb-5">
+        <button type="button" className="site-btn-secondary text-sm" disabled={busy} onClick={onBack}>Back to countries</button>
       </header>
       <section aria-labelledby="choose-party-heading" className="site-card p-5 sm:p-7">
         <p className="site-accent-text site-tabular text-sm font-semibold">
@@ -69,13 +69,13 @@ export default function PlayerSelection({
         <div role="group" aria-label="Which parties should run?" className="mt-4 flex flex-wrap gap-2">
           <button
             type="button" className="site-btn-secondary"
-            disabled={!hasCountryRoster} aria-pressed={mode === 'country'} onClick={onUseCountry}
+            disabled={busy || !hasCountryRoster} aria-pressed={mode === 'country'} onClick={onUseCountry}
           >
             Country parties
           </button>
           <button
             type="button" className="site-btn-secondary"
-            aria-pressed={mode === 'mix'} onClick={onMix}
+            disabled={busy} aria-pressed={mode === 'mix'} onClick={onMix}
           >
             Parties from other countries
           </button>
@@ -87,9 +87,9 @@ export default function PlayerSelection({
         )}
 
         <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--site-border)] pt-4">
-          <button type="button" className="site-btn-secondary" onClick={onCreate}>Create your own party</button>
+          <button type="button" className="site-btn-secondary" disabled={busy} onClick={onCreate}>Create your own party</button>
           {parties.length > 1 && (
-            <button type="button" className="site-btn-secondary text-sm" onClick={onReviewMergers}>Suggested mergers</button>
+            <button type="button" className="site-btn-secondary text-sm" disabled={busy} onClick={onReviewMergers}>Suggested mergers</button>
           )}
         </div>
         {activeTool && <div className="mt-4">{activeTool}</div>}
@@ -123,7 +123,7 @@ export default function PlayerSelection({
                   >
                     <label className="relative flex min-w-0 cursor-pointer items-start rounded-t-lg px-3.5 pb-2 pt-3 focus-within:outline-none">
                       <input
-                        type="radio" name="player-party" checked={selectedId === party.draftId} onChange={() => onChoose(party.draftId)}
+                        type="radio" name="player-party" checked={selectedId === party.draftId} disabled={busy} onChange={() => onChoose(party.draftId)}
                         className="sr-only"
                       />
                       <span className="min-w-0 flex-1">
@@ -152,8 +152,8 @@ export default function PlayerSelection({
                       </div>
                     )}
                     <div className="flex gap-1 border-t border-[var(--site-border)] px-2.5 py-1.5">
-                      <button type="button" aria-label={`Edit ${party.party}`} onClick={() => onEdit(party)} className="site-btn-ghost min-h-8 px-2.5 text-sm">Edit</button>
-                      <button type="button" aria-label={`Remove ${party.party}`} onClick={() => onRemove(party)} disabled={parties.length <= 1} className="site-btn-ghost min-h-8 px-2.5 text-sm">Remove</button>
+                      <button type="button" aria-label={`Edit ${party.party}`} disabled={busy} onClick={() => onEdit(party)} className="site-btn-ghost min-h-8 px-2.5 text-sm">Edit</button>
+                      <button type="button" aria-label={`Remove ${party.party}`} onClick={() => onRemove(party)} disabled={busy || parties.length <= 1} className="site-btn-ghost min-h-8 px-2.5 text-sm">Remove</button>
                     </div>
                   </div>
                 ))}
@@ -170,8 +170,8 @@ export default function PlayerSelection({
                 : <>You’ll lead <strong className="text-[var(--site-ink)]">{selected.party}</strong>.</>
             ) : (presidential ? 'Select a candidate to start.' : 'Select a party to start.')}
           </p>
-          <button type="button" className="site-btn-primary" disabled={!selected || Boolean(activeTool)} onClick={onStart}>
-            {selected ? `Start campaign as ${presidential ? selected.name : selected.party}` : 'Start campaign'}
+          <button type="button" className="site-btn-primary" disabled={busy || !selected || Boolean(activeTool)} onClick={onStart}>
+            {busy ? 'Starting…' : selected ? `Start campaign as ${presidential ? selected.name : selected.party}` : 'Start campaign'}
           </button>
         </div>
       </section>

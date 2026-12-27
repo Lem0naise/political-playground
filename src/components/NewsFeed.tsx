@@ -3,6 +3,7 @@ import { useGame } from '@/contexts/GameContext';
 import { NewsItem, MAX_FEED_ITEMS } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
 import { mergerOfferNewsId } from '@/lib/playerPartyPolitics';
+import { filterDecisionHeadline } from '@/lib/feedDecisionFilter';
 import { contrastWithPaperText, relativeLuminance } from '@/lib/resultsAtlas';
 import '../app/campaign-desk.css';
 
@@ -207,7 +208,9 @@ export default function NewsFeed({ onReviewMerger, onShowOnMap }: NewsFeedProps)
   const { state } = useGame();
   const offer = state.playerPartyPolitics?.merger;
   const offerId = offer?.stage === 'offered' ? mergerOfferNewsId(offer) : undefined;
-  const items = state.politicalNews.slice(0, MAX_FEED_ITEMS);
+  const items = filterDecisionHeadline(
+    state.politicalNews, state.pendingPlayerEvent, state.pendingEventContext,
+  ).slice(0, MAX_FEED_ITEMS);
   if (items.length === 0) return null;
 
   const [lead, ...wires] = items;
