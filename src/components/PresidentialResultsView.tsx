@@ -643,6 +643,8 @@ export default function PresidentialResultsView() {
   const mapHeading = isElectoralCollege
     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
     : breakdown ? `Results by ${unitWord.one}` : 'National result';
+  const mustViewRunoff = hasRunoff && activeRound === 1;
+  const runoffActionLabel = isElectoralCollege ? 'Contingent election' : 'Second round';
   return (
     <div className="presidential" onClick={handleRevealClick}>
       <div className="presidential-shell">
@@ -1306,14 +1308,25 @@ export default function PresidentialResultsView() {
 
         <footer className="presidential-foot">
           <div className="presidential-foot-actions">
-            <button
-              type="button"
-              className="presidential-btn"
-              title="Run the next presidential election with the same candidates; the elected president runs as incumbent"
-              onClick={actions.continueCampaign}
-            >
-              Continue
-            </button>
+            {mustViewRunoff ? (
+              <button
+                type="button"
+                className="presidential-btn"
+                title={`View the ${isElectoralCollege ? 'contingent election' : 'second round'} to finish this presidential election`}
+                onClick={() => handleRoundChange(2)}
+              >
+                {runoffActionLabel}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="presidential-btn"
+                title="Run the next presidential election with the same candidates; the elected president runs as incumbent"
+                onClick={actions.continueCampaign}
+              >
+                Continue
+              </button>
+            )}
             <button type="button" className="presidential-btn presidential-btn-secondary" onClick={actions.resetGame}>
               Start a new campaign
             </button>

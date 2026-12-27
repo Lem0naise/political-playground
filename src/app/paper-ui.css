@@ -265,14 +265,14 @@
   display: block;
   height: 0.45rem;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 4px;
   background-color: var(--site-surface-strong);
 }
 
 .paper-support-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .paper-support-value {
@@ -369,7 +369,7 @@
   height: 0.65rem;
   overflow: hidden;
   border: 1px solid var(--site-border);
-  border-radius: 999px;
+  border-radius: 4px;
   background-color: var(--site-surface-strong);
 }
 

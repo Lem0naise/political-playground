@@ -386,7 +386,7 @@
   min-width: 2.5rem;
   height: 0.45rem;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: 4px;
   border: 1px solid var(--desk-border);
   background-color: var(--site-progress-track, #dedad0);
 }
@@ -394,7 +394,7 @@
 .desk-progress-fill {
   display: block;
   height: 100%;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: var(--site-progress-fill, #1b6548);
   transition: width 380ms ease;
 }
@@ -725,7 +725,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  border-radius: 9999px;
+  border-radius: 4px;
   opacity: 0.92;
   filter: saturate(0.9);
 }

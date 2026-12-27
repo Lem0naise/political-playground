@@ -429,7 +429,7 @@ html[data-theme='dark'] .desk-stage {
   display: inline-block;
   width: 48px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
@@ -623,7 +623,7 @@ html[data-theme='dark'] .desk-stage {
 
 .desk-stage-region-detail-track {
   height: 5px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--paper-3);
   overflow: hidden;
 }
@@ -631,7 +631,7 @@ html[data-theme='dark'] .desk-stage {
 .desk-stage-region-detail-track i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .desk-stage-region-detail-pct {
@@ -927,7 +927,7 @@ html[data-theme='dark'] .desk-stage {
 
 .desk-us-state-track {
   height: 5px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--paper-3);
   overflow: hidden;
 }
@@ -935,7 +935,7 @@ html[data-theme='dark'] .desk-stage {
 .desk-us-state-track i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .desk-us-state-pct {

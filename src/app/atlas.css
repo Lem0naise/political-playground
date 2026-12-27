@@ -1478,7 +1478,7 @@ html[data-theme='dark'] .atlas {
 
 .atlas-grad {
   height: 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
@@ -1741,7 +1741,7 @@ html[data-theme='dark'] .atlas {
 .atlas-vote-bar {
   grid-column: 1 / -1;
   height: 5px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--paper-3);
   overflow: hidden;
 }
@@ -1749,7 +1749,7 @@ html[data-theme='dark'] .atlas {
 .atlas-vote-bar i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 /* Subtle underground tactical note (only rendered inside Advanced stats). */
@@ -2193,7 +2193,7 @@ html[data-theme='dark'] .atlas {
 
 .atlas-bloc-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--paper-3);
   overflow: hidden;
 }
@@ -2201,7 +2201,7 @@ html[data-theme='dark'] .atlas {
 .atlas-bloc-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .atlas-bloc-pct {

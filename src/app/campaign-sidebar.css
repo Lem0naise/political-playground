@@ -399,7 +399,7 @@
   flex: 1 1 auto;
   height: 0.46rem;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: var(--desk-track);
   box-shadow: inset 0 0 0 1px var(--desk-rule);
 }
@@ -407,7 +407,7 @@
 .desk-sidebar-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 9999px;
+  border-radius: 4px;
   transition: width 320ms ease;
 }
 
@@ -746,7 +746,7 @@
   position: relative;
   height: 0.36rem;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: var(--desk-track);
   box-shadow: inset 0 0 0 1px var(--desk-rule);
 }
@@ -754,7 +754,7 @@
 .desk-sidebar-bloc-fill {
   display: block;
   height: 100%;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 .desk-sidebar-bloc-support-pct {
@@ -815,13 +815,13 @@
   height: 0.35rem;
   margin-top: 0.45rem;
   overflow: hidden;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: var(--desk-track);
 }
 
 .desk-sidebar-analyst-progress-fill {
   height: 100%;
-  border-radius: 9999px;
+  border-radius: 4px;
   background-color: var(--site-progress-fill);
   transition: width 400ms ease;
 }

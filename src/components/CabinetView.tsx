@@ -103,7 +103,7 @@ const CabinetView: React.FC<CabinetViewProps> = ({
 
       <div className="bg-slate-800/50 rounded-lg p-3 border border-slate-700/50">
         <div className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">Cabinet Makeup</div>
-        <div className="relative h-6 sm:h-8 w-full rounded-full overflow-hidden bg-slate-700 flex shadow-inner">
+        <div className="relative h-6 sm:h-8 w-full rounded-[4px] overflow-hidden bg-slate-700 flex shadow-inner">
           {participantParties.map((p, i) => (
             <div
               key={p.candidate!.id}
