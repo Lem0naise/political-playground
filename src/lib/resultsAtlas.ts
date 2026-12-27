@@ -267,6 +267,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   'NEW ZEALAND': 'New Zealand',
   SWITZERLAND: 'Switzerland',
   HUNGARY: 'Hungary',
+  COLOMBIA: 'Colombia',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -387,6 +388,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
     region: { one: 'county or Budapest', many: 'counties and Budapest', label: 'Counties & Budapest' },
   },
+  COLOMBIA: {
+    district: { one: 'department', many: 'departments', label: 'Departments' },
+    region: { one: 'natural region', many: 'natural regions', label: 'Natural regions' },
+  },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
     region: { one: 'county or city', many: 'counties and cities', label: 'Counties and cities' },
@@ -491,6 +496,11 @@ export function prettifyBloc(id: string): string {
 
 export function shortPartyName(party: string): string {
   const map: Record<string, string> = {
+    'Colombian Liberal Party': 'Liberal',
+    'Colombian Conservative Party': 'Conservative',
+    'Party of the U': 'La U',
+    'Green Alliance': 'Green',
+    'Defenders of the Homeland': 'Defenders',
     'Liberal Democrats': 'Lib Dem',
     'Green Party': 'Green',
     'Reform UK': 'Reform',

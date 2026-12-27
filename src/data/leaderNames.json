@@ -587,6 +587,10 @@
       "Cheung"
     ]
   },
+  "colombian_afro": {
+    "firstNames": ["María", "Rosa", "Luz", "Esperanza", "Carmen", "Ana", "Doris", "Anyely", "Sandra", "Yuber", "Wilson", "Nixon", "José", "Luis", "Carlos", "Arley", "Faber", "Yeison"],
+    "lastNames": ["Quiñones", "Caicedo", "Valencia", "Palacios", "Rentería", "Córdoba", "Mena", "Mosquera", "Hinestroza", "Rivas", "Banguero", "Angulo", "Cortés", "Ramos", "Valoyes", "Perea", "Mina", "Cuenú"]
+  },
   "czech_f": {
     "firstNames": [
       "Jana",

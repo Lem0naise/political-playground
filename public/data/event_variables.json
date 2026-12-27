@@ -3380,5 +3380,70 @@
         "Croatia"
       ]
     }
+  ,
+    "COLOMBIA": {
+      "newspaper": [
+        "El Tiempo",
+        "El Espectador",
+        "Semana",
+        "La Silla Vacía",
+        "El Colombiano",
+        "El País"
+      ],
+      "company": [
+        "Ecopetrol",
+        "Bancolombia",
+        "Grupo Aval",
+        "Cementos Argos",
+        "Bavaria",
+        "Avianca",
+        "Grupo Nutresa",
+        "ISA"
+      ],
+      "region": [
+        "the Andes",
+        "the Caribbean coast",
+        "the Pacific coast",
+        "the Eastern Plains",
+        "the Amazon",
+        "the Coffee Axis",
+        "San Andrés"
+      ],
+      "city": [
+        "Bogotá",
+        "Medellín",
+        "Cali",
+        "Barranquilla",
+        "Cartagena",
+        "Bucaramanga",
+        "Cúcuta",
+        "Pereira",
+        "Manizales",
+        "Pasto",
+        "Quibdó",
+        "Villavicencio",
+        "Santa Marta",
+        "Ibagué",
+        "Neiva",
+        "Popayán",
+        "Sincelejo",
+        "Montería",
+        "Valledupar",
+        "Leticia",
+        "San Andrés"
+      ],
+      "foreign_country": [
+        "United States",
+        "Venezuela",
+        "Ecuador",
+        "Panama",
+        "Peru",
+        "Brazil",
+        "China",
+        "the European Union",
+        "Spain",
+        "Mexico"
+      ]
+    }
   }
 }

@@ -1498,5 +1498,39 @@
         "Alliance of Free Democrats"
       ]
     }
+  ,
+    "COLOMBIA": {
+      "modifiers": [
+        "Popular",
+        "Democratic",
+        "Liberal",
+        "Conservative",
+        "Social",
+        "National",
+        "Andean",
+        "Caribbean",
+        "Pacific",
+        "Sovereign"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Front",
+        "Union",
+        "Pact"
+      ],
+      "themes": [
+        "Dignity",
+        "Justice",
+        "Progress",
+        "Peace",
+        "Liberty",
+        "Territory"
+      ],
+      "legacy": [
+        "National Front"
+      ]
+    }
   }
 }

@@ -1,0 +1,883 @@
+{
+  "country": "COLOMBIA",
+  "checkedDate": "2026-12-27",
+  "blocs": [
+    "progresismo_popular",
+    "uribismo_seguridad",
+    "conservadurismo_catolico",
+    "centro_liberal_urbano",
+    "maquinarias_regionales",
+    "pueblos_territoriales"
+  ],
+  "nationalTotals": {
+    "registeredVotersCongress2026": 41287084,
+    "domesticRegisteredVoters": 40036238,
+    "overseasRegisteredVoters": 1250846,
+    "chamberTerritorialSeats": 161,
+    "chamberNonTerritorialSeats": 21,
+    "chamberTotalSeats": 182,
+    "senateTotalSeats": 103,
+    "firstRound2026": {
+      "deLaEspriella": 10366143,
+      "cepeda": 9703921,
+      "valencia": 1640989,
+      "fajardo": 1009346,
+      "others": 548353,
+      "blankInvalid": 721883,
+      "validVotes": 23676056,
+      "totalVotes": 23990635,
+      "overseasDeLaEspriella": 320813,
+      "overseasCepeda": 167759,
+      "overseasValencia": 54693,
+      "overseasFajardo": 31705,
+      "overseasOthers": 9941,
+      "overseasBlankInvalid": 6323
+    },
+    "secondRound2026": {
+      "deLaEspriella": 12960166,
+      "cepeda": 12708312,
+      "blank": 427026,
+      "validVotes": 26095504,
+      "invalid": 249456,
+      "totalVotes": 26344960,
+      "overseasDeLaEspriella": 390974,
+      "overseasCepeda": 213131,
+      "overseasBlank": 8954,
+      "overseasInvalid": 1051
+    }
+  },
+  "sources": [
+    "Registraduría Nacional del Estado Civil, censo electoral 2026 (41,287,084; 40,036,238 domestic + 1,250,846 abroad), published 18 Feb 2026",
+    "Registraduría / CNE 2026 first-round presidential scrutiny (31 May 2026; CNE Resolution E-2838 of 4 Jun 2026): 13 candidates, 23,676,056 valid votes incl. 407,304 blank; de la Espriella 10,366,143 (43.78%), Cepeda 9,703,921 (40.99%)",
+    "CNE 2026 second-round scrutiny (21 Jun 2026; declared 24 Jun 2026): de la Espriella 12,960,166 (49.66%), Cepeda 12,708,312 (48.70%), 427,026 blank, 26,095,504 valid",
+    "Registraduría 2026 Senate and Chamber election results (8 Mar 2026); EU EOM Colombia 2026 Final Report Annex II (161 territorial Chamber seats, 40,036,202 domestic voters table); Senate Decreto 0720/2025 and Chamber Decreto 0721/2025",
+    "Wikipedia 2026 Colombian presidential election department tables (sourced to Registraduría official scrutiny), checked 27 Dec 2026; used only for departmental vote profiles"
+  ],
+  "departments": [
+    {
+      "id": "amazonas",
+      "name": "Amazonas",
+      "geoName": "Amazonas",
+      "region": "Amazonía",
+      "electorate2026": 57440,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 7882,
+        "cepeda": 13963,
+        "valencia": 1598,
+        "fajardo": 477,
+        "others": 752,
+        "blankInvalid": 879
+      },
+      "secondRound2026": {
+        "deLaEspriella": 10585,
+        "cepeda": 17848,
+        "blank": 402,
+        "valid": 28835,
+        "invalid": 268
+      }
+    },
+    {
+      "id": "antioquia",
+      "name": "Antioquia",
+      "geoName": "Antioquia",
+      "region": "Andina",
+      "electorate2026": 5404926,
+      "territorialSeats": 17,
+      "additionalSeats": 3,
+      "chamberSeats": 20,
+      "firstRound2026": {
+        "deLaEspriella": 1725297,
+        "cepeda": 806959,
+        "valencia": 294557,
+        "fajardo": 225181,
+        "others": 56957,
+        "blankInvalid": 101441
+      },
+      "secondRound2026": {
+        "deLaEspriella": 2186826,
+        "cepeda": 1132893,
+        "blank": 73558,
+        "valid": 3393277,
+        "invalid": 35953
+      }
+    },
+    {
+      "id": "arauca",
+      "name": "Arauca",
+      "geoName": "Arauca",
+      "region": "Orinoquía",
+      "electorate2026": 223380,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 50728,
+        "cepeda": 34106,
+        "valencia": 5906,
+        "fajardo": 2308,
+        "others": 3045,
+        "blankInvalid": 4762
+      },
+      "secondRound2026": {
+        "deLaEspriella": 63518,
+        "cepeda": 46360,
+        "blank": 2283,
+        "valid": 112161,
+        "invalid": 1831
+      }
+    },
+    {
+      "id": "atlantico",
+      "name": "Atlántico",
+      "geoName": "Atlántico",
+      "region": "Caribe",
+      "electorate2026": 2133135,
+      "territorialSeats": 7,
+      "additionalSeats": 1,
+      "chamberSeats": 8,
+      "firstRound2026": {
+        "deLaEspriella": 433031,
+        "cepeda": 553101,
+        "valencia": 20950,
+        "fajardo": 27819,
+        "others": 9102,
+        "blankInvalid": 19336
+      },
+      "secondRound2026": {
+        "deLaEspriella": 504795,
+        "cepeda": 732654,
+        "blank": 12121,
+        "valid": 1249570,
+        "invalid": 5322
+      }
+    },
+    {
+      "id": "bogota-dc",
+      "name": "Bogotá, D. C.",
+      "geoName": "Distrito Capital de Bogotá",
+      "region": "Bogotá D.C.",
+      "electorate2026": 6101479,
+      "territorialSeats": 18,
+      "additionalSeats": 3,
+      "chamberSeats": 21,
+      "firstRound2026": {
+        "deLaEspriella": 1543282,
+        "cepeda": 1705455,
+        "valencia": 372210,
+        "fajardo": 258400,
+        "others": 139807,
+        "blankInvalid": 109176
+      },
+      "secondRound2026": {
+        "deLaEspriella": 1933644,
+        "cepeda": 2234979,
+        "blank": 91586,
+        "valid": 4260209,
+        "invalid": 32939
+      }
+    },
+    {
+      "id": "bolivar",
+      "name": "Bolívar",
+      "geoName": "Bolívar",
+      "region": "Caribe",
+      "electorate2026": 1794168,
+      "territorialSeats": 6,
+      "additionalSeats": 1,
+      "chamberSeats": 7,
+      "firstRound2026": {
+        "deLaEspriella": 312612,
+        "cepeda": 443496,
+        "valencia": 23912,
+        "fajardo": 15713,
+        "others": 10860,
+        "blankInvalid": 20407
+      },
+      "secondRound2026": {
+        "deLaEspriella": 391799,
+        "cepeda": 591807,
+        "blank": 11194,
+        "valid": 994800,
+        "invalid": 4844
+      }
+    },
+    {
+      "id": "boyaca",
+      "name": "Boyacá",
+      "geoName": "Boyacá",
+      "region": "Andina",
+      "electorate2026": 1045700,
+      "territorialSeats": 6,
+      "additionalSeats": 1,
+      "chamberSeats": 7,
+      "firstRound2026": {
+        "deLaEspriella": 337263,
+        "cepeda": 215942,
+        "valencia": 57533,
+        "fajardo": 28810,
+        "others": 17482,
+        "blankInvalid": 19300
+      },
+      "secondRound2026": {
+        "deLaEspriella": 441725,
+        "cepeda": 280073,
+        "blank": 11470,
+        "valid": 733268,
+        "invalid": 7871
+      }
+    },
+    {
+      "id": "caldas",
+      "name": "Caldas",
+      "geoName": "Caldas",
+      "region": "Andina",
+      "electorate2026": 834103,
+      "territorialSeats": 5,
+      "additionalSeats": 0,
+      "chamberSeats": 5,
+      "firstRound2026": {
+        "deLaEspriella": 218862,
+        "cepeda": 146218,
+        "valencia": 61920,
+        "fajardo": 26666,
+        "others": 27083,
+        "blankInvalid": 22023
+      },
+      "secondRound2026": {
+        "deLaEspriella": 306826,
+        "cepeda": 203558,
+        "blank": 11474,
+        "valid": 521858,
+        "invalid": 9998
+      }
+    },
+    {
+      "id": "caqueta",
+      "name": "Caquetá",
+      "geoName": "Caquetá",
+      "region": "Amazonía",
+      "electorate2026": 330453,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 81775,
+        "cepeda": 66480,
+        "valencia": 8252,
+        "fajardo": 4044,
+        "others": 5543,
+        "blankInvalid": 8826
+      },
+      "secondRound2026": {
+        "deLaEspriella": 101584,
+        "cepeda": 102270,
+        "blank": 4983,
+        "valid": 208837,
+        "invalid": 3525
+      }
+    },
+    {
+      "id": "casanare",
+      "name": "Casanare",
+      "geoName": "Casanare",
+      "region": "Orinoquía",
+      "electorate2026": 328998,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 134484,
+        "cepeda": 54205,
+        "valencia": 14697,
+        "fajardo": 6042,
+        "others": 5756,
+        "blankInvalid": 7655
+      },
+      "secondRound2026": {
+        "deLaEspriella": 161306,
+        "cepeda": 68476,
+        "blank": 3626,
+        "valid": 233408,
+        "invalid": 2972
+      }
+    },
+    {
+      "id": "cauca",
+      "name": "Cauca",
+      "geoName": "Cauca",
+      "region": "Pacífica",
+      "electorate2026": 1078208,
+      "territorialSeats": 4,
+      "additionalSeats": 1,
+      "chamberSeats": 5,
+      "firstRound2026": {
+        "deLaEspriella": 131187,
+        "cepeda": 463068,
+        "valencia": 40376,
+        "fajardo": 12007,
+        "others": 13300,
+        "blankInvalid": 36967
+      },
+      "secondRound2026": {
+        "deLaEspriella": 176903,
+        "cepeda": 585780,
+        "blank": 11594,
+        "valid": 774277,
+        "invalid": 14281
+      }
+    },
+    {
+      "id": "cesar",
+      "name": "Cesar",
+      "geoName": "Cesar",
+      "region": "Caribe",
+      "electorate2026": 931353,
+      "territorialSeats": 4,
+      "additionalSeats": 1,
+      "chamberSeats": 5,
+      "firstRound2026": {
+        "deLaEspriella": 224043,
+        "cepeda": 225055,
+        "valencia": 11949,
+        "fajardo": 8209,
+        "others": 6729,
+        "blankInvalid": 13108
+      },
+      "secondRound2026": {
+        "deLaEspriella": 265370,
+        "cepeda": 281785,
+        "blank": 6318,
+        "valid": 553473,
+        "invalid": 4785
+      }
+    },
+    {
+      "id": "choco",
+      "name": "Chocó",
+      "geoName": "Chocó",
+      "region": "Pacífica",
+      "electorate2026": 363743,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 22832,
+        "cepeda": 109841,
+        "valencia": 5726,
+        "fajardo": 1199,
+        "others": 2735,
+        "blankInvalid": 5638
+      },
+      "secondRound2026": {
+        "deLaEspriella": 33386,
+        "cepeda": 152872,
+        "blank": 1580,
+        "valid": 187838,
+        "invalid": 2532
+      }
+    },
+    {
+      "id": "cordoba",
+      "name": "Córdoba",
+      "geoName": "Córdoba",
+      "region": "Caribe",
+      "electorate2026": 1406985,
+      "territorialSeats": 5,
+      "additionalSeats": 1,
+      "chamberSeats": 6,
+      "firstRound2026": {
+        "deLaEspriella": 268819,
+        "cepeda": 394598,
+        "valencia": 19464,
+        "fajardo": 8240,
+        "others": 6979,
+        "blankInvalid": 15696
+      },
+      "secondRound2026": {
+        "deLaEspriella": 348895,
+        "cepeda": 498935,
+        "blank": 8138,
+        "valid": 855968,
+        "invalid": 5310
+      }
+    },
+    {
+      "id": "cundinamarca",
+      "name": "Cundinamarca",
+      "geoName": "Cundinamarca",
+      "region": "Andina",
+      "electorate2026": 2288130,
+      "territorialSeats": 7,
+      "additionalSeats": 1,
+      "chamberSeats": 8,
+      "firstRound2026": {
+        "deLaEspriella": 724462,
+        "cepeda": 599261,
+        "valencia": 123186,
+        "fajardo": 71769,
+        "others": 50248,
+        "blankInvalid": 55967
+      },
+      "secondRound2026": {
+        "deLaEspriella": 896687,
+        "cepeda": 768212,
+        "blank": 29873,
+        "valid": 1694772,
+        "invalid": 20238
+      }
+    },
+    {
+      "id": "guainia",
+      "name": "Guainía",
+      "geoName": "Guainía",
+      "region": "Amazonía",
+      "electorate2026": 36929,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 3722,
+        "cepeda": 6778,
+        "valencia": 688,
+        "fajardo": 188,
+        "others": 353,
+        "blankInvalid": 396
+      },
+      "secondRound2026": {
+        "deLaEspriella": 5145,
+        "cepeda": 9447,
+        "blank": 174,
+        "valid": 14766,
+        "invalid": 114
+      }
+    },
+    {
+      "id": "guaviare",
+      "name": "Guaviare",
+      "geoName": "Guaviare",
+      "region": "Amazonía",
+      "electorate2026": 70147,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 16063,
+        "cepeda": 12680,
+        "valencia": 2010,
+        "fajardo": 825,
+        "others": 1298,
+        "blankInvalid": 2047
+      },
+      "secondRound2026": {
+        "deLaEspriella": 20578,
+        "cepeda": 17424,
+        "blank": 984,
+        "valid": 38986,
+        "invalid": 854
+      }
+    },
+    {
+      "id": "huila",
+      "name": "Huila",
+      "geoName": "Huila",
+      "region": "Andina",
+      "electorate2026": 939740,
+      "territorialSeats": 4,
+      "additionalSeats": 1,
+      "chamberSeats": 5,
+      "firstRound2026": {
+        "deLaEspriella": 297615,
+        "cepeda": 176630,
+        "valencia": 35844,
+        "fajardo": 14647,
+        "others": 12988,
+        "blankInvalid": 17644
+      },
+      "secondRound2026": {
+        "deLaEspriella": 375068,
+        "cepeda": 229022,
+        "blank": 9477,
+        "valid": 613567,
+        "invalid": 6657
+      }
+    },
+    {
+      "id": "la-guajira",
+      "name": "La Guajira",
+      "geoName": "La Guajira",
+      "region": "Caribe",
+      "electorate2026": 708871,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 96193,
+        "cepeda": 140831,
+        "valencia": 6224,
+        "fajardo": 2951,
+        "others": 3655,
+        "blankInvalid": 7422
+      },
+      "secondRound2026": {
+        "deLaEspriella": 126520,
+        "cepeda": 198553,
+        "blank": 3398,
+        "valid": 328471,
+        "invalid": 3691
+      }
+    },
+    {
+      "id": "magdalena",
+      "name": "Magdalena",
+      "geoName": "Magdalena",
+      "region": "Caribe",
+      "electorate2026": 1095749,
+      "territorialSeats": 5,
+      "additionalSeats": 1,
+      "chamberSeats": 6,
+      "firstRound2026": {
+        "deLaEspriella": 197494,
+        "cepeda": 262892,
+        "valencia": 18437,
+        "fajardo": 7911,
+        "others": 6021,
+        "blankInvalid": 15025
+      },
+      "secondRound2026": {
+        "deLaEspriella": 255135,
+        "cepeda": 347253,
+        "blank": 6579,
+        "valid": 608967,
+        "invalid": 3927
+      }
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "geoName": "Meta",
+      "region": "Orinoquía",
+      "electorate2026": 849587,
+      "territorialSeats": 3,
+      "additionalSeats": 0,
+      "chamberSeats": 3,
+      "firstRound2026": {
+        "deLaEspriella": 279900,
+        "cepeda": 174077,
+        "valencia": 36696,
+        "fajardo": 17768,
+        "others": 17950,
+        "blankInvalid": 20093
+      },
+      "secondRound2026": {
+        "deLaEspriella": 339750,
+        "cepeda": 225796,
+        "blank": 9031,
+        "valid": 574577,
+        "invalid": 8376
+      }
+    },
+    {
+      "id": "narino",
+      "name": "Nariño",
+      "geoName": "Nariño",
+      "region": "Pacífica",
+      "electorate2026": 1233757,
+      "territorialSeats": 5,
+      "additionalSeats": 1,
+      "chamberSeats": 6,
+      "firstRound2026": {
+        "deLaEspriella": 148258,
+        "cepeda": 475268,
+        "valencia": 31406,
+        "fajardo": 13048,
+        "others": 10824,
+        "blankInvalid": 24784
+      },
+      "secondRound2026": {
+        "deLaEspriella": 188019,
+        "cepeda": 652971,
+        "blank": 9066,
+        "valid": 850056,
+        "invalid": 8991
+      }
+    },
+    {
+      "id": "norte-de-santander",
+      "name": "Norte de Santander",
+      "geoName": "Norte de Santander",
+      "region": "Andina",
+      "electorate2026": 1382708,
+      "territorialSeats": 5,
+      "additionalSeats": 1,
+      "chamberSeats": 6,
+      "firstRound2026": {
+        "deLaEspriella": 519225,
+        "cepeda": 128110,
+        "valencia": 33341,
+        "fajardo": 28803,
+        "others": 16591,
+        "blankInvalid": 15758
+      },
+      "secondRound2026": {
+        "deLaEspriella": 602974,
+        "cepeda": 174242,
+        "blank": 10307,
+        "valid": 787523,
+        "invalid": 5931
+      }
+    },
+    {
+      "id": "putumayo",
+      "name": "Putumayo",
+      "geoName": "Putumayo",
+      "region": "Amazonía",
+      "electorate2026": 264820,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 25089,
+        "cepeda": 94395,
+        "valencia": 4427,
+        "fajardo": 2127,
+        "others": 3201,
+        "blankInvalid": 5253
+      },
+      "secondRound2026": {
+        "deLaEspriella": 33899,
+        "cepeda": 131958,
+        "blank": 2196,
+        "valid": 168053,
+        "invalid": 1884
+      }
+    },
+    {
+      "id": "quindio",
+      "name": "Quindío",
+      "geoName": "Quindío",
+      "region": "Andina",
+      "electorate2026": 504543,
+      "territorialSeats": 3,
+      "additionalSeats": 0,
+      "chamberSeats": 3,
+      "firstRound2026": {
+        "deLaEspriella": 142807,
+        "cepeda": 94318,
+        "valencia": 27586,
+        "fajardo": 15713,
+        "others": 7507,
+        "blankInvalid": 11283
+      },
+      "secondRound2026": {
+        "deLaEspriella": 179397,
+        "cepeda": 122194,
+        "blank": 6214,
+        "valid": 307805,
+        "invalid": 4652
+      }
+    },
+    {
+      "id": "risaralda",
+      "name": "Risaralda",
+      "geoName": "Risaralda",
+      "region": "Andina",
+      "electorate2026": 874695,
+      "territorialSeats": 4,
+      "additionalSeats": 0,
+      "chamberSeats": 4,
+      "firstRound2026": {
+        "deLaEspriella": 226321,
+        "cepeda": 182255,
+        "valencia": 44566,
+        "fajardo": 26520,
+        "others": 15149,
+        "blankInvalid": 20828
+      },
+      "secondRound2026": {
+        "deLaEspriella": 288651,
+        "cepeda": 237505,
+        "blank": 10953,
+        "valid": 537109,
+        "invalid": 7751
+      }
+    },
+    {
+      "id": "san-andres",
+      "name": "San Andrés y Providencia",
+      "geoName": "San Andrés, Providencia y Santa Catalina",
+      "region": "Caribe",
+      "electorate2026": 54067,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 7793,
+        "cepeda": 7936,
+        "valencia": 832,
+        "fajardo": 535,
+        "others": 207,
+        "blankInvalid": 815
+      },
+      "secondRound2026": {
+        "deLaEspriella": 10024,
+        "cepeda": 12311,
+        "blank": 547,
+        "valid": 22882,
+        "invalid": 109
+      }
+    },
+    {
+      "id": "santander",
+      "name": "Santander",
+      "geoName": "Santander",
+      "region": "Andina",
+      "electorate2026": 1867345,
+      "territorialSeats": 7,
+      "additionalSeats": 1,
+      "chamberSeats": 8,
+      "firstRound2026": {
+        "deLaEspriella": 684621,
+        "cepeda": 344546,
+        "valencia": 76733,
+        "fajardo": 47302,
+        "others": 27427,
+        "blankInvalid": 30454
+      },
+      "secondRound2026": {
+        "deLaEspriella": 822859,
+        "cepeda": 431354,
+        "blank": 19385,
+        "valid": 1273598,
+        "invalid": 10551
+      }
+    },
+    {
+      "id": "sucre",
+      "name": "Sucre",
+      "geoName": "Sucre",
+      "region": "Caribe",
+      "electorate2026": 768586,
+      "territorialSeats": 3,
+      "additionalSeats": 0,
+      "chamberSeats": 3,
+      "firstRound2026": {
+        "deLaEspriella": 145827,
+        "cepeda": 226884,
+        "valencia": 14319,
+        "fajardo": 4331,
+        "others": 4057,
+        "blankInvalid": 9110
+      },
+      "secondRound2026": {
+        "deLaEspriella": 188389,
+        "cepeda": 279405,
+        "blank": 4195,
+        "valid": 471989,
+        "invalid": 2898
+      }
+    },
+    {
+      "id": "tolima",
+      "name": "Tolima",
+      "geoName": "Tolima",
+      "region": "Andina",
+      "electorate2026": 1177350,
+      "territorialSeats": 6,
+      "additionalSeats": 1,
+      "chamberSeats": 7,
+      "firstRound2026": {
+        "deLaEspriella": 315364,
+        "cepeda": 235760,
+        "valencia": 70984,
+        "fajardo": 20325,
+        "others": 17452,
+        "blankInvalid": 23536
+      },
+      "secondRound2026": {
+        "deLaEspriella": 425300,
+        "cepeda": 299530,
+        "blank": 10627,
+        "valid": 735457,
+        "invalid": 8942
+      }
+    },
+    {
+      "id": "valle-del-cauca",
+      "name": "Valle del Cauca",
+      "geoName": "Valle del Cauca",
+      "region": "Pacífica",
+      "electorate2026": 3800777,
+      "territorialSeats": 13,
+      "additionalSeats": 2,
+      "chamberSeats": 15,
+      "firstRound2026": {
+        "deLaEspriella": 711766,
+        "cepeda": 1124311,
+        "valencia": 118664,
+        "fajardo": 77322,
+        "others": 36556,
+        "blankInvalid": 69062
+      },
+      "secondRound2026": {
+        "deLaEspriella": 869833,
+        "cepeda": 1403962,
+        "blank": 34385,
+        "valid": 2308180,
+        "invalid": 20101
+      }
+    },
+    {
+      "id": "vaupes",
+      "name": "Vaupés",
+      "geoName": "Vaupés",
+      "region": "Amazonía",
+      "electorate2026": 26162,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 1379,
+        "cepeda": 6932,
+        "valencia": 344,
+        "fajardo": 148,
+        "others": 227,
+        "blankInvalid": 223
+      },
+      "secondRound2026": {
+        "deLaEspriella": 2116,
+        "cepeda": 9480,
+        "blank": 93,
+        "valid": 11689,
+        "invalid": 74
+      }
+    },
+    {
+      "id": "vichada",
+      "name": "Vichada",
+      "geoName": "Vichada",
+      "region": "Orinoquía",
+      "electorate2026": 58204,
+      "territorialSeats": 2,
+      "additionalSeats": 0,
+      "chamberSeats": 2,
+      "firstRound2026": {
+        "deLaEspriella": 9334,
+        "cepeda": 9811,
+        "valencia": 959,
+        "fajardo": 293,
+        "others": 571,
+        "blankInvalid": 646
+      },
+      "secondRound2026": {
+        "deLaEspriella": 11686,
+        "cepeda": 14272,
+        "blank": 261,
+        "valid": 26219,
+        "invalid": 233
+      }
+    }
+  ]
+}

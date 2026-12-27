@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -37,6 +37,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
   NIGERIA: 'plurality-spread',
+  COLOMBIA: 'two-round',
 };
 
 /**
@@ -429,6 +430,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
   }
+  if (country === 'COLOMBIA') {
+    return 'Each party’s leader stands in Colombia’s direct two-round presidential vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff three weeks later and the candidate with the most votes wins.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -470,6 +474,9 @@ export function presidentialCampaignExplainer(country: string): string {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
     return `All voters across Argentina choose one candidate in a single nationwide district. A candidate wins the presidency in round one with ${firstRound.conditionText}; otherwise the top two advance to a second round within 30 days. Blank and spoilt ballots are excluded from the valid affirmative vote in law and are not modelled separately in the game. Each party’s leader stands as its presidential candidate; the Vice-President, running mates and nomination rules are not modelled. The 24 districts on the map show provincial projections only and do not elect the president. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'COLOMBIA') {
+    return 'All voters across Colombia choose a President–Vice-President formula in a national popular vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round three weeks later, where the candidate with the most votes wins. The 33 departments on the map show how the vote is projected locally; they are not an electoral college and do not elect the president. Each party’s leader stands as its presidential candidate; the Vice-President, running mates, blank ballots, coalition tickets, primaries and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -503,6 +510,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'COLOMBIA') {
+    return 'Each party’s leader stands as its presidential candidate in Colombia’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff three weeks later, where the candidate with the most votes wins. No running mate, blank-ballot repeat rule, coalition ticket, primary or eligibility test is modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1318,7 +1328,7 @@ function finalizePluralitySpreadElection(
  * Resolve a presidential election at the final first-round poll.
  *
  * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
- * Indonesia, Chile, Finland and Czechia) use this path: a candidate who meets
+ * Indonesia, Chile, Finland, Czechia and Colombia) use this path: a candidate who meets
  * the first-round win rule wins outright, otherwise the top two advance and the
  * runoff is simulated from the actual electorate's preferences between them.
  * The default rule is more than 50%; a country config can supply
@@ -1328,8 +1338,8 @@ function finalizePluralitySpreadElection(
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit, Czechia its 14 regions and Chile its 16 administrative regions
- * as map layers.
+ * vaalipiirit, Czechia its 14 regions, Chile its 16 administrative regions
+ * and Colombia its 33 departments as map layers.
  *
  * Nigeria uses 'plurality-spread': a qualified-plurality first election with
  * the section 134 spread requirement and special second/third elections.

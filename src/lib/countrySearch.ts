@@ -7,6 +7,7 @@ export const COUNTRY_SEARCH_ALIASES: Readonly<Partial<Record<string, readonly st
   BRAZIL: ['Brasil', 'Brazilian', 'Federative Republic of Brazil'],
   ARGENTINA: ['Argentine Republic', 'Argentine', 'Argentinian'],
   CHILE: ['Republic of Chile', 'Chilean'],
+  COLOMBIA: ['Republic of Colombia', 'Colombian', 'República de Colombia'],
   GERMANY: ['Deutschland', 'German', 'Federal Republic of Germany'],
   FRANCE: ['République française', 'French Republic', 'French'],
   ITALY: ['Italia', 'Italian Republic', 'Italian'],

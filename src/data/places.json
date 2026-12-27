@@ -2581,4 +2581,105 @@
       ]
     }
   ]
+,
+  "COLOMBIA": [
+    {
+      "id": "bogota",
+      "city": "Bogotá",
+      "region": "the Andes",
+      "tags": [
+        "housing",
+        "industry"
+      ],
+      "blocs": [
+        "progresismo_popular",
+        "centro_liberal_urbano",
+        "maquinarias_regionales"
+      ]
+    },
+    {
+      "id": "medellin",
+      "city": "Medellín",
+      "region": "the Andes",
+      "tags": [
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "uribismo_seguridad",
+        "centro_liberal_urbano",
+        "maquinarias_regionales"
+      ]
+    },
+    {
+      "id": "cali",
+      "city": "Cali",
+      "region": "the Pacific coast",
+      "tags": [
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "progresismo_popular",
+        "pueblos_territoriales",
+        "centro_liberal_urbano"
+      ]
+    },
+    {
+      "id": "barranquilla",
+      "city": "Barranquilla",
+      "region": "the Caribbean coast",
+      "tags": [
+        "port",
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "maquinarias_regionales",
+        "centro_liberal_urbano",
+        "progresismo_popular"
+      ]
+    },
+    {
+      "id": "cartagena",
+      "city": "Cartagena",
+      "region": "the Caribbean coast",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "maquinarias_regionales",
+        "progresismo_popular",
+        "pueblos_territoriales"
+      ]
+    },
+    {
+      "id": "quibdo",
+      "city": "Quibdó",
+      "region": "the Pacific coast",
+      "tags": [
+        "housing"
+      ],
+      "blocs": [
+        "pueblos_territoriales",
+        "progresismo_popular"
+      ]
+    },
+    {
+      "id": "cucuta",
+      "city": "Cúcuta",
+      "region": "the Andes",
+      "tags": [
+        "border",
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "uribismo_seguridad",
+        "conservadurismo_catolico",
+        "maquinarias_regionales"
+      ]
+    }
+  ]
 }
