@@ -21,7 +21,9 @@ const harness = `
 import fs from 'node:fs';
 import {
   allocateDistrictSeats,
+  applyIncumbentAdvantage,
   comparePollResults,
+  INCUMBENT_ADVANTAGE_POINTS,
   sortResultsByMandate,
 } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
 import { calibrateDistrictBlocShares } from ${JSON.stringify(path.join(root, 'src/lib/districtProjection.ts'))};
@@ -113,6 +115,37 @@ assert((fptp.seatsByParty['1'] ?? 0) === 1, 'FPTP should award the positive-vote
 assert(!fptp.seatsByParty['2'], 'FPTP zero-vote district must not award a seat');
 assert(fptp.districts[0].winners.length === 0, 'zero-vote district should have no winner');
 assert(fptp.districts[1].winners[0] === 1, 'positive-vote district should elect party 1');
+
+// 2b. Small local incumbent-party advantage conserves votes and can only flip
+// genuinely close seats.
+assert(INCUMBENT_ADVANTAGE_POINTS === 2, 'local incumbency advantage should stay small (2 points)');
+const incumbentRaw = { 1: 50, 2: 30, 3: 20 };
+const incumbentBoosted = applyIncumbentAdvantage(incumbentRaw, [1, 2, 3], 2);
+const incumbentTotal = Object.values(incumbentBoosted).reduce((sum, votes) => sum + votes, 0);
+assert(JSON.stringify(incumbentRaw) === JSON.stringify({ 1: 50, 2: 30, 3: 20 }),
+  'incumbency advantage must not mutate raw district votes');
+assert(Math.abs(incumbentTotal - 100) < 1e-9, 'incumbency advantage should conserve total votes');
+assert(Math.abs(incumbentBoosted[2] - 32) < 1e-9,
+  \`incumbent should gain \${INCUMBENT_ADVANTAGE_POINTS} points, got \${incumbentBoosted[2]}\`);
+const incumbentConfig = {
+  ...fptpConfig,
+  districts: [{ ...fptpConfig.districts[0] }],
+};
+const incumbentCandidates = [{ id: 1, party: 'Alpha' }, { id: 2, party: 'Beta' }];
+const closeTallies = [{ districtId: 'a', votes: { 1: 510, 2: 490 } }];
+const plainClose = allocateDistrictSeats('district-fptp', incumbentConfig, closeTallies, incumbentCandidates);
+assert(plainClose.districts[0].winners[0] === 1, 'without incumbency the narrow leader should win');
+const heldClose = allocateDistrictSeats('district-fptp', incumbentConfig, closeTallies, incumbentCandidates, undefined, {
+  incumbentPartiesByDistrict: { a: 'Beta' },
+});
+assert(heldClose.districts[0].winners[0] === 2,
+  'a 2-point local incumbent advantage should be able to hold a seat within 2 points');
+const safeTallies = [{ districtId: 'a', votes: { 1: 800, 2: 200 } }];
+const safeResult = allocateDistrictSeats('district-fptp', incumbentConfig, safeTallies, incumbentCandidates, undefined, {
+  incumbentPartiesByDistrict: { a: 'Beta' },
+});
+assert(safeResult.districts[0].winners[0] === 1,
+  'a small incumbent advantage must not overturn a landslide');
 
 // 3. D'Hondt vs Sainte-Laguë and national-list seat totals.
 const nl = getCountryDistricts('NETHERLANDS');

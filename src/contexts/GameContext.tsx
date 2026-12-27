@@ -340,9 +340,18 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout,
         undefined, useDistricts ? districtConfig : undefined
       );
+      const incumbentPartiesByDistrict = state.previousElection?.districtHolders
+        ?? state.sittingParliament?.districtHolders;
       const initialDistrictResult = !presidential && state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
         && districtConfig && districtVotes
-        ? allocateDistrictSeats(state.electoralSystem.mode, districtConfig, districtVotes, candidates)
+        ? allocateDistrictSeats(
+            state.electoralSystem.mode,
+            districtConfig,
+            districtVotes,
+            candidates,
+            undefined,
+            incumbentPartiesByDistrict ? { incumbentPartiesByDistrict } : undefined,
+          )
         : undefined;
       const initialResultsWithSeats = results.map(result => ({
         ...result,

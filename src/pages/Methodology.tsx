@@ -59,8 +59,11 @@ export default function Methodology() {
           <h2 className="site-display text-lg">Districts &amp; seats</h2>
           <p className="site-muted mt-2">
             Where a country has a district map, local support is projected from each district&rsquo;s
-            voter-bloc mix and the live poll, then reconciled with the national vote. Seats are
-            allocated using the configured thresholds, quotas, bonuses and multi-tier rules.
+            voter-bloc mix and the live poll, then reconciled with the national vote. Local-seat
+            contests (FPTP, block and constituency first-vote tiers) apply tactical squeeze to
+            third place and below and give the previous district holder a small 2-point local
+            incumbency advantage; seats are allocated using the configured thresholds, quotas,
+            bonuses and multi-tier rules.
           </p>
         </div>
         <div className="site-card p-4 text-sm leading-relaxed">

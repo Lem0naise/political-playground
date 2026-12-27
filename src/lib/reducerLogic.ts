@@ -396,6 +396,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const districtConfig = getCountryDistricts(state.country);
   const mode = state.electoralSystem?.mode;
   const districtMode = isDistrictMode(mode);
+  const incumbentPartiesByDistrict = state.previousElection?.districtHolders
+    ?? state.sittingParliament?.districtHolders;
+  const districtAllocationOptions = incumbentPartiesByDistrict
+    ? { incumbentPartiesByDistrict }
+    : undefined;
   // Presidential campaigns are always one nationwide ballot, and party scopes
   // only count when they apply to this country's districts.
   const usesDistricts = !!districtConfig && !presidentialCampaign && (districtMode
@@ -492,7 +497,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     // --- BEGIN: Check for Party Dissolution ---
     if (!state.governmentCollapse) {
       const dissolutionSeats = districtMode && districtConfig && districtVotes
-        ? allocateDistrictSeats(mode, districtConfig, districtVotes, activeCandidates).seatsByParty
+        ? allocateDistrictSeats(
+            mode, districtConfig, districtVotes, activeCandidates, undefined, districtAllocationOptions,
+          ).seatsByParty
         : undefined;
       const dissolutionResult = checkForPartyDissolution(
         activeCandidates, state.pollingHistory, newPreviousResults, governmentAtPoll,
@@ -687,7 +694,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     return { districtId: tally.districtId, votes };
   });
   const districtResult = districtMode && districtConfig && mappedDistrictVotes
-    ? allocateDistrictSeats(mode, districtConfig, mappedDistrictVotes, activeCandidates)
+    ? allocateDistrictSeats(
+        mode, districtConfig, mappedDistrictVotes, activeCandidates, undefined, districtAllocationOptions,
+      )
     : undefined;
 
   // Calculate changes from previous poll
