@@ -262,6 +262,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   'SOUTH AFRICA': 'South Africa',
   TAIWAN: 'Taiwan',
   MALTA: 'Malta',
+  MALAYSIA: 'Malaysia',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -363,6 +364,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   MALTA: {
     district: { one: 'electoral division', many: 'electoral divisions', label: 'Electoral divisions' },
+  },
+  MALAYSIA: {
+    district: { one: 'state or federal territory', many: 'states and federal territories', label: 'States and federal territories' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
   },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },

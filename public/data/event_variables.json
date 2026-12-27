@@ -3033,6 +3033,87 @@
         "the United States",
         "the European Union"
       ]
+    },
+    "MALAYSIA": {
+      "newspaper": [
+        "New Straits Times",
+        "The Star",
+        "Malay Mail",
+        "The Edge Malaysia",
+        "Sinar Harian",
+        "Berita Harian",
+        "The Borneo Post",
+        "Malaysiakini"
+      ],
+      "company": [
+        "Petronas",
+        "Maybank",
+        "Tenaga Nasional",
+        "CIMB Group",
+        "Axiata",
+        "Sime Darby",
+        "Genting Malaysia",
+        "AirAsia",
+        "Top Glove",
+        "MRT Corp"
+      ],
+      "region": [
+        "Klang Valley",
+        "Penang",
+        "Johor",
+        "Perak",
+        "Sarawak",
+        "Sabah",
+        "the east coast",
+        "the northern states",
+        "the southern peninsula",
+        "the Federal Territories",
+        "Borneo",
+        "Peninsular Malaysia"
+      ],
+      "city": [
+        "Kuala Lumpur",
+        "George Town",
+        "Johor Bahru",
+        "Ipoh",
+        "Kuching",
+        "Kota Kinabalu",
+        "Kota Bharu",
+        "Shah Alam",
+        "Petaling Jaya",
+        "Klang",
+        "Putrajaya",
+        "Melaka",
+        "Seremban",
+        "Kuantan",
+        "Alor Setar",
+        "Sibu",
+        "Sandakan",
+        "Miri"
+      ],
+      "foreign_country": [
+        "Singapore",
+        "Indonesia",
+        "Thailand",
+        "China",
+        "the United States",
+        "Japan",
+        "India",
+        "Australia",
+        "the United Kingdom",
+        "Brunei",
+        "the Philippines",
+        "Vietnam"
+      ],
+      "organisation": [
+        "The Dewan Rakyat",
+        "The Election Commission",
+        "The Malaysian Anti-Corruption Commission",
+        "Petronas",
+        "The Ministry of Finance",
+        "The National Energy Transition Roadmap",
+        "Khazanah Nasional"
+      ]
     }
   }
 }

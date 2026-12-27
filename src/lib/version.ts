@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Malaysia as a playable country with six ethnoregional voter blocs (Malay heartland, Malay urban middle, Malaysian Chinese, Malaysian Indian, Borneo indigenous and urban reformists), King Sultan Ibrahim as head of state, the Prime Minister as head of government, and an expanded 11-party roster of member parties (PKR, DAP, Amanah, UMNO, PAS, Bersatu, MCA, MIC, GPS, GRS and Warisan) with current leaders and regional scopes for GPS (Sarawak), GRS (Sabah) and Warisan (Sabah/Labuan). Added aligned event-variable and party-name banks, seven curated places, Malaysian Chinese/Indian leader-name pools and country-search aliases.',
+      'Added the Malaysia Dewan Rakyat map as an honest state-level proportional interim model: 16 geoBoundaries MYS ADM1 states/federal territories as single-district D’Hondt groups holding each state’s exact 222-seat constitutional apportionment (112 majority), GE15 2022 registered-voter weights (21,173,638) and state party votes (15,613,980 valid) mapped to six blocs, with no standalone presidential election. The real system is 222 single-member FPTP constituencies; the mode, source note and docs label the state-level model and its limitations explicitly. Added builder, deterministic verifier wired into verify:districts, docs/maps/malaysia.md and updated counts/docs.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
