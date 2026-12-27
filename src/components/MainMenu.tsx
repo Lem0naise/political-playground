@@ -7,7 +7,6 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { importSaveGame, type LoadedSave } from '@/lib/saveManager';
 import { CAMPAIGN_SAVED, deleteCampaign, listCampaigns, type CampaignSummary } from '@/lib/campaignSaves';
 import { campaignSummaryLabel } from '@/lib/campaignSummary';
-import { COUNTRY_CATEGORIES, matchesCountryCategory, type CountryCategoryFilter } from '@/lib/countryCategories';
 import { countryCardTags, countryDisplayName } from '@/lib/countryMetadata';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
@@ -50,7 +49,6 @@ export default function MainMenu({
   selectedCountry, onSelectCountry, electoralMode, onSelectElectoralMode, campaignType, onSelectCampaignType, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef, busy = false,
 }: Props) {
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<CountryCategoryFilter>('all');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [readingSave, setReadingSave] = useState(false);
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
@@ -97,22 +95,11 @@ export default function MainMenu({
     () => orderCountryEntries(countryEntries, countryPopularity, orderSeed),
     [countryEntries, countryPopularity, orderSeed],
   );
-  const categoryCounts = useMemo(() => {
-    const counts: Record<CountryCategoryFilter, number> = { all: orderedCountries.length, modern: 0, historical: 0, fictional: 0 };
-    for (const [key] of orderedCountries) {
-      for (const category of COUNTRY_CATEGORIES) {
-        if (category.id !== 'all' && matchesCountryCategory(key, category.id)) counts[category.id] += 1;
-      }
-    }
-    return counts;
-  }, [orderedCountries]);
   const filteredCountries = useMemo(() => {
     const query = normalizeCountrySearch(search);
-    return orderedCountries.filter(([key, country]) =>
-      matchesCountryCategory(key, categoryFilter)
-      && (!query || matchesCountrySearch(key, country.hos, query))
-    );
-  }, [orderedCountries, search, categoryFilter]);
+    if (!query) return orderedCountries;
+    return orderedCountries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
+  }, [orderedCountries, search]);
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
   const districts = getCountryDistricts(selectedCountry);
@@ -121,12 +108,7 @@ export default function MainMenu({
   const presidentialAvailable = supportsPresidentialCampaign(selectedCountry);
   const presidential = presidentialAvailable && campaignType === 'presidential';
   const latest = campaigns[0];
-  const activeCategory = COUNTRY_CATEGORIES.find(category => category.id === categoryFilter);
-  const emptyMessage = search.trim()
-    ? categoryFilter === 'all'
-      ? 'No countries match that search.'
-      : `No ${activeCategory?.label.toLowerCase()} countries match that search.`
-    : 'No countries in this category yet.';
+  const emptyMessage = search.trim() ? 'No countries match that search.' : 'No countries available.';
 
   async function resumeCampaign(id: string) {
     setResumingId(id);
@@ -176,17 +158,13 @@ export default function MainMenu({
 
   return (
     <div className="site-home py-7 sm:py-11">
-      <header className="site-masthead-rule site-home-hero mb-6 pb-6 sm:mb-7">
+      <header className="site-masthead-rule site-home-hero mb-5 pb-5 sm:mb-6 sm:pb-6">
         <div className="site-home-hero-copy">
-          <p className="site-eyebrow mb-2">7-Axis Election Simulator</p>
-          <h1 className="site-display-editorial site-home-title">
-            The Political Playground
-          </h1>
-          <p className="site-home-hero-lede">
+          <h1 className="site-display-editorial site-home-hero-lede">
             Pick your favourite country. Can you do a better job than the government?
-          </p>
+          </h1>
           {weeklyElections !== undefined && (
-            <p className="site-muted site-tabular mt-2.5 text-sm">
+            <p className="site-muted site-tabular mt-2 text-sm">
               {weeklyElections.toLocaleString()} {weeklyElections === 1 ? 'election' : 'elections'} played in the last 7 days
             </p>
           )}
@@ -242,28 +220,9 @@ export default function MainMenu({
       {loadError && <p role="alert" className="site-notice-danger mb-4 p-3 text-sm font-medium">{loadError}</p>}
 
       <section aria-labelledby="country-heading" className="site-card p-5 sm:p-7">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="site-display text-2xl focus:outline-none">
-            {latest ? 'New campaign' : 'Choose a country'}
-          </h2>
-          <span className="site-badge site-tabular">Step 1 of 2</span>
-        </div>
-
-        <div className="site-filter-tabs" role="group" aria-label="Country categories">
-          {COUNTRY_CATEGORIES.map(category => (
-            <button
-              key={category.id}
-              type="button"
-              className="site-filter-tab"
-              aria-pressed={categoryFilter === category.id}
-              title={category.description}
-              onClick={() => setCategoryFilter(category.id)}
-            >
-              {category.label}
-              {countries && <span className="site-filter-count site-tabular">{categoryCounts[category.id]}</span>}
-            </button>
-          ))}
-        </div>
+        <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="site-display text-2xl focus:outline-none">
+          {latest ? 'New campaign' : 'Choose a country'}
+        </h2>
 
         <label htmlFor="country-search" className="sr-only">Search countries or leaders</label>
         <input
@@ -272,7 +231,7 @@ export default function MainMenu({
           value={search}
           onChange={event => setSearch(event.target.value)}
           placeholder="Search countries or leaders"
-          className="site-input mt-3"
+          className="site-input mt-4"
         />
 
         {!countries && !countriesError && <p role="status" className="site-muted mt-4 text-sm">Loading countries…</p>}

@@ -1,20 +1,5 @@
 export type CountryCategory = 'modern' | 'historical' | 'fictional';
 
-export type CountryCategoryFilter = CountryCategory | 'all';
-
-export interface CountryCategoryMeta {
-  id: CountryCategoryFilter;
-  label: string;
-  description: string;
-}
-
-export const COUNTRY_CATEGORIES: readonly CountryCategoryMeta[] = [
-  { id: 'all', label: 'All', description: 'Every playable country and setting.' },
-  { id: 'modern', label: 'Modern', description: 'Contemporary real-world countries and the European Union.' },
-  { id: 'historical', label: 'Historical', description: 'Past states and earlier snapshots of countries.' },
-  { id: 'fictional', label: 'Fictional', description: 'Invented or literary settings.' },
-] as const;
-
 /**
  * Explicit category overrides. Every other country key in `countries.json`
  * defaults to `modern` (including the EU), so categories are never guessed
@@ -32,8 +17,4 @@ export const COUNTRY_CATEGORY_OVERRIDES: Readonly<Record<string, Exclude<Country
 
 export function countryCategory(country: string): CountryCategory {
   return COUNTRY_CATEGORY_OVERRIDES[country] ?? 'modern';
-}
-
-export function matchesCountryCategory(country: string, filter: CountryCategoryFilter): boolean {
-  return filter === 'all' || countryCategory(country) === filter;
 }

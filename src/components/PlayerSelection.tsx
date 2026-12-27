@@ -53,9 +53,8 @@ export default function PlayerSelection({
 
   return (
     <div className="site-home py-7 sm:py-11" aria-busy={busy ? 'true' : undefined}>
-      <header className="mb-5 flex items-center justify-between gap-3">
+      <header className="mb-5">
         <button type="button" className="site-btn-secondary text-sm" disabled={busy} onClick={onBack}>Back to countries</button>
-        <span className="site-badge site-tabular">Step 2 of 2</span>
       </header>
       <section aria-labelledby="choose-party-heading" className="site-card p-5 sm:p-7">
         <p className="site-accent-text site-tabular text-sm font-semibold">

@@ -22,10 +22,8 @@ const harness = `
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  COUNTRY_CATEGORIES,
   COUNTRY_CATEGORY_OVERRIDES,
   countryCategory,
-  matchesCountryCategory,
 } from ${JSON.stringify(path.join(root, 'src/lib/countryCategories.ts'))};
 import {
   COUNTRY_DISPLAY_NAMES,
@@ -82,10 +80,6 @@ assert(countryCategory('SORDLAND') === 'fictional', 'Sordland should be Fictiona
 assert(countryCategory('KRESIMIRIA, REPUBLIC OF') === 'fictional', 'Kresimiria should be Fictional');
 assert(countryCategory('AIRSTRIP ONE') === 'fictional', 'Airstrip One should be Fictional');
 assert(countryCategory('UK') === 'modern', 'UK should be Modern');
-assert(COUNTRY_CATEGORIES.map(category => category.id).join(',') === 'all,modern,historical,fictional',
-  'category tabs should be All, Modern, Historical, Fictional in order');
-assert(matchesCountryCategory('FRANCE', 'all') && matchesCountryCategory('FRANCE', 'modern')
-  && !matchesCountryCategory('FRANCE', 'historical'), 'category filter matching should respect all/modern');
 for (const key of countryKeys) {
   const expected = expectedOverrides[key] ?? 'modern';
   assert(countryCategory(key) === expected, 'unexpected category for ' + key);
@@ -113,6 +107,8 @@ assert(!estoniaTags.presidential && !estoniaTags.hasMap && estoniaTags.system ==
 const sordlandTags = countryCardTags('SORDLAND');
 assert(sordlandTags.category === 'fictional' && sordlandTags.system === 'National PR',
   'Sordland tags should report Fictional and National PR');
+assert(countryCardTags('ROMAN EMPIRE 117 AD').category === 'historical',
+  'Roman Empire card tag should report Historical');
 assert(shortElectionModeLabel('FRANCE', 'district-fptp') === 'FPTP', 'short mode label for FPTP');
 assert(shortElectionModeLabel('UNKNOWN', 'national-pr') === 'National PR', 'short mode label fallback');
 
