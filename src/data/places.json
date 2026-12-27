@@ -198,9 +198,13 @@
     {"id": "nazareth", "city": "Nazareth", "region": "the Galilee", "tags": ["housing"], "blocs": ["arab_israeli_civic_bloc"]}
   ],
   "SOUTH KOREA": [
-    {"id": "incheon", "city": "Incheon", "region": "the Seoul Capital Area", "tags": ["port", "industry"], "blocs": ["real_estate_pragmatists"]},
-    {"id": "busan", "city": "Busan", "region": "Gyeongsang", "tags": ["port", "industry"]},
-    {"id": "mokpo", "city": "Mokpo", "region": "Jeolla", "tags": ["port"]}
+    {"id": "incheon", "city": "Incheon", "region": "the Seoul Capital Area", "tags": ["port", "industry"], "blocs": ["real_estate_pragmatists", "meritocratic_young_men"]},
+    {"id": "busan", "city": "Busan", "region": "Gyeongsang", "tags": ["port", "industry"], "blocs": ["conservative_establishment", "real_estate_pragmatists"]},
+    {"id": "mokpo", "city": "Mokpo", "region": "Jeolla", "tags": ["port"], "blocs": ["liberal_democrats", "progressive_young_women"]},
+    {"id": "seoul", "city": "Seoul", "region": "the Seoul Capital Area", "tags": ["housing", "industry"], "blocs": ["liberal_democrats", "meritocratic_young_men", "real_estate_pragmatists"]},
+    {"id": "daegu", "city": "Daegu", "region": "Gyeongsang", "tags": ["industry", "housing"], "blocs": ["conservative_establishment", "meritocratic_young_men"]},
+    {"id": "gwangju", "city": "Gwangju", "region": "Jeolla", "tags": ["industry", "housing"], "blocs": ["liberal_democrats", "progressive_young_women"]},
+    {"id": "sejong", "city": "Sejong", "region": "Chungcheong", "tags": ["housing"], "blocs": ["liberal_democrats", "real_estate_pragmatists"]}
   ],
   "EGYPT": [
     {"id": "damietta", "city": "Damietta", "region": "the Nile Delta", "tags": ["port", "industry"], "blocs": ["squeezed_working_class"]},

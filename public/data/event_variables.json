@@ -2022,7 +2022,11 @@
         "Dong-A Ilbo",
         "The Korea Times",
         "The Korea Herald",
-        "Hankyoreh"
+        "Hankyoreh",
+        "The Kyunghyang Shinmun",
+        "Maeil Business Newspaper",
+        "Seoul Shinmun",
+        "Korea JoongAng Daily"
       ],
       "company": [
         "Samsung Electronics",
@@ -2032,7 +2036,25 @@
         "POSCO",
         "Kia",
         "Naver",
-        "Kakao"
+        "Kakao",
+        "Hanwha Group",
+        "Lotte Group",
+        "HD Hyundai",
+        "Coupang",
+        "Korean Air",
+        "Korea Electric Power Corporation"
+      ],
+      "organisation": [
+        "National Assembly",
+        "Bank of Korea",
+        "Constitutional Court",
+        "Ministry of Economy and Finance",
+        "Korea Fair Trade Commission",
+        "Supreme Prosecutors' Office",
+        "National Election Commission",
+        "Federation of Korean Industries",
+        "Korean Confederation of Trade Unions",
+        "National Intelligence Service"
       ],
       "region": [
         "the Seoul Capital Area",
@@ -2040,7 +2062,11 @@
         "Jeolla",
         "Chungcheong",
         "Gangwon",
-        "Jeju Island"
+        "Jeju Island",
+        "the Gyeonggi region",
+        "the Yeongnam region",
+        "the Honam region",
+        "the DMZ"
       ],
       "city": [
         "Seoul",
@@ -2050,13 +2076,17 @@
         "Daejeon",
         "Gwangju",
         "Ulsan",
+        "Sejong",
         "Suwon",
         "Jeonju",
         "Pohang",
         "Changwon",
         "Gangneung",
         "Mokpo",
-        "Jeju City"
+        "Jeju City",
+        "Cheongju",
+        "Cheonan",
+        "Paju"
       ],
       "foreign_country": [
         "North Korea",
@@ -2064,7 +2094,11 @@
         "China",
         "Japan",
         "Russia",
-        "European Union"
+        "European Union",
+        "Taiwan",
+        "India",
+        "ASEAN nations",
+        "Australia"
       ]
     },
     "EGYPT": {
