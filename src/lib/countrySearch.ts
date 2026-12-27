@@ -26,6 +26,7 @@ export const COUNTRY_SEARCH_ALIASES: Readonly<Partial<Record<string, readonly st
   AUSTRIA: ['Österreich', 'Austrian'],
   GREECE: ['Hellas', 'Ellada', 'Hellenic Republic', 'Greek'],
   MALTA: ['Republic of Malta', 'Repubblika ta’ Malta', 'Maltese'],
+  MALAYSIA: ['Malaya', 'Federated Malay States', 'Persekutuan Malaysia', 'Malaysian'],
   PORTUGAL: ['Portuguese Republic', 'Portuguese'],
   EU: ['European Union', 'Europe', 'European'],
   RUSSIA: ['Russian Federation', 'Rossiya', 'Russian'],

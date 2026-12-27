@@ -1,0 +1,324 @@
+{
+  "election": "15th Malaysian general election (GE15)",
+  "pollingDate": "19 November 2022 (Padang Serai: 7 December 2022)",
+  "checkedDate": "27 December 2026",
+  "sources": [
+    "Tindak Malaysia, HISTORICAL-ELECTION-RESULTS, 2022-ELECTION-RESULTS/MALAYSIA_2022_PARLIAMENT_RESULTS.csv (candidate-level official EC results compiled from Suruhanjaya Pilihan Raya Malaysia / data.gov.my), https://github.com/TindakMalaysia/HISTORICAL-ELECTION-RESULTS/tree/main/2022-ELECTION-RESULTS",
+    "BERNAMA Election Portal, 15th General Election (2022) official results and statistics, https://election.bernama.com/pru/15/parlimen/keputusan/?lang=en",
+    "ElectionData.MY, GE-15 (Malaysia), https://electiondata.my/elections/mys/GE-15/",
+    "Federal Constitution of Malaysia (reprint as at 30 November 2025), Article 46 (222 elected members) and Article 116 (one member per constituency)"
+  ],
+  "national": {
+    "seats": 222,
+    "majoritySeats": 112,
+    "registeredVoters": 21173638,
+    "validVotes": 15613980,
+    "ballotsIssued": 15817307,
+    "turnoutPercent": 74.7,
+    "votes": {
+      "bn": 3459988,
+      "ph": 5931856,
+      "pn": 4719665,
+      "gps": 662601,
+      "grs": 194652,
+      "warisan": 281611,
+      "other": 363607
+    }
+  },
+  "notes": [
+    "The PH figure includes 74,392 votes cast under the PH banner by MUDA candidates in six seats.",
+    "GRS includes 94,413 votes for direct GRS members plus its component parties; other includes GTA, KDM, PSB, PBM, PRM, PBDS, PBK, SEDAR, PSM, PPRS, PUR and independents.",
+    "Electorates are the official GE15 registered-voter totals by state/federal territory (21,173,638 nationally).",
+    "Seats are the 222 federal parliamentary constituencies allocated to each state/federal territory and used here only as fixed group sizes; the game map is an interim state-level proportional model, not official constituency boundaries."
+  ],
+  "states": [
+    {
+      "id": "perlis",
+      "name": "Perlis",
+      "iso": "MY-09",
+      "seats": 3,
+      "electorate": 195927,
+      "validVotes": 148277,
+      "votes": {
+        "bn": 35365,
+        "ph": 29317,
+        "pn": 80287,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 661,
+        "other": 2647
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "kedah",
+      "name": "Kedah",
+      "iso": "MY-02",
+      "seats": 15,
+      "electorate": 1575805,
+      "validVotes": 1209539,
+      "votes": {
+        "bn": 235353,
+        "ph": 281523,
+        "pn": 664720,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1918,
+        "other": 26025
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "kelantan",
+      "name": "Kelantan",
+      "iso": "MY-03",
+      "seats": 14,
+      "electorate": 1404763,
+      "validVotes": 992408,
+      "votes": {
+        "bn": 265930,
+        "ph": 87321,
+        "pn": 631751,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 245,
+        "other": 7161
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "terengganu",
+      "name": "Terengganu",
+      "iso": "MY-11",
+      "seats": 8,
+      "electorate": 922856,
+      "validVotes": 739816,
+      "votes": {
+        "bn": 234392,
+        "ph": 40645,
+        "pn": 461509,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3270
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "penang",
+      "name": "Penang",
+      "iso": "MY-07",
+      "seats": 13,
+      "electorate": 1226626,
+      "validVotes": 943971,
+      "votes": {
+        "bn": 143398,
+        "ph": 566245,
+        "pn": 226173,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1511,
+        "other": 6644
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "perak",
+      "name": "Perak",
+      "iso": "MY-08",
+      "seats": 24,
+      "electorate": 2036872,
+      "validVotes": 1482258,
+      "votes": {
+        "bn": 370809,
+        "ph": 641235,
+        "pn": 456801,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1846,
+        "other": 11567
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "pahang",
+      "name": "Pahang",
+      "iso": "MY-06",
+      "seats": 14,
+      "electorate": 1136944,
+      "validVotes": 872826,
+      "votes": {
+        "bn": 335062,
+        "ph": 199859,
+        "pn": 330904,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 7001
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "selangor",
+      "name": "Selangor",
+      "iso": "MY-10",
+      "seats": 22,
+      "electorate": 3677848,
+      "validVotes": 2930276,
+      "votes": {
+        "bn": 509856,
+        "ph": 1547383,
+        "pn": 806903,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 6521,
+        "other": 59613
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "kuala-lumpur",
+      "name": "Kuala Lumpur",
+      "iso": "MY-14",
+      "seats": 11,
+      "electorate": 1151407,
+      "validVotes": 855194,
+      "votes": {
+        "bn": 136720,
+        "ph": 535527,
+        "pn": 166056,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1679,
+        "other": 15212
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "putrajaya",
+      "name": "Putrajaya",
+      "iso": "MY-16",
+      "seats": 1,
+      "electorate": 42881,
+      "validVotes": 36643,
+      "votes": {
+        "bn": 13692,
+        "ph": 5988,
+        "pn": 16002,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 961
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "negeri-sembilan",
+      "name": "Negeri Sembilan",
+      "iso": "MY-05",
+      "seats": 8,
+      "electorate": 850865,
+      "validVotes": 659425,
+      "votes": {
+        "bn": 212167,
+        "ph": 295789,
+        "pn": 144836,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 333,
+        "other": 6300
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "melaka",
+      "name": "Melaka",
+      "iso": "MY-04",
+      "seats": 6,
+      "electorate": 657324,
+      "validVotes": 515041,
+      "votes": {
+        "bn": 152613,
+        "ph": 199267,
+        "pn": 159238,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3923
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "johor",
+      "name": "Johor",
+      "iso": "MY-01",
+      "seats": 26,
+      "electorate": 2616575,
+      "validVotes": 1952458,
+      "votes": {
+        "bn": 598244,
+        "ph": 825182,
+        "pn": 519661,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 339,
+        "other": 9032
+      },
+      "region": "Peninsular Malaysia"
+    },
+    {
+      "id": "labuan",
+      "name": "Labuan",
+      "iso": "MY-15",
+      "seats": 1,
+      "electorate": 44484,
+      "validVotes": 28449,
+      "votes": {
+        "bn": 7416,
+        "ph": 5307,
+        "pn": 8124,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 7310,
+        "other": 292
+      },
+      "region": "Labuan"
+    },
+    {
+      "id": "sabah",
+      "name": "Sabah",
+      "iso": "MY-12",
+      "seats": 25,
+      "electorate": 1689387,
+      "validVotes": 1068532,
+      "votes": {
+        "bn": 208971,
+        "ph": 294676,
+        "pn": 11303,
+        "gps": 0,
+        "grs": 194652,
+        "warisan": 259248,
+        "other": 99682
+      },
+      "region": "Sabah"
+    },
+    {
+      "id": "sarawak",
+      "name": "Sarawak",
+      "iso": "MY-13",
+      "seats": 31,
+      "electorate": 1943074,
+      "validVotes": 1178867,
+      "votes": {
+        "bn": 0,
+        "ph": 376592,
+        "pn": 35397,
+        "gps": 662601,
+        "grs": 0,
+        "warisan": 0,
+        "other": 104277
+      },
+      "region": "Sarawak"
+    }
+  ]
+}

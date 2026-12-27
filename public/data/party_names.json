@@ -1497,8 +1497,7 @@
         "Hungarian Democratic Forum",
         "Alliance of Free Democrats"
       ]
-    }
-  ,
+    },
     "COLOMBIA": {
       "modifiers": [
         "Popular",
@@ -1531,6 +1530,38 @@
       "legacy": [
         "National Front"
       ]
+    },
+    "MALAYSIA": {
+      "modifiers": [
+        "Malaysian",
+        "National",
+        "People's",
+        "Progressive",
+        "Islamic",
+        "Multiracial",
+        "Sarawak",
+        "Sabah",
+        "Reform",
+        "Bumiputera"
+      ],
+      "nouns": [
+        "Party",
+        "Alliance",
+        "Front",
+        "Movement",
+        "Congress",
+        "Union",
+        "Assembly"
+      ],
+      "themes": [
+        "Harmony",
+        "Development",
+        "Heritage",
+        "Reform",
+        "Unity",
+        "Prosperity"
+      ],
+      "legacy": []
     }
   }
 }

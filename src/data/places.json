@@ -2580,8 +2580,7 @@
         "rural_working_class"
       ]
     }
-  ]
-,
+  ],
   "COLOMBIA": [
     {
       "id": "bogota",
@@ -2679,6 +2678,106 @@
         "uribismo_seguridad",
         "conservadurismo_catolico",
         "maquinarias_regionales"
+      ]
+    }
+  ],
+  "MALAYSIA": [
+    {
+      "id": "kuala-lumpur",
+      "city": "Kuala Lumpur",
+      "region": "Klang Valley",
+      "tags": [
+        "housing",
+        "industry"
+      ],
+      "blocs": [
+        "urban_reformists",
+        "chinese_malaysian",
+        "malay_urban_middle"
+      ]
+    },
+    {
+      "id": "penang",
+      "city": "George Town",
+      "region": "Penang",
+      "tags": [
+        "port",
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "chinese_malaysian",
+        "indian_malaysian",
+        "urban_reformists"
+      ]
+    },
+    {
+      "id": "johor-bahru",
+      "city": "Johor Bahru",
+      "region": "Johor",
+      "tags": [
+        "port",
+        "industry",
+        "housing",
+        "border"
+      ],
+      "blocs": [
+        "malay_urban_middle",
+        "chinese_malaysian",
+        "indian_malaysian"
+      ]
+    },
+    {
+      "id": "ipoh",
+      "city": "Ipoh",
+      "region": "Perak",
+      "tags": [
+        "industry",
+        "housing"
+      ],
+      "blocs": [
+        "chinese_malaysian",
+        "malay_urban_middle",
+        "urban_reformists"
+      ]
+    },
+    {
+      "id": "kuching",
+      "city": "Kuching",
+      "region": "Sarawak",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "borneo_indigenous",
+        "chinese_malaysian",
+        "malay_urban_middle"
+      ]
+    },
+    {
+      "id": "kota-kinabalu",
+      "city": "Kota Kinabalu",
+      "region": "Sabah",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "borneo_indigenous",
+        "chinese_malaysian",
+        "malay_urban_middle"
+      ]
+    },
+    {
+      "id": "kota-bharu",
+      "city": "Kota Bharu",
+      "region": "the east coast",
+      "tags": [
+        "housing"
+      ],
+      "blocs": [
+        "malay_heartland"
       ]
     }
   ]

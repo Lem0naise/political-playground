@@ -268,6 +268,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   SWITZERLAND: 'Switzerland',
   HUNGARY: 'Hungary',
   COLOMBIA: 'Colombia',
+  MALAYSIA: 'Malaysia',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -391,6 +392,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   COLOMBIA: {
     district: { one: 'department', many: 'departments', label: 'Departments' },
     region: { one: 'natural region', many: 'natural regions', label: 'Natural regions' },
+  },
+  MALAYSIA: {
+    district: { one: 'state or federal territory', many: 'states and federal territories', label: 'States and federal territories' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
   },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
