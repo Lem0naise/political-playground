@@ -65,7 +65,13 @@ export default function Credits() {
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <h3 className="site-display text-lg">{countryName(key)}</h3>
                   <span className="site-muted text-xs uppercase tracking-wide">
-                    {entry.mapKind === 'official' ? 'Official electoral boundaries' : 'Administrative geometry'}
+                    {entry.mapKind === 'official'
+                      ? 'Official electoral boundaries'
+                      : /schematic/i.test(source.license ?? '')
+                        ? 'Schematic lore geometry'
+                        : /schematic/i.test(source.mapNote ?? '')
+                          ? 'Schematic lore geometry'
+                          : 'Administrative geometry'}
                   </span>
                 </div>
                 <p className="site-muted mt-1 text-sm leading-relaxed">

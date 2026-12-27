@@ -72,7 +72,11 @@ export default function Methodology() {
           <p className="site-muted mt-2">
             Presidential elections use two-round national votes, the US Electoral College or a
             single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            likely to face withdrawal pressure or stand down before the first round; in
+            single-round plurality races the threshold widens to 10% and dropouts are more common.
+            Sordland is a fictional, lore-based model from <em>Suzerain</em> with a schematic
+            seven-region projection map; its Vice-President/running mate, constitutional amendment
+            mechanics and Grand National Assembly seat linkage are not modelled.
           </p>
         </div>
       </section>

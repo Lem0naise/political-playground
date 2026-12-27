@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Sordland as a standalone presidential campaign: a fictional, lore-based model of the Republic of Sordland from Suzerain using single-round national plurality for a four-year term. Setup, campaign and results copy clearly labels the fictional model, explains that party leaders stand as candidates, and notes that the real-game Vice-President/running mate, constitutional amendment mechanics and Grand National Assembly seat linkage are not modelled.',
+      'Added an original, reproducible schematic seven-region Sordland map (Greater Holsord, Nargis, Bergia, Gruni, Agnland, Gelsland and Lorren) in src/data/districts.json via scripts/build-sordland-district-data.py, with documented fan/schematic provenance, 1954 regional population weights (36,990,000) and curated six-bloc profiles. Presidential projection, the Campaign Desk region map, seven-step Declaration Night reveal, results highlights, withdrawals, continuation and save normalization/round-trip work over the seven regions; no parliamentary district mode is offered.',
+      'Updated the Sordland map documentation, credits copy, methodology page, README/docs coverage lists and verification: added scripts/verify-sordland-presidential.mjs to npm run verify:presidential and extended the electoral-logic verifier for 15 presidential countries.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

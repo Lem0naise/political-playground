@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'SORDLAND'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  SORDLAND: 'plurality',
 };
 
 /**
@@ -278,6 +279,9 @@ export function presidentialCampaignSummary(country: string): string {
     const { total, majority } = usElectoralCollegeSummary();
     return `Electoral College · ${total} electoral votes · ${majority} to win`;
   }
+  if (country === 'SORDLAND') {
+    return 'Single-round national vote · most votes wins · four-year term';
+  }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Single-round national vote · most votes wins';
   }
@@ -303,6 +307,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Each party’s leader stands in the general election. States award their electoral votes to the state winner; ${majority} of ${total} win the presidency.`;
+  }
+  if (country === 'SORDLAND') {
+    return 'Fictional lore-based model: each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president for a four-year term.';
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
@@ -331,6 +338,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
+  }
+  if (country === 'SORDLAND') {
+    return 'This is a fictional, lore-based model of the Republic of Sordland from Suzerain (Torpor Games). All voters across Sordland choose one candidate in a single nationwide round; the candidate with the most votes becomes President for a four-year term, with no runoff. The 250-seat Grand National Assembly and its seat linkage are not used in this campaign. Each party’s leader stands as its presidential candidate; the real-game Vice-President/running mate, constitutional amendment mechanics, party nomination rules and the 10% Assembly threshold are not modelled. The seven regions on the map show local projections only and do not elect the President. Suzerain lore checked 27 December 2026.';
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
@@ -366,6 +376,9 @@ export function presidentialCandidateExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
+  }
+  if (country === 'SORDLAND') {
+    return 'Each party’s leader stands as its presidential candidate in this fictional Sordland lore-based model. The candidate with the most votes nationwide wins the presidency in a single round for a four-year term. The Vice-President/running mate, constitutional amendment mechanics and Grand National Assembly seat linkage are not modelled.';
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
