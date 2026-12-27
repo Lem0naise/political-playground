@@ -50,6 +50,52 @@ export function getCountryDistricts(country: string): CountryDistricts | undefin
   return data.countries[country];
 }
 
+const modeLayerCache = new WeakMap<CountryDistricts, Partial<Record<ElectionMode, CountryDistricts>>>();
+
+/**
+ * Resolve the effective district config for an election mode. Most countries
+ * have one geometry; countries with `modeLayers` (the USA House map) swap in
+ * that mode's districts/groups while leaving the base 50-state layer intact
+ * for other modes and the presidential Electoral College.
+ */
+export function getCountryDistrictsForMode(country: string, mode?: ElectionMode): CountryDistricts | undefined {
+  const base = getCountryDistricts(country);
+  if (!base) return undefined;
+  if (!mode) return base;
+  const layer = base.modeLayers?.[mode];
+  if (!layer) return base;
+  let cache = modeLayerCache.get(base);
+  if (!cache) {
+    cache = {};
+    modeLayerCache.set(base, cache);
+  }
+  const cached = cache[mode];
+  if (cached) return cached;
+  const merged: CountryDistricts = {
+    ...base,
+    districts: layer.districts,
+    groups: layer.groups,
+    ...(base.unitWords || layer.unitWords
+      ? { unitWords: { ...(base.unitWords ?? {}), ...(layer.unitWords ?? {}) } }
+      : {}),
+    ...(layer.source ? { source: layer.source } : {}),
+  };
+  cache[mode] = merged;
+  return merged;
+}
+
+/** Every district ID across a country's base and mode layers (for save validation). */
+export function getAllDistrictIds(country: string): Set<string> | undefined {
+  const base = getCountryDistricts(country);
+  if (!base) return undefined;
+  const ids = new Set<string>();
+  for (const district of base.districts) ids.add(district.id);
+  for (const layer of Object.values(base.modeLayers ?? {})) {
+    for (const district of layer.districts) ids.add(district.id);
+  }
+  return ids;
+}
+
 export function availableElectionModes(country: string): ElectionMode[] {
   const config = getCountryDistricts(country);
   if (!config) return ['national-pr'];
@@ -59,7 +105,7 @@ export function availableElectionModes(country: string): ElectionMode[] {
 /** True when district-PR includes a nationwide list spanning all map districts. */
 export function isNationalListMode(country: string, mode: ElectionMode | undefined): boolean {
   if (mode !== 'district-pr') return false;
-  const config = getCountryDistricts(country);
+  const config = getCountryDistrictsForMode(country, mode);
   if (!config) return false;
   if (config.nationalList) return true;
   if (config.groups.length !== 1) return false;
@@ -158,7 +204,7 @@ export function isCompensatoryPrMode(mode: ElectionMode | undefined): boolean {
 }
 
 export function districtSeatCount(country: string, mode: ElectionMode): number {
-  const districts = getCountryDistricts(country);
+  const districts = getCountryDistrictsForMode(country, mode);
   if (!districts || mode === 'national-pr') return 0;
   if (mode === 'district-fptp') return districts.districts.length;
   if (mode === 'district-block') {
@@ -180,7 +226,7 @@ export function thresholdPercentLabel(threshold: number): string {
 }
 
 export function modeSummary(country: string, mode: ElectionMode): string {
-  const config = getCountryDistricts(country);
+  const config = getCountryDistrictsForMode(country, mode);
   const override = config?.modeInfo?.[mode]?.summary;
   if (override) return override;
   if (mode === 'national-pr') return 'Vote share decides the result';

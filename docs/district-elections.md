@@ -7,7 +7,7 @@ Twenty-nine countries have bundled district maps in [districts.json](../src/data
 - **United Kingdom:** national vote share and **First Past the Post** across 650 Westminster constituencies calibrated to 2024 results.
 - **France:** national vote share and **First Past the Post** across 577 Assemblée nationale constituencies, plus a separate two-round **Presidential election** campaign type.
 - **Netherlands:** national vote share and **National list PR** across 20 kieskringen feeding one 150-seat D’Hondt list.
-- **United States:** national vote share, **State proportional** (50 states elect 435 House seats by Sainte-Laguë using 2020 Census apportionment), **Senate First Past the Post** (50 states, one Senator each, 26 for a majority), and a separate **Presidential election** using the 50-state Electoral College (535 EVs, 268 to win, state-delegation contingent election if needed).
+- **United States:** national vote share, **House districts** (`district-pr` on a 435-district mode layer: 435 single-member congressional districts from the Census 119th-Congress cartographic boundaries, one Representative each by highest poll/Sainte-Laguë in one-seat groups, 218 for a majority; six at-large states; DC and territories outside the 435 voting seats), **Senate First Past the Post** (50-state base layer, one Senator per state, 26 for a majority), and a separate **Presidential election** using the same 50-state Electoral College (535 EVs, 268 to win, state-delegation contingent election if needed).
 - **Belgium:** 11 provinces/Brussels, FPTP and district PR (150 seats).
 - **Germany:** **Bundestag personalised PR** (`mixed-member-pr`): 630 seats, 299 official 2025 Wahlkreise, 16 Länder lists, 5% or 3 constituency-win threshold, national Sainte-Laguë allocation with Land distribution and no overhang/balance seats.
 - **Spain:** **Congress of Deputies** (`district-pr`): 52 constituencies (50 provinces + Ceuta/Melilla), 350 seats, D’Hondt per constituency with a 3% threshold and 2026 population apportionment.
@@ -50,6 +50,7 @@ Twenty-nine countries have bundled district maps in [districts.json](../src/data
 - Optional `modes`: when omitted, setup offers `national-pr`, `district-fptp` and `district-pr`; country entries restrict this to their supported modes (plus the separate presidential campaign type where supported).
 - Optional presidential fields: `presidentialUnit` (`region`, `district` or `nation`), `presidentialUnitLabels: { one, many }`, `presidentialSpread: { thresholdPercent, minRegions }` for two-round first-round regional spread rules (Indonesia uses 20% in 20 of 38 provinces), and `presidentialFirstRound: { outrightPercent, minimumPercent?, leadPercent? }` for a different national first-round win rule (Argentina uses `{ outrightPercent: 45, minimumPercent: 40, leadPercent: 10 }`: more than 45%, or at least 40% with more than a 10-point lead).
 - Optional `modeInfo`: per-mode labels, descriptions and summaries (`electionModeLabel`, `electionModeDescription`, `modeSummary`, `isNationalListMode`).
+- Optional `modeLayers`: per-mode alternate `districts`/`groups` layers with optional `unitWords` and `source`; `getCountryDistrictsForMode(country, mode)` resolves the effective layer. The USA uses `modeLayers["district-pr"]` for its 435-district House map while keeping the base 50-state layer for Senate and presidential modes. Validated by `scripts/validate-data.mjs` and covered by `scripts/verify-usa-districts.mjs` and `scripts/verify-presidential.mjs`.
 
 ## Modes and allocation
 
@@ -74,7 +75,7 @@ Country pages live in [docs/maps/README.md](maps/README.md). Highlights:
 
 ## Verification
 
-`npm run verify` runs `verify:districts` (28 country verifiers: UK, France, Netherlands, USA, Germany, Spain, Italy, Japan, Poland, Israel, Singapore, India, Brazil, Canada, Indonesia, Mexico, South Korea, South Africa, Turkey, Taiwan, Finland, Portugal, Czechia, Argentina, Greece, Sweden, Norway and Malta), `verify:logic` (`scripts/verify-electoral-logic.mjs`, including scope fixtures, District modes, USA Electoral College and runoff save tests) and `verify:presidential` (`scripts/verify-presidential.mjs` and `scripts/verify-chile-presidential.mjs`, regional projection, live-race convergence, plurality framework, custom first-round rules, map units, national-only fallback and runoff transfers).
+`npm run verify` runs `verify:districts` (28 country verifiers: UK, France, Netherlands, USA, Germany, Spain, Italy, Japan, Poland, Israel, Singapore, India, Brazil, Canada, Indonesia, Mexico, South Korea, South Africa, Turkey, Taiwan, Finland, Portugal, Czechia, Argentina, Greece, Sweden, Norway and Malta), `verify:logic` (`scripts/verify-electoral-logic.mjs`, including scope fixtures, District modes, USA House/Senate save layer tests, USA Electoral College and runoff save tests) and `verify:presidential` (`scripts/verify-presidential.mjs` and `scripts/verify-chile-presidential.mjs`, regional projection, live-race convergence, plurality framework, custom first-round rules, map units, national-only fallback, USA House/state layer separation and runoff transfers).
 
 Manual browser checklist:
 

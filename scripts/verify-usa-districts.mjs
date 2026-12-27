@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Deterministic verification for the USA state map and House seat apportionment.
+// Deterministic verification for the USA 50-state layer (Senate + Electoral
+// College) and the 435-district congressional House layer.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -19,6 +20,7 @@ if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import { readFileSync } from 'node:fs';
 import {
   allocateDistrictSeats,
 } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
@@ -28,9 +30,21 @@ import {
   electionModeDescription,
   electionModeLabel,
   getCountryDistricts,
+  getCountryDistrictsForMode,
   isNationalListMode,
   modeSummary,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  buildAtlasModel,
+  unitWordsForCountry,
+} from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -50,62 +64,161 @@ const APPORTIONMENT_2020 = {
   'West Virginia': 2, Wisconsin: 8, Wyoming: 1,
 };
 const EXCLUDED = ['District of Columbia', 'Puerto Rico', 'Guam', 'American Samoa', 'United States Virgin Islands', 'Northern Mariana Islands'];
+const US_BLOC_IDS = [
+  'progressive_urbanites', 'young_renters', 'college_suburbanites', 'suburban_centrists',
+  'organised_labour', 'black_working_class', 'hispanic_working_class', 'rural_traditionalists',
+  'evangelical_conservatives', 'maga_populists', 'mainline_business_republicans', 'libertarian_tech',
+];
 
 const config = getCountryDistricts('USA');
 assert(config, 'USA is missing from src/data/districts.json');
+const houseConfig = getCountryDistrictsForMode('USA', 'district-pr');
+const senateConfig = getCountryDistrictsForMode('USA', 'district-fptp');
+assert(houseConfig && housesAreDifferent(config, houseConfig), 'USA House mode should use its own 435-district layer');
+assert(senateConfig && senateConfig.districts === config.districts,
+  'USA Senate mode must keep the 50-state base layer');
+function housesAreDifferent(base, house) {
+  return base !== house && house.districts.length === 435;
+}
+
+// ---- Base 50-state layer: Senate and presidential Electoral College ----
 assert(config.districts.length === 50, \`expected 50 states, found \${config.districts.length}\`);
-assert(config.groups.length === 50, \`expected one group per state, found \${config.groups.length}\`);
+assert(config.groups.length === 50, \`expected one state seat group per state, found \${config.groups.length}\`);
 assert(Object.keys(APPORTIONMENT_2020).length === 50, 'reference apportionment must cover 50 states');
 assert(Object.values(APPORTIONMENT_2020).reduce((sum, seats) => sum + seats, 0) === 435, 'reference apportionment must sum to 435');
+assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
+  'USA presidential layer should use state wording');
+assert(unitWordsForCountry('USA', 'district-fptp').district.one === 'state',
+  'Senate map should use state wording');
 
-const districtIds = new Set();
+const stateIds = new Set();
 for (const district of config.districts) {
-  assert(!districtIds.has(district.id), \`duplicate district id \${district.id}\`);
-  districtIds.add(district.id);
-  assert(district.name in APPORTIONMENT_2020, \`unexpected district \${district.name}\`);
-  assert(!EXCLUDED.includes(district.name), \`\${district.name} should not be a separate district\`);
+  assert(!stateIds.has(district.id), \`duplicate state district id \${district.id}\`);
+  stateIds.add(district.id);
+  assert(district.name in APPORTIONMENT_2020, \`unexpected state district \${district.name}\`);
+  assert(!EXCLUDED.includes(district.name), \`\${district.name} should not be a separate state district\`);
   assert(Number.isFinite(district.label?.[0]) && Number.isFinite(district.label?.[1]), \`\${district.id} has no label anchor\`);
   assert(typeof district.path === 'string' && district.path.length > 20, \`\${district.id} has no SVG path\`);
   assert(district.weight > 0, \`\${district.id} has no population weight\`);
+  assert(Object.keys(district.blocs ?? {}).length === US_BLOC_IDS.length, \`\${district.id} should carry all 12 US blocs\`);
+  assert(US_BLOC_IDS.every(id => Object.hasOwn(district.blocs ?? {}, id)), \`\${district.id} is missing a US bloc\`);
   const total = Object.values(district.blocs ?? {}).reduce((sum, value) => sum + value, 0);
-  assert(Math.abs(total - 1) < 0.02, \`\${district.id} bloc shares sum to \${total}\`);
+  assert(Math.abs(total - 1) < 1e-6, \`\${district.id} bloc shares sum to \${total}\`);
 }
-const groupIds = new Set();
-let totalSeats = 0;
+const stateGroupIds = new Set();
+let stateSeats = 0;
 for (const group of config.groups) {
-  assert(!groupIds.has(group.id), \`duplicate group id \${group.id}\`);
-  groupIds.add(group.id);
+  assert(!stateGroupIds.has(group.id), \`duplicate state group id \${group.id}\`);
+  stateGroupIds.add(group.id);
   assert(group.districtIds.length === 1 && group.districtIds[0] === group.id, \`group \${group.id} must map one state\`);
-  assert(group.name in APPORTIONMENT_2020, \`unexpected group \${group.name}\`);
+  assert(group.name in APPORTIONMENT_2020, \`unexpected state group \${group.name}\`);
   assert(group.seats === APPORTIONMENT_2020[group.name],
-    \`\${group.name}: expected \${APPORTIONMENT_2020[group.name]} seats, found \${group.seats}\`);
+    \`\${group.name}: expected \${APPORTIONMENT_2020[group.name]} House seats, found \${group.seats}\`);
   assert(group.allocation === undefined || group.allocation === 'sainte-lague', \`\${group.id} should use Sainte-Laguë\`);
-  totalSeats += group.seats;
+  stateSeats += group.seats;
 }
-assert(totalSeats === 435, \`expected 435 House seats, found \${totalSeats}\`);
-assert(config.districts.every(district => groupIds.has(district.id)), 'every state district needs a seat group');
-assert(availableElectionModes('USA').includes('district-pr'), 'state proportional mode is not offered');
-assert(availableElectionModes('USA').includes('district-fptp'), 'Senate first-past-the-post mode is not offered');
-assert(availableElectionModes('USA').includes('national-pr'), 'national vote mode is not offered');
-assert(!isNationalListMode('USA', 'district-pr'), 'USA should be 50 state delegations, not one national list');
-assert(districtSeatCount('USA', 'district-pr') === 435, 'districtSeatCount for House mode should be 435');
-assert(districtSeatCount('USA', 'district-fptp') === 50, 'districtSeatCount for Senate mode should be 50');
-assert(electionModeLabel('USA', 'district-pr') === 'State proportional', 'country mode label override missing');
-assert(electionModeLabel('USA', 'district-fptp') === 'Senate First Past the Post', 'Senate mode label override missing');
-assert(/Sainte-Lagu/.test(electionModeDescription('USA', 'district-pr')), 'mode description should mention Sainte-Laguë');
-assert(/one Senator/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention one Senator per state');
-assert(/26 seats form a majority/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention 26-seat majority');
-assert(/435 House seats/.test(modeSummary('USA', 'district-pr')), 'mode summary should mention 435 House seats');
-assert(/50 Senate seats/.test(modeSummary('USA', 'district-fptp')), 'mode summary should mention 50 Senate seats');
-assert(/Census/.test(config.source?.source ?? ''), 'source attribution should credit the U.S. Census Bureau');
+assert(stateSeats === 435, \`expected 435 House seats on the state layer, found \${stateSeats}\`);
+assert(config.districts.every(district => stateGroupIds.has(district.id)), 'every state district needs a state seat group');
 
 // North must be at the top in SVG coordinates (lower y means further north).
 const stateLabels = new Map(config.districts.map(district => [district.name, district.label]));
-assert(stateLabels.get('Maine')[1] < stateLabels.get('Florida')[1], 'USA map is upside down: Maine should be above Florida');
-assert(stateLabels.get('Washington')[1] < stateLabels.get('California')[1], 'USA map is upside down: Washington should be above California');
-assert(stateLabels.get('Minnesota')[1] < stateLabels.get('Texas')[1], 'USA map is upside down: Minnesota should be above Texas');
+assert(stateLabels.get('Maine')[1] < stateLabels.get('Florida')[1], 'USA state map is upside down: Maine should be above Florida');
+assert(stateLabels.get('Washington')[1] < stateLabels.get('California')[1], 'USA state map is upside down: Washington should be above California');
+assert(stateLabels.get('Minnesota')[1] < stateLabels.get('Texas')[1], 'USA state map is upside down: Minnesota should be above Texas');
 
-// Reference Sainte-Laguë allocation for the fixed uniform fixture.
+// ---- 435-district House layer ----
+assert(houseConfig, 'USA House mode layer is missing');
+assert(houseConfig.districts.length === 435, \`expected 435 congressional districts, found \${houseConfig.districts.length}\`);
+assert(houseConfig.groups.length === 435, \`expected one group per congressional district, found \${houseConfig.groups.length}\`);
+assert(houseConfig.modes.join(',') === 'district-pr,district-fptp,national-pr', 'USA mode order changed unexpectedly');
+assert(houseConfig.mapKind === 'official', 'USA map should mark the Census congressional boundaries as official');
+assert(/Census/.test(config.source?.source ?? '') && /Census/.test(houseConfig.source?.source ?? ''),
+  'source attribution should credit the U.S. Census Bureau on both layers');
+assert(/119th/.test(config.source?.note ?? '') || /119th/.test(houseConfig.source?.note ?? ''),
+  'source note should identify the 119th Congress boundaries');
+assert(/2026/.test(config.source?.note ?? '') || /2026/.test(houseConfig.source?.note ?? ''),
+  'source note should document the 2026 election-geography input');
+assert(unitWordsForCountry('USA', 'district-pr').district.one === 'congressional district',
+  'House map should use congressional district wording');
+assert(unitWordsForCountry('USA', 'district-pr').region?.one === 'state',
+  'House map region aggregation should use state wording');
+
+const districtIds = new Set();
+const districtRegions = new Set();
+const atLargeStates = new Set();
+const districtNames = new Set();
+let districtWeightTotal = 0;
+let minWeight = Infinity;
+for (const district of houseConfig.districts) {
+  assert(/^[a-z0-9-]+$/.test(district.id) && !districtIds.has(district.id), \`invalid or duplicate district id \${district.id}\`);
+  districtIds.add(district.id);
+  assert(typeof district.name === 'string' && district.name.length > 0 && !districtNames.has(district.name),
+    \`invalid or duplicate district name \${district.name}\`);
+  districtNames.add(district.name);
+  assert(typeof district.region === 'string' && district.region in APPORTIONMENT_2020,
+    \`\${district.id} needs a valid state region\`);
+  districtRegions.add(district.region);
+  if (district.id.endsWith('-al')) atLargeStates.add(district.region);
+  assert(!EXCLUDED.some(name => String(district.name).startsWith(name)), \`\${district.name} should not be a district\`);
+  assert(Number.isFinite(district.label?.[0]) && Number.isFinite(district.label?.[1]), \`\${district.id} has no label anchor\`);
+  assert(typeof district.path === 'string' && district.path.startsWith('M') && district.path.length > 20,
+    \`\${district.id} has no SVG path\`);
+  assert(Number.isFinite(district.weight) && district.weight > 0, \`\${district.id} has no population weight\`);
+  minWeight = Math.min(minWeight, district.weight);
+  districtWeightTotal += district.weight;
+  const blocKeys = Object.keys(district.blocs ?? {});
+  assert(blocKeys.length === US_BLOC_IDS.length && US_BLOC_IDS.every(id => Object.hasOwn(district.blocs ?? {}, id)),
+    \`\${district.id} should carry all 12 US blocs\`);
+  const total = Object.values(district.blocs ?? {}).reduce((sum, value) => sum + value, 0);
+  assert(Math.abs(total - 1) < 1e-6, \`\${district.id} bloc shares sum to \${total}\`);
+  assert(Object.values(district.blocs ?? {}).every(value => Number.isFinite(value) && value >= 0), \`\${district.id} has a bad bloc share\`);
+}
+assert(districtIds.size === 435, 'House map should contain 435 unique districts');
+assert(districtRegions.size === 50, \`House map should cover 50 states, found \${districtRegions.size}\`);
+assert(atLargeStates.size === 6, \`expected six at-large states, found \${atLargeStates.size}\`);
+assert(minWeight > 400000 && districtWeightTotal > 300000000 && districtWeightTotal < 370000000,
+  \`unexpected congressional district population weights (total \${districtWeightTotal}, min \${minWeight})\`);
+// Each state must have its 2020 apportionment number of House districts.
+for (const [state, seats] of Object.entries(APPORTIONMENT_2020)) {
+  const count = houseConfig.districts.filter(district => district.region === state).length;
+  assert(count === seats, \`\${state}: expected \${seats} congressional districts, found \${count}\`);
+}
+const houseLabels = new Map(houseConfig.districts.map(district => [district.region, district.label]));
+assert(houseLabels.get('Maine')[1] < houseLabels.get('Florida')[1], 'USA House map is upside down: Maine should be above Florida');
+assert(houseLabels.get('Washington')[1] < houseLabels.get('California')[1], 'USA House map is upside down: Washington should be above California');
+
+const houseGroupIds = new Set();
+let houseSeatTotal = 0;
+for (const group of houseConfig.groups) {
+  assert(!houseGroupIds.has(group.id), \`duplicate House group id \${group.id}\`);
+  houseGroupIds.add(group.id);
+  assert(group.districtIds.length === 1 && group.districtIds[0] === group.id, \`House group \${group.id} must map one district\`);
+  assert(districtIds.has(group.id), \`House group \${group.id} references an unknown district\`);
+  assert(group.seats === 1, \`House group \${group.id} must elect one member\`);
+  houseSeatTotal += group.seats;
+}
+assert(houseSeatTotal === 435, \`expected 435 House seats on the district layer, found \${houseSeatTotal}\`);
+
+// ---- Mode metadata / seats ----
+assert(availableElectionModes('USA').includes('district-pr'), 'House district mode is not offered');
+assert(availableElectionModes('USA').includes('district-fptp'), 'Senate first-past-the-post mode is not offered');
+assert(availableElectionModes('USA').includes('national-pr'), 'national vote mode is not offered');
+assert(!isNationalListMode('USA', 'district-pr'), 'USA House mode should be 435 single-member districts, not one national list');
+assert(districtSeatCount('USA', 'district-pr') === 435, 'districtSeatCount for House mode should be 435');
+assert(districtSeatCount('USA', 'district-fptp') === 50, 'districtSeatCount for Senate mode should be 50');
+assert(electionModeLabel('USA', 'district-pr') === 'House districts', 'House mode label override missing');
+assert(electionModeLabel('USA', 'district-fptp') === 'Senate First Past the Post', 'Senate mode label override missing');
+assert(/435/.test(electionModeDescription('USA', 'district-pr')) && /single-member/.test(electionModeDescription('USA', 'district-pr')),
+  'House mode description should mention 435 single-member districts');
+assert(/Sainte-Lagu/.test(electionModeDescription('USA', 'district-pr')),
+  'House mode description should explain the single-seat Sainte-Laguë allocation');
+assert(/one Senator/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention one Senator per state');
+assert(/26 seats form a majority/.test(electionModeDescription('USA', 'district-fptp')), 'Senate mode description should mention 26-seat majority');
+assert(/435 House seats/.test(modeSummary('USA', 'district-pr')), 'House mode summary should mention 435 House seats');
+assert(/435 congressional districts/.test(modeSummary('USA', 'district-pr')), 'House mode summary should mention 435 congressional districts');
+assert(/50 Senate seats/.test(modeSummary('USA', 'district-fptp')), 'Senate mode summary should mention 50 Senate seats');
+
+// Reference Sainte-Laguë allocation for one group.
 function referenceSainteLague(votes, ids, seats) {
   const result = Object.fromEntries(ids.map(id => [String(id), 0]));
   for (let seat = 0; seat < seats; seat++) {
@@ -127,38 +240,50 @@ function referenceSainteLague(votes, ids, seats) {
   return result;
 }
 
+// House fixture: 435 one-seat district groups. Most districts favour party 1;
+// one district favours party 2 and one favours party 3 so the fixture checks
+// per-district plurality allocation rather than a national PR total.
 const ids = [1, 2, 3, 4, 5];
 const votes = { 1: 43000, 2: 29000, 3: 13000, 4: 11000, 5: 4000 };
-const tallies = config.districts.map(district => ({
+const houseTallies = houseConfig.districts.map((district, index) => ({
   districtId: district.id,
-  votes: Object.fromEntries(ids.map(id => [String(id), votes[id]])),
+  votes: index === 0
+    ? { 1: 20000, 2: 30000, 3: 10000 }
+    : index === 1
+      ? { 1: 20000, 2: 10000, 3: 30000 }
+      : Object.fromEntries(ids.map(id => [String(id), votes[id]])),
 }));
-const result = allocateDistrictSeats('district-pr', config, tallies, ids);
-assert(result.mode === 'district-pr', 'allocation mode mismatch');
+const result = allocateDistrictSeats('district-pr', houseConfig, houseTallies, ids);
+assert(result.mode === 'district-pr', 'House allocation mode mismatch');
 assert(result.totalSeats === 435, \`expected totalSeats 435, found \${result.totalSeats}\`);
-assert(result.groups.length === 50, \`expected 50 state allocations, found \${result.groups.length}\`);
+assert(result.groups.length === 435, \`expected 435 district allocations, found \${result.groups.length}\`);
 for (const group of result.groups) {
-  const expected = referenceSainteLague(votes, ids, config.groups.find(entry => entry.id === group.groupId).seats);
+  const tally = houseTallies.find(entry => entry.districtId === group.groupId);
+  assert(tally, \`missing fixture tally for \${group.groupId}\`);
+  const expected = referenceSainteLague(tally.votes, ids, 1);
   for (const id of ids) {
     assert((group.seats[String(id)] ?? 0) === expected[String(id)],
       \`\${group.groupId} party \${id}: expected \${expected[String(id)]} seats, found \${group.seats[String(id)] ?? 0}\`);
   }
   const sum = Object.values(group.seats).reduce((total, count) => total + count, 0);
-  assert(sum === config.groups.find(entry => entry.id === group.groupId).seats, \`\${group.groupId} seat total mismatch\`);
+  assert(sum === 1, \`\${group.groupId} should award exactly one House seat\`);
 }
-const seatSum = Object.values(result.seatsByParty).reduce((sum, seats) => sum + seats, 0);
-assert(seatSum === 435, \`seat totals sum to \${seatSum}, expected 435\`);
+const houseSeatSum = Object.values(result.seatsByParty).reduce((sum, seats) => sum + seats, 0);
+assert(houseSeatSum === 435, \`House seat totals sum to \${houseSeatSum}, expected 435\`);
+assert((result.seatsByParty['1'] ?? 0) === 433 && (result.seatsByParty['2'] ?? 0) === 1 && (result.seatsByParty['3'] ?? 0) === 1,
+  \`House fixture expected 433/1/1 seats, found \${JSON.stringify(result.seatsByParty)}\`);
 for (const seats of Object.values(result.seatsByParty)) {
   assert(Number.isInteger(seats) && seats >= 0, \`invalid seat count \${seats}\`);
 }
 
-// Senate First Past the Post: one winner per state, 50 seats total.
-const senateTallies = config.districts.map((district, index) => ({
+// Senate First Past the Post on the base 50-state layer: one winner per state,
+// 50 seats total, separate from the 435-seat House.
+const senateTallies = senateConfig.districts.map((district, index) => ({
   districtId: district.id,
   // Party 2 wins Alabama; party 1 wins the other 49 states.
   votes: index === 0 ? { 1: 10, 2: 20, 3: 5 } : { 1: 20, 2: 10, 3: 5 },
 }));
-const senate = allocateDistrictSeats('district-fptp', config, senateTallies, [1, 2, 3]);
+const senate = allocateDistrictSeats('district-fptp', senateConfig, senateTallies, [1, 2, 3]);
 assert(senate.mode === 'district-fptp', 'Senate allocation mode mismatch');
 assert(senate.totalSeats === 50, \`Senate should total 50 seats, found \${senate.totalSeats}\`);
 assert(senate.groups.length === 0, 'FPTP Senate allocation should not create PR groups');
@@ -166,17 +291,81 @@ assert((senate.seatsByParty['1'] ?? 0) === 49 && (senate.seatsByParty['2'] ?? 0)
   \`Senate fixture expected 49/1 seats, found \${JSON.stringify(senate.seatsByParty)}\`);
 assert(senate.districts.length === 50 && senate.districts.every(district => district.seats && Object.values(district.seats).reduce((sum, count) => sum + count, 0) === 1),
   'each state should award exactly one FPTP Senate seat');
-const zeroVote = allocateDistrictSeats('district-fptp', config, config.districts.map(district => ({
+const zeroVote = allocateDistrictSeats('district-fptp', senateConfig, senateConfig.districts.map(district => ({
   districtId: district.id, votes: {},
 })), [1, 2, 3]);
 assert((zeroVote.seatsByParty['1'] ?? 0) === 0 && Object.values(zeroVote.seatsByParty).reduce((sum, count) => sum + count, 0) === 0,
   'zero-vote Senate districts must award no seats');
 
+// The mode layer must not leak into the base state layer used by the
+// Presidential Electoral College (535 EVs / 268 majority).
+assert(config.districts.length === 50 && config.groups.reduce((sum, group) => sum + group.seats, 0) === 435,
+  'base state layer must remain the 50-state Electoral College map');
+
+// Engine integration: a seeded poll uses the 435-district layer for the House
+// and the 50-state layer for the Senate, with district tallies matching each
+// layer's districts and reconciling to the national vote total.
+const usaCountry = JSON.parse(readFileSync(${JSON.stringify(path.join(root, 'public/data/countries.json'))}, 'utf8')).USA;
+let seed = 0x5eed1234;
+Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+resetEngineState();
+const testCandidates = [
+  createCandidate(1, 'Alex Rivera', 'Democratic Party', -42, 40, -38, -30, -18, 30, 20, '#2563eb'),
+  createCandidate(2, 'Jordan Hale', 'Republican Party', 68, -40, 42, 50, 30, -32, -55, '#dc2626'),
+  createCandidate(3, 'Samira Green', 'Green Party', -96, 55, -100, -80, -78, 65, 84, '#16a34a'),
+];
+const testData = generateVotingData(usaCountry);
+assignVoterDistricts('USA', usaCountry, houseConfig);
+const housePoll = conductPoll(testData, testCandidates, 1, usaCountry, false, undefined, undefined, undefined, houseConfig);
+const polledHouseTallies = housePoll.districtVotes ?? [];
+assert(polledHouseTallies.length === 435, 'House poll should produce 435 district tallies, got ' + polledHouseTallies.length);
+assert(polledHouseTallies.every(tally => houseConfig.districts.some(district => district.id === tally.districtId)),
+  'House district tallies should match the 435-district layer IDs');
+const houseAllocation = allocateDistrictSeats('district-pr', houseConfig, polledHouseTallies, testCandidates);
+assert(houseAllocation.totalSeats === 435
+  && Object.values(houseAllocation.seatsByParty).reduce((sum, value) => sum + value, 0) === 435,
+  'polled House allocation should fill all 435 seats');
+assignVoterDistricts('USA', usaCountry, senateConfig);
+const senatePoll = conductPoll(testData, testCandidates, 1, usaCountry, false, undefined, undefined, undefined, senateConfig);
+const polledSenateTallies = senatePoll.districtVotes ?? [];
+assert(polledSenateTallies.length === 50, 'Senate poll should produce 50 state tallies, got ' + polledSenateTallies.length);
+const senateAllocation = allocateDistrictSeats('district-fptp', senateConfig, polledSenateTallies, testCandidates);
+assert(senateAllocation.totalSeats === 50
+  && Object.values(senateAllocation.seatsByParty).reduce((sum, value) => sum + value, 0) === 50,
+  'polled Senate allocation should fill all 50 seats');
+
+// Results Atlas builds the 435-district House map with 50 state region roll-ups
+// and the mode-layer unit words, and keeps 435 seats / 218 majority.
+const houseAtlasState = {
+  country: 'USA',
+  countryData: usaCountry,
+  candidates: testCandidates,
+  pollResults: housePoll.results.map(result => ({
+    ...result,
+    seats: houseAllocation.seatsByParty[String(result.candidate.id)] ?? 0,
+  })),
+  districtResults: houseAllocation,
+  initialPollResults: {},
+  campaignTerm: 1,
+};
+const houseAtlas = buildAtlasModel(houseAtlasState);
+assert(houseAtlas, 'Atlas model should build for the USA 435-district House layer');
+assert(houseAtlas.totalSeats === 435 && houseAtlas.majoritySeats === 218,
+  'USA House Atlas should expose 435 seats with a 218 majority');
+assert(houseAtlas.districts.length === 435 && houseAtlas.districtMap.size === 435,
+  'USA House Atlas should expose 435 congressional districts');
+assert(houseAtlas.regions.length === 50 && houseAtlas.nations.length === 0,
+  'USA House Atlas should aggregate districts to the 50 states');
+assert(houseAtlas.unitWords.district.one === 'congressional district'
+  && houseAtlas.unitWords.region.one === 'state',
+  'USA House Atlas should use congressional district and state unit words');
+
 console.log('USA district verification');
-console.log(\`  \${config.districts.length} states · \${config.groups.length} state delegations · \${totalSeats} House seats · 50 Senate seats\`);
-console.log(\`  Fixed uniform fixture (435 House seats): \${ids.map(id => \`party \${id} \${result.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
+console.log(\`  Base state layer: \${config.districts.length} states · \${config.groups.length} state delegations · \${stateSeats} House seats · 50 Senate seats\`);
+console.log(\`  House layer: \${houseConfig.districts.length} congressional districts · \${houseConfig.groups.length} one-seat groups · 435 House seats\`);
+console.log(\`  Fixed uniform House fixture (435 House seats): \${ids.map(id => \`party \${id} \${result.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
 console.log('  Senate FPTP fixture: party 1 49 seats · party 2 1 seat (50 total, one per state)');
-console.log('Assertions passed: 50 states, upright map, House 2020 apportionment 435, Sainte-Laguë delegations, Senate FPTP 50.');
+console.log('Assertions passed: 50-state layer, upright maps, 119th Congress House boundaries 435, district profiles, Sainte-Laguë one-seat House districts, Senate FPTP 50, Electoral College base preserved.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'usa-districts-'));
@@ -194,6 +383,8 @@ try {
   ], { cwd: root, stdio: 'pipe' });
   execFileSync(process.execPath, [bundle], { cwd: root, stdio: 'inherit' });
 } catch (error) {
+  if (error?.stderr) console.error(String(error.stderr));
+  if (error?.stdout) console.error(String(error.stdout));
   if (error?.status) process.exitCode = error.status;
   else {
     console.error(error instanceof Error ? error.message : String(error));

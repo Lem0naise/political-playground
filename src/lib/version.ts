@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked the United States as the flagship country with **12 voter blocs** (progressive urbanites, young renters, college suburbs, suburban centrists, organised labour, Black and Hispanic working class, rural traditionalists, evangelical conservatives, MAGA populists, mainline business Republicans and libertarian tech) replacing the old five-bloc model; weights are population-weighted aggregates of the new district profiles and sum to 1.',
+      'Built a real **435-congressional-district House map** from the U.S. Census Bureau 2025 Cartographic Boundary File (119th Congress, public domain) with reproducible `scripts/build-usa-district-data.py`, ACS 2020–2024 district population weights and curated profiles derived from Census demographics and 2024 presidential / 2026 House election geography. The House mode `district-pr` now uses these 435 single-member districts (218 majority); the **50-state layer** remains unchanged for the 50-seat Senate FPTP mode and the presidential Electoral College (535 EVs, 268 to win, state-delegation contingent election). `CountryDistricts.modeLayers`, `unitWords`, `getCountryDistrictsForMode`, save normalization and the Results Atlas were extended to support per-mode geometry cleanly.',
+      'Replaced the fictional US party roster with eight real parties/factions (Democratic, Republican, Working Families, Green, Libertarian, Forward, American Solidarity, Constitution) with coherent platforms, colours and leaders checked as of 27 December 2026: Hakeem Jeffries, Donald Trump, Maurice Mitchell, Ann Link, Evan McMahon, Kerry Healey, Jack Ternan and Justin Magill.',
+      'Updated USA places to eight bloc-tagged curated cities (Detroit, Cleveland, Pittsburgh, Boston, Seattle, Atlanta, Houston, Phoenix), added an African-American leader-name pool with rebalanced USA name weights (removing the misplaced Yoruba 2% weight), and expanded the USA party-name lexicon.',
+      'Extended data validation and deterministic verification: `validate-data.mjs` validates `modeLayers`/`unitWords`; `verify-usa-districts.mjs` covers both layers, 435-district profiles and apportionment, House/Senate fixtures and seeded dual-mode polls; `verify-electoral-logic.mjs` covers 12-bloc Electoral College fixtures plus House/Senate save round-trips and legacy-House cleanup; `verify-presidential.mjs` confirms the 435-district House layer does not affect the 50-state 535-EV presidential map.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

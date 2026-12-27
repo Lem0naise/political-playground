@@ -48,7 +48,7 @@ import {
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
-import { availableElectionModes, getCountryDistricts, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
@@ -275,10 +275,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const votingData = state.votingData && state.votingData.length > 0
         ? state.votingData
         : generateVotingData(state.countryData);
-      const districtConfig = getCountryDistricts(state.country);
+      const districtConfig = getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
       const previewUsesDistricts = campaignType !== 'presidential' && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
-      if (previewUsesDistricts && districtConfig) assignVoterDistricts(state.country, state.countryData);
+      if (previewUsesDistricts && districtConfig) assignVoterDistricts(state.country, state.countryData, districtConfig);
       const { results } = conductPoll(votingData, candidates, 0, state.countryData, true,
         undefined, undefined, undefined, previewUsesDistricts ? districtConfig : undefined);
 
@@ -325,11 +325,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // Launching a campaign from campaign phase with poll 0 is the start of a
       // new term prepared by CONTINUE_CAMPAIGN. Preserve its elected baseline.
       const continuingTerm = state.phase === 'campaign' && state.currentPoll === 0;
-      const districtConfig = getCountryDistricts(state.country);
+      const districtConfig = getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
       const useDistricts = !presidential && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
       if (useDistricts && districtConfig) {
-        ensureVoterDistricts(state.country, countryData);
+        ensureVoterDistricts(state.country, countryData, districtConfig);
       }
       const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingData, countryData);
       for (const candidate of candidates) {

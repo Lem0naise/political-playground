@@ -46,7 +46,9 @@ import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/gover
 import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
 import {
   districtAllowsParty,
+  getAllDistrictIds,
   getCountryDistricts,
+  getCountryDistrictsForMode,
   hasApplicableScope,
   sanitizePartyScope,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
@@ -384,6 +386,56 @@ senateBadCount.districtResults.seatsByParty = { '1': 51 };
 assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
   'USA Senate FPTP seat totals must not exceed totalSeats');
 
+// USA House results round-trip on the 435-district mode layer; old 50-state
+// at-large PR results are not valid for the new 435-district House map.
+const usaHouse = getCountryDistrictsForMode('USA', 'district-pr');
+assert(usaHouse && usaHouse.districts.length === 435 && usaHouse.groups.length === 435,
+  'USA House mode should use 435 single-member districts');
+const houseRaw = structuredClone(rawSave);
+houseRaw.country = 'USA';
+houseRaw.campaignType = 'parliamentary';
+houseRaw.electoralSystem = { mode: 'district-pr' };
+houseRaw.districtResults = {
+  mode: 'district-pr',
+  districts: usaHouse.districts.map(district => ({
+    districtId: district.id,
+    votes: { '1': 100 },
+    seats: { '1': 1 },
+    winners: [1],
+    squeezed: [],
+    race: [],
+  })),
+  groups: usaHouse.groups.map(group => ({
+    groupId: group.id,
+    votes: { '1': 100 },
+    seats: { '1': 1 },
+  })),
+  seatsByParty: { '1': 435 },
+  totalSeats: 435,
+};
+const houseNormalized = normalizeGameState(houseRaw);
+assert(houseNormalized?.districtResults?.totalSeats === 435
+  && houseNormalized.districtResults.districts.length === 435
+  && houseNormalized.districtResults.groups.length === 435,
+  'USA House results should normalize to 435 districts and groups');
+const oldStatePrRaw = structuredClone(rawSave);
+oldStatePrRaw.country = 'USA';
+oldStatePrRaw.campaignType = 'parliamentary';
+oldStatePrRaw.electoralSystem = { mode: 'district-pr' };
+oldStatePrRaw.districtResults = {
+  mode: 'district-pr',
+  districts: usa.districts.map(district => ({
+    districtId: district.id, votes: { '1': 100 }, seats: { '1': district.name === 'California' ? 52 : 1 }, winners: [1], squeezed: [], race: [],
+  })),
+  groups: usa.groups.map(group => ({ groupId: group.id, votes: { '1': 100 }, seats: { '1': group.seats } })),
+  seatsByParty: { '1': 435 },
+  totalSeats: 435,
+};
+assert(normalizeGameState(oldStatePrRaw)?.districtResults === undefined,
+  'legacy 50-state at-large USA House results should be dropped after the 435-district upgrade');
+assert(getAllDistrictIds('USA')?.has('california') && getAllDistrictIds('USA')?.has('ca-12'),
+  'USA save validation should accept both state and congressional district IDs');
+
 // Incumbent district holders survive previous-election and sitting-parliament snapshots.
 const holderFixtureState = {
   electoralSystem: { mode: 'district-fptp' },
@@ -503,7 +555,11 @@ assert(electoralSummary.majority === US_ELECTORAL_COLLEGE_MAJORITY && electoralS
 
 const usConfig = getCountryDistricts('USA');
 assert(usConfig && usConfig.districts.length === 50 && usConfig.groups.length === 50, 'USA needs 50 state districts and groups');
-const usBlocIds = ['maga_populists', 'progressive_urbanites', 'suburban_moderates', 'libertarian_disrupters', 'traditionalist_minorities'];
+const usBlocIds = [
+  'progressive_urbanites', 'young_renters', 'college_suburbanites', 'suburban_centrists',
+  'organised_labour', 'black_working_class', 'hispanic_working_class', 'rural_traditionalists',
+  'evangelical_conservatives', 'maga_populists', 'mainline_business_republicans', 'libertarian_tech',
+];
 const usCandidate = (id, party) => ({
   id, party, name: party + ' leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0], is_player: id === 1,
 });
@@ -514,16 +570,16 @@ const usPollResults = [34, 33, 33].map((percentage, index) => ({
   percentage,
 }));
 const usBlocStats = (rows) => usBlocIds.map((blocId, blocIndex) => ({
-  blocId, blocName: blocId, size: 100, weight: 0.2, leadingParty: 'Alpha', leadingPercentage: 20,
+  blocId, blocName: blocId, size: 100, weight: 1 / usBlocIds.length, leadingParty: 'Alpha', leadingPercentage: 20,
   expectedVoters: 100, actualVoters: 100, turnout: 1,
   percentages: Object.fromEntries(usParties.map((party, partyIndex) => [party, rows[partyIndex]?.[blocIndex] ?? 0])),
 }));
 
 // Majority fixture: Alpha sweeps enough state blocs to clear 268 EVs.
 const majorityBlocs = usBlocStats([
-  [55, 15, 30, 35, 40],
-  [25, 50, 40, 25, 35],
-  [20, 35, 30, 40, 25],
+  [60, 58, 55, 52, 60, 55, 58, 45, 40, 44, 42, 38],
+  [25, 25, 25, 25, 25, 25, 25, 30, 35, 35, 35, 35],
+  [15, 17, 20, 23, 15, 20, 17, 25, 25, 21, 23, 27],
 ]);
 const majorityProjection = projectElectoralCollegeStates('USA', majorityBlocs, usPollResults);
 assert(majorityProjection, 'USA Electoral College projection must resolve');
@@ -565,7 +621,7 @@ assert(buildPresidentialResultRows(usPollResults).length === 3, 'row builder sho
 
 // Deterministic tie fixture: equal support everywhere picks the lower candidate ID.
 const tieBlocs = usBlocStats([
-  [50, 50, 0, 50, 50], [50, 50, 0, 50, 50], [50, 50, 0, 50, 50],
+  Array(12).fill(50), Array(12).fill(50), Array(12).fill(0),
 ]);
 const tieProjection = projectElectoralCollegeStates('USA', tieBlocs, usPollResults);
 assert(tieProjection && Object.values(tieProjection.leaders).every(id => id === 1),
@@ -574,9 +630,9 @@ assert(tieProjection && Object.values(tieProjection.leaders).every(id => id === 
 // Contingent fixture: no candidate reaches 268, so the top two meet in the House
 // contingent election and state delegations decide the winner.
 const contingentBlocs = usBlocStats([
-  [62, 28, 17, 16, 16],
-  [27, 23, 33, 67, 72],
-  [11, 48, 50, 17, 12],
+  [15, 15, 20, 20, 25, 25, 25, 55, 55, 55, 25, 20],
+  [55, 55, 30, 25, 40, 50, 50, 25, 25, 25, 15, 15],
+  [30, 30, 50, 55, 35, 25, 25, 20, 20, 20, 60, 65],
 ]);
 const contingentProjection = projectElectoralCollegeStates('USA', contingentBlocs, usPollResults);
 assert(contingentProjection, 'contingent fixture should project');
@@ -591,7 +647,7 @@ assert(contingentResult?.system === 'electoral-college' && contingentResult.runo
 assert(contingentResult.secondRound?.states?.unit === 'state-delegations', 'second round should use state delegations');
 assert(contingentResult.secondRound.states.totalUnits === 50 && contingentResult.secondRound.states.majorityUnits === 26,
   'contingent election should have 50 state delegations and a 26-delegation majority');
-assert(contingentResult.finalistIds?.length === 2 && contingentResult.finalistIds.includes(3) && contingentResult.finalistIds.includes(1),
+assert(contingentResult.finalistIds?.length === 2 && contingentResult.finalistIds.includes(2) && contingentResult.finalistIds.includes(1),
   'top two electoral-vote finishers should advance, got ' + JSON.stringify(contingentResult.finalistIds));
 const delegationTotal = Object.values(contingentResult.secondRound.states.totals).reduce((sum, value) => sum + value, 0);
 assert(delegationTotal === 50, 'state delegation votes must sum to 50, got ' + delegationTotal);
@@ -599,8 +655,8 @@ assert(Object.keys(contingentResult.secondRound.states.leaders).length === 50,
   'all 50 state delegations should cast a vote');
 assert(Object.values(contingentResult.secondRound.states.leaders).every(id => contingentResult.finalistIds.includes(id)),
   'state delegation winners must be one of the two finalists');
-assert(contingentResult.winnerId === 1 && contingentResult.secondRound.states.totals['1'] === 33,
-  'fixture should resolve to Alpha with 33 state delegations');
+assert(contingentResult.winnerId === 1 && contingentResult.secondRound.states.totals['1'] === 30,
+  'fixture should resolve to Alpha with 30 state delegations');
 assert(contingentResult.secondRound.results.reduce((sum, row) => sum + row.votes, 0) === 50,
   'contingent result rows should total 50 state delegations');
 const secondShareSum = contingentResult.secondRound.results.reduce((sum, row) => sum + row.percentage, 0);
@@ -707,7 +763,7 @@ assert(usaNormalized.presidential.firstRound.states?.electoralVotes.california =
 assert(usaNormalized.presidential.firstRound.results.every(row => typeof row.electoralVotes === 'number'),
   'USA row electoral-vote totals should round-trip');
 assert(usaNormalized.presidential.secondRound?.states?.unit === 'state-delegations'
-  && usaNormalized.presidential.secondRound.states.totals['1'] === 33,
+  && usaNormalized.presidential.secondRound.states.totals['1'] === 30,
   'USA contingent election should round-trip');
 const usaBadStates = structuredClone(usaPresidentialSave);
 usaBadStates.presidential.firstRound.states = { ...usaBadStates.presidential.firstRound.states, unit: 'broken' };

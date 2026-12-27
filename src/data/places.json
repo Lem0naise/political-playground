@@ -29,10 +29,14 @@
     {"id": "johannesburg", "city": "Johannesburg", "region": "Gauteng", "tags": ["industry", "housing"], "blocs": ["liberal_modernizers"]}
   ],
   "USA": [
-    {"id": "detroit", "city": "Detroit", "region": "the Rust Belt", "tags": ["industry"]},
-    {"id": "cleveland", "city": "Cleveland", "region": "the Rust Belt", "tags": ["industry", "port"]},
-    {"id": "boston", "city": "Boston", "region": "New England", "tags": ["port", "housing"]},
-    {"id": "seattle", "city": "Seattle", "region": "the Pacific Northwest", "tags": ["port", "housing"], "blocs": ["progressive_urbanites"]}
+    {"id": "detroit", "city": "Detroit", "region": "the Rust Belt", "tags": ["industry", "housing"], "blocs": ["black_working_class", "organised_labour"]},
+    {"id": "cleveland", "city": "Cleveland", "region": "the Rust Belt", "tags": ["industry", "port"], "blocs": ["organised_labour", "suburban_centrists"]},
+    {"id": "pittsburgh", "city": "Pittsburgh", "region": "Appalachia", "tags": ["industry", "housing"], "blocs": ["organised_labour", "college_suburbanites"]},
+    {"id": "boston", "city": "Boston", "region": "New England", "tags": ["port", "housing"], "blocs": ["college_suburbanites", "progressive_urbanites"]},
+    {"id": "seattle", "city": "Seattle", "region": "the Pacific Northwest", "tags": ["port", "housing"], "blocs": ["progressive_urbanites", "libertarian_tech"]},
+    {"id": "atlanta", "city": "Atlanta", "region": "the Deep South", "tags": ["housing", "industry"], "blocs": ["black_working_class", "college_suburbanites"]},
+    {"id": "houston", "city": "Houston", "region": "the Sun Belt", "tags": ["port", "industry"], "blocs": ["hispanic_working_class", "suburban_centrists"]},
+    {"id": "phoenix", "city": "Phoenix", "region": "the Sun Belt", "tags": ["housing", "border"], "blocs": ["suburban_centrists", "libertarian_tech"]}
   ],
   "GERMANY": [
     {"id": "dresden", "city": "Dresden", "region": "Saxony", "tags": ["industry", "housing"]},

@@ -14,7 +14,7 @@ import { retainAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { COALITION_TENSION_LIMIT } from '@/lib/coalitionStability';
 import type { ElectionMode } from '@/types/districts';
 import { allocateDistrictSeats } from '@/lib/electoralSystems';
-import { availableElectionModes, districtSeatsAtStake, getCountryDistricts, sanitizePartyScope } from '@/lib/districts';
+import { availableElectionModes, districtSeatsAtStake, getAllDistrictIds, getCountryDistrictsForMode, sanitizePartyScope } from '@/lib/districts';
 import { presidentialSystemForCountry, supportsPresidentialCampaign } from '@/lib/presidentialElection';
 
 export const SAVE_VERSION = '4.4';
@@ -289,7 +289,7 @@ function isDistrictResultMode(value: unknown): value is Exclude<ElectionMode, 'n
 function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
     if (!isRecord(raw) || !isDistrictResultMode(raw.mode)) return undefined;
     if (!availableElectionModes(country).includes(raw.mode)) return undefined;
-    const config = getCountryDistricts(country);
+    const config = getCountryDistrictsForMode(country, raw.mode as Exclude<ElectionMode, 'national-pr'>);
     if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
     const seatsByParty = numericRecord(raw.seatsByParty);
     if (!seatsByParty || !Number.isSafeInteger(raw.totalSeats) || (raw.totalSeats as number) <= 0) return undefined;
@@ -1193,8 +1193,7 @@ export function decodeSave(raw: unknown): LoadedSave | null {
     if (!gameState) return null;
     let engineState = wrapped && isEngineState(raw.engineState) ? raw.engineState : null;
     if (engineState?.voterDistricts) {
-        const config = getCountryDistricts(gameState.country);
-        const known = config ? new Set(config.districts.map(district => district.id)) : undefined;
+        const known = getAllDistrictIds(gameState.country);
         if (known && engineState.voterDistricts.some(id => id !== null && !known.has(id))) {
             engineState = { ...engineState, voterDistricts: undefined };
         }

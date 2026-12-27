@@ -1,4 +1,8 @@
 {
+  "african_american": {
+    "firstNames": ["Aaliyah", "Andre", "Brianna", "Cedric", "Darius", "DeShawn", "Ebony", "Isaiah", "Jamal", "Jasmine", "Kareem", "Keisha", "Lamar", "Latoya", "Malik", "Monique", "Nia", "Rashida", "Reginald", "Tanisha", "Terrell", "Theresa", "Tyrone", "Xavier", "Imani", "Jalen", "Kenya", "Marlon", "Simone", "Trevor"],
+    "lastNames": ["Washington", "Jefferson", "Robinson", "Coleman", "Jenkins", "Banks", "Freeman", "Hicks", "Watkins", "Houston", "Cross", "Mays", "Dupree", "Booker", "Rucker", "Sellers", "Pickett", "Whitfield", "Holloway", "Ruffin", "Sampson", "Tobias", "Pace", "Lyles", "Merritt"]
+  },
   "afrikaans": {
     "firstNames": ["Adriaan", "Andries", "Annelie", "Christiaan", "Elna", "Elsabé", "Frans", "Hendrik", "Johan", "Karin", "Lize", "Marietjie", "Pieter", "Riaan", "Willem"],
     "lastNames": ["Botha", "Coetzee", "de Beer", "de Klerk", "Du Plessis", "Jacobs", "Kruger", "Marais", "Nel", "Pretorius", "van der Merwe", "van Wyk", "Venter", "Visser"]

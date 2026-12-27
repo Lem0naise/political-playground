@@ -1328,8 +1328,8 @@ function salienceWeightsForVoter(voterIndex: number, country?: Country): number[
 }
 
 /** Assign each voter to a district using district population weights and local bloc shares. */
-export function assignVoterDistricts(countryKey: string, country: Country): void {
-  const config = getCountryDistricts(countryKey);
+export function assignVoterDistricts(countryKey: string, country: Country, configOverride?: CountryDistricts): void {
+  const config = configOverride ?? getCountryDistricts(countryKey);
   const pop = Math.max(Math.max(0, country.pop | 0), VOTER_BLOC_IDS?.length ?? 0);
   if (!config || !pop) { VOTER_DISTRICTS = null; return; }
   const districts = config.districts;
@@ -1385,14 +1385,14 @@ export function assignVoterDistricts(countryKey: string, country: Country): void
   VOTER_DISTRICTS = assigned;
 }
 
-export function ensureVoterDistricts(countryKey: string, country: Country): void {
+export function ensureVoterDistricts(countryKey: string, country: Country, configOverride?: CountryDistricts): void {
   const pop = VOTER_BLOC_IDS?.length ?? Math.max(0, country.pop | 0);
   if (!pop) return;
-  const config = getCountryDistricts(countryKey);
+  const config = configOverride ?? getCountryDistricts(countryKey);
   const known = config ? new Set(config.districts.map(district => district.id)) : undefined;
   const invalid = !!known && !!VOTER_DISTRICTS
     && VOTER_DISTRICTS.some(id => id !== null && !known.has(id));
-  if (!VOTER_DISTRICTS || VOTER_DISTRICTS.length !== pop || invalid) assignVoterDistricts(countryKey, country);
+  if (!VOTER_DISTRICTS || VOTER_DISTRICTS.length !== pop || invalid) assignVoterDistricts(countryKey, country, config);
 }
 
 export function generateVotingData(country: Country): number[][] {
@@ -2867,7 +2867,11 @@ export function checkForNewPartyFormation(
   const regional = /regional|autonom|separat|sovereignt/i.test(bloc.blocId);
   const place = regional ? launch?.region ?? launch?.city : launch?.city;
   const districtConfig = getCountryDistricts(country);
-  const knownPlaces = new Set((districtConfig?.districts ?? []).flatMap(district =>
+  const allLayerDistricts = [
+    ...(districtConfig?.districts ?? []),
+    ...Object.values(districtConfig?.modeLayers ?? {}).flatMap(layer => layer.districts),
+  ];
+  const knownPlaces = new Set(allLayerDistricts.flatMap(district =>
     [district.nation, district.region].filter((value): value is string => !!value)));
   const regionalPlace = /scottish/i.test(bloc.blocId) ? 'Scotland'
     : /welsh/i.test(bloc.blocId) ? 'Wales'
