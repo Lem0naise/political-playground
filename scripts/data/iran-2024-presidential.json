@@ -1,0 +1,646 @@
+{
+  "checked": "2026-12-27",
+  "blocs": [
+    "revolutionary_loyalists",
+    "z_generation_dissenters",
+    "urban_middle_reformists",
+    "traditional_bazaari_merchants",
+    "marginalized_ethnic_minorities"
+  ],
+  "sources": {
+    "census": "Statistical Centre of Iran, 2016 National Population and Housing Census, provincial population and households (via Iran Data Portal, Syracuse University, https://irandataportal.syr.edu/census/census-2016/ and https://irandataportal.syr.edu/wp-content/uploads/Population-and-Households.xlsx), checked 2026-12-27. The 2026 (1405) census field operations ended in late 2026 and preliminary results had not been published as of 2026-12-27.",
+    "electionFirstRound": "2024 Iranian presidential election, 28 June 2024 first-round provincial votes (Ministry of Interior results as compiled by Iran Data Portal, https://irandataportal.syr.edu/2024-presidential-election, and Tejarat News, https://tejaratnews.com/, via Wikipedia https://en.wikipedia.org/wiki/2024_Iranian_presidential_election), checked 2026-12-27.",
+    "electionRunoff": "2024 Iranian presidential election, 5 July 2024 runoff provincial votes (Iran Data Portal, https://irandataportal.syr.edu/2024-presidential-election, via Wikipedia https://en.wikipedia.org/wiki/2024_Iranian_presidential_election), checked 2026-12-27.",
+    "minorityWeights": "Curated game heuristic weights (0-1) reflecting recognised regional concentrations of ethnic minorities (Azeri, Kurdish, Baloch, Arab, Lur/Bakhtiari, Turkmen, Qashqai and others). They are not census shares or official statistics and are used only to orient local bloc profiles."
+  },
+  "nationalTotals": {
+    "census2016": 79926270,
+    "firstRoundValidByProvince": 23479026,
+    "firstRoundReportedNationalValid": 23479026,
+    "firstRoundReportedNationalTotal": 24535185,
+    "runoffValidByProvince": 29800582,
+    "runoffReportedNationalValid": 29922582
+  },
+  "provinces": [
+    {
+      "id": "alborz",
+      "name": "Alborz",
+      "census2016": 2712400,
+      "minorityWeight": 0.15,
+      "firstRound2024": {
+        "pezeshkian": 300040,
+        "jalili": 260197,
+        "ghalibaf": 107158,
+        "pourmohammadi": 6868,
+        "totalVotes": 702037,
+        "turnoutPct": 40.13
+      },
+      "runoff2024": {
+        "pezeshkian": 480282,
+        "jalili": 357838,
+        "totalVotes": 838120,
+        "turnoutPct": 48.4
+      }
+    },
+    {
+      "id": "ardabil",
+      "name": "Ardabil",
+      "census2016": 1270420,
+      "minorityWeight": 0.65,
+      "firstRound2024": {
+        "pezeshkian": 382647,
+        "jalili": 72878,
+        "ghalibaf": 36377,
+        "pourmohammadi": 2676,
+        "totalVotes": 504602,
+        "turnoutPct": 48.5
+      },
+      "runoff2024": {
+        "pezeshkian": 566134,
+        "jalili": 110731,
+        "totalVotes": 676865,
+        "turnoutPct": 65.5
+      }
+    },
+    {
+      "id": "bushehr",
+      "name": "Bushehr",
+      "census2016": 1163400,
+      "minorityWeight": 0.2,
+      "firstRound2024": {
+        "pezeshkian": 144138,
+        "jalili": 167217,
+        "ghalibaf": 40850,
+        "pourmohammadi": 2618,
+        "totalVotes": 374345,
+        "turnoutPct": 46.5
+      },
+      "runoff2024": {
+        "pezeshkian": 219830,
+        "jalili": 228071,
+        "totalVotes": 447901,
+        "turnoutPct": 57.1
+      }
+    },
+    {
+      "id": "chaharmahal-and-bakhtiari",
+      "name": "Chaharmahal and Bakhtiari",
+      "census2016": 947763,
+      "minorityWeight": 0.35,
+      "firstRound2024": {
+        "pezeshkian": 123046,
+        "jalili": 118523,
+        "ghalibaf": 38241,
+        "pourmohammadi": 2464,
+        "totalVotes": 291790,
+        "turnoutPct": 40.0
+      },
+      "runoff2024": {
+        "pezeshkian": 187359,
+        "jalili": 185178,
+        "totalVotes": 372537,
+        "turnoutPct": 47.9
+      }
+    },
+    {
+      "id": "east-azerbaijan",
+      "name": "East Azerbaijan",
+      "census2016": 3909652,
+      "minorityWeight": 0.75,
+      "firstRound2024": {
+        "pezeshkian": 1067087,
+        "jalili": 244369,
+        "ghalibaf": 57382,
+        "pourmohammadi": 7033,
+        "totalVotes": 1402108,
+        "turnoutPct": 44.11
+      },
+      "runoff2024": {
+        "pezeshkian": 1672193,
+        "jalili": 291559,
+        "totalVotes": 1963752,
+        "turnoutPct": 62.2
+      }
+    },
+    {
+      "id": "fars",
+      "name": "Fars",
+      "census2016": 4851274,
+      "minorityWeight": 0.15,
+      "firstRound2024": {
+        "pezeshkian": 532947,
+        "jalili": 634294,
+        "ghalibaf": 132848,
+        "pourmohammadi": 10292,
+        "totalVotes": 1365988,
+        "turnoutPct": 36.0
+      },
+      "runoff2024": {
+        "pezeshkian": 883813,
+        "jalili": 856567,
+        "totalVotes": 1740380,
+        "turnoutPct": 48.0
+      }
+    },
+    {
+      "id": "gilan",
+      "name": "Gilan",
+      "census2016": 2530696,
+      "minorityWeight": 0.1,
+      "firstRound2024": {
+        "pezeshkian": 317248,
+        "jalili": 216339,
+        "ghalibaf": 90019,
+        "pourmohammadi": 6759,
+        "totalVotes": 656941,
+        "turnoutPct": 32.6
+      },
+      "runoff2024": {
+        "pezeshkian": 555490,
+        "jalili": 311551,
+        "totalVotes": 867041,
+        "turnoutPct": 43.9
+      }
+    },
+    {
+      "id": "golestan",
+      "name": "Golestan",
+      "census2016": 1868819,
+      "minorityWeight": 0.35,
+      "firstRound2024": {
+        "pezeshkian": 275366,
+        "jalili": 205981,
+        "ghalibaf": 81103,
+        "pourmohammadi": 5023,
+        "totalVotes": 590041,
+        "turnoutPct": 41.16
+      },
+      "runoff2024": {
+        "pezeshkian": 416682,
+        "jalili": 259348,
+        "totalVotes": 676030,
+        "turnoutPct": 50.6
+      }
+    },
+    {
+      "id": "hamadan",
+      "name": "Hamadan",
+      "census2016": 1738234,
+      "minorityWeight": 0.1,
+      "firstRound2024": {
+        "pezeshkian": 199466,
+        "jalili": 266872,
+        "ghalibaf": 76583,
+        "pourmohammadi": 5283,
+        "totalVotes": 572842,
+        "turnoutPct": 39.0
+      },
+      "runoff2024": {
+        "pezeshkian": 339496,
+        "jalili": 356438,
+        "totalVotes": 695934,
+        "turnoutPct": 48.0
+      }
+    },
+    {
+      "id": "hormozgan",
+      "name": "Hormozgan",
+      "census2016": 1776415,
+      "minorityWeight": 0.35,
+      "firstRound2024": {
+        "pezeshkian": 206013,
+        "jalili": 229602,
+        "ghalibaf": 84035,
+        "pourmohammadi": 4051,
+        "totalVotes": 546939,
+        "turnoutPct": null
+      },
+      "runoff2024": {
+        "pezeshkian": 306995,
+        "jalili": 345274,
+        "totalVotes": 652269,
+        "turnoutPct": 52.9
+      }
+    },
+    {
+      "id": "ilam",
+      "name": "Ilam",
+      "census2016": 580158,
+      "minorityWeight": 0.5,
+      "firstRound2024": {
+        "pezeshkian": 119843,
+        "jalili": 44706,
+        "ghalibaf": 30852,
+        "pourmohammadi": 1704,
+        "totalVotes": 207798,
+        "turnoutPct": 47.0
+      },
+      "runoff2024": {
+        "pezeshkian": 180004,
+        "jalili": 84875,
+        "totalVotes": 264879,
+        "turnoutPct": 56.8
+      }
+    },
+    {
+      "id": "isfahan",
+      "name": "Isfahan",
+      "census2016": 5120850,
+      "minorityWeight": 0.12,
+      "firstRound2024": {
+        "pezeshkian": 428098,
+        "jalili": 868431,
+        "ghalibaf": 139979,
+        "pourmohammadi": 16524,
+        "totalVotes": 1530747,
+        "turnoutPct": 41.0
+      },
+      "runoff2024": {
+        "pezeshkian": 702975,
+        "jalili": 1080923,
+        "totalVotes": 1783898,
+        "turnoutPct": 48.6
+      }
+    },
+    {
+      "id": "kerman",
+      "name": "Kerman",
+      "census2016": 3164718,
+      "minorityWeight": 0.12,
+      "firstRound2024": {
+        "pezeshkian": 329470,
+        "jalili": 477589,
+        "ghalibaf": 215892,
+        "pourmohammadi": 8513,
+        "totalVotes": 1070286,
+        "turnoutPct": 46.0
+      },
+      "runoff2024": {
+        "pezeshkian": 479249,
+        "jalili": 773591,
+        "totalVotes": 1252840,
+        "turnoutPct": 55.0
+      }
+    },
+    {
+      "id": "kermanshah",
+      "name": "Kermanshah",
+      "census2016": 1952434,
+      "minorityWeight": 0.45,
+      "firstRound2024": {
+        "pezeshkian": 294139,
+        "jalili": 113287,
+        "ghalibaf": 76393,
+        "pourmohammadi": 4608,
+        "totalVotes": 515382,
+        "turnoutPct": null
+      },
+      "runoff2024": {
+        "pezeshkian": 477762,
+        "jalili": 193870,
+        "totalVotes": 671632,
+        "turnoutPct": 42.0
+      }
+    },
+    {
+      "id": "khuzestan",
+      "name": "Khuzestan",
+      "census2016": 4710509,
+      "minorityWeight": 0.4,
+      "firstRound2024": {
+        "pezeshkian": 433699,
+        "jalili": 524084,
+        "ghalibaf": 175732,
+        "pourmohammadi": 12529,
+        "totalVotes": 1207403,
+        "turnoutPct": 29.6
+      },
+      "runoff2024": {
+        "pezeshkian": 714550,
+        "jalili": 813201,
+        "totalVotes": 1527751,
+        "turnoutPct": 29.6
+      }
+    },
+    {
+      "id": "kohgiluyeh-and-boyer-ahmad",
+      "name": "Kohgiluyeh and Boyer-Ahmad",
+      "census2016": 713052,
+      "minorityWeight": 0.5,
+      "firstRound2024": {
+        "pezeshkian": 123240,
+        "jalili": 102112,
+        "ghalibaf": 55348,
+        "pourmohammadi": 1518,
+        "totalVotes": 288937,
+        "turnoutPct": 49.3
+      },
+      "runoff2024": {
+        "pezeshkian": 174528,
+        "jalili": 200063,
+        "totalVotes": 374591,
+        "turnoutPct": 64.7
+      }
+    },
+    {
+      "id": "kurdistan",
+      "name": "Kurdistan",
+      "census2016": 1603011,
+      "minorityWeight": 0.75,
+      "firstRound2024": {
+        "pezeshkian": 192743,
+        "jalili": 45110,
+        "ghalibaf": 37204,
+        "pourmohammadi": 2693,
+        "totalVotes": 302192,
+        "turnoutPct": null
+      },
+      "runoff2024": {
+        "pezeshkian": 284095,
+        "jalili": 76217,
+        "totalVotes": 360312,
+        "turnoutPct": 29.2
+      }
+    },
+    {
+      "id": "lorestan",
+      "name": "Lorestan",
+      "census2016": 1760649,
+      "minorityWeight": 0.4,
+      "firstRound2024": {
+        "pezeshkian": 234721,
+        "jalili": 191510,
+        "ghalibaf": 100967,
+        "pourmohammadi": 4395,
+        "totalVotes": 551573,
+        "turnoutPct": 36.0
+      },
+      "runoff2024": {
+        "pezeshkian": 359496,
+        "jalili": 362745,
+        "totalVotes": 722241,
+        "turnoutPct": 47.0
+      }
+    },
+    {
+      "id": "markazi",
+      "name": "Markazi",
+      "census2016": 1429475,
+      "minorityWeight": 0.12,
+      "firstRound2024": {
+        "pezeshkian": 136282,
+        "jalili": 233645,
+        "ghalibaf": 61359,
+        "pourmohammadi": 4354,
+        "totalVotes": 457074,
+        "turnoutPct": 39.9
+      },
+      "runoff2024": {
+        "pezeshkian": 228033,
+        "jalili": 317776,
+        "totalVotes": 545809,
+        "turnoutPct": 48.8
+      }
+    },
+    {
+      "id": "mazandaran",
+      "name": "Mazandaran",
+      "census2016": 3283582,
+      "minorityWeight": 0.1,
+      "firstRound2024": {
+        "pezeshkian": 406485,
+        "jalili": 448308,
+        "ghalibaf": 132151,
+        "pourmohammadi": 9629,
+        "totalVotes": 1043570,
+        "turnoutPct": 42.3
+      },
+      "runoff2024": {
+        "pezeshkian": 667324,
+        "jalili": 601185,
+        "totalVotes": 1268509,
+        "turnoutPct": 52.2
+      }
+    },
+    {
+      "id": "north-khorasan",
+      "name": "North Khorasan",
+      "census2016": 863092,
+      "minorityWeight": 0.35,
+      "firstRound2024": {
+        "pezeshkian": 115697,
+        "jalili": 115672,
+        "ghalibaf": 72433,
+        "pourmohammadi": 2762,
+        "totalVotes": 320071,
+        "turnoutPct": 45.0
+      },
+      "runoff2024": {
+        "pezeshkian": 183487,
+        "jalili": 189383,
+        "totalVotes": 372870,
+        "turnoutPct": 53.4
+      }
+    },
+    {
+      "id": "qazvin",
+      "name": "Qazvin",
+      "census2016": 1273761,
+      "minorityWeight": 0.15,
+      "firstRound2024": {
+        "pezeshkian": 156853,
+        "jalili": 166852,
+        "ghalibaf": 51811,
+        "pourmohammadi": 3385,
+        "totalVotes": 394400,
+        "turnoutPct": 42.8
+      },
+      "runoff2024": {
+        "pezeshkian": 258006,
+        "jalili": 224455,
+        "totalVotes": 482461,
+        "turnoutPct": 51.3
+      }
+    },
+    {
+      "id": "qom",
+      "name": "Qom",
+      "census2016": 1292283,
+      "minorityWeight": 0.1,
+      "firstRound2024": {
+        "pezeshkian": 106148,
+        "jalili": 290622,
+        "ghalibaf": 67735,
+        "pourmohammadi": 6221,
+        "totalVotes": 487849,
+        "turnoutPct": 57.0
+      },
+      "runoff2024": {
+        "pezeshkian": 164905,
+        "jalili": 369862,
+        "totalVotes": 534767,
+        "turnoutPct": 64.4
+      }
+    },
+    {
+      "id": "razavi-khorasan",
+      "name": "Razavi Khorasan",
+      "census2016": 6434501,
+      "minorityWeight": 0.1,
+      "firstRound2024": {
+        "pezeshkian": 655727,
+        "jalili": 1214340,
+        "ghalibaf": 432361,
+        "pourmohammadi": 18367,
+        "totalVotes": 2411579,
+        "turnoutPct": 49.39
+      },
+      "runoff2024": {
+        "pezeshkian": 1080675,
+        "jalili": 1696006,
+        "totalVotes": 2776681,
+        "turnoutPct": 58.0
+      }
+    },
+    {
+      "id": "semnan",
+      "name": "Semnan",
+      "census2016": 702360,
+      "minorityWeight": 0.08,
+      "firstRound2024": {
+        "pezeshkian": 73287,
+        "jalili": 137081,
+        "ghalibaf": 34759,
+        "pourmohammadi": 2302,
+        "totalVotes": 261892,
+        "turnoutPct": 49.2
+      },
+      "runoff2024": {
+        "pezeshkian": 110860,
+        "jalili": 177577,
+        "totalVotes": 288437,
+        "turnoutPct": 55.6
+      }
+    },
+    {
+      "id": "sistan-and-baluchestan",
+      "name": "Sistan and Baluchestan",
+      "census2016": 2775014,
+      "minorityWeight": 0.75,
+      "firstRound2024": {
+        "pezeshkian": 443226,
+        "jalili": 199976,
+        "ghalibaf": 87788,
+        "pourmohammadi": 4368,
+        "totalVotes": 761058,
+        "turnoutPct": 40.0
+      },
+      "runoff2024": {
+        "pezeshkian": 654639,
+        "jalili": 299651,
+        "totalVotes": 954290,
+        "turnoutPct": 51.0
+      }
+    },
+    {
+      "id": "south-khorasan",
+      "name": "South Khorasan",
+      "census2016": 768898,
+      "minorityWeight": 0.18,
+      "firstRound2024": {
+        "pezeshkian": 102354,
+        "jalili": 225825,
+        "ghalibaf": 48776,
+        "pourmohammadi": 2319,
+        "totalVotes": 391392,
+        "turnoutPct": 64.0
+      },
+      "runoff2024": {
+        "pezeshkian": 136738,
+        "jalili": 284262,
+        "totalVotes": 421000,
+        "turnoutPct": 70.8
+      }
+    },
+    {
+      "id": "tehran",
+      "name": "Tehran",
+      "census2016": 13267637,
+      "minorityWeight": 0.15,
+      "firstRound2024": {
+        "pezeshkian": 1348685,
+        "jalili": 1165518,
+        "ghalibaf": 673673,
+        "pourmohammadi": 35582,
+        "totalVotes": 3357833,
+        "turnoutPct": 33.0
+      },
+      "runoff2024": {
+        "pezeshkian": 2196357,
+        "jalili": 1773863,
+        "totalVotes": 3970220,
+        "turnoutPct": 33.0
+      }
+    },
+    {
+      "id": "west-azerbaijan",
+      "name": "West Azerbaijan",
+      "census2016": 3265219,
+      "minorityWeight": 0.75,
+      "firstRound2024": {
+        "pezeshkian": 806435,
+        "jalili": 146436,
+        "ghalibaf": 59372,
+        "pourmohammadi": 4577,
+        "totalVotes": 1039350,
+        "turnoutPct": 40.0
+      },
+      "runoff2024": {
+        "pezeshkian": 1114943,
+        "jalili": 191318,
+        "totalVotes": 1306261,
+        "turnoutPct": 51.3
+      }
+    },
+    {
+      "id": "yazd",
+      "name": "Yazd",
+      "census2016": 1138533,
+      "minorityWeight": 0.08,
+      "firstRound2024": {
+        "pezeshkian": 165696,
+        "jalili": 213513,
+        "ghalibaf": 35680,
+        "pourmohammadi": 3829,
+        "totalVotes": 436722,
+        "turnoutPct": 58.18
+      },
+      "runoff2024": {
+        "pezeshkian": 253750,
+        "jalili": 255690,
+        "totalVotes": 509440,
+        "turnoutPct": 69.4
+      }
+    },
+    {
+      "id": "zanjan",
+      "name": "Zanjan",
+      "census2016": 1057461,
+      "minorityWeight": 0.35,
+      "firstRound2024": {
+        "pezeshkian": 195165,
+        "jalili": 132409,
+        "ghalibaf": 48479,
+        "pourmohammadi": 3151,
+        "totalVotes": 392477,
+        "turnoutPct": 46.2
+      },
+      "runoff2024": {
+        "pezeshkian": 296087,
+        "jalili": 184777,
+        "totalVotes": 480864,
+        "turnoutPct": 57.3
+      }
+    }
+  ]
+}

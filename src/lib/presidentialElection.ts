@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA', 'URUGUAY'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA', 'URUGUAY', 'IRAN'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -45,6 +45,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   SINGAPORE: 'plurality',
   RUSSIA: 'two-round',
   URUGUAY: 'two-round',
+  IRAN: 'two-round',
 };
 
 /**
@@ -405,6 +406,9 @@ export function presidentialCampaignSummary(country: string): string {
   if (country === 'AUSTRIA') return 'Two-round national vote · 6-year term';
   if (country === 'UKRAINE') return 'Two-round national vote · 27 regions';
   if (country === 'RUSSIA') return 'Two-round national vote · 6-year term';
+  if (country === 'IRAN') {
+    return 'Two-round national vote · Guardian Council vets candidates';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -439,6 +443,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'NIGERIA') {
     return 'Each party’s leader stands in a single nationwide presidential election. A candidate wins the first election with the highest number of votes cast (a majority if there are exactly two candidates) and at least 25% of the votes cast in at least 25 of the 37 state/FCT units (the 36 states plus the Federal Capital Territory); otherwise a second election is held between the leading candidate and the rival with a majority in the most states, and a third election by simple majority if needed.';
+  }
+  if (country === 'IRAN') {
+    return 'Each party’s leader stands in a two-round national vote for a four-year term. A candidate who wins an absolute majority (more than 50%) of votes cast in round one becomes president; otherwise the top two contest a runoff on the following Friday. The Supreme Leader is the head of state, the Guardian Council vets and can disqualify candidates, and the electoral environment is not free or fair.';
   }
   if (country === 'CHILE') {
     return 'Each party’s leader stands in a direct two-round national vote. More than 50% of valid votes wins round one (blank and null ballots count as not cast); otherwise the top two contest a runoff on the fourth Sunday, where the most votes wins. The 16-region map is a local projection layer only.';
@@ -497,6 +504,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'NIGERIA') {
     return 'All voters across Nigeria choose one candidate under section 134 of the 1999 Constitution (as amended). A candidate is elected in the first election only with the highest number of votes cast nationally (a majority when there are exactly two candidates) and at least 25% of the votes cast in at least two-thirds of the 36 states and the Federal Capital Territory, counted as 25 of 37 state-equivalent units following the Supreme Court’s 2023 decision and INEC guidance. If no candidate meets both tests, a second election is held within 21 days between the national vote leader and the remaining candidate with a majority of votes in the highest number of states (ties on state majorities go to the candidate with more national votes); the second election again requires a majority of votes cast and the 25% spread. If neither candidate qualifies, a third election between the same two candidates is held within 21 days and a simple majority of votes cast decides the presidency. The 36 states and FCT on the map show local projections only and are not an electoral college. Each party’s leader stands as its presidential candidate; a vice-presidential running mate, party primaries and INEC nomination or eligibility rules are not modelled. Parliamentary seats are not used in this campaign; the next election is scheduled for 16 January 2027.';
+  }
+  if (country === 'IRAN') {
+    return 'All voters across Iran choose one candidate in a two-round national vote for a four-year presidential term. A candidate who wins an absolute majority (more than 50%) of votes cast in round one becomes president; if no candidate does, the top two contest a runoff on the following Friday. The Supreme Leader is the head of state and the President is the highest official after the Leader; the Guardian Council vets and filters candidates and supervises the election, and the electoral environment is not free or fair. Candidate vetting, disqualifications and the theocratic structure are not modelled. Each party’s leader stands as its presidential candidate; there is no running mate on the ballot. The 31 provinces on the map show local projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'CHILE') {
     return 'All voters across Chile choose one candidate in a direct national vote. A candidate who wins more than 50% of valid votes in round one becomes president; blank and null ballots count as not cast. If no candidate clears that bar, the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. Chile’s 16 administrative regions are shown on the map as a local projection layer built from regional bloc profiles and anchored to the national vote; they are reporting units, not constituencies or an electoral college. Each party’s leader stands as its presidential candidate; a running mate, primaries, nomination patronage and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
@@ -562,6 +572,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'NIGERIA') {
     return 'Each party’s leader stands as its presidential candidate. To win the first election, a candidate needs the highest number of votes cast nationally (a majority when there are exactly two candidates) and at least 25% of the votes cast in at least 25 of the 37 state/FCT units (the 36 states plus the Federal Capital Territory); otherwise the leading candidate and the rival with a majority in the most states contest a second election, where a majority plus the 25% spread is required, followed by a third election decided by simple majority if needed. A Vice-President running mate, primaries and nomination rules are not modelled.';
+  }
+  if (country === 'IRAN') {
+    return 'Each party’s leader stands as its presidential candidate in a two-round national vote. A candidate who wins more than 50% of votes cast in round one becomes president; otherwise the top two contest a runoff on the following Friday. The Supreme Leader is the head of state, the Guardian Council vets and can disqualify candidates, and the electoral environment is not free or fair; candidate vetting, disqualifications and the theocratic structure are not modelled. No running mate, primaries, eligibility tests, four-year term or one-re-election limit are modelled.';
   }
   if (country === 'CHILE') {
     return 'Each party’s leader stands as its presidential candidate in Chile’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. The 16 regions on the map show local projections only and do not elect the president. No running mate, primary, nomination patronage, eligibility test or term-limit enforcement is modelled.';
