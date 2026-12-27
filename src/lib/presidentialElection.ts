@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -380,6 +380,7 @@ export function usElectoralCollegeSummary(): { total: number; majority: number }
 }
 
 export function presidentialCampaignSummary(country: string): string {
+  if (country === 'IRELAND') return 'Approx. two-round only · real system: STV/IRV';
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Electoral College · ${total} electoral votes · ${majority} to win`;
@@ -408,6 +409,7 @@ export function presidentialCampaignSummary(country: string): string {
 }
 
 export function presidentialSystemLabel(systemOrCountry: string): string {
+  if (systemOrCountry === 'IRELAND') return 'Approx. two-round (real: STV/IRV)';
   const system = systemOrCountry === 'two-round'
     || systemOrCountry === 'electoral-college'
     || systemOrCountry === 'plurality'
@@ -454,6 +456,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'AUSTRIA') {
     return 'Each party’s leader stands in a direct two-round vote for a six-year term. A candidate who wins more than 50% of all valid votes is elected in round one; otherwise the top two contest a second ballot, with the nine states shown only as a projection.';
+  }
+  if (country === 'IRELAND') {
+    return 'Each party’s leader stands as a candidate. This game approximates Ireland’s election as a two-round runoff vote, which is not accurate: the President is directly elected for a seven-year term (maximum two terms) by single-seat proportional representation by means of the single transferable vote (PR-STV), i.e. instant-runoff voting. Voters rank candidates; if no one reaches the quota (50% of valid votes + 1), the lowest candidate is eliminated and their ballots transfer until a winner emerges. A single valid nomination is a walkover. The President’s role is largely ceremonial.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -511,6 +516,9 @@ export function presidentialCampaignExplainer(country: string): string {
   if (country === 'EGYPT') {
     return 'All voters across Egypt choose one candidate in a direct secret ballot for a six-year term (maximum two consecutive terms). A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff held at least seven days later, where the candidate with the most valid votes wins. The 27 governorates on the map are analytical projection and reporting units, not an electoral college or separate presidential constituencies; the national popular vote decides the presidency. Each party’s leader stands as its presidential candidate; candidate nomination and vetting, state dominance of the media and campaign field, a vice-presidential running mate and term limits are not modelled. Local governorate profiles are curated approximations, not official polling. Parliamentary seats are not used in this campaign.';
   }
+  if (country === 'IRELAND') {
+    return 'All voters across Ireland elect the President (Uachtarán na hÉireann) for a seven-year term, with a maximum of two terms, by direct vote under Article 12 of the Constitution. This game approximates the election as a two-round national vote, which is not accurate: the real system is proportional representation by means of the single transferable vote in a single-seat contest (PR-STV, effectively instant-runoff voting). Voters rank candidates by preference; a candidate who reaches the quota of 50% of valid votes plus one is elected, otherwise the lowest candidate is eliminated and their votes transfer to the next remaining preference until a candidate is elected. A single valid nomination is a walkover with no ballot. Candidates must be Irish citizens aged at least 35 and are nominated by 20 Oireachtas members, four local authorities, or a retiring President’s own nomination; the office is largely ceremonial. In the 24 October 2025 election, Catherine Connolly was elected on the first count with 63.36% of valid first preferences (914,143 votes) on a 45.83% turnout. The 26 counties on the map show local projections only and do not elect the President. Each party’s leader stands as its presidential candidate; ranked ballots, transfers, nominations, term limits and the largely ceremonial role of the President are not simulated. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -559,6 +567,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'AUSTRIA') {
     return 'Each party’s leader stands as its presidential candidate in Austria’s direct two-round national vote. A candidate who wins more than 50% of all valid votes becomes Federal President; otherwise the top two advance to a second ballot. There is no running mate, and independent candidacies, the 6,000-signature nomination requirement, the age-35 eligibility rule and term-limit enforcement are not modelled.';
+  }
+  if (country === 'IRELAND') {
+    return 'Each party’s leader stands as Ireland’s presidential candidate. This game uses an inaccurate two-round approximation of the real system: the President is directly elected by single-seat proportional representation by means of the single transferable vote (PR-STV, instant-runoff voting), in which voters rank candidates and the lowest candidate is eliminated and ballots transferred until a candidate reaches the quota (50% of valid votes + 1) or is the last remaining. A sole valid nomination is a walkover. The President serves a seven-year term, renewable once; candidates must be Irish citizens aged 35 or over nominated by 20 Oireachtas members or four local authorities. Running mates, party primaries, ranked-ballot transfers, eligibility and term-limit enforcement are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {

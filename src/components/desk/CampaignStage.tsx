@@ -585,6 +585,13 @@ function PresidentialStage({
             <><strong>More than {firstRoundInfo.outrightPercent}%</strong> wins in round one, otherwise the top two advance to a runoff</>
           )}
         </p>
+        {state.country === 'IRELAND' && (
+          <p className="desk-stage-national-note">
+            Approximation: Ireland elects its President by single-seat PR-STV (instant-runoff
+            voting), not a two-round runoff. This campaign uses two-round mechanics only as an
+            inaccurate stand-in.
+          </p>
+        )}
       </div>
 
       <div className="desk-stage-podium">

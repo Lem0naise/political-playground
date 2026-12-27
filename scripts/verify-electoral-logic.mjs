@@ -538,9 +538,10 @@ assert(supportsPresidentialCampaign('COLOMBIA'), 'COLOMBIA should support presid
 assert(supportsPresidentialCampaign('EGYPT'), 'EGYPT should support presidential campaigns');
 assert(supportsPresidentialCampaign('AUSTRIA'), 'AUSTRIA should support presidential campaigns');
 assert(supportsPresidentialCampaign('UKRAINE'), 'UKRAINE should support presidential campaigns');
+assert(supportsPresidentialCampaign('IRELAND'), 'IRELAND should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 20 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA, EGYPT, AUSTRIA, UKRAINE');
+assert(PRESIDENTIAL_COUNTRIES.length === 21 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA, EGYPT, AUSTRIA, UKRAINE, IRELAND');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'FRANCE should use two-round');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use electoral-college');
 assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'BRAZIL should use two-round');
