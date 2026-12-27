@@ -1,0 +1,3901 @@
+{
+  "schemaVersion": 1,
+  "election": {
+    "name": "2025 Australian federal election",
+    "house": "House of Representatives",
+    "date": "2025-05-03",
+    "eventId": 31496,
+    "boundaryDataset": "AEC AUS-March-2025-esri (AUS_ELB_region.shp), boundaries applied at the 2025 federal election",
+    "generatedFrom": "AEC Tally Room event 31496 final results (compiled mirror: https://github.com/ben-gy/au-election public/data/election.json, reconciled to AEC national party totals and seats)"
+  },
+  "totals": {
+    "divisions": 150,
+    "majority": 76,
+    "electors": 18098797,
+    "formalVotes": 15490236,
+    "informalVotes": 919512,
+    "votesCast": 16409748,
+    "tppLaborVotes": 8553231,
+    "tppCoalitionVotes": 6937005,
+    "tppLaborPct": 55.22,
+    "tppCoalitionPct": 44.78,
+    "seatsByParty": {
+      "ALP": 94,
+      "GRN": 1,
+      "IND": 10,
+      "KAP": 1,
+      "LNP": 16,
+      "LP": 18,
+      "NP": 9,
+      "XEN": 1
+    },
+    "seatsByGroup": {
+      "ALP": 94,
+      "COA": 43,
+      "GRN": 1,
+      "IND": 10,
+      "OTH": 2
+    }
+  },
+  "parties": [
+    {
+      "ab": "ALP",
+      "name": "Australian Labor Party",
+      "group": "ALP",
+      "firstPrefVotes": 5354138,
+      "firstPrefPct": 34.56,
+      "seats": 94
+    },
+    {
+      "ab": "LP",
+      "name": "Liberal",
+      "group": "COA",
+      "firstPrefVotes": 3205216,
+      "firstPrefPct": 20.69,
+      "seats": 18
+    },
+    {
+      "ab": "GRN",
+      "name": "The Greens",
+      "group": "GRN",
+      "firstPrefVotes": 1889977,
+      "firstPrefPct": 12.2,
+      "seats": 1
+    },
+    {
+      "ab": "IND",
+      "name": "Independent",
+      "group": "IND",
+      "firstPrefVotes": 1126051,
+      "firstPrefPct": 7.27,
+      "seats": 10
+    },
+    {
+      "ab": "LNP",
+      "name": "Liberal National Party of Queensland",
+      "group": "COA",
+      "firstPrefVotes": 1099623,
+      "firstPrefPct": 7.1,
+      "seats": 16
+    },
+    {
+      "ab": "ON",
+      "name": "Pauline Hanson's One Nation",
+      "group": "OTH",
+      "firstPrefVotes": 991814,
+      "firstPrefPct": 6.4,
+      "seats": 0
+    },
+    {
+      "ab": "NP",
+      "name": "The Nationals",
+      "group": "COA",
+      "firstPrefVotes": 588778,
+      "firstPrefPct": 3.8,
+      "seats": 9
+    },
+    {
+      "ab": "CYA",
+      "name": "Trumpet of Patriots",
+      "group": "OTH",
+      "firstPrefVotes": 296076,
+      "firstPrefPct": 1.91,
+      "seats": 0
+    },
+    {
+      "ab": "FFP",
+      "name": "Family First Party Australia",
+      "group": "OTH",
+      "firstPrefVotes": 273681,
+      "firstPrefPct": 1.77,
+      "seats": 0
+    },
+    {
+      "ab": "HMP",
+      "name": "Legalise Cannabis Australia",
+      "group": "OTH",
+      "firstPrefVotes": 186335,
+      "firstPrefPct": 1.2,
+      "seats": 0
+    },
+    {
+      "ab": "LTP",
+      "name": "Libertarian Party",
+      "group": "OTH",
+      "firstPrefVotes": 83474,
+      "firstPrefPct": 0.54,
+      "seats": 0
+    },
+    {
+      "ab": "GRPF",
+      "name": "Gerard Rennick People First",
+      "group": "OTH",
+      "firstPrefVotes": 71892,
+      "firstPrefPct": 0.46,
+      "seats": 0
+    },
+    {
+      "ab": "KAP",
+      "name": "Katter's Australian Party (KAP)",
+      "group": "OTH",
+      "firstPrefVotes": 51775,
+      "firstPrefPct": 0.33,
+      "seats": 1
+    },
+    {
+      "ab": "XEN",
+      "name": "Centre Alliance",
+      "group": "OTH",
+      "firstPrefVotes": 37453,
+      "firstPrefPct": 0.24,
+      "seats": 1
+    },
+    {
+      "ab": "CLP",
+      "name": "Country Liberal Party (NT)",
+      "group": "COA",
+      "firstPrefVotes": 35785,
+      "firstPrefPct": 0.23,
+      "seats": 0
+    },
+    {
+      "ab": "AJP",
+      "name": "Animal Justice Party",
+      "group": "OTH",
+      "firstPrefVotes": 35312,
+      "firstPrefPct": 0.23,
+      "seats": 0
+    },
+    {
+      "ab": "AUC",
+      "name": "Australian Christians",
+      "group": "OTH",
+      "firstPrefVotes": 31365,
+      "firstPrefPct": 0.2,
+      "seats": 0
+    },
+    {
+      "ab": "ASP",
+      "name": "Shooters, Fishers and Farmers Party",
+      "group": "OTH",
+      "firstPrefVotes": 26968,
+      "firstPrefPct": 0.17,
+      "seats": 0
+    },
+    {
+      "ab": "VNS",
+      "name": "Victorian Socialists",
+      "group": "OTH",
+      "firstPrefVotes": 23652,
+      "firstPrefPct": 0.15,
+      "seats": 0
+    },
+    {
+      "ab": "CEC",
+      "name": "Australian Citizens Party",
+      "group": "OTH",
+      "firstPrefVotes": 20770,
+      "firstPrefPct": 0.13,
+      "seats": 0
+    },
+    {
+      "ab": "SAL",
+      "name": "Socialist Alliance",
+      "group": "OTH",
+      "firstPrefVotes": 18653,
+      "firstPrefPct": 0.12,
+      "seats": 0
+    },
+    {
+      "ab": "SOPA",
+      "name": "FUSION | Planet Rescue | Whistleblower Protection | Innovation",
+      "group": "OTH",
+      "firstPrefVotes": 14374,
+      "firstPrefPct": 0.09,
+      "seats": 0
+    },
+    {
+      "ab": "NAFD",
+      "name": "Non Affiliated",
+      "group": "OTH",
+      "firstPrefVotes": 13433,
+      "firstPrefPct": 0.09,
+      "seats": 0
+    },
+    {
+      "ab": "IAP",
+      "name": "Indigenous - Aboriginal Party of Australia",
+      "group": "OTH",
+      "firstPrefVotes": 6306,
+      "firstPrefPct": 0.04,
+      "seats": 0
+    },
+    {
+      "ab": "IMO",
+      "name": "Health Environment Accountability Rights Transparency (HEART)",
+      "group": "OTH",
+      "firstPrefVotes": 5138,
+      "firstPrefPct": 0.03,
+      "seats": 0
+    },
+    {
+      "ab": "GAP",
+      "name": "The Great Australian Party",
+      "group": "OTH",
+      "firstPrefVotes": 1509,
+      "firstPrefPct": 0.01,
+      "seats": 0
+    },
+    {
+      "ab": "AUD",
+      "name": "Australian Democrats",
+      "group": "OTH",
+      "firstPrefVotes": 688,
+      "firstPrefPct": 0.0,
+      "seats": 0
+    }
+  ],
+  "divisions": [
+    {
+      "id": 103,
+      "name": "Banks",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 119385,
+      "winner": {
+        "given": "Zhi",
+        "surname": "SOON",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 36039,
+        "AUD": 688,
+        "CYA": 3430,
+        "GRN": 11756,
+        "IND": 1995,
+        "LP": 38683,
+        "LTP": 2678,
+        "ON": 3666
+      },
+      "formalVotes": 98935
+    },
+    {
+      "id": 104,
+      "name": "Barton",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 120825,
+      "winner": {
+        "given": "Ash",
+        "surname": "AMBIHAIPAHAR",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 47098,
+        "CYA": 3814,
+        "GRN": 15885,
+        "LP": 24162,
+        "LTP": 3419,
+        "ON": 5573
+      },
+      "formalVotes": 99951
+    },
+    {
+      "id": 105,
+      "name": "Bennelong",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 125986,
+      "winner": {
+        "given": "Jerome",
+        "surname": "LAXALE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 49801,
+        "CYA": 1621,
+        "FFP": 1934,
+        "GRN": 12931,
+        "IMO": 806,
+        "LP": 38510,
+        "ON": 2534,
+        "SOPA": 1675
+      },
+      "formalVotes": 109812
+    },
+    {
+      "id": 106,
+      "name": "Berowra",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 130936,
+      "winner": {
+        "given": "Julian",
+        "surname": "LEESER",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 31220,
+        "CYA": 2199,
+        "GRN": 13781,
+        "IND": 14371,
+        "LP": 48210,
+        "ON": 4705,
+        "SOPA": 1082
+      },
+      "formalVotes": 115568
+    },
+    {
+      "id": 107,
+      "name": "Blaxland",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 116745,
+      "winner": {
+        "given": "Jason",
+        "surname": "CLARE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 40001,
+        "FFP": 1726,
+        "GRN": 6854,
+        "IND": 16302,
+        "LP": 17023,
+        "LTP": 1894,
+        "ON": 3086
+      },
+      "formalVotes": 86886
+    },
+    {
+      "id": 108,
+      "name": "Bradfield",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 126914,
+      "winner": {
+        "given": "Nicolette",
+        "surname": "BOELE",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 22768,
+        "CYA": 1162,
+        "GRN": 7551,
+        "IND": 34944,
+        "LP": 42676,
+        "LTP": 1376,
+        "ON": 1725
+      },
+      "formalVotes": 112202
+    },
+    {
+      "id": 109,
+      "name": "Calare",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 124743,
+      "winner": {
+        "given": "Andrew",
+        "surname": "GEE",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 11086,
+        "ASP": 2245,
+        "CYA": 1583,
+        "FFP": 1733,
+        "GRN": 3753,
+        "HMP": 4162,
+        "IND": 41928,
+        "NP": 31577,
+        "ON": 8200
+      },
+      "formalVotes": 106267
+    },
+    {
+      "id": 111,
+      "name": "Chifley",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 116687,
+      "winner": {
+        "given": "Ed",
+        "surname": "HUSIC",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1569,
+        "ALP": 47078,
+        "CYA": 2237,
+        "FFP": 5336,
+        "GRN": 8724,
+        "IND": 1519,
+        "LP": 17613,
+        "ON": 5338
+      },
+      "formalVotes": 89414
+    },
+    {
+      "id": 112,
+      "name": "Cook",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 118924,
+      "winner": {
+        "given": "Simon",
+        "surname": "KENNEDY",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 33474,
+        "CYA": 3246,
+        "FFP": 3310,
+        "GRN": 10575,
+        "LP": 51121,
+        "ON": 4638
+      },
+      "formalVotes": 106364
+    },
+    {
+      "id": 113,
+      "name": "Cowper",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 131719,
+      "winner": {
+        "given": "Pat",
+        "surname": "CONAGHAN",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 12713,
+        "CYA": 1551,
+        "FFP": 1851,
+        "GRN": 4552,
+        "HMP": 5210,
+        "IND": 32508,
+        "LTP": 1403,
+        "NP": 40836,
+        "ON": 6856,
+        "SOPA": 255
+      },
+      "formalVotes": 107735
+    },
+    {
+      "id": 114,
+      "name": "Cunningham",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 132206,
+      "winner": {
+        "given": "Alison",
+        "surname": "BYRNES",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 3048,
+        "ALP": 51607,
+        "CEC": 1657,
+        "GRN": 23584,
+        "LP": 26813,
+        "ON": 8765
+      },
+      "formalVotes": 115474
+    },
+    {
+      "id": 115,
+      "name": "Dobell",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 122630,
+      "winner": {
+        "given": "Emma",
+        "surname": "McBRIDE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1906,
+        "ALP": 44268,
+        "CYA": 2855,
+        "GRN": 10647,
+        "HMP": 4895,
+        "LP": 28757,
+        "LTP": 1059,
+        "ON": 9040
+      },
+      "formalVotes": 103427
+    },
+    {
+      "id": 117,
+      "name": "Eden-Monaro",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 121441,
+      "winner": {
+        "given": "Kristy",
+        "surname": "McBAIN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46088,
+        "CYA": 2587,
+        "GRN": 10739,
+        "IMO": 1881,
+        "IND": 4200,
+        "LP": 34142,
+        "ON": 7451
+      },
+      "formalVotes": 107088
+    },
+    {
+      "id": 118,
+      "name": "Farrer",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 123827,
+      "winner": {
+        "given": "Sussan",
+        "surname": "LEY",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 15551,
+        "ASP": 3577,
+        "CYA": 2441,
+        "FFP": 2218,
+        "GRN": 5085,
+        "GRPF": 2078,
+        "IND": 20567,
+        "LP": 44743,
+        "ON": 6803
+      },
+      "formalVotes": 103063
+    },
+    {
+      "id": 119,
+      "name": "Fowler",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 119999,
+      "winner": {
+        "given": "Dai",
+        "surname": "LE",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 34909,
+        "FFP": 3598,
+        "GRN": 6288,
+        "IND": 31108,
+        "LP": 11404,
+        "LTP": 1796,
+        "ON": 3835
+      },
+      "formalVotes": 92938
+    },
+    {
+      "id": 120,
+      "name": "Gilmore",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 129095,
+      "winner": {
+        "given": "Fiona",
+        "surname": "PHILLIPS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 42342,
+        "CYA": 2476,
+        "FFP": 2004,
+        "GRN": 7932,
+        "HMP": 4124,
+        "IND": 8371,
+        "LP": 38247,
+        "ON": 5557
+      },
+      "formalVotes": 111053
+    },
+    {
+      "id": 121,
+      "name": "Grayndler",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 125576,
+      "winner": {
+        "given": "Anthony",
+        "surname": "ALBANESE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 59364,
+        "CYA": 1729,
+        "GRN": 27847,
+        "IND": 2566,
+        "LP": 15867,
+        "ON": 3505
+      },
+      "formalVotes": 110878
+    },
+    {
+      "id": 122,
+      "name": "Greenway",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 118936,
+      "winner": {
+        "given": "Michelle",
+        "surname": "ROWLAND",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 51802,
+        "CYA": 2663,
+        "GRN": 11018,
+        "IND": 2711,
+        "LP": 28230,
+        "LTP": 1631,
+        "ON": 4700
+      },
+      "formalVotes": 102755
+    },
+    {
+      "id": 124,
+      "name": "Hughes",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 114925,
+      "winner": {
+        "given": "David",
+        "surname": "MONCRIEFF",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 38331,
+        "CEC": 586,
+        "CYA": 2777,
+        "FFP": 2379,
+        "GRN": 11221,
+        "LP": 35831,
+        "LTP": 1917,
+        "ON": 5253
+      },
+      "formalVotes": 98295
+    },
+    {
+      "id": 125,
+      "name": "Hume",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 117488,
+      "winner": {
+        "given": "Angus",
+        "surname": "TAYLOR",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 27073,
+        "CYA": 3472,
+        "FFP": 2721,
+        "GRN": 8455,
+        "IND": 4435,
+        "LP": 43615,
+        "LTP": 1729,
+        "ON": 7967
+      },
+      "formalVotes": 99467
+    },
+    {
+      "id": 126,
+      "name": "Hunter",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 132272,
+      "winner": {
+        "given": "Dan",
+        "surname": "REPACHOLI",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1629,
+        "ALP": 48582,
+        "ASP": 2507,
+        "CYA": 4068,
+        "FFP": 2644,
+        "GRN": 8286,
+        "HMP": 5655,
+        "NP": 20290,
+        "ON": 18011
+      },
+      "formalVotes": 111672
+    },
+    {
+      "id": 127,
+      "name": "Kingsford Smith",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 117455,
+      "winner": {
+        "given": "Matt",
+        "surname": "THISTLETHWAITE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 50346,
+        "GRN": 13440,
+        "IND": 3557,
+        "LP": 25924,
+        "ON": 5865
+      },
+      "formalVotes": 99132
+    },
+    {
+      "id": 128,
+      "name": "Lindsay",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 121371,
+      "winner": {
+        "given": "Melissa",
+        "surname": "McINTOSH",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "AJP": 1910,
+        "ALP": 31502,
+        "ASP": 1844,
+        "CYA": 2994,
+        "FFP": 2413,
+        "GRN": 9416,
+        "IMO": 1229,
+        "IND": 1099,
+        "LP": 39003,
+        "ON": 6736
+      },
+      "formalVotes": 98146
+    },
+    {
+      "id": 130,
+      "name": "Lyne",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 129678,
+      "winner": {
+        "given": "Alison",
+        "surname": "PENFOLD",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 21667,
+        "CEC": 448,
+        "CYA": 2690,
+        "FFP": 1662,
+        "GRN": 6977,
+        "HMP": 5995,
+        "IND": 16943,
+        "LTP": 4165,
+        "NP": 39629,
+        "ON": 9174
+      },
+      "formalVotes": 109350
+    },
+    {
+      "id": 131,
+      "name": "Macarthur",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 115039,
+      "winner": {
+        "given": "Mike",
+        "surname": "FREELANDER",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 45080,
+        "FFP": 3690,
+        "GRN": 12012,
+        "LP": 21593,
+        "LTP": 2443,
+        "ON": 7336,
+        "SOPA": 1382
+      },
+      "formalVotes": 93536
+    },
+    {
+      "id": 132,
+      "name": "Mackellar",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 129396,
+      "winner": {
+        "given": "Sophie",
+        "surname": "SCAMPS",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 13499,
+        "CYA": 1588,
+        "GRN": 6858,
+        "IND": 45481,
+        "LP": 39647,
+        "LTP": 1949,
+        "ON": 2825
+      },
+      "formalVotes": 111847
+    },
+    {
+      "id": 133,
+      "name": "Macquarie",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 121999,
+      "winner": {
+        "given": "Susan",
+        "surname": "TEMPLEMAN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46773,
+        "FFP": 3226,
+        "GRN": 13666,
+        "LP": 34643,
+        "LTP": 1810,
+        "ON": 9587
+      },
+      "formalVotes": 109705
+    },
+    {
+      "id": 315,
+      "name": "McMahon",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 120559,
+      "winner": {
+        "given": "Chris",
+        "surname": "BOWEN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 44537,
+        "GRN": 8923,
+        "IND": 9613,
+        "LP": 26218,
+        "ON": 8544
+      },
+      "formalVotes": 97835
+    },
+    {
+      "id": 134,
+      "name": "Mitchell",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 123041,
+      "winner": {
+        "given": "Alex",
+        "surname": "HAWKE",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 36396,
+        "CYA": 2675,
+        "GRN": 15044,
+        "LP": 50758,
+        "ON": 4680
+      },
+      "formalVotes": 109553
+    },
+    {
+      "id": 135,
+      "name": "New England",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 131321,
+      "winner": {
+        "given": "Barnaby",
+        "surname": "JOYCE",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 23233,
+        "CYA": 3106,
+        "FFP": 3646,
+        "GRN": 9023,
+        "IND": 4240,
+        "NP": 59711,
+        "ON": 11387
+      },
+      "formalVotes": 114346
+    },
+    {
+      "id": 136,
+      "name": "Newcastle",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 126289,
+      "winner": {
+        "given": "Sharon",
+        "surname": "CLAYDON",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 49054,
+        "CYA": 3861,
+        "FFP": 2319,
+        "GRN": 24061,
+        "LP": 20638,
+        "NAFD": 888,
+        "ON": 5789,
+        "SAL": 1656
+      },
+      "formalVotes": 108266
+    },
+    {
+      "id": 138,
+      "name": "Page",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 129450,
+      "winner": {
+        "given": "Kevin",
+        "surname": "HOGAN",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 23711,
+        "ASP": 2345,
+        "CEC": 739,
+        "CYA": 2932,
+        "FFP": 2235,
+        "GRN": 16265,
+        "IND": 3691,
+        "LTP": 1495,
+        "NP": 48049,
+        "ON": 6132
+      },
+      "formalVotes": 107594
+    },
+    {
+      "id": 139,
+      "name": "Parkes",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 130913,
+      "winner": {
+        "given": "Jamie",
+        "surname": "CHAFFEY",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 20630,
+        "ASP": 6776,
+        "CYA": 2556,
+        "FFP": 2690,
+        "GRN": 6404,
+        "IAP": 3117,
+        "IND": 2597,
+        "LTP": 3885,
+        "NP": 41912,
+        "ON": 14320
+      },
+      "formalVotes": 104887
+    },
+    {
+      "id": 140,
+      "name": "Parramatta",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 117535,
+      "winner": {
+        "given": "Andrew",
+        "surname": "CHARLTON",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46427,
+        "CYA": 2445,
+        "GRN": 11766,
+        "IND": 2517,
+        "LP": 29860,
+        "LTP": 1522,
+        "ON": 2653
+      },
+      "formalVotes": 97190
+    },
+    {
+      "id": 249,
+      "name": "Paterson",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 128005,
+      "winner": {
+        "given": "Meryl",
+        "surname": "SWANSON",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 40290,
+        "CYA": 2766,
+        "FFP": 2205,
+        "GRN": 8219,
+        "HMP": 4223,
+        "IND": 13145,
+        "LP": 29602,
+        "ON": 8254
+      },
+      "formalVotes": 108704
+    },
+    {
+      "id": 144,
+      "name": "Reid",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 117857,
+      "winner": {
+        "given": "Sally",
+        "surname": "SITOU",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 49166,
+        "CYA": 1593,
+        "GRN": 11680,
+        "IND": 3098,
+        "LP": 32107,
+        "LTP": 1221,
+        "ON": 2352
+      },
+      "formalVotes": 101217
+    },
+    {
+      "id": 145,
+      "name": "Richmond",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 126908,
+      "winner": {
+        "given": "Justine",
+        "surname": "ELLIOT",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 31901,
+        "CYA": 2052,
+        "GRN": 27783,
+        "GRPF": 3364,
+        "HMP": 3998,
+        "IND": 2731,
+        "LTP": 1619,
+        "NP": 25795,
+        "ON": 5709
+      },
+      "formalVotes": 104952
+    },
+    {
+      "id": 250,
+      "name": "Riverina",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 128630,
+      "winner": {
+        "given": "Michael",
+        "surname": "McCORMACK",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 19506,
+        "ASP": 4217,
+        "CEC": 2233,
+        "FFP": 2151,
+        "GRN": 4767,
+        "IND": 17520,
+        "LTP": 2338,
+        "NP": 42678,
+        "ON": 10427
+      },
+      "formalVotes": 105837
+    },
+    {
+      "id": 146,
+      "name": "Robertson",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 114983,
+      "winner": {
+        "given": "Gordon",
+        "surname": "REID",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 45411,
+        "CYA": 2197,
+        "GRN": 9119,
+        "HMP": 3497,
+        "IND": 3376,
+        "LP": 30831,
+        "ON": 7032
+      },
+      "formalVotes": 101463
+    },
+    {
+      "id": 148,
+      "name": "Shortland",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 123058,
+      "winner": {
+        "given": "Pat",
+        "surname": "CONROY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 48222,
+        "FFP": 2958,
+        "GRN": 12257,
+        "IND": 4805,
+        "LP": 28331,
+        "LTP": 1722,
+        "ON": 9813
+      },
+      "formalVotes": 108108
+    },
+    {
+      "id": 149,
+      "name": "Sydney",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 127495,
+      "winner": {
+        "given": "Tanya",
+        "surname": "PLIBERSEK",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 59153,
+        "GRN": 23162,
+        "LP": 18860,
+        "ON": 3698,
+        "SAL": 2376
+      },
+      "formalVotes": 107249
+    },
+    {
+      "id": 151,
+      "name": "Warringah",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 130799,
+      "winner": {
+        "given": "Zali",
+        "surname": "STEGGALL",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 16738,
+        "CYA": 1417,
+        "GRN": 10051,
+        "IND": 46761,
+        "LP": 36446,
+        "LTP": 1504,
+        "ON": 1978
+      },
+      "formalVotes": 114895
+    },
+    {
+      "id": 251,
+      "name": "Watson",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 116456,
+      "winner": {
+        "given": "Tony",
+        "surname": "BURKE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39763,
+        "CYA": 2162,
+        "FFP": 1428,
+        "GRN": 7399,
+        "IND": 13264,
+        "LP": 12585,
+        "LTP": 3559,
+        "ON": 2674
+      },
+      "formalVotes": 82834
+    },
+    {
+      "id": 152,
+      "name": "Wentworth",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 127511,
+      "winner": {
+        "given": "Allegra",
+        "surname": "SPENDER",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 14779,
+        "GRN": 11241,
+        "IND": 41631,
+        "LP": 40155,
+        "ON": 2625
+      },
+      "formalVotes": 110431
+    },
+    {
+      "id": 153,
+      "name": "Werriwa",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 117827,
+      "winner": {
+        "given": "Anne Maree",
+        "surname": "STANLEY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 35785,
+        "CYA": 1800,
+        "FFP": 1741,
+        "GRN": 9747,
+        "HMP": 3005,
+        "IND": 2232,
+        "LP": 27003,
+        "LTP": 2802,
+        "ON": 3499
+      },
+      "formalVotes": 87614
+    },
+    {
+      "id": 150,
+      "name": "Whitlam",
+      "stateAb": "NSW",
+      "state": "New South Wales",
+      "electors": 130155,
+      "winner": {
+        "given": "Carol",
+        "surname": "BERRY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 42230,
+        "CEC": 590,
+        "CYA": 3101,
+        "GRN": 13558,
+        "IND": 9362,
+        "LP": 30908,
+        "LTP": 1188,
+        "ON": 8379
+      },
+      "formalVotes": 109316
+    },
+    {
+      "id": 197,
+      "name": "Aston",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 122512,
+      "winner": {
+        "given": "Mary",
+        "surname": "DOYLE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 40926,
+        "CYA": 2526,
+        "FFP": 3006,
+        "GRN": 12669,
+        "IND": 4543,
+        "LP": 41382,
+        "LTP": 1059,
+        "ON": 3738
+      },
+      "formalVotes": 109849
+    },
+    {
+      "id": 198,
+      "name": "Ballarat",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 116296,
+      "winner": {
+        "given": "Catherine",
+        "surname": "KING",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 44273,
+        "FFP": 3057,
+        "GRN": 14984,
+        "IND": 2934,
+        "LP": 29883,
+        "LTP": 1380,
+        "ON": 8029
+      },
+      "formalVotes": 104540
+    },
+    {
+      "id": 200,
+      "name": "Bendigo",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 120140,
+      "winner": {
+        "given": "Lisa",
+        "surname": "CHESTERS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 35771,
+        "FFP": 3153,
+        "GRN": 12079,
+        "HMP": 3666,
+        "IND": 1121,
+        "LP": 11176,
+        "LTP": 974,
+        "NP": 31707,
+        "ON": 5262,
+        "VNS": 1708
+      },
+      "formalVotes": 106617
+    },
+    {
+      "id": 201,
+      "name": "Bruce",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 127671,
+      "winner": {
+        "given": "Julian",
+        "surname": "HILL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 49610,
+        "CYA": 3530,
+        "FFP": 4196,
+        "GRN": 13213,
+        "HMP": 3563,
+        "LP": 25162,
+        "LTP": 1289,
+        "ON": 8931
+      },
+      "formalVotes": 109494
+    },
+    {
+      "id": 203,
+      "name": "Calwell",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 115552,
+      "winner": {
+        "given": "Basem",
+        "surname": "ABDO",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 27423,
+        "CEC": 2624,
+        "CYA": 2211,
+        "FFP": 2308,
+        "GRN": 7439,
+        "HMP": 2843,
+        "IND": 27019,
+        "LP": 14102,
+        "NAFD": 487,
+        "ON": 3375
+      },
+      "formalVotes": 89831
+    },
+    {
+      "id": 204,
+      "name": "Casey",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 122417,
+      "winner": {
+        "given": "Aaron",
+        "surname": "VIOLI",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "AJP": 2379,
+        "ALP": 26820,
+        "CYA": 3716,
+        "FFP": 3154,
+        "GRN": 12107,
+        "IND": 11590,
+        "LP": 45194,
+        "ON": 5603
+      },
+      "formalVotes": 110563
+    },
+    {
+      "id": 205,
+      "name": "Chisholm",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 122795,
+      "winner": {
+        "given": "Carina",
+        "surname": "GARLAND",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 43655,
+        "CYA": 1729,
+        "FFP": 2419,
+        "GRN": 14086,
+        "IND": 6685,
+        "LP": 41966,
+        "ON": 2156
+      },
+      "formalVotes": 112696
+    },
+    {
+      "id": 320,
+      "name": "Cooper",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 119958,
+      "winner": {
+        "given": "Ged",
+        "surname": "KEARNEY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 45151,
+        "GRN": 27123,
+        "HMP": 4336,
+        "LP": 16280,
+        "ON": 5684,
+        "VNS": 9012
+      },
+      "formalVotes": 107586
+    },
+    {
+      "id": 328,
+      "name": "Corangamite",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 114177,
+      "winner": {
+        "given": "Libby",
+        "surname": "COKER",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 38814,
+        "CYA": 2452,
+        "GRN": 14925,
+        "HMP": 3161,
+        "IND": 4565,
+        "LP": 35488,
+        "LTP": 1272,
+        "ON": 3343
+      },
+      "formalVotes": 104020
+    },
+    {
+      "id": 208,
+      "name": "Corio",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 122829,
+      "winner": {
+        "given": "Richard",
+        "surname": "MARLES",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 47221,
+        "GRN": 17491,
+        "IND": 3930,
+        "LP": 27423,
+        "ON": 10953,
+        "SAL": 3209
+      },
+      "formalVotes": 110227
+    },
+    {
+      "id": 209,
+      "name": "Deakin",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 126749,
+      "winner": {
+        "given": "Matt",
+        "surname": "GREGG",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 40177,
+        "CYA": 1853,
+        "FFP": 2106,
+        "GRN": 13758,
+        "IND": 8253,
+        "LP": 44732,
+        "LTP": 1585,
+        "ON": 3043
+      },
+      "formalVotes": 115507
+    },
+    {
+      "id": 210,
+      "name": "Dunkley",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 124407,
+      "winner": {
+        "given": "Jodie",
+        "surname": "BELYEA",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 41792,
+        "FFP": 2497,
+        "GRN": 12649,
+        "HMP": 5243,
+        "IND": 3230,
+        "LP": 35288,
+        "ON": 7494,
+        "SOPA": 981
+      },
+      "formalVotes": 109174
+    },
+    {
+      "id": 211,
+      "name": "Flinders",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 127620,
+      "winner": {
+        "given": "Zoe",
+        "surname": "McKENZIE",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 25622,
+        "CYA": 3144,
+        "GRN": 7305,
+        "IND": 25386,
+        "LP": 47375,
+        "ON": 6091
+      },
+      "formalVotes": 114923
+    },
+    {
+      "id": 321,
+      "name": "Fraser",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 124233,
+      "winner": {
+        "given": "Daniel",
+        "surname": "MULINO",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 45786,
+        "FFP": 4545,
+        "GRN": 27171,
+        "LP": 18125,
+        "ON": 5135,
+        "VNS": 6705
+      },
+      "formalVotes": 107467
+    },
+    {
+      "id": 212,
+      "name": "Gellibrand",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 118992,
+      "winner": {
+        "given": "Tim",
+        "surname": "WATTS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 49044,
+        "FFP": 4396,
+        "GRN": 17933,
+        "LP": 27539,
+        "ON": 6290
+      },
+      "formalVotes": 105202
+    },
+    {
+      "id": 213,
+      "name": "Gippsland",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 118115,
+      "winner": {
+        "given": "Darren",
+        "surname": "CHESTER",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 22291,
+        "GRN": 8897,
+        "LTP": 3416,
+        "NP": 55036,
+        "ON": 15118
+      },
+      "formalVotes": 104758
+    },
+    {
+      "id": 214,
+      "name": "Goldstein",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 126189,
+      "winner": {
+        "given": "Tim",
+        "surname": "WILSON",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 15812,
+        "CYA": 2066,
+        "GRN": 8320,
+        "IND": 35533,
+        "LP": 50228,
+        "LTP": 1677,
+        "ON": 2037
+      },
+      "formalVotes": 115673
+    },
+    {
+      "id": 309,
+      "name": "Gorton",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 129256,
+      "winner": {
+        "given": "Alice",
+        "surname": "JORDAN-BAIRD",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 48834,
+        "FFP": 4216,
+        "GRN": 12244,
+        "HMP": 6535,
+        "LP": 33087,
+        "LTP": 1377,
+        "ON": 7137
+      },
+      "formalVotes": 113430
+    },
+    {
+      "id": 326,
+      "name": "Hawke",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 118830,
+      "winner": {
+        "given": "Sam",
+        "surname": "RAE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2069,
+        "ALP": 40619,
+        "FFP": 4356,
+        "GRN": 10178,
+        "HMP": 5177,
+        "LP": 31383,
+        "ON": 10035
+      },
+      "formalVotes": 103817
+    },
+    {
+      "id": 216,
+      "name": "Holt",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 112992,
+      "winner": {
+        "given": "Cassandra",
+        "surname": "FERNANDO",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 44686,
+        "FFP": 5185,
+        "GRN": 11122,
+        "HMP": 4745,
+        "LP": 24840,
+        "ON": 8655
+      },
+      "formalVotes": 99233
+    },
+    {
+      "id": 217,
+      "name": "Hotham",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 119047,
+      "winner": {
+        "given": "Clare",
+        "surname": "O'NEIL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 51880,
+        "CEC": 2654,
+        "FFP": 3592,
+        "GRN": 15780,
+        "LP": 27346,
+        "ON": 4959
+      },
+      "formalVotes": 106211
+    },
+    {
+      "id": 218,
+      "name": "Indi",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 120854,
+      "winner": {
+        "given": "Helen",
+        "surname": "HAINES",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 8824,
+        "FFP": 1901,
+        "GRN": 3839,
+        "HMP": 3163,
+        "IND": 46243,
+        "LP": 32475,
+        "LTP": 1705,
+        "ON": 7611
+      },
+      "formalVotes": 105761
+    },
+    {
+      "id": 219,
+      "name": "Isaacs",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 120804,
+      "winner": {
+        "given": "Mark",
+        "surname": "DREYFUS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 53454,
+        "FFP": 3878,
+        "GRN": 15200,
+        "LP": 30660,
+        "ON": 4989
+      },
+      "formalVotes": 108181
+    },
+    {
+      "id": 220,
+      "name": "Jagajaga",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 121332,
+      "winner": {
+        "given": "Kate",
+        "surname": "THWAITES",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 47284,
+        "FFP": 2775,
+        "GRN": 17334,
+        "IND": 6685,
+        "LP": 32724,
+        "ON": 4297
+      },
+      "formalVotes": 111099
+    },
+    {
+      "id": 221,
+      "name": "Kooyong",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 124516,
+      "winner": {
+        "given": "Monique",
+        "surname": "RYAN",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 13671,
+        "CYA": 1124,
+        "GRN": 8900,
+        "IND": 38955,
+        "LP": 49542,
+        "LTP": 1475,
+        "ON": 1201
+      },
+      "formalVotes": 114868
+    },
+    {
+      "id": 223,
+      "name": "La Trobe",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 115448,
+      "winner": {
+        "given": "Jason",
+        "surname": "WOOD",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 33289,
+        "CYA": 4727,
+        "FFP": 3713,
+        "GRN": 13386,
+        "LP": 40547,
+        "ON": 7956
+      },
+      "formalVotes": 103618
+    },
+    {
+      "id": 222,
+      "name": "Lalor",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 114533,
+      "winner": {
+        "given": "Joanne",
+        "surname": "RYAN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 43284,
+        "FFP": 4578,
+        "GRN": 15181,
+        "IND": 2101,
+        "LP": 25869,
+        "LTP": 1285,
+        "ON": 6986
+      },
+      "formalVotes": 99284
+    },
+    {
+      "id": 322,
+      "name": "Macnamara",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 114610,
+      "winner": {
+        "given": "Josh",
+        "surname": "BURNS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 36228,
+        "GRN": 25561,
+        "IND": 1841,
+        "LP": 32606,
+        "LTP": 1299,
+        "ON": 2803
+      },
+      "formalVotes": 100338
+    },
+    {
+      "id": 224,
+      "name": "Mallee",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 121662,
+      "winner": {
+        "given": "Anne",
+        "surname": "WEBSTER",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 19839,
+        "CEC": 983,
+        "CYA": 3810,
+        "FFP": 3960,
+        "GRN": 9477,
+        "LTP": 2671,
+        "NP": 51553,
+        "ON": 11414
+      },
+      "formalVotes": 103707
+    },
+    {
+      "id": 225,
+      "name": "Maribyrnong",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 123287,
+      "winner": {
+        "given": "Jo",
+        "surname": "BRISKEY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46064,
+        "GRN": 23594,
+        "LP": 33874,
+        "ON": 7665
+      },
+      "formalVotes": 111197
+    },
+    {
+      "id": 226,
+      "name": "McEwen",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 117940,
+      "winner": {
+        "given": "Rob",
+        "surname": "MITCHELL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2100,
+        "ALP": 39079,
+        "FFP": 2499,
+        "GRN": 11611,
+        "GRPF": 3538,
+        "HMP": 4057,
+        "LP": 34023,
+        "ON": 6869,
+        "SOPA": 840
+      },
+      "formalVotes": 104616
+    },
+    {
+      "id": 228,
+      "name": "Melbourne",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 113403,
+      "winner": {
+        "given": "Sarah",
+        "surname": "WITTY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 30541,
+        "GRN": 38457,
+        "IND": 4819,
+        "LP": 19267,
+        "ON": 2438,
+        "SOPA": 1926
+      },
+      "formalVotes": 97448
+    },
+    {
+      "id": 229,
+      "name": "Menzies",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 121052,
+      "winner": {
+        "given": "Gabriel",
+        "surname": "NG",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 38012,
+        "CYA": 2708,
+        "FFP": 1759,
+        "GRN": 11998,
+        "IND": 6966,
+        "LP": 44473,
+        "LTP": 1362,
+        "ON": 2152
+      },
+      "formalVotes": 109430
+    },
+    {
+      "id": 323,
+      "name": "Monash",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 116527,
+      "winner": {
+        "given": "Mary",
+        "surname": "ALDRED",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 20804,
+        "CYA": 2608,
+        "FFP": 1801,
+        "GRN": 5062,
+        "HMP": 3521,
+        "IND": 27979,
+        "LP": 32579,
+        "ON": 8166
+      },
+      "formalVotes": 102520
+    },
+    {
+      "id": 324,
+      "name": "Nicholls",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 121472,
+      "winner": {
+        "given": "Sam",
+        "surname": "BIRRELL",
+        "partyAb": "NP",
+        "partyName": "The Nationals",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 25560,
+        "CEC": 1082,
+        "CYA": 4999,
+        "FFP": 4717,
+        "GRN": 8235,
+        "NP": 48762,
+        "ON": 12095
+      },
+      "formalVotes": 105450
+    },
+    {
+      "id": 232,
+      "name": "Scullin",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 114965,
+      "winner": {
+        "given": "Andrew",
+        "surname": "GILES",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 43348,
+        "CYA": 5479,
+        "FFP": 3752,
+        "GRN": 9090,
+        "GRPF": 2441,
+        "LP": 19807,
+        "ON": 6401,
+        "VNS": 6227
+      },
+      "formalVotes": 96545
+    },
+    {
+      "id": 233,
+      "name": "Wannon",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 121868,
+      "winner": {
+        "given": "Dan",
+        "surname": "TEHAN",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 11438,
+        "CYA": 1789,
+        "FFP": 2065,
+        "GRN": 3427,
+        "HMP": 3037,
+        "IND": 34806,
+        "LP": 47312,
+        "ON": 4529
+      },
+      "formalVotes": 108403
+    },
+    {
+      "id": 234,
+      "name": "Wills",
+      "stateAb": "VIC",
+      "state": "Victoria",
+      "electors": 125298,
+      "winner": {
+        "given": "Peter",
+        "surname": "KHALIL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39069,
+        "GRN": 38834,
+        "HMP": 3067,
+        "LP": 14121,
+        "LTP": 918,
+        "ON": 3842,
+        "SAL": 8808,
+        "SOPA": 1122
+      },
+      "formalVotes": 109781
+    },
+    {
+      "id": 304,
+      "name": "Blair",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 142021,
+      "winner": {
+        "given": "Shayne",
+        "surname": "NEUMANN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1874,
+        "ALP": 42825,
+        "CYA": 3769,
+        "FFP": 2334,
+        "GRN": 12104,
+        "GRPF": 4421,
+        "HMP": 5353,
+        "LNP": 31797,
+        "LTP": 1132,
+        "ON": 11344
+      },
+      "formalVotes": 116953
+    },
+    {
+      "id": 310,
+      "name": "Bonner",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 113535,
+      "winner": {
+        "given": "Kara",
+        "surname": "COOK",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39154,
+        "CYA": 2187,
+        "FFP": 2811,
+        "GRN": 12314,
+        "HMP": 2497,
+        "LNP": 35156,
+        "LTP": 1203,
+        "ON": 3784
+      },
+      "formalVotes": 99106
+    },
+    {
+      "id": 155,
+      "name": "Bowman",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 122978,
+      "winner": {
+        "given": "Henry",
+        "surname": "PIKE",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 34247,
+        "CYA": 3924,
+        "FFP": 3325,
+        "GRN": 12689,
+        "IND": 3375,
+        "LNP": 42777,
+        "ON": 7650
+      },
+      "formalVotes": 107987
+    },
+    {
+      "id": 156,
+      "name": "Brisbane",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 127532,
+      "winner": {
+        "given": "Madonna",
+        "surname": "JARRETT",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 35607,
+        "CYA": 1398,
+        "FFP": 879,
+        "GRN": 28663,
+        "GRPF": 2354,
+        "LNP": 37951,
+        "ON": 2798,
+        "SOPA": 1095
+      },
+      "formalVotes": 110745
+    },
+    {
+      "id": 157,
+      "name": "Capricornia",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 115175,
+      "winner": {
+        "given": "Michelle",
+        "surname": "LANDRY",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 31483,
+        "CYA": 5999,
+        "FFP": 3646,
+        "GRN": 6101,
+        "LNP": 36074,
+        "ON": 15355
+      },
+      "formalVotes": 98658
+    },
+    {
+      "id": 158,
+      "name": "Dawson",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 117233,
+      "winner": {
+        "given": "Andrew",
+        "surname": "WILLCOX",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 25808,
+        "CYA": 5673,
+        "FFP": 3170,
+        "GRN": 6944,
+        "GRPF": 5572,
+        "LNP": 41043,
+        "ON": 10258
+      },
+      "formalVotes": 98468
+    },
+    {
+      "id": 252,
+      "name": "Dickson",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 119401,
+      "winner": {
+        "given": "Ali",
+        "surname": "FRANCE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 936,
+        "ALP": 35502,
+        "CYA": 1900,
+        "FFP": 2299,
+        "GRN": 8061,
+        "HMP": 2950,
+        "IND": 12874,
+        "LNP": 36628,
+        "ON": 4429
+      },
+      "formalVotes": 105579
+    },
+    {
+      "id": 159,
+      "name": "Fadden",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 135790,
+      "winner": {
+        "given": "Cameron",
+        "surname": "CALDWELL",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 30526,
+        "CEC": 1169,
+        "CYA": 4561,
+        "FFP": 2198,
+        "GRN": 10359,
+        "GRPF": 4938,
+        "IND": 3124,
+        "LNP": 45627,
+        "ON": 8896
+      },
+      "formalVotes": 111398
+    },
+    {
+      "id": 160,
+      "name": "Fairfax",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 130713,
+      "winner": {
+        "given": "Ted",
+        "surname": "O'BRIEN",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 27607,
+        "CYA": 3063,
+        "FFP": 3816,
+        "GRN": 11351,
+        "IND": 14904,
+        "LNP": 42075,
+        "ON": 8232
+      },
+      "formalVotes": 111048
+    },
+    {
+      "id": 161,
+      "name": "Fisher",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 139123,
+      "winner": {
+        "given": "Andrew",
+        "surname": "WALLACE",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 26380,
+        "CYA": 3050,
+        "FFP": 2079,
+        "GRN": 11396,
+        "GRPF": 4972,
+        "IND": 19296,
+        "LNP": 44100,
+        "ON": 7199
+      },
+      "formalVotes": 118472
+    },
+    {
+      "id": 311,
+      "name": "Flynn",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 117940,
+      "winner": {
+        "given": "Colin",
+        "surname": "BOYCE",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 24441,
+        "CYA": 3720,
+        "FFP": 2408,
+        "GRN": 5547,
+        "GRPF": 6180,
+        "IND": 4871,
+        "LNP": 36502,
+        "ON": 13874
+      },
+      "formalVotes": 97543
+    },
+    {
+      "id": 162,
+      "name": "Forde",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 134066,
+      "winner": {
+        "given": "Rowan",
+        "surname": "HOLZBERGER",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 36821,
+        "CEC": 669,
+        "CYA": 5041,
+        "FFP": 5459,
+        "GRN": 12280,
+        "IND": 3186,
+        "LNP": 33023,
+        "ON": 11049
+      },
+      "formalVotes": 107528
+    },
+    {
+      "id": 163,
+      "name": "Griffith",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 123939,
+      "winner": {
+        "given": "Renee",
+        "surname": "COFFEY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 37686,
+        "CYA": 1659,
+        "FFP": 1060,
+        "GRN": 34570,
+        "GRPF": 2528,
+        "LNP": 29025,
+        "ON": 2684
+      },
+      "formalVotes": 109212
+    },
+    {
+      "id": 164,
+      "name": "Groom",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 119054,
+      "winner": {
+        "given": "Garth",
+        "surname": "HAMILTON",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 17172,
+        "CYA": 2839,
+        "FFP": 3894,
+        "GRN": 5757,
+        "IND": 21395,
+        "LNP": 42302,
+        "ON": 9860
+      },
+      "formalVotes": 103219
+    },
+    {
+      "id": 165,
+      "name": "Herbert",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 121315,
+      "winner": {
+        "given": "Phillip",
+        "surname": "THOMPSON",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 22646,
+        "CYA": 2173,
+        "FFP": 1460,
+        "GRN": 9228,
+        "GRPF": 3255,
+        "KAP": 6559,
+        "LNP": 47941,
+        "ON": 5100
+      },
+      "formalVotes": 98362
+    },
+    {
+      "id": 166,
+      "name": "Hinkler",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 127816,
+      "winner": {
+        "given": "David",
+        "surname": "BATT",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 34104,
+        "CYA": 4220,
+        "FFP": 3778,
+        "GRN": 8000,
+        "IND": 3201,
+        "LNP": 41569,
+        "ON": 14498
+      },
+      "formalVotes": 109370
+    },
+    {
+      "id": 167,
+      "name": "Kennedy",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 123724,
+      "winner": {
+        "given": "Bob",
+        "surname": "KATTER",
+        "partyAb": "KAP",
+        "partyName": "Katter's Australian Party (KAP)",
+        "group": "OTH"
+      },
+      "firstPrefs": {
+        "ALP": 15917,
+        "CYA": 2283,
+        "FFP": 1681,
+        "GRN": 5761,
+        "IND": 1625,
+        "KAP": 39219,
+        "LNP": 23135,
+        "ON": 7541
+      },
+      "formalVotes": 97162
+    },
+    {
+      "id": 168,
+      "name": "Leichhardt",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 122787,
+      "winner": {
+        "given": "Matt",
+        "surname": "SMITH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 34488,
+        "CYA": 2149,
+        "FFP": 1796,
+        "GRN": 8776,
+        "HMP": 5359,
+        "IND": 1659,
+        "KAP": 5997,
+        "LNP": 25746,
+        "LTP": 942,
+        "ON": 7568
+      },
+      "formalVotes": 94480
+    },
+    {
+      "id": 169,
+      "name": "Lilley",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 118639,
+      "winner": {
+        "given": "Anika",
+        "surname": "WELLS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 48582,
+        "CYA": 3128,
+        "FFP": 2746,
+        "GRN": 17294,
+        "LNP": 29205,
+        "ON": 4485
+      },
+      "formalVotes": 105440
+    },
+    {
+      "id": 302,
+      "name": "Longman",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 142810,
+      "winner": {
+        "given": "Terry",
+        "surname": "YOUNG",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 43238,
+        "CYA": 5985,
+        "FFP": 4670,
+        "GRN": 12014,
+        "LNP": 43960,
+        "ON": 12062
+      },
+      "formalVotes": 121929
+    },
+    {
+      "id": 170,
+      "name": "Maranoa",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 115570,
+      "winner": {
+        "given": "David",
+        "surname": "LITTLEPROUD",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 15675,
+        "CYA": 2764,
+        "FFP": 2802,
+        "GRN": 5032,
+        "GRPF": 5552,
+        "LNP": 51947,
+        "LTP": 1897,
+        "ON": 12018
+      },
+      "formalVotes": 97687
+    },
+    {
+      "id": 171,
+      "name": "McPherson",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 121579,
+      "winner": {
+        "given": "Leon",
+        "surname": "REBELLO",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "AJP": 1140,
+        "ALP": 22778,
+        "CYA": 2681,
+        "FFP": 1366,
+        "GRN": 8175,
+        "GRPF": 3158,
+        "HMP": 2751,
+        "IND": 14587,
+        "LNP": 34918,
+        "LTP": 1432,
+        "ON": 4229
+      },
+      "formalVotes": 97215
+    },
+    {
+      "id": 172,
+      "name": "Moncrieff",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 125771,
+      "winner": {
+        "given": "Angie",
+        "surname": "BELL",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 24536,
+        "CYA": 4065,
+        "FFP": 1645,
+        "GRN": 9558,
+        "GRPF": 3547,
+        "IND": 9034,
+        "LNP": 42047,
+        "ON": 5894
+      },
+      "formalVotes": 100326
+    },
+    {
+      "id": 173,
+      "name": "Moreton",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 109284,
+      "winner": {
+        "given": "Julie-Ann",
+        "surname": "CAMPBELL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39697,
+        "CEC": 731,
+        "CYA": 2328,
+        "FFP": 1682,
+        "GRN": 20332,
+        "GRPF": 2243,
+        "LNP": 24132,
+        "ON": 2686
+      },
+      "formalVotes": 93831
+    },
+    {
+      "id": 174,
+      "name": "Oxley",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 122463,
+      "winner": {
+        "given": "Milton",
+        "surname": "DICK",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 54891,
+        "CYA": 2985,
+        "FFP": 3058,
+        "GRN": 13979,
+        "LNP": 21976,
+        "NAFD": 1435,
+        "ON": 5738
+      },
+      "formalVotes": 104062
+    },
+    {
+      "id": 175,
+      "name": "Petrie",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 134418,
+      "winner": {
+        "given": "Emma",
+        "surname": "COMER",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 42538,
+        "CYA": 4685,
+        "FFP": 3723,
+        "GRN": 13802,
+        "LNP": 44196,
+        "ON": 7848
+      },
+      "formalVotes": 116792
+    },
+    {
+      "id": 176,
+      "name": "Rankin",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 114981,
+      "winner": {
+        "given": "Jim",
+        "surname": "CHALMERS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 45303,
+        "CYA": 3300,
+        "FFP": 3862,
+        "GRN": 10032,
+        "GRPF": 3416,
+        "LNP": 18101,
+        "ON": 6021,
+        "SAL": 1634
+      },
+      "formalVotes": 91669
+    },
+    {
+      "id": 177,
+      "name": "Ryan",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 114891,
+      "winner": {
+        "given": "Elizabeth",
+        "surname": "WATSON-BROWN",
+        "partyAb": "GRN",
+        "partyName": "The Greens",
+        "group": "GRN"
+      },
+      "firstPrefs": {
+        "ALP": 29217,
+        "CYA": 1372,
+        "FFP": 1340,
+        "GRN": 29986,
+        "GRPF": 2407,
+        "LNP": 35806,
+        "ON": 2327,
+        "SOPA": 1007
+      },
+      "formalVotes": 103462
+    },
+    {
+      "id": 178,
+      "name": "Wide Bay",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 123237,
+      "winner": {
+        "given": "Llew",
+        "surname": "O'BRIEN",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 27271,
+        "CYA": 4522,
+        "FFP": 5394,
+        "GRN": 9080,
+        "IND": 5090,
+        "LNP": 41055,
+        "ON": 12646
+      },
+      "formalVotes": 105058
+    },
+    {
+      "id": 316,
+      "name": "Wright",
+      "stateAb": "QLD",
+      "state": "Queensland",
+      "electors": 140302,
+      "winner": {
+        "given": "Scott",
+        "surname": "BUCHHOLZ",
+        "partyAb": "LNP",
+        "partyName": "Liberal National Party of Queensland",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "AJP": 2266,
+        "ALP": 29708,
+        "CYA": 5864,
+        "FFP": 3179,
+        "GRN": 11128,
+        "GRPF": 5928,
+        "LNP": 39809,
+        "ON": 18998
+      },
+      "formalVotes": 116880
+    },
+    {
+      "id": 235,
+      "name": "Brand",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 112519,
+      "winner": {
+        "given": "Madeleine",
+        "surname": "KING",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 43014,
+        "GRN": 12412,
+        "HMP": 7935,
+        "LP": 18472,
+        "ON": 11960
+      },
+      "formalVotes": 93793
+    },
+    {
+      "id": 329,
+      "name": "Bullwinkel",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 121429,
+      "winner": {
+        "given": "Trish",
+        "surname": "COOK",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 33436,
+        "AUC": 3287,
+        "GRN": 11728,
+        "HMP": 5262,
+        "LP": 25433,
+        "NP": 16507,
+        "ON": 9011
+      },
+      "formalVotes": 104664
+    },
+    {
+      "id": 317,
+      "name": "Burt",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 120037,
+      "winner": {
+        "given": "Matt",
+        "surname": "KEOGH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46123,
+        "AUC": 4630,
+        "GRN": 11336,
+        "HMP": 5784,
+        "IND": 2150,
+        "LP": 18879,
+        "ON": 9789
+      },
+      "formalVotes": 98691
+    },
+    {
+      "id": 236,
+      "name": "Canning",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 119331,
+      "winner": {
+        "given": "Andrew",
+        "surname": "HASTIE",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 30098,
+        "CEC": 1084,
+        "GRN": 8967,
+        "HMP": 6216,
+        "LP": 42794,
+        "ON": 11488
+      },
+      "formalVotes": 100647
+    },
+    {
+      "id": 237,
+      "name": "Cowan",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 116541,
+      "winner": {
+        "given": "Anne",
+        "surname": "ALY",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 44826,
+        "AUC": 3015,
+        "CYA": 2311,
+        "GRN": 10367,
+        "HMP": 4103,
+        "IND": 3417,
+        "LP": 23233,
+        "ON": 4869
+      },
+      "formalVotes": 96141
+    },
+    {
+      "id": 238,
+      "name": "Curtin",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 117297,
+      "winner": {
+        "given": "Kate",
+        "surname": "CHANEY",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 15626,
+        "GRN": 8235,
+        "HMP": 2368,
+        "IND": 33952,
+        "LP": 42436,
+        "ON": 2731
+      },
+      "formalVotes": 105348
+    },
+    {
+      "id": 312,
+      "name": "Durack",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 119992,
+      "winner": {
+        "given": "Melissa",
+        "surname": "PRICE",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 20583,
+        "AUC": 1880,
+        "CYA": 1432,
+        "GRN": 7196,
+        "HMP": 5239,
+        "IAP": 1872,
+        "LP": 28920,
+        "NP": 11972,
+        "ON": 8868
+      },
+      "formalVotes": 87962
+    },
+    {
+      "id": 239,
+      "name": "Forrest",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 117544,
+      "winner": {
+        "given": "Ben",
+        "surname": "SMALL",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 22423,
+        "CYA": 1405,
+        "GRN": 7840,
+        "HMP": 5131,
+        "IND": 18206,
+        "LP": 31011,
+        "NP": 4771,
+        "ON": 8670
+      },
+      "formalVotes": 99457
+    },
+    {
+      "id": 240,
+      "name": "Fremantle",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 118389,
+      "winner": {
+        "given": "Josh",
+        "surname": "WILSON",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39427,
+        "CEC": 932,
+        "GRN": 11802,
+        "IND": 23500,
+        "LP": 19254,
+        "ON": 6245,
+        "SAL": 970
+      },
+      "formalVotes": 102130
+    },
+    {
+      "id": 305,
+      "name": "Hasluck",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 113291,
+      "winner": {
+        "given": "Tania",
+        "surname": "LAWRENCE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 46203,
+        "AUC": 2862,
+        "GAP": 1509,
+        "GRN": 11912,
+        "HMP": 4842,
+        "LP": 21173,
+        "ON": 7050
+      },
+      "formalVotes": 95551
+    },
+    {
+      "id": 242,
+      "name": "Moore",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 121799,
+      "winner": {
+        "given": "Tom",
+        "surname": "FRENCH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 34734,
+        "AUC": 2347,
+        "CYA": 2059,
+        "GRN": 11877,
+        "IND": 6762,
+        "LP": 33595,
+        "NAFD": 10623,
+        "ON": 4840
+      },
+      "formalVotes": 106837
+    },
+    {
+      "id": 243,
+      "name": "O'Connor",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 122082,
+      "winner": {
+        "given": "Rick",
+        "surname": "WILSON",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 21080,
+        "AUC": 3077,
+        "CYA": 2197,
+        "GRN": 10014,
+        "HMP": 5394,
+        "LP": 34488,
+        "NP": 12812,
+        "ON": 11053
+      },
+      "formalVotes": 100115
+    },
+    {
+      "id": 244,
+      "name": "Pearce",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 115313,
+      "winner": {
+        "given": "Tracey",
+        "surname": "ROBERTS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 39303,
+        "AUC": 3305,
+        "GRN": 11640,
+        "HMP": 6777,
+        "LP": 27979,
+        "ON": 9089
+      },
+      "formalVotes": 98093
+    },
+    {
+      "id": 245,
+      "name": "Perth",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 114518,
+      "winner": {
+        "given": "Patrick",
+        "surname": "GORMAN",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 42947,
+        "GRN": 24467,
+        "LP": 26026,
+        "ON": 6316
+      },
+      "formalVotes": 99756
+    },
+    {
+      "id": 247,
+      "name": "Swan",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 116159,
+      "winner": {
+        "given": "Zaneta",
+        "surname": "MASCARENHAS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 41897,
+        "AUC": 3503,
+        "GRN": 17186,
+        "HMP": 4096,
+        "LP": 26467,
+        "ON": 5131
+      },
+      "formalVotes": 98280
+    },
+    {
+      "id": 248,
+      "name": "Tangney",
+      "stateAb": "WA",
+      "state": "Western Australia",
+      "electors": 122636,
+      "winner": {
+        "given": "Sam",
+        "surname": "LIM",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 47175,
+        "AUC": 3459,
+        "GRN": 14410,
+        "HMP": 3400,
+        "LP": 38027,
+        "ON": 4520
+      },
+      "formalVotes": 110991
+    },
+    {
+      "id": 179,
+      "name": "Adelaide",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 131466,
+      "winner": {
+        "given": "Steve",
+        "surname": "GEORGANAS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2745,
+        "ALP": 53036,
+        "CYA": 3144,
+        "GRN": 21642,
+        "LP": 27571,
+        "ON": 4584,
+        "SOPA": 1367
+      },
+      "formalVotes": 114089
+    },
+    {
+      "id": 180,
+      "name": "Barker",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 127069,
+      "winner": {
+        "given": "Tony",
+        "surname": "PASIN",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 24453,
+        "CYA": 2983,
+        "FFP": 2781,
+        "GRN": 8866,
+        "IND": 6370,
+        "LP": 52460,
+        "NP": 1893,
+        "ON": 8908
+      },
+      "formalVotes": 108714
+    },
+    {
+      "id": 182,
+      "name": "Boothby",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 129585,
+      "winner": {
+        "given": "Louise",
+        "surname": "MILLER-FROST",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 50015,
+        "CYA": 3250,
+        "FFP": 2351,
+        "GRN": 20046,
+        "LP": 38117,
+        "ON": 3560
+      },
+      "formalVotes": 117339
+    },
+    {
+      "id": 183,
+      "name": "Grey",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 128719,
+      "winner": {
+        "given": "Tom",
+        "surname": "VENNING",
+        "partyAb": "LP",
+        "partyName": "Liberal",
+        "group": "COA"
+      },
+      "firstPrefs": {
+        "ALP": 24053,
+        "CYA": 2677,
+        "FFP": 3856,
+        "GRN": 6323,
+        "IND": 18745,
+        "LP": 37287,
+        "NP": 3288,
+        "ON": 10652
+      },
+      "formalVotes": 106881
+    },
+    {
+      "id": 185,
+      "name": "Hindmarsh",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 131434,
+      "winner": {
+        "given": "Mark",
+        "surname": "BUTLER",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1565,
+        "ALP": 54145,
+        "CYA": 4782,
+        "FFP": 2646,
+        "GRN": 15246,
+        "IND": 1786,
+        "LP": 25984,
+        "ON": 5594,
+        "SOPA": 723
+      },
+      "formalVotes": 112471
+    },
+    {
+      "id": 186,
+      "name": "Kingston",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 127943,
+      "winner": {
+        "given": "Amanda",
+        "surname": "RISHWORTH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2051,
+        "ALP": 59758,
+        "CYA": 4165,
+        "FFP": 3560,
+        "GRN": 15149,
+        "LP": 20994,
+        "ON": 7018
+      },
+      "formalVotes": 112695
+    },
+    {
+      "id": 187,
+      "name": "Makin",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 123686,
+      "winner": {
+        "given": "Tony",
+        "surname": "ZAPPIA",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2524,
+        "ALP": 50764,
+        "CYA": 4263,
+        "FFP": 3521,
+        "GRN": 13134,
+        "LP": 23871,
+        "ON": 7152,
+        "SOPA": 919
+      },
+      "formalVotes": 106148
+    },
+    {
+      "id": 188,
+      "name": "Mayo",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 137756,
+      "winner": {
+        "given": "Rebekha",
+        "surname": "SHARKIE",
+        "partyAb": "XEN",
+        "partyName": "Centre Alliance",
+        "group": "OTH"
+      },
+      "firstPrefs": {
+        "ALP": 26718,
+        "CYA": 3522,
+        "FFP": 3397,
+        "GRN": 17048,
+        "LP": 29551,
+        "ON": 7493,
+        "XEN": 37453
+      },
+      "formalVotes": 125182
+    },
+    {
+      "id": 325,
+      "name": "Spence",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 138902,
+      "winner": {
+        "given": "Matt",
+        "surname": "BURNELL",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 2343,
+        "ALP": 49463,
+        "CYA": 4454,
+        "FFP": 4901,
+        "GRN": 16166,
+        "IND": 2749,
+        "LP": 20852,
+        "ON": 10654
+      },
+      "formalVotes": 111582
+    },
+    {
+      "id": 190,
+      "name": "Sturt",
+      "stateAb": "SA",
+      "state": "South Australia",
+      "electors": 130340,
+      "winner": {
+        "given": "Claire",
+        "surname": "CLUTTERHAM",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 41333,
+        "CYA": 2553,
+        "FFP": 2280,
+        "GRN": 18295,
+        "IND": 8413,
+        "LP": 40228,
+        "ON": 4035
+      },
+      "formalVotes": 117137
+    },
+    {
+      "id": 192,
+      "name": "Bass",
+      "stateAb": "TAS",
+      "state": "Tasmania",
+      "electors": 80392,
+      "winner": {
+        "given": "Jess",
+        "surname": "TEESDALE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 28375,
+        "CEC": 701,
+        "CYA": 2287,
+        "GRN": 9229,
+        "IND": 3852,
+        "LP": 22511,
+        "ON": 4639
+      },
+      "formalVotes": 71594
+    },
+    {
+      "id": 193,
+      "name": "Braddon",
+      "stateAb": "TAS",
+      "state": "Tasmania",
+      "electors": 84278,
+      "winner": {
+        "given": "Anne",
+        "surname": "URQUHART",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 29579,
+        "CYA": 3360,
+        "GRN": 6318,
+        "IND": 6174,
+        "LP": 23700,
+        "ON": 5709
+      },
+      "formalVotes": 74840
+    },
+    {
+      "id": 319,
+      "name": "Clark",
+      "stateAb": "TAS",
+      "state": "Tasmania",
+      "electors": 74315,
+      "winner": {
+        "given": "Andrew",
+        "surname": "WILKIE",
+        "partyAb": "IND",
+        "partyName": "Independent",
+        "group": "IND"
+      },
+      "firstPrefs": {
+        "ALP": 13539,
+        "GRN": 8908,
+        "IND": 33011,
+        "LP": 9239,
+        "ON": 2834
+      },
+      "formalVotes": 67531
+    },
+    {
+      "id": 195,
+      "name": "Franklin",
+      "stateAb": "TAS",
+      "state": "Tasmania",
+      "electors": 83734,
+      "winner": {
+        "given": "Julie",
+        "surname": "COLLINS",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 29842,
+        "GRN": 8016,
+        "IND": 20408,
+        "LP": 14403,
+        "ON": 3793
+      },
+      "formalVotes": 76462
+    },
+    {
+      "id": 196,
+      "name": "Lyons",
+      "stateAb": "TAS",
+      "state": "Tasmania",
+      "electors": 88962,
+      "winner": {
+        "given": "Rebecca",
+        "surname": "WHITE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 33100,
+        "ASP": 3457,
+        "CEC": 523,
+        "CYA": 3628,
+        "GRN": 8362,
+        "IND": 2462,
+        "LP": 20135,
+        "ON": 5165
+      },
+      "formalVotes": 76832
+    },
+    {
+      "id": 318,
+      "name": "Bean",
+      "stateAb": "ACT",
+      "state": "Australian Capital Territory",
+      "electors": 113929,
+      "winner": {
+        "given": "David",
+        "surname": "SMITH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 42158,
+        "GRN": 9757,
+        "IND": 27120,
+        "LP": 23665
+      },
+      "formalVotes": 102700
+    },
+    {
+      "id": 101,
+      "name": "Canberra",
+      "stateAb": "ACT",
+      "state": "Australian Capital Territory",
+      "electors": 102980,
+      "winner": {
+        "given": "Alicia",
+        "surname": "PAYNE",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "AJP": 1258,
+        "ALP": 45133,
+        "GRN": 18504,
+        "IMO": 1222,
+        "IND": 10187,
+        "LP": 17101
+      },
+      "formalVotes": 93405
+    },
+    {
+      "id": 102,
+      "name": "Fenner",
+      "stateAb": "ACT",
+      "state": "Australian Capital Territory",
+      "electors": 105447,
+      "winner": {
+        "given": "Andrew",
+        "surname": "LEIGH",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 50819,
+        "FFP": 7426,
+        "GRN": 15492,
+        "LP": 20723
+      },
+      "formalVotes": 94460
+    },
+    {
+      "id": 306,
+      "name": "Lingiari",
+      "stateAb": "NT",
+      "state": "Northern Territory",
+      "electors": 76836,
+      "winner": {
+        "given": "Marion",
+        "surname": "SCRYMGOUR",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 20372,
+        "CEC": 1022,
+        "CLP": 14143,
+        "GRN": 4646,
+        "IAP": 1317,
+        "ON": 4132
+      },
+      "formalVotes": 45632
+    },
+    {
+      "id": 307,
+      "name": "Solomon",
+      "stateAb": "NT",
+      "state": "Northern Territory",
+      "electors": 78723,
+      "winner": {
+        "given": "Luke John",
+        "surname": "GOSLING",
+        "partyAb": "ALP",
+        "partyName": "Australian Labor Party",
+        "group": "ALP"
+      },
+      "firstPrefs": {
+        "ALP": 19751,
+        "CEC": 343,
+        "CLP": 21642,
+        "GRN": 6167,
+        "IND": 8194,
+        "ON": 4033
+      },
+      "formalVotes": 60130
+    }
+  ],
+  "sourceNotes": [
+    "AEC 2025 Federal Election Report and Tally Room event 31496 (final results generated 2025-06-16).",
+    "AEC certified list elector counts: https://www.aec.gov.au/Enrolling_to_vote/Enrolment_stats/national/files/enrolment-statistics-fe-2025.csv (total 18,098,797).",
+    "AEC 2025 election boundaries: https://www.aec.gov.au/Electorates/files/2025/AUS-March-2025-esri.zip (150 divisions, 2025 redistribution)."
+  ]
+}

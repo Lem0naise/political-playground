@@ -813,7 +813,7 @@
     "blocs": [
       {
         "id": "suburban_pragmatists",
-        "weight": 0.35,
+        "weight": 0.2774,
         "variance": 25,
         "center": {
           "prog_cons": -20,
@@ -833,7 +833,7 @@
       },
       {
         "id": "inner_city_progressives",
-        "weight": 0.22,
+        "weight": 0.1513,
         "variance": 20,
         "center": {
           "prog_cons": -70,
@@ -853,7 +853,7 @@
       },
       {
         "id": "regional_conservatives",
-        "weight": 0.18,
+        "weight": 0.2658,
         "variance": 28,
         "center": {
           "prog_cons": 50,
@@ -873,7 +873,7 @@
       },
       {
         "id": "working_class_traditionalists",
-        "weight": 0.15,
+        "weight": 0.2217,
         "variance": 30,
         "center": {
           "prog_cons": 20,
@@ -893,7 +893,7 @@
       },
       {
         "id": "climate_activists",
-        "weight": 0.1,
+        "weight": 0.0838,
         "variance": 18,
         "center": {
           "prog_cons": -90,
@@ -913,12 +913,14 @@
       }
     ],
     "leaderNameWeights": {
-      "anglo": 0.73,
+      "anglo": 0.66,
       "irish": 0.08,
+      "italian": 0.04,
+      "greek_m": 0.03,
       "chinese_diaspora": 0.06,
       "south_asian_hindu": 0.04,
-      "vietnamese": 0.04,
-      "anglo_mixed": 0.05
+      "vietnamese": 0.03,
+      "anglo_mixed": 0.06
     }
   },
   "BRAZIL": {

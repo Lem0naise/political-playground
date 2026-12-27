@@ -829,10 +829,12 @@
         "The Daily Telegraph",
         "Herald Sun",
         "The Courier-Mail",
-        "West Australian",
+        "The West Australian",
+        "The Canberra Times",
         "ABC News",
         "The Advertiser",
-        "Brisbane Times"
+        "Brisbane Times",
+        "The Mercury"
       ],
       "company": [
         "BHP",
@@ -844,7 +846,23 @@
         "Wesfarmers",
         "NAB",
         "ANZ",
-        "Coles"
+        "Coles",
+        "Fortescue",
+        "CSL"
+      ],
+      "organisation": [
+        "The Reserve Bank",
+        "The ACTU",
+        "The Business Council",
+        "The Australian Medical Association",
+        "The Australian Education Union",
+        "The National Farmers’ Federation",
+        "The Minerals Council",
+        "The Grattan Institute",
+        "The Productivity Commission",
+        "The High Court",
+        "The CSIRO",
+        "The Australian Workers’ Union"
       ],
       "region": [
         "New South Wales",
@@ -852,9 +870,14 @@
         "Queensland",
         "Western Australia",
         "South Australia",
+        "Tasmania",
+        "Australian Capital Territory",
+        "Northern Territory",
         "the Outback",
         "the coastal cities",
-        "Tasmania"
+        "the Pilbara",
+        "the Riverina",
+        "the Murray-Darling Basin"
       ],
       "city": [
         "Sydney",
@@ -871,14 +894,23 @@
         "Geelong",
         "Townsville",
         "Cairns",
-        "Ballarat"
+        "Ballarat",
+        "Albury",
+        "Mount Isa",
+        "Kalgoorlie",
+        "Port Augusta",
+        "Launceston"
       ],
       "foreign_country": [
         "China",
         "United States",
         "Indonesia",
+        "Japan",
+        "India",
+        "United Kingdom",
+        "European Union",
         "ASEAN nations",
-        "Pacific partners"
+        "Pacific island nations"
       ]
     },
     "CHINA": {

@@ -62,9 +62,13 @@
     {"id": "montreal", "city": "Montreal", "region": "Quebec", "tags": ["port", "housing"], "blocs": ["quebec_sovereigntists"]}
   ],
   "AUSTRALIA": [
-    {"id": "newcastle", "city": "Newcastle", "region": "New South Wales", "tags": ["port", "industry"]},
-    {"id": "hobart", "city": "Hobart", "region": "Tasmania", "tags": ["port", "housing"]},
-    {"id": "geelong", "city": "Geelong", "region": "Victoria", "tags": ["port", "industry"], "blocs": ["working_class_traditionalists"]}
+    {"id": "newcastle", "city": "Newcastle", "region": "New South Wales", "tags": ["port", "industry"], "blocs": ["working_class_traditionalists"]},
+    {"id": "hobart", "city": "Hobart", "region": "Tasmania", "tags": ["port", "housing"], "blocs": ["suburban_pragmatists", "climate_activists"]},
+    {"id": "geelong", "city": "Geelong", "region": "Victoria", "tags": ["port", "industry"], "blocs": ["working_class_traditionalists"]},
+    {"id": "albury", "city": "Albury", "region": "New South Wales", "tags": ["border", "industry"], "blocs": ["regional_conservatives", "working_class_traditionalists"]},
+    {"id": "mount-isa", "city": "Mount Isa", "region": "Queensland", "tags": ["industry"], "blocs": ["regional_conservatives", "working_class_traditionalists"]},
+    {"id": "kalgoorlie", "city": "Kalgoorlie", "region": "Western Australia", "tags": ["industry"], "blocs": ["regional_conservatives", "working_class_traditionalists"]},
+    {"id": "port-augusta", "city": "Port Augusta", "region": "South Australia", "tags": ["port", "industry"], "blocs": ["working_class_traditionalists", "regional_conservatives"]}
   ],
   "CHINA": [
     {"id": "guangzhou", "city": "Guangzhou", "region": "the Pearl River Delta", "tags": ["port", "industry"], "blocs": ["common_prosperity_workers"]},
