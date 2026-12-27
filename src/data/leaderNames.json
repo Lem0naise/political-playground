@@ -33,6 +33,10 @@
     "firstNames": ["Aiguo", "Ailian", "Aiping", "An", "Bao", "Bin", "Bing", "Bo", "Cai", "Chao", "Chen", "Cheng", "Guiying", "Jing", "Fang", "Li", "Min", "Xiuying", "Wei", "Yan", "Xiulan", "Xiao", "Guo", "Hui", "Jian", "Kang", "Lei", "Ming", "Ning", "Peng", "Qiang", "Rong", "Shu", "Tao", "Wen", "Xin", "Yang", "Zhen", "Zhi", "Zhong"],
     "lastNames": ["Chen", "Wang", "Li", "Zhang", "Liu", "Huang", "Wu", "Zhou", "Xu", "Yang", "Tang", "Han", "Lin", "Wong", "Chan", "Lam", "Chow", "Leung", "Lau", "Cheung"]
   },
+  "colombian_afro": {
+    "firstNames": ["María", "Rosa", "Luz", "Esperanza", "Carmen", "Ana", "Doris", "Anyely", "Sandra", "Yuber", "Wilson", "Nixon", "José", "Luis", "Carlos", "Arley", "Faber", "Yeison"],
+    "lastNames": ["Quiñones", "Caicedo", "Valencia", "Palacios", "Rentería", "Córdoba", "Mena", "Mosquera", "Hinestroza", "Rivas", "Banguero", "Angulo", "Cortés", "Ramos", "Valoyes", "Perea", "Mina", "Cuenú"]
+  },
   "czech_f": {
     "firstNames": ["Jana", "Petra", "Pavla", "Jiřina", "Tereza", "Kateřina", "Martina", "Hana", "Lucie", "Barbora", "Lenka", "Eva", "Alena", "Zuzana"],
     "lastNames": ["Nováková", "Dvořáková", "Černá", "Procházková", "Kučerová", "Veselá", "Horáková", "Němcová", "Marková", "Pospíšilová", "Krejčí", "Pokorná"]

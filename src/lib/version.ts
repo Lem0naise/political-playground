@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Colombia as a playable country with a 33-department administrative map (32 departments plus Bogotá, D.C.) from geoBoundaries COL ADM1, a real-geometry San Andrés inset, and 2026 Registraduría domestic electorate weights (40,036,238; overseas voters excluded).',
+      'Added the 182-seat Chamber of Representatives (district-pr): 161 official territorial seats plus 21 non-territorial seats approximated across departments by largest remainder; 21 multi-seat departments use the cifra repartidora (D’Hondt) with a 50%-of-quotient threshold and 12 two-seat departments use the Hare quota with a 30%-of-quota (15%) threshold. The national-pr mode explains the current 103-seat Senate while remaining the shared national vote-share campaign.',
+      'Added six Colombian voter blocs, eight playable parties with current leaders and colours, an event-variable bank, party-name lexicon, seven bloc-tagged places, a new colombian_afro leader-name pool, country-search aliases and Atlas department labels.',
+      'Added Colombia to PRESIDENTIAL_COUNTRIES with the two-round national vote: strictly more than 50% in round one or a contained runoff three weeks later, projected onto the 33 departments with a 33-step Declaration Night reveal, runoff transfers and save support.',
+      'Added scripts/data/colombia-2026.json, scripts/build-colombia-district-data.py, scripts/verify-colombia-districts.mjs (wired into npm run verify) and docs/maps/colombia.md, and updated README/AGENTS, district, presidential and central notes. The brief’s 188/108 Chamber/Senate figures are documented as the outgoing 2022–2026 totals; current 2026–2030 figures are used.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

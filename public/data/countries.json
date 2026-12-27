@@ -6166,4 +6166,140 @@
       "maltese_f": 0.5
     }
   }
+,
+  "COLOMBIA": {
+    "pop": 5306,
+    "vals": {
+      "prog_cons": 3,
+      "nat_glob": -10,
+      "env_eco": -3,
+      "soc_cap": 6,
+      "pac_mil": 16,
+      "auth_ana": 0,
+      "rel_sec": 6
+    },
+    "scale": 10000,
+    "hos": "Abelardo de la Espriella",
+    "headOfGovernmentTitle": "President",
+    "blocs": [
+      {
+        "id": "progresismo_popular",
+        "weight": 0.25,
+        "variance": 25,
+        "center": {
+          "prog_cons": -70,
+          "nat_glob": -10,
+          "env_eco": -65,
+          "soc_cap": -80,
+          "pac_mil": -35,
+          "auth_ana": 25,
+          "rel_sec": 45
+        },
+        "salience": {
+          "soc_cap": 2.0,
+          "env_eco": 1.4,
+          "prog_cons": 1.5
+        }
+      },
+      {
+        "id": "uribismo_seguridad",
+        "weight": 0.2,
+        "variance": 24,
+        "center": {
+          "prog_cons": 75,
+          "nat_glob": -55,
+          "env_eco": 45,
+          "soc_cap": 65,
+          "pac_mil": 85,
+          "auth_ana": -55,
+          "rel_sec": -30
+        },
+        "salience": {
+          "pac_mil": 2.2,
+          "auth_ana": 1.6,
+          "soc_cap": 1.3
+        }
+      },
+      {
+        "id": "conservadurismo_catolico",
+        "weight": 0.13,
+        "variance": 24,
+        "center": {
+          "prog_cons": 80,
+          "nat_glob": -30,
+          "env_eco": 35,
+          "soc_cap": 35,
+          "pac_mil": 40,
+          "auth_ana": -25,
+          "rel_sec": -80
+        },
+        "salience": {
+          "rel_sec": 2.2,
+          "prog_cons": 1.8,
+          "nat_glob": 1.1
+        }
+      },
+      {
+        "id": "centro_liberal_urbano",
+        "weight": 0.16,
+        "variance": 28,
+        "center": {
+          "prog_cons": -25,
+          "nat_glob": 60,
+          "env_eco": 15,
+          "soc_cap": 55,
+          "pac_mil": 15,
+          "auth_ana": 45,
+          "rel_sec": 55
+        },
+        "salience": {
+          "nat_glob": 1.7,
+          "soc_cap": 1.5,
+          "auth_ana": 1.3
+        }
+      },
+      {
+        "id": "maquinarias_regionales",
+        "weight": 0.17,
+        "variance": 30,
+        "center": {
+          "prog_cons": 20,
+          "nat_glob": -5,
+          "env_eco": 25,
+          "soc_cap": 20,
+          "pac_mil": 25,
+          "auth_ana": -15,
+          "rel_sec": 0
+        },
+        "salience": {
+          "soc_cap": 1.6,
+          "auth_ana": 1.2,
+          "nat_glob": 1.1
+        }
+      },
+      {
+        "id": "pueblos_territoriales",
+        "weight": 0.09,
+        "variance": 30,
+        "center": {
+          "prog_cons": -45,
+          "nat_glob": -20,
+          "env_eco": -75,
+          "soc_cap": -45,
+          "pac_mil": -50,
+          "auth_ana": 35,
+          "rel_sec": 30
+        },
+        "salience": {
+          "env_eco": 2.0,
+          "nat_glob": 1.5,
+          "prog_cons": 1.5
+        }
+      }
+    ],
+    "leaderNameWeights": {
+      "hispanic": 0.85,
+      "colombian_afro": 0.15
+    }
+  }
 }
