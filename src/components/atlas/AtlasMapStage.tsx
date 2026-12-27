@@ -160,9 +160,22 @@ function buildTooltipContent(
         ? `${sntvWinners.length} elected (1 seat each): ${sntvWinners.join(', ')}`
         : 'no candidates elected'
       : '';
+    const blockPr = model.isBlockVote && unit.method === 'pr';
+    const blockPrText = blockPr
+      ? unit.winnerIds
+        .map(key => {
+          const party = partyMap.get(key)?.short;
+          const seats = unit.winnerSeatCounts[key] ?? 0;
+          return party && seats > 0 ? `${party} ${seats}` : '';
+        })
+        .filter(Boolean)
+        .join(', ')
+      : '';
     const closeRace = winner
       ? unit.method === 'sntv'
         ? sntvText
+        : blockPr
+          ? (blockPrText ? `seats: ${blockPrText}` : 'proportional seats')
         : model.isBlockVote && unit.winnerSeats > 1
         ? `${winner.short} ${isProjected ? 'leads for' : 'won'} ${unit.winnerSeats} seats`
         : model.mixedMember
@@ -175,9 +188,11 @@ function buildTooltipContent(
                 ? `${winner.short} leads regional list seats`
                 : `${winner.short} leads ${unit.groupName ?? 'region'} seats`
       : '';
-    const blockClause = model.isBlockVote && winner
+    const blockClause = model.isBlockVote && !blockPr && winner
       ? ` · ${winner.short} ${isProjected ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}`
-      : '';
+      : blockPr && blockPrText
+        ? ` · seats: ${blockPrText}`
+        : '';
     if (mode === 'share' && partyKey) {
       const p = partyMap.get(partyKey);
       const val = firstChoiceShare(unit, partyKey);
@@ -899,6 +914,17 @@ export default function AtlasMapStage({
         setLiveMsg(`${unit.name} selected. ${elected.length
           ? `${elected.length} ${effectiveTense === 'projected' ? 'projected elected (one seat each)' : 'elected (one seat each)'}: ${elected.join(', ')}.`
           : effectiveTense === 'projected' ? 'No candidates projected elected.' : 'No candidates were elected.'} Top vote: ${localLeader?.party ?? 'none'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
+      } else if (model.isBlockVote && unit.method === 'pr') {
+        const seatParts = unit.winnerIds
+          .map(id => {
+            const party = model.partyMap.get(id)?.party;
+            const seats = unit.winnerSeatCounts[id] ?? 0;
+            return party && seats > 0 ? `${party} ${seats}` : '';
+          })
+          .filter(Boolean);
+        setLiveMsg(`${unit.name} selected. ${seatParts.length
+          ? `${effectiveTense === 'projected' ? 'Projected seats' : 'Seats'}: ${seatParts.join(', ')}.`
+          : 'No seats awarded.'} Top vote: ${localLeader?.party ?? 'none'} ${localShare.toFixed(1)} percent, ${leadClause}.`);
       } else {
         const blockSeats = model.isBlockVote && winner && unit.winnerSeats > 0
           ? ` ${winner.party} ${effectiveTense === 'projected' ? 'leads for' : 'wins'} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'}.`

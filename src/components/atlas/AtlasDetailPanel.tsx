@@ -55,12 +55,15 @@ export function DistrictDetailBody({
   const winnerSeats = unit.winnerSeats > 0 ? unit.winnerSeats : 1;
   const multiSeatWin = winnerSeats > 1;
   const isSntv = unit.method === 'sntv';
+  const blockPr = model.isBlockVote && unit.method === 'pr';
   const seatedWinnerIds = unit.winnerIds
     .filter(id => (unit.winnerSeatCounts[id] ?? 0) > 0)
     .sort((a, b) => (unit.winnerSeatCounts[b] ?? 0) - (unit.winnerSeatCounts[a] ?? 0)
       || (unit.shares[b] ?? 0) - (unit.shares[a] ?? 0) || Number(a) - Number(b));
   const blockSub = model.isBlockVote && !unit.kind
-    ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · winner takes all`
+    ? blockPr
+      ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · proportional (D’Hondt)`
+      : `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · winner takes all`
     : '';
   const sub = [
     unit.kind ?? blockSub,
@@ -76,7 +79,7 @@ export function DistrictDetailBody({
     .filter(Boolean)
     .join(' · ');
 
-  const firstVoteMode = isFptp || mixedMember;
+  const firstVoteMode = (isFptp && !blockPr) || mixedMember;
   const squeezedNames = firstVoteMode
     ? unit.squeezed.map(id => partyMap.get(String(id))?.party).filter((x): x is string => !!x)
     : [];
@@ -313,6 +316,66 @@ export function DistrictDetailBody({
           {sntvNote}
           {parallelPrNote}
           {model.isParallelMixed && prSeatList}
+        </>
+      ) : blockPr ? (
+        <>
+          <p className="atlas-dc-result">
+            <i
+              className="atlas-dc-dot"
+              style={{ backgroundColor: winner?.colour ?? '#64748b' }}
+              aria-hidden="true"
+            />
+            {isProjected ? 'Projected proportional seat split' : 'Proportional seat split'}
+            {seatedWinnerIds.length > 0
+              ? `: ${seatedWinnerIds.map(id => {
+                  const p = partyMap.get(id);
+                  const seats = unit.winnerSeatCounts[id] ?? 0;
+                  return p ? `${p.party} ${seats}` : '';
+                }).filter(Boolean).join(', ')}.`
+              : ': no seats awarded.'}
+          </p>
+          {!isProjected && (
+            <div className="atlas-dc-stats">
+              <div className="atlas-dc-stat">
+                <b>{winnerShare.toFixed(1)}%</b>
+                <span>top vote share</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>+{leadStatText(unit.lead)}</b>
+                <span>{runnerUp ? `pts over ${runnerUp.short}` : 'unopposed'}</span>
+              </div>
+              <div className="atlas-dc-stat">
+                <b>{seatedWinnerIds.length} / {unit.seatsAtStake}</b>
+                <span>seats filled</span>
+              </div>
+            </div>
+          )}
+          <h3 className="atlas-dc-list-title">{isProjected ? 'Projected seats' : 'Seats'}</h3>
+          <ul className="atlas-dc-votes">
+            {seatedWinnerIds.map(id => {
+              const p = partyMap.get(id);
+              if (!p) return null;
+              const seats = unit.winnerSeatCounts[id] ?? 0;
+              return (
+                <li key={id} className="atlas-vote">
+                  <span className="atlas-vote-name">
+                    <i style={{ backgroundColor: p.colour }} aria-hidden="true" />
+                    <span>
+                      {p.party}
+                      {p.isPlayer ? ' · You' : ''}
+                    </span>
+                  </span>
+                  <span className="atlas-vote-pct">
+                    {(unit.shares[id] ?? 0).toFixed(1)}%
+                    <small> · {seats} {seats === 1 ? 'seat' : 'seats'}</small>
+                  </span>
+                  <span className="atlas-vote-bar" aria-hidden="true">
+                    <i style={{ width: `${clamp(unit.shares[id] ?? 0, 0, 100)}%`, backgroundColor: p.colour }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </>
       ) : isFptp && winner ? (
         <>

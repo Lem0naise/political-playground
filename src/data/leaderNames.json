@@ -193,6 +193,10 @@
     "firstNames": ["Aleksandar", "Branko", "Davor", "Dejan", "Goran", "Ivan", "Marko", "Milan", "Nikola", "Petar", "Slavko", "Tomislav", "Vladimir", "Zoran", "Ana", "Danica", "Ivana", "Jelena", "Katarina", "Marija", "Milena", "Milica", "Nina", "Vesna", "Zorica"],
     "lastNames": ["Jovanović", "Petrović", "Nikolić", "Marković", "Đorđević", "Stojanović", "Ilić", "Stanković", "Pavlović", "Kovačević", "Horvat", "Babić", "Perić", "Novak", "Knežević", "Jurić"]
   },
+  "swiss_german": {
+    "firstNames": ["Urs", "Beat", "Reto", "Pirmin", "Hanspeter", "Markus", "Daniel", "Martin", "Thomas", "Andreas", "Stefan", "Christian", "Lukas", "Jonas", "Silvan", "Fabian", "Verena", "Ruth", "Heidi", "Regula", "Barbara", "Andrea", "Martina", "Sandra", "Lea", "Nina"],
+    "lastNames": ["Meier", "Keller", "Studer", "Bühler", "Frei", "Brunner", "Schnyder", "Lüscher", "Pfister", "Roth", "Schneider", "Zimmermann", "Huber", "Baumann", "Wyss", "Schaller", "Gasser", "Schär", "Eichenberger", "Marti", "Wenger", "Ryser", "Flückiger", "Zbinden", "Bieri", "Hess"]
+  },
   "swedish": {
     "firstNames": ["Lars", "Mikael", "Anders", "Johan", "Per", "Erik", "Karl", "Mats", "Jan", "Nils", "Maria", "Anna", "Margareta", "Elisabeth", "Eva", "Kristina", "Birgitta", "Karin", "Linnea", "Ingrid", "Oscar", "William", "Lucas", "Elias", "Hugo", "Alexander", "Oliver", "Liam", "Emil", "Axel", "Alice", "Maja", "Elsa", "Ella", "Julia", "Ebba", "Wilma", "Astrid", "Freja", "Klara"],
     "lastNames": ["Johansson", "Andersson", "Karlsson", "Nilsson", "Eriksson", "Larsson", "Olsson", "Persson", "Svensson", "Gustafsson", "Pettersson", "Jonsson", "Jansson", "Hansson", "Bengtsson", "Jönsson", "Lindberg", "Jakobsson", "Magnusson", "Lindström"]

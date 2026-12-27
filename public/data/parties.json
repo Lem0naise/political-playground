@@ -3300,7 +3300,7 @@
         },
         {
             "id": 1,
-            "name": "Mattea Meyer",
+            "name": "Mattea Meyer & Cédric Wermuth",
             "party": "Social Democratic Party",
             "prog_cons": -65,
             "nat_glob": 65,
@@ -3313,8 +3313,8 @@
         },
         {
             "id": 2,
-            "name": "Thierry Burkart",
-            "party": "The Liberals",
+            "name": "Susanne Vincenz-Stauffacher & Benjamin Mühlemann",
+            "party": "FDP.The Liberals",
             "prog_cons": 10,
             "nat_glob": 55,
             "env_eco": 45,
@@ -3326,7 +3326,7 @@
         },
         {
             "id": 3,
-            "name": "Gerhard Pfister",
+            "name": "Philipp Matthias Bregy",
             "party": "The Centre",
             "prog_cons": 25,
             "nat_glob": 35,
@@ -3349,6 +3349,45 @@
             "auth_ana": 20,
             "rel_sec": 70,
             "colour": "#86efac"
+        },
+        {
+            "id": 5,
+            "name": "Jürg Grossen",
+            "party": "Green Liberal Party",
+            "prog_cons": -55,
+            "nat_glob": 60,
+            "env_eco": -75,
+            "soc_cap": 35,
+            "pac_mil": -35,
+            "auth_ana": 25,
+            "rel_sec": 70,
+            "colour": "#84cc16"
+        },
+        {
+            "id": 6,
+            "name": "Lilian Studer",
+            "party": "Evangelical People's Party",
+            "prog_cons": 35,
+            "nat_glob": 35,
+            "env_eco": -20,
+            "soc_cap": 10,
+            "pac_mil": -10,
+            "auth_ana": -5,
+            "rel_sec": -65,
+            "colour": "#ca8a04"
+        },
+        {
+            "id": 7,
+            "name": "Daniel Frischknecht",
+            "party": "Federal Democratic Union",
+            "prog_cons": 80,
+            "nat_glob": -75,
+            "env_eco": 45,
+            "soc_cap": 40,
+            "pac_mil": 20,
+            "auth_ana": -20,
+            "rel_sec": -85,
+            "colour": "#7c3aed"
         }
     ],
     "PORTUGAL": [

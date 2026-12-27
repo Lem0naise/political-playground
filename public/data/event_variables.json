@@ -2700,7 +2700,56 @@
         "Tages-Anzeiger",
         "Blick",
         "Le Temps",
-        "Tribune de Genève"
+        "Tribune de Genève",
+        "Basler Zeitung",
+        "Der Bund",
+        "Corriere del Ticino"
+      ],
+      "foreign_country": [
+        "European Union",
+        "Germany",
+        "France",
+        "Italy",
+        "Austria",
+        "Liechtenstein",
+        "United States",
+        "China",
+        "United Kingdom",
+        "Russia"
+      ],
+      "organisation": [
+        "United Nations",
+        "OECD",
+        "Swiss Federation of Trade Unions",
+        "Economiesuisse",
+        "Swiss Bankers Association",
+        "Swiss Farmers' Union",
+        "Conference of Cantonal Governments",
+        "International Committee of the Red Cross",
+        "European Free Trade Association",
+        "Federal Office for the Environment"
+      ],
+      "social_media_platform": [
+        "X",
+        "Instagram",
+        "TikTok",
+        "Facebook",
+        "LinkedIn",
+        "WhatsApp"
+      ],
+      "company": [
+        "Nestlé",
+        "Novartis",
+        "Roche",
+        "UBS",
+        "Swiss Re",
+        "Zurich Insurance",
+        "ABB",
+        "Swisscom",
+        "SBB",
+        "Migros",
+        "Coop",
+        "Lindt & Sprüngli"
       ],
       "city": [
         "Zurich",
@@ -2711,23 +2760,105 @@
         "Lugano",
         "Lucerne",
         "Winterthur",
-        "Neuch\u00e2tel",
+        "Neuchâtel",
         "Fribourg",
-        "St. Gallen"
+        "St. Gallen",
+        "Sion",
+        "Chur",
+        "Schaffhausen",
+        "Zug",
+        "Montreux",
+        "Interlaken",
+        "Davos"
       ],
       "region": [
         "Zurich",
-        "Vaud",
         "Bern",
+        "Lucerne",
+        "Uri",
+        "Schwyz",
+        "Obwalden",
+        "Nidwalden",
+        "Glarus",
+        "Zug",
+        "Fribourg",
+        "Solothurn",
         "Basel-Stadt",
-        "Ticino"
+        "Basel-Landschaft",
+        "Schaffhausen",
+        "Appenzell Ausserrhoden",
+        "Appenzell Innerrhoden",
+        "St. Gallen",
+        "Graubünden",
+        "Aargau",
+        "Thurgau",
+        "Ticino",
+        "Vaud",
+        "Valais",
+        "Neuchâtel",
+        "Geneva",
+        "Jura"
       ],
-      "company": [
-        "Nestlé",
-        "Novartis",
-        "Roche",
-        "UBS",
-        "Swiss Re"
+      "religious_group": [
+        "Roman Catholics",
+        "Reformed Protestants",
+        "Evangelical Christians",
+        "Muslim Communities",
+        "Jewish Communities",
+        "Old Catholic Congregations",
+        "Non-Religious Residents"
+      ],
+      "industry": [
+        "Pharmaceuticals",
+        "Private Banking",
+        "Precision Engineering",
+        "Watchmaking",
+        "Tourism",
+        "Dairy Farming",
+        "Chocolate",
+        "Insurance",
+        "Renewable Energy",
+        "Chemicals"
+      ],
+      "historical_figure": [
+        "Alfred Escher",
+        "Henri Dunant",
+        "Ruth Dreifuss",
+        "Ella Maillart",
+        "Max Frisch",
+        "Le Corbusier",
+        "Huldrych Zwingli",
+        "Emilie Gourd",
+        "Willy Spühler",
+        "Anna Göldi"
+      ],
+      "minority_group": [
+        "French-Speaking Swiss",
+        "Italian-Speaking Swiss",
+        "Romansh Speakers",
+        "Foreign Residents",
+        "Mountain Farmers",
+        "Cross-Border Workers",
+        "Unaffiliated Voters"
+      ],
+      "activist_group": [
+        "Climate Strikers",
+        "Farmers' Union",
+        "Trade Unions",
+        "Employers' Association",
+        "Environmental Groups",
+        "Tenants' Association",
+        "Civil Liberties Groups"
+      ],
+      "infrastructure": [
+        "Gotthard Base Tunnel",
+        "Rhine Hydroelectric Dams",
+        "Alpine Solar Parks",
+        "Federal Railways",
+        "A1 Motorway",
+        "CERN Research Campus",
+        "Zurich Airport",
+        "National Power Grid"
       ]
     },
     "PORTUGAL": {

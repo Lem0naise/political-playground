@@ -1198,12 +1198,36 @@ function allocateWinnerTakeAllDistrictResults(
   honorSntv = false,
   options?: DistrictAllocationOptions,
   transfersByDistrict?: ReadonlyMap<string, DistrictTacticalTransfers>,
+  honorDistrictPr = false,
 ): DistrictResult[] {
   const districtResults: DistrictResult[] = [];
   for (const district of districts.districts) {
     const raw = votesByDistrict.get(district.id) ?? {};
     const incumbentId = incumbentCandidateForDistrict(district.id, candidateIds, options);
     const adjustedRaw = applyIncumbentAdvantage(raw, candidateIds, incumbentId);
+    if (honorDistrictPr && district.method === 'pr') {
+      // A district-block district marked PR (Switzerland's Jura/Neuchâtel
+      // Council of States cantons) splits its seats by D'Hondt instead of
+      // winner-take-all: no tactical squeeze and no local incumbent edge.
+      const seatCount = Math.max(1, Math.floor(seatCountFor(district)));
+      const seats = positiveRecord(allocateByMethod(raw, candidateIds, seatCount, 'd-hondt'));
+      const ordered = rankedCandidates(raw, candidateIds);
+      const winners = ordered
+        .filter(id => (seats[String(id)] ?? 0) > 0)
+        .sort((a, b) => (seats[String(b)] ?? 0) - (seats[String(a)] ?? 0)
+          || (raw[String(b)] ?? 0) - (raw[String(a)] ?? 0) || a - b);
+      addSeats(seats);
+      districtResults.push({
+        districtId: district.id,
+        votes: { ...raw },
+        rawVotes: { ...raw },
+        squeezed: [],
+        race: [],
+        winners,
+        seats,
+      });
+      continue;
+    }
     if (honorSntv && district.method === 'sntv') {
       // Single non-transferable vote: no tactical squeeze; the top `seats`
       // candidates with positive votes win one seat each.
@@ -1766,7 +1790,7 @@ export function allocateDistrictSeats(
   if (mode === 'district-block') {
     const districtResults = allocateWinnerTakeAllDistrictResults(
       districts, votesByDistrict, candidateIds, addSeats, district => districtSeatsAtStake(district),
-      false, allocationOptions, transfersByDistrict,
+      false, allocationOptions, transfersByDistrict, true,
     );
     return {
       mode,

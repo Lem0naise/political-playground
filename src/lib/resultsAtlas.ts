@@ -60,7 +60,7 @@ export interface AtlasDistrictUnit {
   nation?: string;
   region?: string;
   kind?: string;
-  /** Intra-district seat rule: FPTP (default), SNTV multi-member, block vote, or district-PR local snapshot. */
+  /** Intra-district seat rule: FPTP (default), SNTV multi-member, block vote (winner-take-all), or PR (district-PR local snapshot or a PR district-block canton). */
   method: 'fptp' | 'sntv' | 'block' | 'pr';
   /** Total winner-take-all seats at stake in this district (1 for SMCs/FPTP). */
   seatsAtStake: number;
@@ -263,6 +263,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   TAIWAN: 'Taiwan',
   MALTA: 'Malta',
   'NEW ZEALAND': 'New Zealand',
+  SWITZERLAND: 'Switzerland',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -328,6 +329,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NORWAY: {
     district: { one: 'valgdistrikt', many: 'valgdistrikter', label: 'Valgdistrikter' },
+  },
+  SWITZERLAND: {
+    district: { one: 'canton', many: 'cantons', label: 'Cantons' },
   },
   INDIA: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
@@ -665,7 +669,7 @@ function buildDistrictUnit(
   const method: AtlasDistrictUnit['method'] = result.mode === 'district-pr'
     ? 'pr'
     : result.mode === 'district-block'
-      ? 'block'
+      ? (def.method === 'pr' ? 'pr' : 'block')
       : def.method === 'sntv'
         ? 'sntv'
         : 'fptp';

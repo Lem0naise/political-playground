@@ -549,7 +549,10 @@
         "Liberal",
         "Christian",
         "Green",
+        "Green Liberal",
         "Cantonal",
+        "Federal",
+        "Alpine",
         "Swiss"
       ],
       "nouns": [
@@ -557,13 +560,16 @@
         "Alliance",
         "Movement",
         "League",
-        "Union"
+        "Union",
+        "Forum"
       ],
       "themes": [
         "Sovereignty",
         "Neutrality",
         "Community",
-        "Freedom"
+        "Freedom",
+        "Federalism",
+        "Direct Democracy"
       ],
       "legacy": []
     },

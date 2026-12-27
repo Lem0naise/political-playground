@@ -266,8 +266,12 @@
   ],
   "SWITZERLAND": [
     {"id": "lausanne", "city": "Lausanne", "region": "Vaud", "tags": ["housing"], "blocs": ["urban_social_liberals"]},
-    {"id": "lugano", "city": "Lugano", "region": "Ticino", "tags": ["housing"]},
-    {"id": "basel", "city": "Basel", "region": "Basel-Stadt", "tags": ["port", "industry"]}
+    {"id": "lugano", "city": "Lugano", "region": "Ticino", "tags": ["housing"], "blocs": ["alpine_centrist_traditionalists"]},
+    {"id": "basel", "city": "Basel", "region": "Basel-Stadt", "tags": ["port", "industry"], "blocs": ["urban_social_liberals", "liberal_business_elite"]},
+    {"id": "zurich", "city": "Zurich", "region": "Zurich", "tags": ["housing", "industry"], "blocs": ["urban_social_liberals", "liberal_business_elite"]},
+    {"id": "geneva", "city": "Geneva", "region": "Geneva", "tags": ["border", "housing"], "blocs": ["urban_social_liberals", "liberal_business_elite"]},
+    {"id": "bern", "city": "Bern", "region": "Bern", "tags": ["housing"], "blocs": ["alpine_centrist_traditionalists", "urban_social_liberals"]},
+    {"id": "lucerne", "city": "Lucerne", "region": "Lucerne", "tags": ["housing"], "blocs": ["alpine_centrist_traditionalists"]}
   ],
   "PORTUGAL": [
     {"id": "funchal", "city": "Funchal", "region": "Madeira", "tags": ["port", "housing"], "blocs": ["liberal_reformists"]},

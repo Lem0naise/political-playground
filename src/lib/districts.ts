@@ -37,13 +37,20 @@ export function districtSeatsAtStake(district: { seats?: number; method?: string
   return typeof seats === 'number' && Number.isInteger(seats) && seats > 0 ? seats : 1;
 }
 
-/** Intra-district seat rule; single-member FPTP unless configured as SNTV. */
-export function districtMethod(district: Pick<DistrictDefinition, 'method'>): 'fptp' | 'sntv' {
-  return district.method === 'sntv' ? 'sntv' : 'fptp';
+/** Intra-district seat rule; single-member FPTP unless configured as SNTV or PR. */
+export function districtMethod(district: Pick<DistrictDefinition, 'method'>): 'fptp' | 'sntv' | 'pr' {
+  if (district.method === 'sntv') return 'sntv';
+  if (district.method === 'pr') return 'pr';
+  return 'fptp';
 }
 
 export function isSntvDistrict(district: Pick<DistrictDefinition, 'method'>): boolean {
   return district.method === 'sntv';
+}
+
+/** True when a district-block district's seats are split by PR instead of winner-take-all. */
+export function isPrDistrict(district: Pick<DistrictDefinition, 'method'>): boolean {
+  return district.method === 'pr';
 }
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {

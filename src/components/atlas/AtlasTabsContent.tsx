@@ -282,6 +282,16 @@ function AtlasTabsContent({
         .map(id => model.partyMap.get(id)?.short)
         .filter((name): name is string => !!name);
       meta = `${elected.length} elected (1 seat each): ${elected.join(', ') || '—'} · top vote ${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}%`;
+    } else if (model.isBlockVote && unit.method === 'pr') {
+      const seatParts = unit.winnerIds
+        .map(id => {
+          const party = model.partyMap.get(id)?.short;
+          const seats = unit.winnerSeatCounts[id] ?? 0;
+          return party && seats > 0 ? `${party} ${seats}` : '';
+        })
+        .filter(Boolean);
+      const seatClause = seatParts.length ? `${seatParts.join(' · ')} · ` : '';
+      meta = `${seatClause}${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts`;
     } else if (!model.isFptp) {
       // District-PR: the polygon sits in a multi-member group.
       // Name the local vote leader and the group's seat leader
