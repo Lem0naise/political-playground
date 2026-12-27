@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
+      'Tactical squeeze now routes each squeezed candidate’s moved voters to their preferred second choice between the district’s top two (computed from local bloc composition and voter ideology) instead of splitting them by the top two’s vote ratio; the old proportional split remains a fallback for synthetic tallies without second-choice data.',
       'Local-seat constituency elections now give the previous district holder a small 2-point incumbency advantage, taken proportionally from the other candidates before tactical squeeze; PR tiers and national polling are unaffected. This applies to FPTP, block, parallel-mixed, mixed-member, semi-linked-mixed and SNTV constituency contests.',
       'Widened the 9 French voter blocs from variance 5 to 35, restoring competitive party support, realistic turnout and meaningful polling swing instead of near-deterministic ~99-100% single-party blocs.',
       'Atlas results now label the Places tab **Seats**. FPTP/block/mixed local-seat modes add a **Seats which changed hands** section comparing each seat with the last election (or opening-poll baseline), with clickable rows that zoom to the seat and a detail-panel note showing whether it changed hands. The Seats list and changed-hands section can be sorted by A–Z, changed hands first, your party vote share, winning party lead or population.',

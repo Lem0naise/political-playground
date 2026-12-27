@@ -61,7 +61,8 @@ export default function Methodology() {
             Where a country has a district map, local support is projected from each district&rsquo;s
             voter-bloc mix and the live poll, then reconciled with the national vote. Local-seat
             contests (FPTP, block and constituency first-vote tiers) apply tactical squeeze to
-            third place and below and give the previous district holder a small 2-point local
+            third place and below, sending squeezed voters to whichever of the top two is their
+            second choice, and give the previous district holder a small 2-point local
             incumbency advantage; seats are allocated using the configured thresholds, quotas,
             bonuses and multi-tier rules.
           </p>

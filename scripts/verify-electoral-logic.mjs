@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import {
   allocateDistrictSeats,
   applyIncumbentAdvantage,
+  applyTacticalSqueeze,
   comparePollResults,
   INCUMBENT_ADVANTAGE_POINTS,
   sortResultsByMandate,
@@ -146,6 +147,36 @@ const safeResult = allocateDistrictSeats('district-fptp', incumbentConfig, safeT
 });
 assert(safeResult.districts[0].winners[0] === 1,
   'a small incumbent advantage must not overturn a landslide');
+
+// 2c. Tactical squeeze sends each squeezed candidate's moved voters to their
+// preferred second choice among the top two, with proportional fallback.
+const squeezeRaw = { 1: 40, 2: 30, 3: 20 };
+const close = (a, b) => Math.abs(a - b) < 1e-9;
+const squeezeMoved = 20 * 0.15 * ((((30 - 20) / 90 * 100) - 5) / 15);
+const squeezeToLeader = applyTacticalSqueeze(squeezeRaw, [1, 2, 3], {
+  leaderId: '1', runnerUpId: '2', toLeader: { '3': 1 },
+});
+assert(close(squeezeToLeader.votes['3'], 20 - squeezeMoved)
+  && close(squeezeToLeader.votes['1'], 40 + squeezeMoved)
+  && close(squeezeToLeader.votes['2'], 30),
+  \`second-choice squeeze should send all moved votes to the leader, got \${JSON.stringify(squeezeToLeader.votes)}\`);
+const squeezeToRunner = applyTacticalSqueeze(squeezeRaw, [1, 2, 3], {
+  leaderId: '1', runnerUpId: '2', toLeader: { '3': 0 },
+});
+assert(close(squeezeToRunner.votes['3'], 20 - squeezeMoved)
+  && close(squeezeToRunner.votes['1'], 40)
+  && close(squeezeToRunner.votes['2'], 30 + squeezeMoved),
+  \`second-choice squeeze should send all moved votes to the runner-up, got \${JSON.stringify(squeezeToRunner.votes)}\`);
+const squeezeReversed = applyTacticalSqueeze(squeezeRaw, [1, 2, 3], {
+  leaderId: '2', runnerUpId: '1', toLeader: { '3': 0 },
+});
+assert(close(squeezeReversed.votes['1'], 40 + squeezeMoved) && close(squeezeReversed.votes['2'], 30),
+  \`second-choice squeeze should invert shares when the top two swap order, got \${JSON.stringify(squeezeReversed.votes)}\`);
+const squeezeFallback = applyTacticalSqueeze(squeezeRaw, [1, 2, 3]);
+assert(close(squeezeFallback.votes['3'], 20 - squeezeMoved)
+  && close(squeezeFallback.votes['1'], 40 + squeezeMoved * 4 / 7)
+  && close(squeezeFallback.votes['2'], 30 + squeezeMoved * 3 / 7),
+  \`tactical squeeze without second-choice data should keep the proportional fallback, got \${JSON.stringify(squeezeFallback.votes)}\`);
 
 // 3. D'Hondt vs Sainte-Laguë and national-list seat totals.
 const nl = getCountryDistricts('NETHERLANDS');

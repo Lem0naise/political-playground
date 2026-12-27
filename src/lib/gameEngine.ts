@@ -37,7 +37,7 @@ import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics 
 import { generateLeaderName } from '@/lib/leaderNames';
 import { districtAllowsParty, getCountryDistricts, sanitizeScopeForDistricts } from '@/lib/districts';
 import { calibrateDistrictBlocShares } from '@/lib/districtProjection';
-import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
+import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally } from '@/types/districts';
 
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
@@ -1750,7 +1750,7 @@ export function conductPoll(
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   signals: AmbientSignals;
-  districtVotes?: Array<{ districtId: string; votes: Record<string, number> }>;
+  districtVotes?: DistrictTally[];
   /** Per-voter candidate id (-1 for abstention) when options.recordChoices is true. */
   voterChoices?: number[];
 } {
@@ -1929,9 +1929,12 @@ export function conductPoll(
   }
 
   // Calculate bloc statistics
+  const memberValueAverages = country?.blocs?.length
+    ? summarizeBlocMemberValues(data, country.blocs, VOTER_BLOC_IDS)
+    : undefined;
   const blocStats: BlocStatistics[] = [];
   if (country?.blocs) {
-    const memberValues = summarizeBlocMemberValues(data, country.blocs, VOTER_BLOC_IDS);
+    const memberValues = memberValueAverages ?? new Map<string, VoterBloc['center']>();
     for (const bloc of country.blocs) {
       const tallies = blocTallies[bloc.id] || [];
       const actualVoters = blocSizes[bloc.id] || 0; // Voters who actually voted
@@ -1995,7 +1998,7 @@ export function conductPoll(
   }
 
   const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
-  let districtVotes: Array<{ districtId: string; votes: Record<string, number> }> | undefined;
+  let districtVotes: DistrictTally[] | undefined;
   if (districtProjection && districtConfig) {
     // Calibrate each allowed-candidate group's raw district bloc profiles to the
     // group's live bloc membership, then rescale group votes so the national
@@ -2004,6 +2007,7 @@ export function conductPoll(
     // — including when bloc weights drift during a long campaign or when a map
     // was built from a different historical electorate.
     const blocIds = blocs.map(bloc => bloc.id);
+    const blocSalienceWeights = blocs.map(bloc => normalizedSalienceWeights(bloc.salience));
     const districtWeight = (district: DistrictDefinition) => {
       const weight = Number(district.weight);
       return Number.isFinite(weight) && weight > 0 ? weight : 1;
@@ -2065,10 +2069,64 @@ export function conductPoll(
           }
         }
         const effectiveWeight = districtWeight(district) * scale * pollingNoise;
+        const votes = Object.fromEntries(projected.flatMap((value, index) =>
+          value > 0 ? [[String(candidates[index].id), value * effectiveWeight]] : []));
+        const ranked = candidates
+          .map((candidate, index) => ({ candidate, index, votes: projected[index] ?? 0 }))
+          .filter(entry => entry.votes > 0)
+          .sort((a, b) => b.votes - a.votes || a.candidate.id - b.candidate.id);
+        let tacticalTransfers: DistrictTacticalTransfers | undefined;
+        if (ranked.length >= 3) {
+          const leader = ranked[0];
+          const runnerUp = ranked[1];
+          const blocPreference = new Array<number>(blocIds.length).fill(0.5);
+          for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
+            const bloc = blocs[blocIndex];
+            const average = memberValueAverages?.get(bloc.id) ?? bloc.center;
+            const averageValues = VALUES.map(axis => average[axis] ?? 0);
+            const weights = blocSalienceWeights[blocIndex];
+            const leaderUtility = -weightedIdeologyLoss(averageValues, leader.candidate.vals, weights)
+              + (leader.candidate.base_utility_modifier || 0)
+              + (utilityAdjustments?.get(leader.candidate.id) ?? 0);
+            const runnerUtility = -weightedIdeologyLoss(averageValues, runnerUp.candidate.vals, weights)
+              + (runnerUp.candidate.base_utility_modifier || 0)
+              + (utilityAdjustments?.get(runnerUp.candidate.id) ?? 0);
+            const delta = Math.max(-50, Math.min(50, SOFTMAX_BETA * (leaderUtility - runnerUtility)));
+            blocPreference[blocIndex] = 1 / (1 + Math.exp(-delta));
+          }
+          const toLeader: Record<string, number> = {};
+          for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
+            if (candidateIndex === leader.index || candidateIndex === runnerUp.index) continue;
+            if (allowed && !allowed[candidateIndex]) continue;
+            if ((projected[candidateIndex] ?? 0) <= 0) continue;
+            let totalWeight = 0;
+            let leaderWeight = 0;
+            for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
+              const share = shares[blocIndex] ?? 0;
+              if (share <= 0) continue;
+              const memberCount = members[blocIndex] ?? 0;
+              if (memberCount <= 0) continue;
+              const sourceVotes = votesByBloc?.[blocIndex] ?? blocTotalVotes?.[blocIndex];
+              const support = sourceVotes ? (sourceVotes[candidateIndex] ?? 0) / memberCount : 0;
+              if (support <= 0) continue;
+              const weight = share * support;
+              totalWeight += weight;
+              leaderWeight += weight * blocPreference[blocIndex];
+            }
+            if (totalWeight > 0) toLeader[String(candidates[candidateIndex].id)] = leaderWeight / totalWeight;
+          }
+          if (Object.keys(toLeader).length > 0) {
+            tacticalTransfers = {
+              leaderId: String(leader.candidate.id),
+              runnerUpId: String(runnerUp.candidate.id),
+              toLeader,
+            };
+          }
+        }
         return {
           districtId: district.id,
-          votes: Object.fromEntries(projected.flatMap((value, index) =>
-            value > 0 ? [[String(candidates[index].id), value * effectiveWeight]] : [])),
+          votes,
+          ...(tacticalTransfers ? { tacticalTransfers } : {}),
         };
       }
       return { districtId: district.id, votes: {} };

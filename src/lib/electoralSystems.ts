@@ -1,7 +1,7 @@
 import type { PollResult } from '@/types/game';
 import type {
-  CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult, DistrictTally,
-  ElectionMode, MajorityBonusRule, SeatAllocationMethod,
+  CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult,
+  DistrictTacticalTransfers, DistrictTally, ElectionMode, MajorityBonusRule, SeatAllocationMethod,
 } from '@/types/districts';
 import { districtSeatsAtStake } from '@/lib/districts';
 
@@ -104,10 +104,15 @@ function rankedCandidates(votes: Record<string, number>, candidateIds: number[])
  * Move support from every candidate below the top two toward the district's
  * top two, mirroring Electland's seat-level tactical squeeze. The total vote
  * is conserved, and third place and below each lose proportionally to how far
- * they trail second place.
+ * they trail second place. Where second-choice data is supplied for that
+ * district's top-two pairing, each squeezed candidate's moved voters go to
+ * whichever of the top two they prefer; otherwise the move falls back to the
+ * historical top-two vote-ratio split.
  */
 export function applyTacticalSqueeze(
-  rawVotes: Record<string, number>, candidateIds: number[],
+  rawVotes: Record<string, number>,
+  candidateIds: number[],
+  transfers?: DistrictTacticalTransfers,
 ): { votes: Record<string, number>; squeezed: number[]; race: number[] } {
   const votes = Object.fromEntries(candidateIds.map(id => [String(id), rawVotes[String(id)] ?? 0]));
   const total = totalVotes(votes);
@@ -115,8 +120,20 @@ export function applyTacticalSqueeze(
   const ordered = rankedCandidates(votes, candidateIds);
   const share = (id: number) => (votes[String(id)] ?? 0) / total * 100;
   const secondShare = share(ordered[1]);
+  const leaderKey = String(ordered[0]);
+  const runnerUpKey = String(ordered[1]);
+  const leaderBaseVotes = votes[leaderKey] ?? 0;
+  const runnerUpBaseVotes = votes[runnerUpKey] ?? 0;
+  const matchedTransfers = transfers && (
+    (transfers.leaderId === leaderKey && transfers.runnerUpId === runnerUpKey)
+    || (transfers.leaderId === runnerUpKey && transfers.runnerUpId === leaderKey)
+  ) ? transfers : undefined;
+  const reversed = !!matchedTransfers && matchedTransfers.leaderId !== leaderKey;
   const squeezed: number[] = [];
   let moved = 0;
+  let movedToLeader = 0;
+  let movedToRunnerUp = 0;
+  let movedProportional = 0;
   for (let index = 2; index < ordered.length; index++) {
     const id = ordered[index];
     const partyShare = share(id);
@@ -127,14 +144,24 @@ export function applyTacticalSqueeze(
     if (loss > 0) {
       votes[String(id)] -= loss;
       moved += loss;
+      const rawShareToLeader = matchedTransfers?.toLeader[String(id)];
+      if (matchedTransfers && typeof rawShareToLeader === 'number' && Number.isFinite(rawShareToLeader)) {
+        const shareToLeader = clamp(reversed ? 1 - rawShareToLeader : rawShareToLeader, 0, 1);
+        movedToLeader += loss * shareToLeader;
+        movedToRunnerUp += loss * (1 - shareToLeader);
+      } else {
+        movedProportional += loss;
+      }
     }
   }
   if (moved > 0) {
     const topTwo = [ordered[0], ordered[1]];
-    const topTwoVotes = topTwo.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
-    for (const id of topTwo) {
-      const weight = topTwoVotes > 0 ? (votes[String(id)] ?? 0) / topTwoVotes : 0.5;
-      votes[String(id)] += moved * weight;
+    votes[leaderKey] = (votes[leaderKey] ?? 0) + movedToLeader;
+    votes[runnerUpKey] = (votes[runnerUpKey] ?? 0) + movedToRunnerUp;
+    if (movedProportional > 0) {
+      const topTwoVotes = leaderBaseVotes + runnerUpBaseVotes;
+      votes[leaderKey] = (votes[leaderKey] ?? 0) + movedProportional * (topTwoVotes > 0 ? leaderBaseVotes / topTwoVotes : 0.5);
+      votes[runnerUpKey] = (votes[runnerUpKey] ?? 0) + movedProportional * (topTwoVotes > 0 ? runnerUpBaseVotes / topTwoVotes : 0.5);
     }
   }
   const margin = share(ordered[0]) - share(ordered[1]);
@@ -727,6 +754,14 @@ function sanitizeTallies(
   }));
 }
 
+function tacticalTransfersByDistrict(tallies: DistrictTally[]): Map<string, DistrictTacticalTransfers> {
+  const map = new Map<string, DistrictTacticalTransfers>();
+  for (const tally of tallies) {
+    if (tally.tacticalTransfers) map.set(tally.districtId, tally.tacticalTransfers);
+  }
+  return map;
+}
+
 /**
  * Fixed-size mixed-member proportional allocation (e.g. the Bundestag after the
  * 2023 reform):
@@ -752,6 +787,7 @@ export function allocateMixedMemberSeats(
   const thresholdConstituencyWins = mixed?.thresholdConstituencyWins ?? 3;
   const firstTallies = sanitizeTallies(tallies, candidateIds, districts);
   const listTallies = secondTallies ? sanitizeTallies(secondTallies, candidateIds, districts) : firstTallies;
+  const transfersByDistrict = tacticalTransfersByDistrict(tallies);
   const candidateKeys = candidateIds.map(id => String(id));
 
   const districtResults: DistrictResult[] = [];
@@ -760,7 +796,9 @@ export function allocateMixedMemberSeats(
     const raw = firstTallies.get(district.id) ?? {};
     const incumbentId = incumbentCandidateForDistrict(district.id, candidateIds, options);
     const adjustedRaw = applyIncumbentAdvantage(raw, candidateIds, incumbentId);
-    const { votes, squeezed, race } = applyTacticalSqueeze(adjustedRaw, candidateIds);
+    const { votes, squeezed, race } = applyTacticalSqueeze(
+      adjustedRaw, candidateIds, transfersByDistrict.get(district.id),
+    );
     const ordered = rankedCandidates(votes, candidateIds);
     const winner = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0 ? ordered[0] : undefined;
     if (winner !== undefined) {
@@ -1031,6 +1069,7 @@ export function allocateSemiLinkedMixedSeats(
   const linkageRatio = Math.max(0, Math.min(100, rules.linkagePercent ?? 50)) / 100;
   const firstTallies = sanitizeTallies(tallies, candidateIds, districts);
   const listTallies = secondTallies ? sanitizeTallies(secondTallies, candidateIds, districts) : firstTallies;
+  const transfersByDistrict = tacticalTransfersByDistrict(tallies);
   const candidateKeys = candidateIds.map(id => String(id));
   const zeroVotes = () => Object.fromEntries(candidateKeys.map(key => [key, 0])) as Record<string, number>;
   const seatsByParty: Record<string, number> = {};
@@ -1041,7 +1080,7 @@ export function allocateSemiLinkedMixedSeats(
   };
 
   const districtResults = allocateWinnerTakeAllDistrictResults(
-    districts, firstTallies, candidateIds, addSeats, () => 1, false, options,
+    districts, firstTallies, candidateIds, addSeats, () => 1, false, options, transfersByDistrict,
   );
   const districtWins = new Map<number, number>();
   const constituencySeatsByParty: Record<string, number> = {};
@@ -1146,6 +1185,7 @@ function allocateWinnerTakeAllDistrictResults(
   seatCountFor: (district: CountryDistricts['districts'][number]) => number,
   honorSntv = false,
   options?: DistrictAllocationOptions,
+  transfersByDistrict?: ReadonlyMap<string, DistrictTacticalTransfers>,
 ): DistrictResult[] {
   const districtResults: DistrictResult[] = [];
   for (const district of districts.districts) {
@@ -1174,7 +1214,9 @@ function allocateWinnerTakeAllDistrictResults(
       });
       continue;
     }
-    const { votes, squeezed, race } = applyTacticalSqueeze(adjustedRaw, candidateIds);
+    const { votes, squeezed, race } = applyTacticalSqueeze(
+      adjustedRaw, candidateIds, transfersByDistrict?.get(district.id),
+    );
     const ordered = rankedCandidates(votes, candidateIds);
     const hasPositiveVote = ordered.length > 0 && (votes[String(ordered[0])] ?? 0) > 0;
     const winner = hasPositiveVote ? ordered[0] : undefined;
@@ -1694,6 +1736,7 @@ export function allocateDistrictSeats(
   const coalitionIds = new Set(candidates.flatMap(candidate =>
     typeof candidate === 'number' || !candidate.coalition ? [] : [candidate.id]));
   const votesByDistrict = tallyPerDistrict(tallies, candidateIds, districts);
+  const transfersByDistrict = tacticalTransfersByDistrict(tallies);
   const seatsByParty: Record<string, number> = {};
   const addSeats = (seats: Record<string, number>) => {
     for (const [partyId, count] of Object.entries(seats)) {
@@ -1703,7 +1746,7 @@ export function allocateDistrictSeats(
 
   if (mode === 'district-fptp') {
     const districtResults = allocateWinnerTakeAllDistrictResults(
-      districts, votesByDistrict, candidateIds, addSeats, () => 1, false, allocationOptions,
+      districts, votesByDistrict, candidateIds, addSeats, () => 1, false, allocationOptions, transfersByDistrict,
     );
     return { mode, districts: districtResults, groups: [], seatsByParty, totalSeats: districts.districts.length };
   }
@@ -1711,7 +1754,7 @@ export function allocateDistrictSeats(
   if (mode === 'district-block') {
     const districtResults = allocateWinnerTakeAllDistrictResults(
       districts, votesByDistrict, candidateIds, addSeats, district => districtSeatsAtStake(district),
-      false, allocationOptions,
+      false, allocationOptions, transfersByDistrict,
     );
     return {
       mode,
@@ -1730,7 +1773,7 @@ export function allocateDistrictSeats(
     // aggregates the unsqueezed local vote projection.
     const districtResults = allocateWinnerTakeAllDistrictResults(
       districts, votesByDistrict, candidateIds, addSeats, district => districtSeatsAtStake(district),
-      true, allocationOptions,
+      true, allocationOptions, transfersByDistrict,
     );
     const prSeats = districts.groups.reduce((sum, group) => sum + Math.max(0, Math.floor(group.seats)), 0);
     const districtSeats = districts.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);

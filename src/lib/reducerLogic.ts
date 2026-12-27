@@ -691,7 +691,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       const key = String(targetId);
       votes[key] = (votes[key] ?? 0) + value;
     }
-    return { districtId: tally.districtId, votes };
+    return {
+      districtId: tally.districtId,
+      votes,
+      ...(voteTargets.size === 0 && tally.tacticalTransfers ? { tacticalTransfers: tally.tacticalTransfers } : {}),
+    };
   });
   const districtResult = districtMode && districtConfig && mappedDistrictVotes
     ? allocateDistrictSeats(

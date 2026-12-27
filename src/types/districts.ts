@@ -315,10 +315,24 @@ export interface CountryDistricts {
   groups: DistrictGroup[];
 }
 
+export interface DistrictTacticalTransfers {
+  /** Candidate ID key ranked first in the district's raw projection. */
+  leaderId: string;
+  /** Candidate ID key ranked second in the district's raw projection. */
+  runnerUpId: string;
+  /**
+   * Candidate ID key -> share (0..1) of that candidate's voters whose second
+   * choice between the top two is leaderId; the remainder prefer runnerUpId.
+   */
+  toLeader: Record<string, number>;
+}
+
 export interface DistrictTally {
   districtId: string;
   /** Candidate ID -> raw votes. */
   votes: Record<string, number>;
+  /** Optional voter-second-choice data used by tactical squeeze. */
+  tacticalTransfers?: DistrictTacticalTransfers;
 }
 
 export interface DistrictResult {
