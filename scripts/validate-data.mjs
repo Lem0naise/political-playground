@@ -332,6 +332,33 @@ if (districts?.countries) {
         if (mixed.regionalLists !== undefined && typeof mixed.regionalLists !== 'boolean') {
           errors.push(`districts.json: ${countryName} mixedMember.regionalLists must be a boolean`);
         }
+        if (mixed.overhang !== undefined && !['unseat', 'expand'].includes(mixed.overhang)) {
+          errors.push(`districts.json: ${countryName} mixedMember.overhang must be unseat or expand`);
+        }
+        if (mixed.overhang === 'expand' && mixed.regionalLists !== false) {
+          errors.push(`districts.json: ${countryName} mixedMember.overhang expand requires regionalLists: false`);
+        }
+        if (mixed.voteLabels !== undefined) {
+          if (!mixed.voteLabels || typeof mixed.voteLabels !== 'object' || Array.isArray(mixed.voteLabels)) {
+            errors.push(`districts.json: ${countryName} mixedMember.voteLabels must be an object`);
+          } else {
+            for (const field of ['first', 'second']) {
+              if (typeof mixed.voteLabels[field] !== 'string' || !mixed.voteLabels[field].trim()) {
+                errors.push(`districts.json: ${countryName} mixedMember.voteLabels.${field} must be a non-empty string`);
+              }
+            }
+            for (const key of Object.keys(mixed.voteLabels)) {
+              if (key !== 'first' && key !== 'second') {
+                errors.push(`districts.json: ${countryName} mixedMember.voteLabels has unknown key ${key}`);
+              }
+            }
+          }
+        }
+        for (const key of Object.keys(mixed)) {
+          if (!['totalSeats', 'thresholdPercent', 'thresholdConstituencyWins', 'regionalLists', 'overhang', 'voteLabels'].includes(key)) {
+            errors.push(`districts.json: ${countryName} mixedMember has unknown key ${key}`);
+          }
+        }
       }
     }
     if (config.parallelMixed !== undefined) {

@@ -148,14 +148,17 @@ export interface PresidentialFirstRoundRule {
 }
 
 /**
- * Fixed-size mixed-member proportional rules (for example the Bundestag after
- * the 2023 reform): single-member constituency winners are seated only within
- * their party's proportional second-vote entitlement. Seats are allocated by
- * highest averages among eligible parties, then distributed across the list
- * groups (Länder) before constituency winners are covered in each group.
+ * Mixed-member proportional rules. Germany's post-2023 reform is the
+ * fixed-size variant: constituency winners are seated only within their
+ * party's proportional entitlement and excess winners are not seated.
+ * New Zealand's MMP uses overhang expansion: every electorate winner is seated
+ * and a party with more wins than its entitlement keeps the extra seats,
+ * enlarging the chamber. Seats are allocated by highest averages among
+ * eligible parties, then distributed across the list groups (Länder) before
+ * constituency winners are covered in each group.
  */
 export interface MixedMemberConfig {
-  /** Fixed chamber size, including both constituency and list seats. */
+  /** Nominal chamber size, including both constituency and list seats. */
   totalSeats: number;
   /** National list-vote threshold percentage (inclusive). Defaults to 5. */
   thresholdPercent?: number;
@@ -166,6 +169,16 @@ export interface MixedMemberConfig {
    * constituency winners. Defaults to true when groups cover every district.
    */
   regionalLists?: boolean;
+  /**
+   * How electorate/constituency wins beyond a party's nominal entitlement are
+   * handled: `unseat` (default, Germany) refuses to seat excess winners and
+   * keeps the chamber fixed; `expand` (New Zealand) seats every winner and
+   * adds overhang seats, returning the enlarged total. `expand` requires a
+   * nationwide list (`regionalLists: false`).
+   */
+  overhang?: 'unseat' | 'expand';
+  /** Optional display labels for the two ballots (defaults first/second vote). */
+  voteLabels?: { first: string; second: string };
 }
 
 /**

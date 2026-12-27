@@ -3033,6 +3033,82 @@
         "the United States",
         "the European Union"
       ]
+    },
+    "NEW ZEALAND": {
+      "newspaper": [
+        "The New Zealand Herald",
+        "The Post",
+        "The Press",
+        "Otago Daily Times",
+        "RNZ",
+        "The Spinoff",
+        "NZ Listener",
+        "Stuff"
+      ],
+      "company": [
+        "Fonterra",
+        "Air New Zealand",
+        "Fisher & Paykel Healthcare",
+        "Spark New Zealand",
+        "Meridian Energy",
+        "Kiwibank",
+        "Z Energy",
+        "The Warehouse Group"
+      ],
+      "organisation": [
+        "UN",
+        "WHO",
+        "World Trade Organization",
+        "Commonwealth",
+        "Pacific Islands Forum",
+        "Red Cross",
+        "Greenpeace"
+      ],
+      "region": [
+        "Northland",
+        "Auckland",
+        "Waikato",
+        "Bay of Plenty",
+        "Hawke's Bay",
+        "Taranaki",
+        "Manawatū-Whanganui",
+        "Wellington",
+        "Nelson–West Coast",
+        "Canterbury",
+        "Otago",
+        "Southland",
+        "Māori electorates",
+        "the East Coast",
+        "the West Coast",
+        "the South Island"
+      ],
+      "city": [
+        "Auckland",
+        "Wellington",
+        "Christchurch",
+        "Hamilton",
+        "Tauranga",
+        "Dunedin",
+        "New Plymouth",
+        "Rotorua",
+        "Napier",
+        "Nelson",
+        "Whangārei",
+        "Invercargill",
+        "Palmerston North",
+        "Gisborne",
+        "Queenstown",
+        "Whanganui"
+      ],
+      "foreign_country": [
+        "Australia",
+        "China",
+        "the United States",
+        "the United Kingdom",
+        "Pacific Island countries",
+        "the European Union",
+        "Japan"
+      ]
     }
   }
 }

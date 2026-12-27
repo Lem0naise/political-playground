@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added New Zealand as a playable country with its mixed-member proportional (MMP) House of Representatives: 120 nominal seats = 71 single-member electorates (64 general + 7 Māori at the 2025 Representation Commission boundaries used for the 2026 election) + 49 nationwide list seats, 5% party-vote threshold or one electorate win, Sainte-Laguë allocation and overhang expansion. Seven-party roster (National, Labour, Green, ACT, New Zealand First, Te Pāti Māori, Opportunity Party), six New Zealand voter blocs, event-variable bank, party-name lexicon, curated places, new Māori and Pasifika leader-name pools and country-search aliases.',
+      'Extended `mixed-member-pr` with optional `overhang: "unseat" | "expand"` (default `unseat` preserves Germany’s fixed chamber), `voteLabels` for country-specific ballot wording, and Atlas/reveal/UI handling for a nationwide list: New Zealand’s official 2026 reference fixture reproduces the 130-seat result (66 majority, 71 electorates + 59 list seats, National +6 and Te Pāti Māori +4 overhang) and the reveal plan declares 71 electorates followed by a 59-seat national list wave. Region aggregates show electorate seats only; country-aware electorate/party-vote copy replaces German Wahlkreis/Land wording where configured.',
+      'Bundled New Zealand’s official 2025 electorate boundaries (64 general on the main map and 7 real-shape Māori electorate insets because they overlap all general electorates, plus a Chatham Islands inset), reference data from the official 2026 gazette results with a reproducible builder, and a deterministic verifier wired into `npm run verify`. Local bloc profiles blend 50% official 2026 party votes and 50% official electorate candidate votes; weights are approximate 2026 enrolled voters. Split-ticket voting, named list candidates, and Māori-roll scoping are documented as not modelled.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

@@ -267,11 +267,12 @@ function AtlasTabsContent({
       meta = 'No result';
     } else if (model.mixedMember) {
       const region = unit.region ? ` · ${unit.region}` : '';
+      const firstVote = model.config.mixedMember?.voteLabels?.first ?? 'first vote';
       meta = winner
-        ? `${winner.short} won Wahlkreis · ${leaderShare.toFixed(1)}% first vote${region}`
+        ? `${winner.short} won the ${model.unitWords.district.one} · ${leaderShare.toFixed(1)}% ${firstVote}${region}`
         : firstVoteWinner
-          ? `${firstVoteWinner.short} won first vote · no seat (entitlement exhausted)${region}`
-          : 'No first-vote result';
+          ? `${firstVoteWinner.short} won the ${firstVote} · no seat (entitlement exhausted)${region}`
+          : `No ${firstVote} result`;
     } else if (model.nationalList) {
       // National-list PR: a district is a local vote snapshot,
       // not a separate seat. Say so explicitly.
@@ -586,7 +587,7 @@ function AtlasTabsContent({
                         className="atlas-party-btn"
                         aria-pressed={highlighted}
                         title={model.isFptp || model.mixedMember
-                          ? `Highlight ${party.party}'s ${model.mixedMember || model.isSemiLinked ? 'constituency seats' : 'won seats'} on the map`
+                          ? `Highlight ${party.party}'s ${model.mixedMember ? (model.config.mixedMember?.regionalLists === false ? 'electorate seats' : 'constituency seats') : model.isSemiLinked ? 'constituency seats' : 'won seats'} on the map`
                           : model.nationalList
                             ? `Highlight ${unitWords.many} where ${party.short} led the local vote`
                             : `Highlight ${unitWords.many} where ${party.short} leads the seat allocation`}
@@ -684,7 +685,9 @@ function AtlasTabsContent({
           <InitiallyOpenDetails className="atlas-disclosure atlas-region-allocation" initialOpen>
             <summary>
               {model.mixedMember
-                ? 'Direct and list seats by Land'
+                ? (model.config.mixedMember?.regionalLists === false
+                  ? `${model.unitWords.district.label} and list seats`
+                  : 'Direct and list seats by Land')
                 : model.isCompensatoryPr
                   ? 'Regional and national list seat allocation'
                   : model.nationalList
@@ -700,11 +703,15 @@ function AtlasTabsContent({
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
                 <table className="atlas-res-table atlas-res-table-detail">
-                  <caption className="atlas-sr-only">Direct and list seats by Land</caption>
+                  <caption className="atlas-sr-only">
+                    {model.config.mixedMember?.regionalLists === false
+                      ? `${model.unitWords.district.label} and list seats`
+                      : 'Direct and list seats by Land'}
+                  </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Land</th>
-                      <th scope="col" className="num">Direct</th>
+                      <th scope="col">{model.config.mixedMember?.regionalLists === false ? 'Nationwide' : 'Land'}</th>
+                      <th scope="col" className="num">{model.config.mixedMember?.regionalLists === false ? model.unitWords.district.many.replace(/^./, c => c.toUpperCase()) : 'Direct'}</th>
                       <th scope="col" className="num">List</th>
                       <th scope="col" className="num">Total</th>
                       <th scope="col">Seats by party</th>
@@ -713,6 +720,7 @@ function AtlasTabsContent({
                   <tbody>
                     {model.result.groups.map(group => {
                       const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                      const nationalMixed = model.config.mixedMember?.regionalLists === false;
                       const direct = group.constituencySeats ?? {};
                       const list = group.listSeats ?? {};
                       const directTotal = Object.values(direct).reduce((sum, seats) => sum + seats, 0);
@@ -724,14 +732,15 @@ function AtlasTabsContent({
                         .map(([id, seats]) => {
                           const partyDirect = direct[id] ?? 0;
                           const partyList = list[id] ?? 0;
+                          const directWord = nationalMixed ? 'electorate' : 'direct';
                           const detail = seats === 1
-                            ? partyDirect ? 'direct' : 'list'
-                            : `${partyDirect} direct, ${partyList} list`;
+                            ? partyDirect ? directWord : 'list'
+                            : `${partyDirect} ${directWord}, ${partyList} list`;
                           return `${model.partyMap.get(id)?.short ?? id} ${seats} (${detail})`;
                         });
                       return (
                         <tr key={group.groupId}>
-                          <th scope="row">{definition?.name ?? group.groupId}</th>
+                          <th scope="row">{definition?.name ?? (group.groupId === 'national' ? 'National' : group.groupId)}</th>
                           <td className="num">{directTotal}</td>
                           <td className="num">{listTotal}</td>
                           <td className="num">{total}</td>

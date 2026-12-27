@@ -322,5 +322,87 @@
       "Schembri",
       "Buttigieg"
     ]
+  },
+  "maori": {
+    "firstNames": [
+      "Anahera",
+      "Aperahama",
+      "Aroha",
+      "Hemi",
+      "Hine",
+      "Hohepa",
+      "Huia",
+      "Kahurangi",
+      "Kiri",
+      "Maia",
+      "Manaia",
+      "Mere",
+      "Moana",
+      "Ngahuia",
+      "Oriini",
+      "Rangi",
+      "Rawiri",
+      "Tama",
+      "Tane",
+      "Whetu"
+    ],
+    "lastNames": [
+      "Harawira",
+      "Huria",
+      "Kaa",
+      "Mahuta",
+      "Nepia",
+      "Ngata",
+      "Parata",
+      "Pomare",
+      "Potiki",
+      "Ratana",
+      "Ropata",
+      "Tamihana",
+      "Te Rangi",
+      "Tipene",
+      "Waaka",
+      "Waititi",
+      "Wharekura",
+      "Whatarau"
+    ]
+  },
+  "pasifika": {
+    "firstNames": [
+      "Ana",
+      "Fale",
+      "Lani",
+      "Losi",
+      "Manu",
+      "Mata",
+      "Mele",
+      "Peni",
+      "Ruta",
+      "Sela",
+      "Sina",
+      "Sione",
+      "Tala",
+      "Tevita",
+      "Tomasi",
+      "Vili"
+    ],
+    "lastNames": [
+      "Faleolo",
+      "Fifita",
+      "Fonua",
+      "Havili",
+      "Latu",
+      "Leota",
+      "Mataele",
+      "Mauga",
+      "Sefo",
+      "Taula",
+      "Tauvale",
+      "Tualeva",
+      "Tupou",
+      "Ula",
+      "Vaisea",
+      "Vaka"
+    ]
   }
 }
