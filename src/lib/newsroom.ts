@@ -346,6 +346,8 @@ interface PollingNewsInput {
   blocStats?: BlocStatistics[];
   history: Pick<GameState, 'pollingHistory' | 'pastPollingTerms'>;
   changedParties?: readonly string[];
+  /** Presidential races foreground candidate names over party labels. */
+  presidential?: boolean;
 }
 
 function sustainedPollingChange(result: PollResult, previous: PollingSnapshot[], isHead: boolean) {
@@ -378,7 +380,7 @@ function sustainedPollingChange(result: PollResult, previous: PollingSnapshot[],
 
 /** Report durable moves prominently and use the remaining slots for single-week polling. */
 export function buildPollingCoverage(input: PollingNewsInput) {
-  const { results, incumbentParties, eventVariables, country, leaderTitle, blocStats, week, history } = input;
+  const { results, incumbentParties, eventVariables, country, leaderTitle, blocStats, week, history, presidential = false } = input;
   const leadParty = incumbentParties[0];
   const previous = [
     ...(history.pastPollingTerms ?? []).flatMap(term => term.polls.slice(-POLLING_TREND_WINDOW)),
@@ -394,9 +396,12 @@ export function buildPollingCoverage(input: PollingNewsInput) {
     const { start, change, span, direction } = movement;
     const inGovernment = incumbentParties.includes(party);
     const rising = direction > 0;
-    const headline = !rising && inGovernment ? `What's gone wrong for ${party} in government?`
-      : `${party} ${rising ? 'builds support' : 'loses ground'} over ${span} polls`;
-    const subject = isHead ? `Support for ${possessive(`${leaderTitle} ${name}`)} party` : 'National support';
+    const actor = presidential ? name : party;
+    const headline = !rising && inGovernment ? `What's gone wrong for ${actor} in government?`
+      : `${actor} ${rising ? 'builds support' : 'loses ground'} over ${span} polls`;
+    const subject = presidential
+      ? `${name} (${party})`
+      : isHead ? `Support for ${possessive(`${leaderTitle} ${name}`)} party` : 'National support';
     const from = start.toFixed(1);
     const to = result.percentage.toFixed(1);
     const detail = `${subject} ${rising ? 'rose' : 'fell'} from ${from}% to ${to}% over ${span} polls (${signed(Number(to) - Number(from))} pp).`;
@@ -421,8 +426,12 @@ export function buildPollingCoverage(input: PollingNewsInput) {
     const isGovParty = incumbentParties.includes(party);
     const rising = result.change > 0;
     const direction = rising ? 'rising' : 'falling';
-    const newsTitle = isGovParty || Math.random() < 0.7 ? party : name;
-    const useOppositionPool = !isGovParty && incumbentParties.length > 0 && Math.random() < 0.85;
+    // Presidential coverage leads with the candidate's name, but not always:
+    // party labels still appear often enough to keep the race recognisable.
+    const newsTitle = presidential
+      ? (Math.random() < 0.8 ? name : party)
+      : isGovParty || Math.random() < 0.7 ? party : name;
+    const useOppositionPool = !presidential && !isGovParty && incumbentParties.length > 0 && Math.random() < 0.85;
     const pool = isHead ? HEAD_OF_GOVERNMENT_POLLING_TEMPLATES[direction]
       : isGovParty ? COALITION_PARTNER_POLLING_TEMPLATES[direction]
       : Math.abs(result.change) <= 1 ? (rising ? STEADY_MESSAGES : MIXED_MESSAGES)
@@ -465,18 +474,22 @@ export function buildOvertakeItems(
 
     const templates = presidential ? PRESIDENTIAL_OVERTAKE_TEMPLATES : OVERTAKE_TEMPLATES;
     const template = templates[Math.floor(Math.random() * templates.length)];
+    const actorA = presidential ? partyA.candidate.name : partyA.candidate.party;
+    const actorB = presidential ? partyB.candidate.name : partyB.candidate.party;
     const text = substituteNewsVariables(
       template,
-      { partyA: partyA.candidate.party, partyB: partyB.candidate.party },
+      { partyA: actorA, partyB: actorB },
       eventVariables,
       country
     ).trim();
     if (!text) continue;
 
+    const detailA = presidential ? `${partyA.candidate.name} (${partyA.candidate.party})` : partyA.candidate.party;
+    const detailB = presidential ? `${partyB.candidate.name} (${partyB.candidate.party})` : partyB.candidate.party;
     items.push(newsItem(text, {
       priority: presidential ? (i === 0 ? 'critical' : 'high') : 'medium',
       category: 'polling',
-      detail: `${presidential ? 'Presidential race · ' : ''}${partyA.candidate.party} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)} pp) · ${partyB.candidate.party} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)} pp)`,
+      detail: `${presidential ? 'Presidential race · ' : ''}${detailA} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)} pp) · ${detailB} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)} pp)`,
     }));
   }
   return items;

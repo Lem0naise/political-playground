@@ -7,7 +7,7 @@ import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
-import { APPROVAL_START, MAJORITY_THRESHOLD, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
+import { APPROVAL_START, MAJORITY_THRESHOLD, MAX_FEED_ITEMS, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
 import { mandateScores, mandateShareForCandidate, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
 const MAX_AI_APPROACHES = 4;
@@ -78,7 +78,7 @@ export function startGovernmentFormation(state: GameState): GameState {
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
       governmentVoteShare: mandateShareForCandidate(state.pollResults, winner.candidate.party), lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,
-      politicalNews: [announcement, ...state.politicalNews].slice(0, 12),
+      politicalNews: [announcement, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
     };
   }
   return { ...state, phase: 'coalition', coalitionState: beginMandate(state, 0) };

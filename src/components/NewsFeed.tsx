@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { NewsItem } from '@/types/game';
+import { NewsItem, MAX_FEED_ITEMS } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
 import { mergerOfferNewsId } from '@/lib/playerPartyPolitics';
 import { contrastWithPaperText, relativeLuminance } from '@/lib/resultsAtlas';
@@ -207,7 +207,7 @@ export default function NewsFeed({ onReviewMerger, onShowOnMap }: NewsFeedProps)
   const { state } = useGame();
   const offer = state.playerPartyPolitics?.merger;
   const offerId = offer?.stage === 'offered' ? mergerOfferNewsId(offer) : undefined;
-  const items = state.politicalNews;
+  const items = state.politicalNews.slice(0, MAX_FEED_ITEMS);
   if (items.length === 0) return null;
 
   const [lead, ...wires] = items;

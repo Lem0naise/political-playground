@@ -860,7 +860,7 @@ export const MAX_STORY_ITEMS_PER_WEEK = 2;
 /** Total feed length. */
 export const UNAFFILIATED_ANALYSIS_ID = 'unaffiliated-voters';
 
-export const MAX_FEED_ITEMS = 8;
+export const MAX_FEED_ITEMS = 5;
 
 // ── Event cadence ────────────────────────────────────────────────────────────
 /**
