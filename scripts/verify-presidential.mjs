@@ -40,9 +40,12 @@ import {
   presidentialSystemForCountry,
   presidentialSystemForResult,
   presidentialSystemLabel,
+  presidentialUnitCount,
+  projectElectoralCollegeStates,
   projectPresidentialRegions,
   summarizePresidentialUnits,
   toPresidentialResultRows,
+  usElectoralCollegeSummary,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 import {
   checkForPresidentialWithdrawals,
@@ -58,7 +61,7 @@ import {
   PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR,
   MIN_PRESIDENTIAL_CANDIDATES,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
-import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import { getCountryDistricts, getCountryDistrictsForMode } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 import { buildOvertakeItems, buildWeeklyFeed } from ${JSON.stringify(path.join(root, 'src/lib/newsroom.ts'))};
 import { MAX_FEED_ITEMS } from ${JSON.stringify(path.join(root, 'src/types/game.ts'))};
 
@@ -470,6 +473,44 @@ assert(presidentialMapUnitLabel(districtConfig, 'a') === 'Alpha', 'district labe
 assert(presidentialMapUnitKey(nationConfig.districts[0], districtBreakdown, nationConfig) === undefined,
   'nation-keyed districts should not match a district-keyed breakdown');
 
+
+// USA layers: the new 435-district House geometry must not leak into the
+// 50-state Senate path or the 50-state, 535-EV presidential Electoral College.
+const usaPresidentialConfig = getCountryDistricts('USA');
+const usaHouseConfig = getCountryDistrictsForMode('USA', 'district-pr');
+const usaSenateConfig = getCountryDistrictsForMode('USA', 'district-fptp');
+assert(usaPresidentialConfig && usaPresidentialConfig.districts.length === 50 && usaPresidentialConfig.groups.length === 50,
+  'USA presidential/Senate layer must stay at 50 states');
+assert(usaHouseConfig && usaHouseConfig.districts.length === 435 && usaHouseConfig.groups.length === 435,
+  'USA House mode layer should provide 435 congressional districts');
+assert(usaSenateConfig && usaSenateConfig.districts.length === 50 && usaSenateConfig.groups.length === 50,
+  'USA Senate FPTP layer must stay at 50 states');
+assert(usaHouseConfig.groups.every(group => group.seats === 1), 'every USA House district group must elect one member');
+const usaElectoral = usElectoralCollegeSummary();
+assert(usaElectoral.total === 535 && usaElectoral.majority === 268,
+  'USA presidential Electoral College should remain 535 EVs / 268 majority');
+assert(usaPresidentialConfig.presidentialUnitLabels?.one === 'state' && usaPresidentialConfig.presidentialUnitLabels?.many === 'states',
+  'USA presidential map should keep state wording');
+const usaRows = [
+  { candidate: { id: 1, party: 'Democratic Party', name: 'Democratic leader', colour: '#2563eb', vals: [0, 0, 0, 0, 0, 0, 0], is_player: true }, votes: 4000, percentage: 40 },
+  { candidate: { id: 2, party: 'Republican Party', name: 'Republican leader', colour: '#dc2626', vals: [0, 0, 0, 0, 0, 0, 0], is_player: false }, votes: 3500, percentage: 35 },
+  { candidate: { id: 3, party: 'Green Party', name: 'Green leader', colour: '#16a34a', vals: [0, 0, 0, 0, 0, 0, 0], is_player: false }, votes: 2500, percentage: 25 },
+];
+const usaBlocStats = countries.USA.blocs.map(bloc => ({
+  blocId: bloc.id, blocName: bloc.id, week: 1, weight: bloc.weight, size: 1000,
+  percentages: { 'Democratic Party': 42, 'Republican Party': 36, 'Green Party': 22 },
+  leadingParty: 'Democratic Party', leadingPercentage: 42, turnout: 0.9,
+  expectedVoters: 1000, actualVoters: 900, electorate: 1000,
+}));
+const usaElectoralProjection = projectElectoralCollegeStates('USA', usaBlocStats, usaRows);
+assert(usaElectoralProjection && usaElectoralProjection.totalUnits === 535 && usaElectoralProjection.majorityUnits === 268,
+  'USA Electoral College projection should still total 535 EVs with 268 for a majority');
+assert(Object.keys(usaElectoralProjection.leaders).length === 50, 'USA Electoral College should project all 50 states');
+assert(usaElectoralProjection.electoralVotes.california === 54 && usaElectoralProjection.electoralVotes.texas === 40
+  && usaElectoralProjection.electoralVotes.wyoming === 3,
+  'USA state electoral votes should still follow the 2020 apportionment + two Senate seats');
+assert(presidentialUnitCount(usaPresidentialConfig) === 50, 'USA presidential map units should remain the 50 states');
+
 // Optional first-round win rule (Argentina model): default stays >50%, while
 // a configured rule uses strict outright threshold plus inclusive minimum with
 // a strictly greater lead over the runner-up.
@@ -593,6 +634,7 @@ console.log('  Live race bars: empty start, declared-region shares, weighted con
 console.log('  Candidate highlights: closest/biggest unit, per-candidate best unit, wins and closest win/miss');
 console.log('  Withdrawals: 5% threshold, 10-poll pressure, 15-poll exit, optional endorsement, player protected, 2-candidate guard');
 console.log('  Framework: plurality system mapping/labels and district/nation presidential map units');
+console.log('  USA layers: 435-district House layer isolated from 50-state Senate and 535-EV presidential map');
 console.log('  Optional first-round rule: default >50%; custom >45% or >=40% with >10pt lead boundaries');
 console.log('  Seeded French finalize: campaign helper matches snapshot; runoff regions valid; national vote elects winner');
 console.log('Assertions passed.');

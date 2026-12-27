@@ -10,7 +10,7 @@ import { campaignSummaryLabel } from '@/lib/campaignSummary';
 import { countryCardTags, countryDisplayName } from '@/lib/countryMetadata';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, electionModeLabel, getCountryDistricts, modeSummary } from '@/lib/districts';
+import { availableElectionModes, electionModeLabel, getCountryDistrictsForMode, modeSummary } from '@/lib/districts';
 import {
   presidentialCampaignSummary,
   supportsPresidentialCampaign,
@@ -102,9 +102,9 @@ export default function MainMenu({
   }, [orderedCountries, search]);
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
-  const districts = getCountryDistricts(selectedCountry);
-  const districtUnit = unitWordsForCountry(selectedCountry).district;
   const activeMode = availableModes.includes(electoralMode) ? electoralMode : availableModes[0] ?? 'national-pr';
+  const districts = getCountryDistrictsForMode(selectedCountry, activeMode === 'national-pr' ? undefined : activeMode);
+  const districtUnit = unitWordsForCountry(selectedCountry, activeMode).district;
   const presidentialAvailable = supportsPresidentialCampaign(selectedCountry);
   const presidential = presidentialAvailable && campaignType === 'presidential';
   const latest = campaigns[0];

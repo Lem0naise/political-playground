@@ -278,6 +278,31 @@ export interface LevelingConfig {
   tierLabels?: { first: string; second: string };
 }
 
+export interface DistrictUnitWords {
+  one: string;
+  many: string;
+  label: string;
+}
+
+export interface DistrictUnitWordsConfig {
+  district?: DistrictUnitWords;
+  region?: DistrictUnitWords;
+  nation?: DistrictUnitWords;
+}
+
+/**
+ * Optional alternate geometry/seat layer for one election mode. The top-level
+ * `districts`/`groups` stay the default layer (for example the USA's 50-state
+ * Senate and presidential Electoral College map); a mode layer can swap in a
+ * different geometry (for example 435 congressional districts for the House).
+ */
+export interface ElectionLayer {
+  districts: DistrictDefinition[];
+  groups: DistrictGroup[];
+  unitWords?: DistrictUnitWordsConfig;
+  source?: CountryDistricts['source'];
+}
+
 export interface CountryDistricts {
   mapKind: DistrictMapKind;
   /** Election modes offered for this country. Omitted means all modes. */
@@ -324,6 +349,10 @@ export interface CountryDistricts {
    */
   presidentialFirstRound?: PresidentialFirstRoundRule;
   source?: { source: string; url: string; license: string; note?: string; mapNote?: string };
+  /** Optional district/region/nation word overrides for the base layer. */
+  unitWords?: DistrictUnitWordsConfig;
+  /** Optional per-mode geometry/seat layers; omitted modes use the base layer. */
+  modeLayers?: Partial<Record<ElectionMode, ElectionLayer>>;
   districts: DistrictDefinition[];
   groups: DistrictGroup[];
 }

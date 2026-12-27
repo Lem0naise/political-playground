@@ -55,26 +55,31 @@
     },
     "USA": {
       "modifiers": [
-        "Republican",
         "Democratic",
+        "Republican",
         "Libertarian",
+        "Green",
+        "Working Families",
+        "Forward",
+        "Solidarity",
+        "Constitution",
         "Progressive",
-        "Federalist",
-        "States'",
-        "Citizens'"
+        "Federalist"
       ],
       "nouns": [
         "Party",
         "Alliance",
         "Movement",
         "Union",
-        "Coalition"
+        "Coalition",
+        "League"
       ],
       "themes": [
         "Liberty",
         "Opportunity",
         "Security",
-        "Union"
+        "Justice",
+        "Reform"
       ],
       "legacy": [
         "Bull Moose"

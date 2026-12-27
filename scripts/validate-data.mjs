@@ -15,6 +15,26 @@ function readJson(relativePath) {
   }
 }
 
+function validateUnitWords(where, words) {
+  if (!words || typeof words !== 'object' || Array.isArray(words)) {
+    errors.push(`${where} must be an object`);
+    return;
+  }
+  for (const level of ['district', 'region', 'nation']) {
+    if (words[level] === undefined) continue;
+    const entry = words[level];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      errors.push(`${where}.${level} must be an object`);
+      continue;
+    }
+    for (const field of ['one', 'many', 'label']) {
+      if (typeof entry[field] !== 'string' || !entry[field].trim()) {
+        errors.push(`${where}.${level}.${field} must be a non-empty string`);
+      }
+    }
+  }
+}
+
 function hasInertBlocKeys(blocs) {
   return Array.isArray(blocs) && blocs.some(
     (bloc) => bloc && (Object.hasOwn(bloc, 'turnout') || Object.hasOwn(bloc, 'partyAffinity'))
@@ -656,6 +676,103 @@ if (districts?.countries) {
         if (leveling.onePerDistrict === true && Array.isArray(config.districts)
           && Number.isInteger(leveling.levelingSeats) && leveling.levelingSeats !== config.districts.length) {
           errors.push(`districts.json: ${countryName} leveling.onePerDistrict requires one leveling seat per district`);
+        }
+      }
+    }
+    if (config.unitWords !== undefined) {
+      validateUnitWords(`districts.json: ${countryName} unitWords`, config.unitWords);
+    }
+    if (config.modeLayers !== undefined) {
+      const layers = config.modeLayers;
+      if (!layers || typeof layers !== 'object' || Array.isArray(layers)) {
+        errors.push(`districts.json: ${countryName} modeLayers must be an object`);
+      } else {
+        for (const [mode, layer] of Object.entries(layers)) {
+          if (!ELECTION_MODES.includes(mode)) {
+            errors.push(`districts.json: ${countryName} modeLayers has unknown mode ${mode}`);
+            continue;
+          }
+          if (Array.isArray(config.modes) && config.modes.length && !config.modes.includes(mode)) {
+            errors.push(`districts.json: ${countryName} modeLayers.${mode} is not offered in modes`);
+          }
+          if (!layer || typeof layer !== 'object' || Array.isArray(layer)) {
+            errors.push(`districts.json: ${countryName} modeLayers.${mode} must be an object`);
+            continue;
+          }
+          const layerDistricts = Array.isArray(layer.districts) ? layer.districts : [];
+          const layerGroups = Array.isArray(layer.groups) ? layer.groups : [];
+          if (!layerDistricts.length) errors.push(`districts.json: ${countryName} modeLayers.${mode} needs districts`);
+          if (!layerGroups.length) errors.push(`districts.json: ${countryName} modeLayers.${mode} needs groups`);
+          if (layer.unitWords !== undefined) {
+            validateUnitWords(`districts.json: ${countryName} modeLayers.${mode}.unitWords`, layer.unitWords);
+          }
+          const layerIds = new Set();
+          const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
+          for (const district of layerDistricts) {
+            if (!district || typeof district.id !== 'string' || !/^[a-z0-9-]+$/.test(district.id)
+              || layerIds.has(district.id)) {
+              errors.push(`districts.json: invalid or duplicate district id in ${countryName} modeLayers.${mode}`);
+              continue;
+            }
+            layerIds.add(district.id);
+            if (typeof district.name !== 'string' || !district.name.trim()) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has no name`);
+            }
+            if (typeof district.weight !== 'number' || !Number.isFinite(district.weight) || district.weight <= 0) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid weight`);
+            }
+            if (typeof district.path !== 'string' || !district.path.startsWith('M')) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid path`);
+            }
+            if (!Array.isArray(district.label) || district.label.length !== 2) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid label`);
+            }
+            for (const field of ['nation', 'region', 'kind']) {
+              if (district[field] !== undefined && (typeof district[field] !== 'string' || !district[field].trim())) {
+                errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid ${field}`);
+              }
+            }
+            const blocs = district.blocs ?? {};
+            const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
+            if (Object.keys(blocs).length === 0 || Math.abs(blocSum - 1) > 0.01) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} bloc shares must sum to 1`);
+            }
+            for (const blocId of Object.keys(blocs)) {
+              if (!knownBlocs.has(blocId)) {
+                errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} uses unknown bloc ${blocId}`);
+              }
+            }
+          }
+          const layerGroupIds = new Set();
+          const covered = new Set();
+          for (const group of layerGroups) {
+            if (!group || typeof group.id !== 'string' || layerGroupIds.has(group.id)
+              || typeof group.name !== 'string' || !group.name.trim()
+              || !Number.isInteger(group.seats) || group.seats < 1
+              || (group.allocation !== undefined && !ALLOCATION_METHODS.includes(group.allocation))) {
+              errors.push(`districts.json: invalid group in ${countryName} modeLayers.${mode}`);
+              continue;
+            }
+            layerGroupIds.add(group.id);
+            if (!Array.isArray(group.districtIds) || !group.districtIds.length) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} has no districts`);
+              continue;
+            }
+            for (const districtId of group.districtIds) {
+              if (!layerIds.has(districtId)) {
+                errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} references unknown district ${districtId}`);
+              }
+              if (covered.has(districtId)) {
+                errors.push(`districts.json: ${countryName} modeLayers.${mode} district ${districtId} belongs to multiple groups`);
+              }
+              covered.add(districtId);
+            }
+          }
+          for (const districtId of layerIds) {
+            if (!covered.has(districtId)) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode} district ${districtId} is not in a seat group`);
+            }
+          }
         }
       }
     }

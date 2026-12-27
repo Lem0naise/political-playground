@@ -1,7 +1,7 @@
 import type { Candidate, GameState, PollResult, PreviousElection } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import type { CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup } from '@/types/districts';
-import { districtAllowsParty, districtSeatsAtStake, getCountryDistricts, isNationalListMode } from '@/lib/districts';
+import { districtAllowsParty, districtSeatsAtStake, getCountryDistrictsForMode, isNationalListMode } from '@/lib/districts';
 import { comparePollResults, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
 export type AtlasDetailLevel = 'district' | 'region' | 'nation';
@@ -378,8 +378,8 @@ const DEFAULT_UNIT_WORDS: Record<AtlasDetailLevel, AtlasUnitWords> = {
 };
 
 /** Country-specific place words (e.g. kieskringen, states, constituencies). */
-export function unitWordsForCountry(country: string): Record<AtlasDetailLevel, AtlasUnitWords> {
-  const overrides = ATLAS_UNIT_LABELS[country] ?? {};
+export function unitWordsForCountry(country: string, mode?: import('@/types/districts').ElectionMode): Record<AtlasDetailLevel, AtlasUnitWords> {
+  const overrides = getCountryDistrictsForMode(country, mode)?.unitWords ?? ATLAS_UNIT_LABELS[country] ?? {};
   return {
     district: overrides.district ?? DEFAULT_UNIT_WORDS.district,
     region: overrides.region ?? DEFAULT_UNIT_WORDS.region,
@@ -851,9 +851,10 @@ function buildAggregateUnit(
 }
 
 export function buildAtlasModel(state: GameState): AtlasModel | null {
-  const config = getCountryDistricts(state.country);
   const result = state.districtResults;
-  if (!config || !result) return null;
+  if (!result) return null;
+  const config = getCountryDistrictsForMode(state.country, result.mode);
+  if (!config) return null;
 
   const isParallelMixed = result.mode === 'parallel-mixed';
   const prRegionNoun = state.country === 'MEXICO' ? 'PR circumscription' : 'PR block';
@@ -947,7 +948,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
   const nationMap = new Map(nations.map(n => [n.id, n]));
 
-  const unitOverrides = ATLAS_UNIT_LABELS[state.country] ?? {};
+  const unitOverrides = config.unitWords ?? ATLAS_UNIT_LABELS[state.country] ?? {};
   const unitWords: Record<AtlasDetailLevel, AtlasUnitWords> = {
     district: unitOverrides.district ?? DEFAULT_UNIT_WORDS.district,
     region: unitOverrides.region ?? DEFAULT_UNIT_WORDS.region,

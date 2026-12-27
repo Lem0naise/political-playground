@@ -89,7 +89,7 @@ import { successorCabinet, successorGovernment, successorLocalAffiliations } fro
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { allocateDistrictSeats, comparePollResults } from '@/lib/electoralSystems';
-import { getCountryDistricts, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 
 export { substituteNewsVariables };
 
@@ -393,8 +393,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
-  const districtConfig = getCountryDistricts(state.country);
   const mode = state.electoralSystem?.mode;
+  const districtConfig = getCountryDistrictsForMode(state.country, mode);
   const districtMode = isDistrictMode(mode);
   const incumbentPartiesByDistrict = state.previousElection?.districtHolders
     ?? state.sittingParliament?.districtHolders;
@@ -406,7 +406,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const usesDistricts = !!districtConfig && !presidentialCampaign && (districtMode
     || candidates.some(candidate => hasApplicableScope(candidate, state.country, state.campaignType)));
   if (usesDistricts && districtConfig) {
-    ensureVoterDistricts(state.country, countryDataAfterTrend);
+    ensureVoterDistricts(state.country, countryDataAfterTrend, districtConfig);
   }
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
   const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals, districtVotes } = conductPoll(
