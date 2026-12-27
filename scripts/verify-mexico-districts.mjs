@@ -12,6 +12,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const districtsFile = path.join(root, 'src/data/districts.json');
 const referenceFile = path.join(root, 'scripts/data/mexico-districts-2023.json');
 const countriesFile = path.join(root, 'public/data/countries.json');
+const partiesFile = path.join(root, 'public/data/parties.json');
+const placesFile = path.join(root, 'src/data/places.json');
+const eventVariablesFile = path.join(root, 'public/data/event_variables.json');
+const leaderNamesFile = path.join(root, 'src/data/leaderNames.json');
 const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 
 function fail(message) {
@@ -19,9 +23,14 @@ function fail(message) {
   process.exit(1);
 }
 
-for (const file of [districtsFile, referenceFile, countriesFile]) {
+for (const file of [
+  districtsFile, referenceFile, countriesFile, partiesFile, placesFile,
+  eventVariablesFile, leaderNamesFile,
+]) {
   if (!fs.existsSync(file)) fail(`${path.relative(root, file)} is missing`);
 }
+
+
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
@@ -68,6 +77,10 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 import reference from ${JSON.stringify(referenceFile)};
 import countriesData from ${JSON.stringify(countriesFile)};
+import partiesData from ${JSON.stringify(partiesFile)};
+import placesData from ${JSON.stringify(placesFile)};
+import eventVariablesData from ${JSON.stringify(eventVariablesFile)};
+import leaderNamesData from ${JSON.stringify(leaderNamesFile)};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -159,6 +172,79 @@ const referenceById = new Map(reference.districts.map(d => [d.id, d]));
 const countryBlocIds = (countriesData.MEXICO.blocs ?? []).map(b => b.id);
 assert(countryBlocIds.length === 5 && BLOC_IDS.every(id => countryBlocIds.includes(id)),
   'MEXICO country blocs must be the five expected IDs: ' + countryBlocIds.join(', '));
+
+// ---- Country data depth: officeholder, eight-party roster, names, places ----
+assert(countriesData.MEXICO.headOfGovernmentTitle === 'President',
+  'Mexico headOfGovernmentTitle should remain President');
+assert(countriesData.MEXICO.hos === 'Claudia Sheinbaum Pardo',
+  'Mexico head of state/government should be Claudia Sheinbaum Pardo as of 27 Dec 2026, got '
+    + countriesData.MEXICO.hos);
+const nameWeights = countriesData.MEXICO.leaderNameWeights ?? {};
+const nameWeightEntries = Object.entries(nameWeights);
+assert(nameWeightEntries.length >= 2, 'Mexico leaderNameWeights should use more than one pool');
+assert(nameWeightEntries.every(([pool, weight]) => Object.hasOwn(leaderNamesData, pool)
+  && typeof weight === 'number' && Number.isFinite(weight) && weight > 0),
+  'Mexico leaderNameWeights must reference positive existing leader-name pools');
+assert(Math.abs(nameWeightEntries.reduce((sum, [, weight]) => sum + weight, 0) - 1) < 1e-9,
+  'Mexico leaderNameWeights should sum to 1');
+assert((nameWeights.hispanic ?? 0) > 0.5,
+  'Mexico leaderNameWeights should remain majority hispanic');
+
+const mexicoParties = partiesData.MEXICO;
+const expectedMexicoParties = {
+  MORENA: 'Ariadna Montiel Reyes',
+  PAN: 'Jorge Romero Herrera',
+  PRI: 'Alejandro Moreno Cárdenas',
+  PVEM: 'Karen Castrejón Trujillo',
+  PT: 'Alberto Anaya Gutiérrez',
+  "Citizens' Movement": 'Jorge Álvarez Máynez',
+  SOMOS: 'Guadalupe Acosta Naranjo',
+  PAZ: 'Hugo Eric Flores Cervantes',
+};
+assert(Array.isArray(mexicoParties) && mexicoParties.length === 8,
+  'Mexico roster should contain the eight INE-registered national parties, found '
+    + (Array.isArray(mexicoParties) ? mexicoParties.length : typeof mexicoParties));
+assert(mexicoParties.every(entry => entry && expectedMexicoParties[entry.party] === entry.name),
+  'Mexico party leaders should match the 27 Dec 2026 INE/party rosters');
+assert(Object.keys(expectedMexicoParties).every(party => mexicoParties.some(entry => entry.party === party)),
+  'Mexico roster is missing one of the eight registered national parties');
+assert(!mexicoParties.some(entry => /Broad Front/i.test(entry.party)),
+  'Mexico roster must not use the 2024 Broad Front coalition as a party');
+assert(!mexicoParties.some(entry => entry.party === 'PRD'),
+  'PRD lost its national registration in 2024 and must not be on the federal roster');
+assert(new Set(mexicoParties.map(entry => entry.party)).size === mexicoParties.length,
+  'Mexico party names must be unique');
+assert(new Set(mexicoParties.map(entry => entry.colour.toLowerCase())).size === mexicoParties.length,
+  'Mexico party colours must be unique');
+assert(mexicoParties.every(entry => entry.id >= 0 && entry.id < 8),
+  'Mexico party ids must be 0-7');
+assert(mexicoParties.every(entry => ['prog_cons', 'nat_glob', 'env_eco', 'soc_cap', 'pac_mil', 'auth_ana', 'rel_sec']
+  .every(axis => typeof entry[axis] === 'number' && entry[axis] >= -100 && entry[axis] <= 100)),
+  'Mexico party platforms must supply all seven numeric axes within -100..100');
+
+const mexicoPlaces = placesData.MEXICO;
+const mexicoRegions = eventVariablesData.countrySpecific?.MEXICO?.region ?? [];
+const mexicoCities = eventVariablesData.countrySpecific?.MEXICO?.city ?? [];
+assert(Array.isArray(mexicoPlaces) && mexicoPlaces.length >= 5 && mexicoPlaces.length <= 7,
+  'Mexico should have 5-7 curated places, found ' + (Array.isArray(mexicoPlaces) ? mexicoPlaces.length : typeof mexicoPlaces));
+assert(new Set(mexicoPlaces.map(place => place.id)).size === mexicoPlaces.length
+  && new Set(mexicoPlaces.map(place => place.city)).size === mexicoPlaces.length,
+  'Mexico places need unique ids and cities');
+assert(mexicoPlaces.every(place => typeof place.region === 'string' && place.region.trim()
+  && mexicoRegions.includes(place.region)),
+  'every Mexico place needs a region from the Mexico event-variable region bank');
+assert(mexicoPlaces.every(place => mexicoCities.includes(place.city)),
+  'every Mexico place city must exist in the Mexico city bank');
+assert(mexicoPlaces.every(place => Array.isArray(place.tags) && place.tags.length > 0),
+  'every Mexico place needs at least one place tag');
+assert(mexicoPlaces.every(place => Array.isArray(place.blocs) && place.blocs.length > 0
+  && place.blocs.every(id => countryBlocIds.includes(id))),
+  'every Mexico place needs valid bloc links');
+const veracruzPlace = mexicoPlaces.find(place => place.id === 'veracruz');
+assert(veracruzPlace?.region === 'the Gulf Coast' && mexicoRegions.includes('the Gulf Coast'),
+  'Veracruz should have the Gulf Coast region in both places and event variables');
+assert(new Set(mexicoPlaces.flatMap(place => place.blocs)).size === BLOC_IDS.length,
+  'Mexico curated places should cover all five country blocs');
 const districtIds = new Set();
 const stateCounts = Object.fromEntries(Object.keys(STATE_COUNTS).map(name => [name, 0]));
 const circCounts = Object.fromEntries(Object.keys(CIRCUMSCRIPTIONS).map(name => [name, 0]));
@@ -636,12 +722,12 @@ assert(presStateKeys.length === 32 && Object.keys(STATE_COUNTS).every(state => p
 const presWeightSum = presStateKeys.reduce((sum, state) => sum + presWeights[state], 0);
 assert(Math.abs(presWeightSum - 1) < 1e-9, 'Mexico presidential weights should sum to 1, got ' + presWeightSum);
 
-const presParties = ['MORENA', 'Broad Front for Mexico', "Citizens' Movement", 'Labor Front'];
+const presParties = ['MORENA', 'PAN', 'PRI', "Citizens' Movement"];
 const presRows = [
   { candidateId: 1, party: presParties[0], leader: 'Ana Ruiz', colour: '#9e5353', isPlayer: true, votes: 4600000, percentage: 36 },
   { candidateId: 2, party: presParties[1], leader: 'Luis Vega', colour: '#2563eb', isPlayer: false, votes: 4350000, percentage: 34 },
-  { candidateId: 3, party: presParties[2], leader: 'Marta Sol', colour: '#ea580c', isPlayer: false, votes: 2550000, percentage: 20 },
-  { candidateId: 4, party: presParties[3], leader: 'Jorge Nava', colour: '#16a34a', isPlayer: false, votes: 1300000, percentage: 10 },
+  { candidateId: 3, party: presParties[2], leader: 'Marta Sol', colour: '#0d9488', isPlayer: false, votes: 2550000, percentage: 20 },
+  { candidateId: 4, party: presParties[3], leader: 'Jorge Nava', colour: '#ea580c', isPlayer: false, votes: 1300000, percentage: 10 },
 ];
 const presPollResults = presRows.map(row => ({
   candidate: {
@@ -796,9 +882,9 @@ assert(presReveal.startsWith('presidential|MEXICO|') && presReveal.includes('|fi
 
 const presCandidates = [
   candidate(1, 'MORENA', { name: 'Ana Ruiz', colour: '#9e5353', is_player: true }),
-  candidate(2, 'Broad Front for Mexico', { name: 'Luis Vega', colour: '#2563eb' }),
-  candidate(3, "Citizens' Movement", { name: 'Marta Sol', colour: '#ea580c' }),
-  candidate(4, 'Labor Front', { name: 'Jorge Nava', colour: '#16a34a' }),
+  candidate(2, 'PAN', { name: 'Luis Vega', colour: '#2563eb' }),
+  candidate(3, 'PRI', { name: 'Marta Sol', colour: '#0d9488' }),
+  candidate(4, "Citizens' Movement", { name: 'Jorge Nava', colour: '#ea580c' }),
 ];
 const presRawSave = {
   country: 'MEXICO',
@@ -846,7 +932,8 @@ console.log('  Official 2024 national fixture: threshold excludes PRD; 8-pt cap 
 console.log('  Full-chamber fixtures: 300-seat cap, 8-pt cap with nonzero PR, below-3% party, zero votes; small geographic fixture 2-1-2 + 1-2-0');
 console.log('  Saved 500-seat round-trip, rejection of 465/missing/tampered groups, 5 circumscription regions, 32 states, 305-step reveal passed.');
 console.log('  Presidential: plurality system, 32-state routing/projection, 32-step reveal, <50% winner elected without runoff, save round-trip');
-console.log('Assertions passed: current-law 500-seat mixed Chamber, INE geometry upright, blocs, national PR caps/threshold, save/Atlas plumbing, Mexico presidential plurality.');
+console.log('  Data depth: Claudia Sheinbaum Pardo, 8-party INE roster/leaders, multi-pool leader names, 7 places with regions/blocs.');
+console.log('Assertions passed: current-law 500-seat mixed Chamber, INE geometry upright, blocs, national PR caps/threshold, save/Atlas plumbing, Mexico presidential plurality, current country data.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mexico-districts-'));

@@ -119,10 +119,13 @@
     {"id": "punta-arenas", "city": "Punta Arenas", "region": "Chilean Patagonia", "tags": ["port"]}
   ],
   "MEXICO": [
-    {"id": "merida", "city": "Mérida", "region": "the Yucatan Peninsula", "tags": ["housing"]},
-    {"id": "tijuana", "city": "Tijuana", "region": "Baja California", "tags": ["border", "industry"], "blocs": ["informal_working_poor"]},
-    {"id": "ciudad-juarez", "city": "Ciudad Juárez", "region": "the borderlands", "tags": ["border", "industry"]},
-    {"id": "veracruz", "city": "Veracruz", "region": "the Gulf Coast", "tags": ["port", "industry"]}
+    {"id": "merida", "city": "Mérida", "region": "the Yucatan Peninsula", "tags": ["housing"], "blocs": ["catholic_conservatives"]},
+    {"id": "tijuana", "city": "Tijuana", "region": "Baja California", "tags": ["border", "industry"], "blocs": ["informal_working_poor", "urban_progressives"]},
+    {"id": "ciudad-juarez", "city": "Ciudad Juárez", "region": "the borderlands", "tags": ["border", "industry"], "blocs": ["informal_working_poor", "institutional_pragmatists"]},
+    {"id": "veracruz", "city": "Veracruz", "region": "the Gulf Coast", "tags": ["port", "industry"], "blocs": ["informal_working_poor", "morena_populists"]},
+    {"id": "mexico-city", "city": "Mexico City", "region": "the Central Plateau", "tags": ["housing", "industry"], "blocs": ["urban_progressives", "morena_populists"]},
+    {"id": "monterrey", "city": "Monterrey", "region": "the Sierra Madre", "tags": ["industry", "housing"], "blocs": ["institutional_pragmatists", "catholic_conservatives"]},
+    {"id": "queretaro", "city": "Querétaro", "region": "the Central Plateau", "tags": ["industry", "housing"], "blocs": ["institutional_pragmatists", "catholic_conservatives"]}
   ],
   "BELGIUM": [
     {"id": "brussels", "city": "Brussels", "region": "the Brussels-Capital Region", "tags": ["housing"], "blocs": ["urban_eco_progressives"]},
