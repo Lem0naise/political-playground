@@ -516,17 +516,8 @@ export function AggregateDetailBody({
   unit: AtlasAggregateUnit;
   tense?: AtlasDetailTense;
 }) {
-  const { partyMap, unitWords, mixedMember } = model;
+  const { partyMap, mixedMember } = model;
   const isProjected = tense === 'projected';
-  const leader = unit.seatLeaderId ? partyMap.get(unit.seatLeaderId) : undefined;
-  const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
-  const memberWord = unit.members.length === 1 ? unitWords.district.one : unitWords.district.many;
-  const sub = [
-    `${unit.members.length} ${memberWord}`,
-    unit.level === 'region' && unit.nations.length === 1 ? unit.nations[0] : '',
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   const seatsSorted = Object.entries(unit.seats)
     .filter(([, count]) => count > 0)
@@ -537,52 +528,8 @@ export function AggregateDetailBody({
     .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
     .slice(0, 6);
 
-  const leaderSeats = leader ? unit.seats[leader.key] ?? 0 : 0;
-
   return (
     <>
-      <p className="atlas-dc-sub">{sub}</p>
-      {unit.hasResult && (
-        <p className="atlas-dc-note">
-          {formatVotes(unit.totalVotes, model.scale)} votes added across {unit.members.length} {memberWord}
-          {unit.rawTotalVotes > 0 && Math.abs(unit.rawTotalVotes - unit.totalVotes) > 0.5
-            ? ` · ${formatVotes(unit.rawTotalVotes, model.scale)} first-choice votes before tactical squeeze`
-            : ''}
-        </p>
-      )}
-
-      {leader ? (
-        <p className="atlas-dc-result">
-          <i className="atlas-dc-dot" style={{ backgroundColor: leader.colour }} aria-hidden="true" />
-          {isProjected
-            ? `${leader.party} currently leads in seats here.`
-            : `${leader.party} wins the most seats here.`}
-          {leader.isPlayer && (
-            <>
-              {' '}
-              <span className="atlas-you">Your party</span>
-            </>
-          )}
-        </p>
-      ) : (
-        <p className="atlas-dc-result">No result recorded.</p>
-      )}
-
-      <div className="atlas-dc-stats three">
-        <div className="atlas-dc-stat">
-          <b>{unit.totalSeats}</b>
-          <span>{unit.totalSeats === 1 ? 'seat' : 'seats'}</span>
-        </div>
-        <div className="atlas-dc-stat">
-          <b>+{leadStatText(unit.lead)}</b>
-          <span>{runnerUp ? `vote lead vs ${runnerUp.short}` : 'vote lead'}</span>
-        </div>
-        <div className="atlas-dc-stat">
-          <b>{leaderSeats}</b>
-          <span>{leader ? `${leader.short} seats` : 'top seats'}</span>
-        </div>
-      </div>
-
       {model.isSemiLinked && model.config.semiLinked && (
         <p className="atlas-dc-note">
           {unit.level === 'region'
