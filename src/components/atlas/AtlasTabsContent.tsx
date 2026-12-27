@@ -13,8 +13,10 @@ import {
   winnerModeNoun,
   type AtlasColorMode,
   type AtlasDetailLevel,
+  type AtlasDistrictUnit,
   type AtlasModel,
   type AtlasTab,
+  type AtlasUnit,
 } from '@/lib/resultsAtlas';
 import CabinetView from '@/components/CabinetView';
 import ParliamentChart from '@/components/ParliamentChart';
@@ -44,6 +46,78 @@ interface AtlasTabsContentProps {
 }
 
 const pp = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
+
+type SeatSort = 'az' | 'changed' | 'player' | 'lead' | 'population';
+type ChangedSeatSort = Exclude<SeatSort, 'changed'>;
+
+const SEAT_SORT_LABELS: Record<SeatSort, string> = {
+  az: 'A–Z',
+  changed: 'Changed hands first',
+  player: 'Your party vote share',
+  lead: 'Winning party lead',
+  population: 'Population',
+};
+
+function districtHolder(model: AtlasModel, unit: AtlasDistrictUnit): string | undefined {
+  return model.previousElection?.districtHolders?.[unit.id];
+}
+
+function seatChangedHands(model: AtlasModel, unit: AtlasDistrictUnit): boolean {
+  if (!unit.hasResult || (unit.method !== 'fptp' && unit.method !== 'block')) return false;
+  const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+  const holder = districtHolder(model, unit);
+  return !!winner && holder !== undefined && holder !== winner.party;
+}
+
+function districtPlayerShare(model: AtlasModel, unit: AtlasDistrictUnit): number {
+  const key = model.playerParty?.key;
+  return key ? unit.shares[key] ?? 0 : 0;
+}
+
+function compareDistrictSeats(
+  model: AtlasModel,
+  a: AtlasDistrictUnit,
+  b: AtlasDistrictUnit,
+  sort: SeatSort,
+): number {
+  if (sort === 'changed') {
+    const changedA = seatChangedHands(model, a) ? 1 : 0;
+    const changedB = seatChangedHands(model, b) ? 1 : 0;
+    if (changedA !== changedB) return changedB - changedA;
+  } else if (sort === 'player') {
+    const diff = districtPlayerShare(model, b) - districtPlayerShare(model, a);
+    if (Math.abs(diff) > 1e-9) return diff;
+  } else if (sort === 'lead') {
+    const diff = b.lead - a.lead;
+    if (Math.abs(diff) > 1e-9) return diff;
+  } else if (sort === 'population') {
+    const diff = b.weight - a.weight;
+    if (diff !== 0) return diff;
+  }
+  return a.name.localeCompare(b.name);
+}
+
+function matchesPlaceQuery(
+  unit: AtlasUnit,
+  q: string,
+  model: AtlasModel,
+): boolean {
+  if (!q) return true;
+  if (normalizeText(unit.name).includes(q)) return true;
+  if (unit.level !== 'district') return false;
+  if (unit.region && normalizeText(unit.region).includes(q)) return true;
+  if (unit.nation && normalizeText(unit.nation).includes(q)) return true;
+  if (unit.kind && normalizeText(unit.kind).includes(q)) return true;
+  if (unit.winnerIds.some(id => {
+    const party = model.partyMap.get(id);
+    return !!party && normalizeText(party.party).includes(q);
+  })) return true;
+  const w = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+  if (w && normalizeText(w.party).includes(q)) return true;
+  const holder = districtHolder(model, unit);
+  if (holder && normalizeText(holder).includes(q)) return true;
+  return false;
+}
 
 /** A details element with an initial open state that still lets the user toggle it. */
 function InitiallyOpenDetails({
@@ -87,6 +161,8 @@ function AtlasTabsContent({
   onOpenGraph,
 }: AtlasTabsContentProps) {
   const [placesQuery, setPlacesQuery] = useState('');
+  const [placesSort, setPlacesSort] = useState<SeatSort>('az');
+  const [changedSort, setChangedSort] = useState<ChangedSeatSort>('az');
   const [blocView, setBlocView] = useState<'bloc' | 'party'>('bloc');
   const [standingsSort, setStandingsSort] = useState<'seats' | 'vote' | 'swing'>('seats');
 
@@ -131,23 +207,28 @@ function AtlasTabsContent({
 
   const filteredPlaces = useMemo(() => {
     const q = normalizeText(placesQuery);
-    if (!q) return placesAll;
-    return placesAll.filter(u => {
-      if (normalizeText(u.name).includes(q)) return true;
-      if (u.level === 'district') {
-        if (u.region && normalizeText(u.region).includes(q)) return true;
-        if (u.nation && normalizeText(u.nation).includes(q)) return true;
-        if (u.kind && normalizeText(u.kind).includes(q)) return true;
-        if (u.winnerIds.some(id => {
-          const party = model.partyMap.get(id);
-          return !!party && normalizeText(party.party).includes(q);
-        })) return true;
-        const w = u.winnerId ? model.partyMap.get(u.winnerId) : undefined;
-        if (w && normalizeText(w.party).includes(q)) return true;
-      }
-      return false;
-    });
-  }, [placesAll, placesQuery, model.partyMap]);
+    const matches = q ? placesAll.filter(unit => matchesPlaceQuery(unit, q, model)) : [...placesAll];
+    if (detail === 'district') {
+      matches.sort((a, b) =>
+        a.level === 'district' && b.level === 'district'
+          ? compareDistrictSeats(model, a, b, placesSort)
+          : a.name.localeCompare(b.name));
+    }
+    return matches;
+  }, [placesAll, placesQuery, model, detail, placesSort]);
+
+  const changedHandsAll = useMemo(() => {
+    if (detail !== 'district') return [];
+    return model.districts.filter(unit => seatChangedHands(model, unit));
+  }, [model, detail]);
+
+  const filteredChangedHands = useMemo(() => {
+    if (detail !== 'district' || !changedHandsAll.length) return [];
+    const q = normalizeText(placesQuery);
+    const matches = q ? changedHandsAll.filter(unit => matchesPlaceQuery(unit, q, model)) : [...changedHandsAll];
+    matches.sort((a, b) => compareDistrictSeats(model, a, b, changedSort));
+    return matches;
+  }, [changedHandsAll, changedSort, detail, placesQuery, model]);
 
   const unitWords = model.unitWords[detail];
   const semiLinked = model.isSemiLinked ? model.config.semiLinked : undefined;
@@ -174,6 +255,81 @@ function AtlasTabsContent({
     }
     return list;
   }, [model.parties, standingsSort]);
+
+  const renderDistrictPlace = (unit: AtlasDistrictUnit, changedHands = false) => {
+    const isSelected = selectedId === unit.id;
+    const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
+    const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
+    const localLeader = unit.leaderId ? model.partyMap.get(unit.leaderId) : undefined;
+    const leaderShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
+    let meta: string;
+    if (!unit.hasResult) {
+      meta = 'No result';
+    } else if (model.mixedMember) {
+      const region = unit.region ? ` · ${unit.region}` : '';
+      meta = winner
+        ? `${winner.short} won Wahlkreis · ${leaderShare.toFixed(1)}% first vote${region}`
+        : firstVoteWinner
+          ? `${firstVoteWinner.short} won first vote · no seat (entitlement exhausted)${region}`
+          : 'No first-vote result';
+    } else if (model.nationalList) {
+      // National-list PR: a district is a local vote snapshot,
+      // not a separate seat. Say so explicitly.
+      meta = `${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}% local vote · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
+    } else if (unit.method === 'sntv') {
+      const elected = unit.winnerIds
+        .map(id => model.partyMap.get(id)?.short)
+        .filter((name): name is string => !!name);
+      meta = `${elected.length} elected (1 seat each): ${elected.join(', ') || '—'} · top vote ${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}%`;
+    } else if (!model.isFptp) {
+      // District-PR: the polygon sits in a multi-member group.
+      // Name the local vote leader and the group's seat leader
+      // separately so a party's vote share is never attributed to
+      // the wrong party.
+      const seatLeader = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
+      const sameArea = !unit.groupName || unit.groupName === unit.name;
+      const localClause = localLeader
+        ? `${localLeader.short} ${leaderShare.toFixed(1)}% local vote`
+        : '';
+      const seatClause = winner
+        ? `${winner.short} ${seatLeader} ${seatLeader === 1 ? 'seat' : 'seats'}${sameArea ? '' : ` in ${unit.groupName}`}`
+        : '';
+      meta = [seatClause, localClause].filter(Boolean).join(' · ');
+    } else {
+      const seatClause = model.isBlockVote && winner && unit.winnerSeats > 0
+        ? `${winner.short} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'} · `
+        : `${winner?.short ?? '—'} `;
+      const placeMeta = [unit.kind, unit.region].filter(Boolean).join(' · ');
+      meta = `${seatClause}${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${placeMeta ? ` · ${placeMeta}` : ''}`;
+    }
+    if (changedHands) {
+      const holder = districtHolder(model, unit);
+      if (holder) meta = `${holder} → ${meta}`;
+    }
+    const extras: string[] = [];
+    if (model.playerParty && (changedHands || placesSort === 'player')) {
+      extras.push(`You ${districtPlayerShare(model, unit).toFixed(1)}%`);
+    }
+    if (changedHands || placesSort === 'population') {
+      extras.push(`${formatVotes(unit.weight, 1)} pop.`);
+    }
+    if (extras.length) meta = `${meta} · ${extras.join(' · ')}`;
+    return (
+      <button
+        key={unit.id}
+        type="button"
+        className={`atlas-place${isSelected ? ' is-selected' : ''}${changedHands ? ' is-changed-hands' : ''}`}
+        aria-pressed={isSelected}
+        onClick={() => onSelectUnit(unit.id, { detail: 'district', zoom: true, focusCard: true })}
+      >
+        <span className="atlas-place-dot" style={{ backgroundColor: winner?.colour ?? firstVoteWinner?.colour ?? '#64748b' }} aria-hidden="true" />
+        <span className="atlas-place-text">
+          <span className="atlas-place-name">{unit.name}</span>
+          <span className="atlas-place-meta">{meta}</span>
+        </span>
+      </button>
+    );
+  };
 
   return (
     <>
@@ -933,7 +1089,7 @@ function AtlasTabsContent({
         )}
       </section>
 
-      {/* ---------- PLACES TAB ---------- */}
+      {/* ---------- SEATS TAB ---------- */}
       <section
         className="atlas-panel"
         id="atlas-panel-places"
@@ -946,21 +1102,71 @@ function AtlasTabsContent({
           <span className="count">{placesAll.length}</span>
         </h2>
 
-        <div className="atlas-places-filter">
-          <input
-            type="text"
-            value={placesQuery}
-            onChange={event => setPlacesQuery(event.target.value)}
-            placeholder={`Filter ${unitWords.many}`}
-            aria-label={`Filter ${unitWords.many}`}
-          />
+        <div className="atlas-places-controls">
+          <div className="atlas-places-filter">
+            <input
+              type="text"
+              value={placesQuery}
+              onChange={event => setPlacesQuery(event.target.value)}
+              placeholder={`Filter ${unitWords.many}`}
+              aria-label={`Filter ${unitWords.many}`}
+            />
+          </div>
+          {detail === 'district' && (
+            <label className="atlas-sort atlas-places-sort">
+              <span>Sort</span>
+              <select
+                value={placesSort}
+                aria-label={`Sort ${unitWords.many}`}
+                onChange={event => setPlacesSort(event.target.value as SeatSort)}
+              >
+                <option value="az">A–Z</option>
+                <option value="changed">Changed hands first</option>
+                <option value="player">Your party vote share</option>
+                <option value="lead">Winning party lead</option>
+                <option value="population">Population</option>
+              </select>
+            </label>
+          )}
         </div>
 
         <p className="atlas-places-status">
           {placesQuery.trim()
             ? `Showing ${filteredPlaces.length} of ${placesAll.length}`
-            : `${placesAll.length} ${unitWords.many}${detail === 'district' ? ' · A–Z' : ''}`}
+            : `${placesAll.length} ${unitWords.many}${detail === 'district' ? ` · ${SEAT_SORT_LABELS[placesSort]}` : ''}`}
         </p>
+
+        {detail === 'district' && filteredChangedHands.length > 0 && (
+          <section className="atlas-changed-seats" aria-labelledby="atlas-changed-seats-title">
+            <div className="atlas-changed-head">
+              <div>
+                <h3 id="atlas-changed-seats-title" className="atlas-section-label">
+                  <span>Seats which changed hands</span>
+                  <span className="count">{filteredChangedHands.length}</span>
+                </h3>
+                <p className="atlas-fine atlas-changed-note">
+                  Compared with the {model.seatSwingLabel}.
+                </p>
+              </div>
+              <label className="atlas-sort">
+                <span>Sort</span>
+                <select
+                  value={changedSort}
+                  aria-label="Sort seats which changed hands"
+                  onChange={event => setChangedSort(event.target.value as ChangedSeatSort)}
+                >
+                  <option value="az">A–Z</option>
+                  <option value="lead">Winning party lead</option>
+                  <option value="player">Your party vote share</option>
+                  <option value="population">Population</option>
+                </select>
+              </label>
+            </div>
+            <div className="atlas-changed-list">
+              {filteredChangedHands.map(unit => renderDistrictPlace(unit, true))}
+            </div>
+          </section>
+        )}
         {detail === 'region' && model.hasSntv && (
           <p className="atlas-fine">
             Counties and cities cover the 73 regional constituencies; the 6 indigenous SNTV seats and 34 national party-list seats are elected nationwide.
@@ -975,68 +1181,10 @@ function AtlasTabsContent({
         ) : (
           <div>
             {filteredPlaces.map(unit => {
-              const isSelected = selectedId === unit.id;
               if (unit.level === 'district') {
-                const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
-                const firstVoteWinner = unit.firstVoteWinnerId ? model.partyMap.get(unit.firstVoteWinnerId) : undefined;
-                const localLeader = unit.leaderId ? model.partyMap.get(unit.leaderId) : undefined;
-                const leaderShare = unit.leaderId ? unit.shares[unit.leaderId] ?? 0 : 0;
-                let meta: string;
-                if (!unit.hasResult) {
-                  meta = 'No result';
-                } else if (model.mixedMember) {
-                  const region = unit.region ? ` · ${unit.region}` : '';
-                  meta = winner
-                    ? `${winner.short} won Wahlkreis · ${leaderShare.toFixed(1)}% first vote${region}`
-                    : firstVoteWinner
-                      ? `${firstVoteWinner.short} won first vote · no seat (entitlement exhausted)${region}`
-                      : 'No first-vote result';
-                } else if (model.nationalList) {
-                  // National-list PR: a district is a local vote snapshot,
-                  // not a separate seat. Say so explicitly.
-                  meta = `${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}% local vote · +${leadText(unit.lead)} pts${unit.region ? ` · ${unit.region}` : ''}`;
-                } else if (unit.method === 'sntv') {
-                  const elected = unit.winnerIds
-                    .map(id => model.partyMap.get(id)?.short)
-                    .filter((name): name is string => !!name);
-                  meta = `${elected.length} elected (1 seat each): ${elected.join(', ') || '—'} · top vote ${localLeader?.short ?? '—'} ${leaderShare.toFixed(1)}%`;
-                } else if (!model.isFptp) {
-                  // District-PR: the polygon sits in a multi-member group.
-                  // Name the local vote leader and the group's seat leader
-                  // separately so a party's vote share is never attributed to
-                  // the wrong party.
-                  const seatLeader = winner && unit.groupSeats ? unit.groupSeats[winner.key] ?? 0 : 0;
-                  const sameArea = !unit.groupName || unit.groupName === unit.name;
-                  const localClause = localLeader
-                    ? `${localLeader.short} ${leaderShare.toFixed(1)}% local vote`
-                    : '';
-                  const seatClause = winner
-                    ? `${winner.short} ${seatLeader} ${seatLeader === 1 ? 'seat' : 'seats'}${sameArea ? '' : ` in ${unit.groupName}`}`
-                    : '';
-                  meta = [seatClause, localClause].filter(Boolean).join(' · ');
-                } else {
-                  const seatClause = model.isBlockVote && winner && unit.winnerSeats > 0
-                    ? `${winner.short} ${unit.winnerSeats} ${unit.winnerSeats === 1 ? 'seat' : 'seats'} · `
-                    : `${winner?.short ?? '—'} `;
-                  const placeMeta = [unit.kind, unit.region].filter(Boolean).join(' · ');
-                  meta = `${seatClause}${leaderShare.toFixed(1)}% · +${leadText(unit.lead)} pts${placeMeta ? ` · ${placeMeta}` : ''}`;
-                }
-                return (
-                  <button
-                    key={unit.id}
-                    type="button"
-                    className={`atlas-place${isSelected ? ' is-selected' : ''}`}
-                    aria-pressed={isSelected}
-                    onClick={() => onSelectUnit(unit.id, { detail: 'district', zoom: true, focusCard: true })}
-                  >
-                    <span className="atlas-place-dot" style={{ backgroundColor: winner?.colour ?? firstVoteWinner?.colour ?? '#64748b' }} aria-hidden="true" />
-                    <span className="atlas-place-text">
-                      <span className="atlas-place-name">{unit.name}</span>
-                      <span className="atlas-place-meta">{meta}</span>
-                    </span>
-                  </button>
-                );
+                return renderDistrictPlace(unit);
               }
+              const isSelected = selectedId === unit.id;
               const leader = unit.seatLeaderId ? model.partyMap.get(unit.seatLeaderId) : undefined;
               const leaderSeats = leader ? unit.seats[leader.key] ?? 0 : 0;
               const voteLeader = unit.voteLeaderId ? model.partyMap.get(unit.voteLeaderId) : undefined;

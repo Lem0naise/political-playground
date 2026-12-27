@@ -2235,9 +2235,22 @@ html[data-theme='dark'] .atlas {
   margin: 0 0 8px;
 }
 
-/* ---------- Places tab ---------- */
-.atlas-places-filter {
+/* ---------- Seats tab ---------- */
+.atlas-places-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px;
+}
+
+.atlas-places-filter {
+  flex: 1 1 180px;
+  margin: 0;
+}
+
+.atlas-places-sort {
+  flex: 0 0 auto;
 }
 
 .atlas-places-filter input {
@@ -2249,6 +2262,52 @@ html[data-theme='dark'] .atlas {
   padding: 0 11px;
   font-size: 13px;
   font-weight: 500;
+  color: var(--ink);
+}
+
+.atlas-changed-seats {
+  margin: 4px 0 14px;
+  padding: 10px 10px 6px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: var(--paper-2);
+}
+
+.atlas-changed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 4px;
+}
+
+.atlas-changed-head > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.atlas-changed-head .atlas-section-label {
+  margin: 0;
+}
+
+.atlas-changed-head .atlas-sort {
+  margin-left: auto;
+}
+
+.atlas-changed-head .atlas-section-label .count {
+  margin-left: 4px;
+}
+
+.atlas-changed-note {
+  margin: 2px 0 0;
+}
+
+.atlas-changed-list .atlas-place:first-of-type {
+  border-top: 0;
+}
+
+.atlas-place.is-changed-hands .atlas-place-name {
   color: var(--ink);
 }
 

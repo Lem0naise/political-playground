@@ -32,7 +32,7 @@ const TABS: Array<{ id: AtlasTab; label: string }> = [
   { id: 'results', label: 'Results' },
   { id: 'coalition', label: 'Coalition' },
   { id: 'blocs', label: 'Blocs' },
-  { id: 'places', label: 'Places' },
+  { id: 'places', label: 'Seats' },
 ];
 
 function useHtmlDarkTheme(): boolean {

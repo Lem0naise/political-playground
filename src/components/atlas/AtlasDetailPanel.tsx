@@ -18,7 +18,7 @@ const BACK_LABELS: Record<AtlasTab, string> = {
   results: 'Back to results',
   coalition: 'Back to coalition',
   blocs: 'Back to voter blocs',
-  places: 'Back to places',
+  places: 'Back to seats',
 };
 
 interface AtlasDetailPanelProps {
@@ -335,6 +335,13 @@ export function DistrictDetailBody({
               </>
             )}
           </p>
+          {!isProjected && holderPartyName && (
+            <p className="atlas-dc-note">
+              {holderPartyName === winner.party
+                ? `${holderPartyName} held ${multiSeatWin ? 'these seats' : 'this seat'} before this election.`
+                : `Changed hands from ${holderPartyName} to ${winner.party}.`}
+            </p>
+          )}
           {!isProjected && (
             <div className="atlas-dc-stats">
               <div className="atlas-dc-stat">
