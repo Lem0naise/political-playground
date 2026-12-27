@@ -1,0 +1,1276 @@
+{
+  "description": "Reference table for the 83 internationally recognised federal subjects of Russia: 2021 Census population (Rosstat) and official 2024 presidential election shares by subject (excluding occupied Ukrainian territories).",
+  "checked": "2026-12-27",
+  "geometry": {
+    "source": "geoBoundaries RUS ADM1 (OpenStreetMap / Wambacher, boundary year 2017)",
+    "url": "https://www.geoboundaries.org/api/current/gbOpen/RUS/ADM1/",
+    "license": "Open Data Commons Open Database License 1.0",
+    "featureCount": 83
+  },
+  "weights": {
+    "series": "2021 Russian Census population by federal subject (Rosstat, via Wikipedia list of federal subjects by population)",
+    "total": 144699673,
+    "note": "Population (all residents), not registered voters; 2024 CEC national registered-voter total was 113,011,059 but no 83-subject registered-voter series is bundled. 1 January 2025 Rosstat estimates total 143,569,049 and are recorded for reference only."
+  },
+  "results": {
+    "election": "2024 Russian presidential election, 15-17 March 2024, official candidate shares by federal subject",
+    "url": "https://en.wikipedia.org/wiki/2024_Russian_presidential_election#Results_by_federal_subject",
+    "officialSource": "Central Election Commission of the Russian Federation (CEC/CIK), official final results",
+    "note": "Shares are official reported percentages for Putin, Kharitonov, Davankov and Slutsky. They are used only as a documented regional signal for curated game bloc profiles; the election took place under severe state control and repression and does not represent a free expression of voter preferences."
+  },
+  "excludedOccupiedTerritories": [
+    "Donetsk People's Republic",
+    "Luhansk People's Republic",
+    "Russian occupation of Kherson Oblast",
+    "Russian occupation of Zaporizhzhia Oblast",
+    "Republic of Crimea (Russia)",
+    "Sevastopol"
+  ],
+  "subjects": [
+    {
+      "id": "adygea",
+      "name": "Adygea",
+      "shapeName": "Adygea",
+      "iso": "RU-AD",
+      "type": "republic",
+      "population2021": 496934,
+      "populationEstimate2025": 501038,
+      "results2024": {
+        "putin": 90.18,
+        "kharitonov": 3.68,
+        "davankov": 2.2,
+        "slutsky": 2.7
+      }
+    },
+    {
+      "id": "altai-krai",
+      "name": "Altai Krai",
+      "shapeName": "Altai Krai",
+      "iso": "RU-ALT",
+      "type": "krai",
+      "population2021": 2163693,
+      "populationEstimate2025": 2098979,
+      "results2024": {
+        "putin": 84.88,
+        "kharitonov": 5.41,
+        "davankov": 4.58,
+        "slutsky": 3.63
+      }
+    },
+    {
+      "id": "altai-republic",
+      "name": "Altai Republic",
+      "shapeName": "Altai Republic",
+      "iso": "RU-AL",
+      "type": "republic",
+      "population2021": 210924,
+      "populationEstimate2025": 210099,
+      "results2024": {
+        "putin": 86.49,
+        "kharitonov": 5.63,
+        "davankov": 3.43,
+        "slutsky": 2.73
+      }
+    },
+    {
+      "id": "amur-oblast",
+      "name": "Amur Oblast",
+      "shapeName": "Amur Oblast",
+      "iso": "RU-AMU",
+      "type": "oblast",
+      "population2021": 766912,
+      "populationEstimate2025": 750870,
+      "results2024": {
+        "putin": 86.97,
+        "kharitonov": 3.94,
+        "davankov": 3.66,
+        "slutsky": 3.69
+      }
+    },
+    {
+      "id": "arkhangelsk-oblast",
+      "name": "Arkhangelsk Oblast",
+      "shapeName": "Arkhangelsk Oblast",
+      "iso": "RU-ARK",
+      "type": "oblast",
+      "population2021": 978873,
+      "populationEstimate2025": 947192,
+      "results2024": {
+        "putin": 79.25,
+        "kharitonov": 5.31,
+        "davankov": 7.6,
+        "slutsky": 5.93
+      }
+    },
+    {
+      "id": "astrakhan-oblast",
+      "name": "Astrakhan Oblast",
+      "shapeName": "Astrakhan Oblast",
+      "iso": "RU-AST",
+      "type": "oblast",
+      "population2021": 960142,
+      "populationEstimate2025": 945991,
+      "results2024": {
+        "putin": 87.45,
+        "kharitonov": 5.39,
+        "davankov": 3.72,
+        "slutsky": 2.31
+      }
+    },
+    {
+      "id": "bashkortostan",
+      "name": "Bashkortostan",
+      "shapeName": "Bashkortostan",
+      "iso": "RU-BA",
+      "type": "republic",
+      "population2021": 4091423,
+      "populationEstimate2025": 4046094,
+      "results2024": {
+        "putin": 90.9,
+        "kharitonov": 3.69,
+        "davankov": 2.72,
+        "slutsky": 1.88
+      }
+    },
+    {
+      "id": "belgorod-oblast",
+      "name": "Belgorod Oblast",
+      "shapeName": "Belgorod Oblast",
+      "iso": "RU-BEL",
+      "type": "oblast",
+      "population2021": 1540486,
+      "populationEstimate2025": 1481098,
+      "results2024": {
+        "putin": 90.66,
+        "kharitonov": 3.59,
+        "davankov": 2.36,
+        "slutsky": 2.5
+      }
+    },
+    {
+      "id": "bryansk-oblast",
+      "name": "Bryansk Oblast",
+      "shapeName": "Bryansk Oblast",
+      "iso": "RU-BRY",
+      "type": "oblast",
+      "population2021": 1169161,
+      "populationEstimate2025": 1132475,
+      "results2024": {
+        "putin": 89.97,
+        "kharitonov": 4.25,
+        "davankov": 1.44,
+        "slutsky": 3.62
+      }
+    },
+    {
+      "id": "buryatia",
+      "name": "Buryatia",
+      "shapeName": "Buryatia",
+      "iso": "RU-BU",
+      "type": "republic",
+      "population2021": 978588,
+      "populationEstimate2025": 970679,
+      "results2024": {
+        "putin": 87.96,
+        "kharitonov": 4.32,
+        "davankov": 3.71,
+        "slutsky": 2.38
+      }
+    },
+    {
+      "id": "chechnya",
+      "name": "Chechnya",
+      "shapeName": "Chechnya",
+      "iso": "RU-CE",
+      "type": "republic",
+      "population2021": 1510824,
+      "populationEstimate2025": 1575819,
+      "results2024": {
+        "putin": 98.99,
+        "kharitonov": 0.29,
+        "davankov": 0.15,
+        "slutsky": 0.5
+      }
+    },
+    {
+      "id": "chelyabinsk-oblast",
+      "name": "Chelyabinsk Oblast",
+      "shapeName": "Chelyabinsk Oblast",
+      "iso": "RU-CHE",
+      "type": "oblast",
+      "population2021": 3431224,
+      "populationEstimate2025": 3383188,
+      "results2024": {
+        "putin": 84.32,
+        "kharitonov": 5.4,
+        "davankov": 4.9,
+        "slutsky": 3.49
+      }
+    },
+    {
+      "id": "chukotka-autonomous-okrug",
+      "name": "Chukotka Autonomous Okrug",
+      "shapeName": "Chukotka Autonomous Okrug",
+      "iso": "RU-CHU",
+      "type": "autonomous okrug",
+      "population2021": 47490,
+      "populationEstimate2025": 47902,
+      "results2024": {
+        "putin": 90.49,
+        "kharitonov": 2.3,
+        "davankov": 2.92,
+        "slutsky": 3.03
+      }
+    },
+    {
+      "id": "chuvashia",
+      "name": "Chuvashia",
+      "shapeName": "Chuvashia",
+      "iso": "RU-CU",
+      "type": "republic",
+      "population2021": 1186909,
+      "populationEstimate2025": 1159757,
+      "results2024": {
+        "putin": 85.49,
+        "kharitonov": 5.35,
+        "davankov": 4.7,
+        "slutsky": 3.01
+      }
+    },
+    {
+      "id": "dagestan",
+      "name": "Dagestan",
+      "shapeName": "Dagestan",
+      "iso": "RU-DA",
+      "type": "republic",
+      "population2021": 3182054,
+      "populationEstimate2025": 3258993,
+      "results2024": {
+        "putin": 92.93,
+        "kharitonov": 3.97,
+        "davankov": 0.73,
+        "slutsky": 1.8
+      }
+    },
+    {
+      "id": "ingushetia",
+      "name": "Ingushetia",
+      "shapeName": "Ingushetia",
+      "iso": "RU-IN",
+      "type": "republic",
+      "population2021": 509541,
+      "populationEstimate2025": 534219,
+      "results2024": {
+        "putin": 89.61,
+        "kharitonov": 3.72,
+        "davankov": 2.45,
+        "slutsky": 2.83
+      }
+    },
+    {
+      "id": "irkutsk-oblast",
+      "name": "Irkutsk Oblast",
+      "shapeName": "Irkutsk Oblast",
+      "iso": "RU-IRK",
+      "type": "oblast",
+      "population2021": 2370102,
+      "populationEstimate2025": 2316571,
+      "results2024": {
+        "putin": 84.65,
+        "kharitonov": 4.96,
+        "davankov": 4.53,
+        "slutsky": 4.79
+      }
+    },
+    {
+      "id": "ivanovo-oblast",
+      "name": "Ivanovo Oblast",
+      "shapeName": "Ivanovo Oblast",
+      "iso": "RU-IVA",
+      "type": "oblast",
+      "population2021": 927828,
+      "populationEstimate2025": 897869,
+      "results2024": {
+        "putin": 86.88,
+        "kharitonov": 4.66,
+        "davankov": 3.66,
+        "slutsky": 3.24
+      }
+    },
+    {
+      "id": "jewish-autonomous-oblast",
+      "name": "Jewish Autonomous Oblast",
+      "shapeName": "Jewish Autonomous Oblast",
+      "iso": "RU-YEV",
+      "type": "autonomous oblast",
+      "population2021": 150453,
+      "populationEstimate2025": 144389,
+      "results2024": {
+        "putin": 92.35,
+        "kharitonov": 3.17,
+        "davankov": 1.39,
+        "slutsky": 2.03
+      }
+    },
+    {
+      "id": "kabardino-balkaria",
+      "name": "Kabardino-Balkaria",
+      "shapeName": "Kabardino-Balkaria",
+      "iso": "RU-KB",
+      "type": "republic",
+      "population2021": 904200,
+      "populationEstimate2025": 908090,
+      "results2024": {
+        "putin": 94.21,
+        "kharitonov": 2.45,
+        "davankov": 1.12,
+        "slutsky": 2.12
+      }
+    },
+    {
+      "id": "kaliningrad-oblast",
+      "name": "Kaliningrad Oblast",
+      "shapeName": "Kaliningrad",
+      "iso": "RU-KGD",
+      "type": "oblast",
+      "population2021": 1029966,
+      "populationEstimate2025": 1033128,
+      "results2024": {
+        "putin": 85.44,
+        "kharitonov": 3.62,
+        "davankov": 5.86,
+        "slutsky": 3.13
+      }
+    },
+    {
+      "id": "kalmykia",
+      "name": "Kalmykia",
+      "shapeName": "Kalmykia",
+      "iso": "RU-KL",
+      "type": "republic",
+      "population2021": 267133,
+      "populationEstimate2025": 267376,
+      "results2024": {
+        "putin": 87.17,
+        "kharitonov": 7.7,
+        "davankov": 2.06,
+        "slutsky": 2.13
+      }
+    },
+    {
+      "id": "kaluga-oblast",
+      "name": "Kaluga Oblast",
+      "shapeName": "Kaluga Oblast",
+      "iso": "RU-KLU",
+      "type": "oblast",
+      "population2021": 1069904,
+      "populationEstimate2025": 1064747,
+      "results2024": {
+        "putin": 83.79,
+        "kharitonov": 5.0,
+        "davankov": 5.74,
+        "slutsky": 3.48
+      }
+    },
+    {
+      "id": "kamchatka-krai",
+      "name": "Kamchatka Krai",
+      "shapeName": "Kamchatka Krai",
+      "iso": "RU-KAM",
+      "type": "krai",
+      "population2021": 291705,
+      "populationEstimate2025": 287949,
+      "results2024": {
+        "putin": 85.03,
+        "kharitonov": 4.12,
+        "davankov": 4.86,
+        "slutsky": 4.29
+      }
+    },
+    {
+      "id": "karachay-cherkessia",
+      "name": "Karachay-Cherkessia",
+      "shapeName": "Karachay-Cherkessia",
+      "iso": "RU-KC",
+      "type": "republic",
+      "population2021": 469865,
+      "populationEstimate2025": 468531,
+      "results2024": {
+        "putin": 90.07,
+        "kharitonov": 5.11,
+        "davankov": 1.04,
+        "slutsky": 2.92
+      }
+    },
+    {
+      "id": "kemerovo-oblast",
+      "name": "Kemerovo Oblast",
+      "shapeName": "Kemerovo Oblast",
+      "iso": "RU-KEM",
+      "type": "oblast",
+      "population2021": 2600923,
+      "populationEstimate2025": 2526384,
+      "results2024": {
+        "putin": 95.72,
+        "kharitonov": 1.36,
+        "davankov": 1.0,
+        "slutsky": 1.13
+      }
+    },
+    {
+      "id": "khabarovsk-krai",
+      "name": "Khabarovsk Krai",
+      "shapeName": "Khabarovsk Krai",
+      "iso": "RU-KHA",
+      "type": "krai",
+      "population2021": 1292944,
+      "populationEstimate2025": 1273093,
+      "results2024": {
+        "putin": 80.06,
+        "kharitonov": 5.43,
+        "davankov": 6.63,
+        "slutsky": 5.01
+      }
+    },
+    {
+      "id": "khakassia",
+      "name": "Khakassia",
+      "shapeName": "Khakassia",
+      "iso": "RU-KK",
+      "type": "republic",
+      "population2021": 534795,
+      "populationEstimate2025": 525451,
+      "results2024": {
+        "putin": 85.28,
+        "kharitonov": 5.84,
+        "davankov": 4.01,
+        "slutsky": 3.03
+      }
+    },
+    {
+      "id": "khanty-mansi-autonomous-okrug",
+      "name": "Khanty-Mansi Autonomous Okrug – Yugra",
+      "shapeName": "Khanty-Mansiysk Autonomous Okrug – Ugra",
+      "iso": "RU-KHM",
+      "type": "autonomous okrug",
+      "population2021": 1711480,
+      "populationEstimate2025": 1779510,
+      "results2024": {
+        "putin": 86.71,
+        "kharitonov": 5.56,
+        "davankov": 2.45,
+        "slutsky": 4.43
+      }
+    },
+    {
+      "id": "kirov-oblast",
+      "name": "Kirov Oblast",
+      "shapeName": "Kirov Oblast",
+      "iso": "RU-KIR",
+      "type": "oblast",
+      "population2021": 1153680,
+      "populationEstimate2025": 1120178,
+      "results2024": {
+        "putin": 80.08,
+        "kharitonov": 5.56,
+        "davankov": 6.65,
+        "slutsky": 5.41
+      }
+    },
+    {
+      "id": "komi-republic",
+      "name": "Komi Republic",
+      "shapeName": "Komi Republic",
+      "iso": "RU-KO",
+      "type": "republic",
+      "population2021": 737853,
+      "populationEstimate2025": 714391,
+      "results2024": {
+        "putin": 80.49,
+        "kharitonov": 5.38,
+        "davankov": 6.45,
+        "slutsky": 5.08
+      }
+    },
+    {
+      "id": "kostroma-oblast",
+      "name": "Kostroma Oblast",
+      "shapeName": "Kostroma Oblast",
+      "iso": "RU-KOS",
+      "type": "oblast",
+      "population2021": 580976,
+      "populationEstimate2025": 560758,
+      "results2024": {
+        "putin": 80.52,
+        "kharitonov": 6.49,
+        "davankov": 6.09,
+        "slutsky": 4.69
+      }
+    },
+    {
+      "id": "krasnodar-krai",
+      "name": "Krasnodar Krai",
+      "shapeName": "Krasnodar Krai",
+      "iso": "RU-KDA",
+      "type": "krai",
+      "population2021": 5838273,
+      "populationEstimate2025": 5841846,
+      "results2024": {
+        "putin": 92.59,
+        "kharitonov": 3.42,
+        "davankov": 1.38,
+        "slutsky": 2.01
+      }
+    },
+    {
+      "id": "krasnoyarsk-krai",
+      "name": "Krasnoyarsk Krai",
+      "shapeName": "Krasnoyarsk Krai",
+      "iso": "RU-KYA",
+      "type": "krai",
+      "population2021": 2856971,
+      "populationEstimate2025": 2837374,
+      "results2024": {
+        "putin": 84.12,
+        "kharitonov": 4.35,
+        "davankov": 5.46,
+        "slutsky": 3.98
+      }
+    },
+    {
+      "id": "kurgan-oblast",
+      "name": "Kurgan Oblast",
+      "shapeName": "Kurgan Oblast",
+      "iso": "RU-KGN",
+      "type": "oblast",
+      "population2021": 776661,
+      "populationEstimate2025": 744197,
+      "results2024": {
+        "putin": 85.63,
+        "kharitonov": 5.01,
+        "davankov": 3.82,
+        "slutsky": 3.99
+      }
+    },
+    {
+      "id": "kursk-oblast",
+      "name": "Kursk Oblast",
+      "shapeName": "Kursk Oblast",
+      "iso": "RU-KRS",
+      "type": "oblast",
+      "population2021": 1082458,
+      "populationEstimate2025": 1050134,
+      "results2024": {
+        "putin": 88.51,
+        "kharitonov": 3.62,
+        "davankov": 3.8,
+        "slutsky": 2.78
+      }
+    },
+    {
+      "id": "leningrad-oblast",
+      "name": "Leningrad Oblast",
+      "shapeName": "Leningrad oblast",
+      "iso": "RU-LEN",
+      "type": "oblast",
+      "population2021": 2000997,
+      "populationEstimate2025": 2057708,
+      "results2024": {
+        "putin": 86.36,
+        "kharitonov": 4.78,
+        "davankov": 3.99,
+        "slutsky": 2.95
+      }
+    },
+    {
+      "id": "lipetsk-oblast",
+      "name": "Lipetsk Oblast",
+      "shapeName": "Lipetsk Oblast",
+      "iso": "RU-LIP",
+      "type": "oblast",
+      "population2021": 1143224,
+      "populationEstimate2025": 1107812,
+      "results2024": {
+        "putin": 86.99,
+        "kharitonov": 4.72,
+        "davankov": 4.04,
+        "slutsky": 2.88
+      }
+    },
+    {
+      "id": "magadan-oblast",
+      "name": "Magadan Oblast",
+      "shapeName": "Magadan Oblast",
+      "iso": "RU-MAG",
+      "type": "oblast",
+      "population2021": 136085,
+      "populationEstimate2025": 134202,
+      "results2024": {
+        "putin": 84.89,
+        "kharitonov": 4.38,
+        "davankov": 4.73,
+        "slutsky": 3.85
+      }
+    },
+    {
+      "id": "mari-el",
+      "name": "Mari El",
+      "shapeName": "Mari El",
+      "iso": "RU-ME",
+      "type": "republic",
+      "population2021": 677097,
+      "populationEstimate2025": 665983,
+      "results2024": {
+        "putin": 84.24,
+        "kharitonov": 6.11,
+        "davankov": 4.72,
+        "slutsky": 3.36
+      }
+    },
+    {
+      "id": "moscow",
+      "name": "Moscow",
+      "shapeName": "Moscow",
+      "iso": "RU-MOW",
+      "type": "federal city",
+      "population2021": 13010112,
+      "populationEstimate2025": 13258262,
+      "results2024": {
+        "putin": 85.13,
+        "kharitonov": 3.84,
+        "davankov": 6.65,
+        "slutsky": 2.38
+      }
+    },
+    {
+      "id": "moscow-oblast",
+      "name": "Moscow Oblast",
+      "shapeName": "Moscow Oblast",
+      "iso": "RU-MOS",
+      "type": "oblast",
+      "population2021": 8524665,
+      "populationEstimate2025": 8766594,
+      "results2024": {
+        "putin": 86.5,
+        "kharitonov": 5.09,
+        "davankov": 4.21,
+        "slutsky": 3.04
+      }
+    },
+    {
+      "id": "murmansk-oblast",
+      "name": "Murmansk Oblast",
+      "shapeName": "Murmansk Oblast",
+      "iso": "RU-MUR",
+      "type": "oblast",
+      "population2021": 667744,
+      "populationEstimate2025": 650920,
+      "results2024": {
+        "putin": 83.21,
+        "kharitonov": 4.03,
+        "davankov": 6.67,
+        "slutsky": 4.16
+      }
+    },
+    {
+      "id": "nenets-autonomous-okrug",
+      "name": "Nenets Autonomous Okrug",
+      "shapeName": "Nenets Autonomous Okrug",
+      "iso": "RU-NEN",
+      "type": "autonomous okrug",
+      "population2021": 41434,
+      "populationEstimate2025": 41829,
+      "results2024": {
+        "putin": 79.08,
+        "kharitonov": 6.86,
+        "davankov": 6.46,
+        "slutsky": 5.84
+      }
+    },
+    {
+      "id": "nizhny-novgorod-oblast",
+      "name": "Nizhny Novgorod Oblast",
+      "shapeName": "Nizhny Novgorod Oblast",
+      "iso": "RU-NIZ",
+      "type": "oblast",
+      "population2021": 3119115,
+      "populationEstimate2025": 3037816,
+      "results2024": {
+        "putin": 86.4,
+        "kharitonov": 5.47,
+        "davankov": 3.75,
+        "slutsky": 3.32
+      }
+    },
+    {
+      "id": "north-ossetiaalania",
+      "name": "North Ossetia–Alania",
+      "shapeName": "North Ossetia–Alania",
+      "iso": "RU-SE",
+      "type": "republic",
+      "population2021": 687357,
+      "populationEstimate2025": 678454,
+      "results2024": {
+        "putin": 89.01,
+        "kharitonov": 5.1,
+        "davankov": 1.7,
+        "slutsky": 3.5
+      }
+    },
+    {
+      "id": "novgorod-oblast",
+      "name": "Novgorod Oblast",
+      "shapeName": "Novgorod Oblast",
+      "iso": "RU-NGR",
+      "type": "oblast",
+      "population2021": 583387,
+      "populationEstimate2025": 566745,
+      "results2024": {
+        "putin": 82.06,
+        "kharitonov": 5.21,
+        "davankov": 6.22,
+        "slutsky": 4.28
+      }
+    },
+    {
+      "id": "novosibirsk-oblast",
+      "name": "Novosibirsk Oblast",
+      "shapeName": "Novosibirsk Oblast",
+      "iso": "RU-NVS",
+      "type": "oblast",
+      "population2021": 2797176,
+      "populationEstimate2025": 2784587,
+      "results2024": {
+        "putin": 83.88,
+        "kharitonov": 4.6,
+        "davankov": 6.4,
+        "slutsky": 3.06
+      }
+    },
+    {
+      "id": "omsk-oblast",
+      "name": "Omsk Oblast",
+      "shapeName": "Omsk Oblast",
+      "iso": "RU-OMS",
+      "type": "oblast",
+      "population2021": 1858798,
+      "populationEstimate2025": 1805443,
+      "results2024": {
+        "putin": 82.77,
+        "kharitonov": 5.71,
+        "davankov": 5.67,
+        "slutsky": 3.32
+      }
+    },
+    {
+      "id": "orenburg-oblast",
+      "name": "Orenburg Oblast",
+      "shapeName": "Orenburg Oblast",
+      "iso": "RU-ORE",
+      "type": "oblast",
+      "population2021": 1862767,
+      "populationEstimate2025": 1815655,
+      "results2024": {
+        "putin": 87.05,
+        "kharitonov": 5.06,
+        "davankov": 3.44,
+        "slutsky": 2.8
+      }
+    },
+    {
+      "id": "oryol-oblast",
+      "name": "Oryol Oblast",
+      "shapeName": "Oryol Oblast",
+      "iso": "RU-ORL",
+      "type": "oblast",
+      "population2021": 713374,
+      "populationEstimate2025": 685693,
+      "results2024": {
+        "putin": 80.23,
+        "kharitonov": 9.14,
+        "davankov": 4.35,
+        "slutsky": 4.25
+      }
+    },
+    {
+      "id": "penza-oblast",
+      "name": "Penza Oblast",
+      "shapeName": "Penza Oblast",
+      "iso": "RU-PNZ",
+      "type": "oblast",
+      "population2021": 1266348,
+      "populationEstimate2025": 1225984,
+      "results2024": {
+        "putin": 89.97,
+        "kharitonov": 4.05,
+        "davankov": 2.51,
+        "slutsky": 2.33
+      }
+    },
+    {
+      "id": "perm-krai",
+      "name": "Perm Krai",
+      "shapeName": "Perm Krai",
+      "iso": "RU-PER",
+      "type": "krai",
+      "population2021": 2532405,
+      "populationEstimate2025": 2482080,
+      "results2024": {
+        "putin": 84.65,
+        "kharitonov": 4.96,
+        "davankov": 4.53,
+        "slutsky": 4.79
+      }
+    },
+    {
+      "id": "primorsky-krai",
+      "name": "Primorsky Krai",
+      "shapeName": "Primorsky Krai",
+      "iso": "RU-PRI",
+      "type": "krai",
+      "population2021": 1845165,
+      "populationEstimate2025": 1798047,
+      "results2024": {
+        "putin": 88.34,
+        "kharitonov": 3.35,
+        "davankov": 2.72,
+        "slutsky": 4.07
+      }
+    },
+    {
+      "id": "pskov-oblast",
+      "name": "Pskov Oblast",
+      "shapeName": "Pskov Oblast",
+      "iso": "RU-PSK",
+      "type": "oblast",
+      "population2021": 599084,
+      "populationEstimate2025": 574199,
+      "results2024": {
+        "putin": 84.7,
+        "kharitonov": 5.29,
+        "davankov": 5.23,
+        "slutsky": 3.48
+      }
+    },
+    {
+      "id": "karelia",
+      "name": "Republic of Karelia",
+      "shapeName": "Republic of Karelia",
+      "iso": "RU-KR",
+      "type": "republic",
+      "population2021": 533121,
+      "populationEstimate2025": 518644,
+      "results2024": {
+        "putin": 79.53,
+        "kharitonov": 4.76,
+        "davankov": 8.38,
+        "slutsky": 5.02
+      }
+    },
+    {
+      "id": "mordovia",
+      "name": "Republic of Mordovia",
+      "shapeName": "Republic of Mordovia",
+      "iso": "RU-MO",
+      "type": "republic",
+      "population2021": 783552,
+      "populationEstimate2025": 758390,
+      "results2024": {
+        "putin": 89.57,
+        "kharitonov": 4.22,
+        "davankov": 2.38,
+        "slutsky": 3.0
+      }
+    },
+    {
+      "id": "rostov-oblast",
+      "name": "Rostov Oblast",
+      "shapeName": "Rostov Oblast",
+      "iso": "RU-ROS",
+      "type": "oblast",
+      "population2021": 4200729,
+      "populationEstimate2025": 4135018,
+      "results2024": {
+        "putin": 90.81,
+        "kharitonov": 3.65,
+        "davankov": 2.76,
+        "slutsky": 2.07
+      }
+    },
+    {
+      "id": "ryazan-oblast",
+      "name": "Ryazan Oblast",
+      "shapeName": "Ryazan Oblast",
+      "iso": "RU-RYA",
+      "type": "oblast",
+      "population2021": 1102810,
+      "populationEstimate2025": 1073981,
+      "results2024": {
+        "putin": 89.93,
+        "kharitonov": 4.29,
+        "davankov": 3.76,
+        "slutsky": 2.65
+      }
+    },
+    {
+      "id": "saint-petersburg",
+      "name": "Saint Petersburg",
+      "shapeName": "Saint Petersburg",
+      "iso": "RU-SPE",
+      "type": "federal city",
+      "population2021": 5601911,
+      "populationEstimate2025": 5645943,
+      "results2024": {
+        "putin": 81.65,
+        "kharitonov": 3.49,
+        "davankov": 6.99,
+        "slutsky": 5.15
+      }
+    },
+    {
+      "id": "sakha-republic",
+      "name": "Sakha Republic",
+      "shapeName": "Sakha Republic",
+      "iso": "RU-SA",
+      "type": "republic",
+      "population2021": 995686,
+      "populationEstimate2025": 1007058,
+      "results2024": {
+        "putin": 87.79,
+        "kharitonov": 4.32,
+        "davankov": 4.73,
+        "slutsky": 1.76
+      }
+    },
+    {
+      "id": "sakhalin-oblast",
+      "name": "Sakhalin Oblast",
+      "shapeName": "Sakhalin Oblast",
+      "iso": "RU-SAK",
+      "type": "oblast",
+      "population2021": 466609,
+      "populationEstimate2025": 456792,
+      "results2024": {
+        "putin": 86.37,
+        "kharitonov": 4.61,
+        "davankov": 3.85,
+        "slutsky": 3.25
+      }
+    },
+    {
+      "id": "samara-oblast",
+      "name": "Samara Oblast",
+      "shapeName": "Samara Oblast",
+      "iso": "RU-SAM",
+      "type": "oblast",
+      "population2021": 3172925,
+      "populationEstimate2025": 3108944,
+      "results2024": {
+        "putin": 86.76,
+        "kharitonov": 4.36,
+        "davankov": 4.18,
+        "slutsky": 3.07
+      }
+    },
+    {
+      "id": "saratov-oblast",
+      "name": "Saratov Oblast",
+      "shapeName": "Saratov Oblast",
+      "iso": "RU-SAR",
+      "type": "oblast",
+      "population2021": 2442575,
+      "populationEstimate2025": 2368387,
+      "results2024": {
+        "putin": 91.66,
+        "kharitonov": 4.78,
+        "davankov": 1.18,
+        "slutsky": 1.75
+      }
+    },
+    {
+      "id": "smolensk-oblast",
+      "name": "Smolensk Oblast",
+      "shapeName": "Smolensk Oblast",
+      "iso": "RU-SMO",
+      "type": "oblast",
+      "population2021": 888421,
+      "populationEstimate2025": 857847,
+      "results2024": {
+        "putin": 84.65,
+        "kharitonov": 5.08,
+        "davankov": 4.75,
+        "slutsky": 3.25
+      }
+    },
+    {
+      "id": "stavropol-krai",
+      "name": "Stavropol Krai",
+      "shapeName": "Stavropol Krai",
+      "iso": "RU-STA",
+      "type": "krai",
+      "population2021": 2907593,
+      "populationEstimate2025": 2883494,
+      "results2024": {
+        "putin": 88.56,
+        "kharitonov": 3.99,
+        "davankov": 1.51,
+        "slutsky": 5.37
+      }
+    },
+    {
+      "id": "sverdlovsk-oblast",
+      "name": "Sverdlovsk Oblast",
+      "shapeName": "Sverdlovsk Oblast",
+      "iso": "RU-SVE",
+      "type": "oblast",
+      "population2021": 4268998,
+      "populationEstimate2025": 4218204,
+      "results2024": {
+        "putin": 82.1,
+        "kharitonov": 4.23,
+        "davankov": 7.31,
+        "slutsky": 3.91
+      }
+    },
+    {
+      "id": "tambov-oblast",
+      "name": "Tambov Oblast",
+      "shapeName": "Tambov Oblast",
+      "iso": "RU-TAM",
+      "type": "oblast",
+      "population2021": 982991,
+      "populationEstimate2025": 946010,
+      "results2024": {
+        "putin": 85.59,
+        "kharitonov": 6.43,
+        "davankov": 3.08,
+        "slutsky": 3.77
+      }
+    },
+    {
+      "id": "tatarstan",
+      "name": "Tatarstan",
+      "shapeName": "Tatarstan",
+      "iso": "RU-TA",
+      "type": "republic",
+      "population2021": 4004809,
+      "populationEstimate2025": 4016571,
+      "results2024": {
+        "putin": 88.74,
+        "kharitonov": 4.83,
+        "davankov": 1.53,
+        "slutsky": 3.93
+      }
+    },
+    {
+      "id": "tomsk-oblast",
+      "name": "Tomsk Oblast",
+      "shapeName": "Tomsk Oblast",
+      "iso": "RU-TOM",
+      "type": "oblast",
+      "population2021": 1062666,
+      "populationEstimate2025": 1039458,
+      "results2024": {
+        "putin": 82.15,
+        "kharitonov": 4.39,
+        "davankov": 7.48,
+        "slutsky": 3.62
+      }
+    },
+    {
+      "id": "tula-oblast",
+      "name": "Tula Oblast",
+      "shapeName": "Tula Oblast",
+      "iso": "RU-TUL",
+      "type": "oblast",
+      "population2021": 1501214,
+      "populationEstimate2025": 1455911,
+      "results2024": {
+        "putin": 87.29,
+        "kharitonov": 4.89,
+        "davankov": 3.5,
+        "slutsky": 2.87
+      }
+    },
+    {
+      "id": "tuva",
+      "name": "Tuva",
+      "shapeName": "Tuva",
+      "iso": "RU-TY",
+      "type": "republic",
+      "population2021": 336651,
+      "populationEstimate2025": 338341,
+      "results2024": {
+        "putin": 95.37,
+        "kharitonov": 2.1,
+        "davankov": 1.07,
+        "slutsky": 1.14
+      }
+    },
+    {
+      "id": "tver-oblast",
+      "name": "Tver Oblast",
+      "shapeName": "Tver Oblast",
+      "iso": "RU-TVE",
+      "type": "oblast",
+      "population2021": 1230171,
+      "populationEstimate2025": 1189685,
+      "results2024": {
+        "putin": 84.38,
+        "kharitonov": 4.8,
+        "davankov": 5.28,
+        "slutsky": 3.59
+      }
+    },
+    {
+      "id": "tyumen-oblast",
+      "name": "Tyumen Oblast",
+      "shapeName": "Tyumen Oblast",
+      "iso": "RU-TYU",
+      "type": "oblast",
+      "population2021": 1601940,
+      "populationEstimate2025": 1625129,
+      "results2024": {
+        "putin": 84.76,
+        "kharitonov": 6.17,
+        "davankov": 2.03,
+        "slutsky": 6.27
+      }
+    },
+    {
+      "id": "udmurtia",
+      "name": "Udmurtia",
+      "shapeName": "Udmurtia",
+      "iso": "RU-UD",
+      "type": "republic",
+      "population2021": 1452914,
+      "populationEstimate2025": 1427018,
+      "results2024": {
+        "putin": 81.83,
+        "kharitonov": 5.42,
+        "davankov": 6.16,
+        "slutsky": 4.23
+      }
+    },
+    {
+      "id": "ulyanovsk-oblast",
+      "name": "Ulyanovsk Oblast",
+      "shapeName": "Ulyanovsk Oblast",
+      "iso": "RU-ULY",
+      "type": "oblast",
+      "population2021": 1196745,
+      "populationEstimate2025": 1164837,
+      "results2024": {
+        "putin": 83.85,
+        "kharitonov": 5.81,
+        "davankov": 4.71,
+        "slutsky": 3.62
+      }
+    },
+    {
+      "id": "vladimir-oblast",
+      "name": "Vladimir Oblast",
+      "shapeName": "Vladimir Oblast",
+      "iso": "RU-VLA",
+      "type": "oblast",
+      "population2021": 1348134,
+      "populationEstimate2025": 1295930,
+      "results2024": {
+        "putin": 84.93,
+        "kharitonov": 4.68,
+        "davankov": 4.88,
+        "slutsky": 3.79
+      }
+    },
+    {
+      "id": "volgograd-oblast",
+      "name": "Volgograd Oblast",
+      "shapeName": "Volgograd Oblast",
+      "iso": "RU-VGG",
+      "type": "oblast",
+      "population2021": 2500781,
+      "populationEstimate2025": 2435355,
+      "results2024": {
+        "putin": 88.0,
+        "kharitonov": 6.63,
+        "davankov": 1.13,
+        "slutsky": 3.72
+      }
+    },
+    {
+      "id": "vologda-oblast",
+      "name": "Vologda Oblast",
+      "shapeName": "Vologda Oblast",
+      "iso": "RU-VLG",
+      "type": "oblast",
+      "population2021": 1142827,
+      "populationEstimate2025": 1114639,
+      "results2024": {
+        "putin": 79.74,
+        "kharitonov": 5.66,
+        "davankov": 7.01,
+        "slutsky": 5.77
+      }
+    },
+    {
+      "id": "voronezh-oblast",
+      "name": "Voronezh Oblast",
+      "shapeName": "Voronezh Oblast",
+      "iso": "RU-VOR",
+      "type": "oblast",
+      "population2021": 2308792,
+      "populationEstimate2025": 2259610,
+      "results2024": {
+        "putin": 88.83,
+        "kharitonov": 3.73,
+        "davankov": 3.95,
+        "slutsky": 2.39
+      }
+    },
+    {
+      "id": "yamalo-nenets-autonomous-okrug",
+      "name": "Yamalo-Nenets Autonomous Okrug",
+      "shapeName": "Yamalo-Nenets Autonomous Okrug",
+      "iso": "RU-YAN",
+      "type": "autonomous okrug",
+      "population2021": 510490,
+      "populationEstimate2025": 521655,
+      "results2024": {
+        "putin": 91.75,
+        "kharitonov": 2.51,
+        "davankov": 1.6,
+        "slutsky": 3.37
+      }
+    },
+    {
+      "id": "yaroslavl-oblast",
+      "name": "Yaroslavl Oblast",
+      "shapeName": "Yaroslavl Oblast",
+      "iso": "RU-YAR",
+      "type": "oblast",
+      "population2021": 1209811,
+      "populationEstimate2025": 1179301,
+      "results2024": {
+        "putin": 80.84,
+        "kharitonov": 5.38,
+        "davankov": 7.39,
+        "slutsky": 4.46
+      }
+    },
+    {
+      "id": "zabaykalsky-krai",
+      "name": "Zabaykalsky Krai",
+      "shapeName": "Zabaykalsky Krai",
+      "iso": "RU-ZAB",
+      "type": "krai",
+      "population2021": 1004125,
+      "populationEstimate2025": 982525,
+      "results2024": {
+        "putin": 87.71,
+        "kharitonov": 3.99,
+        "davankov": 3.26,
+        "slutsky": 3.32
+      }
+    }
+  ]
+}
