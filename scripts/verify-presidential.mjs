@@ -53,10 +53,13 @@ import {
   PRESIDENTIAL_WITHDRAWAL_PRESSURE_CHANCE,
   PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS,
   PRESIDENTIAL_WITHDRAWAL_THRESHOLD,
+  PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD,
+  PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_FACTOR,
   PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR,
   MIN_PRESIDENTIAL_CANDIDATES,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
 import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import { buildOvertakeItems } from ${JSON.stringify(path.join(root, 'src/lib/newsroom.ts'))};
 
 const root = process.env.PRESIDENTIAL_VERIFY_ROOT;
 const config = getCountryDistricts('FRANCE');
@@ -333,6 +336,58 @@ const baseAllowedPressure = checkForPresidentialWithdrawals(
 assert(baseAllowedPressure.notices.length === 2
   && baseAllowedPressure.notices.every(notice => notice.withdrawn === false),
   'the same roll should still produce pressure outside two-round races');
+assert(PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD === 10
+  && PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_FACTOR === 1.5,
+  'single-round presidential elections should use a wider threshold and higher chance');
+const singleRoundHistory = (count, lowShare = 7) => Array.from({ length: count }, (_, index) => ({
+  week: index + 1,
+  percentages: { 'Low A': lowShare, 'Low B': lowShare, 'Player Party': 1, Centre: 30, Big: 55 },
+}));
+const singleRoundCurrent = { 'Low A': 7, 'Low B': 7, 'Player Party': 1, Centre: 30, Big: 55 };
+const singleRoundWithdrawal = checkForPresidentialWithdrawals(
+  withdrawalCandidates, singleRoundHistory(14), singleRoundCurrent, () => 0, { singleRound: true },
+);
+assert(singleRoundWithdrawal.notices.length === 1 && singleRoundWithdrawal.notices[0].withdrawn === true
+  && singleRoundWithdrawal.notices[0].voteShare === 7 && singleRoundWithdrawal.notices[0].threshold === 10,
+  'single-round elections should allow candidates below 10% (including 7%) to withdraw');
+const baseIgnoresSevenPercent = checkForPresidentialWithdrawals(
+  withdrawalCandidates, singleRoundHistory(14), singleRoundCurrent, () => 0,
+);
+assert(baseIgnoresSevenPercent.notices.length === 0,
+  'the default two-round threshold should still ignore candidates above 5%');
+const singleRoundPressureRoll = checkForPresidentialWithdrawals(
+  withdrawalCandidates, singleRoundHistory(13), singleRoundCurrent, () => 0.20, { singleRound: true },
+);
+assert(singleRoundPressureRoll.notices.length === 2
+  && singleRoundPressureRoll.notices.every(notice => notice.withdrawn === false),
+  'single-round pressure chance should be 1.5x the base chance');
+const basePressureIgnoresRoll = checkForPresidentialWithdrawals(
+  withdrawalCandidates, singleRoundHistory(13), singleRoundCurrent, () => 0.20,
+);
+assert(basePressureIgnoresRoll.notices.length === 0,
+  'the default pressure chance should not fire on a 0.20 roll');
+
+// Presidential overtakes are major news and single-round fields allow wider
+// dropouts (5-10% can register below the 10% threshold).
+const overtakeFixture = [
+  { candidate: { id: 1, party: 'Alpha', name: 'Alpha leader' }, votes: 35, percentage: 35 },
+  { candidate: { id: 2, party: 'Beta', name: 'Beta leader' }, votes: 30, percentage: 30 },
+];
+const presidentialOvertake = buildOvertakeItems(overtakeFixture, { Alpha: 20, Beta: 30 }, null, 'USA', true);
+assert(presidentialOvertake.length === 1 && presidentialOvertake[0].priority === 'critical',
+  'a presidential lead overtake should be critical news');
+assert(presidentialOvertake[0].text.includes('Alpha') && presidentialOvertake[0].text.includes('Beta')
+  && /presidential/i.test(presidentialOvertake[0].text)
+  && /Presidential race/.test(presidentialOvertake[0].detail ?? ''),
+  'presidential overtake should use presidential-race copy');
+const lowPresidentialOvertake = buildOvertakeItems([
+  { candidate: { id: 3, party: 'Gamma', name: 'Gamma leader' }, votes: 8, percentage: 8 },
+  { candidate: { id: 4, party: 'Delta', name: 'Delta leader' }, votes: 7, percentage: 7 },
+], { Gamma: 6, Delta: 7 }, null, 'USA', true);
+assert(lowPresidentialOvertake.length === 1
+  && lowPresidentialOvertake[0].priority === 'critical'
+  && /5%|10%|Presidential/.test(lowPresidentialOvertake[0].detail ?? ''),
+  'presidential overtakes should include 5-10% candidates as major news');
 
 // Live Declaration Night race shares start at zero and converge on the
 // national percentages once every weighted region has reported.

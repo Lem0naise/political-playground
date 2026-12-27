@@ -22,6 +22,7 @@ import {
   STEADY_MESSAGES,
   MIXED_MESSAGES,
   OVERTAKE_TEMPLATES,
+  PRESIDENTIAL_OVERTAKE_TEMPLATES,
   HEAD_OF_GOVERNMENT_POLLING_TEMPLATES,
   COALITION_PARTNER_POLLING_TEMPLATES,
   OPPOSITION_SURGE_TEMPLATES,
@@ -181,11 +182,12 @@ export function presidentialWithdrawalCoverage(
   openingShares: Record<string, number>, blocs: readonly BlocStatistics[] = [],
 ): NewsItem {
   const { party, leader, voteShare, lowPolls, withdrawn, endorsement } = notice;
+  const threshold = notice.threshold ?? 5;
   const openingShare = openingShares[party];
   const headlines = !withdrawn
     ? [
         `${leader} faces pressure to stand down`,
-        `${party} campaign struggles to break 5%`,
+        `${party} campaign struggles to break ${threshold}%`,
         `${leader} urged to reconsider presidential bid`,
       ]
     : endorsement
@@ -201,10 +203,10 @@ export function presidentialWithdrawalCoverage(
         ];
   const latest = `The ${party} candidate polled ${coverageShare(voteShare)} in the latest poll.`;
   const streak = withdrawn
-    ? `They had been below 5% for at least ${lowPolls} consecutive polls.`
-    : `They have been below 5% for ${lowPolls} consecutive polls.`;
+    ? `They had been below ${threshold}% for at least ${lowPolls} consecutive polls.`
+    : `They have been below ${threshold}% for ${lowPolls} consecutive polls.`;
   const parts = [latest, streak];
-  if (openingShare !== undefined && openingShare >= 5) {
+  if (openingShare !== undefined && openingShare >= threshold) {
     parts.push(`They opened the campaign on ${coverageShare(openingShare)}.`);
   }
   if (withdrawn) {
@@ -446,20 +448,23 @@ export function buildOvertakeItems(
   sortedResults: PollResult[],
   previousResults: Record<string, number>,
   eventVariables: EventVariables | null,
-  country: string
+  country: string,
+  presidential = false,
 ): NewsItem[] {
   const items: NewsItem[] = [];
+  const minimumShare = presidential ? 5 : 8;
   for (let i = 0; i < sortedResults.length - 1; i++) {
     const partyA = sortedResults[i];
     const partyB = sortedResults[i + 1];
-    if (partyA.percentage < 8 || partyB.percentage < 8) continue;
+    if (partyA.percentage < minimumShare || partyB.percentage < minimumShare) continue;
 
     const prevPctA = previousResults[partyA.candidate.party] ?? 0;
     const prevPctB = previousResults[partyB.candidate.party] ?? 0;
     if (prevPctA >= prevPctB) continue;
-    if (Math.random() >= 0.6) continue;
+    if (!presidential && Math.random() >= 0.6) continue;
 
-    const template = OVERTAKE_TEMPLATES[Math.floor(Math.random() * OVERTAKE_TEMPLATES.length)];
+    const templates = presidential ? PRESIDENTIAL_OVERTAKE_TEMPLATES : OVERTAKE_TEMPLATES;
+    const template = templates[Math.floor(Math.random() * templates.length)];
     const text = substituteNewsVariables(
       template,
       { partyA: partyA.candidate.party, partyB: partyB.candidate.party },
@@ -469,9 +474,9 @@ export function buildOvertakeItems(
     if (!text) continue;
 
     items.push(newsItem(text, {
-      priority: 'medium',
+      priority: presidential ? (i === 0 ? 'critical' : 'high') : 'medium',
       category: 'polling',
-      detail: `${partyA.candidate.party} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)} pp) · ${partyB.candidate.party} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)} pp)`,
+      detail: `${presidential ? 'Presidential race · ' : ''}${partyA.candidate.party} ${partyA.percentage.toFixed(1)}% (${signed(partyA.percentage - prevPctA)} pp) · ${partyB.candidate.party} ${partyB.percentage.toFixed(1)}% (${signed(partyB.percentage - prevPctB)} pp)`,
     }));
   }
   return items;

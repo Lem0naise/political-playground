@@ -134,11 +134,14 @@ export default function Methodology() {
           <p className="site-ink-secondary">
             In presidential campaigns, AI candidates polling below 5% for 10 consecutive polls may
             face pressure to stand down and, after 15 polls, may withdraw. A withdrawing candidate
-            sometimes endorses their closest remaining ideological ally. Two-round elections halve
+            sometimes endorses their closest remaining ideological ally. Two-round elections quarter
             these pressure and withdrawal chances, reflecting the continued leverage of staying in
-            the race before a possible runoff and the lack of a separate second-round campaign.
-            Players choose their own withdrawal from the Party tab; the player is protected from
-            automatic withdrawal, and at least two candidates always remain.
+            the race before a possible runoff and the lack of a separate second-round campaign. In
+            single-round plurality elections the threshold widens to 10% and chances rise by half,
+            so dropouts are more common. A presidential overtake is treated as major news, with a
+            dedicated race-level headline. Players choose their own withdrawal from the Party tab;
+            the player is protected from automatic withdrawal, and at least two candidates always
+            remain.
           </p>
         </div>
       </section>

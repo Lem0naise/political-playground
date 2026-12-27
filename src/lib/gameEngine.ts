@@ -2008,8 +2008,6 @@ export function conductPoll(
       const weight = Number(district.weight);
       return Number.isFinite(weight) && weight > 0 ? weight : 1;
     };
-    const totalDistrictWeight = districtConfig.districts.reduce((sum, district) => sum + districtWeight(district), 0) || 1;
-    const totalBlocMembers = blocTotalMembers!.reduce((sum, count) => sum + count, 0);
     const districtsByGroup = new Map<string, DistrictDefinition[]>();
     for (const district of districtConfig.districts) {
       const groupKey = districtGroupKeys?.get(district.id) ?? 'all';
@@ -2032,9 +2030,11 @@ export function conductPoll(
       const targetShares = members.map(count => count / groupMemberTotal);
       const calibrated = calibrateDistrictBlocShares(groupDistricts, blocIds, targetShares);
       const groupWeight = groupDistricts.reduce((sum, district) => sum + districtWeight(district), 0) || 1;
-      const groupScale = totalBlocMembers > 0
-        ? (totalDistrictWeight / totalBlocMembers) * (groupMemberTotal / groupWeight)
-        : 1;
+      // District weights are real-world elector counts (relative geography),
+      // while poll vote totals are in synthetic-voter units. Distribute each
+      // group's actual raw vote total across its map weights so district vote
+      // counts sum to the national poll total instead of the elector register.
+      const groupScale = groupMemberTotal / groupWeight;
       for (const district of groupDistricts) {
         const shares = calibrated.sharesByDistrictId.get(district.id)
           ?? blocIds.map(blocId => district.blocs?.[blocId] ?? 0);
@@ -2064,7 +2064,7 @@ export function conductPoll(
             projected[candidateIndex] += share * (sourceVotes[candidateIndex] / memberCount);
           }
         }
-        const effectiveWeight = districtWeight(district) * scale;
+        const effectiveWeight = districtWeight(district) * scale * pollingNoise;
         return {
           districtId: district.id,
           votes: Object.fromEntries(projected.flatMap((value, index) =>

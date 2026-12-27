@@ -2,6 +2,8 @@ import type { Candidate, PollingSnapshot, PresidentialWithdrawalEndorsement } fr
 
 /** Candidates below this national vote share enter the withdrawal pressure track. */
 export const PRESIDENTIAL_WITHDRAWAL_THRESHOLD = 5;
+/** In a single-round (plurality) presidential election, a broader field can drop out. */
+export const PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD = 10;
 /** Consecutive below-threshold polls before a candidate faces public pressure to stand down. */
 export const PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS = 10;
 /** Consecutive below-threshold polls before a candidate can withdraw. */
@@ -17,6 +19,11 @@ export const PRESIDENTIAL_WITHDRAWAL_CHANCE = 0.10;
  * as likely to face a pressure hit or withdraw.
  */
 export const PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR = 0.25;
+/**
+ * Single-round (plurality) presidential elections have no runoff bargaining
+ * stage, so pressure and withdrawal are more likely.
+ */
+export const PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_FACTOR = 1.5;
 /** Chance that a withdrawing candidate endorses a remaining ideological ally. */
 export const PRESIDENTIAL_WITHDRAWAL_ENDORSEMENT_CHANCE = 0.5;
 /** The contest always keeps at least two presidential candidates. */
@@ -25,6 +32,8 @@ export const MIN_PRESIDENTIAL_CANDIDATES = 2;
 export interface PresidentialWithdrawalOptions {
   /** Apply the lower two-round withdrawal/pressure likelihood. */
   twoRound?: boolean;
+  /** Apply the wider threshold and higher single-round likelihood (plurality). */
+  singleRound?: boolean;
 }
 
 export interface PresidentialWithdrawalNotice {
@@ -33,6 +42,8 @@ export interface PresidentialWithdrawalNotice {
   leader: string;
   colour: string;
   voteShare: number;
+  /** Share threshold used for this system (5% generally, 10% in single-round plurality). */
+  threshold: number;
   lowPolls: number;
   withdrawn: boolean;
   endorsement?: PresidentialWithdrawalEndorsement;
@@ -95,19 +106,26 @@ export function checkForPresidentialWithdrawals(
 ): PresidentialWithdrawalCheckResult {
   let surviving = [...candidates];
   const notices: PresidentialWithdrawalNotice[] = [];
-  const chanceFactor = options.twoRound ? PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR : 1;
+  const threshold = options.singleRound
+    ? PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD
+    : PRESIDENTIAL_WITHDRAWAL_THRESHOLD;
+  const chanceFactor = options.twoRound
+    ? PRESIDENTIAL_TWO_ROUND_WITHDRAWAL_FACTOR
+    : options.singleRound
+      ? PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_FACTOR
+      : 1;
 
   for (const candidate of candidates) {
     if (candidate.is_player) continue;
     if (surviving.length <= MIN_PRESIDENTIAL_CANDIDATES) break;
 
     const voteShare = currentResults[candidate.party];
-    if (voteShare === undefined || voteShare >= PRESIDENTIAL_WITHDRAWAL_THRESHOLD) continue;
+    if (voteShare === undefined || voteShare >= threshold) continue;
 
     let lowPolls = 1;
     for (let index = pollingHistory.length - 1; index >= 0; index--) {
       const share = pollingHistory[index].percentages[candidate.party];
-      if (share === undefined || share >= PRESIDENTIAL_WITHDRAWAL_THRESHOLD) break;
+      if (share === undefined || share >= threshold) break;
       lowPolls++;
     }
     if (lowPolls < PRESIDENTIAL_WITHDRAWAL_PRESSURE_POLLS) continue;
@@ -122,6 +140,7 @@ export function checkForPresidentialWithdrawals(
       leader: candidate.name,
       colour: candidate.colour,
       voteShare,
+      threshold,
       lowPolls,
       withdrawn,
     };

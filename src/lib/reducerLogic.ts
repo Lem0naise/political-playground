@@ -610,12 +610,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // Presidential campaigns have no party mergers/splits/dissolutions; instead,
   // low-polling AI candidates can face pressure to stand down and withdraw.
   if (presidentialCampaign && nextPollNum < electionWeek) {
+    const system = presidentialSystemForCountry(state.country);
     const withdrawal = checkForPresidentialWithdrawals(
       activeCandidates,
       state.pollingHistory,
       newPreviousResults,
       Math.random,
-      { twoRound: presidentialSystemForCountry(state.country) === 'two-round' },
+      { twoRound: system === 'two-round', singleRound: system === 'plurality' },
     );
     const survivingIds = new Set(withdrawal.candidates.map(candidate => candidate.id));
     for (const removed of activeCandidates) {
@@ -1446,11 +1447,15 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   }, !openingFormation && (state.totalPolls < 8 || finalPoll - nextPollNum > 3), localPaused,
   Boolean(state.snapElection || state.governmentCollapse));
 
+  const overtakeItems = buildOvertakeItems(
+    byShare, state.previousPollResults, state.eventVariables, state.country, presidentialCampaign,
+  );
   const sortedPoliticalNews = buildWeeklyFeed({
     country: state.country,
     eventVariables: state.eventVariables,
     week: nextPollNum,
     priority: [
+      ...(presidentialCampaign ? overtakeItems : []),
       ...(electionNews ? [electionNews] : []),
       ...(departure ? [departure.item] : []),
       ...(retirementNews ? [retirementNews] : []),
@@ -1478,7 +1483,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     role: roleItems,
     polling: [
       ...polling.weekly.filter(item => item.priority !== 'high'),
-      ...buildOvertakeItems(byShare, state.previousPollResults, state.eventVariables, state.country),
+      ...(presidentialCampaign ? [] : overtakeItems),
     ],
     trend: trendItems,
     ambient: ambientItem ? [ambientItem] : [],

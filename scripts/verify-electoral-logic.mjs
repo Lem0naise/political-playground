@@ -850,6 +850,10 @@ for (const row of finlandPoll.results) {
   if (shares.length) finLocalRange = Math.max(finLocalRange, Math.max(...shares) - Math.min(...shares));
 }
 assert(finLocalRange > 1, 'Finland districts should retain local variation after calibration, got ' + finLocalRange);
+const finNationalRounded = finlandPoll.results.reduce((sum, row) => sum + row.votes, 0);
+const finVoteDiff = Math.abs(finDistrictTotalVotes - finNationalRounded) / Math.max(1, finNationalRounded);
+assert(finVoteDiff < 0.002,
+  'district vote totals should sum to the national raw vote total, relative diff ' + finVoteDiff);
 
 // 12. Country-picker order blends session randomness with 30-day popularity.
 const orderEntries = ['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF'].map(key => [key, key]);

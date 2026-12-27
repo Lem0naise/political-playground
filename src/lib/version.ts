@@ -9,7 +9,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
-      'Two-round presidential elections now quarter the AI withdrawal-pressure and withdrawal chances (factor 0.25); candidates below 5% still need 10 consecutive polls for pressure and 15 for a withdrawal roll, keeping runoff leverage in mind.',
+      'Two-round presidential elections now quarter the AI withdrawal-pressure and withdrawal chances (factor 0.25); single-round plurality elections widen the dropout threshold to 10% and increase chances by 1.5×. Presidential overtakes are now critical/high news with dedicated race-level templates.',
+      'Fixed district vote-count scaling so district and regional Atlas vote totals use synthetic-voter units and match the national total (e.g. German Länder totals no longer display billions of votes).',
       'Declaration Night reveals on every district and presidential map now last at least 10 seconds, with larger chambers and close presidential races stretched further for suspense. Clicking or tapping the results screen during the reveal doubles its speed (up to ×8); Skip and Esc still settle immediately.',
       'Presidential results now offer **Continue**: the next presidential election starts with the same country, roster and player candidate, with the previous winner running as incumbent president (and fresh term/approval state).',
       'Country selection now uses a per-session random order weighted by campaign starts over the last 30 days (from the analytics Worker activity endpoint), while search still filters the list immediately.',

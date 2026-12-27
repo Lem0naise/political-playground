@@ -177,6 +177,17 @@ export const OVERTAKE_TEMPLATES = [
   "Rankings reshuffled — {partyA} now ahead of {partyB}",
 ];
 
+export const PRESIDENTIAL_OVERTAKE_TEMPLATES = [
+  "BREAKING: {partyA} overtakes {partyB} in presidential race",
+  "Presidential race turned upside down as {partyA} passes {partyB}",
+  "New presidential poll: {partyA} moves ahead of {partyB}",
+  "Historic presidential polling shift — {partyA} leaps past {partyB}",
+  "{partyA} surges ahead of {partyB} in presidential showdown",
+  "Analysis: {partyA}'s presidential overtake of {partyB} reshapes the race",
+  "Alarm bells for {partyB} as {partyA} pulls ahead in presidential polling",
+  "Presidential battle shifts as {partyA} edges past {partyB}",
+];
+
 export const ONGOING_SCANDAL_TEMPLATES = [
   "Fallout continues from {topic} scandal for {candidate_name}",
   "{party} still struggling to control narrative around {topic}",
