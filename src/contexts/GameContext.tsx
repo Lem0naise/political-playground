@@ -5,7 +5,7 @@ import { advanceLocalElections, chooseLocalAction } from '@/lib/localElections';
 import type { LocalCommand } from '@/types/localElections';
 import { track, type AnalyticsProperties } from '@/lib/analytics';
 import React, { createContext, useContext, useCallback, useState, useEffect, useRef } from 'react';
-import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP, type CampaignType } from '@/types/game';
+import { GameState, Candidate, PollResult, Event, EventChoice, PollingSnapshot, VoterTransferEntry, NewsItem, VALUES, MAJORITY_THRESHOLD, STORY_FIRST_WEEK, APPROVAL_START, APPROVAL_MAX, APPROVAL_MIN, LEADER_RESET_UTILITY, ROLE_PRESSURE_UTILITY, ROLE_CREDIT_UTILITY, STANDING_CLAMP, MAX_FEED_ITEMS, type CampaignType } from '@/types/game';
 import {
   generateVotingData,
   conductPoll,
@@ -179,7 +179,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const snapElection = callSnapElection(state, { party: head.party, leader: head.name });
       if (!snapElection) return state;
       const announcement = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
-      return { ...state, snapElection, politicalNews: [announcement, ...state.politicalNews].slice(0, 12) };
+      return { ...state, snapElection, politicalNews: [announcement, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) };
     }
     if (state.currentPoll + 1 >= getElectionWeek(state)) return state;
     const politics = state.playerPartyPolitics;
@@ -206,7 +206,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       return {
         ...state, playerPartyPolitics: { ...politics, dispute },
         pendingPlayerEvent: factionEvent(party, dispute), pendingEventContext: { source: 'faction', paperName: paper.name },
-        politicalNews: [{ ...warning, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, 12),
+        politicalNews: [{ ...warning, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
       };
     }
     const transition = resolvePartyFracture(state, party, command.axis, command.direction, command.breakaway, true);
@@ -393,7 +393,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: state.incumbentGovernment?.length
           ? governmentShareAtPoll(initialResultsWithSeats, getGovernmentParties({ ...state, candidates })) : undefined,
         // Keep any government-formation headlines queued by CONTINUE_CAMPAIGN.
-        politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, 8),
+        politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
         pollingHistory: [initialPollingSnapshot],
         districtResults: initialDistrictResult,
         previousElection: continuingTerm ? state.previousElection : undefined,
@@ -437,7 +437,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const paper = getPaperAssignment(nextState.eventVariables, nextState.country, local.news.id);
       return { ...local.state, politicalNews: [
         { ...local.news, paperName: paper.name, paperKey: paper.style.key }, ...nextState.politicalNews,
-      ].slice(0, 8) };
+      ].slice(0, MAX_FEED_ITEMS) };
 
     case 'CALL_SNAP_ELECTION': {
       const player = state.candidates.find(party => party.is_player);
@@ -447,7 +447,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const report = snapElectionAnnouncement(snapElection, getHeadOfGovernmentTitle(state.countryData), state.completedCampaignWeeks);
       const paper = getPaperAssignment(state.eventVariables, state.country, report.id);
       return { ...state, snapElection, lastMandateCallWeek: campaignWeekAt(state.completedCampaignWeeks, snapElection.calledWeek),
-        politicalNews: [{ ...report, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, 12) };
+        politicalNews: [{ ...report, paperName: paper.name, paperKey: paper.style.key }, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) };
     }
 
     case 'NEXT_POLL':
@@ -729,7 +729,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
-        politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, 12) : state.politicalNews,
+        politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
       };
     }
@@ -966,7 +966,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (recovered === restored) return restored;
       const announcement = governmentCollapseAnnouncement(recovered) ?? (recovered.snapElection && !restored.snapElection
         ? snapElectionAnnouncement(recovered.snapElection, getHeadOfGovernmentTitle(recovered.countryData), recovered.completedCampaignWeeks) : undefined);
-      return announcement ? { ...recovered, politicalNews: [announcement, ...recovered.politicalNews].slice(0, 12) } : recovered;
+      return announcement ? { ...recovered, politicalNews: [announcement, ...recovered.politicalNews].slice(0, MAX_FEED_ITEMS) } : recovered;
     }
 
     case 'SET_EVENT_VARIABLES':

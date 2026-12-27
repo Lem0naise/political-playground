@@ -9,6 +9,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
+      'Weekly news is capped at five entries (one lead plus up to four wire rows), including notices outside the regular weekly build, reducing feed clutter alongside the map and polling tabs.',
+      'Presidential news coverage now leads with candidate names rather than party labels: overtakes always name the candidates (with party affiliations in the detail line), while trend and polling headlines generally use candidate names.',
       'Two-round presidential elections now quarter the AI withdrawal-pressure and withdrawal chances (factor 0.25); single-round plurality elections widen the dropout threshold to 10% and increase chances by 1.5×. Presidential overtakes are now critical/high news with dedicated race-level templates.',
       'Fixed district vote-count scaling so district and regional Atlas vote totals use synthetic-voter units and match the national total (e.g. German Länder totals no longer display billions of votes).',
       'Declaration Night reveals on every district and presidential map now last at least 10 seconds, with larger chambers and close presidential races stretched further for suspense. Clicking or tapping the results screen during the reveal doubles its speed (up to ×8); Skip and Esc still settle immediately.',

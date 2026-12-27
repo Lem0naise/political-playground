@@ -138,10 +138,12 @@ export default function Methodology() {
             these pressure and withdrawal chances, reflecting the continued leverage of staying in
             the race before a possible runoff and the lack of a separate second-round campaign. In
             single-round plurality elections the threshold widens to 10% and chances rise by half,
-            so dropouts are more common. A presidential overtake is treated as major news, with a
-            dedicated race-level headline. Players choose their own withdrawal from the Party tab;
-            the player is protected from automatic withdrawal, and at least two candidates always
-            remain.
+            so dropouts are more common. A presidential overtake is treated as major news, using
+            candidate names in the headline and reporting the leading candidate names over party
+            labels throughout presidential coverage. Players choose their own withdrawal from the
+            Party tab; the player is protected from automatic withdrawal, and at least two
+            candidates always remain. The weekly news feed is capped at five entries to keep the
+            map, polls and bloc analysis readable alongside it.
           </p>
         </div>
       </section>

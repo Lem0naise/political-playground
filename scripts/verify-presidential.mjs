@@ -59,7 +59,8 @@ import {
   MIN_PRESIDENTIAL_CANDIDATES,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
 import { getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
-import { buildOvertakeItems } from ${JSON.stringify(path.join(root, 'src/lib/newsroom.ts'))};
+import { buildOvertakeItems, buildWeeklyFeed } from ${JSON.stringify(path.join(root, 'src/lib/newsroom.ts'))};
+import { MAX_FEED_ITEMS } from ${JSON.stringify(path.join(root, 'src/types/game.ts'))};
 
 const root = process.env.PRESIDENTIAL_VERIFY_ROOT;
 const config = getCountryDistricts('FRANCE');
@@ -376,10 +377,11 @@ const overtakeFixture = [
 const presidentialOvertake = buildOvertakeItems(overtakeFixture, { Alpha: 20, Beta: 30 }, null, 'USA', true);
 assert(presidentialOvertake.length === 1 && presidentialOvertake[0].priority === 'critical',
   'a presidential lead overtake should be critical news');
-assert(presidentialOvertake[0].text.includes('Alpha') && presidentialOvertake[0].text.includes('Beta')
+assert(presidentialOvertake[0].text.includes('Alpha leader') && presidentialOvertake[0].text.includes('Beta leader')
   && /presidential/i.test(presidentialOvertake[0].text)
-  && /Presidential race/.test(presidentialOvertake[0].detail ?? ''),
-  'presidential overtake should use presidential-race copy');
+  && (presidentialOvertake[0].detail ?? '').includes('Presidential race')
+  && (presidentialOvertake[0].detail ?? '').includes('Alpha leader (Alpha)'),
+  'presidential overtake should use candidate names in copy and party in detail');
 const lowPresidentialOvertake = buildOvertakeItems([
   { candidate: { id: 3, party: 'Gamma', name: 'Gamma leader' }, votes: 8, percentage: 8 },
   { candidate: { id: 4, party: 'Delta', name: 'Delta leader' }, votes: 7, percentage: 7 },
@@ -388,6 +390,16 @@ assert(lowPresidentialOvertake.length === 1
   && lowPresidentialOvertake[0].priority === 'critical'
   && /5%|10%|Presidential/.test(lowPresidentialOvertake[0].detail ?? ''),
   'presidential overtakes should include 5-10% candidates as major news');
+assert(MAX_FEED_ITEMS === 5, 'weekly news feed should be capped at 5 entries');
+const cappedFeed = buildWeeklyFeed({
+  country: 'USA', eventVariables: null, week: 1,
+  priority: Array.from({ length: 10 }, (_, index) => ({
+    id: 'feed-' + index, text: 'Story ' + index, priority: 'high', category: 'polling',
+  })),
+  event: [], outcome: [], story: [], role: [], polling: [], trend: [], ambient: [], fallback: [],
+});
+assert(cappedFeed.length === MAX_FEED_ITEMS,
+  'weekly feed should publish at most ' + MAX_FEED_ITEMS + ' entries, got ' + cappedFeed.length);
 
 // Live Declaration Night race shares start at zero and converge on the
 // national percentages once every weighted region has reported.

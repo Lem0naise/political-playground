@@ -7,7 +7,7 @@ import { checkForPresidentialWithdrawals } from '@/lib/presidentialWithdrawals';
 import { startGovernmentFormation } from '@/lib/coalitionFlow';
 import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
-import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD } from '@/types/game';
+import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD, MAX_FEED_ITEMS } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
@@ -1404,6 +1404,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     blocStats: newBlocStats,
     history: state,
     changedParties: partyChange?.history.successors,
+    presidential: presidentialCampaign,
   });
   // Standings lines are a last resort: the newsroom only uses them to top the
   // feed up to a readable length, so a quiet week still reads as a briefing.
@@ -1650,7 +1651,7 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     votingData,
     pollResults: results,
     previousPollResults: percentages,
-    politicalNews: [withdrawalNews, ...state.politicalNews].slice(0, 12),
+    politicalNews: [withdrawalNews, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
     pollingHistory: [...state.pollingHistory, {
       week: pollNumber,
       partyColours: Object.fromEntries(results.map(({ candidate }) => [candidate.party, candidate.colour])),
