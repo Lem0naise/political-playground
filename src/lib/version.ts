@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Iran as the fifteenth standalone presidential campaign: a two-round national vote under Constitution Arts. 114/117, with country-specific setup copy stating that the Supreme Leader is head of state, the Guardian Council vets and can disqualify candidates, and the electoral environment is not free or fair, while making clear that candidate vetting, disqualifications and the theocratic structure are not modelled.',
+      'Added Iran’s 31-province map from geoBoundaries IRN ADM1 (OpenStreetMap/Wambacher, ODbL 1.0; duplicate Mazandaran features unioned), weighted by the official 2016 Statistical Centre of Iran census (79,926,270). Local five-bloc profiles are curated heuristics derived from 2024 first-round provincial votes, turnout and regional minority weights. Iran offers national vote share plus the separate Presidential election only; the one-province seat groups are dormant schema placeholders and district-PR is not offered.',
+      'Iran presidential campaigns now use the shared 31-province projection, campaign map, 31-step Declaration Night reveal, runoff transfers, withdrawals, continuation and save normalization (forcing national-pr and preserving all 31-province round breakdowns, including legacy saves). Updated the head-of-state field to Mojtaba Khamenei, added the reproducible builder, reference data, docs/maps/iran.md and scripts/verify-iran-districts.mjs wired into npm run verify, and updated methodology, documentation and verifier coverage.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

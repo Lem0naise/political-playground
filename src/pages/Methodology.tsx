@@ -72,7 +72,10 @@ export default function Methodology() {
           <p className="site-muted mt-2">
             Presidential elections use two-round national votes, the US Electoral College or a
             single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            likely to face withdrawal pressure or stand down before the first round. Country entries
+            below list the rules, projection units and caveats — including Iran’s Supreme Leader,
+            Guardian Council candidate vetting and unfree/unfair electoral environment, which are
+            documented but not modelled.
           </p>
         </div>
       </section>
