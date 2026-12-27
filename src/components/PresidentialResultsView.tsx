@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { formatVotes } from '@/lib/gameEngine';
 import { getCountryDistricts } from '@/lib/districts';
-import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { contrastWithPaperText, displayCountryName } from '@/lib/resultsAtlas';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
@@ -21,7 +20,6 @@ import {
   presidentialSpreadInfo,
   presidentialSpreadStatus,
   presidentialSystemForResult,
-  presidentialSystemLabel,
   summarizePresidentialUnits,
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
@@ -32,6 +30,7 @@ import type {
   PresidentialSystem,
 } from '@/types/game';
 import PresidentialMap from './PresidentialMap';
+import ThemeToggle from './ThemeToggle';
 import PresidentialRunoffSankey from './PresidentialRunoffSankey';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import VoterFlowSankey from './VoterFlowSankey';
@@ -49,6 +48,33 @@ function initials(name: string): string {
 
 function isStateBreakdown(breakdown: PresidentialBreakdown | undefined): breakdown is PresidentialStateBreakdown {
   return !!breakdown && 'electoralVotes' in breakdown;
+}
+
+function CollapsibleCard({
+  title,
+  subtitle,
+  className,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className={`presidential-card presidential-collapsible${className ? ` ${className}` : ''}`}>
+      <summary className="presidential-collapsible-summary">
+        <span className="presidential-collapsible-heading">
+          <span className="presidential-collapsible-title">{title}</span>
+          {subtitle && <span className="presidential-card-sub">{subtitle}</span>}
+        </span>
+        <svg className="presidential-collapsible-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <div className="presidential-collapsible-body">{children}</div>
+    </details>
+  );
 }
 
 function winnerBadge(
@@ -275,11 +301,13 @@ export default function PresidentialResultsView() {
   }>(() => ({ declared: new Set(), justDeclared: new Set() }));
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
   const liveRace = useMemo(() => {
-    if (!presidential || !revealActive || !presidential.runoff || activeRound !== 2 || !presidential.secondRound) return null;
-    const roundResult = presidential.secondRound;
+    if (!presidential || !revealActive) return null;
+    const showingRunoff = activeRound === 2 && !!presidential.secondRound;
+    const roundResult = showingRunoff ? presidential.secondRound! : presidential.firstRound;
     const roundRows = roundResult.results;
-    if (roundRows.length !== 2) return null;
-    if (isElectoralCollege) {
+    if (!roundRows.length) return null;
+    if (isElectoralCollege && showingRunoff) {
+      if (roundRows.length !== 2) return null;
       const states = roundResult.states;
       if (!states || states.unit !== 'state-delegations') return null;
       const counts: Record<number, number> = {};
@@ -303,18 +331,23 @@ export default function PresidentialResultsView() {
         shareLabel: 'state delegations',
       };
     }
-    if (!roundResult.regions) return null;
+    const shareBreakdown = isElectoralCollege ? roundResult.states : roundResult.regions;
+    if (!shareBreakdown) return null;
     return {
       candidates: [...roundRows].sort((a, b) => a.candidateId - b.candidateId),
       shares: presidentialDeclaredShares(
-        roundResult.regions,
+        shareBreakdown,
         marks.declared,
         presidentialRegionWeights(state.country),
       ),
       counts: undefined,
-      mid: 50,
-      headline: `Racing to 50% as the ${unitWord.many} report…`,
-      note: `Bars show each finalist’s share of the declared national vote. The presidency is called when every ${unitWord.one} has reported.`,
+      mid: showingRunoff ? 50 : undefined,
+      headline: showingRunoff
+        ? `Racing to 50% as the ${unitWord.many} report…`
+        : `Counting the votes as the ${unitWord.many} report…`,
+      note: showingRunoff
+        ? `Bars show each finalist’s share of the declared national vote. The presidency is called when every ${unitWord.one} has reported.`
+        : `Bars show each candidate’s share of the declared national vote. Final totals appear when every ${unitWord.one} has reported.`,
       shareLabel: 'declared vote',
     };
   }, [activeRound, isElectoralCollege, marks.declared, presidential, revealActive, state.country, unitWord.many, unitWord.one]);
@@ -508,7 +541,6 @@ export default function PresidentialResultsView() {
   const breakdown = isElectoralCollege ? round.states : round.regions;
   const showingSecondStage = activeRound === 2 && !!presidential.secondRound;
   const isContingent = isElectoralCollege && activeRound === 2;
-  const electionDate = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
   const firstRound = presidential.firstRound;
   const firstRows = firstRound.results;
   const firstById = new Map(firstRows.map(row => [row.candidateId, row]));
@@ -525,8 +557,26 @@ export default function PresidentialResultsView() {
   const firstLeader = firstRows[0] ?? rows[0] ?? firstRound.results[0];
   const winnerSource = presidential.runoff && presidential.secondRound ? presidential.secondRound.results : firstRound.results;
   const winner = winnerSource.find(row => row.candidateId === presidential.winnerId) ?? winnerSource[0] ?? firstLeader;
-  const winnerGeneral = firstRound.results.find(row => row.candidateId === presidential.winnerId) ?? winner;
-  const heroRow = showingSecondStage ? winner : firstLeader;
+  const finalistPair = (() => {
+    const fromIds = (presidential.finalistIds ?? [])
+      .map(id => firstById.get(id))
+      .filter((row): row is PresidentialResultRow => !!row);
+    if (fromIds.length >= 2) return [fromIds[0], fromIds[1]] as const;
+    if (firstRows.length >= 2) return [firstRows[0], firstRows[1]] as const;
+    return undefined;
+  })();
+  const heroRow = showingSecondStage || !presidential.runoff
+    ? winner
+    : finalistPair?.[0] ?? firstLeader;
+  const statusHeadline = showingSecondStage || !presidential.runoff
+    ? `Elected: ${winner.leader}`
+    : isElectoralCollege
+      ? finalistPair
+        ? `Contingent election: ${finalistPair[0].leader} vs ${finalistPair[1].leader}`
+        : 'Contingent election'
+      : finalistPair
+        ? `Runoff: ${finalistPair[0].leader} vs ${finalistPair[1].leader}`
+        : 'Runoff required';
   const statsRound = isElectoralCollege && activeRound === 2 ? firstRound : round;
   const totalVotes = statsRound.results.reduce((sum, row) => sum + row.votes, 0);
   const scale = state.countryData.scale || 1;
@@ -540,12 +590,6 @@ export default function PresidentialResultsView() {
   const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
   const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
   const usInfo = usElectoralCollegeSummary();
-  const heroEv = isElectoralCollege
-    ? heroRow.electoralVotes ?? firstRound.states?.totals[String(heroRow.candidateId)] ?? 0
-    : undefined;
-  const winnerEv = isElectoralCollege
-    ? firstRound.states?.totals[String(presidential.winnerId)] ?? winnerGeneral.electoralVotes ?? 0
-    : undefined;
   const winnerDelegations = isElectoralCollege && presidential.secondRound?.states
     ? presidential.secondRound.states.totals[String(presidential.winnerId)] ?? 0
     : undefined;
@@ -553,6 +597,44 @@ export default function PresidentialResultsView() {
   const showSwing = true;
   const showOpening = !showingSecondStage && !isContingent;
   const firstPercentById = new Map(firstRows.map(row => [row.candidateId, row.percentage]));
+  const rowViews = rows.map(row => {
+    const status = winnerBadge(
+      row,
+      activeRound,
+      presidential.runoff,
+      presidentialSystemForResult(presidential, state.country),
+      presidential.finalistIds,
+      presidential.winnerId,
+    );
+    const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
+    const firstRow = firstById.get(row.candidateId);
+    const firstShare = firstPercentById.get(row.candidateId);
+    const openingShare = state.initialPollResults[row.party];
+    const swing = showingSecondStage
+      ? firstShare !== undefined ? row.percentage - firstShare : undefined
+      : openingShare !== undefined ? row.percentage - openingShare : undefined;
+    const votesLabel = isContingent
+      ? `${row.votes} ${row.votes === 1 ? 'delegation' : 'delegations'}`
+      : formatVotes(row.votes, scale);
+    let comparison: string | undefined;
+    if (isContingent) {
+      comparison = firstRow
+        ? `General: ${formatVotes(firstRow.votes, scale)} (${firstRow.percentage.toFixed(1)}%) · ${firstRow.electoralVotes ?? 0} EV`
+        : undefined;
+    } else if (showingSecondStage) {
+      comparison = firstRow ? `First round: ${firstRow.percentage.toFixed(1)}%` : undefined;
+    } else if (showOpening) {
+      comparison = openingShare === undefined ? 'Opening: New' : `Opening: ${openingShare.toFixed(1)}%`;
+    }
+    const evLabel = isElectoralCollege && activeRound === 1
+      ? `${row.electoralVotes ?? 0} EV${row.statesWon !== undefined ? ` · ${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'}` : ''}`
+      : undefined;
+    return { row, status, isWinner, firstRow, openingShare, swing, votesLabel, comparison, evLabel };
+  });
+  const nationalShareLabel = isContingent ? 'State delegation share by candidate' : 'National vote share by candidate';
+  const nationalShareSummary = rows
+    .map(row => `${row.leader} (${row.party}) ${row.percentage.toFixed(1)}%`)
+    .join(', ');
   const runoffTransfers = !isElectoralCollege && showingSecondStage && presidential.runoff
     ? presidential.secondRound?.transfers
     : undefined;
@@ -568,43 +650,43 @@ export default function PresidentialResultsView() {
     <div className="presidential" onClick={handleRevealClick}>
       <div className="presidential-shell">
         <header className="presidential-head">
-          <div>
-            <p className="presidential-kicker">{displayCountryName(state.country)} · Presidential election</p>
-            <h1 className="presidential-title">
-              {isElectoralCollege
-                ? 'The road to the White House'
-                : state.country === 'FRANCE' ? 'La course à la présidence' : 'Race for the presidency'}
-            </h1>
-            <p className="presidential-meta">
-              <span>{displayCountryName(state.country)} · {presidentialSystemLabel(state.country)}</span>
-              <span className="presidential-dot" aria-hidden="true" />
-              <span>{electionDate}</span>
-              {state.snapElection && <><span className="presidential-dot" aria-hidden="true" /><span>Snap election</span></>}
-            </p>
+          <div className="presidential-head-top">
+            <div className="presidential-heading">
+              <p className="presidential-kicker">
+                {displayCountryName(state.country)} · Presidential election
+                {state.snapElection ? ' · Snap election' : ''}
+              </p>
+              <h1 className="presidential-title">
+                {isElectoralCollege
+                  ? 'The road to the White House'
+                  : state.country === 'FRANCE' ? 'La course à la présidence' : 'Race for the presidency'}
+              </h1>
+            </div>
+            <ThemeToggle compact className="presidential-header-toggle" />
           </div>
           {!isPlurality && (
-          <div className="presidential-round-tabs" role="tablist" aria-label="Election round">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeRound === 1}
-              className="presidential-round-tab"
-              onClick={() => handleRoundChange(1)}
-            >
-              {isElectoralCollege ? 'General election' : 'First round'}
-            </button>
-            {hasRunoff ? (
+            <div className="presidential-round-tabs" role="tablist" aria-label="Election round">
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeRound === 2}
+                aria-selected={activeRound === 1}
                 className="presidential-round-tab"
-                onClick={() => handleRoundChange(2)}
+                onClick={() => handleRoundChange(1)}
               >
-                {isElectoralCollege ? 'Contingent election' : 'Second round'}
+                {isElectoralCollege ? 'General election' : 'First round'}
               </button>
-            ) : null}
-          </div>
+              {hasRunoff ? (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeRound === 2}
+                  className="presidential-round-tab"
+                  onClick={() => handleRoundChange(2)}
+                >
+                  {isElectoralCollege ? 'Contingent election' : 'Second round'}
+                </button>
+              ) : null}
+            </div>
           )}
         </header>
 
@@ -616,110 +698,98 @@ export default function PresidentialResultsView() {
           </p>
         )}
 
-        {revealActive ? (
-          liveRace ? (
-            <section className="presidential-hero presidential-hero-race" aria-label="Declaration Night live count">
-              <div className="presidential-race-head">
-                <div>
-                  <p className="presidential-hero-kicker">
-                    <span className="presidential-race-pulse" aria-hidden="true" />
-                    Declaration Night · Live count
-                  </p>
-                  <h2>{liveRace.headline}</h2>
-                </div>
-                <p className="presidential-race-status">
-                  <strong>{declaredCount}</strong> of {plan?.steps.length ?? 0} {unitWord.many} declared
-                </p>
-              </div>
-              <div className="presidential-race-list" role="group" aria-label="Live national vote shares">
-                {liveRace.candidates.map(row => {
-                  const share = Math.max(0, Math.min(100, liveRace.shares[row.candidateId] ?? 0));
-                  const count = liveRace.counts?.[row.candidateId];
-                  return (
-                    <div
-                      key={row.candidateId}
-                      className="presidential-race-row"
-                      role="group"
-                      aria-label={`${row.leader} (${row.party}): ${share.toFixed(1)}% of ${liveRace.shareLabel}${count !== undefined ? ` (${count})` : ''}`}
-                    >
-                      <div className="presidential-race-label">
-                        <i className="presidential-race-dot" style={{ backgroundColor: row.colour }} aria-hidden="true" />
-                        <span className="presidential-race-name">{row.leader}</span>
-                        <span className="presidential-race-party">{row.party}</span>
-                        <span className="presidential-race-pct">
-                          {share.toFixed(1)}%{count !== undefined ? ` · ${count}` : ''}
-                        </span>
-                      </div>
-                      <div className="presidential-race-track" aria-hidden="true">
-                        <span
-                          className="presidential-race-fill"
-                          style={{ width: `${share}%`, backgroundColor: row.colour }}
-                        />
-                        <span className="presidential-race-mid" style={{ left: `${liveRace.mid}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="presidential-race-note">
-                {liveRace.note}
-              </p>
-            </section>
-          ) : (
-          <section className="presidential-hero presidential-hero-pending" aria-label="Declaration Night in progress">
-            <span className="presidential-hero-monogram" aria-hidden="true">…</span>
-            <div className="presidential-hero-text">
-              <p className="presidential-hero-kicker">Declaration Night</p>
-              <h2>Declaring the {unitAdjective} results…</h2>
-              <p>
-                {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
-                The result will be announced when every {unitWord.one} has reported.
-              </p>
-            </div>
-          </section>
-          )
-        ) : (
-          <section className="presidential-hero" aria-label="Presidential result">
-            <span
-              className="presidential-hero-monogram"
-              style={{ backgroundColor: heroRow.colour, color: heroContrast.color }}
-              aria-hidden="true"
-            >
-              {initials(heroRow.leader)}
-            </span>
-            <div className="presidential-hero-text">
-              {showingSecondStage || !presidential.runoff ? (
-                <h2>{heroRow.isPlayer ? `${heroRow.leader} — your candidate is elected President` : `${heroRow.leader} is elected President`}</h2>
-              ) : (
-                <h2>
-                  {isElectoralCollege
-                    ? heroRow.isPlayer
-                      ? `${heroRow.leader} — your candidate leads the general election`
-                      : `${heroRow.leader} leads the general election`
-                    : heroRow.isPlayer
-                      ? `${heroRow.leader} — your candidate leads the first round`
-                      : `${heroRow.leader} leads the first round`}
-                </h2>
-              )}
-              {isElectoralCollege && (
-                <p>
-                  {heroEv} electoral votes · {heroRow.percentage.toFixed(1)}% of the national vote
-                  {showingSecondStage
-                    ? ` · won ${winnerDelegations} state delegations in the contingent election after ${winnerGeneral.percentage.toFixed(1)}% in the general election`
-                    : presidential.runoff
-                      ? '. Top two by electoral votes advance to a contingent election.'
-                      : ' in the general election'}.
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
         <div className="presidential-grid">
           <section className="presidential-card presidential-results-card" aria-labelledby="presidential-results-heading">
-            <div className="presidential-card-head">
-              <h2 id="presidential-results-heading">{roundLabel} results</h2>
-              {!revealActive && (
+            {revealActive ? (
+              liveRace ? (
+                <div className="presidential-live-race" role="group" aria-label="Declaration Night live count">
+                  <div className="presidential-race-head">
+                    <div>
+                      <p className="presidential-hero-kicker">
+                        <span className="presidential-race-pulse" aria-hidden="true" />
+                        Declaration Night · Live count
+                      </p>
+                      <h2 id="presidential-results-heading">{liveRace.headline}</h2>
+                    </div>
+                    <p className="presidential-race-status">
+                      <strong>{declaredCount}</strong> of {plan?.steps.length ?? 0} {unitWord.many} declared
+                    </p>
+                  </div>
+                  <div className="presidential-race-list" role="group" aria-label="Live national vote shares">
+                    {liveRace.candidates.map(row => {
+                      const share = Math.max(0, Math.min(100, liveRace.shares[row.candidateId] ?? 0));
+                      const count = liveRace.counts?.[row.candidateId];
+                      return (
+                        <div
+                          key={row.candidateId}
+                          className="presidential-race-row"
+                          role="group"
+                          aria-label={`${row.leader} (${row.party}): ${share.toFixed(1)}% of ${liveRace.shareLabel}${count !== undefined ? ` (${count})` : ''}`}
+                        >
+                          <div className="presidential-race-label">
+                            <i className="presidential-race-dot" style={{ backgroundColor: row.colour }} aria-hidden="true" />
+                            <span className="presidential-race-name">{row.leader}</span>
+                            <span className="presidential-race-party">{row.party}</span>
+                            <span className="presidential-race-pct">
+                              {share.toFixed(1)}%{count !== undefined ? ` · ${count}` : ''}
+                            </span>
+                          </div>
+                          <div className="presidential-race-track" aria-hidden="true">
+                            <span
+                              className="presidential-race-fill"
+                              style={{ width: `${share}%`, backgroundColor: row.colour }}
+                            />
+                            {liveRace.mid !== undefined && (
+                              <span className="presidential-race-mid" style={{ left: `${liveRace.mid}%` }} />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="presidential-race-note">{liveRace.note}</p>
+                </div>
+              ) : (
+                <div className="presidential-live-pending" role="group" aria-label="Declaration Night in progress">
+                  <p className="presidential-hero-kicker">Declaration Night</p>
+                  <h2 id="presidential-results-heading">Declaring the {unitAdjective} results…</h2>
+                  <p className="presidential-card-note">
+                    {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
+                    The result will be announced when every {unitWord.one} has reported.
+                  </p>
+                </div>
+              )
+            ) : (
+              <>
+                <div className="presidential-result-head">
+                  <span
+                    className="presidential-hero-monogram"
+                    style={{ backgroundColor: heroRow.colour, color: heroContrast.color }}
+                    aria-hidden="true"
+                  >
+                    {initials(heroRow.leader)}
+                  </span>
+                  <div className="presidential-hero-text">
+                    <h2 id="presidential-results-heading">{statusHeadline}</h2>
+                  </div>
+                </div>
+                <div
+                  className="presidential-nation-bar"
+                  role="img"
+                  aria-label={`${nationalShareLabel}: ${nationalShareSummary}`}
+                >
+                  {rows.map(row => (
+                    <span
+                      key={row.candidateId}
+                      className="presidential-nation-segment"
+                      style={{
+                        width: `${Math.max(0, Math.min(100, row.percentage))}%`,
+                        backgroundColor: row.colour,
+                      }}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
                 <div className="presidential-summary-stats">
                   <span><strong>{turnout !== null ? `${turnout.toFixed(1)}%` : '—'}</strong> turnout</span>
                   <span><strong>{formatVotes(totalVotes, scale)}</strong> votes cast</span>
@@ -730,146 +800,195 @@ export default function PresidentialResultsView() {
                     </span>
                   )}
                 </div>
-              )}
-            </div>
-            {revealActive ? (
-              <p className="presidential-card-note">
-                Live {roundLabel.toLowerCase()} totals will appear as the {unitWord.many} finish reporting.
-              </p>
-            ) : (
-              <>
-            <div className="presidential-table-wrap">
-              <table className="presidential-table">
-                <caption className="presidential-sr-only">
-                  {isPlurality ? `${roundLabel} results by candidate` : `${roundLabel} presidential results by candidate`}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Candidate</th>
-                    <th scope="col">Party</th>
-                    {isContingent ? (
-                      <>
-                        <th scope="col" className="num">State delegations</th>
-                        <th scope="col" className="num">Delegation share</th>
-                        <th scope="col" className="num">General votes</th>
-                        <th scope="col" className="num">General share</th>
-                        <th scope="col" className="num">Electoral votes</th>
-                      </>
-                    ) : (
-                      <>
-                        {showOpening && <th scope="col" className="num">Opening</th>}
-                        {showingSecondStage && <th scope="col" className="num">First round</th>}
-                        <th scope="col" className="num">Votes</th>
-                        <th scope="col" className="num">Share</th>
-                        {isElectoralCollege && activeRound === 1 && (
-                          <th scope="col" className="num">Electoral votes</th>
-                        )}
-                      </>
-                    )}
-                    {showSwing && (
-                      <th
-                        scope="col"
-                        className="num"
-                        title={isContingent
-                          ? 'Delegation share minus general-election share'
-                          : showingSecondStage ? 'Share change from first round' : 'Share change from the opening poll'}
-                      >
-                        Swing
-                      </th>
-                    )}
-                    <th scope="col">Result</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(row => {
-                    const status = winnerBadge(
-                      row,
-                      activeRound,
-                      presidential.runoff,
-                      presidentialSystemForResult(presidential, state.country),
-                      presidential.finalistIds,
-                      presidential.winnerId,
-                    );
-                    const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
-                    const firstRow = firstById.get(row.candidateId);
-                    const firstShare = firstPercentById.get(row.candidateId);
-                    const openingShare = state.initialPollResults[row.party];
-                    const swing = showingSecondStage
-                      ? firstShare !== undefined ? row.percentage - firstShare : undefined
-                      : openingShare !== undefined ? row.percentage - openingShare : undefined;
+                <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
+                  {rowViews.map((view, index) => {
+                    const { row, status, isWinner, swing, votesLabel, comparison, evLabel } = view;
                     return (
-                      <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
-                        <th scope="row">
-                          <span className="presidential-table-candidate">
-                            <i
-                              className="presidential-monogram"
-                              style={{ backgroundColor: row.colour, color: contrastWithPaperText(row.colour).color }}
-                              aria-hidden="true"
-                            >
-                              {initials(row.leader)}
-                            </i>
-                            <span>
-                              <strong>{row.leader}</strong>
-                              {row.isPlayer && <small>Your candidate</small>}
+                      <li
+                        key={row.candidateId}
+                        className={`presidential-standing${row.isPlayer ? ' is-player' : ''}${isWinner ? ' is-winner' : ''}`}
+                      >
+                        <div className="presidential-standing-main">
+                          <span className="presidential-standing-rank" aria-hidden="true">{index + 1}</span>
+                          <span
+                            className="presidential-monogram"
+                            style={{ backgroundColor: row.colour, color: contrastWithPaperText(row.colour).color }}
+                            aria-hidden="true"
+                          >
+                            {initials(row.leader)}
+                          </span>
+                          <span className="presidential-standing-id">
+                            <strong>{row.leader}</strong>
+                            <span className="presidential-standing-party">
+                              <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
+                              {row.party}
+                              {row.isPlayer ? ' · Your candidate' : ''}
                             </span>
                           </span>
-                        </th>
-                        <td>
-                          <span className="presidential-party">
-                            <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
-                            {row.party}
+                          <span className="presidential-standing-numbers">
+                            <strong>{row.percentage.toFixed(1)}%</strong>
+                            <small>{votesLabel}</small>
                           </span>
-                        </td>
+                        </div>
+                        <div className="presidential-standing-track" aria-hidden="true">
+                          <span
+                            style={{
+                              width: `${Math.max(0, Math.min(100, row.percentage))}%`,
+                              backgroundColor: row.colour,
+                            }}
+                          />
+                        </div>
+                        {(status || comparison || evLabel || showSwing) && (
+                          <div className="presidential-standing-meta">
+                            {status && (
+                              <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
+                                {status}
+                              </span>
+                            )}
+                            {comparison && <span>{comparison}</span>}
+                            {evLabel && <span>{evLabel}</span>}
+                            {showSwing && (
+                              <span className="presidential-swing-cell">
+                                Swing{' '}
+                                {swing !== undefined ? (
+                                  <span className={swing > 0 ? 'is-gain' : swing < 0 ? 'is-loss' : ''}>
+                                    {swing > 0 ? '+' : swing < 0 ? '−' : ''}{Math.abs(swing).toFixed(1)} pp
+                                  </span>
+                                ) : '—'}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="presidential-table-wrap">
+                  <table className="presidential-table">
+                    <caption className="presidential-sr-only">
+                      {isPlurality ? `${roundLabel} results by candidate` : `${roundLabel} presidential results by candidate`}
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Candidate</th>
                         {isContingent ? (
                           <>
-                            <td className="num strong">{row.votes}</td>
-                            <td className="num strong">{row.percentage.toFixed(1)}%</td>
-                            <td className="num">{firstRow ? formatVotes(firstRow.votes, scale) : '—'}</td>
-                            <td className="num">{firstRow ? `${firstRow.percentage.toFixed(1)}%` : '—'}</td>
-                            <td className="num">{firstRow?.electoralVotes ?? 0}</td>
+                            <th scope="col" className="num">State delegations</th>
+                            <th scope="col" className="num">Delegation share</th>
+                            <th scope="col" className="num">General votes</th>
+                            <th scope="col" className="num">General share</th>
+                            <th scope="col" className="num">Electoral votes</th>
                           </>
                         ) : (
                           <>
-                            {showOpening && (
-                              <td className="num">{openingShare === undefined ? 'New' : `${openingShare.toFixed(1)}%`}</td>
-                            )}
-                            {showingSecondStage && (
-                              <td className="num">{firstRow ? `${firstRow.percentage.toFixed(1)}%` : '—'}</td>
-                            )}
-                            <td className="num">{formatVotes(row.votes, scale)}</td>
-                            <td className="num strong">{row.percentage.toFixed(1)}%</td>
+                            {showOpening && <th scope="col" className="num">Opening</th>}
+                            {showingSecondStage && <th scope="col" className="num">First round</th>}
+                            <th scope="col" className="num">Votes</th>
+                            <th scope="col" className="num">Share</th>
                             {isElectoralCollege && activeRound === 1 && (
-                              <td className="num strong presidential-ev-cell">
-                                {row.electoralVotes ?? 0}
-                                {row.statesWon !== undefined && (
-                                  <small>{row.statesWon} {row.statesWon === 1 ? 'state' : 'states'}</small>
-                                )}
-                              </td>
+                              <th scope="col" className="num">Electoral votes</th>
                             )}
                           </>
                         )}
                         {showSwing && (
-                          <td className="num presidential-swing-cell">
-                            {swing !== undefined ? (
-                              <span className={swing > 0 ? 'is-gain' : swing < 0 ? 'is-loss' : ''}>
-                                {swing > 0 ? '+' : swing < 0 ? '−' : ''}{Math.abs(swing).toFixed(1)} pp
-                              </span>
-                            ) : '—'}
-                          </td>
+                          <th
+                            scope="col"
+                            className="num"
+                            title={isContingent
+                              ? 'Delegation share minus general-election share'
+                              : showingSecondStage ? 'Share change from first round' : 'Share change from the opening poll'}
+                          >
+                            Swing
+                          </th>
                         )}
-                        <td>
-                          {status && (
-                            <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
-                              {status}
-                            </span>
-                          )}
-                        </td>
+                        <th scope="col">Result</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody>
+                      {rowViews.map(view => {
+                        const { row, status, isWinner, firstRow, openingShare, swing } = view;
+                        const shareWidth = `${Math.max(0, Math.min(100, row.percentage))}%`;
+                        return (
+                          <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
+                            <th scope="row">
+                              <span className="presidential-table-candidate">
+                                <i
+                                  className="presidential-monogram"
+                                  style={{ backgroundColor: row.colour, color: contrastWithPaperText(row.colour).color }}
+                                  aria-hidden="true"
+                                >
+                                  {initials(row.leader)}
+                                </i>
+                                <span>
+                                  <strong>{row.leader}</strong>
+                                  <small className="presidential-table-party">
+                                    <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
+                                    {row.party}
+                                    {row.isPlayer ? ' · Your candidate' : ''}
+                                  </small>
+                                </span>
+                              </span>
+                            </th>
+                            {isContingent ? (
+                              <>
+                                <td className="num strong">{row.votes}</td>
+                                <td className="num strong presidential-share-cell">
+                                  <span>{row.percentage.toFixed(1)}%</span>
+                                  <span className="presidential-share-track" aria-hidden="true">
+                                    <i style={{ width: shareWidth, backgroundColor: row.colour }} />
+                                  </span>
+                                </td>
+                                <td className="num">{firstRow ? formatVotes(firstRow.votes, scale) : '—'}</td>
+                                <td className="num">{firstRow ? `${firstRow.percentage.toFixed(1)}%` : '—'}</td>
+                                <td className="num">{firstRow?.electoralVotes ?? 0}</td>
+                              </>
+                            ) : (
+                              <>
+                                {showOpening && (
+                                  <td className="num">{openingShare === undefined ? 'New' : `${openingShare.toFixed(1)}%`}</td>
+                                )}
+                                {showingSecondStage && (
+                                  <td className="num">{firstRow ? `${firstRow.percentage.toFixed(1)}%` : '—'}</td>
+                                )}
+                                <td className="num">{formatVotes(row.votes, scale)}</td>
+                                <td className="num strong presidential-share-cell">
+                                  <span>{row.percentage.toFixed(1)}%</span>
+                                  <span className="presidential-share-track" aria-hidden="true">
+                                    <i style={{ width: shareWidth, backgroundColor: row.colour }} />
+                                  </span>
+                                </td>
+                                {isElectoralCollege && activeRound === 1 && (
+                                  <td className="num strong presidential-ev-cell">
+                                    {row.electoralVotes ?? 0}
+                                    {row.statesWon !== undefined && (
+                                      <small>{row.statesWon} {row.statesWon === 1 ? 'state' : 'states'}</small>
+                                    )}
+                                  </td>
+                                )}
+                              </>
+                            )}
+                            {showSwing && (
+                              <td className="num presidential-swing-cell">
+                                {swing !== undefined ? (
+                                  <span className={swing > 0 ? 'is-gain' : swing < 0 ? 'is-loss' : ''}>
+                                    {swing > 0 ? '+' : swing < 0 ? '−' : ''}{Math.abs(swing).toFixed(1)} pp
+                                  </span>
+                                ) : '—'}
+                              </td>
+                            )}
+                            <td>
+                              {status && (
+                                <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
+                                  {status}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
             {isElectoralCollege && presidential.runoff && activeRound === 1 && presidential.secondRound && (
               <p className="presidential-card-note">
                 No candidate won {generalMajority} electoral votes. The top two advanced to a contingent election decided by the 50 state delegations.
@@ -976,17 +1095,13 @@ export default function PresidentialResultsView() {
         </div>
 
         {!revealActive && unitSummary && (
-          <section className="presidential-card presidential-highlights-card" aria-labelledby="presidential-highlights-heading">
-            <div className="presidential-card-head">
-              <div>
-                <h2 id="presidential-highlights-heading">{unitLabel} highlights by candidate</h2>
-                <p className="presidential-card-sub">
-                  {isContingent
-                    ? 'General-election state highlights by candidate; the table above shows contingent state-delegation results.'
-                    : `Each candidate’s strongest ${unitWord.one}, ${unitWord.many} won and closest contest.`}
-                </p>
-              </div>
-            </div>
+          <CollapsibleCard
+            title="Highlights"
+            subtitle={isContingent
+              ? 'General-election state highlights by candidate; the results above show contingent state-delegation results.'
+              : `Each candidate’s strongest ${unitWord.one}, ${unitWord.many} won and closest contest.`}
+            className="presidential-highlights-card"
+          >
             <div className="presidential-highlight-summary">
               {unitSummary.closest && (
                 <div className="presidential-highlight-summary-item">
@@ -1044,30 +1159,24 @@ export default function PresidentialResultsView() {
                 </article>
               ))}
             </div>
-          </section>
+          </CollapsibleCard>
         )}
 
         {!revealActive && runoffTransfers && runoffTransfers.length > 0 && presidential.secondRound && (
-          <section className="presidential-card presidential-sankey-card" aria-labelledby="presidential-sankey-heading">
-            <div className="presidential-card-head">
-              <h2 id="presidential-sankey-heading">Second-round voter flows</h2>
-            </div>
+          <CollapsibleCard title="Second-round voter flows" className="presidential-sankey-card">
             <PresidentialRunoffSankey
               transfers={runoffTransfers}
               firstRows={firstRows}
               secondRows={presidential.secondRound.results}
             />
-          </section>
+          </CollapsibleCard>
         )}
 
         {!revealActive && withdrawals.length > 0 && (
-          <section className="presidential-card" aria-labelledby="presidential-withdrawals-heading">
-            <div className="presidential-card-head">
-              <div>
-                <h2 id="presidential-withdrawals-heading">Withdrawn candidates</h2>
-                <p className="presidential-card-sub">Candidates who stood down before election day, with any endorsement.</p>
-              </div>
-            </div>
+          <CollapsibleCard
+            title="Withdrawn candidates"
+            subtitle="Candidates who stood down before election day, with any endorsement."
+          >
             <ul className="presidential-change-list">
               {withdrawals.map((withdrawal, index) => (
                 <li key={`${withdrawal.candidateId}:${withdrawal.week}:${index}`}>
@@ -1079,17 +1188,14 @@ export default function PresidentialResultsView() {
                 </li>
               ))}
             </ul>
-          </section>
+          </CollapsibleCard>
         )}
 
         {!revealActive && blocs.length > 0 && (
-          <section className="presidential-card" aria-labelledby="presidential-blocs-heading">
-            <div className="presidential-card-head">
-              <div>
-                <h2 id="presidential-blocs-heading">Voter blocs</h2>
-                <p className="presidential-card-sub">Party support is measured among all bloc members, including non-voters.</p>
-              </div>
-            </div>
+          <CollapsibleCard
+            title="Voter blocs"
+            subtitle="Party support is measured among all bloc members, including non-voters."
+          >
             <div className="presidential-bloc-grid">
               {blocs.map(bloc => {
                 const startingTurnout = state.initialBlocStats?.find(initial => initial.blocId === bloc.blocId)?.turnout;
@@ -1155,19 +1261,14 @@ export default function PresidentialResultsView() {
                 </ul>
               </div>
             )}
-          </section>
+          </CollapsibleCard>
         )}
 
         {!revealActive && !!stats?.voterTransfers?.length && (
-          <section className="presidential-card" aria-labelledby="presidential-transfers-heading">
-            <div className="presidential-card-head">
-              <div>
-                <h2 id="presidential-transfers-heading">Voter transfer flows</h2>
-                <p className="presidential-card-sub">
-                  How people voted at the start and on election day. Flows below 1% of their original group are omitted.
-                </p>
-              </div>
-            </div>
+          <CollapsibleCard
+            title="Voter transfer flows"
+            subtitle="How people voted at the start and on election day. Flows below 1% of their original group are omitted."
+          >
             <div className="site-ink-plate presidential-flow-plate">
               <VoterFlowSankey
                 transfers={stats.voterTransfers}
@@ -1177,14 +1278,11 @@ export default function PresidentialResultsView() {
                 initialParty={state.playerCandidate?.party}
               />
             </div>
-          </section>
+          </CollapsibleCard>
         )}
 
         {!revealActive && (
-          <section className="presidential-card" aria-labelledby="presidential-graphs-heading">
-            <div className="presidential-card-head">
-              <h2 id="presidential-graphs-heading">Graphs &amp; flows</h2>
-            </div>
+          <CollapsibleCard title="Graphs & flows">
             <div className="presidential-graph-chips">
               {canViewGraphs && (
                 <button type="button" className="presidential-chip" onClick={() => setGraphView('Party polling')}>
@@ -1210,7 +1308,7 @@ export default function PresidentialResultsView() {
                 </button>
               )}
             </div>
-          </section>
+          </CollapsibleCard>
         )}
 
         <footer className="presidential-foot">

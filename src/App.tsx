@@ -70,10 +70,11 @@ function SiteShell() {
   const { state } = useGame();
   const isResults = state.phase === 'results';
   const isCoalition = state.phase === 'coalition';
-  // The Results Atlas owns its in-header theme toggle; the paper briefing and
-  // presidential result screens use the floating toggle.
+  // The Results Atlas and presidential results own their in-header theme
+  // toggle; the paper briefing uses the floating toggle.
   const atlasResults = isResults && state.campaignType !== 'presidential'
     && isDistrictMode(state.electoralSystem?.mode) && !!state.districtResults;
+  const presidentialResults = isResults && state.campaignType === 'presidential' && !!state.presidential;
 
   // Phase changes (e.g. setup -> campaign) can happen while the page is
   // scrolled to a start button; start each new screen at the top.
@@ -84,7 +85,7 @@ function SiteShell() {
   return (
     <div className="site-page flex min-h-screen flex-col">
       {isResults ? (
-        !atlasResults && (
+        !atlasResults && !presidentialResults && (
           <div className="site-theme-floating">
             <ThemeToggle compact />
           </div>
