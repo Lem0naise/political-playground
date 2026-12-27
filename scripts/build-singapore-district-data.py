@@ -13,6 +13,12 @@ Sources:
   profiles are aggregated onto the new divisions by land-area overlap using
   geoBoundaries SGP ADM2 geometry. They are game constants, not fitted to
   GE2025 election results.
+- Presidential mode: the President is directly elected in a single nationwide
+  plurality round for a six-year term (Constitution Arts 17A, 19, 20;
+  Presidential Elections Act 1991). The 33 divisions are reused only as an
+  analytical local projection/map layer via presidentialUnit "district" and
+  presidentialUnitLabels constituency/constituencies; they are not an
+  electoral college and do not elect the President.
 
 The script replaces only countries.SINGAPORE in src/data/districts.json.
 """
@@ -104,7 +110,9 @@ SOURCE = {
         "Official GE2025 electoral division boundaries (33 EDs: 15 SMCs and 18 GRCs). Seat counts and elector "
         "weights follow the Electoral Boundaries Review Committee 2025 report (Cmd 34 of 2025, Annex B, as at "
         "1 Feb 2025). Local bloc profiles are game-curated aggregates of the previous planning-area profiles, "
-        "not fitted to election results."
+        "not fitted to election results. Presidential mode reuses the 33 divisions as an analytical local "
+        "projection/map layer only: the President is directly elected in a single nationwide plurality round "
+        "for a six-year term, and the divisions are not an electoral college."
     ),
 }
 
@@ -313,6 +321,8 @@ def build_singapore():
     return {
         "mapKind": "official",
         "modes": ["district-block", "national-pr"],
+        "presidentialUnit": "district",
+        "presidentialUnitLabels": {"one": "constituency", "many": "constituencies"},
         "modeInfo": MODE_INFO,
         "source": SOURCE,
         "districts": districts,
@@ -322,6 +332,11 @@ def build_singapore():
 
 def main():
     singapore = build_singapore()
+    assert singapore["modes"] == ["district-block", "national-pr"]
+    assert singapore["presidentialUnit"] == "district"
+    assert singapore["presidentialUnitLabels"] == {"one": "constituency", "many": "constituencies"}
+    assert len(singapore["districts"]) == 33 and len(singapore["groups"]) == 33
+    assert all(abs(sum(d["blocs"].values()) - 1) < 1e-9 for d in singapore["districts"])
     existing = json.loads(TARGET.read_text()) if TARGET.exists() else {"version": 1, "countries": {}}
     merged = dict(existing.get("countries", {}))
     merged["SINGAPORE"] = singapore

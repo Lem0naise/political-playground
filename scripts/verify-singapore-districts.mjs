@@ -37,6 +37,41 @@ import {
 import { buildAtlasModel, unitWordsForCountry, winnerModeNoun } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import {
+  PRESIDENTIAL_COUNTRIES,
+  finalizePresidentialElection,
+  presidentialCampaignCardDescription,
+  presidentialCampaignExplainer,
+  presidentialCampaignSummary,
+  presidentialCandidateExplainer,
+  presidentialDeclaredShares,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialRegionWeights,
+  presidentialSystemForCountry,
+  presidentialSystemForResult,
+  presidentialSystemLabel,
+  projectPresidentialRegions,
+  summarizePresidentialUnits,
+  supportsPresidentialCampaign,
+  toPresidentialResultRows,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
+import {
+  buildPresidentialRevealPlan,
+  PRESIDENTIAL_REVEAL_MIN_MS,
+  presidentialRevealKey,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
+import {
+  checkForPresidentialWithdrawals,
+  pickPresidentialEndorsement,
+  PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
+import {
+  canContinuePresidentialElection,
+  continuePresidentialElection,
+} from ${JSON.stringify(path.join(root, 'src/lib/presidentialContinuation.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -327,12 +362,377 @@ assert(aljuniedStep && aljuniedStep.seatsCount === 5 && aljuniedStep.seats['1'] 
 assert(mandateShareForParties(pollResults, ["People's Action Party"]) === 100,
   'Seat-based mandate share should use the 97 elected seats');
 
+// ---- Presidential election mode (single-round nationwide plurality) --------
+assert(PRESIDENTIAL_COUNTRIES.includes('SINGAPORE'), 'PRESIDENTIAL_COUNTRIES should include SINGAPORE');
+assert(supportsPresidentialCampaign('SINGAPORE'), 'SINGAPORE should offer the presidential campaign type');
+assert(presidentialSystemForCountry('SINGAPORE') === 'plurality', 'SINGAPORE presidential system should be plurality');
+assert(presidentialSystemForResult(undefined, 'SINGAPORE') === 'plurality',
+  'legacy SINGAPORE presidential saves should default to plurality');
+assert(presidentialSystemForResult({ system: 'plurality' }, 'SINGAPORE') === 'plurality',
+  'plurality system should survive result lookup');
+assert(presidentialSystemLabel('SINGAPORE').includes('Single-round')
+  && !presidentialSystemLabel('SINGAPORE').includes('Two-round'),
+  'SINGAPORE system label should describe a single round without two-round copy');
+assert(presidentialCampaignSummary('SINGAPORE') === 'Single-round national vote · most votes wins',
+  'SINGAPORE setup summary should describe single-round plurality');
+assert(!/two-round|runoff/i.test(presidentialCampaignSummary('SINGAPORE')),
+  'SINGAPORE summary must not mention a two-round vote or runoff');
+const sgCard = presidentialCampaignCardDescription('SINGAPORE');
+assert(/single nationwide vote/i.test(sgCard) && /six-year/i.test(sgCard)
+  && /non-executive/i.test(sgCard) && /head of state/i.test(sgCard)
+  && /custodial/i.test(sgCard) && /veto/i.test(sgCard)
+  && /Prime Minister/i.test(sgCard) && !/two-round|runoff/i.test(sgCard),
+  'SINGAPORE campaign card should describe plurality, six-year term, non-executive custodial President and PM-led Government');
+const sgExplainer = presidentialCampaignExplainer('SINGAPORE');
+assert(/single nationwide round/i.test(sgExplainer) && /most votes/i.test(sgExplainer)
+  && /no runoff/i.test(sgExplainer) && /six-year/i.test(sgExplainer)
+  && /non-executive/i.test(sgExplainer) && /custodial/i.test(sgExplainer)
+  && /veto/i.test(sgExplainer) && /past reserves/i.test(sgExplainer)
+  && /Prime Minister/i.test(sgExplainer) && /33 SMCs and GRCs/.test(sgExplainer)
+  && /not an electoral college/i.test(sgExplainer) && /Art\. 19B/.test(sgExplainer)
+  && /reserved/i.test(sgExplainer) && /Presidential Elections Committee/.test(sgExplainer)
+  && /walkover/i.test(sgExplainer) && /not modelled/i.test(sgExplainer)
+  && /party’s leader/i.test(sgExplainer),
+  'SINGAPORE explainer should cover plurality, custodial presidency, map caveat, reserved election, PEC and walkovers');
+const sgCandidateExplainer = presidentialCandidateExplainer('SINGAPORE');
+assert(/single nationwide vote/i.test(sgCandidateExplainer) && /six-year/i.test(sgCandidateExplainer)
+  && /most votes/i.test(sgCandidateExplainer) && /no runoff/i.test(sgCandidateExplainer)
+  && /non-executive/i.test(sgCandidateExplainer) && /custodial/i.test(sgCandidateExplainer)
+  && /Prime Minister/i.test(sgCandidateExplainer)
+  && /Presidential Elections Committee/.test(sgCandidateExplainer)
+  && /Art\. 19B/.test(sgCandidateExplainer) && /reserved/i.test(sgCandidateExplainer)
+  && /walkover/i.test(sgCandidateExplainer) && /not modelled/i.test(sgCandidateExplainer)
+  && /party’s leader/i.test(sgCandidateExplainer),
+  'SINGAPORE candidate explainer should state plurality terms and unmodelled eligibility/reserved/walkover rules');
+
+// Map config reuses the 33 divisions as district-keyed analysis units only.
+assert(config.presidentialUnit === 'district', 'SINGAPORE presidentialUnit should be district');
+assert(config.presidentialUnitLabels?.one === 'constituency'
+  && config.presidentialUnitLabels?.many === 'constituencies',
+  'SINGAPORE presidentialUnitLabels should be constituency/constituencies');
+const sgWeights = presidentialRegionWeights('SINGAPORE');
+assert(sgWeights, 'SINGAPORE presidential map weights should exist');
+assert(Object.keys(sgWeights).length === 33,
+  'expected 33 SGP presidential projection units, found ' + Object.keys(sgWeights).length);
+const sgWeightSum = Object.values(sgWeights).reduce((sum, value) => sum + value, 0);
+assert(Math.abs(sgWeightSum - 1) < 1e-9,
+  'SINGAPORE presidential weights should sum to 1, got ' + sgWeightSum);
+for (const district of config.districts) {
+  assert(presidentialDistrictUnitKey(district, config) === district.id,
+    district.id + ' should map to itself as a presidential district unit');
+  assert(Math.abs((sgWeights[district.id] ?? 0) - district.weight / 2753226) < 1e-12,
+    district.id + ' presidential weight should match its GE2025 elector share');
+}
+assert(presidentialMapUnitLabel(config, 'aljunied') === 'Aljunied',
+  'SINGAPORE presidential map unit label should use the division display name');
+
+// Projection: 33 local units from district bloc profiles, anchored nationally.
+const sgParties = candidates.map(entry => entry.party);
+const sgRows = [
+  { candidateId: 1, party: sgParties[0], leader: candidates[0].name, colour: candidates[0].colour, isPlayer: true, votes: 3500, percentage: 35 },
+  { candidateId: 2, party: sgParties[1], leader: candidates[1].name, colour: candidates[1].colour, isPlayer: false, votes: 3000, percentage: 30 },
+  { candidateId: 3, party: sgParties[2], leader: candidates[2].name, colour: candidates[2].colour, isPlayer: false, votes: 2000, percentage: 20 },
+  { candidateId: 4, party: sgParties[3], leader: candidates[3].name, colour: candidates[3].colour, isPlayer: false, votes: 1500, percentage: 15 },
+];
+const sgPollResults = candidates.map((entry, index) => ({
+  candidate: entry,
+  votes: sgRows[index].votes,
+  percentage: sgRows[index].percentage,
+}));
+const sgBlocIds = Object.keys(config.districts[0].blocs);
+const sgSupport = [
+  [55, 15, 20, 10],
+  [20, 70, 5, 5],
+  [60, 20, 10, 10],
+  [15, 15, 55, 15],
+  [10, 15, 25, 50],
+];
+const sgBlocStats = sgBlocIds.map((blocId, index) => ({
+  blocId,
+  blocName: blocId,
+  week: 1,
+  weight: 0.2,
+  size: 1000,
+  percentages: {
+    [sgParties[0]]: sgSupport[index][0],
+    [sgParties[1]]: sgSupport[index][1],
+    [sgParties[2]]: sgSupport[index][2],
+    [sgParties[3]]: sgSupport[index][3],
+  },
+  leadingParty: sgParties[0],
+  leadingPercentage: sgSupport[index][0],
+  turnout: 0.8,
+  expectedVoters: 1000,
+  actualVoters: 800,
+  electorate: 1000,
+}));
+const sgProjection = projectPresidentialRegions('SINGAPORE', sgBlocStats, toPresidentialResultRows(sgPollResults));
+assert(sgProjection, 'SINGAPORE campaign projection should exist');
+const sgProjectionUnits = Object.keys(sgProjection.leaders);
+assert(sgProjectionUnits.length === 33,
+  'expected 33 SGP campaign projection units, found ' + sgProjectionUnits.length);
+assert(new Set(sgProjectionUnits).size === 33, 'SINGAPORE projection units should be unique');
+const sgProfiles = new Set();
+const sgLeaders = new Set();
+for (const unit of sgProjectionUnits) {
+  const shares = sgProjection.shares[unit];
+  assert(shares, 'SINGAPORE projection is missing shares for ' + unit);
+  const values = Object.values(shares);
+  assert(values.every(value => Number.isFinite(value) && value >= -1e-9 && value <= 100 + 1e-9),
+    'SINGAPORE projection has an invalid share in ' + unit);
+  const sum = values.reduce((total, value) => total + value, 0);
+  assert(Math.abs(sum - 100) < 0.01,
+    'SINGAPORE ' + unit + ' projected shares sum to ' + sum + ', expected ~100');
+  let bestId = sgRows[0].candidateId;
+  let bestValue = -Infinity;
+  for (const row of sgRows) {
+    const value = shares[String(row.candidateId)] ?? 0;
+    if (value > bestValue || (value === bestValue && row.candidateId < bestId)) {
+      bestValue = value;
+      bestId = row.candidateId;
+    }
+  }
+  assert(sgProjection.leaders[unit] === bestId,
+    'SINGAPORE ' + unit + ' leader does not match its top projected share');
+  sgLeaders.add(sgProjection.leaders[unit]);
+  sgProfiles.add(values.map(value => value.toFixed(1)).join('/'));
+}
+assert(sgLeaders.size > 1, 'SINGAPORE projection should vary by division (more than one local leader)');
+assert(sgProfiles.size > 1, 'SINGAPORE projection should not repeat one identical profile everywhere');
+for (const row of sgRows) {
+  let aggregated = 0;
+  for (const unit of sgProjectionUnits) {
+    aggregated += (sgWeights[unit] ?? 0) * (sgProjection.shares[unit]?.[String(row.candidateId)] ?? 0);
+  }
+  assert(Math.abs(aggregated - row.percentage) < 0.05,
+    'SINGAPORE ' + row.party + ' weighted projection ' + aggregated.toFixed(3)
+    + ' differs from national ' + row.percentage.toFixed(3));
+}
+
+// Finalize: sub-50% plurality winner, no runoff/second round, 33 units.
+const sgPluralityResult = finalizePresidentialElection({
+  country: 'SINGAPORE',
+  results: sgPollResults,
+  blocStats: sgBlocStats,
+  votingData: [],
+  countryData,
+  candidates,
+  pollNumber: 10,
+});
+assert(sgPluralityResult, 'SINGAPORE plurality finalize should return a result');
+assert(sgPluralityResult.system === 'plurality', 'SINGAPORE finalize system should be plurality');
+assert(sgPluralityResult.runoff === false, 'SINGAPORE plurality winner below 50% must not trigger a runoff');
+assert(sgPluralityResult.secondRound === undefined && !Object.hasOwn(sgPluralityResult, 'secondRound'),
+  'SINGAPORE plurality result must not carry a second round');
+assert(sgPluralityResult.finalistIds === undefined, 'SINGAPORE plurality result must not carry finalists');
+assert(sgPluralityResult.winnerId === 1, 'SINGAPORE plurality winner should be the highest vote candidate');
+assert(sgPluralityResult.firstRound.results[0].candidateId === 1
+  && sgPluralityResult.firstRound.results[0].percentage < 50,
+  'plurality fixture should elect a winner with less than 50% of the vote');
+assert(JSON.stringify(sgPluralityResult.firstRound.regions) === JSON.stringify(sgProjection),
+  'SINGAPORE finalized regions should match the campaign projection');
+assert(Object.keys(sgPluralityResult.firstRound.regions.leaders).length === 33,
+  'SINGAPORE finalized result should keep all 33 constituency units');
+
+const sgPresidentialUnits = presidentialMapUnits(config, sgPluralityResult.firstRound.regions);
+assert(sgPresidentialUnits.length === 33,
+  'expected 33 SGP presidential map units, found ' + sgPresidentialUnits.length);
+assert(new Set(sgPresidentialUnits.map(unit => unit.key)).size === 33,
+  'SINGAPORE presidential map units should be unique constituencies');
+assert(sgPresidentialUnits.every(unit => typeof unit.name === 'string' && unit.name.length > 0),
+  'SINGAPORE presidential map units should have names');
+assert(sgPresidentialUnits.some(unit => unit.key === 'aljunied' && unit.name === 'Aljunied'),
+  'Aljunied should resolve as a named presidential map unit');
+assert(presidentialMapUnitKey(config.districts[0], sgPluralityResult.firstRound.regions, config) === config.districts[0].id,
+  'SINGAPORE presidential map key should use the district id');
+const sgHighlights = summarizePresidentialUnits(sgPluralityResult.firstRound.results, sgPluralityResult.firstRound.regions);
+assert(sgHighlights && sgHighlights.byCandidate.length === 4,
+  'SINGAPORE unit highlights should cover every candidate');
+assert(sgHighlights.byCandidate.every(item => item.totalUnits === 33),
+  'SINGAPORE highlights should count all 33 units');
+assert(sgHighlights.byCandidate.reduce((sum, item) => sum + item.unitsWon, 0) === 33,
+  'SINGAPORE highlights unit wins should sum to 33');
+assert(sgHighlights.closest && sgHighlights.biggest,
+  'SINGAPORE highlights should provide closest and most one-sided units');
+
+const sgRevealPlan = buildPresidentialRevealPlan(config, sgPluralityResult.firstRound.regions);
+assert(sgRevealPlan, 'SINGAPORE presidential reveal plan should build');
+assert(sgRevealPlan.steps.length === 33,
+  'expected 33-step SGP presidential reveal, found ' + sgRevealPlan.steps.length);
+assert(sgRevealPlan.regionOrder.length === 33,
+  'SINGAPORE presidential reveal should order all 33 constituencies');
+assert(sgRevealPlan.totalMs >= PRESIDENTIAL_REVEAL_MIN_MS,
+  'SINGAPORE presidential reveal should respect the 10-second minimum');
+assert(sgRevealPlan.regionOrder.every(unit => Object.hasOwn(sgWeights, unit)),
+  'SINGAPORE presidential reveal should only declare the 33 constituency units');
+assert(sgRevealPlan.steps.every((step, index) => index === 0 || step.atMs >= sgRevealPlan.steps[index - 1].atMs),
+  'SINGAPORE presidential reveal steps should be ordered');
+const sgRevealKey = presidentialRevealKey(
+  { country: 'SINGAPORE', campaignTerm: 1, completedCampaignWeeks: 0, currentPoll: 10 },
+  sgPluralityResult,
+);
+assert(typeof sgRevealKey === 'string' && sgRevealKey.includes('SINGAPORE')
+  && sgRevealKey.includes('first'), 'SINGAPORE reveal key should identify the country and first round');
+
+const sgDeclaredEmpty = presidentialDeclaredShares(sgPluralityResult.firstRound.regions, []);
+assert(Object.keys(sgDeclaredEmpty).length === 0,
+  'SINGAPORE declared shares should be empty before any unit reports');
+const sgDeclaredAll = presidentialDeclaredShares(
+  sgPluralityResult.firstRound.regions,
+  sgRevealPlan.regionOrder,
+  sgWeights,
+);
+for (const row of sgRows) {
+  assert(Math.abs((sgDeclaredAll[row.candidateId] ?? 0) - row.percentage) < 0.05,
+    'SINGAPORE fully declared units should converge on ' + row.party + ' national share');
+}
+
+// Withdrawals use the wider single-round plurality threshold (10%, 1.5x chances).
+const sgWithdrawalCandidates = candidates.map((entry, index) => ({
+  ...entry,
+  is_player: index === 0,
+}));
+const sgLowParty = sgParties[3];
+const sgLowHistory = Array.from({ length: 14 }, (_, index) => ({
+  week: index + 1,
+  percentages: {
+    [sgParties[0]]: 55,
+    [sgParties[1]]: 24,
+    [sgParties[2]]: 12,
+    [sgLowParty]: 9,
+  },
+}));
+const sgLowCurrent = {
+  [sgParties[0]]: 55,
+  [sgParties[1]]: 24,
+  [sgParties[2]]: 12,
+  [sgLowParty]: 9,
+};
+assert(checkForPresidentialWithdrawals(sgWithdrawalCandidates, sgLowHistory, sgLowCurrent, () => 0).notices.length === 0,
+  'SINGAPORE 9% candidate should not withdraw under the default 5% threshold');
+const sgWithdrawal = checkForPresidentialWithdrawals(
+  sgWithdrawalCandidates,
+  sgLowHistory,
+  sgLowCurrent,
+  () => 0,
+  { singleRound: true },
+);
+assert(PRESIDENTIAL_SINGLE_ROUND_WITHDRAWAL_THRESHOLD === 10,
+  'single-round withdrawal threshold should be 10%');
+assert(sgWithdrawal.notices.length === 1 && sgWithdrawal.notices[0].withdrawn === true
+  && sgWithdrawal.notices[0].party === sgLowParty && sgWithdrawal.notices[0].threshold === 10,
+  'SINGAPORE 9% candidate should withdraw after 15 low polls under the single-round rule');
+assert(sgWithdrawal.candidates.length === 3
+  && sgWithdrawal.candidates.every(entry => entry.party !== sgLowParty)
+  && sgWithdrawal.candidates.some(entry => entry.is_player),
+  'SINGAPORE withdrawal should remove the low-polling AI candidate and keep the player');
+const sgExpectedEndorsement = pickPresidentialEndorsement(
+  sgWithdrawalCandidates[3],
+  sgWithdrawalCandidates.filter(entry => entry.id !== sgWithdrawalCandidates[3].id),
+);
+assert(sgWithdrawal.notices[0].endorsement?.candidateId === sgExpectedEndorsement?.candidateId,
+  'SINGAPORE withdrawal endorsement should pick the closest remaining ally');
+
+// Save round-trip: plurality system, 33-unit breakdown, withdrawals, legacy default.
+const sgPresidentialSave = structuredClone(rawSave);
+sgPresidentialSave.campaignType = 'presidential';
+sgPresidentialSave.candidates = candidates.map((entry, index) => ({
+  ...entry,
+  ...(index === 2 ? { scope: ['England'] } : {}),
+}));
+sgPresidentialSave.playerCandidate = sgPresidentialSave.candidates[0];
+sgPresidentialSave.electoralSystem = { mode: 'district-block' };
+sgPresidentialSave.districtResults = uniform;
+sgPresidentialSave.pollResults = sgPollResults.map((row, index) => ({
+  ...row,
+  change: 0,
+  votes: sgRows[index].votes,
+  percentage: sgRows[index].percentage,
+}));
+sgPresidentialSave.presidential = structuredClone(sgPluralityResult);
+sgPresidentialSave.presidential.runoff = true;
+sgPresidentialSave.presidential.finalistIds = [1, 2];
+sgPresidentialSave.presidential.secondRound = { ...structuredClone(sgPluralityResult.firstRound), round: 2 };
+sgPresidentialSave.presidentialWithdrawals = [{
+  candidateId: 4,
+  party: sgLowParty,
+  leader: candidates[3].name,
+  colour: candidates[3].colour,
+  week: 4,
+  voteShare: 9,
+  lowPolls: 15,
+  endorsement: {
+    candidateId: 1,
+    party: sgParties[0],
+    leader: candidates[0].name,
+  },
+}];
+const sgPresidentialNormalized = normalizeGameState(sgPresidentialSave);
+assert(sgPresidentialNormalized, 'valid SINGAPORE presidential save should normalize');
+assert(sgPresidentialNormalized.campaignType === 'presidential',
+  'SINGAPORE presidential campaign type should survive normalization');
+assert(sgPresidentialNormalized.electoralSystem?.mode === 'national-pr',
+  'SINGAPORE presidential save must force national-pr');
+assert(sgPresidentialNormalized.districtResults === undefined,
+  'SINGAPORE presidential save must clear district results');
+assert(sgPresidentialNormalized.candidates.every(entry => entry.scope === undefined),
+  'SINGAPORE presidential saves should drop candidate scopes');
+assert(sgPresidentialNormalized.presidential?.system === 'plurality',
+  'SINGAPORE plurality system should round-trip in saves');
+assert(sgPresidentialNormalized.presidential?.runoff === false
+  && sgPresidentialNormalized.presidential?.secondRound === undefined
+  && sgPresidentialNormalized.presidential?.finalistIds === undefined,
+  'SINGAPORE plurality save should force no runoff and strip stray second-round fields');
+assert(sgPresidentialNormalized.presidential?.winnerId === 1,
+  'SINGAPORE plurality winner should round-trip');
+assert(JSON.stringify(sgPresidentialNormalized.presidential?.firstRound.regions)
+  === JSON.stringify(sgPluralityResult.firstRound.regions),
+  'SINGAPORE 33-unit regional breakdown should round-trip unchanged');
+assert(sgPresidentialNormalized.presidentialWithdrawals?.length === 1
+  && sgPresidentialNormalized.presidentialWithdrawals[0].endorsement?.candidateId === 1,
+  'SINGAPORE presidential withdrawals and endorsement should round-trip');
+const sgLegacyPresidentialSave = structuredClone(sgPresidentialSave);
+sgLegacyPresidentialSave.candidates = candidates.map(entry => ({ ...entry }));
+sgLegacyPresidentialSave.playerCandidate = sgLegacyPresidentialSave.candidates[0];
+sgLegacyPresidentialSave.presidential = structuredClone(sgPluralityResult);
+delete sgLegacyPresidentialSave.presidential.system;
+delete sgLegacyPresidentialSave.presidential.runoff;
+delete sgLegacyPresidentialSave.presidential.secondRound;
+delete sgLegacyPresidentialSave.presidential.finalistIds;
+const sgLegacyNormalized = normalizeGameState(sgLegacyPresidentialSave);
+assert(sgLegacyNormalized?.presidential?.system === 'plurality',
+  'SINGAPORE presidential saves without a system should default to plurality');
+assert(sgLegacyNormalized?.presidential?.runoff === false
+  && sgLegacyNormalized.presidential.secondRound === undefined,
+  'legacy SINGAPORE plurality save should not gain a runoff');
+assert(Object.keys(sgLegacyNormalized?.presidential?.firstRound.regions?.leaders ?? {}).length === 33,
+  'legacy SINGAPORE presidential save should keep its 33 units');
+
+// Continuation: next presidential term keeps roster/player and records winner as incumbent.
+const sgResultsState = structuredClone(sgPresidentialNormalized);
+sgResultsState.phase = 'results';
+sgResultsState.campaignTerm = 1;
+assert(canContinuePresidentialElection(sgResultsState),
+  'SINGAPORE presidential result should be continuable');
+const sgNextTerm = continuePresidentialElection(sgResultsState);
+assert(sgNextTerm.phase === 'campaign' && sgNextTerm.campaignType === 'presidential',
+  'SINGAPORE continuation should start a new presidential campaign');
+assert(sgNextTerm.campaignTerm === 2 && sgNextTerm.currentPoll === 0,
+  'SINGAPORE continuation should advance the term and reset the poll');
+assert(sgNextTerm.incumbentGovernment?.[0] === sgParties[0],
+  'SINGAPORE continuation should record the winning party as incumbent');
+assert(sgNextTerm.presidential === undefined && sgNextTerm.presidentialWithdrawals === undefined,
+  'SINGAPORE continuation should clear previous result and withdrawals');
+assert(sgNextTerm.candidates.some(entry => entry.is_player),
+  'SINGAPORE continuation should keep the player candidate');
+
 console.log('Singapore district verification');
 console.log('  33 electoral divisions (15 SMCs, 8 four-member GRCs, 10 five-member GRCs) · 97 seats');
 console.log('  Official GE2025 boundary paths verified upright and inside the 1000x700 viewBox');
 console.log('  Fixture: Aljunied 5-seat GRC -> party 2 takes all 5; Bishan-Toa Payoh 4-seat GRC -> party 3 takes all 4');
 console.log('  SMC block awards match FPTP; zero-vote SMC awards none; no district-PR groups');
 console.log('  Atlas/reveal model: 33 divisions, 97 seats, 49-seat majority, block saves round-trip');
+console.log('  Presidential plurality: sub-50% winner (no runoff), 33 constituency units, weighted projection, 33-step reveal, highlights, withdrawals, continuation and saves passed');
 console.log('Assertions passed.');
 `;
 

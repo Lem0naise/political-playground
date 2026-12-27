@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -42,6 +42,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   EGYPT: 'two-round',
   AUSTRIA: 'two-round',
   UKRAINE: 'two-round',
+  SINGAPORE: 'plurality',
 };
 
 /**
@@ -428,6 +429,9 @@ export function presidentialCampaignCardDescription(country: string): string {
     return `Each party’s leader stands in the general election. States award their electoral votes to the state winner; ${majority} of ${total} win the presidency.`;
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
+    if (country === 'SINGAPORE') {
+      return 'Each party’s leader stands in a single nationwide vote for a six-year term; the candidate with the most votes becomes President. The President is a non-executive head of state with custodial veto powers, while the Prime Minister leads the Government.';
+    }
     return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
   }
   if (country === 'NIGERIA') {
@@ -477,6 +481,9 @@ export function presidentialCampaignExplainer(country: string): string {
     return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
+    if (country === 'SINGAPORE') {
+      return 'All voters across Singapore choose one candidate in a single nationwide round. The candidate with the most votes becomes President for a six-year term; there is no runoff and no 50% threshold (Tony Tan won the four-way 2011 election with 35.20%, and Tharman Shanmugaratnam won the three-way 2023 election with 70.41%). The President is a non-executive head of state with custodial powers, including vetoes over draws on past reserves and key public service appointments, while the Prime Minister and Cabinet lead the Government. The 33 SMCs and GRCs on the map are an analytical local projection only: they do not elect the President and are not an electoral college. In real law the President cannot be a member of a political party on nomination day, candidates must be certified by the Presidential Elections Committee (Constitution Art. 19), an election is reserved for a community that has not held the office for five terms (Constitution Art. 19B), and an uncontested sole candidate is returned without a poll; these eligibility, reserved-election and walkover rules are not modelled. Each party’s leader stands as its candidate. Parliamentary seats are not used in this campaign.';
+    }
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
   }
   if (country === 'NIGERIA') {
@@ -533,6 +540,9 @@ export function presidentialCandidateExplainer(country: string): string {
     return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
   }
   if (presidentialSystemForCountry(country) === 'plurality') {
+    if (country === 'SINGAPORE') {
+      return 'Each party’s leader stands as its presidential candidate in a single nationwide vote for a six-year term; the candidate with the most votes wins with no runoff. The elected President is a non-executive head of state with custodial veto powers, while the Prime Minister leads the Government. Presidential Elections Committee eligibility certification, the non-party membership rule, the reserved-community mechanism under Constitution Art. 19B, and walkovers when only one candidate qualifies are not modelled.';
+    }
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
   }
   if (country === 'NIGERIA') {

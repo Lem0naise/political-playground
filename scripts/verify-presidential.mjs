@@ -445,6 +445,7 @@ assert(Object.keys(presidentialDeclaredShares({ shares: {} }, ['missing'])).leng
 assert(presidentialSystemForCountry('MEXICO') === 'plurality', 'Mexico should map to plurality');
 assert(presidentialSystemForCountry('SOUTH KOREA') === 'plurality', 'South Korea should map to plurality');
 assert(presidentialSystemForCountry('TAIWAN') === 'plurality', 'Taiwan should map to plurality');
+assert(presidentialSystemForCountry('SINGAPORE') === 'plurality', 'Singapore should map to plurality');
 assert(presidentialSystemForCountry('POLAND') === 'two-round', 'Poland should map to two-round');
 assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'Brazil should map to two-round');
 assert(presidentialSystemForResult({ system: 'plurality' }, 'FRANCE') === 'plurality',
