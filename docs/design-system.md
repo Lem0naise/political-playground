@@ -61,7 +61,6 @@ The UI aims for a calm, editorial **website** feel rather than a dark game dashb
 - Controls: `.site-btn-primary`, `.site-btn-secondary`, `.site-btn-action`, `.site-btn-danger`, `.site-btn-ghost`, `.site-btn-discord`, `.site-input`, `.site-choice-card`, `.site-theme-toggle`
 - Notices & progress: `.site-notice-amber`, `.site-notice-danger`, `.site-progress-track`, `.site-progress-fill`, `.site-pill-date`, `.site-pill-countdown`
 - Country metadata helpers: `src/lib/countryCategories.ts` (explicit Modern/Historical/Fictional classification used for Historical/Fictional card tags; every other shipped country including the EU is Modern) and `src/lib/countryMetadata.ts` (display names, local SVG emblem palettes/monograms, factual card tags). Emblems are deliberately not flag reproductions and never use flag emoji or external assets.
-- Decision choice cues: `src/lib/decisionCues.ts` maps an `EventChoice.effect` to a qualitative lean using dominant axes only; the Decision Card exposes it through a low-emphasis info control (hover, focus, touch popover) without numbers or hidden consequences.
 - Legacy inset surface: `.site-ink-plate` — intentional dark plate (`#141d2e` in light mode) wrapping unmigrated dark-only subcomponents so their hardcoded `slate-*`/`yellow-*` text retains strong contrast in light mode.
 
 ## Legacy Dark-Only Subcomponents (Follow-up Candidates)

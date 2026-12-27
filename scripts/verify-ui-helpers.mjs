@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deterministic verification for UI presentation helpers: country categories,
-// emblem/display metadata, decision axis cues, decision-headline feed filtering
-// and heavy-setup workload classification.
+// emblem/display metadata, decision-headline feed filtering and heavy-setup
+// workload classification.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,11 +33,6 @@ import {
   countryEmblem,
   shortElectionModeLabel,
 } from ${JSON.stringify(path.join(root, 'src/lib/countryMetadata.ts'))};
-import {
-  CUE_MAX_AXES,
-  CUE_SECONDARY_RATIO,
-  deriveDecisionCue,
-} from ${JSON.stringify(path.join(root, 'src/lib/decisionCues.ts'))};
 import {
   filterDecisionHeadline,
   isActiveDecisionHeadline,
@@ -112,42 +107,7 @@ assert(countryCardTags('ROMAN EMPIRE 117 AD').category === 'historical',
 assert(shortElectionModeLabel('FRANCE', 'district-fptp') === 'FPTP', 'short mode label for FPTP');
 assert(shortElectionModeLabel('UNKNOWN', 'national-pr') === 'National PR', 'short mode label fallback');
 
-// 3. Decision axis cues stay qualitative and honest about multi-axis choices.
-assert(deriveDecisionCue({}) === null, 'empty effect should produce no cue');
-assert(deriveDecisionCue(null) === null, 'null effect should produce no cue');
-assert(deriveDecisionCue(undefined) === null, 'undefined effect should produce no cue');
-const single = deriveDecisionCue({ prog_cons: -6 });
-assert(single && single.label === 'Leans progressive' && single.axes.length === 1
-  && single.axes[0].axis === 'prog_cons' && single.axes[0].direction === -1,
-  'single negative progressive effect should cue Leans progressive');
-const singlePositive = deriveDecisionCue({ pac_mil: 9 });
-assert(singlePositive && singlePositive.label === 'Leans security-minded',
-  'positive security effect should use the qualitative security-minded label');
-const balanced = deriveDecisionCue({ prog_cons: 4, auth_ana: -5 });
-assert(balanced && balanced.axes.length === 2 && balanced.label === 'Leans authoritarian and conservative',
-  'split effects should include both dominant axes honestly, strongest first');
-const dominant = deriveDecisionCue({ soc_cap: 10, rel_sec: -2 });
-assert(dominant && dominant.axes.length === 1 && dominant.label === 'Leans economically right',
-  'a clearly dominant axis should not be diluted by minor axes');
-const tie = deriveDecisionCue({ env_eco: -4, nat_glob: -4 });
-assert(tie && tie.axes.map(axis => axis.axis).join(',') === 'nat_glob,env_eco',
-  'ties should follow VALUES order');
-const capped = deriveDecisionCue({ prog_cons: 8, nat_glob: 8, env_eco: 8, soc_cap: 8 });
-assert(capped && capped.axes.length === CUE_MAX_AXES, 'cue should cap included axes');
-const label = deriveDecisionCue({ prog_cons: 8, nat_glob: -8, env_eco: 8 })?.label ?? '';
-assert(!/\\d/.test(label), 'cue labels must not expose numeric values');
-assert(CUE_SECONDARY_RATIO === 0.5, 'secondary axis ratio should remain documented');
-assert(deriveDecisionCue({ prog_cons: 1 }).axes[0].lean === 'conservative',
-  'positive prog_cons should be conservative');
-assert(deriveDecisionCue({ nat_glob: 1 }).axes[0].lean === 'globalist', 'positive nat_glob should be globalist');
-assert(deriveDecisionCue({ env_eco: 1 }).axes[0].lean === 'pro-growth', 'positive env_eco should be pro-growth');
-assert(deriveDecisionCue({ soc_cap: -1 }).axes[0].lean === 'economically left',
-  'negative soc_cap should be economically left');
-assert(deriveDecisionCue({ pac_mil: -1 }).axes[0].lean === 'pacifist', 'negative pac_mil should be pacifist');
-assert(deriveDecisionCue({ auth_ana: 1 }).axes[0].lean === 'libertarian', 'positive auth_ana should be libertarian');
-assert(deriveDecisionCue({ rel_sec: 1 }).axes[0].lean === 'secular', 'positive rel_sec should be secular');
-
-// 4. Active decision headline filtering (presentation-only, no mutation).
+// 3. Active decision headline filtering (presentation-only, no mutation).
 const event = { title: 'DECISIVE CLASH: NATIONAL DEBATE REVEALED', description: '', choices: [] };
 const eventItem = { id: 'event-DECISIVE CLASH: NATIONAL DEBATE REVEALED', text: event.title, priority: 'high', category: 'event' };
 const secondary = { id: 'story-2', text: 'Paris Match: Campaign braces for a bruising debate night', priority: 'high', category: 'story', paperName: 'Paris Match' };
@@ -180,7 +140,7 @@ assert(filterDecisionHeadline([coalitionWarning, secondary], factionEvent, { sou
 assert(filterDecisionHeadline(feed, event, { source: 'random' }).slice(0, MAX_FEED_ITEMS).length <= MAX_FEED_ITEMS,
   'presentation filter must respect MAX_FEED_ITEMS when the caller slices');
 
-// 5. Workload classification for the busy overlay.
+// 4. Workload classification for the busy overlay.
 assert(isHeavySetupWork('INDIA', countries.INDIA.pop), 'India should be heavy setup work');
 assert(isHeavySetupWork('CHINA', countries.CHINA.pop), 'China should be heavy setup work');
 assert(isHeavySetupWork('FRANCE', countries.FRANCE.pop), 'France should be heavy setup work');
@@ -193,7 +153,6 @@ assert(HEAVY_SETUP_VOTERS > 0 && HEAVY_SETUP_DISTRICTS > 0, 'workload thresholds
 console.log('UI helper verification');
 console.log('  Country categories: explicit historical/fictional overrides, modern default for all others');
 console.log('  Country metadata: display names, emblems and factual card tags for every shipped country');
-console.log('  Decision cues: single/multi-axis qualitative labels, thresholding, no numeric leakage');
 console.log('  Feed filter: decision duplicate removed, secondary coverage preserved, no mutation');
 console.log('  Busy overlay workload: India/China/France/district-heavy countries flag as heavy');
 console.log('Assertions passed.');

@@ -13,10 +13,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       'Recent campaigns are condensed into a slim strip under the hero with the latest campaign context, Continue, All saves (count) and Import. The new All saves dialog lists every saved campaign including the latest, with Resume, an accessible inline delete confirmation, loading/error states and focus handling.',
       'Country selection now uses a natural responsive grid (1–4 columns), local SVG monogram emblems in country colours, and factual system, presidential, map and category tags derived from explicit metadata. Search works across all countries with clear empty states.',
       'When a weekly decision is open, its own headline is filtered out of the weekly edition at render time so the Decision Card does not repeat immediately below, while secondary coverage stays intact and saved history is untouched.',
-      'The campaign map legend now wraps below the map canvas so every party label stays visible for large party systems such as France; desk legends are no longer hidden on mobile. The campaign status strip now uses grouped, padded stat cells with a clearer label/value hierarchy and keeps its notes and presidential hiding.',
-      'Decision choice buttons now offer restrained, optional qualitative ideological-lean cues derived only from the choice’s axis effect (no numeric values, standing, approval or hidden actions), available on hover, keyboard focus and touch through an info control.',
+      'The campaign status strip now uses grouped, padded stat cells with a clearer label/value hierarchy and keeps its notes and presidential hiding.',
       'Heavy country setup, roster changes and campaign launches now run behind an accessible full-screen busy overlay with the country name, specific step text, an indeterminate bar/spinner, aria-busy and a live status message. It paints before synchronous work with double-rAF yielding, blocks interaction and guards double clicks, while workload-aware thresholds and a short minimum display keep small countries from flashing.',
-      'Added `scripts/verify-ui-helpers.mjs` (wired into `npm run verify`) covering country categories/metadata, decision axis cues, the active-decision feed filter and busy-overlay workload classification; the package version is now 7.4.0.',
+      'Added `scripts/verify-ui-helpers.mjs` (wired into `npm run verify`) covering country categories/metadata, the active-decision feed filter and busy-overlay workload classification; the package version is now 7.4.0.',
     ],
   },
   {

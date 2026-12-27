@@ -349,42 +349,50 @@ html[data-theme='dark'] .desk-stage {
   height: 32px;
 }
 
-/* Wrapping legend docked below the map canvas so every party label stays
-   visible without covering the map or clipping in a horizontal scroller. */
+/* Compact 1-row bottom legend bar inside map canvas */
 .desk-stage .atlas-legend-desk {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 12px;
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--hair);
-  background: var(--surface);
+  gap: 8px 12px;
+  min-height: 32px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--hair);
+  background: var(--surface-soft);
+  box-shadow: 0 4px 14px rgba(15, 25, 35, 0.14);
   color: var(--ink);
   font-size: 11px;
-  line-height: 1.25;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.desk-stage .atlas-legend-desk::-webkit-scrollbar {
+  display: none;
 }
 
 .desk-stage .atlas-legend-desk-sw {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: 2px 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-  flex: 1 1 240px;
+  flex-wrap: nowrap;
   min-width: 0;
 }
 
 .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
-  min-height: 28px;
-  padding: 3px 7px 3px 5px;
+  min-height: 22px;
+  padding: 2px 5px 2px 4px;
   margin: 0;
-  font-size: 11px;
-  gap: 5px;
+  font-size: 10.5px;
+  gap: 4px;
 }
 
 .desk-stage .atlas-legend-desk-sw i,
@@ -427,6 +435,21 @@ html[data-theme='dark'] .desk-stage {
 
 .desk-stage .atlas-legend-desk-grad.wide {
   width: 84px;
+}
+
+/* Keep the desk legend to one scrollable row so it covers as little of the map
+   as possible; important for tall maps like the Netherlands. */
+.desk-stage .atlas-legend-desk {
+  scrollbar-width: thin;
+}
+
+.desk-stage .atlas-legend-desk::-webkit-scrollbar {
+  height: 4px;
+}
+
+.desk-stage .atlas-legend-desk::-webkit-scrollbar-thumb {
+  background: var(--hair-strong);
+  border-radius: 999px;
 }
 
 /* ---------- Presidential stage (national two-round contest) ---------- */
@@ -1194,14 +1217,9 @@ html[data-theme='dark'] .desk-stage {
     max-height: 440px;
   }
 
-  /* Keep the wrapped legend below the map but give its chips touch-friendly targets. */
+  /* The horizontally scrolling desk legend bar crowds the map on phones/tablets. */
   .desk-stage .atlas-legend-desk {
-    padding: 8px 10px;
-  }
-
-  .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
-    min-height: 34px;
-    padding: 5px 9px 5px 7px;
+    display: none;
   }
 }
 
@@ -1240,10 +1258,6 @@ html[data-theme='dark'] .desk-stage {
   .desk-stage-party-chip {
     min-height: 36px;
     padding-block: 0.35rem;
-  }
-
-  .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
-    min-height: 36px;
   }
 
   .desk-stage-regions-select select,
