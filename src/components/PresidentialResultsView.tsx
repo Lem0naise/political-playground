@@ -595,7 +595,6 @@ export default function PresidentialResultsView() {
     : undefined;
   const generalMajority = usInfo.majority;
   const showSwing = true;
-  const showOpening = !showingSecondStage && !isContingent;
   const firstPercentById = new Map(firstRows.map(row => [row.candidateId, row.percentage]));
   const rowViews = rows.map(row => {
     const status = winnerBadge(
@@ -623,13 +622,11 @@ export default function PresidentialResultsView() {
         : undefined;
     } else if (showingSecondStage) {
       comparison = firstRow ? `First round: ${firstRow.percentage.toFixed(1)}%` : undefined;
-    } else if (showOpening) {
-      comparison = openingShare === undefined ? 'Opening: New' : `Opening: ${openingShare.toFixed(1)}%`;
     }
     const evLabel = isElectoralCollege && activeRound === 1
       ? `${row.electoralVotes ?? 0} EV${row.statesWon !== undefined ? ` · ${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'}` : ''}`
       : undefined;
-    return { row, status, isWinner, firstRow, openingShare, swing, votesLabel, comparison, evLabel };
+    return { row, status, isWinner, firstRow, swing, votesLabel, comparison, evLabel };
   });
   const nationalShareLabel = isContingent ? 'State delegation share by candidate' : 'National vote share by candidate';
   const nationalShareSummary = rows
@@ -881,7 +878,6 @@ export default function PresidentialResultsView() {
                           </>
                         ) : (
                           <>
-                            {showOpening && <th scope="col" className="num">Opening</th>}
                             {showingSecondStage && <th scope="col" className="num">First round</th>}
                             <th scope="col" className="num">Votes</th>
                             <th scope="col" className="num">Share</th>
@@ -906,7 +902,7 @@ export default function PresidentialResultsView() {
                     </thead>
                     <tbody>
                       {rowViews.map(view => {
-                        const { row, status, isWinner, firstRow, openingShare, swing } = view;
+                        const { row, status, isWinner, firstRow, swing } = view;
                         const shareWidth = `${Math.max(0, Math.min(100, row.percentage))}%`;
                         return (
                           <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
@@ -944,9 +940,6 @@ export default function PresidentialResultsView() {
                               </>
                             ) : (
                               <>
-                                {showOpening && (
-                                  <td className="num">{openingShare === undefined ? 'New' : `${openingShare.toFixed(1)}%`}</td>
-                                )}
                                 {showingSecondStage && (
                                   <td className="num">{firstRow ? `${firstRow.percentage.toFixed(1)}%` : '—'}</td>
                                 )}

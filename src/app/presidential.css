@@ -12,6 +12,7 @@
   --pres-border: var(--site-border, rgba(28, 32, 37, 0.14));
   --pres-border-strong: var(--site-border-strong, rgba(28, 32, 37, 0.28));
   --pres-accent: var(--site-accent, #a61b29);
+  --pres-accent-ink: var(--site-accent-ink, #881521);
   --pres-focus: var(--site-focus, #1f5fd6);
   --pres-gain: var(--site-success-ink, #145339);
   --pres-undeclared: #dfe5e8;
@@ -85,7 +86,7 @@
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--pres-accent);
+  color: var(--pres-accent-ink);
 }
 
 .presidential-title {
@@ -630,7 +631,7 @@
 
 .presidential-status.is-advance {
   border-color: currentColor;
-  color: var(--pres-accent);
+  color: var(--pres-accent-ink);
 }
 
 .presidential-card-note {
@@ -1116,7 +1117,7 @@
 }
 
 .presidential-swing-cell .is-loss {
-  color: var(--pres-accent);
+  color: var(--pres-accent-ink);
 }
 
 /* Second-round runoff voter-flow Sankey */
