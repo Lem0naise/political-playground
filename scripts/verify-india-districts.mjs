@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const districtsFile = path.join(root, 'src/data/districts.json');
+const resultsFile = path.join(root, 'scripts/data/india-pc-2024-results.json');
 const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 
 function fail(message) {
@@ -17,9 +18,12 @@ function fail(message) {
 }
 
 if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
+if (!fs.existsSync(resultsFile)) fail('scripts/data/india-pc-2024-results.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   allocateDistrictSeats,
   mandateScores,
@@ -44,6 +48,17 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import { calibrateDistrictBlocShares } from ${JSON.stringify(path.join(root, 'src/lib/districtProjection.ts'))};
+import {
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  generateVotingData,
+  resetEngineState,
+} from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
+import { prepareCountry } from ${JSON.stringify(path.join(root, 'src/lib/setupParties.ts'))};
+
+const PROJECT_ROOT = ${JSON.stringify(root)};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -83,10 +98,29 @@ assert(config.districts.length === 543, 'expected 543 constituencies, found ' + 
 assert(config.groups.length === 36, 'expected 36 state/UT groups, found ' + config.groups.length);
 assert(/DataMeet/.test(config.source?.source ?? '') && /ECI/.test(config.source?.source ?? ''),
   'source should credit DataMeet/India Geodata and ECI');
+assert(/Report 33/.test(config.source?.source ?? '') && /2024/.test(config.source?.source ?? ''),
+  'source should credit ECI 2024 constituency-wise detailed results (Report 33)');
+assert(/GODL|Government Open Data License/.test(config.source?.license ?? ''),
+  'license should record the GODL-India terms for the 2024 constituency results');
+assert(/party famil|party code/i.test(config.source?.note ?? '') && /IPF|anchored/i.test(config.source?.note ?? ''),
+  'source note should describe the party-family and IPF profile derivation');
+assert(/Surat/.test(config.source?.note ?? '') && /2019/.test(config.source?.note ?? ''),
+  'source note should document the 2019 Surat fallback for the unopposed 2024 seat');
+assert(/not official bloc membership|census|forecast/i.test(config.source?.note ?? ''),
+  'source note should state the bloc profiles are curated game constants, not official bloc membership');
 assert(/Delimitation Order 2008/.test(config.source?.note ?? ''),
   'source note should cite the Delimitation Order 2008');
 assert(/Delimitation Act 2026/.test(config.source?.note ?? '') && /850/.test(config.source?.note ?? ''),
   'source note should explain the 2026 850-seat expansion and when it takes effect');
+
+const resultsSnapshot = JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'scripts/data/india-pc-2024-results.json'), 'utf8'));
+assert(resultsSnapshot.constituencies?.length === 543, '2024 results snapshot should have 543 rows');
+assert(resultsSnapshot.sources?.primary?.sourceCsvSha256 === '09739d5f3dc204286f25a596879bc469df330934ba21424920e13ba2b3d64b9a',
+  'results snapshot should record the archived ECI Report 33 CSV checksum');
+assert(resultsSnapshot.constituencies.filter(row => row.source === 'eci-2019-fallback').length === 1
+  && resultsSnapshot.constituencies.find(row => row.source === 'eci-2019-fallback')?.name === 'Surat',
+  'results snapshot should use exactly one documented 2019 fallback for Surat');
+assert(resultsSnapshot.totalValidVotes === 640048572, '2024+Surat valid party votes snapshot total mismatch');
 
 const knownBlocs = new Set([
   'hindutva_nationalists', 'secular_welfarists', 'regional_identitarians',
@@ -148,6 +182,59 @@ for (const state of STATE_NAMES) assert(EXPECTED_SEATS[state] > 0, state + ' mis
 assert(genCount === 412 && scCount === 84 && stCount === 47,
   'reserved category counts should be 412 GEN / 84 SC / 47 ST, found ' + genCount + '/' + scCount + '/' + stCount);
 assert(totalWeight === 979751847, '2024 ECI elector weights should sum to 979,751,847, found ' + totalWeight);
+
+const BLOC_ORDER = [
+  'hindutva_nationalists', 'secular_welfarists', 'regional_identitarians',
+  'urban_aspirational', 'rural_agrarians',
+];
+const profileKey = district => BLOC_ORDER.map(bloc => Number(district.blocs[bloc]).toFixed(5)).join('/');
+const profileDistance = (a, b) => BLOC_ORDER.reduce((sum, bloc) =>
+  sum + Math.abs(a.blocs[bloc] - b.blocs[bloc]), 0);
+const uniqueProfileCount = new Set(config.districts.map(profileKey)).size;
+assert(uniqueProfileCount === 543,
+  'all 543 constituencies should have distinct bloc profiles, found ' + uniqueProfileCount + ' unique');
+const apDistricts = config.districts.filter(district => district.region === 'Andhra Pradesh');
+assert(apDistricts.length === 25, 'Andhra Pradesh should have 25 constituencies, found ' + apDistricts.length);
+assert(new Set(apDistricts.map(profileKey)).size === 25,
+  'all 25 Andhra Pradesh constituencies should have distinct bloc profiles');
+const nellore = districtByName.get('Nellore');
+const bapatla = districtByName.get('Bapatla (SC)');
+const ongole = districtByName.get('Ongole');
+assert(nellore && bapatla && ongole, 'Nellore, Bapatla (SC) and Ongole should exist');
+assert(profileKey(nellore) !== profileKey(bapatla) && profileKey(nellore) !== profileKey(ongole)
+  && profileKey(bapatla) !== profileKey(ongole),
+  'Nellore, Bapatla (SC) and Ongole must no longer share a bloc profile');
+assert(profileDistance(nellore, bapatla) > 0.005,
+  'Nellore and Bapatla (SC) profiles should differ materially, L1=' + profileDistance(nellore, bapatla));
+assert(profileDistance(nellore, ongole) > 0.025,
+  'Nellore and Ongole profiles should differ materially, L1=' + profileDistance(nellore, ongole));
+
+const countriesData = JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'public/data/countries.json'), 'utf8'));
+const partiesData = JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'public/data/parties.json'), 'utf8'));
+const indiaCountryBase = countriesData.INDIA;
+assert(indiaCountryBase?.blocs?.length === 5, 'INDIA country model should have five blocs');
+assert(BLOC_ORDER.every((bloc, index) => indiaCountryBase.blocs[index]?.id === bloc),
+  'INDIA country bloc order mismatch');
+for (let index = 0; index < BLOC_ORDER.length; index++) {
+  const bloc = BLOC_ORDER[index];
+  const weighted = config.districts.reduce((sum, district) => sum + district.weight * district.blocs[bloc], 0) / totalWeight;
+  const target = indiaCountryBase.blocs[index].weight;
+  assert(Math.abs(weighted - target) < 0.001,
+    'electorate-weighted ' + bloc + ' share ' + weighted + ' should anchor to ' + target);
+}
+const stateBloc = (region, bloc) => {
+  const members = config.districts.filter(district => district.region === region);
+  const weights = members.reduce((sum, district) => sum + district.weight, 0);
+  return members.reduce((sum, district) => sum + district.weight * district.blocs[bloc], 0) / weights;
+};
+assert(stateBloc('Gujarat', 'hindutva_nationalists') > 0.45,
+  'Gujarat should lean hindutva_nationalists after the 2024 result mapping');
+assert(stateBloc('Kerala', 'secular_welfarists') > 0.35,
+  'Kerala should lean secular_welfarists after the 2024 result mapping');
+assert(stateBloc('Andhra Pradesh', 'regional_identitarians') > 0.35,
+  'Andhra Pradesh should lean regional_identitarians after the 2024 result mapping');
+assert(stateBloc('Tamil Nadu', 'regional_identitarians') > 0.35,
+  'Tamil Nadu should lean regional_identitarians after the 2024 result mapping');
 assert(districtByName.get('Surat').weight === 1786287, 'Surat elector weight should be 1,786,287 (ECI report 36 derived)');
 assert(districtByName.get('Varanasi').region === 'Uttar Pradesh', 'Varanasi should be in Uttar Pradesh');
 assert(districtByName.get('Kaziranga').region === 'Assam', 'Kaziranga (2023 Assam delimitation) should exist');
@@ -303,6 +390,143 @@ assert(Object.values(fixture.seatsByParty).reduce((sum, n) => sum + n, 0) === 54
 const majority = Math.floor(543 / 2) + 1;
 assert(majority === 272, 'Lok Sabha majority must be 272');
 
+// IPF national anchoring and seeded/controlled projections on the real map.
+const countryBlocTargets = indiaCountryBase.blocs.map(bloc => bloc.weight);
+const calibratedIndia = calibrateDistrictBlocShares(config.districts, BLOC_ORDER, countryBlocTargets);
+assert(calibratedIndia.converged, 'India district IPF calibration should converge');
+for (let index = 0; index < BLOC_ORDER.length; index++) {
+  assert(Math.abs(calibratedIndia.weightedMix[index] - countryBlocTargets[index]) < 1e-6,
+    'calibrated India weighted mix should match ' + BLOC_ORDER[index]);
+}
+assert(calibratedIndia.sharesByDistrictId.size === 543,
+  'IPF should return calibrated shares for all 543 constituencies');
+assert(new Set([...calibratedIndia.sharesByDistrictId.values()].map(shares => shares.map(value => value.toFixed(5)).join('/'))).size === 543,
+  'IPF should preserve distinct local profiles across all 543 constituencies');
+const shiftedTargets = [0.35, 0.25, 0.22, 0.10, 0.08];
+const shiftedIndia = calibrateDistrictBlocShares(config.districts, BLOC_ORDER, shiftedTargets);
+assert(shiftedIndia.converged, 'India IPF calibration should converge to a shifted live target');
+for (let index = 0; index < BLOC_ORDER.length; index++) {
+  assert(Math.abs(shiftedIndia.weightedMix[index] - shiftedTargets[index]) < 1e-6,
+    'shifted target weighted mix mismatch for ' + BLOC_ORDER[index]);
+}
+for (const shares of shiftedIndia.sharesByDistrictId.values()) {
+  assert(Math.abs(shares.reduce((sum, value) => sum + value, 0) - 1) < 1e-8,
+    'each calibrated district row should still sum to 1');
+}
+assert(Math.abs(shiftedIndia.sharesByDistrictId.get('andhra-pradesh-nellore')[0]
+  - shiftedIndia.sharesByDistrictId.get('andhra-pradesh-bapatla')[0]) > 1e-5,
+  'IPF should preserve Nellore/Bapatla local differences under a shifted target');
+
+function seedRandom(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function districtShareVector(tally, candidateCount) {
+  const values = new Array(candidateCount).fill(0);
+  let total = 0;
+  for (const [id, votes] of Object.entries(tally.votes ?? {})) {
+    const index = Number(id) - 1;
+    if (index >= 0 && index < candidateCount) {
+      values[index] += Number(votes);
+      total += Number(votes);
+    }
+  }
+  assert(total > 0, 'district ' + tally.districtId + ' should have positive projected votes');
+  return values.map(value => value / total * 100);
+}
+function maxShareDifference(a, b) {
+  return Math.max(...a.map((value, index) => Math.abs(value - b[index])));
+}
+
+resetEngineState();
+seedRandom(0x51a724);
+const indiaCountry = prepareCountry(structuredClone(indiaCountryBase));
+const indiaPresets = partiesData.INDIA ?? [];
+assert(indiaPresets.length >= 4, 'India default party roster should be available');
+const indiaCandidates = indiaPresets.map((party, index) => createCandidate(
+  index + 1, party.name, party.party, party.prog_cons, party.nat_glob, party.env_eco,
+  party.soc_cap, party.pac_mil, party.auth_ana, party.rel_sec, party.colour,
+));
+const indiaVotingData = generateVotingData(indiaCountry);
+assignVoterDistricts('INDIA', indiaCountry);
+const indiaPoll = conductPoll(
+  indiaVotingData, indiaCandidates, 1, indiaCountry, false, undefined, undefined, undefined, config,
+);
+assert(Array.isArray(indiaPoll.districtVotes) && indiaPoll.districtVotes.length === 543,
+  'seeded India poll should produce 543 district tallies');
+const tallyById = new Map(indiaPoll.districtVotes.map(tally => [tally.districtId, tally]));
+const apShares = apDistricts.map(district => ({
+  id: district.id,
+  shares: districtShareVector(tallyById.get(district.id), indiaCandidates.length),
+}));
+assert(new Set(apShares.map(entry => entry.shares.map(value => value.toFixed(4)).join('/'))).size === 25,
+  'a seeded national poll should project distinct shares across all 25 Andhra Pradesh constituencies');
+const nelShare = apShares.find(entry => entry.id === 'andhra-pradesh-nellore').shares;
+const bapShare = apShares.find(entry => entry.id === 'andhra-pradesh-bapatla').shares;
+const ongShare = apShares.find(entry => entry.id === 'andhra-pradesh-ongole').shares;
+assert(maxShareDifference(nelShare, bapShare) > 0.01,
+  'Nellore and Bapatla (SC) projected shares should differ visibly, max diff=' + maxShareDifference(nelShare, bapShare));
+assert(maxShareDifference(nelShare, ongShare) > 1,
+  'Nellore and Ongole projected shares should differ visibly, max diff=' + maxShareDifference(nelShare, ongShare));
+
+const indiaPartyById = new Map(indiaPoll.results.map(row => [String(row.candidate.id), row.candidate.party]));
+const districtPartyTotals = new Map();
+let projectedVoteTotal = 0;
+for (const tally of indiaPoll.districtVotes) {
+  for (const [id, votes] of Object.entries(tally.votes)) {
+    const party = indiaPartyById.get(id);
+    if (!party) continue;
+    districtPartyTotals.set(party, (districtPartyTotals.get(party) ?? 0) + votes);
+    projectedVoteTotal += votes;
+  }
+}
+for (const row of indiaPoll.results) {
+  const districtShare = (districtPartyTotals.get(row.candidate.party) ?? 0) / projectedVoteTotal * 100;
+  assert(Math.abs(districtShare - row.percentage) < 1e-4,
+    'India district aggregate should match national poll share for ' + row.candidate.party
+      + ', diff=' + Math.abs(districtShare - row.percentage));
+}
+
+resetEngineState();
+seedRandom(0x51a724);
+const syntheticCandidates = indiaCountry.blocs.map((bloc, index) => createCandidate(
+  index + 1, bloc.id, bloc.id, bloc.center.prog_cons, bloc.center.nat_glob, bloc.center.env_eco,
+  bloc.center.soc_cap, bloc.center.pac_mil, bloc.center.auth_ana, bloc.center.rel_sec,
+  ['#d00', '#0d0', '#00d', '#d90', '#909'][index],
+));
+const syntheticData = generateVotingData(indiaCountry);
+assignVoterDistricts('INDIA', indiaCountry);
+const syntheticPoll = conductPoll(
+  syntheticData, syntheticCandidates, 1, indiaCountry, false, undefined, undefined, undefined, config,
+);
+const syntheticById = new Map(syntheticPoll.districtVotes.map(tally => [tally.districtId, tally]));
+const syntheticAp = apDistricts.map(district => ({
+  id: district.id,
+  shares: districtShareVector(syntheticById.get(district.id), syntheticCandidates.length),
+}));
+assert(new Set(syntheticAp.map(entry => entry.shares.map(value => value.toFixed(2)).join('/'))).size === 25,
+  'competitive bloc-aligned poll should produce visibly distinct AP share vectors at 2 decimals');
+const synthNel = syntheticAp.find(entry => entry.id === 'andhra-pradesh-nellore').shares;
+const synthBap = syntheticAp.find(entry => entry.id === 'andhra-pradesh-bapatla').shares;
+const synthOng = syntheticAp.find(entry => entry.id === 'andhra-pradesh-ongole').shares;
+assert(maxShareDifference(synthNel, synthBap) > 0.2,
+  'competitive projection: Nellore and Bapatla should differ visibly, max diff=' + maxShareDifference(synthNel, synthBap));
+assert(maxShareDifference(synthNel, synthOng) > 2,
+  'competitive projection: Nellore and Ongole should differ visibly, max diff=' + maxShareDifference(synthNel, synthOng));
+const syntheticApWinners = new Set(syntheticAp.map(entry => {
+  const max = Math.max(...entry.shares);
+  return entry.shares.indexOf(max);
+}));
+assert(syntheticApWinners.size >= 2,
+  'competitive projection should produce different AP constituency winners, got ' + syntheticApWinners.size);
+resetEngineState();
+
 // Save round-trip and rejection cases.
 const vals = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
 const countryData = { vals, pop: 1000, scale: 1, headOfGovernmentTitle: 'Prime Minister' };
@@ -419,6 +643,8 @@ console.log('  543 constituencies · 36 states/UTs (28 states 524 seats + 8 UTs 
 console.log('  Categories: 412 GEN / 84 SC / 47 ST · 2024 ECI electors total 979,751,847');
 console.log('  Map: official reference geometry upright, 1000x700 bounds, Lakshadweep bottom-left inset');
 console.log('  Fixture: 303-240-0 seat totals from 543 FPTP districts; ties/zero votes/tactical squeeze guarded');
+console.log('  Profiles: 543/543 distinct; ECI 2024 PC results + 2019 Surat fallback; IPF anchored to 0.38/0.22/0.20/0.12/0.08');
+console.log('  AP projection: 25/25 distinct shares; Nellore/Bapatla/Ongole differ; seeded and competitive polls guarded');
 console.log('  Atlas/reveal: 36 region aggregates sum 543; 543 single-seat reveal steps; saves round-trip');
 console.log('Assertions passed.');
 `;

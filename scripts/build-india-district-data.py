@@ -11,12 +11,17 @@ Pipeline
    (name, reserved category, 2024 elector count) used for accurate display
    names, reserved-seat suffixes and weights.
 3. Simplify each constituency polygon with Shapely (topology preserved), project
-   longitude/latitude with an equirectangular cylinder at 22.5°N and y = -lat
+   longitude/latitude with an equirectangular cylinder at 22.5 N and y = -lat
    (north up, west left) into the shared 1000x700 SVG viewBox, and emit compact
    M...L...Z paths with centroid anchors.
-4. Attach curated, deterministic local five-bloc profiles (documented game
-   heuristics, NOT election results) derived from the national India bloc mix,
-   a state/UT tilt and a small urban/rural adjustment by constituency name.
+4. Read scripts/data/india-pc-2024-results.json: 2024 ECI Report 33 party votes
+   for 542 PCs (Surat was returned unopposed; its last contested 2019 result is
+   the documented fallback). Aggregate party votes into documented party
+   families, map each family into the five India game blocs with a fixed
+   affinity profile, exclude NOTA, and IPF-anchor the electorate-weighted
+   national mix to the INDIA bloc weights in public/data/countries.json. These
+   are curated game constants derived from real election geography, not
+   official bloc membership, census microdata or a polling forecast.
 5. Build 36 state/UT metadata groups (28 states + 8 union territories, seats
    summing to 543) and replace ONLY countries.INDIA in src/data/districts.json
    by targeted text splicing, preserving every other country and top-level
@@ -43,6 +48,8 @@ from shapely.geometry import MultiPolygon, Polygon, shape
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS_JSON = ROOT / "src" / "data" / "districts.json"
 SNAPSHOT_JSON = ROOT / "scripts" / "data" / "india-pc-2024.json"
+RESULTS_JSON = ROOT / "scripts" / "data" / "india-pc-2024-results.json"
+COUNTRIES_JSON = ROOT / "public" / "data" / "countries.json"
 CACHE_DIR = Path("/tmp/opencode/geo/india")
 GEOJSON_CACHE = CACHE_DIR / "india-pc-2024.geojson"
 GEOJSON_URL = (
@@ -68,47 +75,65 @@ BLOCS = [
     "urban_aspirational",
     "rural_agrarians",
 ]
-NATIONAL_BLOCS = [0.38, 0.22, 0.20, 0.12, 0.08]
+BLOC_COUNT = len(BLOCS)
 
-# State/UT tilts added to the national mix (each sums to zero).
-STATE_TILT: dict[str, list[float]] = {
-    "Andhra Pradesh": [-0.08, -0.04, 0.16, -0.02, -0.02],
-    "Arunachal Pradesh": [-0.16, 0.04, 0.16, 0.00, -0.04],
-    "Assam": [0.06, -0.02, 0.04, -0.06, -0.02],
-    "Bihar": [0.08, -0.02, -0.02, -0.08, 0.04],
-    "Chhattisgarh": [0.10, -0.04, 0.00, -0.10, 0.04],
-    "Goa": [0.02, -0.04, 0.00, 0.10, -0.08],
-    "Gujarat": [0.16, -0.08, -0.02, 0.02, -0.08],
-    "Haryana": [0.06, -0.02, 0.02, 0.02, -0.08],
-    "Himachal Pradesh": [0.10, -0.04, 0.00, -0.06, 0.00],
-    "Jharkhand": [0.06, -0.02, 0.06, -0.08, -0.02],
-    "Karnataka": [0.02, -0.02, 0.04, -0.02, -0.02],
-    "Kerala": [-0.20, 0.04, 0.10, 0.02, 0.04],
-    "Madhya Pradesh": [0.10, -0.04, -0.02, -0.06, 0.02],
-    "Maharashtra": [0.06, -0.04, 0.06, -0.05, -0.03],
-    "Manipur": [-0.14, 0.04, 0.14, -0.04, 0.00],
-    "Meghalaya": [-0.18, 0.04, 0.16, -0.04, 0.02],
-    "Mizoram": [-0.18, 0.02, 0.18, 0.00, -0.02],
-    "Nagaland": [-0.18, 0.00, 0.18, -0.02, 0.02],
-    "Odisha": [0.06, -0.04, 0.08, -0.08, -0.02],
-    "Punjab": [-0.16, 0.02, 0.18, -0.02, -0.02],
-    "Rajasthan": [0.10, -0.04, -0.02, -0.04, 0.00],
-    "Sikkim": [-0.14, 0.02, 0.16, -0.04, 0.00],
-    "Tamil Nadu": [-0.20, 0.02, 0.20, -0.02, 0.00],
-    "Telangana": [-0.08, -0.02, 0.16, -0.04, -0.02],
-    "Tripura": [-0.10, 0.02, 0.12, -0.04, 0.00],
-    "Uttar Pradesh": [0.12, -0.04, -0.04, -0.06, 0.02],
-    "Uttarakhand": [0.10, -0.04, 0.00, -0.06, 0.00],
-    "West Bengal": [-0.12, -0.02, 0.16, -0.04, 0.02],
-    "Andaman and Nicobar Islands": [-0.06, 0.02, 0.06, -0.02, 0.00],
-    "Chandigarh": [-0.04, 0.00, 0.00, 0.12, -0.08],
-    "Dadra and Nagar Haveli and Daman and Diu": [0.04, -0.04, 0.04, -0.02, -0.02],
-    "Delhi": [-0.02, -0.02, 0.00, 0.16, -0.12],
-    "Jammu and Kashmir": [-0.06, 0.02, 0.14, -0.04, -0.06],
-    "Ladakh": [-0.12, 0.00, 0.14, -0.02, 0.00],
-    "Lakshadweep": [-0.10, 0.00, 0.14, -0.02, -0.02],
-    "Puducherry": [-0.12, 0.02, 0.14, -0.02, -0.02],
+# Party families used only to derive local game-bloc profiles from official
+# ECI 2024 constituency party votes. A real party is not a game bloc: each
+# family distributes its vote share across the five blocs with the fixed
+# profile below. Major parties are placed in the family matching their 2024
+# national/regional role and alliance context; minor unrecognised parties and
+# independent candidates fall back to the "other" / "independent" families.
+PARTY_FAMILIES: dict[str, set[str]] = {
+    "bjp": {"BJP"},
+    "nda_regional": {
+        "TDP", "JnP", "JD(U)", "SHS", "LJPRV", "ADMK", "ADAL", "RLD", "AGP",
+        "UPPL", "NDPP", "NPEP", "AJSUP", "HAMS", "SKM", "SAD", "NCP", "JD(S)",
+        "NPF", "BDJS", "RLTP", "TMC(M)", "DMDK", "PMK",
+    },
+    "secular_national": {"INC", "SP", "RJD", "BSP", "NCPSP", "VBA"},
+    "left": {"CPI(M)", "CPI", "CPI(ML)(L)", "AIFB", "RSP", "RSPS", "SUCI", "AISF"},
+    "india_regional": {
+        "AITC", "DMK", "SHSUBT", "JMM", "IUML", "VCK", "MDMK", "AIUDF",
+        "KEC", "KEC(M)",
+    },
+    "other_regional": {
+        "YSRCP", "BJD", "BHRS", "NTK", "AIMIM", "JKN", "JKPDP", "ZPM", "MNF",
+        "SDF", "UDP", "VOTPP", "SWP", "INLD", "GGP", "SBSP", "SAD(M)",
+        "AMMKMNKZ", "BOPF", "ASPKR", "BVA", "CAPS", "RVLTGONP", "RPPRINAT",
+    },
+    "aap": {"AAAP"},
+    "independent": {"IND"},
 }
+for _family, _parties in PARTY_FAMILIES.items():
+    if len(_parties) != len(set(_parties)):
+        raise RuntimeError(f"duplicate party code in family {_family}")
+_assigned = set().union(*PARTY_FAMILIES.values())
+if len(_assigned) != sum(len(_parties) for _parties in PARTY_FAMILIES.values()):
+    raise RuntimeError("party code assigned to multiple families")
+PARTY_FAMILY = {
+    party: family for family, parties in PARTY_FAMILIES.items() for party in parties
+}
+
+# Columns: hindutva_nationalists, secular_welfarists, regional_identitarians,
+# urban_aspirational, rural_agrarians. Every row sums to 1 so the party-family
+# transform preserves total vote weight before IPF.
+FAMILY_PROFILES: dict[str, list[float]] = {
+    "bjp":               [0.72, 0.02, 0.04, 0.15, 0.07],
+    "nda_regional":      [0.38, 0.03, 0.30, 0.12, 0.17],
+    "secular_national":  [0.02, 0.58, 0.08, 0.13, 0.19],
+    "left":              [0.01, 0.66, 0.07, 0.06, 0.20],
+    "india_regional":    [0.03, 0.26, 0.46, 0.10, 0.15],
+    "other_regional":    [0.02, 0.21, 0.52, 0.07, 0.18],
+    "aap":               [0.02, 0.28, 0.06, 0.48, 0.16],
+    "independent":       [0.12, 0.25, 0.38, 0.11, 0.14],
+    "other":             [0.20, 0.23, 0.24, 0.13, 0.20],
+}
+for _family, _profile in FAMILY_PROFILES.items():
+    if abs(sum(_profile) - 1.0) > 1e-9:
+        raise RuntimeError(f"family profile {_family} does not sum to 1")
+
+IPF_ITERATIONS = 60
+PROFILE_DECIMALS = 5
 
 STATES = [
     "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa",
@@ -123,21 +148,6 @@ UNION_TERRITORIES = [
     "Ladakh", "Lakshadweep", "Puducherry",
 ]
 
-METRO_CORE = [
-    "Mumbai", "Kolkata", "Chennai", "Delhi", "Bangalore", "Bengaluru", "Hyderabad",
-    "Secunderabad",
-]
-MAJOR_CITY = [
-    "Pune", "Ahmedabad", "Surat", "Thane", "Nagpur", "Indore", "Bhopal", "Jaipur",
-    "Lucknow", "Kanpur", "Patna", "Patliputra", "Varanasi", "Ludhiana", "Amritsar",
-    "Chandigarh", "Gurgaon", "Gurugram", "Faridabad", "Ghaziabad",
-    "Gautam Buddha Nagar", "Noida", "Coimbatore", "Ernakulam", "Thiruvananthapuram",
-    "Visakhapatnam", "Vijayawada", "Mysore", "Mysuru", "Madurai", "Nashik", "Rajkot",
-    "Vadodara", "Jodhpur", "Agra", "Meerut", "Ranchi", "Raipur", "Guwahati",
-    "Dehradun", "Jammu", "Srinagar", "Kochi", "Kozhikode", "Thrissur", "Salem",
-    "Tiruchirappalli", "Jalandhar", "Gwalior", "Kota", "Udaipur", "Kalyan",
-    "Bhiwandi", "Maval", "Raigad", "Sriperumbudur", "Kancheepuram",
-]
 STATE_DISPLAY = {
     "Andaman & Nicobar": "Andaman and Nicobar Islands",
     "Jammu & Kashmir": "Jammu and Kashmir",
@@ -183,36 +193,120 @@ def clean_parts(geometry: Polygon | MultiPolygon) -> list[Polygon]:
     return [p for p in parts if not p.is_empty and p.area > 0]
 
 
-def make_blocs(state: str, name: str) -> dict[str, float]:
-    tilt = STATE_TILT[state]
-    if abs(sum(tilt)) > 1e-9:
-        raise ValueError(f"state tilt for {state} does not sum to zero")
-    values = [max(0.02, NATIONAL_BLOCS[i] + tilt[i]) for i in range(5)]
-    if "Rural" in name:
-        # Shift a slice of urban weight into the rural bloc.
-        shift = min(0.05, values[3] * 0.45)
-        values[3] -= shift
-        values[4] += shift
-    else:
-        boost = 0.0
-        if any(keyword in name for keyword in METRO_CORE):
-            boost = 0.15
-        elif any(keyword in name for keyword in MAJOR_CITY):
-            boost = 0.08
-        if boost > 0:
-            others = [values[0], values[1], values[2], values[4]]
-            total_others = sum(others)
-            for index in (0, 1, 2, 4):
-                values[index] -= boost * values[index] / total_others
-            values[3] += boost
-    total = sum(values)
-    rounded = [round(v / total, 4) for v in values]
-    residual = round(1.0 - sum(rounded), 4)
-    largest = max(range(5), key=lambda i: rounded[i])
-    rounded[largest] = round(rounded[largest] + residual, 4)
-    if any(v <= 0 for v in rounded):
-        raise ValueError(f"non-positive bloc share for {state}/{name}")
-    return OrderedDict((BLOCS[i], rounded[i]) for i in range(5))
+def load_results() -> tuple[dict[str, Any], dict[tuple[str, int], dict[str, Any]]]:
+    document = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))
+    rows = document.get("constituencies")
+    if not isinstance(rows, list) or len(rows) != 543:
+        raise RuntimeError(
+            f"expected 543 result rows in {RESULTS_JSON.name}, found "
+            f"{len(rows) if isinstance(rows, list) else 'none'}"
+        )
+    by_key: dict[tuple[str, int], dict[str, Any]] = {}
+    for row in rows:
+        key = (str(row.get("state", "")), int(row.get("pc", 0)))
+        if key in by_key:
+            raise RuntimeError(f"duplicate result row for {key}")
+        votes = row.get("votes")
+        if not isinstance(votes, dict) or not votes:
+            raise RuntimeError(f"result row {key} has no party votes")
+        cleaned: dict[str, int] = {}
+        for party, count in votes.items():
+            if not isinstance(party, str) or not party or not isinstance(count, int) or count <= 0:
+                raise RuntimeError(f"invalid vote row in {key}: {party!r}={count!r}")
+            cleaned[party] = count
+        valid = int(row.get("validVotes", 0))
+        if valid <= 0 or sum(cleaned.values()) != valid:
+            raise RuntimeError(
+                f"valid vote mismatch for {key}: sum={sum(cleaned.values())}, validVotes={valid}"
+            )
+        by_key[key] = {
+            "state": key[0],
+            "pc": key[1],
+            "name": str(row.get("name", "")),
+            "validVotes": valid,
+            "nota": int(row.get("nota", 0)),
+            "votes": cleaned,
+            "source": str(row.get("source", "")),
+        }
+    return document, by_key
+
+
+def raw_profile(votes: dict[str, int]) -> list[float]:
+    """Map official PC party totals to a raw five-bloc profile."""
+    family_votes = {family: 0 for family in FAMILY_PROFILES}
+    for party, count in votes.items():
+        family = PARTY_FAMILY.get(party, "other")
+        family_votes[family] += count
+    total = sum(family_votes.values())
+    if total <= 0:
+        raise RuntimeError("constituency has no party votes")
+    profile = [0.0] * BLOC_COUNT
+    for family, count in family_votes.items():
+        if count <= 0:
+            continue
+        weights = FAMILY_PROFILES[family]
+        for index in range(BLOC_COUNT):
+            profile[index] += (count / total) * weights[index]
+    return profile
+
+
+def anchor_profiles(
+    raw_profiles: dict[tuple[str, int], list[float]],
+    roster: list[dict[str, Any]],
+) -> dict[tuple[str, int], OrderedDict[str, float]]:
+    """IPF-anchor relative local profiles to the country bloc weights."""
+    countries = json.loads(COUNTRIES_JSON.read_text(encoding="utf-8"))
+    country_blocs = countries.get("INDIA", {}).get("blocs")
+    if not isinstance(country_blocs, list):
+        raise RuntimeError("public/data/countries.json has no INDIA bloc model")
+    target_by_id = {str(bloc["id"]): float(bloc["weight"]) for bloc in country_blocs}
+    if set(target_by_id) != set(BLOCS):
+        raise RuntimeError(f"unexpected INDIA bloc ids: {sorted(target_by_id)}")
+    target = [target_by_id[bloc] for bloc in BLOCS]
+    if abs(sum(target) - 1.0) > 1e-9:
+        raise RuntimeError(f"INDIA country bloc weights do not sum to 1: {sum(target)}")
+
+    weights = {(row["state"], int(row["pc"])): int(row["electors"]) for row in roster}
+    if set(weights) != set(raw_profiles):
+        raise RuntimeError("roster and result profile keys differ")
+    total_weight = sum(weights.values())
+    if total_weight <= 0:
+        raise RuntimeError("non-positive total electorate weight")
+
+    profiles = {key: list(vector) for key, vector in raw_profiles.items()}
+    for _ in range(IPF_ITERATIONS):
+        for index in range(BLOC_COUNT):
+            average = sum(weights[key] * profiles[key][index] for key in profiles) / total_weight
+            if average <= 0:
+                raise RuntimeError(f"degenerate bloc profile for {BLOCS[index]}")
+            factor = target[index] / average
+            for key in profiles:
+                profiles[key][index] *= factor
+        for key in profiles:
+            row_total = sum(profiles[key])
+            if row_total <= 0:
+                raise RuntimeError(f"degenerate row total for {key}")
+            profiles[key] = [value / row_total for value in profiles[key]]
+
+    anchored: dict[tuple[str, int], OrderedDict[str, float]] = {}
+    for key, vector in profiles.items():
+        shares = {
+            BLOCS[index]: round(max(vector[index], 10 ** -PROFILE_DECIMALS), PROFILE_DECIMALS)
+            for index in range(BLOC_COUNT)
+        }
+        residual = round(1.0 - sum(shares.values()), PROFILE_DECIMALS)
+        largest = max(BLOCS, key=lambda bloc: shares[bloc])
+        shares[largest] = round(shares[largest] + residual, PROFILE_DECIMALS)
+        if any(value <= 0 for value in shares.values()):
+            raise RuntimeError(f"non-positive bloc share for {key}: {shares}")
+        if abs(sum(shares.values()) - 1.0) > 2 * 10 ** -PROFILE_DECIMALS:
+            raise RuntimeError(f"bloc shares do not sum to 1 for {key}: {shares}")
+        anchored[key] = OrderedDict((bloc, shares[bloc]) for bloc in BLOCS)
+
+    unique = len({tuple(row.values()) for row in anchored.values()})
+    if unique != len(anchored):
+        raise RuntimeError(f"duplicate bloc profiles after rounding: {unique}/{len(anchored)} unique")
+    return anchored
 
 
 def transform_path(path: str, scale: float, tx: float, ty: float) -> str:
@@ -282,6 +376,20 @@ def main() -> None:
     roster_by_key = {(r["state"], r["pc"]): r for r in roster}
     if len(roster_by_key) != 543:
         raise RuntimeError("duplicate state/pc in roster snapshot")
+
+    _, results_by_key = load_results()
+    if set(results_by_key) != set(roster_by_key):
+        missing = sorted(set(roster_by_key) - set(results_by_key))[:5]
+        extra = sorted(set(results_by_key) - set(roster_by_key))[:5]
+        raise RuntimeError(f"result/roster mismatch: missing={missing}, extra={extra}")
+    for key, record in roster_by_key.items():
+        if results_by_key[key]["name"] != record["name"]:
+            raise RuntimeError(
+                f"result name mismatch for {key}: {results_by_key[key]['name']!r} "
+                f"!= {record['name']!r}"
+            )
+    raw_profiles = {key: raw_profile(row["votes"]) for key, row in results_by_key.items()}
+    blocs_by_key = anchor_profiles(raw_profiles, roster)
 
     features = []
     seen_keys = set()
@@ -395,7 +503,7 @@ def main() -> None:
             "weight": int(record["electors"]),
             "nation": "India",
             "region": state,
-            "blocs": dict(make_blocs(state, plain_name)),
+            "blocs": dict(blocs_by_key[(state, pc)]),
             "path": path,
             "label": [ax, ay],
         })
@@ -430,19 +538,33 @@ def main() -> None:
         raise RuntimeError(f"unexpected groups: {len(groups)} groups, {total_seats} seats")
 
     source = {
-        "source": "DataMeet / India Geodata community 2024 Lok Sabha reference; ECI General Election 2024 statistical reports (electors)",
+        "source": (
+            "DataMeet / India Geodata community 2024 Lok Sabha reference; ECI General Election 2024 "
+            "statistical reports (electors); ECI 2024 Constituency-wise Detailed Result (Report 33) and "
+            "2019 Surat fallback (local bloc profiles)"
+        ),
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/tag/electoral-boundaries-2026-11",
-        "license": "CC BY-SA 2.5 India / Unlicense (map); ECI public statistical reports (electors)",
+        "license": (
+            "CC BY-SA 2.5 India / Unlicense (map); ECI public statistical reports (electors); "
+            "Government Open Data License – India (GODL-India) (2024 PC results)"
+        ),
         "note": (
             "543 single-member Lok Sabha constituencies under the Delimitation Order 2008 as updated for "
             "Assam (2023), Jammu & Kashmir (2022) and Ladakh (2024). Polygons are community-compiled display "
             "geometry derived from DataMeet's government-scraped simplified boundaries plus later updates; "
             "approximate and not certified for small-area allocation. Two non-constituency 'Rest of J&K' and "
             "'Rest of Ladakh' display-only polygons are excluded. Weights are 2024 ECI elector counts "
-            "(total 979,751,847; Surat derived from ECI report 36 minus the report 33 total). Local bloc "
-            "profiles are curated game heuristics, not 2024 election results. Delimitation Act 2026 (in "
-            "force 12 December 2026) raises the ceiling to 850 seats only once a new Delimitation Commission "
-            "publishes final orders; the 543-seat 2008-order map remains in force for the next election until then."
+            "(total 979,751,847; Surat derived from ECI report 36 minus the report 33 total). Local five-bloc "
+            "profiles are derived from official ECI 2024 candidate votes per PC (Report 33; 542 PCs reported; "
+            "Surat returned unopposed and uses its last contested 2019 result) aggregated by party code into "
+            "documented party families and fixed five-bloc affinity weights, then IPF-anchored to the "
+            "countries.json INDIA bloc mix (0.38/0.22/0.20/0.12/0.08). They are curated game constants, not "
+            "official bloc membership, census microdata, polling or a forecast. Source snapshot: "
+            "scripts/data/india-pc-2024-results.json (GODL-India; "
+            "https://www.data.gov.in/resource/constituency-wise-detailed-result-during-2024). "
+            "Delimitation Act 2026 (in force 12 December 2026) raises the ceiling to 850 seats only once a "
+            "new Delimitation Commission publishes final orders; the 543-seat 2008-order map remains in force "
+            "for the next election until then."
         ),
     }
     country = {
@@ -482,12 +604,14 @@ def main() -> None:
     elec_total = sum(d["weight"] for d in districts)
     print(f"Wrote INDIA: {len(districts)} constituencies, {len(groups)} state/UT groups, {total_seats} seats")
     print(f"Paths: {path_kb:.1f} KB; weights total {elec_total:,}; regions {len(region_order)}")
-    # Print weighted national bloc mix for documentation.
-    mix = [0.0] * 5
+    # Print weighted national bloc mix and profile diversity for documentation.
+    mix = [0.0] * BLOC_COUNT
     for d in districts:
         for i, bloc in enumerate(BLOCS):
             mix[i] += d["weight"] * d["blocs"][bloc]
-    print("Electorate-weighted bloc mix:", ", ".join(f"{BLOCS[i]} {mix[i] / elec_total:.3f}" for i in range(5)))
+    print("Electorate-weighted bloc mix:", ", ".join(f"{BLOCS[i]} {mix[i] / elec_total:.4f}" for i in range(5)))
+    unique_profiles = len({tuple(d["blocs"][bloc] for bloc in BLOCS) for d in districts})
+    print(f"Unique bloc profiles: {unique_profiles}/{len(districts)}")
 
 
 if __name__ == "__main__":
