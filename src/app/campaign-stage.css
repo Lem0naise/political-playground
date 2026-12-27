@@ -541,9 +541,71 @@ html[data-theme='dark'] .desk-stage {
 }
 
 .desk-stage-regions-panel {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .desk-stage-regions-summary {
+    min-height: 20px;
+    padding: 0;
+  }
+}
+
+.desk-stage-regions-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.desk-stage-regions-summary::-webkit-details-marker {
+  display: none;
+}
+
+.desk-stage-regions-summary:hover {
+  color: var(--ink);
+}
+
+.desk-stage-regions-summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.desk-stage-regions-chevron {
+  flex: 0 0 auto;
+  transition: transform 140ms ease;
+}
+
+.desk-stage-regions-panel[open] .desk-stage-regions-chevron {
+  transform: rotate(180deg);
+}
+
+.desk-stage-regions-panel-body {
   display: grid;
   gap: 6px;
   min-width: 0;
+}
+
+.desk-stage-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .desk-stage-regions-select {

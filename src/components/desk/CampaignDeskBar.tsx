@@ -75,6 +75,8 @@ export default function CampaignDeskBar({
       className={ctaClass}
       onClick={onPrimaryAction}
       disabled={primaryDisabled}
+      aria-keyshortcuts="c"
+      title={preCampaign ? 'Launch campaign (C)' : finalPoll ? 'Final polling (C)' : 'Continue (C)'}
     >
       {preCampaign ? 'LAUNCH CAMPAIGN' : finalPoll ? 'FINAL POLLING' : (
         <>CONTINUE <span aria-hidden="true">&gt;</span></>

@@ -397,7 +397,7 @@
 
 .desk-sidebar-poll-bar {
   flex: 1 1 auto;
-  height: 0.46rem;
+  height: 0.8rem;
   overflow: hidden;
   border-radius: 4px;
   background-color: var(--desk-track);
@@ -511,7 +511,7 @@
 .desk-sidebar-poll-bar {
   width: 100%;
   min-width: 0;
-  height: 0.48rem;
+  height: 0.8rem;
   margin-top: 0;
   align-self: center;
 }
@@ -535,8 +535,8 @@
     grid-template-areas:
       'rank dot party figures'
       '. . bar bar';
-    row-gap: 0.32rem;
-    padding: 0.45rem 0.55rem;
+    row-gap: 0.18rem;
+    padding: 0.36rem 0.55rem;
   }
 
   .desk-sidebar-rank {

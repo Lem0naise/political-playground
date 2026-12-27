@@ -15,6 +15,8 @@
   --pres-accent-ink: var(--site-accent-ink, #881521);
   --pres-focus: var(--site-focus, #1f5fd6);
   --pres-gain: var(--site-success-ink, #145339);
+  --pres-advance-gold: #a16207;
+  --pres-advance-bg: rgba(161, 98, 7, 0.09);
   --pres-undeclared: #dfe5e8;
   --pres-undeclared-seam: rgba(28, 32, 37, 0.14);
   --pres-reveal-flash: rgba(255, 255, 255, 0.95);
@@ -30,6 +32,8 @@
   --pres-undeclared: #223247;
   --pres-undeclared-seam: rgba(226, 234, 244, 0.11);
   --pres-reveal-flash: rgba(248, 250, 252, 0.75);
+  --pres-advance-gold: #facc15;
+  --pres-advance-bg: rgba(250, 204, 21, 0.1);
 }
 
 .presidential *,
@@ -354,6 +358,21 @@
   border-color: var(--pres-border-strong);
 }
 
+.presidential-standing.is-advancing {
+  border-color: var(--pres-advance-gold);
+  background: var(--pres-advance-bg);
+  box-shadow: inset 3px 0 0 var(--pres-advance-gold);
+}
+
+.presidential-standing.is-advancing .presidential-standing-rank {
+  color: var(--pres-advance-gold);
+  font-weight: 800;
+}
+
+.presidential-standing.is-advancing .presidential-standing-id strong {
+  color: var(--pres-advance-gold);
+}
+
 .presidential-standing-main {
   display: flex;
   align-items: center;
@@ -456,10 +475,6 @@
   color: var(--pres-muted);
 }
 
-.presidential-standing-meta .presidential-status {
-  font-size: 0.6rem;
-}
-
 .presidential-table-wrap {
   display: none;
   overflow-x: auto;
@@ -518,6 +533,19 @@
   border-bottom-color: var(--pres-border-strong);
 }
 
+.presidential-table tr.is-advancing > th,
+.presidential-table tr.is-advancing > td {
+  background: var(--pres-advance-bg);
+}
+
+.presidential-table tr.is-advancing > th:first-child {
+  box-shadow: inset 3px 0 0 var(--pres-advance-gold);
+}
+
+.presidential-table tr.is-advancing .presidential-table-candidate strong {
+  color: var(--pres-advance-gold);
+}
+
 .presidential-table tbody th {
   font-weight: 600;
   min-width: 140px;
@@ -567,13 +595,14 @@
 }
 
 .presidential-share-cell {
-  min-width: 66px;
+  min-width: 118px;
 }
 
 .presidential-share-track {
   display: block;
-  width: 58px;
-  height: 4px;
+  width: 100%;
+  min-width: 112px;
+  height: 5px;
   margin: 3px 0 0 auto;
   border-radius: 4px;
   background: var(--pres-muted-bg);
@@ -610,28 +639,6 @@
   font-weight: 550;
   color: var(--pres-muted);
   white-space: nowrap;
-}
-
-.presidential-status {
-  display: inline-block;
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  border: 1px solid var(--pres-border);
-  border-radius: 999px;
-  padding: 0.14rem 0.45rem;
-  color: var(--pres-muted);
-  white-space: nowrap;
-}
-
-.presidential-status.is-winner {
-  border-color: currentColor;
-  color: var(--pres-gain);
-}
-
-.presidential-status.is-advance {
-  border-color: currentColor;
-  color: var(--pres-accent-ink);
 }
 
 .presidential-card-note {
@@ -1098,13 +1105,6 @@
   opacity: 0.85;
   z-index: 1;
   pointer-events: none;
-}
-
-.presidential-race-note {
-  margin: 0;
-  font-size: 0.7rem;
-  line-height: 1.4;
-  color: var(--pres-muted);
 }
 
 .presidential-swing-cell {

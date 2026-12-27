@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { EventChoice } from '@/types/game';
 import CampaignDeskBar from './desk/CampaignDeskBar';
@@ -97,6 +97,24 @@ export default function CampaignView() {
     else actions.nextPoll();
     scrollToTop();
   };
+
+  // Desktop keyboard shortcut: C advances the campaign (or launches/week-end
+  // polling) whenever no decision or dialog is waiting for input.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key.toLowerCase() !== 'c') return;
+      if (!window.matchMedia('(min-width: 1024px)').matches) return;
+      if (currentEvent || graphView || showPolicyDialog || showMergerDialog) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')) return;
+      event.preventDefault();
+      handlePrimaryAction();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [actions, currentEvent, graphView, showMergerDialog, showPolicyDialog, state.currentPoll]);
 
   const switchMobileView = (view: 'news' | 'map') => {
     setMobileView(view);

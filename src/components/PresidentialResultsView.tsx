@@ -329,7 +329,6 @@ export default function PresidentialResultsView() {
         counts,
         mid: totalUnits > 0 ? (majorityUnits / totalUnits) * 100 : 50,
         headline: `Racing to ${majorityUnits} state delegations as the states report…`,
-        note: `Bars show each finalist’s share of the ${totalUnits} state delegations; the presidency is called at ${majorityUnits} delegations.`,
         shareLabel: 'state delegations',
       };
     }
@@ -347,9 +346,6 @@ export default function PresidentialResultsView() {
       headline: showingRunoff
         ? `Racing to 50% as the ${unitWord.many} report…`
         : `Counting the votes as the ${unitWord.many} report…`,
-      note: showingRunoff
-        ? `Bars show each finalist’s share of the declared national vote. The presidency is called when every ${unitWord.one} has reported.`
-        : `Bars show each candidate’s share of the declared national vote. Final totals appear when every ${unitWord.one} has reported.`,
       shareLabel: 'declared vote',
     };
   }, [activeRound, isElectoralCollege, marks.declared, presidential, revealActive, state.country, unitWord.many, unitWord.one]);
@@ -608,6 +604,7 @@ export default function PresidentialResultsView() {
       presidential.winnerId,
     );
     const isWinner = (showingSecondStage || !presidential.runoff) && row.candidateId === presidential.winnerId;
+    const isAdvancing = !!status?.startsWith('Advances');
     const firstRow = firstById.get(row.candidateId);
     const firstShare = firstPercentById.get(row.candidateId);
     const openingShare = state.initialPollResults[row.party];
@@ -628,7 +625,7 @@ export default function PresidentialResultsView() {
     const evLabel = isElectoralCollege && activeRound === 1
       ? `${row.electoralVotes ?? 0} EV${row.statesWon !== undefined ? ` · ${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'}` : ''}`
       : undefined;
-    return { row, status, isWinner, firstRow, swing, votesLabel, comparison, evLabel };
+    return { row, isAdvancing, isWinner, firstRow, swing, votesLabel, comparison, evLabel };
   });
   const nationalShareLabel = isContingent ? 'State delegation share by candidate' : 'National vote share by candidate';
   const nationalShareSummary = rows
@@ -748,7 +745,6 @@ export default function PresidentialResultsView() {
                       );
                     })}
                   </div>
-                  <p className="presidential-race-note">{liveRace.note}</p>
                 </div>
               ) : (
                 <div className="presidential-live-pending" role="group" aria-label="Declaration Night in progress">
@@ -803,11 +799,11 @@ export default function PresidentialResultsView() {
                 </div>
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {
-                    const { row, status, isWinner, swing, votesLabel, comparison, evLabel } = view;
+                    const { row, isAdvancing, isWinner, swing, votesLabel, comparison, evLabel } = view;
                     return (
                       <li
                         key={row.candidateId}
-                        className={`presidential-standing${row.isPlayer ? ' is-player' : ''}${isWinner ? ' is-winner' : ''}`}
+                        className={`presidential-standing${row.isPlayer ? ' is-player' : ''}${isWinner ? ' is-winner' : ''}${isAdvancing ? ' is-advancing' : ''}`}
                       >
                         <div className="presidential-standing-main">
                           <span className="presidential-standing-rank" aria-hidden="true">{index + 1}</span>
@@ -839,13 +835,8 @@ export default function PresidentialResultsView() {
                             }}
                           />
                         </div>
-                        {(status || comparison || evLabel || showSwing) && (
+                        {(comparison || evLabel || showSwing) && (
                           <div className="presidential-standing-meta">
-                            {status && (
-                              <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
-                                {status}
-                              </span>
-                            )}
                             {comparison && <span>{comparison}</span>}
                             {evLabel && <span>{evLabel}</span>}
                             {showSwing && (
@@ -901,15 +892,14 @@ export default function PresidentialResultsView() {
                             Swing
                           </th>
                         )}
-                        <th scope="col">Result</th>
                       </tr>
                     </thead>
                     <tbody>
                       {rowViews.map(view => {
-                        const { row, status, isWinner, firstRow, swing } = view;
+                        const { row, isAdvancing, isWinner, firstRow, swing } = view;
                         const shareWidth = `${Math.max(0, Math.min(100, row.percentage))}%`;
                         return (
-                          <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}`}>
+                          <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}${isAdvancing ? ' is-advancing' : ''}`}>
                             <th scope="row">
                               <span className="presidential-table-candidate">
                                 <i
@@ -973,13 +963,6 @@ export default function PresidentialResultsView() {
                                 ) : '—'}
                               </td>
                             )}
-                            <td>
-                              {status && (
-                                <span className={`presidential-status${status === 'Elected' ? ' is-winner' : status.startsWith('Advances') ? ' is-advance' : ''}`}>
-                                  {status}
-                                </span>
-                              )}
-                            </td>
                           </tr>
                         );
                       })}
