@@ -308,7 +308,7 @@ export function presidentialCampaignCardDescription(country: string): string {
     return 'Each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president.';
   }
   if (country === 'CHILE') {
-    return 'Each party’s leader stands in a direct two-round vote. A candidate who wins more than 50% of valid votes becomes president in round one; otherwise the top two contest a runoff and the candidate with the most votes wins.';
+    return 'Each party’s leader stands in a direct two-round national vote. More than 50% of valid votes wins round one (blank and null ballots count as not cast); otherwise the top two contest a runoff on the fourth Sunday, where the most votes wins. The 16-region map is a local projection layer only.';
   }
   if (country === 'FINLAND') {
     return 'Each party’s leader stands in a two-round direct national vote; a candidate who wins more than 50% of valid (approved) votes in round one becomes president, otherwise the top two meet two weeks later.';
@@ -336,7 +336,7 @@ export function presidentialCampaignExplainer(country: string): string {
     return `All voters across ${displayCountryName(country)} choose one candidate. The candidate with the most votes nationwide becomes president in a single round; there is no runoff. Parliamentary seats are not used in this campaign.`;
   }
   if (country === 'CHILE') {
-    return 'All voters across Chile choose one candidate in a direct national vote. A candidate who wins more than 50% of valid votes in round one becomes president; blank and null ballots count as not cast. If no candidate clears that bar, the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. Chile’s 16 regions are reporting units, not an electoral college, and no regional map is used in this campaign. Each party’s leader stands as its presidential candidate; a running mate, primaries, nomination patronage and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
+    return 'All voters across Chile choose one candidate in a direct national vote. A candidate who wins more than 50% of valid votes in round one becomes president; blank and null ballots count as not cast. If no candidate clears that bar, the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. Chile’s 16 administrative regions are shown on the map as a local projection layer built from regional bloc profiles and anchored to the national vote; they are reporting units, not constituencies or an electoral college. Each party’s leader stands as its presidential candidate; a running mate, primaries, nomination patronage and eligibility rules are not modelled. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'POLAND') {
     return 'All voters across Poland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. The 16 voivodeships on the map show regional projections only and do not elect the president. Parliamentary seats are not used in this campaign.';
@@ -371,7 +371,7 @@ export function presidentialCandidateExplainer(country: string): string {
     return 'Each party’s leader stands as its presidential candidate. The candidate with the most votes nationwide wins the presidency in a single round.';
   }
   if (country === 'CHILE') {
-    return 'Each party’s leader stands as its presidential candidate in Chile’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. No running mate, primary, nomination patronage, eligibility test or term-limit enforcement is modelled.';
+    return 'Each party’s leader stands as its presidential candidate in Chile’s direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff on the fourth Sunday after the first round, where the candidate with the most votes wins. The 16 regions on the map show local projections only and do not elect the president. No running mate, primary, nomination patronage, eligibility test or term-limit enforcement is modelled.';
   }
   if (country === 'POLAND') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% in round one becomes president; otherwise the top two advance to a runoff.';
@@ -1072,8 +1072,8 @@ function buildRunoffTransfers(
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
- * map, so its breakdown is national-only.
+ * vaalipiirit, Czechia its 14 regions and Chile its 16 administrative regions
+ * as map layers.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

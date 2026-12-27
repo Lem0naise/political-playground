@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Chile’s presidential campaign now includes a real 16-administrative-region map layer from geoBoundaries CHL ADM1 (mapKind admin), with official 2024 INE Census population weights (18,480,432), curated local five-bloc profiles derived from official SERVEL preliminary 2025 presidential first-round regional votes, and no parliamentary district election mode (the config offers national-pr only; the 16 one-region groups are schema placeholders).',
+      'Chile presidential campaigns now show a live 16-region Campaign Desk projection anchored to the national poll shares, a setup 16-region preview map, Results by region map/selector with all candidates and margins, a 16-step Declaration Night reveal, regional highlights, and 16-region save round-trip (legacy national-only saves still load without invented regions). Setup copy now describes the regions as a local projection layer rather than an electoral college.',
+      'Added `scripts/build-chile-district-data.py`, `scripts/data/chile-regions-2025.json`, `docs/maps/chile.md` and extended `scripts/verify-chile-presidential.mjs` to cover the 16 real regions, schema/modes, geometry, population weights, blocs, projection anchoring, reveal, highlights, runoff transfers and saves; updated Chile/coverage docs and source citations.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

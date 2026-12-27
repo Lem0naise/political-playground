@@ -369,6 +369,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
     region: { one: 'county or city', many: 'counties and cities', label: 'Counties and cities' },
     nation: { one: 'nation', many: 'nations', label: 'Nations' },
   },
+  CHILE: {
+    district: { one: 'region', many: 'regions', label: 'Regions' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
+  },
 };
 
 const DEFAULT_UNIT_WORDS: Record<AtlasDetailLevel, AtlasUnitWords> = {
