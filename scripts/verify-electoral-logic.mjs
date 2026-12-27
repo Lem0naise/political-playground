@@ -543,9 +543,10 @@ assert(supportsPresidentialCampaign('SINGAPORE'), 'SINGAPORE should support pres
 assert(supportsPresidentialCampaign('RUSSIA'), 'RUSSIA should support presidential campaigns');
 assert(supportsPresidentialCampaign('URUGUAY'), 'URUGUAY should support presidential campaigns');
 assert(supportsPresidentialCampaign('IRAN'), 'IRAN should support presidential campaigns');
+assert(supportsPresidentialCampaign('SORDLAND'), 'SORDLAND should support presidential campaigns');
 assert(!supportsPresidentialCampaign('UK'), 'UK should not support presidential campaigns');
-assert(PRESIDENTIAL_COUNTRIES.length === 25 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA', 'URUGUAY', 'IRAN'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
-  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA, EGYPT, AUSTRIA, UKRAINE, IRELAND, SINGAPORE, RUSSIA, URUGUAY, IRAN');
+assert(PRESIDENTIAL_COUNTRIES.length === 26 && ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA', 'URUGUAY', 'IRAN', 'SORDLAND'].every(country => PRESIDENTIAL_COUNTRIES.includes(country)),
+  'PRESIDENTIAL_COUNTRIES should include FRANCE, USA, BRAZIL, TURKEY, POLAND, ARGENTINA, INDONESIA, KENYA, MEXICO, SOUTH KOREA, TAIWAN, CHILE, FINLAND, PORTUGAL, CZECHIA, NIGERIA, COLOMBIA, EGYPT, AUSTRIA, UKRAINE, IRELAND, SINGAPORE, RUSSIA, URUGUAY, IRAN, SORDLAND');
 assert(presidentialSystemForCountry('FRANCE') === 'two-round', 'FRANCE should use two-round');
 assert(presidentialSystemForCountry('USA') === 'electoral-college', 'USA should use electoral-college');
 assert(presidentialSystemForCountry('BRAZIL') === 'two-round', 'BRAZIL should use two-round');
@@ -570,6 +571,7 @@ assert(presidentialSystemForCountry('SINGAPORE') === 'plurality', 'SINGAPORE sho
 assert(presidentialSystemForCountry('RUSSIA') === 'two-round', 'RUSSIA should use two-round');
 assert(presidentialSystemForCountry('URUGUAY') === 'two-round', 'URUGUAY should use two-round');
 assert(presidentialSystemForCountry('IRAN') === 'two-round', 'IRAN should use two-round');
+assert(presidentialSystemForCountry('SORDLAND') === 'plurality', 'SORDLAND should use plurality');
 const electoralSummary = usElectoralCollegeSummary();
 assert(electoralSummary.total === US_ELECTORAL_COLLEGE_TOTAL && electoralSummary.total === 535,
   'USA Electoral College should have 535 electoral votes, got ' + electoralSummary.total);
