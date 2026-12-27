@@ -6,6 +6,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'The front page now uses a wider editorial layout aligned with the site header, with a shared system serif token (Georgia / Times New Roman) for hero display copy only and Outfit kept for UI controls and body text. A subtle, decorative example map of France’s 577 constituencies from the existing district geometry hooks the hero; no live projection or external font/flag assets are shown.',
+      'Recent campaigns are condensed into a slim strip under the hero with the latest campaign context, Continue, All saves (count) and Import. The new All saves dialog lists every saved campaign including the latest, with Resume, an accessible inline delete confirmation, loading/error states and focus handling.',
+      'Country selection now has All / Modern / Historical / Fictional category tabs backed by explicit metadata, a natural responsive grid (1–4 columns), local SVG monogram emblems in country colours, and factual system, presidential, map and category tags. Search works within the selected category with clear empty states.',
+      'When a weekly decision is open, its own headline is filtered out of the weekly edition at render time so the Decision Card does not repeat immediately below, while secondary coverage stays intact and saved history is untouched.',
+      'The campaign map legend now wraps below the map canvas so every party label stays visible for large party systems such as France; desk legends are no longer hidden on mobile. The campaign status strip now uses grouped, padded stat cells with a clearer label/value hierarchy and keeps its notes and presidential hiding.',
+      'Decision choice buttons now offer restrained, optional qualitative ideological-lean cues derived only from the choice’s axis effect (no numeric values, standing, approval or hidden actions), available on hover, keyboard focus and touch through an info control.',
+      'Heavy country setup, roster changes and campaign launches now run behind an accessible full-screen busy overlay with the country name, specific step text, an indeterminate bar/spinner, aria-busy and a live status message. It paints before synchronous work with double-rAF yielding, blocks interaction and guards double clicks, while workload-aware thresholds and a short minimum display keep small countries from flashing.',
+      'Added `scripts/verify-ui-helpers.mjs` (wired into `npm run verify`) covering country categories/metadata, decision axis cues, the active-decision feed filter and busy-overlay workload classification; the package version is now 7.4.0.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

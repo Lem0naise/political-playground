@@ -19,6 +19,11 @@ The UI aims for a calm, editorial **website** feel rather than a dark game dashb
 - **Sync**: broadcasts `polplay:theme-change` within the tab and listens to `storage` events across tabs so multiple `ThemeToggle` instances stay aligned.
 - **Early initialization**: `initTheme()` runs in `src/main.tsx` before React renders to prevent theme flashing.
 
+## Editorial Typography
+
+- `--site-font-editorial` is the single shared editorial serif token: `Georgia, 'Times New Roman', serif`. It is applied through `.site-display-editorial` (and the home hero lede) only on the front page’s display headings and subhead, reusing the same system stack as the newspaper styles; no external font is loaded. `Outfit` remains the UI/body face everywhere else.
+- The home shell uses `.site-home` (`max-width: 82rem`), shared by `SiteHeader` on setup steps so the header and front page align. Campaign pages keep `.site-container-wide`.
+
 ## Core Tokens (`src/app/site.css`)
 
 | Token | Light | Dark | Purpose |
@@ -48,11 +53,15 @@ The UI aims for a calm, editorial **website** feel rather than a dark game dashb
 
 ## Shared Classes
 
-- Layout: `.site-page`, `.site-container`, `.site-container-wide`, `.site-header`, `.site-footer`
+- Layout: `.site-page`, `.site-home`, `.site-container`, `.site-container-wide`, `.site-header`, `.site-footer`
+- Front page: `.site-home-hero`, `.site-display-editorial`, `.site-hero-map`, `.site-recent-strip`, `.site-filter-tabs`, `.country-grid`, `.country-card`, `.country-emblem`, `.country-tag`
+- Overlays: `.paper-modal-backdrop` / `.paper-modal` (also used by the All saves dialog) and `.site-busy-overlay` / `.site-busy-card` for heavy synchronous setup work (`aria-busy`, live `role="status"`, indeterminate progress, reduced-motion fallbacks)
 - Surfaces: `.site-card`, `.site-card-flat`, `.site-card-muted`, `.site-community-card`
 - Typography: `.site-display`, `.site-eyebrow`, `.site-ink-secondary`, `.site-muted`, `.site-accent-text`, `.site-tabular`, `.site-masthead-rule`
 - Controls: `.site-btn-primary`, `.site-btn-secondary`, `.site-btn-action`, `.site-btn-danger`, `.site-btn-ghost`, `.site-btn-discord`, `.site-input`, `.site-choice-card`, `.site-theme-toggle`
 - Notices & progress: `.site-notice-amber`, `.site-notice-danger`, `.site-progress-track`, `.site-progress-fill`, `.site-pill-date`, `.site-pill-countdown`
+- Country metadata helpers: `src/lib/countryCategories.ts` (explicit Modern/Historical/Fictional classification; every other shipped country including the EU is Modern) and `src/lib/countryMetadata.ts` (display names, local SVG emblem palettes/monograms, factual card tags). Emblems are deliberately not flag reproductions and never use flag emoji or external assets.
+- Decision choice cues: `src/lib/decisionCues.ts` maps an `EventChoice.effect` to a qualitative lean using dominant axes only; the Decision Card exposes it through a low-emphasis info control (hover, focus, touch popover) without numbers or hidden consequences.
 - Legacy inset surface: `.site-ink-plate` — intentional dark plate (`#141d2e` in light mode) wrapping unmigrated dark-only subcomponents so their hardcoded `slate-*`/`yellow-*` text retains strong contrast in light mode.
 
 ## Legacy Dark-Only Subcomponents (Follow-up Candidates)

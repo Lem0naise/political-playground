@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import MainMenu from '@/components/MainMenu';
 import PartyEditor from '@/components/PartyEditor';
 import PartyMerging from '@/components/PartyMerging';
@@ -9,7 +10,10 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { newAnalyticsId, track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/leaderNames';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
-import { availableElectionModes } from '@/lib/districts';
+import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { countryDisplayName } from '@/lib/countryMetadata';
+import { isHeavySetupWork } from '@/lib/setupWorkload';
+import BusyOverlay from '@/components/BusyOverlay';
 import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
 import type { CampaignType, Country, GameState } from '@/types/game';
@@ -30,7 +34,33 @@ interface Confirmation {
   title: string;
   description: string;
   label: string;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
+}
+
+interface BusyStage {
+  message: string;
+  run: () => void;
+}
+
+interface BusyFeedback {
+  country: string;
+  message: string;
+}
+
+const MIN_BUSY_VISIBLE_MS = 360;
+
+function nextPaint(): Promise<void> {
+  return new Promise(resolve => {
+    if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') {
+      setTimeout(resolve, 0);
+      return;
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function rosterFromSave(state: GameState): RosterDraft {
@@ -91,10 +121,15 @@ export default function CampaignSetup() {
   const [editor, setEditor] = useState<SetupParty | null>(null);
   const [message, setMessage] = useState('');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [busyFeedback, setBusyFeedback] = useState<BusyFeedback | null>(null);
+  const busyRef = useRef(false);
+  const mountedRef = useRef(true);
+  const busy = Boolean(busyFeedback);
   const heading = useRef<HTMLHeadingElement>(null);
   const localId = useRef(0);
   const setupId = useRef<string | undefined>(undefined);
   const toolTriggerRef = useRef<HTMLElement | null>(null);
+  const focusHeadingWhenIdle = useRef(false);
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
@@ -121,17 +156,85 @@ export default function CampaignSetup() {
   }, [state.phase]);
 
   useEffect(() => {
+    if (busyRef.current) {
+      focusHeadingWhenIdle.current = true;
+      return;
+    }
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
-  function applyRoster(parties: SetupParty[], lists: string[], mode: RosterMode, edited: boolean, selectedId = draft.selectedId) {
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  /**
+   * Run heavy setup work behind the accessible busy overlay. Small countries
+   * complete in a frame and skip the overlay entirely to avoid flashing.
+   */
+  async function runHeavyStages(countryKey: string, pop: number | undefined, stages: BusyStage[]): Promise<void> {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    const heavy = isHeavySetupWork(countryKey, pop);
+    if (!heavy) {
+      try {
+        for (const stage of stages) stage.run();
+      } finally {
+        busyRef.current = false;
+      }
+      return;
+    }
+
+    const displayCountry = countryDisplayName(countryKey);
+    const started = performance.now();
+    flushSync(() => setBusyFeedback({ country: displayCountry, message: stages[0].message }));
+    try {
+      await nextPaint();
+      for (let index = 0; index < stages.length; index += 1) {
+        if (index > 0) {
+          flushSync(() => setBusyFeedback({ country: displayCountry, message: stages[index].message }));
+          await nextPaint();
+        }
+        stages[index].run();
+      }
+      const remaining = MIN_BUSY_VISIBLE_MS - (performance.now() - started);
+      if (remaining > 0) await delay(remaining);
+    } finally {
+      busyRef.current = false;
+      if (mountedRef.current) {
+        setBusyFeedback(null);
+        if (focusHeadingWhenIdle.current) {
+          focusHeadingWhenIdle.current = false;
+          requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+        }
+      }
+    }
+  }
+
+  function applyRoster(
+    parties: SetupParty[],
+    lists: string[],
+    mode: RosterMode,
+    edited: boolean,
+    selectedId = draft.selectedId,
+    after?: () => void,
+  ) {
     const unique = ensureUniquePartyNames(parties);
     const selection = unique.some(party => party.draftId === selectedId) ? selectedId : null;
-    actions.setPartyList(mode === 'country' ? state.country : 'Mixed rosters', unique);
-    setDraft({ parties: unique, lists, mode, edited, selectedId: selection });
+    void runHeavyStages(state.country, state.countryData.pop, [{
+      message: `Updating ${countryDisplayName(state.country)}’s roster and opening poll…`,
+      run: () => {
+        actions.setPartyList(mode === 'country' ? state.country : 'Mixed rosters', unique);
+        setDraft({ parties: unique, lists, mode, edited, selectedId: selection });
+        after?.();
+      },
+    }]);
   }
 
   function goToPartyStep() {
+    if (busyRef.current) return;
     const data = countries.data?.[country];
     const rosters = catalog.data;
     if (!data || !rosters) return;
@@ -139,43 +242,69 @@ export default function CampaignSetup() {
     const resolvedMode = campaignType === 'presidential'
       ? 'national-pr'
       : countryModes.includes(electoralMode) ? electoralMode : countryModes[0] ?? 'national-pr';
+    const displayName = countryDisplayName(country);
 
     if (country === state.country && state.phase !== 'setup') {
-      actions.setCountry(country, data, totalPolls);
-      actions.setCampaignType(campaignType);
-      actions.setElectoralMode(resolvedMode);
-      // Rebuild the opening preview when returning from step 2 so party
-      // estimates reflect a changed electoral mode or campaign type.
-      actions.setPartyList(draft.mode === 'country' ? country : 'Mixed rosters', draft.parties);
-      setElectoralMode(resolvedMode);
-      setStep('party');
+      void runHeavyStages(country, data.pop, [{
+        message: `Recounting ${displayName}’s opening poll…`,
+        run: () => {
+          actions.setCountry(country, data, totalPolls);
+          actions.setCampaignType(campaignType);
+          actions.setElectoralMode(resolvedMode);
+          // Rebuild the opening preview when returning from step 2 so party
+          // estimates reflect a changed electoral mode or campaign type.
+          actions.setPartyList(draft.mode === 'country' ? country : 'Mixed rosters', draft.parties);
+          setElectoralMode(resolvedMode);
+          setStep('party');
+        },
+      }]);
       return;
     }
 
     const changeCountry = () => {
       const lists = rosters[country]?.length ? [country] : [];
       const parties = collectSetupParties(rosters, lists);
-      actions.setCountry(country, prepareCountry(data), totalPolls);
-      // Switch campaign type before applying the mode: SET_ELECTORAL_MODE is
-      // ignored while the previous campaign type is still presidential.
-      actions.setCampaignType(campaignType);
-      actions.setElectoralMode(resolvedMode);
-      setElectoralMode(resolvedMode);
-      if (parties.length) actions.setPartyList(country, parties);
-      setDraft({
-        mode: lists.length ? 'country' : 'mix',
-        parties,
-        lists,
-        selectedId: null,
-        edited: false,
-      });
-      setCheckedLists(lists);
-      setTool(lists.length ? null : 'mix');
-      setEditor(null);
-      setMessage('');
-      setStep('party');
-      setupId.current = newAnalyticsId();
-      track('campaign_launch', { country, setupId: setupId.current, totalPolls });
+      const districts = getCountryDistricts(country);
+      const usesDistricts = campaignType !== 'presidential' && resolvedMode !== 'national-pr'
+        && !!districts && districts.districts.length > 0;
+      const rosterStepMessage = parties.length
+        ? usesDistricts
+          ? `Setting up ${displayName}’s constituencies and counting the opening poll…`
+          : `Counting ${displayName}’s opening poll…`
+        : `Setting up ${displayName}’s roster…`;
+      return runHeavyStages(country, data.pop, [
+        {
+          message: `Preparing ${displayName}’s electorate…`,
+          run: () => {
+            actions.setCountry(country, prepareCountry(data), totalPolls);
+            // Switch campaign type before applying the mode: SET_ELECTORAL_MODE is
+            // ignored while the previous campaign type is still presidential.
+            actions.setCampaignType(campaignType);
+            actions.setElectoralMode(resolvedMode);
+            setElectoralMode(resolvedMode);
+          },
+        },
+        {
+          message: rosterStepMessage,
+          run: () => {
+            if (parties.length) actions.setPartyList(country, parties);
+            setDraft({
+              mode: lists.length ? 'country' : 'mix',
+              parties,
+              lists,
+              selectedId: null,
+              edited: false,
+            });
+            setCheckedLists(lists);
+            setTool(lists.length ? null : 'mix');
+            setEditor(null);
+            setMessage('');
+            setStep('party');
+            setupId.current = newAnalyticsId();
+            track('campaign_launch', { country, setupId: setupId.current, totalPolls });
+          },
+        },
+      ]);
     };
 
     if (country !== state.country && (draft.edited || editor)) {
@@ -186,12 +315,12 @@ export default function CampaignSetup() {
         onConfirm: changeCountry,
       });
     } else {
-      changeCountry();
+      void changeCountry();
     }
   }
 
   function replaceRoster(lists: string[], mode: RosterMode) {
-    if (!catalog.data) return;
+    if (busyRef.current || !catalog.data) return;
     const parties = collectSetupParties(catalog.data, lists);
     if (!parties.length) return;
     const sameLists = lists.length === draft.lists.length && lists.every(key => draft.lists.includes(key));
@@ -203,11 +332,12 @@ export default function CampaignSetup() {
     }
 
     const replace = () => {
-      applyRoster(parties, lists, mode, false);
-      setCheckedLists(lists);
-      setTool(null);
-      setEditor(null);
-      setMessage('Roster updated.');
+      applyRoster(parties, lists, mode, false, draft.selectedId, () => {
+        setCheckedLists(lists);
+        setTool(null);
+        setEditor(null);
+        setMessage('Roster updated.');
+      });
     };
     if (draft.edited || editor) {
       setConfirmation({
@@ -230,6 +360,7 @@ export default function CampaignSetup() {
   }
 
   function openTool(next: Tool, party?: SetupParty) {
+    if (busyRef.current) return;
     const trigger = document.activeElement as HTMLElement | null;
     const open = () => {
       toolTriggerRef.current = trigger;
@@ -259,83 +390,114 @@ export default function CampaignSetup() {
   }
 
   function saveParty() {
-    if (!editor?.party.trim() || !editor.name.trim()) return;
+    if (busyRef.current || !editor?.party.trim() || !editor.name.trim()) return;
     const saved = { ...editor, party: editor.party.trim(), name: editor.name.trim() };
     const editing = draft.parties.some(party => party.draftId === saved.draftId);
     applyRoster(
       editing ? draft.parties.map(party => party.draftId === saved.draftId ? saved : party) : [...draft.parties, saved],
-      draft.lists, draft.mode, true, editing ? draft.selectedId : saved.draftId
+      draft.lists, draft.mode, true, editing ? draft.selectedId : saved.draftId,
+      () => {
+        setEditor(null);
+        setTool(null);
+        setMessage(editing ? 'Party updated.' : 'Party added and selected.');
+      },
     );
-    setEditor(null);
-    setTool(null);
-    setMessage(editing ? 'Party updated.' : 'Party added and selected.');
   }
 
   function removeParty(party: SetupParty) {
-    if (draft.parties.length <= 1) return;
+    if (busyRef.current || draft.parties.length <= 1) return;
     setConfirmation({
       title: `Remove ${party.party}?`,
       description: 'This party will no longer compete in the election.',
       label: 'Remove party',
       onConfirm: () => {
-        applyRoster(draft.parties.filter(entry => entry.draftId !== party.draftId), draft.lists, draft.mode, true);
-        if (editor?.draftId === party.draftId) {
-          setEditor(null);
-          setTool(null);
-        }
-        setMessage(draft.selectedId === party.draftId ? 'Party removed. Choose another party to lead.' : 'Party removed.');
+        applyRoster(draft.parties.filter(entry => entry.draftId !== party.draftId), draft.lists, draft.mode, true, draft.selectedId, () => {
+          if (editor?.draftId === party.draftId) {
+            setEditor(null);
+            setTool(null);
+          }
+          setMessage(draft.selectedId === party.draftId ? 'Party removed. Choose another party to lead.' : 'Party removed.');
+        });
       },
     });
   }
 
   function merge({ party1, party2 }: MergeCandidate<SetupParty>, name: string, leader: SetupParty) {
+    if (busyRef.current) return;
     const merged: SetupParty = {
       ...leader,
       ...mergeParties(party1, party2, name, leader),
       draftId: `merged-${++localId.current}`,
     };
     const rest = draft.parties.filter(party => party.draftId !== party1.draftId && party.draftId !== party2.draftId);
-    applyRoster([...rest, merged], draft.lists, draft.mode, true);
-    setMessage(
-      [party1.draftId, party2.draftId].includes(draft.selectedId ?? '')
-        ? 'Parties merged. Choose a party to lead.'
-        : 'Parties merged.'
-    );
+    applyRoster([...rest, merged], draft.lists, draft.mode, true, draft.selectedId, () => {
+      setMessage(
+        [party1.draftId, party2.draftId].includes(draft.selectedId ?? '')
+          ? 'Parties merged. Choose a party to lead.'
+          : 'Parties merged.'
+      );
+    });
   }
 
   function start() {
-    if (tool || !draft.selectedId || !draft.parties.length) return;
+    if (busyRef.current || tool || !draft.selectedId || !draft.parties.length) return;
     const index = draft.parties.findIndex(party => party.draftId === draft.selectedId);
     const candidate = state.candidates[index];
     if (candidate) {
       const selected = draft.parties[index];
       const preset = collectSetupParties(catalog.data ?? {}, draft.lists)
         .find(entry => entry.draftId === selected.draftId && entry.party === candidate.party);
-      actions.startCampaign(candidate.id, {
-        setupId: setupId.current,
-        party: candidate.party,
-        customParty: !preset,
-      });
+      const displayName = countryDisplayName(state.country);
+      const districts = getCountryDistricts(state.country);
+      const usesDistricts = (state.campaignType ?? 'parliamentary') !== 'presidential'
+        && (state.electoralSystem?.mode ?? 'national-pr') !== 'national-pr'
+        && !!districts && districts.districts.length > 0;
+      void runHeavyStages(state.country, state.countryData.pop, [{
+        message: usesDistricts
+          ? `Setting up ${displayName}’s constituencies and counting the opening poll…`
+          : `Counting ${displayName}’s opening poll…`,
+        run: () => {
+          actions.startCampaign(candidate.id, {
+            setupId: setupId.current,
+            party: candidate.party,
+            customParty: !preset,
+          });
+        },
+      }]);
     }
   }
 
   function load(save: LoadedSave) {
+    if (busyRef.current) return;
     if (!actions.loadState(save)) return;
     const saved = save.gameState;
     if (saved.phase === 'campaign' || saved.phase === 'results' || saved.phase === 'coalition') return;
     const restored = rosterFromSave(saved);
-    setStep(saved.phase === 'setup' ? 'country' : 'party');
-    setCountry(saved.country);
-    setTotalPolls(saved.totalPolls);
-    setElectoralMode(saved.electoralSystem?.mode ?? 'national-pr');
-    setCampaignType(saved.campaignType ?? 'parliamentary');
-    setDraft(restored);
-    setCheckedLists(restored.lists);
-    setTool(null);
-    setEditor(null);
-    setMessage('');
-    if (restored.parties.length) actions.setPartyList(saved.partyList, restored.parties);
-    actions.setCampaignType(saved.campaignType ?? 'parliamentary');
+    const restoreUi = () => {
+      setStep(saved.phase === 'setup' ? 'country' : 'party');
+      setCountry(saved.country);
+      setTotalPolls(saved.totalPolls);
+      setElectoralMode(saved.electoralSystem?.mode ?? 'national-pr');
+      setCampaignType(saved.campaignType ?? 'parliamentary');
+      setDraft(restored);
+      setCheckedLists(restored.lists);
+      setTool(null);
+      setEditor(null);
+      setMessage('');
+    };
+    if (!restored.parties.length) {
+      restoreUi();
+      actions.setCampaignType(saved.campaignType ?? 'parliamentary');
+      return;
+    }
+    return runHeavyStages(saved.country, saved.countryData?.pop, [{
+      message: `Restoring ${countryDisplayName(saved.country)}’s roster and opening poll…`,
+      run: () => {
+        restoreUi();
+        actions.setPartyList(saved.partyList, restored.parties);
+        actions.setCampaignType(saved.campaignType ?? 'parliamentary');
+      },
+    }]);
   }
 
   const activeTool = tool === 'mix' ? (
@@ -372,7 +534,7 @@ export default function CampaignSetup() {
   ) : null;
 
   return (
-    <div className="min-h-full">
+    <div className="min-h-full" aria-busy={busy ? 'true' : undefined}>
       {step === 'country' ? (
         <MainMenu
           countries={countries.data} countryEntries={countryEntries} countriesError={countries.error} retryCountries={countries.retry}
@@ -386,6 +548,7 @@ export default function CampaignSetup() {
           }}
           totalPolls={totalPolls} onChangeLength={setTotalPolls}
           onContinue={goToPartyStep} onLoad={load} onResume={actions.resumeSavedCampaign} headingRef={heading}
+          busy={busy}
         />
       ) : (
         <PlayerSelection
@@ -400,9 +563,10 @@ export default function CampaignSetup() {
           onRemove={removeParty}
           onReviewMergers={() => openTool('mergers')}
           onBack={() => setStep('country')} onStart={start} headingRef={heading}
-          activeTool={activeTool} message={message}
+          activeTool={activeTool} message={message} busy={busy}
         />
       )}
+      {busyFeedback && <BusyOverlay country={busyFeedback.country} message={busyFeedback.message} />}
       {confirmation && (
         <SetupConfirmation
           confirmation={confirmation}
@@ -425,7 +589,7 @@ function SetupConfirmation({ confirmation, onClose }: { confirmation: Confirmati
         <p id="confirm-setup-description" className="site-ink-secondary mt-2 text-sm leading-relaxed">{confirmation.description}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="site-btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="button" className="site-btn-primary" onClick={() => { onClose(); confirmation.onConfirm(); }}>{confirmation.label}</button>
+          <button type="button" className="site-btn-primary" onClick={() => { onClose(); void confirmation.onConfirm(); }}>{confirmation.label}</button>
         </div>
       </div>
     </div>

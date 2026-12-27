@@ -13,6 +13,7 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
   const inCampaign = isCampaignPhase(state.phase);
   const inActiveRun = state.phase === 'campaign' || state.phase === 'coalition';
   const showSetupStep = state.phase === 'party-selection' || state.phase === 'player-selection' || state.phase === 'partyMerging';
+  const setupShell = state.phase === 'setup' || showSetupStep;
 
   const contextLabel = (() => {
     if (state.phase === 'campaign' && state.country) {
@@ -50,7 +51,7 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
 
   return (
     <header className={`site-header ${compact ? 'site-header-compact' : ''}`}>
-      <div className={`${inCampaign ? 'site-container-wide' : 'site-container'} site-header-inner`}>
+      <div className={`${inCampaign ? 'site-container-wide' : setupShell ? 'site-home' : 'site-container'} site-header-inner`}>
         <div className="flex min-w-0 items-center gap-3">
           {inActiveRun || showSetupStep ? (
             <button type="button" onClick={handleNewCampaign} className="site-brand" aria-label="The Political Playground — return to home">
