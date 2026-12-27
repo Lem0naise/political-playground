@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Ireland as a standalone **Presidential election** campaign using the existing `two-round` engine system only as an explicitly inaccurate approximation: the real Irish President is directly elected for a seven-year term (maximum two terms) by single-seat proportional representation by means of the single transferable vote (PR-STV), i.e. instant-runoff voting with ranked ballots, a 50% + 1 quota, elimination/transfers and a no-ballot walkover for a sole valid nomination (Constitution of Ireland Art. 12; Presidential Elections Act 1993; Electoral Commission). Setup summary/card, campaign/candidate explainers, Campaign Desk and results notices all flag that two-round is not the real rule. The 24 October 2025 result (Catherine Connolly elected on the first count with 914,143 votes / 63.36%) is documented as context; `countries.json` now lists Catherine Connolly as head of state.',
+      'Added Ireland’s 26-county local projection layer: real geoBoundaries IRL ADM1 county geometry (Ordnance Survey Ireland, 2024, CC BY 4.0), CSO Census 2022 county population weights (total 5,149,139) and curated five-bloc profiles derived from the 29 November 2024 Dáil general-election constituency results with a documented crosswalk (not polling or official presidential geography). The map sets `mapKind: "admin"`, `modes: ["national-pr"]` (no parliamentary district mode), `presidentialUnit: "district"` and county labels, and supports campaign county projection, county results/highlights, a 26-step Declaration Night reveal, withdrawals, continuation and save round-trips/legacy defaults.',
+      'Added `scripts/build-ireland-district-data.py`, committed reference snapshot `scripts/data/ireland-2024-general.json`, `docs/maps/ireland.md`, `scripts/verify-ireland-districts.mjs` (wired into `verify`), and updated presidential/map/coverage docs, methodology copy and electoral-logic expectations.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

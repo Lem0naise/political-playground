@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'IRELAND'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -36,6 +36,9 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FINLAND: 'two-round',
   PORTUGAL: 'two-round',
   CZECHIA: 'two-round',
+  // Ireland uses two-round only as an explicit, inaccurate approximation of
+  // its real single-seat PR-STV (instant-runoff voting) presidential election.
+  IRELAND: 'two-round',
 };
 
 /**
@@ -274,6 +277,7 @@ export function usElectoralCollegeSummary(): { total: number; majority: number }
 }
 
 export function presidentialCampaignSummary(country: string): string {
+  if (country === 'IRELAND') return 'Approx. two-round only · real system: STV/IRV';
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
     return `Electoral College · ${total} electoral votes · ${majority} to win`;
@@ -289,6 +293,7 @@ export function presidentialCampaignSummary(country: string): string {
 }
 
 export function presidentialSystemLabel(systemOrCountry: string): string {
+  if (systemOrCountry === 'IRELAND') return 'Approx. two-round (real: STV/IRV)';
   const system = systemOrCountry === 'two-round'
     || systemOrCountry === 'electoral-college'
     || systemOrCountry === 'plurality'
@@ -315,6 +320,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
+  }
+  if (country === 'IRELAND') {
+    return 'Each party’s leader stands as a candidate. This game approximates Ireland’s election as a two-round runoff vote, which is not accurate: the President is directly elected for a seven-year term (maximum two terms) by single-seat proportional representation by means of the single transferable vote (PR-STV), i.e. instant-runoff voting. Voters rank candidates; if no one reaches the quota (50% of valid votes + 1), the lowest candidate is eliminated and their ballots transfer until a winner emerges. A single valid nomination is a walkover. The President’s role is largely ceremonial.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -354,6 +362,9 @@ export function presidentialCampaignExplainer(country: string): string {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
     return `All voters across Argentina choose one candidate in a single nationwide district. A candidate wins the presidency in round one with ${firstRound.conditionText}; otherwise the top two advance to a second round within 30 days. Blank and spoilt ballots are excluded from the valid affirmative vote in law and are not modelled separately in the game. Each party’s leader stands as its presidential candidate; the Vice-President, running mates and nomination rules are not modelled. The 24 districts on the map show provincial projections only and do not elect the president. Parliamentary seats are not used in this campaign.`;
   }
+  if (country === 'IRELAND') {
+    return 'All voters across Ireland elect the President (Uachtarán na hÉireann) for a seven-year term, with a maximum of two terms, by direct vote under Article 12 of the Constitution. This game approximates the election as a two-round national vote, which is not accurate: the real system is proportional representation by means of the single transferable vote in a single-seat contest (PR-STV, effectively instant-runoff voting). Voters rank candidates by preference; a candidate who reaches the quota of 50% of valid votes plus one is elected, otherwise the lowest candidate is eliminated and their votes transfer to the next remaining preference until a candidate is elected. A single valid nomination is a walkover with no ballot. Candidates must be Irish citizens aged at least 35 and are nominated by 20 Oireachtas members, four local authorities, or a retiring President’s own nomination; the office is largely ceremonial. In the 24 October 2025 election, Catherine Connolly was elected on the first count with 63.36% of valid first preferences (914,143 votes) on a 45.83% turnout. The 26 counties on the map show local projections only and do not elect the President. Each party’s leader stands as its presidential candidate; ranked ballots, transfers, nominations, term limits and the largely ceremonial role of the President are not simulated. Parliamentary seats are not used in this campaign.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     const label = country === 'INDONESIA' ? 'Indonesia' : displayCountryName(country);
@@ -384,6 +395,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'CZECHIA') {
     return 'Each party’s leader stands as its presidential candidate in a single nationwide two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a runoff 14 days later.';
+  }
+  if (country === 'IRELAND') {
+    return 'Each party’s leader stands as Ireland’s presidential candidate. This game uses an inaccurate two-round approximation of the real system: the President is directly elected by single-seat proportional representation by means of the single transferable vote (PR-STV, instant-runoff voting), in which voters rank candidates and the lowest candidate is eliminated and ballots transferred until a candidate reaches the quota (50% of valid votes + 1) or is the last remaining. A sole valid nomination is a walkover. The President serves a seven-year term, renewable once; candidates must be Irish citizens aged 35 or over nominated by 20 Oireachtas members or four local authorities. Running mates, party primaries, ranked-ballot transfers, eligibility and term-limit enforcement are not modelled.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
@@ -1062,7 +1076,7 @@ function buildRunoffTransfers(
  * Resolve a presidential election at the final first-round poll.
  *
  * Two-round countries (France, Brazil, Turkey, Poland, Argentina, Portugal,
- * Indonesia, Chile, Finland and Czechia) use this path: a candidate who meets
+ * Indonesia, Chile, Finland, Czechia and Ireland) use this path: a candidate who meets
  * the first-round win rule wins outright, otherwise the top two advance and the
  * runoff is simulated from the actual electorate's preferences between them.
  * The default rule is more than 50%; a country config can supply
@@ -1072,8 +1086,10 @@ function buildRunoffTransfers(
  * (at least 20% in at least 20 of 38 provinces). Brazil uses its 27 states,
  * Turkey its 81 provinces, Argentina its 24 provincial districts, Poland its 16
  * voivodeships, Portugal its 22 Assembly constituencies, Finland its 13
- * vaalipiirit and Czechia its 14 regions as map layers. Chile has no district
- * map, so its breakdown is national-only.
+ * vaalipiirit, Czechia its 14 regions and Ireland its 26 counties as map
+ * layers. Ireland's two-round use is an explicit, inaccurate approximation of
+ * its real single-seat PR-STV (instant-runoff voting) presidential election.
+ * Chile has no district map, so its breakdown is national-only.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

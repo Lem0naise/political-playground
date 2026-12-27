@@ -688,6 +688,14 @@ export default function PresidentialResultsView() {
           )}
         </header>
 
+        {state.country === 'IRELAND' && (
+          <p className="presidential-withdrawal-note">
+            <strong>Approximation:</strong> Ireland elects its President by single-seat PR-STV
+            (instant-runoff voting), not a two-round runoff. This results screen uses two-round
+            mechanics only as an inaccurate stand-in.
+          </p>
+        )}
+
         {withdrawnPlayer && (
           <p className="presidential-withdrawal-note" role="status">
             <strong>You withdrew from the presidential race.</strong>{' '}

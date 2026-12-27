@@ -1,0 +1,1271 @@
+{
+  "description": "Ireland 34th Dáil general election (29 November 2024) constituency results and 2022 Census county populations, used to derive curated local bloc profiles for the Irish county map.",
+  "checkedDate": "2026-12-27",
+  "sources": {
+    "generalElection2024": {
+      "title": "34th Dáil General Election Results 29 November 2024",
+      "publisher": "Department of Housing, Local Government and Heritage (DHLGH Open Data)",
+      "url": "https://opendata.housing.gov.ie/en_GB/dataset/34th-dail-general-election-29-november-2024-election-results",
+      "downloadUrl": "https://opendata.housing.gov.ie/dataset/7ca52e7b-dd4d-4edd-b159-6ae111bbe538/resource/fb8a1f97-2683-4515-bac4-e2617222b20d/download/2024-dail-general-election-results.xlsx",
+      "license": "Creative Commons Attribution Share-Alike 4.0",
+      "checkedDate": "2026-12-27",
+      "note": "First-preference percentages, valid ballots, electorates and seats by constituency; national totals and party percentages are from the consolidated constituency table at https://en.wikipedia.org/wiki/2024_Irish_general_election (accessed 27 Dec 2026) and cross-checked with the official DHLGH dataset."
+    },
+    "population2022": {
+      "title": "Census of Population 2022, table F1004A / F1001 (population by county, both sexes)",
+      "publisher": "Central Statistics Office (CSO)",
+      "url": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/F1004A/CSV/1.0/en",
+      "license": "Creative Commons Attribution 4.0",
+      "checkedDate": "2026-12-27"
+    },
+    "presidential2025": {
+      "title": "Presidential Election 2025 official results",
+      "publisher": "Presidential Returning Officer / Department of Housing, Local Government and Heritage",
+      "url": "https://www.presidentialelection.ie/2025-presidential-election/index.html",
+      "license": "Public sector information",
+      "checkedDate": "2026-12-27"
+    },
+    "constituencyBoundaries2023": {
+      "title": "Electoral (Amendment) Act 2023, Schedule (Dáil constituencies)",
+      "publisher": "Irish Statute Book",
+      "url": "https://www.irishstatutebook.ie/eli/2023/act/40/schedule/enacted/en/html",
+      "checkedDate": "2026-12-27"
+    }
+  },
+  "parties": [
+    "FF",
+    "SF",
+    "FG",
+    "SD",
+    "Lab",
+    "II",
+    "PBP-S",
+    "Aon",
+    "GP",
+    "Other",
+    "Ind"
+  ],
+  "partyNames": {
+    "FF": "Fianna Fáil",
+    "SF": "Sinn Féin",
+    "FG": "Fine Gael",
+    "SD": "Social Democrats",
+    "Lab": "Labour",
+    "II": "Independent Ireland",
+    "PBP-S": "People Before Profit–Solidarity",
+    "Aon": "Aontú",
+    "GP": "Green Party",
+    "Other": "Other parties and groups",
+    "Ind": "Independent candidates"
+  },
+  "blocs": [
+    "civil_war_centrists",
+    "sovereigntist_republicans",
+    "metropolitan_liberals",
+    "rural_agri_populists",
+    "neutrality_hardliners"
+  ],
+  "blocHeuristic": {
+    "civil_war_centrists": [
+      "FF",
+      "FG"
+    ],
+    "sovereigntist_republicans": [
+      "SF",
+      "Aon"
+    ],
+    "metropolitan_liberals": [
+      "SD",
+      "Lab",
+      "PBP-S",
+      "GP"
+    ],
+    "rural_agri_populists": [
+      "two_thirds_of:II+Ind+Other"
+    ],
+    "neutrality_hardliners": [
+      "one_third_of:II+Ind+Other"
+    ]
+  },
+  "countyAllocationNote": "Constituency results are allocated to counties by the listed fractions. Single-county constituencies use 1. Cross-county fractions are prorated from 2022 county populations, except the report-based population splits for Sligo–Leitrim (Electoral Commission 2023: Sligo 70,198, Leitrim 35,199, south Donegal 9,384), Roscommon–Galway (Roscommon 70,259, east Galway 14,468) and Wicklow–Wexford (Wicklow 35,708, Wexford 49,743). Tiny boundary transfers (e.g. part of Kilkenny in Tipperary North, one Meath ED in Louth) are assigned to the constituency named county.",
+  "national": {
+    "seats": 174,
+    "validBallots": 2202454,
+    "electorate": 3689896,
+    "turnout": 59.7,
+    "partyShares": {
+      "FF": 21.86,
+      "SF": 19.01,
+      "FG": 20.8,
+      "SD": 4.81,
+      "Lab": 4.65,
+      "II": 3.55,
+      "PBP-S": 2.84,
+      "Aon": 3.91,
+      "GP": 3.04,
+      "Other": 2.31,
+      "Ind": 13.2
+    }
+  },
+  "presidential2025": {
+    "date": "2025-10-24",
+    "inaugurationDate": "2025-11-11",
+    "electorate": 3614450,
+    "totalPoll": 1656436,
+    "validPoll": 1442698,
+    "spoiled": 213738,
+    "turnoutPercent": 45.83,
+    "quota": 721350,
+    "counts": [
+      {
+        "name": "Catherine Martina Ann Connolly",
+        "party": "Independent",
+        "votes": 914143,
+        "percent": 63.36
+      },
+      {
+        "name": "Heather Humphreys",
+        "party": "Fine Gael",
+        "votes": 424987,
+        "percent": 29.46
+      },
+      {
+        "name": "Jim Gavin",
+        "party": "Fianna Fáil",
+        "votes": 103568,
+        "percent": 7.18
+      }
+    ],
+    "note": "Connolly was elected on the first count after exceeding the quota of 721,350 (50% of valid votes + 1)."
+  },
+  "counties": [
+    {
+      "id": "carlow",
+      "name": "Carlow",
+      "population2022": 61968
+    },
+    {
+      "id": "cavan",
+      "name": "Cavan",
+      "population2022": 81704
+    },
+    {
+      "id": "clare",
+      "name": "Clare",
+      "population2022": 127938
+    },
+    {
+      "id": "cork",
+      "name": "Cork",
+      "population2022": 584156
+    },
+    {
+      "id": "donegal",
+      "name": "Donegal",
+      "population2022": 167084
+    },
+    {
+      "id": "dublin",
+      "name": "Dublin",
+      "population2022": 1458154
+    },
+    {
+      "id": "galway",
+      "name": "Galway",
+      "population2022": 277737
+    },
+    {
+      "id": "kerry",
+      "name": "Kerry",
+      "population2022": 156458
+    },
+    {
+      "id": "kildare",
+      "name": "Kildare",
+      "population2022": 247774
+    },
+    {
+      "id": "kilkenny",
+      "name": "Kilkenny",
+      "population2022": 104160
+    },
+    {
+      "id": "laois",
+      "name": "Laois",
+      "population2022": 91877
+    },
+    {
+      "id": "leitrim",
+      "name": "Leitrim",
+      "population2022": 35199
+    },
+    {
+      "id": "limerick",
+      "name": "Limerick",
+      "population2022": 209536
+    },
+    {
+      "id": "longford",
+      "name": "Longford",
+      "population2022": 46751
+    },
+    {
+      "id": "louth",
+      "name": "Louth",
+      "population2022": 139703
+    },
+    {
+      "id": "mayo",
+      "name": "Mayo",
+      "population2022": 137970
+    },
+    {
+      "id": "meath",
+      "name": "Meath",
+      "population2022": 220826
+    },
+    {
+      "id": "monaghan",
+      "name": "Monaghan",
+      "population2022": 65288
+    },
+    {
+      "id": "offaly",
+      "name": "Offaly",
+      "population2022": 83150
+    },
+    {
+      "id": "roscommon",
+      "name": "Roscommon",
+      "population2022": 70259
+    },
+    {
+      "id": "sligo",
+      "name": "Sligo",
+      "population2022": 70198
+    },
+    {
+      "id": "tipperary",
+      "name": "Tipperary",
+      "population2022": 167895
+    },
+    {
+      "id": "waterford",
+      "name": "Waterford",
+      "population2022": 127363
+    },
+    {
+      "id": "westmeath",
+      "name": "Westmeath",
+      "population2022": 96221
+    },
+    {
+      "id": "wexford",
+      "name": "Wexford",
+      "population2022": 163919
+    },
+    {
+      "id": "wicklow",
+      "name": "Wicklow",
+      "population2022": 155851
+    }
+  ],
+  "constituencies": [
+    {
+      "id": "carlow-kilkenny",
+      "name": "Carlow–Kilkenny",
+      "seats": 5,
+      "validBallots": 69761,
+      "electorate": 120821,
+      "partyShares": {
+        "FF": 35.9,
+        "SF": 17.2,
+        "FG": 23.6,
+        "SD": 4.9,
+        "Lab": 2.5,
+        "II": 0.0,
+        "PBP-S": 2.1,
+        "Aon": 3.4,
+        "GP": 4.2,
+        "Other": 1.3,
+        "Ind": 4.9
+      },
+      "countyAllocations": {
+        "carlow": 0.373,
+        "kilkenny": 0.627
+      }
+    },
+    {
+      "id": "cavan-monaghan",
+      "name": "Cavan–Monaghan",
+      "seats": 5,
+      "validBallots": 69246,
+      "electorate": 109152,
+      "partyShares": {
+        "FF": 27.0,
+        "SF": 32.8,
+        "FG": 21.4,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 4.4,
+        "PBP-S": 1.4,
+        "Aon": 7.4,
+        "GP": 1.1,
+        "Other": 2.8,
+        "Ind": 1.7
+      },
+      "countyAllocations": {
+        "cavan": 0.5558,
+        "monaghan": 0.4442
+      }
+    },
+    {
+      "id": "clare",
+      "name": "Clare",
+      "seats": 4,
+      "validBallots": 60907,
+      "electorate": 96398,
+      "partyShares": {
+        "FF": 37.8,
+        "SF": 12.9,
+        "FG": 24.6,
+        "SD": 3.5,
+        "Lab": 0.0,
+        "II": 4.2,
+        "PBP-S": 1.3,
+        "Aon": 3.4,
+        "GP": 6.2,
+        "Other": 2.4,
+        "Ind": 3.6
+      },
+      "countyAllocations": {
+        "clare": 1
+      }
+    },
+    {
+      "id": "cork-east",
+      "name": "Cork East",
+      "seats": 4,
+      "validBallots": 48009,
+      "electorate": 83545,
+      "partyShares": {
+        "FF": 23.1,
+        "SF": 13.7,
+        "FG": 23.1,
+        "SD": 10.0,
+        "Lab": 0.0,
+        "II": 2.0,
+        "PBP-S": 1.4,
+        "Aon": 3.7,
+        "GP": 3.4,
+        "Other": 0.7,
+        "Ind": 18.9
+      },
+      "countyAllocations": {
+        "cork": 1
+      }
+    },
+    {
+      "id": "cork-north-central",
+      "name": "Cork North-Central",
+      "seats": 5,
+      "validBallots": 59071,
+      "electorate": 102250,
+      "partyShares": {
+        "FF": 23.5,
+        "SF": 17.4,
+        "FG": 16.7,
+        "SD": 5.9,
+        "Lab": 10.2,
+        "II": 9.7,
+        "PBP-S": 5.9,
+        "Aon": 3.2,
+        "GP": 2.1,
+        "Other": 4.2,
+        "Ind": 1.2
+      },
+      "countyAllocations": {
+        "cork": 1
+      }
+    },
+    {
+      "id": "cork-north-west",
+      "name": "Cork North-West",
+      "seats": 3,
+      "validBallots": 42844,
+      "electorate": 67255,
+      "partyShares": {
+        "FF": 36.7,
+        "SF": 12.7,
+        "FG": 34.8,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 2.2,
+        "PBP-S": 2.0,
+        "Aon": 7.9,
+        "GP": 2.5,
+        "Other": 0.0,
+        "Ind": 1.3
+      },
+      "countyAllocations": {
+        "cork": 1
+      }
+    },
+    {
+      "id": "cork-south-central",
+      "name": "Cork South-Central",
+      "seats": 5,
+      "validBallots": 62704,
+      "electorate": 105076,
+      "partyShares": {
+        "FF": 36.8,
+        "SF": 15.4,
+        "FG": 16.2,
+        "SD": 8.6,
+        "Lab": 4.8,
+        "II": 0.7,
+        "PBP-S": 1.4,
+        "Aon": 3.6,
+        "GP": 3.4,
+        "Other": 2.8,
+        "Ind": 7.1
+      },
+      "countyAllocations": {
+        "cork": 1
+      }
+    },
+    {
+      "id": "cork-south-west",
+      "name": "Cork South-West",
+      "seats": 3,
+      "validBallots": 47294,
+      "electorate": 74364,
+      "partyShares": {
+        "FF": 19.3,
+        "SF": 4.8,
+        "FG": 23.5,
+        "SD": 19.9,
+        "Lab": 0.9,
+        "II": 23.3,
+        "PBP-S": 0.7,
+        "Aon": 1.5,
+        "GP": 0.7,
+        "Other": 0.6,
+        "Ind": 4.7
+      },
+      "countyAllocations": {
+        "cork": 1
+      }
+    },
+    {
+      "id": "donegal",
+      "name": "Donegal",
+      "seats": 5,
+      "validBallots": 76624,
+      "electorate": 131306,
+      "partyShares": {
+        "FF": 23.9,
+        "SF": 41.8,
+        "FG": 9.0,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 0.0,
+        "PBP-S": 0.8,
+        "Aon": 3.2,
+        "GP": 1.1,
+        "Other": 10.2,
+        "Ind": 10.0
+      },
+      "countyAllocations": {
+        "donegal": 1
+      }
+    },
+    {
+      "id": "dublin-bay-north",
+      "name": "Dublin Bay North",
+      "seats": 5,
+      "validBallots": 65568,
+      "electorate": 110574,
+      "partyShares": {
+        "FF": 18.9,
+        "SF": 19.7,
+        "FG": 17.2,
+        "SD": 14.9,
+        "Lab": 4.5,
+        "II": 0.0,
+        "PBP-S": 3.1,
+        "Aon": 3.8,
+        "GP": 3.2,
+        "Other": 4.5,
+        "Ind": 10.4
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-bay-south",
+      "name": "Dublin Bay South",
+      "seats": 4,
+      "validBallots": 39784,
+      "electorate": 83689,
+      "partyShares": {
+        "FF": 13.9,
+        "SF": 12.3,
+        "FG": 25.5,
+        "SD": 9.1,
+        "Lab": 14.3,
+        "II": 0.0,
+        "PBP-S": 3.4,
+        "Aon": 2.4,
+        "GP": 8.2,
+        "Other": 0.4,
+        "Ind": 10.6
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-central",
+      "name": "Dublin Central",
+      "seats": 4,
+      "validBallots": 32754,
+      "electorate": 63190,
+      "partyShares": {
+        "FF": 7.2,
+        "SF": 23.3,
+        "FG": 16.8,
+        "SD": 13.3,
+        "Lab": 7.5,
+        "II": 0.0,
+        "PBP-S": 4.5,
+        "Aon": 2.2,
+        "GP": 6.0,
+        "Other": 4.9,
+        "Ind": 14.3
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-fingal-east",
+      "name": "Dublin Fingal East",
+      "seats": 3,
+      "validBallots": 37899,
+      "electorate": 62465,
+      "partyShares": {
+        "FF": 26.0,
+        "SF": 14.4,
+        "FG": 14.2,
+        "SD": 10.6,
+        "Lab": 14.2,
+        "II": 0.0,
+        "PBP-S": 2.0,
+        "Aon": 4.1,
+        "GP": 3.6,
+        "Other": 8.1,
+        "Ind": 2.8
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-fingal-west",
+      "name": "Dublin Fingal West",
+      "seats": 3,
+      "validBallots": 30117,
+      "electorate": 51455,
+      "partyShares": {
+        "FF": 14.7,
+        "SF": 23.1,
+        "FG": 15.2,
+        "SD": 0.0,
+        "Lab": 16.7,
+        "II": 0.0,
+        "PBP-S": 4.6,
+        "Aon": 3.9,
+        "GP": 6.1,
+        "Other": 3.2,
+        "Ind": 12.4
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-mid-west",
+      "name": "Dublin Mid-West",
+      "seats": 5,
+      "validBallots": 47476,
+      "electorate": 85769,
+      "partyShares": {
+        "FF": 11.8,
+        "SF": 32.0,
+        "FG": 17.9,
+        "SD": 6.1,
+        "Lab": 4.8,
+        "II": 3.8,
+        "PBP-S": 5.5,
+        "Aon": 3.1,
+        "GP": 1.3,
+        "Other": 3.8,
+        "Ind": 9.7
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-north-west",
+      "name": "Dublin North-West",
+      "seats": 3,
+      "validBallots": 32733,
+      "electorate": 58462,
+      "partyShares": {
+        "FF": 13.6,
+        "SF": 30.7,
+        "FG": 11.9,
+        "SD": 14.1,
+        "Lab": 2.4,
+        "II": 0.0,
+        "PBP-S": 8.9,
+        "Aon": 4.2,
+        "GP": 2.9,
+        "Other": 4.3,
+        "Ind": 7.0
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-rathdown",
+      "name": "Dublin Rathdown",
+      "seats": 4,
+      "validBallots": 48759,
+      "electorate": 80852,
+      "partyShares": {
+        "FF": 15.0,
+        "SF": 7.3,
+        "FG": 33.7,
+        "SD": 8.8,
+        "Lab": 6.2,
+        "II": 0.0,
+        "PBP-S": 2.7,
+        "Aon": 3.7,
+        "GP": 8.5,
+        "Other": 0.8,
+        "Ind": 13.3
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-south-central",
+      "name": "Dublin South-Central",
+      "seats": 4,
+      "validBallots": 37344,
+      "electorate": 77072,
+      "partyShares": {
+        "FF": 10.7,
+        "SF": 31.2,
+        "FG": 8.2,
+        "SD": 9.0,
+        "Lab": 6.6,
+        "II": 2.3,
+        "PBP-S": 8.9,
+        "Aon": 3.9,
+        "GP": 6.1,
+        "Other": 11.0,
+        "Ind": 2.2
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-south-west",
+      "name": "Dublin South-West",
+      "seats": 5,
+      "validBallots": 66823,
+      "electorate": 114832,
+      "partyShares": {
+        "FF": 19.5,
+        "SF": 20.8,
+        "FG": 19.1,
+        "SD": 5.9,
+        "Lab": 8.7,
+        "II": 0.0,
+        "PBP-S": 7.6,
+        "Aon": 3.9,
+        "GP": 2.9,
+        "Other": 2.2,
+        "Ind": 9.5
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dublin-west",
+      "name": "Dublin West",
+      "seats": 5,
+      "validBallots": 44236,
+      "electorate": 78034,
+      "partyShares": {
+        "FF": 22.3,
+        "SF": 21.0,
+        "FG": 15.4,
+        "SD": 4.9,
+        "Lab": 5.5,
+        "II": 0.0,
+        "PBP-S": 8.0,
+        "Aon": 5.5,
+        "GP": 6.6,
+        "Other": 2.6,
+        "Ind": 8.1
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "dun-laoghaire",
+      "name": "Dún Laoghaire",
+      "seats": 4,
+      "validBallots": 55669,
+      "electorate": 95462,
+      "partyShares": {
+        "FF": 15.9,
+        "SF": 9.0,
+        "FG": 36.0,
+        "SD": 7.5,
+        "Lab": 5.7,
+        "II": 0.0,
+        "PBP-S": 12.2,
+        "Aon": 4.3,
+        "GP": 7.7,
+        "Other": 1.2,
+        "Ind": 0.6
+      },
+      "countyAllocations": {
+        "dublin": 1
+      }
+    },
+    {
+      "id": "galway-east",
+      "name": "Galway East",
+      "seats": 4,
+      "validBallots": 54214,
+      "electorate": 87791,
+      "partyShares": {
+        "FF": 26.2,
+        "SF": 13.8,
+        "FG": 21.7,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 9.5,
+        "PBP-S": 2.3,
+        "Aon": 2.9,
+        "GP": 2.3,
+        "Other": 1.1,
+        "Ind": 20.3
+      },
+      "countyAllocations": {
+        "galway": 1
+      }
+    },
+    {
+      "id": "galway-west",
+      "name": "Galway West",
+      "seats": 5,
+      "validBallots": 60277,
+      "electorate": 103713,
+      "partyShares": {
+        "FF": 16.8,
+        "SF": 13.5,
+        "FG": 18.8,
+        "SD": 3.6,
+        "Lab": 3.3,
+        "II": 9.5,
+        "PBP-S": 1.5,
+        "Aon": 2.0,
+        "GP": 3.1,
+        "Other": 1.5,
+        "Ind": 26.4
+      },
+      "countyAllocations": {
+        "galway": 1
+      }
+    },
+    {
+      "id": "kerry",
+      "name": "Kerry",
+      "seats": 5,
+      "validBallots": 78495,
+      "electorate": 120868,
+      "partyShares": {
+        "FF": 26.2,
+        "SF": 16.3,
+        "FG": 10.1,
+        "SD": 0.0,
+        "Lab": 2.3,
+        "II": 1.3,
+        "PBP-S": 1.3,
+        "Aon": 1.8,
+        "GP": 2.5,
+        "Other": 0.9,
+        "Ind": 37.2
+      },
+      "countyAllocations": {
+        "kerry": 1
+      }
+    },
+    {
+      "id": "kildare-north",
+      "name": "Kildare North",
+      "seats": 5,
+      "validBallots": 57029,
+      "electorate": 95055,
+      "partyShares": {
+        "FF": 25.6,
+        "SF": 14.1,
+        "FG": 23.3,
+        "SD": 13.3,
+        "Lab": 5.9,
+        "II": 0.0,
+        "PBP-S": 2.0,
+        "Aon": 3.8,
+        "GP": 3.6,
+        "Other": 3.3,
+        "Ind": 5.1
+      },
+      "countyAllocations": {
+        "kildare": 1
+      }
+    },
+    {
+      "id": "kildare-south",
+      "name": "Kildare South",
+      "seats": 4,
+      "validBallots": 42934,
+      "electorate": 74243,
+      "partyShares": {
+        "FF": 17.4,
+        "SF": 16.9,
+        "FG": 21.6,
+        "SD": 7.4,
+        "Lab": 15.5,
+        "II": 2.5,
+        "PBP-S": 1.2,
+        "Aon": 3.9,
+        "GP": 1.4,
+        "Other": 2.2,
+        "Ind": 10.1
+      },
+      "countyAllocations": {
+        "kildare": 1
+      }
+    },
+    {
+      "id": "laois",
+      "name": "Laois",
+      "seats": 3,
+      "validBallots": 38276,
+      "electorate": 65873,
+      "partyShares": {
+        "FF": 22.5,
+        "SF": 12.8,
+        "FG": 24.2,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 0.0,
+        "PBP-S": 1.9,
+        "Aon": 2.7,
+        "GP": 2.0,
+        "Other": 0.0,
+        "Ind": 33.8
+      },
+      "countyAllocations": {
+        "laois": 1
+      }
+    },
+    {
+      "id": "limerick-city",
+      "name": "Limerick City",
+      "seats": 4,
+      "validBallots": 42174,
+      "electorate": 77753,
+      "partyShares": {
+        "FF": 26.2,
+        "SF": 17.3,
+        "FG": 21.2,
+        "SD": 6.7,
+        "Lab": 6.5,
+        "II": 1.6,
+        "PBP-S": 1.7,
+        "Aon": 4.7,
+        "GP": 4.2,
+        "Other": 2.3,
+        "Ind": 7.6
+      },
+      "countyAllocations": {
+        "limerick": 1
+      }
+    },
+    {
+      "id": "limerick-county",
+      "name": "Limerick County",
+      "seats": 3,
+      "validBallots": 45536,
+      "electorate": 75018,
+      "partyShares": {
+        "FF": 24.1,
+        "SF": 13.2,
+        "FG": 28.7,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 23.1,
+        "PBP-S": 0.9,
+        "Aon": 2.9,
+        "GP": 1.9,
+        "Other": 1.7,
+        "Ind": 3.4
+      },
+      "countyAllocations": {
+        "limerick": 1
+      }
+    },
+    {
+      "id": "longford-westmeath",
+      "name": "Longford–Westmeath",
+      "seats": 5,
+      "validBallots": 61884,
+      "electorate": 106814,
+      "partyShares": {
+        "FF": 22.4,
+        "SF": 15.1,
+        "FG": 29.8,
+        "SD": 0.0,
+        "Lab": 2.5,
+        "II": 4.8,
+        "PBP-S": 1.6,
+        "Aon": 3.1,
+        "GP": 0.7,
+        "Other": 1.4,
+        "Ind": 18.5
+      },
+      "countyAllocations": {
+        "longford": 0.327,
+        "westmeath": 0.673
+      }
+    },
+    {
+      "id": "louth",
+      "name": "Louth",
+      "seats": 5,
+      "validBallots": 63735,
+      "electorate": 104799,
+      "partyShares": {
+        "FF": 16.8,
+        "SF": 32.4,
+        "FG": 15.2,
+        "SD": 2.4,
+        "Lab": 11.9,
+        "II": 0.5,
+        "PBP-S": 2.6,
+        "Aon": 3.7,
+        "GP": 2.4,
+        "Other": 4.2,
+        "Ind": 8.0
+      },
+      "countyAllocations": {
+        "louth": 1
+      }
+    },
+    {
+      "id": "mayo",
+      "name": "Mayo",
+      "seats": 5,
+      "validBallots": 70866,
+      "electorate": 112205,
+      "partyShares": {
+        "FF": 20.0,
+        "SF": 19.4,
+        "FG": 35.1,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 3.5,
+        "PBP-S": 1.7,
+        "Aon": 6.3,
+        "GP": 1.3,
+        "Other": 0.0,
+        "Ind": 12.7
+      },
+      "countyAllocations": {
+        "mayo": 1
+      }
+    },
+    {
+      "id": "meath-east",
+      "name": "Meath East",
+      "seats": 4,
+      "validBallots": 49983,
+      "electorate": 84272,
+      "partyShares": {
+        "FF": 19.3,
+        "SF": 22.1,
+        "FG": 26.3,
+        "SD": 0.0,
+        "Lab": 4.1,
+        "II": 0.0,
+        "PBP-S": 2.8,
+        "Aon": 6.6,
+        "GP": 1.7,
+        "Other": 2.0,
+        "Ind": 15.3
+      },
+      "countyAllocations": {
+        "meath": 1
+      }
+    },
+    {
+      "id": "meath-west",
+      "name": "Meath West",
+      "seats": 3,
+      "validBallots": 37705,
+      "electorate": 65148,
+      "partyShares": {
+        "FF": 17.3,
+        "SF": 22.8,
+        "FG": 16.3,
+        "SD": 6.7,
+        "Lab": 1.1,
+        "II": 0.0,
+        "PBP-S": 1.3,
+        "Aon": 20.1,
+        "GP": 1.5,
+        "Other": 1.7,
+        "Ind": 11.1
+      },
+      "countyAllocations": {
+        "meath": 1
+      }
+    },
+    {
+      "id": "offaly",
+      "name": "Offaly",
+      "seats": 3,
+      "validBallots": 37385,
+      "electorate": 62931,
+      "partyShares": {
+        "FF": 23.8,
+        "SF": 16.6,
+        "FG": 17.6,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 5.5,
+        "PBP-S": 1.5,
+        "Aon": 0.8,
+        "GP": 2.5,
+        "Other": 0.0,
+        "Ind": 31.5
+      },
+      "countyAllocations": {
+        "offaly": 1
+      }
+    },
+    {
+      "id": "roscommon-galway",
+      "name": "Roscommon–Galway",
+      "seats": 3,
+      "validBallots": 41128,
+      "electorate": 62727,
+      "partyShares": {
+        "FF": 17.7,
+        "SF": 19.5,
+        "FG": 17.0,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 29.2,
+        "PBP-S": 2.0,
+        "Aon": 1.9,
+        "GP": 1.1,
+        "Other": 0.5,
+        "Ind": 11.0
+      },
+      "countyAllocations": {
+        "roscommon": 0.8292,
+        "galway": 0.1708
+      }
+    },
+    {
+      "id": "sligo-leitrim",
+      "name": "Sligo–Leitrim",
+      "seats": 4,
+      "validBallots": 56900,
+      "electorate": 94040,
+      "partyShares": {
+        "FF": 25.4,
+        "SF": 22.7,
+        "FG": 15.8,
+        "SD": 0.0,
+        "Lab": 3.7,
+        "II": 10.6,
+        "PBP-S": 2.9,
+        "Aon": 2.0,
+        "GP": 1.3,
+        "Other": 2.1,
+        "Ind": 13.6
+      },
+      "countyAllocations": {
+        "sligo": 0.6116,
+        "leitrim": 0.3067,
+        "donegal": 0.0817
+      }
+    },
+    {
+      "id": "tipperary-north",
+      "name": "Tipperary North",
+      "seats": 3,
+      "validBallots": 45766,
+      "electorate": 70214,
+      "partyShares": {
+        "FF": 23.1,
+        "SF": 9.5,
+        "FG": 9.7,
+        "SD": 0.0,
+        "Lab": 15.5,
+        "II": 0.0,
+        "PBP-S": 1.4,
+        "Aon": 1.9,
+        "GP": 1.6,
+        "Other": 1.0,
+        "Ind": 36.4
+      },
+      "countyAllocations": {
+        "tipperary": 1
+      }
+    },
+    {
+      "id": "tipperary-south",
+      "name": "Tipperary South",
+      "seats": 3,
+      "validBallots": 41079,
+      "electorate": 68247,
+      "partyShares": {
+        "FF": 14.2,
+        "SF": 12.0,
+        "FG": 20.4,
+        "SD": 0.0,
+        "Lab": 4.2,
+        "II": 0.4,
+        "PBP-S": 0.0,
+        "Aon": 1.2,
+        "GP": 1.4,
+        "Other": 0.8,
+        "Ind": 45.4
+      },
+      "countyAllocations": {
+        "tipperary": 1
+      }
+    },
+    {
+      "id": "waterford",
+      "name": "Waterford",
+      "seats": 4,
+      "validBallots": 53650,
+      "electorate": 97153,
+      "partyShares": {
+        "FF": 18.6,
+        "SF": 33.0,
+        "FG": 19.3,
+        "SD": 5.1,
+        "Lab": 2.8,
+        "II": 0.0,
+        "PBP-S": 1.2,
+        "Aon": 3.1,
+        "GP": 3.1,
+        "Other": 0.9,
+        "Ind": 12.9
+      },
+      "countyAllocations": {
+        "waterford": 1
+      }
+    },
+    {
+      "id": "wexford",
+      "name": "Wexford",
+      "seats": 4,
+      "validBallots": 52508,
+      "electorate": 85744,
+      "partyShares": {
+        "FF": 16.9,
+        "SF": 14.5,
+        "FG": 15.0,
+        "SD": 0.0,
+        "Lab": 13.8,
+        "II": 0.0,
+        "PBP-S": 1.5,
+        "Aon": 7.2,
+        "GP": 1.4,
+        "Other": 4.0,
+        "Ind": 25.6
+      },
+      "countyAllocations": {
+        "wexford": 1
+      }
+    },
+    {
+      "id": "wicklow",
+      "name": "Wicklow",
+      "seats": 4,
+      "validBallots": 57071,
+      "electorate": 84669,
+      "partyShares": {
+        "FF": 6.2,
+        "SF": 14.8,
+        "FG": 34.9,
+        "SD": 13.5,
+        "Lab": 3.5,
+        "II": 0.0,
+        "PBP-S": 2.2,
+        "Aon": 2.2,
+        "GP": 4.1,
+        "Other": 0.4,
+        "Ind": 18.1
+      },
+      "countyAllocations": {
+        "wicklow": 1
+      }
+    },
+    {
+      "id": "wicklow-wexford",
+      "name": "Wicklow–Wexford",
+      "seats": 3,
+      "validBallots": 38236,
+      "electorate": 63003,
+      "partyShares": {
+        "FF": 36.1,
+        "SF": 20.2,
+        "FG": 23.1,
+        "SD": 0.0,
+        "Lab": 0.0,
+        "II": 1.7,
+        "PBP-S": 2.7,
+        "Aon": 3.5,
+        "GP": 2.3,
+        "Other": 0.0,
+        "Ind": 10.4
+      },
+      "countyAllocations": {
+        "wicklow": 0.4179,
+        "wexford": 0.5821
+      }
+    }
+  ]
+}

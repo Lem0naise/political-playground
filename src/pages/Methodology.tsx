@@ -72,7 +72,10 @@ export default function Methodology() {
           <p className="site-muted mt-2">
             Presidential elections use two-round national votes, the US Electoral College or a
             single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            likely to face withdrawal pressure or stand down before the first round. Ireland is
+            included in the two-round model only as an explicitly inaccurate approximation of its
+            real single-seat PR-STV (instant-runoff voting) presidential election; its country
+            entry explains the real rule.
           </p>
         </div>
       </section>
