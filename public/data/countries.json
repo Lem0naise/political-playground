@@ -4960,7 +4960,106 @@
       "yoruba": 0.35,
       "igbo": 0.3,
       "hausa": 0.35
-    }
+    },
+    "blocs": [
+      {
+        "id": "northern_traditionalists",
+        "weight": 0.2848,
+        "variance": 28,
+        "center": {
+          "prog_cons": 84,
+          "nat_glob": -54,
+          "env_eco": 78,
+          "soc_cap": 10,
+          "pac_mil": 30,
+          "auth_ana": -52,
+          "rel_sec": -98
+        },
+        "salience": {
+          "rel_sec": 2.2,
+          "prog_cons": 1.6,
+          "auth_ana": 1.4,
+          "nat_glob": 1.2
+        }
+      },
+      {
+        "id": "middle_belt_communities",
+        "weight": 0.1755,
+        "variance": 30,
+        "center": {
+          "prog_cons": 66,
+          "nat_glob": -36,
+          "env_eco": 74,
+          "soc_cap": 2,
+          "pac_mil": 34,
+          "auth_ana": -22,
+          "rel_sec": -76
+        },
+        "salience": {
+          "env_eco": 1.7,
+          "rel_sec": 1.5,
+          "soc_cap": 1.4,
+          "auth_ana": 1.0
+        }
+      },
+      {
+        "id": "southwest_yoruba_urban",
+        "weight": 0.2377,
+        "variance": 30,
+        "center": {
+          "prog_cons": 60,
+          "nat_glob": -26,
+          "env_eco": 95,
+          "soc_cap": 45,
+          "pac_mil": 24,
+          "auth_ana": -24,
+          "rel_sec": -72
+        },
+        "salience": {
+          "env_eco": 1.8,
+          "soc_cap": 1.5,
+          "prog_cons": 1.2
+        }
+      },
+      {
+        "id": "southeast_igbo_traders",
+        "weight": 0.1737,
+        "variance": 30,
+        "center": {
+          "prog_cons": 52,
+          "nat_glob": -10,
+          "env_eco": 98,
+          "soc_cap": 56,
+          "pac_mil": 24,
+          "auth_ana": -18,
+          "rel_sec": -68
+        },
+        "salience": {
+          "env_eco": 2.0,
+          "soc_cap": 1.8,
+          "rel_sec": 1.2
+        }
+      },
+      {
+        "id": "niger_delta_communities",
+        "weight": 0.1283,
+        "variance": 32,
+        "center": {
+          "prog_cons": 55,
+          "nat_glob": -40,
+          "env_eco": 48,
+          "soc_cap": 10,
+          "pac_mil": 43,
+          "auth_ana": -18,
+          "rel_sec": -72
+        },
+        "salience": {
+          "env_eco": 2.0,
+          "soc_cap": 1.6,
+          "pac_mil": 1.3
+        }
+      }
+    ]
   },
   "KENYA": {
     "pop": 5400,

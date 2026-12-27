@@ -1,4 +1,4 @@
-import type { Candidate, PollingSnapshot, PresidentialWithdrawalEndorsement } from '@/types/game';
+import type { Candidate, PollingSnapshot, PresidentialSystem, PresidentialWithdrawalEndorsement } from '@/types/game';
 
 /** Candidates below this national vote share enter the withdrawal pressure track. */
 export const PRESIDENTIAL_WITHDRAWAL_THRESHOLD = 5;
@@ -52,6 +52,19 @@ export interface PresidentialWithdrawalNotice {
 export interface PresidentialWithdrawalCheckResult {
   candidates: Candidate[];
   notices: PresidentialWithdrawalNotice[];
+}
+
+/**
+ * Withdrawal-policy options for each presidential system. Two-round systems
+ * quarter pressure and withdrawal chances; single-round plurality systems
+ * (including Nigeria's qualified-plurality first election) widen the threshold
+ * to 10% and raise chances. The US Electoral College uses the standard regime.
+ */
+export function presidentialWithdrawalOptionsForSystem(system: PresidentialSystem): PresidentialWithdrawalOptions {
+  return {
+    twoRound: system === 'two-round',
+    singleRound: system === 'plurality' || system === 'plurality-spread',
+  };
 }
 
 function ideologyDistance(first: Candidate, second: Candidate): number {

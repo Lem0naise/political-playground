@@ -100,14 +100,17 @@ export function presidentialRevealKey(
     presidential.winnerId,
     roundSummary(presidential.firstRound),
     roundSummary(presidential.secondRound),
+    roundSummary(presidential.thirdRound),
   ];
-  if (presidential.firstRound.states || presidential.secondRound?.states) {
+  if (presidential.firstRound.states || presidential.secondRound?.states || presidential.thirdRound?.states) {
     parts.push(
       presidential.system ?? 'electoral-college',
       stateSummary(presidential.firstRound),
       stateSummary(presidential.secondRound),
+      stateSummary(presidential.thirdRound),
       roundStateTotals(presidential.firstRound.states),
       roundStateTotals(presidential.secondRound?.states),
+      roundStateTotals(presidential.thirdRound?.states),
     );
   }
   return parts.join('|');

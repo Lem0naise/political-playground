@@ -129,6 +129,19 @@ export interface PresidentialSpreadRule {
   thresholdPercent: number;
   /** Minimum number of presidential regions that must meet thresholdPercent. */
   minRegions: number;
+  /**
+   * National vote condition paired with the spread test. Defaults to
+   * 'majority' (strictly more than 50%, used by Indonesia's two-round first
+   * round). 'highest' is used by Nigeria's single-election qualified plurality:
+   * the candidate only needs the highest number of votes cast nationally.
+   */
+  nationalRule?: 'majority' | 'highest';
+  /**
+   * Optional display phrase naming the unit set in spread-rule copy, e.g.
+   * "states and the Federal Capital Territory" for Nigeria. Defaults to the
+   * country's presidentialUnitLabels.many.
+   */
+  scopeLabel?: string;
 }
 
 /**

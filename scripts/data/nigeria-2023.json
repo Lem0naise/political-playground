@@ -1,0 +1,548 @@
+{
+  "checked": "2026-12-27",
+  "blocs": [
+    "northern_traditionalists",
+    "middle_belt_communities",
+    "southwest_yoruba_urban",
+    "southeast_igbo_traders",
+    "niger_delta_communities"
+  ],
+  "sources": {
+    "registeredVoters": {
+      "source": "INEC, Registered Voters & PVCs Collected for the 2023 General Election (state table, total 93,469,008)",
+      "url": "https://inecnigeria.org/documents/PVCs-Collected-Registered-Voters.pdf",
+      "checked": "2026-12-27"
+    },
+    "votes2023": {
+      "source": "INEC 2023 presidential election results by state as compiled by OpenPolls Africa (four major parties: APC, PDP, LP, NNPP; totals reconcile to INEC national declaration of 24,025,940 valid votes; minor-party votes not itemised by state here)",
+      "url": "https://openpolls.africa/elections/2023/president",
+      "crossCheck": "https://en.wikipedia.org/wiki/2023_Nigerian_presidential_election",
+      "checked": "2026-12-27"
+    },
+    "context": "Bola Tinubu (APC) declared elected 1 March 2023 with 8,794,726 votes (36.61%), Atiku Abubakar (PDP) 6,984,520 (29.07%), Peter Obi (LP) 6,101,533 (25.40%) and Rabiu Kwankwaso (NNPP) 1,496,687 (6.23%); minor candidates 648,474; 93,469,008 registered voters."
+  },
+  "partyToBlocs": {
+    "APC": {
+      "northern_traditionalists": 0.32,
+      "middle_belt_communities": 0.13,
+      "southwest_yoruba_urban": 0.43,
+      "southeast_igbo_traders": 0.04,
+      "niger_delta_communities": 0.08
+    },
+    "PDP": {
+      "northern_traditionalists": 0.36,
+      "middle_belt_communities": 0.26,
+      "southwest_yoruba_urban": 0.09,
+      "southeast_igbo_traders": 0.1,
+      "niger_delta_communities": 0.19
+    },
+    "LP": {
+      "northern_traditionalists": 0.09,
+      "middle_belt_communities": 0.16,
+      "southwest_yoruba_urban": 0.16,
+      "southeast_igbo_traders": 0.44,
+      "niger_delta_communities": 0.15
+    },
+    "NNPP": {
+      "northern_traditionalists": 0.7,
+      "middle_belt_communities": 0.14,
+      "southwest_yoruba_urban": 0.1,
+      "southeast_igbo_traders": 0.03,
+      "niger_delta_communities": 0.03
+    }
+  },
+  "national": {
+    "registeredVoters": 93469008,
+    "validVotes2023": 24025940,
+    "majorPartyVotes2023": {
+      "APC": 8794726,
+      "PDP": 6984520,
+      "LP": 6101533,
+      "NNPP": 1496687
+    },
+    "minorPartyVotes2023": 648474
+  },
+  "states": [
+    {
+      "id": "abia",
+      "name": "Abia",
+      "geoName": "Abia",
+      "zone": "South East",
+      "registeredVoters": 2120808,
+      "votes2023": {
+        "APC": 8914,
+        "PDP": 22676,
+        "LP": 327095,
+        "NNPP": 1239
+      }
+    },
+    {
+      "id": "adamawa",
+      "name": "Adamawa",
+      "geoName": "Adamawa",
+      "zone": "North East",
+      "registeredVoters": 2196566,
+      "votes2023": {
+        "APC": 182881,
+        "PDP": 417611,
+        "LP": 105648,
+        "NNPP": 8006
+      }
+    },
+    {
+      "id": "akwa-ibom",
+      "name": "Akwa Ibom",
+      "geoName": "Akwa Ibom",
+      "zone": "South South",
+      "registeredVoters": 2357418,
+      "votes2023": {
+        "APC": 160620,
+        "PDP": 214012,
+        "LP": 132683,
+        "NNPP": 7796
+      }
+    },
+    {
+      "id": "anambra",
+      "name": "Anambra",
+      "geoName": "Anambra",
+      "zone": "South East",
+      "registeredVoters": 2656437,
+      "votes2023": {
+        "APC": 5111,
+        "PDP": 9036,
+        "LP": 584621,
+        "NNPP": 1967
+      }
+    },
+    {
+      "id": "bauchi",
+      "name": "Bauchi",
+      "geoName": "Bauchi",
+      "zone": "North East",
+      "registeredVoters": 2749268,
+      "votes2023": {
+        "APC": 316694,
+        "PDP": 426607,
+        "LP": 27373,
+        "NNPP": 72103
+      }
+    },
+    {
+      "id": "bayelsa",
+      "name": "Bayelsa",
+      "geoName": "Bayelsa",
+      "zone": "South South",
+      "registeredVoters": 1056862,
+      "votes2023": {
+        "APC": 42572,
+        "PDP": 68818,
+        "LP": 49975,
+        "NNPP": 540
+      }
+    },
+    {
+      "id": "benue",
+      "name": "Benue",
+      "geoName": "Benue",
+      "zone": "North Central",
+      "registeredVoters": 2777727,
+      "votes2023": {
+        "APC": 310468,
+        "PDP": 130081,
+        "LP": 308372,
+        "NNPP": 4740
+      }
+    },
+    {
+      "id": "borno",
+      "name": "Borno",
+      "geoName": "Borno",
+      "zone": "North East",
+      "registeredVoters": 2513281,
+      "votes2023": {
+        "APC": 252282,
+        "PDP": 190921,
+        "LP": 7205,
+        "NNPP": 4626
+      }
+    },
+    {
+      "id": "cross-river",
+      "name": "Cross River",
+      "geoName": "Cross River",
+      "zone": "South South",
+      "registeredVoters": 1766466,
+      "votes2023": {
+        "APC": 130520,
+        "PDP": 95425,
+        "LP": 179917,
+        "NNPP": 1644
+      }
+    },
+    {
+      "id": "delta",
+      "name": "Delta",
+      "geoName": "Delta",
+      "zone": "South South",
+      "registeredVoters": 3221697,
+      "votes2023": {
+        "APC": 90183,
+        "PDP": 161600,
+        "LP": 341866,
+        "NNPP": 3122
+      }
+    },
+    {
+      "id": "ebonyi",
+      "name": "Ebonyi",
+      "geoName": "Ebonyi",
+      "zone": "South East",
+      "registeredVoters": 1597646,
+      "votes2023": {
+        "APC": 42402,
+        "PDP": 13503,
+        "LP": 259738,
+        "NNPP": 1661
+      }
+    },
+    {
+      "id": "edo",
+      "name": "Edo",
+      "geoName": "Edo",
+      "zone": "South South",
+      "registeredVoters": 2501081,
+      "votes2023": {
+        "APC": 144471,
+        "PDP": 89585,
+        "LP": 331163,
+        "NNPP": 2743
+      }
+    },
+    {
+      "id": "ekiti",
+      "name": "Ekiti",
+      "geoName": "Ekiti",
+      "zone": "South West",
+      "registeredVoters": 987647,
+      "votes2023": {
+        "APC": 201494,
+        "PDP": 89554,
+        "LP": 11397,
+        "NNPP": 264
+      }
+    },
+    {
+      "id": "enugu",
+      "name": "Enugu",
+      "geoName": "Enugu",
+      "zone": "South East",
+      "registeredVoters": 2112793,
+      "votes2023": {
+        "APC": 4772,
+        "PDP": 15749,
+        "LP": 428640,
+        "NNPP": 1808
+      }
+    },
+    {
+      "id": "federal-capital-territory",
+      "name": "Federal Capital Territory",
+      "geoName": "Abuja Federal Capital Territory",
+      "zone": "North Central",
+      "registeredVoters": 1570307,
+      "votes2023": {
+        "APC": 90902,
+        "PDP": 74194,
+        "LP": 281717,
+        "NNPP": 4517
+      }
+    },
+    {
+      "id": "gombe",
+      "name": "Gombe",
+      "geoName": "Gombe",
+      "zone": "North East",
+      "registeredVoters": 1575794,
+      "votes2023": {
+        "APC": 146977,
+        "PDP": 319123,
+        "LP": 26160,
+        "NNPP": 10520
+      }
+    },
+    {
+      "id": "imo",
+      "name": "Imo",
+      "geoName": "Imo",
+      "zone": "South East",
+      "registeredVoters": 2419922,
+      "votes2023": {
+        "APC": 66406,
+        "PDP": 30234,
+        "LP": 360495,
+        "NNPP": 1552
+      }
+    },
+    {
+      "id": "jigawa",
+      "name": "Jigawa",
+      "geoName": "Jigawa",
+      "zone": "North West",
+      "registeredVoters": 2351298,
+      "votes2023": {
+        "APC": 421390,
+        "PDP": 386587,
+        "LP": 1889,
+        "NNPP": 98234
+      }
+    },
+    {
+      "id": "kaduna",
+      "name": "Kaduna",
+      "geoName": "Kaduna",
+      "zone": "North West",
+      "registeredVoters": 4335208,
+      "votes2023": {
+        "APC": 399293,
+        "PDP": 554360,
+        "LP": 294494,
+        "NNPP": 92969
+      }
+    },
+    {
+      "id": "kano",
+      "name": "Kano",
+      "geoName": "Kano",
+      "zone": "North West",
+      "registeredVoters": 5921370,
+      "votes2023": {
+        "APC": 506412,
+        "PDP": 131716,
+        "LP": 28513,
+        "NNPP": 997279
+      }
+    },
+    {
+      "id": "katsina",
+      "name": "Katsina",
+      "geoName": "Katsina",
+      "zone": "North West",
+      "registeredVoters": 3516719,
+      "votes2023": {
+        "APC": 482283,
+        "PDP": 489045,
+        "LP": 6376,
+        "NNPP": 69386
+      }
+    },
+    {
+      "id": "kebbi",
+      "name": "Kebbi",
+      "geoName": "Kebbi",
+      "zone": "North West",
+      "registeredVoters": 2032041,
+      "votes2023": {
+        "APC": 248088,
+        "PDP": 285175,
+        "LP": 10682,
+        "NNPP": 5038
+      }
+    },
+    {
+      "id": "kogi",
+      "name": "Kogi",
+      "geoName": "Kogi",
+      "zone": "North Central",
+      "registeredVoters": 1932654,
+      "votes2023": {
+        "APC": 240751,
+        "PDP": 145104,
+        "LP": 56217,
+        "NNPP": 4238
+      }
+    },
+    {
+      "id": "kwara",
+      "name": "Kwara",
+      "geoName": "Kwara",
+      "zone": "North Central",
+      "registeredVoters": 1695927,
+      "votes2023": {
+        "APC": 263572,
+        "PDP": 136909,
+        "LP": 31166,
+        "NNPP": 3141
+      }
+    },
+    {
+      "id": "lagos",
+      "name": "Lagos",
+      "geoName": "Lagos",
+      "zone": "South West",
+      "registeredVoters": 7060195,
+      "votes2023": {
+        "APC": 572606,
+        "PDP": 75750,
+        "LP": 582454,
+        "NNPP": 8442
+      }
+    },
+    {
+      "id": "nasarawa",
+      "name": "Nasarawa",
+      "geoName": "Nasarawa",
+      "zone": "North Central",
+      "registeredVoters": 1899244,
+      "votes2023": {
+        "APC": 172922,
+        "PDP": 147093,
+        "LP": 191361,
+        "NNPP": 12715
+      }
+    },
+    {
+      "id": "niger",
+      "name": "Niger",
+      "geoName": "Niger",
+      "zone": "North Central",
+      "registeredVoters": 2698344,
+      "votes2023": {
+        "APC": 375183,
+        "PDP": 284898,
+        "LP": 80452,
+        "NNPP": 21836
+      }
+    },
+    {
+      "id": "ogun",
+      "name": "Ogun",
+      "geoName": "Ogun",
+      "zone": "South West",
+      "registeredVoters": 2688305,
+      "votes2023": {
+        "APC": 341554,
+        "PDP": 123831,
+        "LP": 85829,
+        "NNPP": 2200
+      }
+    },
+    {
+      "id": "ondo",
+      "name": "Ondo",
+      "geoName": "Ondo",
+      "zone": "South West",
+      "registeredVoters": 1991344,
+      "votes2023": {
+        "APC": 369924,
+        "PDP": 115463,
+        "LP": 47350,
+        "NNPP": 930
+      }
+    },
+    {
+      "id": "osun",
+      "name": "Osun",
+      "geoName": "Osun",
+      "zone": "South West",
+      "registeredVoters": 1954800,
+      "votes2023": {
+        "APC": 343945,
+        "PDP": 354366,
+        "LP": 23283,
+        "NNPP": 713
+      }
+    },
+    {
+      "id": "oyo",
+      "name": "Oyo",
+      "geoName": "Oyo",
+      "zone": "South West",
+      "registeredVoters": 3276675,
+      "votes2023": {
+        "APC": 449884,
+        "PDP": 182977,
+        "LP": 99110,
+        "NNPP": 4095
+      }
+    },
+    {
+      "id": "plateau",
+      "name": "Plateau",
+      "geoName": "Plateau",
+      "zone": "North Central",
+      "registeredVoters": 2789528,
+      "votes2023": {
+        "APC": 307195,
+        "PDP": 243808,
+        "LP": 466272,
+        "NNPP": 8869
+      }
+    },
+    {
+      "id": "rivers",
+      "name": "Rivers",
+      "geoName": "Rivers",
+      "zone": "South South",
+      "registeredVoters": 3537190,
+      "votes2023": {
+        "APC": 231591,
+        "PDP": 88468,
+        "LP": 175071,
+        "NNPP": 1322
+      }
+    },
+    {
+      "id": "sokoto",
+      "name": "Sokoto",
+      "geoName": "Sokoto",
+      "zone": "North West",
+      "registeredVoters": 2172056,
+      "votes2023": {
+        "APC": 285444,
+        "PDP": 288679,
+        "LP": 6568,
+        "NNPP": 1300
+      }
+    },
+    {
+      "id": "taraba",
+      "name": "Taraba",
+      "geoName": "Taraba",
+      "zone": "North East",
+      "registeredVoters": 2022374,
+      "votes2023": {
+        "APC": 135165,
+        "PDP": 189017,
+        "LP": 146315,
+        "NNPP": 12818
+      }
+    },
+    {
+      "id": "yobe",
+      "name": "Yobe",
+      "geoName": "Yobe",
+      "zone": "North East",
+      "registeredVoters": 1485146,
+      "votes2023": {
+        "APC": 151459,
+        "PDP": 198567,
+        "LP": 2406,
+        "NNPP": 18270
+      }
+    },
+    {
+      "id": "zamfara",
+      "name": "Zamfara",
+      "geoName": "Zamfara",
+      "zone": "North West",
+      "registeredVoters": 1926870,
+      "votes2023": {
+        "APC": 298396,
+        "PDP": 193978,
+        "LP": 1660,
+        "NNPP": 4044
+      }
+    }
+  ]
+}

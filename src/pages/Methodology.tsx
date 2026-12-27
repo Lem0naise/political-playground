@@ -70,9 +70,11 @@ export default function Methodology() {
         <div className="site-card p-4 text-sm leading-relaxed">
           <h2 className="site-display text-lg">Presidential races</h2>
           <p className="site-muted mt-2">
-            Presidential elections use two-round national votes, the US Electoral College or a
-            single-round plurality. In two-round systems, low-polling candidates are a quarter as
-            likely to face withdrawal pressure or stand down before the first round.
+            Presidential elections use two-round national votes, the US Electoral College, a
+            single-round plurality, or Nigeria&rsquo;s qualified plurality with a 25% state-spread
+            requirement and special second and third elections. In two-round systems, low-polling
+            candidates are a quarter as likely to face withdrawal pressure or stand down before the
+            first round.
           </p>
         </div>
       </section>
@@ -141,8 +143,9 @@ export default function Methodology() {
             sometimes endorses their closest remaining ideological ally. Two-round elections quarter
             these pressure and withdrawal chances, reflecting the continued leverage of staying in
             the race before a possible runoff and the lack of a separate second-round campaign. In
-            single-round plurality elections the threshold widens to 10% and chances rise by half,
-            so dropouts are more common. A presidential overtake is treated as major news, using
+            single-round plurality elections, including Nigeria&rsquo;s qualified-plurality first
+            election, the threshold widens to 10% and chances rise by half, so dropouts are more
+            common. A presidential overtake is treated as major news, using
             candidate names in the headline and reporting the leading candidate names over party
             labels throughout presidential coverage. Players choose their own withdrawal from the
             Party tab; the player is protected from automatic withdrawal, and at least two

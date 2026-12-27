@@ -150,7 +150,11 @@ if (districts?.countries) {
     if (!Array.isArray(config.districts) || config.districts.length === 0) {
       errors.push(`districts.json: ${countryName} has no districts array`);
     }
-    if (!Array.isArray(config.groups) || config.groups.length === 0) {
+    const offersDistrictMode = !Array.isArray(config.modes)
+      || config.modes.some(mode => ELECTION_MODES.includes(mode) && mode !== 'national-pr');
+    if (!Array.isArray(config.groups)) {
+      errors.push(`districts.json: ${countryName} has no seat groups array`);
+    } else if (config.groups.length === 0 && offersDistrictMode) {
       errors.push(`districts.json: ${countryName} has no seat groups array`);
     }
     if (config.nationalList !== undefined && typeof config.nationalList !== 'boolean') {
@@ -197,9 +201,15 @@ if (districts?.countries) {
         errors.push(`districts.json: ${countryName} presidentialSpread must be an object`);
       } else {
         for (const key of Object.keys(spread)) {
-          if (key !== 'thresholdPercent' && key !== 'minRegions') {
+          if (!['thresholdPercent', 'minRegions', 'nationalRule', 'scopeLabel'].includes(key)) {
             errors.push(`districts.json: ${countryName} presidentialSpread has unknown key ${key}`);
           }
+        }
+        if (spread.nationalRule !== undefined && !['majority', 'highest'].includes(spread.nationalRule)) {
+          errors.push(`districts.json: ${countryName} presidentialSpread.nationalRule must be majority or highest`);
+        }
+        if (spread.scopeLabel !== undefined && (typeof spread.scopeLabel !== 'string' || !spread.scopeLabel.trim())) {
+          errors.push(`districts.json: ${countryName} presidentialSpread.scopeLabel must be a non-empty string`);
         }
         if (typeof spread.thresholdPercent !== 'number' || !Number.isFinite(spread.thresholdPercent)
           || spread.thresholdPercent <= 0 || spread.thresholdPercent > 100) {
@@ -564,8 +574,10 @@ if (districts?.countries) {
         covered.add(districtId);
       }
     }
-    for (const districtId of districtIds) {
-      if (!covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} is not in a seat group`);
+    if (offersDistrictMode) {
+      for (const districtId of districtIds) {
+        if (!covered.has(districtId)) errors.push(`districts.json: ${countryName} district ${districtId} is not in a seat group`);
+      }
     }
     if (config.leveling !== undefined) {
       const leveling = config.leveling;
