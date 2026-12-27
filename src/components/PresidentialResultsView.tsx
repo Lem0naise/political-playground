@@ -54,15 +54,17 @@ function CollapsibleCard({
   title,
   subtitle,
   className,
+  open,
   children,
 }: {
   title: string;
   subtitle?: string;
   className?: string;
+  open?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details className={`presidential-card presidential-collapsible${className ? ` ${className}` : ''}`}>
+    <details className={`presidential-card presidential-collapsible${className ? ` ${className}` : ''}`} open={open}>
       <summary className="presidential-collapsible-summary">
         <span className="presidential-collapsible-heading">
           <span className="presidential-collapsible-title">{title}</span>
@@ -1158,7 +1160,7 @@ export default function PresidentialResultsView() {
         )}
 
         {!revealActive && runoffTransfers && runoffTransfers.length > 0 && presidential.secondRound && (
-          <CollapsibleCard title="Second-round voter flows" className="presidential-sankey-card">
+          <CollapsibleCard title="Second-round voter flows" className="presidential-sankey-card" open>
             <PresidentialRunoffSankey
               transfers={runoffTransfers}
               firstRows={firstRows}
