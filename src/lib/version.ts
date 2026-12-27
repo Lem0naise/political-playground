@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked Switzerland: added a real 26-canton map from geoBoundaries CHE ADM1 (swisstopo) with a reproducible builder, the official 2027 National Council apportionment (200 seats across the 26 cantons, D’Hondt/Hagenbach-Bischoff approximation, no threshold), and a 46-seat Council of States approximation using 26 canton districts (24 majority/block cantons plus Jura and Neuchâtel allocating their two seats proportionally by D’Hondt via a new per-district `method: "pr"` option in `district-block`).',
+      'Expanded Switzerland’s playable roster to eight parties with current leaders (SVP, SP, FDP.The Liberals, The Centre, Greens, Green Liberal Party, Evangelical People’s Party, Federal Democratic Union), filled all event-variable banks (including organisation, foreign_country, religious_group, industry, historical_figure, minority_group, activist_group and infrastructure), expanded curated places to seven with region/bloc tags, added a Swiss-German leader-name pool and refreshed weights, party-name lexicon and canton map documentation/verifier.',
+      'Added deterministic Switzerland verifier coverage (apportionment formula, canton group allocation, Council of States majority/PR fixtures, bloc profiles, Atlas/reveal and save round-trips) and wired it into `npm run verify`.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

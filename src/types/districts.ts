@@ -25,6 +25,9 @@ export interface DistrictDefinition {
    * polling candidate. `sntv` is single non-transferable vote in a multi-member
    * district: each voter casts one vote and the top `seats` candidates win one
    * seat each (used by Taiwan's indigenous constituencies in parallel-mixed).
+   * `pr` allocates a district-block district's `seats` proportionally by
+   * D'Hondt instead of winner-take-all (used by Switzerland's PR Council of
+   * States cantons: Jura and Neuchâtel).
    */
   method?: DistrictMethod;
   /**
@@ -40,7 +43,7 @@ export interface DistrictDefinition {
   label: [number, number];
 }
 
-export type DistrictMethod = 'fptp' | 'sntv';
+export type DistrictMethod = 'fptp' | 'sntv' | 'pr';
 
 /**
  * Optional sliding majority bonus. The base `MajorityBonusRule.seats` is the
@@ -349,12 +352,14 @@ export interface DistrictResult {
   race: number[];
   /**
    * Seated winners. In mixed-member mode an unseated first-vote winner is
-   * omitted. SNTV districts list every elected candidate (one seat each).
+   * omitted. SNTV districts list every elected candidate (one seat each), and
+   * `district-block` districts with `method: "pr"` list every party that won
+   * one or more seats.
    */
   winners: number[];
   /** First-vote constituency winner in mixed-member mode, even if not seated. */
   firstVoteWinner?: number;
-  /** Seats awarded. In district-block, the winning candidate receives district.seats (default 1). */
+  /** Seats awarded. In district-block, the winning candidate receives district.seats (default 1); with `method: "pr"`, seats are split proportionally by D'Hondt. */
   seats: Record<string, number>;
 }
 

@@ -480,7 +480,7 @@ if (districts?.countries) {
       if (district.seats !== undefined && (!Number.isInteger(district.seats) || district.seats < 1)) {
         errors.push(`districts.json: ${countryName}/${district.id} has invalid seats`);
       }
-      if (district.method !== undefined && district.method !== 'fptp' && district.method !== 'sntv') {
+      if (district.method !== undefined && !['fptp', 'sntv', 'pr'].includes(district.method)) {
         errors.push(`districts.json: ${countryName}/${district.id} has invalid method ${JSON.stringify(district.method)}`);
       }
       if (district.presidentialMapRegion !== undefined
@@ -492,6 +492,12 @@ if (districts?.countries) {
       }
       if (district.method === 'sntv' && Array.isArray(config.modes) && !config.modes.includes('parallel-mixed')) {
         errors.push(`districts.json: ${countryName}/${district.id} sntv district requires parallel-mixed mode`);
+      }
+      if (district.method === 'pr' && (!Number.isInteger(district.seats) || district.seats < 1)) {
+        errors.push(`districts.json: ${countryName}/${district.id} pr district must declare positive integer seats`);
+      }
+      if (district.method === 'pr' && Array.isArray(config.modes) && !config.modes.includes('district-block')) {
+        errors.push(`districts.json: ${countryName}/${district.id} pr district requires district-block mode`);
       }
       const blocs = district.blocs ?? {};
       const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
