@@ -1246,6 +1246,7 @@
         "Campania",
         "Emilia-Romagna",
         "Piedmont",
+        "Liguria",
         "Apulia"
       ],
       "city": [
@@ -1462,7 +1463,8 @@
         "Baja California",
         "the Sierra Madre",
         "the Central Plateau",
-        "the borderlands"
+        "the borderlands",
+        "the Gulf Coast"
       ],
       "city": [
         "Mexico City",

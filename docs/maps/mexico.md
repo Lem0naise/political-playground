@@ -96,6 +96,7 @@ A 0.01 floor is added to each bloc before normalising to four decimals so every 
 
 ## Limitations
 
+- Curated place data (`src/data/places.json`) now gives **Veracruz** its missing region, `the Gulf Coast`; `the Gulf Coast` was added to Mexico’s region bank in `event_variables.json` as an accurate coastal region name (see [the country data hygiene audit](../data-hygiene.md)).
 - The next federal election is on 6 June 2027 and has not yet occurred; the map uses the 2023 boundaries in force for 2027 and the 2024 election's vote geography for local bloc profiles. If INE, the DOF or the TEPJF change the rules or boundaries before the election, update the builder, reference data and this page.
 - Only the Chamber of Deputies is modelled. The Senate (128 seats in 2027 under the current Constitution), the 17 concurrent governorships and local elections are out of scope.
 - The model does not reproduce the real 2024 seat result from the game's simulated voters. The 2024 official result is used only as a deterministic allocation fixture in the verifier; the game's parties and voter model are the fictional simulation described in the contributor guide.

@@ -2,7 +2,7 @@
     "UK": [
         {
             "id": 0,
-            "name": "Rishi Sunak",
+            "name": "Kemi Badenoch",
             "party": "Conservatives",
             "prog_cons": 45,
             "nat_glob": -25,
@@ -38,7 +38,7 @@
         },
         {
             "id": 2,
-            "name": "Keir Starmer",
+            "name": "Andy Burnham",
             "party": "Labour",
             "prog_cons": -25,
             "nat_glob": 35,
@@ -56,7 +56,7 @@
         },
         {
             "id": 3,
-            "name": "Carla Denyer",
+            "name": "Zack Polanski",
             "party": "Green Party",
             "prog_cons": -60,
             "nat_glob": 35,
@@ -172,7 +172,7 @@
         },
         {
             "id": 10,
-            "name": "Doug Beattie",
+            "name": "Jon Burrows",
             "party": "UUP",
             "prog_cons": 51,
             "nat_glob": -34,
@@ -188,7 +188,7 @@
         },
         {
             "id": 11,
-            "name": "Colum Eastwood",
+            "name": "Claire Hanna",
             "party": "SDLP",
             "prog_cons": -15,
             "nat_glob": -4,
@@ -529,7 +529,7 @@
         },
         {
             "id": 1,
-            "name": "Stefanos Kasselakis",
+            "name": "Rena Dourou",
             "party": "SYRIZA",
             "prog_cons": -21,
             "nat_glob": -12,
@@ -555,7 +555,7 @@
         },
         {
             "id": 3,
-            "name": "Dmitris Koutsoumpas",
+            "name": "Dimitris Koutsoumpas",
             "party": "Communist Party",
             "prog_cons": 14,
             "nat_glob": -12,
@@ -1095,7 +1095,7 @@
         },
         {
             "id": 1,
-            "name": "Sir Jeffrey Donaldson",
+            "name": "Gavin Robinson",
             "party": "DUP",
             "prog_cons": 61,
             "nat_glob": -52,
@@ -1121,7 +1121,7 @@
         },
         {
             "id": 3,
-            "name": "Doug Beattie",
+            "name": "Jon Burrows",
             "party": "UUP",
             "prog_cons": 51,
             "nat_glob": -34,
@@ -1134,7 +1134,7 @@
         },
         {
             "id": 4,
-            "name": "Colum Eastwood",
+            "name": "Claire Hanna",
             "party": "SDLP",
             "prog_cons": -15,
             "nat_glob": -4,
@@ -1553,7 +1553,7 @@
     "JAPAN": [
         {
             "id": 0,
-            "name": "Fumio Kishida",
+            "name": "Sanae Takaichi",
             "party": "Liberal Democratic Party",
             "prog_cons": 55,
             "nat_glob": 20,
@@ -1566,7 +1566,7 @@
         },
         {
             "id": 1,
-            "name": "Kenta Izumi",
+            "name": "Shunichi Mizuoka",
             "party": "Constitutional Democratic Party",
             "prog_cons": -30,
             "nat_glob": 15,
@@ -1579,7 +1579,7 @@
         },
         {
             "id": 2,
-            "name": "Nobuyuki Baba",
+            "name": "Hirofumi Yoshimura",
             "party": "Ishin",
             "prog_cons": 45,
             "nat_glob": 10,
@@ -1592,7 +1592,7 @@
         },
         {
             "id": 3,
-            "name": "Natsuo Yamaguchi",
+            "name": "Mitsunari Okamoto",
             "party": "Komeito",
             "prog_cons": 30,
             "nat_glob": -10,
@@ -1607,7 +1607,7 @@
     "CANADA": [
         {
             "id": 0,
-            "name": "Justin Trudeau",
+            "name": "Mark Carney",
             "party": "Liberal Party",
             "prog_cons": -55,
             "nat_glob": 65,
@@ -1633,7 +1633,7 @@
         },
         {
             "id": 2,
-            "name": "Jagmeet Singh",
+            "name": "Avi Lewis",
             "party": "New Democratic Party",
             "prog_cons": -65,
             "nat_glob": 50,
@@ -1662,7 +1662,7 @@
         },
         {
             "id": 4,
-            "name": "Elizabeth May",
+            "name": "Mike Morrice",
             "party": "Green Party",
             "prog_cons": -85,
             "nat_glob": 60,
@@ -2067,7 +2067,7 @@
         },
         {
             "id": 1,
-            "name": "Karol Nawrocki",
+            "name": "Jarosław Kaczyński",
             "party": "Law and Justice",
             "prog_cons": 85,
             "nat_glob": -80,
@@ -2107,7 +2107,7 @@
         },
         {
             "id": 4,
-            "name": "Magdalena Biejat",
+            "name": "Włodzimierz Czarzasty",
             "party": "The Left",
             "prog_cons": -85,
             "nat_glob": 55,
@@ -2265,7 +2265,7 @@
     "GERMANY": [
         {
             "id": 0,
-            "name": "Olaf Scholz",
+            "name": "Lars Klingbeil",
             "party": "Social Democratic Party",
             "prog_cons": -30,
             "nat_glob": 50,
@@ -2291,7 +2291,7 @@
         },
         {
             "id": 2,
-            "name": "Robert Habeck",
+            "name": "Franziska Brantner",
             "party": "Alliance 90/The Greens",
             "prog_cons": -60,
             "nat_glob": 60,
@@ -2317,7 +2317,7 @@
         },
         {
             "id": 4,
-            "name": "Christian Lindner",
+            "name": "Wolfgang Kubicki",
             "party": "Free Democratic Party",
             "prog_cons": 10,
             "nat_glob": 40,
@@ -2330,7 +2330,7 @@
         },
         {
             "id": 5,
-            "name": "Sahra Wagenknecht",
+            "name": "Fabio De Masi",
             "party": "BSW",
             "prog_cons": 40,
             "nat_glob": -60,

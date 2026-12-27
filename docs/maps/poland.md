@@ -4,6 +4,8 @@ The Poland entry in [`src/data/districts.json`](../../src/data/districts.json) m
 
 This is a party-list seat allocator: the real open-list preference vote that decides which candidates on each list take the seats is not modelled, and the Senate (100 single-member seats) is out of scope.
 
+**Current officeholders and roster leaders (checked 27 December 2026):** Poland’s head of state is President **Karol Nawrocki** (elected 1 June 2025, took office 6 August 2025), not Andrzej Duda. The default `POLAND` roster now lists Donald Tusk (Civic Coalition), **Jarosław Kaczyński** (Law and Justice), Sławomir Mentzen (Confederation), Władysław Kosiniak-Kamysz (Third Way) and **Włodzimierz Czarzasty** (The Left). Party IDs, coalition flags, ideologies and the district map are unchanged. See [the country data hygiene audit](../data-hygiene.md) for sources.
+
 ## At a glance
 
 | Item | Value |

@@ -56,6 +56,7 @@ The resulting electorate-weighted national mix is approximately **39.4% hindutva
 - Reserved SC/ST seats are shown in names only; the game does not restrict which party or candidate may contest them, and it does not model the women's reservation, anti-defection law, pre-poll alliances (NDA/INDIA bloc), recognised-party symbols, or the nominated-member rules.
 - The default India roster has only four parties (BJP, INC, AAP, TMC) and no regional party scopes. Players can add or merge parties in setup, but the map has no state-level party restrictions.
 - Bloc profiles and elector weights are not a forecast or a replay of the 2024 result; the game's national PR mode remains a separate, non-geographic vote-share contest.
+- Curated place data (`src/data/places.json`) now gives **Kochi** its missing region, `Western Ghats`, matching the India region bank in `event_variables.json`; see [the country data hygiene audit](../data-hygiene.md).
 
 ## Verification
 
