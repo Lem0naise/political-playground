@@ -418,5 +418,14 @@
         "labour_working_class"
       ]
     }
+  ],
+  "NEW ZEALAND": [
+    {"id": "auckland", "city": "Auckland", "region": "Auckland", "tags": ["port", "housing"], "blocs": ["green_progressives", "liberal_reformers"]},
+    {"id": "wellington", "city": "Wellington", "region": "Wellington", "tags": ["port", "housing"], "blocs": ["green_progressives", "labour_working_class"]},
+    {"id": "christchurch", "city": "Christchurch", "region": "Canterbury", "tags": ["industry", "housing"], "blocs": ["national_conservatives", "liberal_reformers"]},
+    {"id": "hamilton", "city": "Hamilton", "region": "Waikato", "tags": ["industry", "housing"], "blocs": ["labour_working_class", "national_conservatives"]},
+    {"id": "tauranga", "city": "Tauranga", "region": "Bay of Plenty", "tags": ["port", "housing"], "blocs": ["national_conservatives", "provincial_populists"]},
+    {"id": "dunedin", "city": "Dunedin", "region": "Otago", "tags": ["port", "housing"], "blocs": ["labour_working_class", "green_progressives"]},
+    {"id": "new-plymouth", "city": "New Plymouth", "region": "Taranaki", "tags": ["port", "industry"], "blocs": ["national_conservatives", "provincial_populists"]}
   ]
 }

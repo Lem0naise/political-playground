@@ -1412,6 +1412,36 @@
         "Environment"
       ],
       "legacy": []
+    },
+    "NEW ZEALAND": {
+      "modifiers": [
+        "National",
+        "Labour",
+        "Green",
+        "Opportunity",
+        "Māori",
+        "Pacific",
+        "Civic"
+      ],
+      "nouns": [
+        "Party",
+        "Movement",
+        "Alliance",
+        "Front",
+        "Forum"
+      ],
+      "themes": [
+        "Kaitiakitanga",
+        "Fairness",
+        "Opportunity",
+        "Sovereignty",
+        "Community"
+      ],
+      "legacy": [
+        "The Opportunities Party",
+        "United Future",
+        "Māori Party"
+      ]
     }
   }
 }

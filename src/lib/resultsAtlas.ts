@@ -262,6 +262,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   'SOUTH AFRICA': 'South Africa',
   TAIWAN: 'Taiwan',
   MALTA: 'Malta',
+  'NEW ZEALAND': 'New Zealand',
 };
 
 const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUnitWords>>> = {
@@ -363,6 +364,10 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   MALTA: {
     district: { one: 'electoral division', many: 'electoral divisions', label: 'Electoral divisions' },
+  },
+  'NEW ZEALAND': {
+    district: { one: 'electorate', many: 'electorates', label: 'Electorates' },
+    region: { one: 'region', many: 'regions', label: 'Regions' },
   },
   TAIWAN: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
@@ -907,6 +912,17 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const levels: AtlasDetailLevel[] = ['district'];
   const regions: AtlasAggregateUnit[] = [];
   const derivedSeatsFor = (members: AtlasDistrictUnit[]): Record<string, number> | undefined => {
+    if (mixedMember && config.mixedMember?.regionalLists === false) {
+      // New Zealand MMP has one nationwide list; region aggregates show the
+      // electorate seats won inside the region, not a regional list share.
+      const electorateSeats: Record<string, number> = {};
+      for (const member of members) {
+        for (const [key, count] of Object.entries(member.winnerSeatCounts)) {
+          if (count > 0) electorateSeats[key] = (electorateSeats[key] ?? 0) + count;
+        }
+      }
+      return Object.keys(electorateSeats).length ? electorateSeats : undefined;
+    }
     const memberIds = new Set(members.map(member => member.id));
     const seats: Record<string, number> = {};
     for (const group of config.groups) {
@@ -991,7 +1007,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const tierLabels: AtlasModel['tierLabels'] = isLeveling
     ? (config.leveling?.tierLabels ?? { first: 'District', second: 'Leveling' })
     : result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
-    ? { first: 'Constituency', second: 'List' }
+    ? { first: result.mode === 'mixed-member-pr' && config.mixedMember?.regionalLists === false ? 'Electorate' : 'Constituency', second: 'List' }
     : result.mode === 'parallel-mixed'
       ? { first: 'District', second: 'PR' }
       : result.mode === 'compensatory-pr'

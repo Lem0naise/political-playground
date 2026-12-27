@@ -763,16 +763,18 @@ function tacticalTransfersByDistrict(tallies: DistrictTally[]): Map<string, Dist
 }
 
 /**
- * Fixed-size mixed-member proportional allocation (e.g. the Bundestag after the
- * 2023 reform):
+ * Mixed-member proportional allocation:
  * 1. First votes elect one constituency winner per district (with tactical squeeze).
  * 2. Second votes are allocated nationally among parties passing the list
  *    threshold or the constituency-win alternative by highest averages.
  * 3. Each party's seats are distributed across list groups (Länder) by its
  *    second votes there; constituency winners are seated only up to the group
  *    entitlement.
- * 4. Remaining group seats become list seats; excess constituency winners are
- *    not seated, keeping the chamber size fixed with no overhang/balance seats.
+ * 4. Remaining group seats become list seats. With the default `overhang:
+ *    'unseat'` (Germany) excess constituency winners are not seated, keeping
+ *    the chamber size fixed. With `overhang: 'expand'` (New Zealand) every
+ *    constituency winner is seated; parties with more wins than their nominal
+ *    entitlement keep the extra overhang seats and the returned total grows.
  */
 export function allocateMixedMemberSeats(
   districts: CountryDistricts,
@@ -849,6 +851,15 @@ export function allocateMixedMemberSeats(
   const partySeats = totalSecondVotes > 0 && totalSeats > 0 && eligibleIds.length > 0
     ? allocateHighestAverages(nationalSecondVotes, eligibleIds, totalSeats, 'sainte-lague')
     : {};
+  if (mixed?.overhang === 'expand') {
+    // New Zealand MMP: electorate winners are always seated. A party with
+    // more electorate wins than its 120-seat entitlement keeps the extra
+    // overhang seats, increasing the total House size.
+    for (const id of eligibleIds) {
+      const key = String(id);
+      partySeats[key] = Math.max(partySeats[key] ?? 0, directWins.get(id) ?? 0);
+    }
+  }
 
   const allDistrictsCovered = districts.groups.length > 0 && districts.districts.every(district =>
     districts.groups.filter(group => group.districtIds.includes(district.id)).length === 1);
@@ -960,6 +971,7 @@ export function allocateMixedMemberSeats(
     }
   }
 
+  const allocatedTotal = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
   return {
     mode: 'mixed-member-pr',
     districts: districtResults,
@@ -967,7 +979,7 @@ export function allocateMixedMemberSeats(
     seatsByParty,
     listSeatsByParty,
     constituencySeatsByParty,
-    totalSeats,
+    totalSeats: mixed?.overhang === 'expand' && allocatedTotal > 0 ? allocatedTotal : totalSeats,
   };
 }
 

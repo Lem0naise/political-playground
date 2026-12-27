@@ -42,6 +42,9 @@ export function DistrictDetailBody({
 }) {
   const { partyMap, isFptp, mixedMember } = model;
   const isProjected = tense === 'projected';
+  const firstVote = model.config.mixedMember?.voteLabels?.first ?? 'first vote';
+  const secondVote = model.config.mixedMember?.voteLabels?.second ?? 'second vote';
+  const electorateWord = model.unitWords.district.one;
   const winner = unit.winnerId ? partyMap.get(unit.winnerId) : undefined;
   const firstVoteWinner = unit.firstVoteWinnerId ? partyMap.get(unit.firstVoteWinnerId) : undefined;
   const runnerUp = unit.runnerUpId ? partyMap.get(unit.runnerUpId) : undefined;
@@ -243,12 +246,12 @@ export function DistrictDetailBody({
             <i className="atlas-dc-dot" style={{ backgroundColor: (winner ?? firstVoteWinner).colour }} aria-hidden="true" />
             {winner ? (
               isProjected
-                ? `${winner.party} leads the first vote and would take this Wahlkreis seat.`
-                : `${winner.party} wins this Wahlkreis and takes the seat.`
+                ? `${winner.party} leads the ${firstVote} and would take this ${electorateWord} seat.`
+                : `${winner.party} wins this ${electorateWord} and takes the seat.`
             ) : (
               isProjected
-                ? `${firstVoteWinner.party} leads the first vote, but the Wahlkreis would have no seated MP: the party's second-vote entitlement is already used.`
-                : `${firstVoteWinner.party} wins the first vote in this Wahlkreis, but no MP is seated: the party's second-vote entitlement is already used.`
+                ? `${firstVoteWinner.party} leads the ${firstVote}, but the ${electorateWord} would have no seated MP: the party's ${secondVote} entitlement is already used.`
+                : `${firstVoteWinner.party} wins the ${firstVote} in this ${electorateWord}, but no MP is seated: the party's ${secondVote} entitlement is already used.`
             )}
             {(winner ?? firstVoteWinner).isPlayer && (
               <>
@@ -261,7 +264,7 @@ export function DistrictDetailBody({
             <div className="atlas-dc-stats">
               <div className="atlas-dc-stat">
                 <b>{winnerShare.toFixed(1)}%</b>
-                <span>{isProjected ? 'projected first-vote share' : 'winning first-vote share'}</span>
+                <span>{isProjected ? `projected ${firstVote} share` : `winning ${firstVote} share`}</span>
               </div>
               <div className="atlas-dc-stat">
                 <b>+{leadStatText(unit.lead)}</b>
@@ -422,7 +425,9 @@ export function DistrictDetailBody({
             {isFptp
               ? (isProjected ? 'Projected result' : 'Full result')
               : mixedMember
-                ? (isProjected ? `Projected first-vote result in this ${model.unitWords.district.one}` : `First-vote result in this ${model.unitWords.district.one}`)
+                ? (isProjected
+                    ? `Projected ${firstVote} result in this ${model.unitWords.district.one}`
+                    : `${firstVote.replace(/^./, c => c.toUpperCase())} result in this ${model.unitWords.district.one}`)
                 : (isProjected
                     ? `Projected votes in this ${model.unitWords.district.one}`
                     : `Local votes in this ${model.unitWords.district.one}`)}
@@ -446,7 +451,7 @@ export function DistrictDetailBody({
                       {mixedMember
                         ? wonSeat
                           ? (isProjected ? ' · projected MP' : ' · elected MP')
-                          : unseatedWinner ? ' · first-vote winner, not seated' : ''
+                          : unseatedWinner ? ` · ${firstVote} winner, not seated` : ''
                         : isSntv
                           ? wonSeat ? (isProjected ? ' · projected elected' : ' · elected') : ''
                           : wonSeat ? (isProjected ? ` · projected winner · ${seatLabel}` : ` · ${seatLabel}`) : ''}
@@ -525,6 +530,8 @@ export function AggregateDetailBody({
 }) {
   const { partyMap, mixedMember } = model;
   const isProjected = tense === 'projected';
+  const firstVote = model.config.mixedMember?.voteLabels?.first ?? 'first vote';
+  const nationalMixedLists = mixedMember && model.config.mixedMember?.regionalLists === false;
 
   const seatsSorted = Object.entries(unit.seats)
     .filter(([, count]) => count > 0)
@@ -542,6 +549,13 @@ export function AggregateDetailBody({
           {unit.level === 'region'
             ? `These are constituency seats won in this region only. ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide across all ${model.config.districts.length} constituencies and are not attributed to regions.`
             : `Constituency seats only; ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide.`}
+        </p>
+      )}
+      {nationalMixedLists && (
+        <p className="atlas-dc-note">
+          {unit.level === 'region'
+            ? `These are ${model.unitWords.district.one} seats won in this region only. The nationwide list seats are allocated across the whole country and are not attributed to regions.`
+            : `These are ${model.unitWords.district.one} seats only; nationwide list seats are allocated across the whole country.`}
         </p>
       )}
 
@@ -581,7 +595,11 @@ export function AggregateDetailBody({
 
       {voteOrder.length > 0 && (
         <>
-          <h3 className="atlas-dc-list-title">{isProjected ? `Projected ${mixedMember ? 'first ' : ''}votes added together` : `${mixedMember ? 'First ' : ''}votes added together`}</h3>
+          <h3 className="atlas-dc-list-title">
+            {isProjected
+              ? `Projected ${mixedMember ? `${firstVote} ` : ''}votes added together`
+              : `${mixedMember ? `${firstVote.replace(/^./, c => c.toUpperCase())} ` : ''}votes added together`}
+          </h3>
           <ul className="atlas-dc-votes">
             {voteOrder.map(([id, share]) => {
               const p = partyMap.get(id);

@@ -348,6 +348,15 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
                 || (districtSeatTotal === 1 && (winners.length !== 1 || seats[String(winners[0])] !== 1))) {
                 return undefined;
             }
+            if (raw.mode === 'mixed-member-pr' && config.mixedMember?.overhang === 'expand') {
+                // New Zealand overhang expansion seats every electorate winner.
+                if (firstVoteWinner !== undefined) {
+                    if (districtSeatTotal !== 1 || winners.length !== 1 || winners[0] !== firstVoteWinner
+                        || seats[String(firstVoteWinner)] !== 1) return undefined;
+                } else if (districtSeatTotal !== 0 || winners.length !== 0) {
+                    return undefined;
+                }
+            }
         }
         districts.push({
             districtId: definition.id,
@@ -406,7 +415,13 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         }
         nationalListSeatsByParty = nationalList;
     } else if (raw.mode === 'mixed-member-pr') {
-        if (!config.mixedMember || raw.totalSeats !== config.mixedMember.totalSeats) return undefined;
+        if (!config.mixedMember) return undefined;
+        const nominalSeats = config.mixedMember.totalSeats;
+        const expand = config.mixedMember.overhang === 'expand';
+        const resultTotalSeats = raw.totalSeats as number;
+        if (expand
+            ? resultTotalSeats < nominalSeats || resultTotalSeats > nominalSeats + config.districts.length
+            : resultTotalSeats !== nominalSeats) return undefined;
         const allDistrictsCovered = config.groups.length > 0 && config.districts.every(district =>
             config.groups.filter(group => group.districtIds.includes(district.id)).length === 1);
         const expectedGroupIds = config.mixedMember.regionalLists === false || !allDistrictsCovered

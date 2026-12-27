@@ -411,6 +411,52 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
     };
   }
 
+  if (model.mixedMember && model.config.mixedMember?.regionalLists === false) {
+    // New Zealand MMP: declare the single-member electorate winners first,
+    // then award the nationwide list seats as one final wave.
+    const districtEntities = model.districts
+      .map(fpEntity)
+      .filter((entity): entity is RevealEntity => !!entity)
+      .sort((a, b) =>
+        b.lead - a.lead
+        || b.weight - a.weight
+        || a.name.localeCompare(b.name)
+        || a.id.localeCompare(b.id));
+    const listEntities: RevealEntity[] = [];
+    const nationalGroup = model.result.groups.find(group => group.groupId === 'national');
+    if (nationalGroup) {
+      const { seats, total } = cleanSeats(nationalGroup.listSeats ?? {});
+      if (total > 0) {
+        listEntities.push({
+          id: 'national-list',
+          districtIds: [],
+          seats,
+          seatsCount: total,
+          lead: 0,
+          weight: total,
+          name: 'List seats',
+        });
+      }
+    }
+    const entities = [...districtEntities, ...listEntities];
+    if (!entities.length) return null;
+    const times = revealTimes(entities.length);
+    const steps: AtlasRevealStep[] = entities.map((entity, index) => ({
+      id: entity.id,
+      districtIds: entity.districtIds,
+      seats: entity.seats,
+      seatsCount: entity.seatsCount,
+      atMs: times[index],
+    }));
+    const fallbackTotal = steps.reduce((sum, step) => sum + step.seatsCount, 0);
+    return {
+      steps,
+      totalMs: times[times.length - 1] ?? 0,
+      totalSeats: model.totalSeats || fallbackTotal,
+      districtOrder: steps.flatMap(step => step.districtIds),
+    };
+  }
+
   let entities: RevealEntity[];
   if (model.isFptp) {
     entities = model.districts.map(fpEntity).filter((entity): entity is RevealEntity => !!entity);

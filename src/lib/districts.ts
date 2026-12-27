@@ -26,7 +26,7 @@ export const ELECTION_MODE_DESCRIPTIONS: Record<ElectionMode, string> = {
   'district-pr': 'Multi-member areas elect MPs in proportion to the vote there. Seats are shared using highest averages (Sainte-Laguë by default, or D’Hondt where configured), with any configured vote thresholds applied before seats are allocated. A majority of seats forms a government.',
   'district-block': 'Districts elect one or more MPs as a block. The highest-polling party in each district takes every seat there, whether the district is single-member or multi-member. A majority of seats forms a government.',
   'parallel-mixed': 'Voters elect single-member districts by first past the post (and any multi-member SNTV districts by single non-transferable vote) alongside multi-member areas by party-list proportional representation on separate tiers. Seats from the tiers are added together with no compensation; a majority of seats forms a government.',
-  'mixed-member-pr': 'Voters elect single-member constituency MPs and a party-list vote decides the chamber’s proportional makeup. Constituency winners are seated only within their party’s proportional entitlement; there are no overhang or balance seats.',
+  'mixed-member-pr': 'Voters elect single-member constituency MPs and a party-list vote decides the chamber’s proportional makeup. By default constituency winners are seated only within their party’s proportional entitlement (no overhang seats); configured systems such as New Zealand’s seat every winner and add overhang seats.',
   'semi-linked-mixed': 'Voters elect single-member constituencies by first past the post and a separate nationwide party-list tier allocates PR seats using a linkage percentage applied to each party’s seat deficit. Constituency winners keep their seats, and the PR allocation is adjusted or topped up to the fixed PR seat total; a majority of seats forms a government.',
   'compensatory-pr': 'Voters elect regional list seats in multi-member regions and national list seats compensate across the whole chamber. Regional seats use a Droop quota and largest remainder; overall party entitlements pool both ballots so the chamber is proportional, with national list seats filling each party’s entitlement minus its regional seats.',
 };
@@ -195,6 +195,12 @@ export function isMixedMemberMode(mode: ElectionMode | undefined): boolean {
   return mode === 'mixed-member-pr';
 }
 
+/** Display labels for the two ballots in a mixed-member country. */
+export function mixedMemberVoteLabels(country: string): { first: string; second: string } {
+  const labels = getCountryDistricts(country)?.mixedMember?.voteLabels;
+  return labels ?? { first: 'first vote', second: 'second vote' };
+}
+
 export function isSemiLinkedMode(mode: ElectionMode | undefined): boolean {
   return mode === 'semi-linked-mixed';
 }
@@ -238,6 +244,10 @@ export function modeSummary(country: string, mode: ElectionMode): string {
   }
   if (mode === 'mixed-member-pr') {
     const seats = config?.mixedMember?.totalSeats ?? 0;
+    if (config?.mixedMember?.regionalLists === false) {
+      const overhang = config.mixedMember.overhang === 'expand' ? ' (+ overhang)' : '';
+      return `${seats} seats${overhang} · ${config?.districts.length ?? 0} single-member districts + national list`;
+    }
     const listCount = config?.groups.length ?? 0;
     return `${seats} seats · ${config?.districts.length ?? 0} single-member districts + ${listCount} list ${listCount === 1 ? 'region' : 'regions'}`;
   }
