@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Added Singapore as a standalone presidential election country: a directly elected President serves a six-year term and wins in a single nationwide plurality round (most votes wins, no runoff), using the shared person-first presidential campaign, Declaration Night reveal, results highlights, withdrawals, continuation and save normalisation. Copy states the President is a non-executive head of state with custodial veto powers while the Prime Minister leads the Government, and documents that the Constitution Art 19B reserved-community mechanism, Presidential Elections Committee eligibility certification and uncontested walkovers are not modelled.',
+      'Extended the official GE2025 Singapore SMC/GRC map with `presidentialUnit: "district"` and constituency/constituencies labels: the 33 divisions are reused as analytical local projection and 33-step reveal units over the existing EBRC elector weights and curated bloc profiles, anchored to the national popular vote and explicitly not an electoral college. Updated the builder, map documentation, presidential/district docs and README.',
+      'Extended the Singapore verifier (wired into `npm run verify`) to cover the plurality rule and copy, 33 projection units and weighted national anchoring, sub-50% winner, 33-step reveal, highlights, single-round withdrawals, continuation and presidential save round-trips; updated shared presidential and electoral-logic verifier expectations for 15 presidential countries.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
