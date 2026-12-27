@@ -45,6 +45,21 @@ BELGIUM_NAMES = {
 }
 BELGIUM_SEATS = {"Brussels": 16, "Antwerp": 24, "East Flanders": 20, "West Flanders": 16, "Flemish Brabant": 15,
                  "Limburg": 12, "Hainaut": 18, "Liège": 14, "Namur": 7, "Luxembourg": 4, "Walloon Brabant": 4}
+BELGIUM_MODES = ["district-pr", "national-pr"]
+BELGIUM_MODE_INFO = {
+    "district-pr": {
+        "label": "Belgian Chamber proportional (district PR)",
+        "description": (
+            "Belgium’s 150-seat Chamber of Representatives is modelled across 11 multi-member districts "
+            "(the 10 provinces and Brussels-Capital). Votes are projected locally and seats are allocated "
+            "within each district by Sainte-Laguë highest averages; 76 seats form a majority. This is a "
+            "documented game approximation: the real Belgian system uses D’Hondt with a 5% district "
+            "threshold, and the map uses administrative province boundaries rather than official electoral "
+            "districts."
+        ),
+        "summary": "150 seats · 11 districts · Sainte-Laguë · 76 for a majority",
+    },
+}
 
 ISRAEL_BLOCS = {
     "Jerusalem": (12, {"haredi_loyalists": .28, "nationalist_security_hawks": .25, "secular_liberal_center": .19, "arab_israeli_civic_bloc": .20, "russian_national_secularists": .08}),
@@ -331,6 +346,9 @@ def build_country(key, geojson, region_geojson=None):
     for d in districts:
         d.pop("rawName", None)
     config = {"mapKind": "admin", "districts": districts, "groups": groups}
+    if key == "BELGIUM":
+        config["modes"] = BELGIUM_MODES
+        config["modeInfo"] = BELGIUM_MODE_INFO
     if key == "ISRAEL":
         config["modes"] = ["district-pr", "national-pr"]
         config["modeInfo"] = ISRAEL_MODE_INFO

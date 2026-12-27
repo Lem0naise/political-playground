@@ -71,7 +71,7 @@
     {"id": "jaipur", "city": "Jaipur", "region": "the Hindi Heartland", "tags": ["housing"]},
     {"id": "pune", "city": "Pune", "region": "the Deccan Plateau", "tags": ["industry", "housing"], "blocs": ["urban_aspirational"]},
     {"id": "kolkata", "city": "Kolkata", "region": "the Indo-Gangetic Plain", "tags": ["port", "industry"]},
-    {"id": "kochi", "city": "Kochi", "tags": ["port", "housing"]}
+    {"id": "kochi", "city": "Kochi", "region": "Western Ghats", "tags": ["port", "housing"]}
   ],
   "RUSSIA": [
     {"id": "murmansk", "city": "Murmansk", "region": "the Arctic Circle", "tags": ["port", "industry"]},
@@ -92,7 +92,7 @@
     {"id": "santos", "city": "Santos", "region": "Southeast Heartland", "tags": ["port"], "blocs": ["urban_southeast_moderates"]}
   ],
   "ITALY": [
-    {"id": "genoa", "city": "Genoa", "tags": ["port", "industry"]},
+    {"id": "genoa", "city": "Genoa", "region": "Liguria", "tags": ["port", "industry"]},
     {"id": "taranto", "city": "Taranto", "region": "Apulia", "tags": ["port", "industry"]},
     {"id": "palermo", "city": "Palermo", "region": "Sicily", "tags": ["port", "housing"]},
     {"id": "bologna", "city": "Bologna", "region": "Emilia-Romagna", "tags": ["housing", "industry"], "blocs": ["urban_progressivists"]}
@@ -118,7 +118,7 @@
     {"id": "merida", "city": "Mérida", "region": "the Yucatan Peninsula", "tags": ["housing"]},
     {"id": "tijuana", "city": "Tijuana", "region": "Baja California", "tags": ["border", "industry"], "blocs": ["informal_working_poor"]},
     {"id": "ciudad-juarez", "city": "Ciudad Juárez", "region": "the borderlands", "tags": ["border", "industry"]},
-    {"id": "veracruz", "city": "Veracruz", "tags": ["port", "industry"]}
+    {"id": "veracruz", "city": "Veracruz", "region": "the Gulf Coast", "tags": ["port", "industry"]}
   ],
   "BELGIUM": [
     {"id": "brussels", "city": "Brussels", "region": "the Brussels-Capital Region", "tags": ["housing"], "blocs": ["urban_eco_progressives"]},

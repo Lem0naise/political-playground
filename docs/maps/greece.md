@@ -4,6 +4,8 @@ The bundled Greece map and the `Hellenic Parliament proportional (Law 4654/2020)
 
 Law 5285/2026 (FEK A 33/05.03.2026) created a 3-seat overseas constituency and reduced the State list from 15 to 12 seats, but those provisions also lacked 200 votes and apply only from the **second following** election — they do **not** apply to the 2027 election. December 2026 government discussion of a 5% threshold and/or a fixed 50-seat bonus was not enacted; no bill had been tabled as of 26 December 2026.
 
+**Current officeholders and roster leaders (checked 27 December 2026):** Greece’s head of state is President **Konstantinos Tasoulas** (sworn in 13 March 2025), not Katerina Sakellaropoulou. The default `GREECE` roster now lists Kyriakos Mitsotakis (New Democracy), **Rena Dourou** (SYRIZA), Nikos Androulakis (Movement for Change), Dimitris Koutsoumpas (Communist Party, spelling corrected) and Kyriakos Velopoulos (Solution). SYRIZA has had collective leadership and no elected party president since Sokratis Famellos resigned on 9 July 2026; the roster uses Dourou, its parliamentary group president since 18 July 2026, as its single leader. Map, blocs and ideologies are unchanged. See [the country data hygiene audit](../data-hygiene.md) for sources.
+
 ## The real system in brief
 
 | Element | Law in force |

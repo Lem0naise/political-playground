@@ -86,4 +86,5 @@ Checked 26 December 2026:
 - Trentino-Alto Adige's 4 FPTP + 3 PR collapsed into a single 7-seat regional Hare pool.
 - National seat totals only; no preference votes or geographic *listone* allocation of bonus seats.
 - Curated regional bloc profiles; real population weights; fixed overseas weights from 2022.
+- Curated place data (`src/data/places.json`) now gives **Genoa** its missing region, `Liguria`; `Liguria` was added to Italy’s region bank in `event_variables.json` so the place links to an accurate region name (see [the country data hygiene audit](../data-hygiene.md)).
 - Law 180/2026 is in force but subject to pending constitutional challenges; re-verify before the 2027 election.

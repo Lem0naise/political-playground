@@ -85,6 +85,10 @@ for (const [country, bank] of Object.entries(eventVariables?.countrySpecific ?? 
       errors.push(`places.json: unknown or duplicate place in ${country} / ${place?.id}`);
       continue;
     }
+    if (typeof place.region !== 'string' || !place.region.trim() || !bank.region?.includes(place.region)) {
+      errors.push(`places.json: ${country} / ${place.id} needs a region from its event-variable bank`);
+      continue;
+    }
     ids.add(place.id);
     cities.add(place.city);
     if (!Array.isArray(place.tags) || !place.tags.length || place.tags.some(tag => !placeTags.has(tag))) {
@@ -255,43 +259,43 @@ if (districts?.countries) {
         }
       }
     }
-    if (config.modes !== undefined) {
-      if (!Array.isArray(config.modes) || config.modes.length === 0) {
-        errors.push(`districts.json: ${countryName} modes must be a non-empty array`);
-      } else {
-        const seenModes = new Set();
-        for (const mode of config.modes) {
-          if (typeof mode !== 'string' || !ELECTION_MODES.includes(mode)) {
-            errors.push(`districts.json: ${countryName} has unknown election mode ${JSON.stringify(mode)}`);
-          }
-          if (seenModes.has(mode)) errors.push(`districts.json: ${countryName} lists duplicate election mode ${mode}`);
-          seenModes.add(mode);
+    if (config.modes === undefined) {
+      errors.push(`districts.json: ${countryName} must declare explicit modes`);
+    } else if (!Array.isArray(config.modes) || config.modes.length === 0) {
+      errors.push(`districts.json: ${countryName} modes must be a non-empty array`);
+    } else {
+      const seenModes = new Set();
+      for (const mode of config.modes) {
+        if (typeof mode !== 'string' || !ELECTION_MODES.includes(mode)) {
+          errors.push(`districts.json: ${countryName} has unknown election mode ${JSON.stringify(mode)}`);
         }
-        if (!seenModes.has('national-pr')) {
-          errors.push(`districts.json: ${countryName} modes must include national-pr`);
-        }
-        if (seenModes.has('district-fptp') && !(Array.isArray(config.districts) && config.districts.length)) {
-          errors.push(`districts.json: ${countryName} offers district-fptp with no districts`);
-        }
-        if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
-          errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
-        }
-        if (seenModes.has('district-block') && !(Array.isArray(config.districts) && config.districts.length)) {
-          errors.push(`districts.json: ${countryName} offers district-block with no districts`);
-        }
-        if (seenModes.has('parallel-mixed')
-          && (!(Array.isArray(config.districts) && config.districts.length) || !(Array.isArray(config.groups) && config.groups.length))) {
-          errors.push(`districts.json: ${countryName} offers parallel-mixed without districts and seat groups`);
-        }
-        if (seenModes.has('mixed-member-pr') && !config.mixedMember) {
-          errors.push(`districts.json: ${countryName} offers mixed-member-pr without mixedMember rules`);
-        }
-        if (seenModes.has('semi-linked-mixed') && !config.semiLinked) {
-          errors.push(`districts.json: ${countryName} offers semi-linked-mixed without semiLinked rules`);
-        }
-        if (seenModes.has('compensatory-pr') && !config.compensatoryPr) {
-          errors.push(`districts.json: ${countryName} offers compensatory-pr without compensatoryPr rules`);
-        }
+        if (seenModes.has(mode)) errors.push(`districts.json: ${countryName} lists duplicate election mode ${mode}`);
+        seenModes.add(mode);
+      }
+      if (!seenModes.has('national-pr')) {
+        errors.push(`districts.json: ${countryName} modes must include national-pr`);
+      }
+      if (seenModes.has('district-fptp') && !(Array.isArray(config.districts) && config.districts.length)) {
+        errors.push(`districts.json: ${countryName} offers district-fptp with no districts`);
+      }
+      if (seenModes.has('district-pr') && !(Array.isArray(config.groups) && config.groups.length)) {
+        errors.push(`districts.json: ${countryName} offers district-pr with no seat groups`);
+      }
+      if (seenModes.has('district-block') && !(Array.isArray(config.districts) && config.districts.length)) {
+        errors.push(`districts.json: ${countryName} offers district-block with no districts`);
+      }
+      if (seenModes.has('parallel-mixed')
+        && (!(Array.isArray(config.districts) && config.districts.length) || !(Array.isArray(config.groups) && config.groups.length))) {
+        errors.push(`districts.json: ${countryName} offers parallel-mixed without districts and seat groups`);
+      }
+      if (seenModes.has('mixed-member-pr') && !config.mixedMember) {
+        errors.push(`districts.json: ${countryName} offers mixed-member-pr without mixedMember rules`);
+      }
+      if (seenModes.has('semi-linked-mixed') && !config.semiLinked) {
+        errors.push(`districts.json: ${countryName} offers semi-linked-mixed without semiLinked rules`);
+      }
+      if (seenModes.has('compensatory-pr') && !config.compensatoryPr) {
+        errors.push(`districts.json: ${countryName} offers compensatory-pr without compensatoryPr rules`);
       }
     }
     if (config.modeInfo !== undefined) {
@@ -300,6 +304,9 @@ if (districts?.countries) {
       } else {
         for (const [mode, info] of Object.entries(config.modeInfo)) {
           if (!ELECTION_MODES.includes(mode)) errors.push(`districts.json: ${countryName} modeInfo has unknown mode ${mode}`);
+          if (Array.isArray(config.modes) && config.modes.length && !config.modes.includes(mode)) {
+            errors.push(`districts.json: ${countryName} modeInfo.${mode} is not listed in modes`);
+          }
           if (!info || typeof info !== 'object' || Array.isArray(info)) {
             errors.push(`districts.json: ${countryName} modeInfo.${mode} must be an object`);
             continue;

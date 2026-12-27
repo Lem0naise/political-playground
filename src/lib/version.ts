@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Refreshed stale country data checked on 27 December 2026: Poland’s head of state is Karol Nawrocki and its Law and Justice leader is Jarosław Kaczyński; Greece’s head of state is Konstantinos Tasoulas and SYRIZA is represented by parliamentary group leader Rena Dourou (collective leadership; party presidency vacant); Canada now lists Mark Carney (Liberal), Avi Lewis (NDP) and Mike Morrice (Green); the UK lists Kemi Badenoch (Conservatives), Andy Burnham (Labour), Zack Polanski (Green), Jon Burrows (UUP) and Claire Hanna (SDLP), with the Northern Ireland roster updated too; Japan lists Sanae Takaichi (LDP), Shunichi Mizuoka (CDP), Hirofumi Yoshimura (Ishin) and Mitsunari Okamoto (Komeito); Germany lists Lars Klingbeil (SPD), Franziska Brantner (Greens), Wolfgang Kubicki (FDP) and Fabio De Masi (BSW). Ideologies, party IDs and roster structures are unchanged.',
+      'Belgium now declares explicit `modes: ["district-pr", "national-pr"]` and district-PR `modeInfo` instead of falling back to the generic three modes, so First Past the Post is no longer offered for its 11-province map; the Builder, docs and a new deterministic `verify-belgium-districts.mjs` verifier are updated.',
+      'Added missing curated `region` metadata for Kochi (Western Ghats), Genoa (Liguria, added to Italy’s region bank) and Veracruz (the Gulf Coast, added to Mexico’s region bank); `validate-data.mjs` now requires every place to have a region and every bundled map to declare explicit modes, tests verify `modeInfo` keys against offered modes, and a new `verify-data-hygiene.mjs` check is wired into `npm run verify`.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [
