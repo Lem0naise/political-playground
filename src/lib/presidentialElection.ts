@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -41,6 +41,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   COLOMBIA: 'two-round',
   EGYPT: 'two-round',
   AUSTRIA: 'two-round',
+  UKRAINE: 'two-round',
 };
 
 /**
@@ -398,6 +399,7 @@ export function presidentialCampaignSummary(country: string): string {
   }
   if (country === 'EGYPT') return 'Two-round national vote · 27 governorates';
   if (country === 'AUSTRIA') return 'Two-round national vote · 6-year term';
+  if (country === 'UKRAINE') return 'Two-round national vote · 27 regions';
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) return `Two-round national vote · ${spread.shortText}`;
   const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -434,6 +436,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   }
   if (country === 'FINLAND') {
     return 'Each party’s leader stands in a two-round direct national vote; a candidate who wins more than 50% of valid (approved) votes in round one becomes president, otherwise the top two meet two weeks later.';
+  }
+  if (country === 'UKRAINE') {
+    return 'Each party’s leader stands in a direct two-round vote for a five-year term. A candidate who wins more than 50% of votes cast becomes President; otherwise the top two advance to a repeat vote on the third Sunday after election day. The game models the election as if held: national elections are currently suspended under martial law.';
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands in a two-round national vote. A candidate wins in round one only with more than 50% of validly expressed votes (blank ballots excluded); otherwise the top two advance to a runoff.';
@@ -480,6 +485,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'FINLAND') {
     return 'All voters across Finland choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of valid (approved) votes in round one becomes president; otherwise the top two advance to a second round two weeks later. Presidential elections are held every six years on the fourth Sunday of January. The president is the head of state and directs foreign policy together with the government, while the prime minister leads the government. The 13 vaalipiirit on the map show how the vote is counted and projected regionally; they do not elect the president. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'UKRAINE') {
+    return 'All voters across Ukraine choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of votes cast in round one becomes President for a five-year term; otherwise the top two advance to a repeat vote on the third Sunday after election day, won by the candidate with more votes. In law the first-round threshold is measured against voters who took part, including invalid ballots; the game has no separate invalid-ballot row, so its percentages are shares of votes cast for candidates. The 27 regions on the map (24 oblasts, the Autonomous Republic of Crimea, and the cities of Kyiv and Sevastopol) show local projections only and do not elect the President; they keep Ukraine’s internationally recognised territory, including Crimea and Sevastopol, and do not model occupation or war administration. Each party’s leader stands as its presidential candidate; Ukraine has no vice-president and no running mate is modelled, and nomination rules, eligibility requirements, the two-consecutive-term limit and blank or invalid ballots are not modelled. The game models the two-round election as if it were held: martial law has been in force since 24 February 2022 and national elections are suspended while it remains in force, so the regular 2024 presidential election did not take place. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'PORTUGAL') {
     return 'All voters across Portugal, including voters abroad, choose one candidate in a single nationwide constituency. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round on the 21st day after the first ballot. The President serves a five-year term. The 22 constituencies on the map (18 mainland districts, Azores, Madeira, Europe and Rest of World) show local projections only and do not elect the President. Parliamentary seats are not used in this campaign.';
@@ -530,6 +538,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'FINLAND') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide direct two-round vote. A candidate who wins more than 50% of valid votes in round one becomes president; otherwise the top two advance to a second round two weeks later. In Finnish law candidates are nominated by a parliamentary party or a constituency association of at least 20,000 eligible voters.';
+  }
+  if (country === 'UKRAINE') {
+    return 'Each party’s leader stands as its presidential candidate in a direct nationwide two-round vote. A candidate who wins more than 50% of votes cast in round one becomes President for a five-year term; otherwise the top two contest a repeat vote on the third Sunday after election day. Eligibility rules (Ukrainian citizenship, age 35, ten years’ residence and command of Ukrainian), nomination requirements, the two-consecutive-term limit, a running mate (Ukraine has no vice-president) and blank or invalid ballots are not modelled. The game models the election as if held; national elections are currently suspended under martial law, so the regular 2024 presidential election did not take place.';
   }
   if (country === 'PORTUGAL') {
     return 'Each party’s leader stands as its presidential candidate in a nationwide two-round vote. A candidate who wins more than 50% of validly expressed votes in round one — blank ballots excluded — becomes President; otherwise the top two advance to a second round.';
