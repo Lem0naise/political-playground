@@ -567,7 +567,8 @@ if (districts?.countries) {
       } else {
         const allowedKeys = new Set([
           'totalSeats', 'levelingSeats', 'thresholdPercent', 'firstDivisor', 'districtThresholdPercent',
-          'overhang', 'placement', 'onePerDistrict', 'tierLabels',
+          'overhang', 'placement', 'onePerDistrict', 'tierLabels', 'nationalAllocation',
+          'constituencyWinQualifies', 'regions',
         ]);
         for (const key of Object.keys(leveling)) {
           if (!allowedKeys.has(key)) errors.push(`districts.json: ${countryName} leveling has unknown key ${key}`);
@@ -595,8 +596,8 @@ if (districts?.countries) {
         if (!['return-surplus', 'exclude-overhang'].includes(leveling.overhang)) {
           errors.push(`districts.json: ${countryName} leveling.overhang must be return-surplus or exclude-overhang`);
         }
-        if (!['comparison-number', 'weighted-quotient'].includes(leveling.placement)) {
-          errors.push(`districts.json: ${countryName} leveling.placement must be comparison-number or weighted-quotient`);
+        if (!['comparison-number', 'weighted-quotient', 'danish-regions'].includes(leveling.placement)) {
+          errors.push(`districts.json: ${countryName} leveling.placement must be comparison-number, weighted-quotient or danish-regions`);
         }
         if (leveling.onePerDistrict !== undefined && typeof leveling.onePerDistrict !== 'boolean') {
           errors.push(`districts.json: ${countryName} leveling.onePerDistrict must be a boolean`);
@@ -606,6 +607,65 @@ if (districts?.countries) {
         }
         if (leveling.onePerDistrict === true && leveling.placement !== 'weighted-quotient') {
           errors.push(`districts.json: ${countryName} leveling onePerDistrict requires weighted-quotient placement`);
+        }
+        if (leveling.nationalAllocation !== undefined
+          && !['sainte-lague', 'hare-largest-remainder'].includes(leveling.nationalAllocation)) {
+          errors.push(`districts.json: ${countryName} leveling.nationalAllocation must be sainte-lague or hare-largest-remainder`);
+        }
+        if (leveling.constituencyWinQualifies !== undefined
+          && typeof leveling.constituencyWinQualifies !== 'boolean') {
+          errors.push(`districts.json: ${countryName} leveling.constituencyWinQualifies must be a boolean`);
+        }
+        if (leveling.placement === 'danish-regions') {
+          if (!Array.isArray(leveling.regions) || leveling.regions.length === 0) {
+            errors.push(`districts.json: ${countryName} leveling danish-regions placement requires a regions array`);
+          } else {
+            const regionIds = new Set();
+            const coveredDistricts = new Set();
+            const knownDistricts = new Set((Array.isArray(config.districts) ? config.districts : [])
+              .map(district => district?.id).filter(id => typeof id === 'string'));
+            let regionLevelingTotal = 0;
+            for (const region of leveling.regions) {
+              if (!region || typeof region !== 'object' || Array.isArray(region)) {
+                errors.push(`districts.json: ${countryName} leveling region must be an object`);
+                continue;
+              }
+              if (typeof region.id !== 'string' || !region.id.trim() || regionIds.has(region.id)) {
+                errors.push(`districts.json: ${countryName} leveling region has invalid or duplicate id`);
+              } else {
+                regionIds.add(region.id);
+              }
+              if (region.name !== undefined && (typeof region.name !== 'string' || !region.name.trim())) {
+                errors.push(`districts.json: ${countryName} leveling region ${region.id} has invalid name`);
+              }
+              if (!Number.isInteger(region.levelingSeats) || region.levelingSeats <= 0) {
+                errors.push(`districts.json: ${countryName} leveling region ${region.id} levelingSeats must be a positive integer`);
+              } else {
+                regionLevelingTotal += region.levelingSeats;
+              }
+              if (!Array.isArray(region.districtIds) || region.districtIds.length === 0) {
+                errors.push(`districts.json: ${countryName} leveling region ${region.id} has no districtIds`);
+              } else {
+                for (const districtId of region.districtIds) {
+                  if (!knownDistricts.has(districtId)) {
+                    errors.push(`districts.json: ${countryName} leveling region ${region.id} references unknown district ${districtId}`);
+                  } else if (coveredDistricts.has(districtId)) {
+                    errors.push(`districts.json: ${countryName} leveling region ${region.id} repeats district ${districtId}`);
+                  } else {
+                    coveredDistricts.add(districtId);
+                  }
+                }
+              }
+            }
+            if (knownDistricts.size > 0 && coveredDistricts.size !== knownDistricts.size) {
+              errors.push(`districts.json: ${countryName} leveling regions must cover every district exactly once`);
+            }
+            if (Number.isInteger(leveling.levelingSeats) && regionLevelingTotal !== leveling.levelingSeats) {
+              errors.push(`districts.json: ${countryName} leveling region seats must sum to leveling.levelingSeats (${leveling.levelingSeats})`);
+            }
+          }
+        } else if (leveling.regions !== undefined) {
+          errors.push(`districts.json: ${countryName} leveling.regions requires danish-regions placement`);
         }
         if (leveling.tierLabels !== undefined) {
           if (!leveling.tierLabels || typeof leveling.tierLabels !== 'object' || Array.isArray(leveling.tierLabels)) {

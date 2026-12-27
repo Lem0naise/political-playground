@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '7.4.0',
+    date: '2026-12-27',
+    changes: [
+      'Reworked Denmark as a complete district country: the Folketing mode now models 175 seats elected in Denmark — 135 constituency seats across 10 storkredse plus 40 leveling seats — with current 24 March 2026 election data, 2025 apportionment, 2026 registered-voter weights and a 10-storkreds map built from dissolved geoBoundaries DNK ADM2 municipalities (Greenland and the Faroe Islands’ 2 + 2 seats excluded and documented).',
+      'Extended the leveling engine for Denmark’s rules without changing Sweden or Norway: D’Hondt constituency seats per storkreds, a 2% national threshold with constituency-win qualification, Hare quota / largest remainder national allocation, overhang recalculation, and two-tier Danish leveling placement across the three landsdele (12/14/14, Sainte-Laguë 1-3-5) and then storkredse (divisors 1-4-7). The deterministic verifier reproduces the official 2026 result exactly (175 seats, every storkreds–party constituency and leveling seat).',
+      'Expanded Denmark’s roster from 3 to all 12 parties elected in 2026 with their 27 December 2026 leaders, curated platforms and distinct colours; expanded places from 4 to 7 (fixing the Rønne id), expanded the Danish leader-name pool, updated Denmark’s five bloc weights to the mapped 2026 party-vote mix, and refreshed local storkreds bloc profiles, docs, README/AGENTS coverage and the new `verify-denmark-districts.mjs` verifier wired into `npm run verify`.',
+    ],
+  },
+  {
     version: '7.3.0',
     date: '2026-12-26',
     changes: [

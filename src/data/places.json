@@ -167,10 +167,13 @@
     {"id": "turku", "city": "Turku", "region": "the Archipelago Sea", "tags": ["port", "housing"]}
   ],
   "DENMARK": [
-    {"id": "aarhus", "city": "Aarhus", "region": "Jutland", "tags": ["port", "housing"]},
-    {"id": "copenhagen", "city": "Copenhagen", "region": "Zealand", "tags": ["port", "housing"]},
+    {"id": "aarhus", "city": "Aarhus", "region": "Jutland", "tags": ["port", "housing"], "blocs": ["green_progressives", "market_liberals"]},
+    {"id": "copenhagen", "city": "Copenhagen", "region": "Zealand", "tags": ["port", "housing"], "blocs": ["green_progressives"]},
     {"id": "odense", "city": "Odense", "region": "Funen", "tags": ["industry", "housing"], "blocs": ["provincial_pragmatists"]},
-    {"id": "rnne", "city": "Rønne", "region": "Bornholm", "tags": ["port"]}
+    {"id": "aalborg", "city": "Aalborg", "region": "Jutland", "tags": ["port", "industry"], "blocs": ["welfare_nationalists"]},
+    {"id": "esbjerg", "city": "Esbjerg", "region": "Jutland", "tags": ["port", "industry"], "blocs": ["market_liberals", "provincial_pragmatists"]},
+    {"id": "roskilde", "city": "Roskilde", "region": "Zealand", "tags": ["housing"], "blocs": ["green_progressives", "provincial_pragmatists"]},
+    {"id": "ronne", "city": "Rønne", "region": "Bornholm", "tags": ["port"], "blocs": ["welfare_nationalists", "provincial_pragmatists"]}
   ],
   "GREECE": [
     {"id": "athens", "city": "Athens", "region": "Attica", "tags": ["housing"]},

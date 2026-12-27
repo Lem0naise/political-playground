@@ -255,6 +255,7 @@ const COUNTRY_DISPLAY_NAMES: Record<string, string> = {
   GREECE: 'Greece',
   SWEDEN: 'Sweden',
   NORWAY: 'Norway',
+  DENMARK: 'Denmark',
   INDIA: 'India',
   CANADA: 'Canada',
   INDONESIA: 'Indonesia',
@@ -327,6 +328,9 @@ const ATLAS_UNIT_LABELS: Record<string, Partial<Record<AtlasDetailLevel, AtlasUn
   },
   NORWAY: {
     district: { one: 'valgdistrikt', many: 'valgdistrikter', label: 'Valgdistrikter' },
+  },
+  DENMARK: {
+    district: { one: 'storkreds', many: 'storkredse', label: 'Storkredse' },
   },
   INDIA: {
     district: { one: 'constituency', many: 'constituencies', label: 'Constituencies' },
@@ -1107,7 +1111,22 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     : null;
   const levelingRules = isLeveling ? config.leveling : undefined;
   const levelingSummary = levelingRules
-    ? `${levelingRules.totalSeats} seats: ${config.groups.reduce((sum, group) => sum + group.seats, 0)} ${(levelingRules.tierLabels?.first ?? 'district').toLowerCase()} seats + ${levelingRules.levelingSeats} ${(levelingRules.tierLabels?.second ?? 'leveling').toLowerCase()} seats; ${formatThreshold(levelingRules.thresholdPercent)} national threshold${levelingRules.districtThresholdPercent !== undefined ? ` (or ${formatThreshold(levelingRules.districtThresholdPercent)} in a ${unitWords.district.one} for fixed seats only)` : ''}; modified Sainte-Laguë (first divisor ${levelingRules.firstDivisor}).`
+    ? (() => {
+      const fixedSeats = config.groups.reduce((sum, group) => sum + group.seats, 0);
+      const firstLabel = (levelingRules.tierLabels?.first ?? 'district').toLowerCase();
+      const secondLabel = (levelingRules.tierLabels?.second ?? 'leveling').toLowerCase();
+      const thresholdNote = `${formatThreshold(levelingRules.thresholdPercent)} national threshold${levelingRules.districtThresholdPercent !== undefined ? ` (or ${formatThreshold(levelingRules.districtThresholdPercent)} in a ${unitWords.district.one} for fixed seats only)` : ''}${levelingRules.constituencyWinQualifies ? ' (constituency winners also qualify)' : ''}`;
+      if (levelingRules.nationalAllocation === 'hare-largest-remainder') {
+        const fixedMethod = config.groups.every(group => group.allocation === 'd-hondt')
+          ? 'D’Hondt'
+          : `modified Sainte-Laguë (first divisor ${levelingRules.firstDivisor})`;
+        const placementNote = levelingRules.placement === 'danish-regions'
+          ? '; leveling seats placed across regions by Sainte-Laguë (1-3-5) and districts by Danish divisors (1-4-7)'
+          : '';
+        return `${levelingRules.totalSeats} seats: ${fixedSeats} ${firstLabel} seats + ${levelingRules.levelingSeats} ${secondLabel} seats; ${thresholdNote}; Hare quota / largest remainder national allocation (${fixedSeats} ${firstLabel} seats by ${fixedMethod})${placementNote}.`;
+      }
+      return `${levelingRules.totalSeats} seats: ${fixedSeats} ${firstLabel} seats + ${levelingRules.levelingSeats} ${secondLabel} seats; ${thresholdNote}; modified Sainte-Laguë (first divisor ${levelingRules.firstDivisor}).`;
+    })()
     : null;
   const thresholdSummary = thresholds
     ? `National threshold: ${formatThreshold(thresholds.party)} for parties${thresholds.coalition !== undefined

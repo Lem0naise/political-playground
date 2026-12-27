@@ -715,6 +715,66 @@ function allocateHighestAveragesByKey(
   return allocation;
 }
 
+/**
+ * Hare quota with largest remainders over arbitrary string keys (for example
+ * Denmark's national 175-seat entitlement). Ties break by remainder, then
+ * votes, then the supplied key rank.
+ */
+function allocateLargestRemainderByKey(
+  votes: Record<string, number>,
+  keys: string[],
+  seats: number,
+  keyRank: (key: string) => number,
+): Record<string, number> {
+  const allocation: Record<string, number> = Object.fromEntries(keys.map(key => [key, 0]));
+  const eligible = keys.filter(key => (votes[key] ?? 0) > 0);
+  if (seats <= 0 || eligible.length === 0) return allocation;
+  const total = eligible.reduce((sum, key) => sum + (votes[key] ?? 0), 0);
+  if (total <= 0) return allocation;
+  const quota = total / seats;
+  const remainders: Array<{ key: string; remainder: number; votes: number }> = [];
+  let assigned = 0;
+  for (const key of eligible) {
+    const value = votes[key] ?? 0;
+    const exact = value / quota;
+    const base = Math.min(seats, Math.floor(exact + 1e-9));
+    allocation[key] = base;
+    assigned += base;
+    remainders.push({ key, remainder: exact - base, votes: value });
+  }
+  let remaining = seats - assigned;
+  remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes
+    || keyRank(a.key) - keyRank(b.key));
+  let index = 0;
+  while (remaining > 0 && remainders.length > 0) {
+    const entry = remainders[index % remainders.length];
+    allocation[entry.key] = (allocation[entry.key] ?? 0) + 1;
+    remaining -= 1;
+    index += 1;
+  }
+  // Defensive completion for tiny electorates with fewer positive lists than seats.
+  while (remaining > 0) {
+    let best: string | undefined;
+    let bestQuotient = -1;
+    for (const key of eligible) {
+      const value = votes[key] ?? 0;
+      const won = allocation[key] ?? 0;
+      const quotient = value / (won + 1);
+      if (quotient > bestQuotient + 1e-12
+        || (Math.abs(quotient - bestQuotient) <= 1e-12 && (best === undefined
+          || value > (votes[best] ?? 0)
+          || (value === (votes[best] ?? 0) && keyRank(key) < keyRank(best))))) {
+        best = key;
+        bestQuotient = quotient;
+      }
+    }
+    if (best === undefined) break;
+    allocation[best] += 1;
+    remaining -= 1;
+  }
+  return positiveRecord(allocation);
+}
+
 /** Human-readable highest-averages / quota method label for results copy. */
 export function allocationMethodLabel(method: SeatAllocationMethod | undefined, firstDivisor?: number): string {
   if (method === 'hare-largest-remainder') return 'Hare quota · largest remainder';
@@ -1358,27 +1418,35 @@ function allocateDistrictPrGroups(
 }
 
 /**
- * Two-tier district-PR with national leveling seats (Sweden's Riksdag and
- * Norway's Storting):
+ * Two-tier district-PR with national leveling seats (Sweden's Riksdag,
+ * Norway's Storting and Denmark's Folketing):
  * 1. Fixed district seats (`groups[].seats`, one group per district) are
  *    allocated inside each district by modified Sainte-Laguë
- *    (`group.firstDivisor`, then 3, 5, 7…). Sweden additionally lets a party
- *    below the national threshold contest a district's fixed seats at
- *    `districtThresholdPercent` (12%).
- * 2. Parties' national entitlements are computed from national votes with the
- *    configured `leveling.firstDivisor` and national threshold, either:
+ *    (`group.firstDivisor`, then 3, 5, 7…) or D'Hondt when the group config
+ *    sets `allocation: 'd-hondt'` (Denmark: 1, 2, 3…). Sweden additionally
+ *    lets a party below the national threshold contest a district's fixed
+ *    seats at `districtThresholdPercent` (12%).
+ * 2. Parties' national entitlements are computed from national votes with
+ *    either modified Sainte-Laguë (`leveling.firstDivisor`) or
+ *    `nationalAllocation: 'hare-largest-remainder'` (Denmark's Hare quota on
+ *    qualifying parties' votes), and `constituencyWinQualifies` can add
+ *    district-seat winners to the qualifying set below the threshold:
  *    - `return-surplus` (Sweden): distribute `totalSeats - below-threshold
  *      fixed seats` among qualifying parties; a party over its entitlement
  *      returns its lowest-quotient fixed seats to under-represented parties in
  *      the same district (not in districts with fewer than 3 fixed seats); or
- *    - `exclude-overhang` (Norway): distribute `totalSeats - outside fixed
- *      seats` among qualifiers; overhanging parties keep their district seats
- *      and drop out, and the remaining seats are recalculated among the rest.
+ *    - `exclude-overhang` (Norway, Denmark): distribute `totalSeats - outside
+ *      fixed seats` among qualifiers; overhanging parties keep their district
+ *      seats and drop out, and the remaining seats are recalculated among the
+ *      rest.
  * 3. Adjustment/leveling seats (`totalSeats - fixedSeats`) are placed into
  *    districts by `placement`: `comparison-number` continues each party's odd
  *    comparison numbers into the districts (raw votes for a party with no
- *    district seat), while `weighted-quotient` gives each district one seat
- *    (Norway) using the weighted mandate quotient.
+ *    district seat); `weighted-quotient` gives each district one seat
+ *    (Norway) using the weighted mandate quotient; `danish-regions` places
+ *    each party's seats across fixed `regions` with Sainte-Laguë divisors
+ *    1, 3, 5… (skipping regional fixed seats) and then within each region's
+ *    districts with divisors 1, 4, 7… (skipping district fixed seats).
  * Zero-vote elections award no seats; if no list reaches the national
  * threshold, positive-vote lists fill the chamber defensively.
  */
@@ -1453,13 +1521,16 @@ export function allocateLevelingDistrictPrSeats(
     const history: Array<{ party: string; quotient: number }> = [];
     const firstDivisor = group.firstDivisor !== undefined && Number.isFinite(group.firstDivisor)
       && group.firstDivisor > 0 ? group.firstDivisor : rules.firstDivisor;
+    const allocationMethod = group.allocation === 'd-hondt' ? 'd-hondt' : 'sainte-lague';
     const contested = (eligibleByGroup.get(group.id) ?? []).filter(key => (votes[key] ?? 0) > 0);
     for (let seat = 0; seat < group.seats; seat++) {
       let best: string | undefined;
       let bestQuotient = -1;
       for (const key of contested) {
         const won = allocation[key] ?? 0;
-        const divisor = won === 0 ? firstDivisor : 2 * won + 1;
+        const divisor = allocationMethod === 'd-hondt'
+          ? won + 1
+          : won === 0 ? firstDivisor : 2 * won + 1;
         const quotient = (votes[key] ?? 0) / divisor;
         if (quotient > bestQuotient || (quotient === bestQuotient && best !== undefined
           && ((votes[key] ?? 0) > (votes[best] ?? 0)
@@ -1477,6 +1548,18 @@ export function allocateLevelingDistrictPrSeats(
     groupSeatHistory.set(group.id, history);
   }
 
+  if (rules.constituencyWinQualifies) {
+    for (const key of keys) {
+      if ((fixedSeatsByParty.get(key) ?? 0) > 0) nationalEligible.add(key);
+    }
+  }
+  const allocateNational = (eligible: Set<string>, pool: number): Record<string, number> => {
+    if (pool <= 0 || eligible.size === 0) return {};
+    const eligibleKeys = keys.filter(key => eligible.has(key));
+    return rules.nationalAllocation === 'hare-largest-remainder'
+      ? allocateLargestRemainderByKey(nationalVotes, eligibleKeys, pool, keyRank)
+      : allocateHighestAveragesByKey(nationalVotes, eligibleKeys, pool, 'sainte-lague', rules.firstDivisor);
+  };
   let nationalAllocation: Record<string, number> = {};
   if (nationalEligible.size > 0 && nationalTotal > 0 && rules.totalSeats > 0) {
     if (rules.overhang === 'exclude-overhang') {
@@ -1487,9 +1570,7 @@ export function allocateLevelingDistrictPrSeats(
           .reduce((sum, key) => sum + (fixedSeatsByParty.get(key) ?? 0), 0);
         const pool = Math.max(0, rules.totalSeats - outsideFixed);
         if (pool <= 0) break;
-        const allocation = allocateHighestAveragesByKey(
-          nationalVotes, keys.filter(key => remaining.has(key)), pool, 'sainte-lague', rules.firstDivisor,
-        );
+        const allocation = allocateNational(remaining, pool);
         const overhang = keys.filter(key => remaining.has(key)
           && (fixedSeatsByParty.get(key) ?? 0) > (allocation[key] ?? 0));
         if (overhang.length === 0) {
@@ -1505,9 +1586,7 @@ export function allocateLevelingDistrictPrSeats(
         .reduce((sum, key) => sum + (fixedSeatsByParty.get(key) ?? 0), 0);
       const pool = Math.max(0, rules.totalSeats - belowThresholdFixed);
       if (pool > 0) {
-        nationalAllocation = allocateHighestAveragesByKey(
-          nationalVotes, keys.filter(key => nationalEligible.has(key)), pool, 'sainte-lague', rules.firstDivisor,
-        );
+        nationalAllocation = allocateNational(nationalEligible, pool);
       }
       let guard = rules.totalSeats * 2 + keys.length * 2;
       while (guard-- > 0) {
@@ -1590,7 +1669,123 @@ export function allocateLevelingDistrictPrSeats(
     groupFinalSeats.set(group.id, { ...(groupFixedSeats.get(group.id) ?? zeroVotes()) });
     placedByGroup.set(group.id, zeroVotes());
   }
-  if (rules.placement === 'comparison-number') {
+  if (rules.placement === 'danish-regions' && rules.regions?.length) {
+    const regions = rules.regions;
+    const groupByDistrict = new Map<string, string>();
+    for (const group of groups) {
+      for (const districtId of group.districtIds) groupByDistrict.set(districtId, group.id);
+    }
+    const regionGroupIds = new Map<string, string[]>();
+    for (const region of regions) {
+      regionGroupIds.set(region.id, region.districtIds
+        .map(districtId => groupByDistrict.get(districtId))
+        .filter((groupId): groupId is string => groupId !== undefined));
+    }
+    const regionVotes = new Map<string, Record<string, number>>();
+    const regionFixed = new Map<string, Record<string, number>>();
+    const regionLeveling = new Map<string, Record<string, number>>();
+    for (const region of regions) {
+      const votes = zeroVotes();
+      const fixed = zeroVotes();
+      for (const groupId of regionGroupIds.get(region.id) ?? []) {
+        const groupVote = groupVotes.get(groupId) ?? zeroVotes();
+        const groupFixed = groupFixedSeats.get(groupId) ?? zeroVotes();
+        for (const key of keys) {
+          votes[key] += groupVote[key] ?? 0;
+          fixed[key] += groupFixed[key] ?? 0;
+        }
+      }
+      regionVotes.set(region.id, votes);
+      regionFixed.set(region.id, fixed);
+      regionLeveling.set(region.id, zeroVotes());
+    }
+    // §78: distribute each party's leveling seats across regions with
+    // Sainte-Laguë divisors 1, 3, 5… (fixed seats in the region count as
+    // skipped quotients) while respecting each region's fixed leveling total.
+    const partyRemaining: Record<string, number> = { ...adjustmentByParty };
+    const regionPlaced = new Map<string, number>(regions.map(region => [region.id, 0]));
+    const totalAdjustment = keys.reduce((sum, key) => sum + (adjustmentByParty[key] ?? 0), 0);
+    let placedLeveling = 0;
+    while (placedLeveling < totalAdjustment) {
+      let best: { region: string; key: string; quotient: number; votes: number; regionIndex: number } | undefined;
+      for (let regionIndex = 0; regionIndex < regions.length; regionIndex++) {
+        const region = regions[regionIndex];
+        if ((region.levelingSeats - (regionPlaced.get(region.id) ?? 0)) <= 0) continue;
+        const votes = regionVotes.get(region.id)!;
+        const fixed = regionFixed.get(region.id)!;
+        const placed = regionLeveling.get(region.id)!;
+        for (const key of keys) {
+          if ((partyRemaining[key] ?? 0) <= 0) continue;
+          const regionVotesForKey = votes[key] ?? 0;
+          if (regionVotesForKey <= 0) continue;
+          const current = (fixed[key] ?? 0) + (placed[key] ?? 0);
+          const quotient = regionVotesForKey / (1 + 2 * current);
+          if (!best || quotient > best.quotient + 1e-12
+            || (Math.abs(quotient - best.quotient) <= 1e-12 && (regionVotesForKey > best.votes
+              || (regionVotesForKey === best.votes && (keyRank(key) < keyRank(best.key)
+                || (keyRank(key) === keyRank(best.key) && regionIndex < best.regionIndex)))))) {
+            best = { region: region.id, key, quotient, votes: regionVotesForKey, regionIndex };
+          }
+        }
+      }
+      if (!best) {
+        // Defensive fallback for parties with no votes in regions that still have capacity.
+        let placed = false;
+        for (const region of regions) {
+          if ((region.levelingSeats - (regionPlaced.get(region.id) ?? 0)) <= 0) continue;
+          const key = keys.find(entry => (partyRemaining[entry] ?? 0) > 0);
+          if (!key) break;
+          regionLeveling.get(region.id)![key] += 1;
+          partyRemaining[key] -= 1;
+          regionPlaced.set(region.id, (regionPlaced.get(region.id) ?? 0) + 1);
+          placedLeveling += 1;
+          placed = true;
+          break;
+        }
+        if (!placed) break;
+        continue;
+      }
+      regionLeveling.get(best.region)![best.key] += 1;
+      partyRemaining[best.key] -= 1;
+      regionPlaced.set(best.region, (regionPlaced.get(best.region) ?? 0) + 1);
+      placedLeveling += 1;
+    }
+    // §79: distribute each party's regional leveling seats across that
+    // region's districts with divisors 1, 4, 7… (fixed district seats count
+    // as skipped quotients).
+    for (const region of regions) {
+      const placed = regionLeveling.get(region.id)!;
+      for (const key of keys) {
+        let remaining = placed[key] ?? 0;
+        while (remaining > 0) {
+          let bestGroupId: string | undefined;
+          let bestQuotient = -1;
+          let bestVotes = -1;
+          for (const groupId of regionGroupIds.get(region.id) ?? []) {
+            const groupVotesHere = groupVotes.get(groupId) ?? zeroVotes();
+            const groupFixed = groupFixedSeats.get(groupId) ?? zeroVotes();
+            const districtVotes = groupVotesHere[key] ?? 0;
+            const current = (groupFixed[key] ?? 0) + (placedByGroup.get(groupId)?.[key] ?? 0);
+            const quotient = districtVotes / (1 + 3 * current);
+            if (!bestGroupId || quotient > bestQuotient + 1e-12
+              || (Math.abs(quotient - bestQuotient) <= 1e-12 && (districtVotes > bestVotes
+                || (districtVotes === bestVotes
+                  && (groupOrder.get(groupId) ?? 0) < (groupOrder.get(bestGroupId) ?? 0))))) {
+              bestGroupId = groupId;
+              bestQuotient = quotient;
+              bestVotes = districtVotes;
+            }
+          }
+          if (!bestGroupId) break;
+          const finalSeats = groupFinalSeats.get(bestGroupId)!;
+          finalSeats[key] = (finalSeats[key] ?? 0) + 1;
+          const placedHere = placedByGroup.get(bestGroupId)!;
+          placedHere[key] = (placedHere[key] ?? 0) + 1;
+          remaining -= 1;
+        }
+      }
+    }
+  } else if (rules.placement === 'comparison-number') {
     for (const key of keys) {
       const count = adjustmentByParty[key] ?? 0;
       for (let step = 0; step < count; step++) {
