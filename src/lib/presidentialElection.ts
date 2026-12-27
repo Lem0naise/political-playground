@@ -19,7 +19,7 @@ import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
-export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA'] as const;
+export const PRESIDENTIAL_COUNTRIES = ['FRANCE', 'USA', 'BRAZIL', 'TURKEY', 'POLAND', 'ARGENTINA', 'INDONESIA', 'KENYA', 'MEXICO', 'SOUTH KOREA', 'TAIWAN', 'CHILE', 'FINLAND', 'PORTUGAL', 'CZECHIA', 'NIGERIA', 'COLOMBIA', 'EGYPT', 'AUSTRIA', 'UKRAINE', 'IRELAND', 'SINGAPORE', 'RUSSIA', 'URUGUAY'] as const;
 
 const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   FRANCE: 'two-round',
@@ -44,6 +44,7 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
   UKRAINE: 'two-round',
   SINGAPORE: 'plurality',
   RUSSIA: 'two-round',
+  URUGUAY: 'two-round',
 };
 
 /**
@@ -469,6 +470,9 @@ export function presidentialCampaignCardDescription(country: string): string {
   if (country === 'RUSSIA') {
     return 'Each party’s leader stands in a six-year, two-round direct national vote. A candidate who wins more than 50% of votes cast becomes president; otherwise the top two contest a runoff 21 days later. The game treats the ballot as a normal two-round contest, but Russian elections are held under severe state control and repression with candidate-registration and media restrictions; those conditions and the 2020 constitutional term reset are not modelled.';
   }
+  if (country === 'URUGUAY') {
+    return 'Each party’s leader stands in Uruguay’s two-round presidential vote. The President and Vice-President are elected jointly for five years; a candidacy wins in round one only with an absolute majority of voters (blank and null ballots count towards that majority), and if none does, the two most-voted candidacies meet in a second election on the last Sunday of November. The game models a win with more than 50% of valid candidate votes and a top-two runoff; the joint ticket and party primaries are not modelled.';
+  }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {
     return `Each party’s leader stands in a two-round national vote. A candidate wins in round one only with ${spread.conditionText}; otherwise the top two advance to a runoff.`;
@@ -514,6 +518,9 @@ export function presidentialCampaignExplainer(country: string): string {
   }
   if (country === 'AUSTRIA') {
     return 'All voters across Austria choose one candidate for Federal President by equal, direct, personal, free and secret suffrage. A candidate who wins more than 50% of all valid votes in round one is elected for a six-year term; otherwise the top two candidates contest a second ballot on the fourth Sunday after the first ballot (or the fifth Sunday if the first ballot is not held on a Sunday), and the candidate with the most valid votes wins. A president may be re-elected only once for the immediately following term, limiting a person to two consecutive six-year terms. The nine Bundesländer (states) on the map — Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Steiermark, Tirol, Vorarlberg and Wien — are the presidential Landeswahlkreise used for reporting and regional projections; they do not elect the president. Each party’s leader stands as its presidential candidate; Austria’s 6,000-signature nomination requirement, independent candidacies, the age-35 eligibility rule, running mates and term-limit enforcement are not modelled. Parliamentary seats are not used in this campaign.';
+  }
+  if (country === 'URUGUAY') {
+    return 'All voters across Uruguay choose one candidacy in a direct national vote. Under Constitution Article 151 the President and Vice-President are elected jointly and directly for a five-year term by an absolute majority of voters; if no candidacy obtains that majority on the last Sunday of October, a second election is held on the last Sunday of November between the two most-voted candidacies. Corte Electoral rules count blank and null ballots when determining whether a candidacy has that majority, so the real first-round bar is an absolute majority of all votes cast; the game has no blank or null ballots and treats more than 50% of valid candidate votes as a round-one win, otherwise the top two advance to a simulated runoff. Real Uruguay uses a double simultaneous vote and party primaries to select each party’s single presidential candidacy and elects a President–Vice-President ticket; the game does not model the double simultaneous vote, party primaries or the joint Vice-President ticket — each party’s leader stands as its presidential candidate. The 19 departments on the map show local projections only and are not an electoral college; the national popular vote decides the presidency. Parliamentary seats are not used in this campaign.';
   }
   if (country === 'ARGENTINA') {
     const firstRound = presidentialFirstRoundInfoForCountry(country);
@@ -591,6 +598,9 @@ export function presidentialCandidateExplainer(country: string): string {
   }
   if (country === 'RUSSIA') {
     return 'Each party’s leader stands as its presidential candidate in Russia’s formal two-round national vote. A candidate who wins more than 50% of votes cast in round one becomes president; otherwise the top two advance to a repeat vote 21 days later. No running mate (the Prime Minister is appointed separately), primaries, nomination signatures, candidate-registration rules, eligibility tests, the 2020 constitutional term reset or the severe state control, repression, media restrictions and candidate exclusions of the real electoral environment are modelled.';
+  }
+  if (country === 'URUGUAY') {
+    return 'Each party’s leader stands as its presidential candidate in Uruguay’s direct two-round national vote. The President and Vice-President are elected jointly for a five-year term; a candidacy needs an absolute majority of voters in round one (blank and null ballots count towards that majority under Corte Electoral rules), otherwise the two most-voted candidacies contest a second election on the last Sunday of November. The game models more than 50% of valid candidate votes as a round-one win and otherwise a top-two runoff. A joint Vice-President ticket, party primaries and the double simultaneous vote are not modelled, and neither are the natural-citizen and age-35 eligibility rules or the five-year wait before re-election.';
   }
   const spread = presidentialSpreadInfoForCountry(country);
   if (spread) {

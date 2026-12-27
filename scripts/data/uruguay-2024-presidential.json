@@ -1,0 +1,403 @@
+{
+  "meta": {
+    "election": "2024 Uruguayan general election — presidential first round, 27 October 2024",
+    "source": "Corte Electoral data reproduced in Instituto Nacional de Estadística (INE), Anuario Estadístico Nacional 2024, Volumen N° 101, tables 3.8.1 (registered voters) and 3.8.2 (valid votes by lema and department).",
+    "sourceUrls": [
+      "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2024-volumen-n-101/38-eleccion-autoridades",
+      "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2024-volumen-n-101/38-eleccion-0",
+      "https://eleccionesnacionales2024.corteelectoral.gub.uy/"
+    ],
+    "checkedDate": "2026-12-27",
+    "totalRegisteredVoters": 2727120,
+    "totalValidLemaVotes": 2324147,
+    "totalVotesCast": 2443801,
+    "totalBlankVotes": 32356,
+    "totalNullVotes": 52750,
+    "runoff": {
+      "date": "2024-11-24",
+      "source": "Corte Electoral open data, Balotaje 2024 (catalogodatos.gub.uy), aggregated by department",
+      "totalRegisteredVoters": 2727120,
+      "totalVotesCast": 2436780,
+      "blankVotes": 39542,
+      "nullVotes": 64654,
+      "orsiCosse": 1212833,
+      "delgadoRipoll": 1119537
+    }
+  },
+  "lemaLabels": {
+    "fa": "Partido Frente Amplio",
+    "pn": "Partido Nacional",
+    "pc": "Partido Colorado",
+    "pi": "Partido Independiente",
+    "ap": "Partido Asamblea Popular",
+    "peri": "Partido Ecologista Radical Intransigente",
+    "pca": "Partido Constitucional Ambientalista",
+    "is": "Partido Identidad Soberana",
+    "ar": "Partido Avanzar Republicano",
+    "pcn": "Partido Por Los Cambios Necesarios",
+    "ca": "Partido Cabildo Abierto"
+  },
+  "departments": [
+    {
+      "id": "montevideo",
+      "name": "Montevideo",
+      "iso": "UY-MO",
+      "registeredVoters": 1025544,
+      "votes2024": {
+        "fa": 470466,
+        "pn": 186127,
+        "pc": 119383,
+        "pi": 26392,
+        "ap": 5367,
+        "peri": 3533,
+        "pca": 5609,
+        "is": 27360,
+        "ar": 667,
+        "pcn": 744,
+        "ca": 21467
+      }
+    },
+    {
+      "id": "artigas",
+      "name": "Artigas",
+      "iso": "UY-AR",
+      "registeredVoters": 63203,
+      "votes2024": {
+        "fa": 17630,
+        "pn": 21615,
+        "pc": 9768,
+        "pi": 275,
+        "ap": 80,
+        "peri": 19,
+        "pca": 98,
+        "is": 804,
+        "ar": 26,
+        "pcn": 144,
+        "ca": 3226
+      }
+    },
+    {
+      "id": "canelones",
+      "name": "Canelones",
+      "iso": "UY-CA",
+      "registeredVoters": 432046,
+      "votes2024": {
+        "fa": 190715,
+        "pn": 90464,
+        "pc": 55981,
+        "pi": 4756,
+        "ap": 1717,
+        "peri": 1810,
+        "pca": 1790,
+        "is": 10502,
+        "ar": 242,
+        "pcn": 319,
+        "ca": 7874
+      }
+    },
+    {
+      "id": "cerro-largo",
+      "name": "Cerro Largo",
+      "iso": "UY-CL",
+      "registeredVoters": 74217,
+      "votes2024": {
+        "fa": 21875,
+        "pn": 29645,
+        "pc": 8357,
+        "pi": 445,
+        "ap": 42,
+        "peri": 121,
+        "pca": 279,
+        "is": 1417,
+        "ar": 19,
+        "pcn": 214,
+        "ca": 2094
+      }
+    },
+    {
+      "id": "colonia",
+      "name": "Colonia",
+      "iso": "UY-CO",
+      "registeredVoters": 107895,
+      "votes2024": {
+        "fa": 37157,
+        "pn": 33339,
+        "pc": 16195,
+        "pi": 1296,
+        "ap": 243,
+        "peri": 302,
+        "pca": 335,
+        "is": 2072,
+        "ar": 368,
+        "pcn": 147,
+        "ca": 1455
+      }
+    },
+    {
+      "id": "durazno",
+      "name": "Durazno",
+      "iso": "UY-DU",
+      "registeredVoters": 51378,
+      "votes2024": {
+        "fa": 16353,
+        "pn": 15774,
+        "pc": 9553,
+        "pi": 421,
+        "ap": 153,
+        "peri": 123,
+        "pca": 137,
+        "is": 976,
+        "ar": 28,
+        "pcn": 132,
+        "ca": 1076
+      }
+    },
+    {
+      "id": "flores",
+      "name": "Flores",
+      "iso": "UY-FS",
+      "registeredVoters": 22692,
+      "votes2024": {
+        "fa": 5643,
+        "pn": 8843,
+        "pc": 4303,
+        "pi": 190,
+        "ap": 35,
+        "peri": 49,
+        "pca": 36,
+        "is": 353,
+        "ar": 16,
+        "pcn": 69,
+        "ca": 311
+      }
+    },
+    {
+      "id": "florida",
+      "name": "Florida",
+      "iso": "UY-FD",
+      "registeredVoters": 58174,
+      "votes2024": {
+        "fa": 19782,
+        "pn": 18265,
+        "pc": 9427,
+        "pi": 650,
+        "ap": 125,
+        "peri": 204,
+        "pca": 195,
+        "is": 1272,
+        "ar": 16,
+        "pcn": 135,
+        "ca": 731
+      }
+    },
+    {
+      "id": "lavalleja",
+      "name": "Lavalleja",
+      "iso": "UY-LA",
+      "registeredVoters": 50761,
+      "votes2024": {
+        "fa": 14245,
+        "pn": 14958,
+        "pc": 11127,
+        "pi": 468,
+        "ap": 113,
+        "peri": 168,
+        "pca": 211,
+        "is": 1259,
+        "ar": 114,
+        "pcn": 56,
+        "ca": 1072
+      }
+    },
+    {
+      "id": "maldonado",
+      "name": "Maldonado",
+      "iso": "UY-MA",
+      "registeredVoters": 153520,
+      "votes2024": {
+        "fa": 45719,
+        "pn": 49038,
+        "pc": 23559,
+        "pi": 2175,
+        "ap": 471,
+        "peri": 816,
+        "pca": 809,
+        "is": 4687,
+        "ar": 93,
+        "pcn": 122,
+        "ca": 3108
+      }
+    },
+    {
+      "id": "paysandu",
+      "name": "Paysandú",
+      "iso": "UY-PA",
+      "registeredVoters": 96631,
+      "votes2024": {
+        "fa": 34641,
+        "pn": 30512,
+        "pc": 12386,
+        "pi": 477,
+        "ap": 407,
+        "peri": 339,
+        "pca": 455,
+        "is": 2234,
+        "ar": 41,
+        "pcn": 162,
+        "ca": 1408
+      }
+    },
+    {
+      "id": "rio-negro",
+      "name": "Río Negro",
+      "iso": "UY-RN",
+      "registeredVoters": 46493,
+      "votes2024": {
+        "fa": 17346,
+        "pn": 11333,
+        "pc": 8446,
+        "pi": 270,
+        "ap": 77,
+        "peri": 56,
+        "pca": 131,
+        "is": 1090,
+        "ar": 26,
+        "pcn": 51,
+        "ca": 1052
+      }
+    },
+    {
+      "id": "rivera",
+      "name": "Rivera",
+      "iso": "UY-RV",
+      "registeredVoters": 89320,
+      "votes2024": {
+        "fa": 20572,
+        "pn": 20298,
+        "pc": 27524,
+        "pi": 453,
+        "ap": 170,
+        "peri": 159,
+        "pca": 200,
+        "is": 1537,
+        "ar": 22,
+        "pcn": 114,
+        "ca": 4556
+      }
+    },
+    {
+      "id": "rocha",
+      "name": "Rocha",
+      "iso": "UY-RO",
+      "registeredVoters": 66139,
+      "votes2024": {
+        "fa": 23232,
+        "pn": 17995,
+        "pc": 10150,
+        "pi": 429,
+        "ap": 269,
+        "peri": 215,
+        "pca": 299,
+        "is": 1915,
+        "ar": 18,
+        "pcn": 161,
+        "ca": 1244
+      }
+    },
+    {
+      "id": "salto",
+      "name": "Salto",
+      "iso": "UY-SA",
+      "registeredVoters": 104873,
+      "votes2024": {
+        "fa": 39893,
+        "pn": 24785,
+        "pc": 19042,
+        "pi": 818,
+        "ap": 136,
+        "peri": 231,
+        "pca": 370,
+        "is": 1859,
+        "ar": 53,
+        "pcn": 177,
+        "ca": 3966
+      }
+    },
+    {
+      "id": "san-jose",
+      "name": "San José",
+      "iso": "UY-SJ",
+      "registeredVoters": 86461,
+      "votes2024": {
+        "fa": 33841,
+        "pn": 23440,
+        "pc": 12782,
+        "pi": 847,
+        "ap": 297,
+        "peri": 379,
+        "pca": 298,
+        "is": 1745,
+        "ar": 53,
+        "pcn": 109,
+        "ca": 1426
+      }
+    },
+    {
+      "id": "soriano",
+      "name": "Soriano",
+      "iso": "UY-SO",
+      "registeredVoters": 75577,
+      "votes2024": {
+        "fa": 25738,
+        "pn": 21231,
+        "pc": 11656,
+        "pi": 459,
+        "ap": 164,
+        "peri": 496,
+        "pca": 190,
+        "is": 2001,
+        "ar": 52,
+        "pcn": 100,
+        "ca": 1506
+      }
+    },
+    {
+      "id": "tacuarembo",
+      "name": "Tacuarembó",
+      "iso": "UY-TA",
+      "registeredVoters": 79612,
+      "votes2024": {
+        "fa": 24500,
+        "pn": 22134,
+        "pc": 17165,
+        "pi": 599,
+        "ap": 172,
+        "peri": 167,
+        "pca": 263,
+        "is": 1615,
+        "ar": 35,
+        "pcn": 166,
+        "ca": 2158
+      }
+    },
+    {
+      "id": "treinta-y-tres",
+      "name": "Treinta y Tres",
+      "iso": "UY-TT",
+      "registeredVoters": 42584,
+      "votes2024": {
+        "fa": 12478,
+        "pn": 15630,
+        "pc": 5788,
+        "pi": 198,
+        "ap": 64,
+        "peri": 94,
+        "pca": 160,
+        "is": 1098,
+        "ar": 20,
+        "pcn": 61,
+        "ca": 819
+      }
+    }
+  ]
+}
