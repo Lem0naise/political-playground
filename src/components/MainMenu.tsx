@@ -340,23 +340,25 @@ export default function MainMenu({
                     </label>
                   ))}
                 </fieldset>
-                {districts && activeMode !== 'national-pr' && (
-                  <div className="site-card-muted mt-3 p-3">
-                    <DistrictMap
-                      districts={districts}
-                      title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
-                      compact
-                      showNote={false}
-                      details={Object.fromEntries(districts.districts.map(district => [district.id,
-                        `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
-                          .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
-                    />
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                      <Link to="/credits" className="site-muted underline hover:text-[var(--site-ink)]">Map sources &amp; notes</Link>
-                      <Link to="/methodology" className="site-muted underline hover:text-[var(--site-ink)]">How this system works</Link>
-                    </div>
-                  </div>
-                )}
+              </div>
+            )}
+
+            {districts && (activeMode !== 'national-pr'
+              || (districts.modes?.length === 1 && districts.modes[0] === 'national-pr')) && (
+              <div className="site-card-muted mt-3 p-3">
+                <DistrictMap
+                  districts={districts}
+                  title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
+                  compact
+                  showNote={false}
+                  details={Object.fromEntries(districts.districts.map(district => [district.id,
+                    `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                      .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                />
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  <Link to="/credits" className="site-muted underline hover:text-[var(--site-ink)]">Map sources &amp; notes</Link>
+                  <Link to="/methodology" className="site-muted underline hover:text-[var(--site-ink)]">How this system works</Link>
+                </div>
               </div>
             )}
           </div>

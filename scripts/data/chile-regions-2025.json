@@ -1,0 +1,391 @@
+{
+  "checkedDate": "2026-12-27",
+  "description": "Chile 16 administrative regions: official 2024 Census population and SERVEL official preliminary 2025 presidential first-round regional candidate votes.",
+  "sources": {
+    "population": {
+      "source": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024, Resultados nacionales, Cuadro 1 \"Población censada por sexo y razón hombre-mujer, según región\" (published 27 March 2025)",
+      "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/D1_Poblacion-censada-por-sexo-y-edad-en-grupos-quinquenales.xlsx",
+      "page": "https://censo2024.ine.gob.cl/resultados/",
+      "valuesTotal": 18480432
+    },
+    "presidentialVotes": {
+      "source": "Servicio Electoral de Chile (SERVEL), Resultados Preliminares Elección Presidencial y Parlamentarias 2025, file PRELIMINARES_PRESIDENTE_DE_LA_REPUBLICA_En_Chile.xlsx (published 20 November 2025; 99.99% of tables; excludes overseas vote)",
+      "url": "https://www.servel.cl/wp-content/uploads/2025/11/PRELIMINARES_PRESIDENTE_DE_LA_REPUBLICA.zip",
+      "page": "https://www.servel.cl/resultados-preliminares-eleccion-presidencial-y-parlamentarias-2025/",
+      "note": "Regional candidate totals aggregated from the polling-table rows. Final Tricel national totals differ slightly; see finalNationalContext."
+    },
+    "finalNationalContext": {
+      "source": "Tribunal Calificador de Elecciones (Tricel), official first-round results declaration, 1 December 2025 (national totals)",
+      "url": "https://tribunalcalificador.cl/resultados-oficiales-presidentes-primera-vuelta-2025/",
+      "actUrl": "https://tribunalcalificador.cl/wp-content/uploads/2025/12/2166-2025-ACTA-DECLARACION.pdf",
+      "validVotes": 12975034,
+      "blankVotes": 141989,
+      "nullVotes": 361403,
+      "totalVotes": 13478426
+    }
+  },
+  "candidates": [
+    {
+      "workbookName": "JEANNETTE JARA ROMAN",
+      "name": "Jeannette Jara",
+      "party": "Partido Comunista de Chile / Unidad por Chile"
+    },
+    {
+      "workbookName": "JOSE ANTONIO KAST RIST",
+      "name": "José Antonio Kast",
+      "party": "Partido Republicano / Cambio por Chile"
+    },
+    {
+      "workbookName": "FRANCO PARISI FERNANDEZ",
+      "name": "Franco Parisi",
+      "party": "Partido de la Gente"
+    },
+    {
+      "workbookName": "JOHANNES KAISER BARENTS-VON HOHENHAGEN",
+      "name": "Johannes Kaiser",
+      "party": "Partido Nacional Libertario"
+    },
+    {
+      "workbookName": "EVELYN MATTHEI FORNET",
+      "name": "Evelyn Matthei",
+      "party": "Unión Demócrata Independiente / Chile Vamos"
+    },
+    {
+      "workbookName": "HAROLD MAYNE-NICHOLLS SECUL",
+      "name": "Harold Mayne-Nicholls",
+      "party": "Independent"
+    },
+    {
+      "workbookName": "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO",
+      "name": "Marco Enríquez-Ominami",
+      "party": "Independent (IEPAH)"
+    },
+    {
+      "workbookName": "EDUARDO ANTONIO ARTES BRICHETTI",
+      "name": "Eduardo Artés",
+      "party": "Independent (PC-AP)"
+    }
+  ],
+  "regions": [
+    {
+      "code": "15",
+      "id": "arica-y-parinacota",
+      "name": "Arica y Parinacota",
+      "geoName": "Región de Arica y Parinacota",
+      "population2024": 244569,
+      "validVotes2025": 150593,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 34297,
+        "JOSE ANTONIO KAST RIST": 32992,
+        "FRANCO PARISI FERNANDEZ": 41930,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 27240,
+        "EVELYN MATTHEI FORNET": 10079,
+        "HAROLD MAYNE-NICHOLLS SECUL": 1450,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 1734,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 871
+      },
+      "blankVotes2025": 1731,
+      "nullVotes2025": 5020
+    },
+    {
+      "code": "1",
+      "id": "tarapaca",
+      "name": "Tarapacá",
+      "geoName": "Región de Tarapacá",
+      "population2024": 369806,
+      "validVotes2025": 206103,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 45274,
+        "JOSE ANTONIO KAST RIST": 46567,
+        "FRANCO PARISI FERNANDEZ": 64167,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 30031,
+        "EVELYN MATTHEI FORNET": 14307,
+        "HAROLD MAYNE-NICHOLLS SECUL": 2359,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 2281,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 1117
+      },
+      "blankVotes2025": 2519,
+      "nullVotes2025": 5159
+    },
+    {
+      "code": "2",
+      "id": "antofagasta",
+      "name": "Antofagasta",
+      "geoName": "Región de Antofagasta",
+      "population2024": 635416,
+      "validVotes2025": 393862,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 91955,
+        "JOSE ANTONIO KAST RIST": 70977,
+        "FRANCO PARISI FERNANDEZ": 137893,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 51532,
+        "EVELYN MATTHEI FORNET": 29417,
+        "HAROLD MAYNE-NICHOLLS SECUL": 5475,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 4509,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 2104
+      },
+      "blankVotes2025": 4751,
+      "nullVotes2025": 12702
+    },
+    {
+      "code": "3",
+      "id": "atacama",
+      "name": "Atacama",
+      "geoName": "Región de Atacama",
+      "population2024": 299180,
+      "validVotes2025": 202170,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 53477,
+        "JOSE ANTONIO KAST RIST": 38002,
+        "FRANCO PARISI FERNANDEZ": 65948,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 26549,
+        "EVELYN MATTHEI FORNET": 12705,
+        "HAROLD MAYNE-NICHOLLS SECUL": 2043,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 2338,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 1108
+      },
+      "blankVotes2025": 3100,
+      "nullVotes2025": 6243
+    },
+    {
+      "code": "4",
+      "id": "coquimbo",
+      "name": "Coquimbo",
+      "geoName": "Región de Coquimbo",
+      "population2024": 832864,
+      "validVotes2025": 558915,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 153610,
+        "JOSE ANTONIO KAST RIST": 106474,
+        "FRANCO PARISI FERNANDEZ": 149281,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 76894,
+        "EVELYN MATTHEI FORNET": 56372,
+        "HAROLD MAYNE-NICHOLLS SECUL": 6321,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 6690,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 3273
+      },
+      "blankVotes2025": 8486,
+      "nullVotes2025": 18485
+    },
+    {
+      "code": "5",
+      "id": "valparaiso",
+      "name": "Valparaíso",
+      "geoName": "Región de Valparaíso",
+      "population2024": 1896053,
+      "validVotes2025": 1389740,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 410801,
+        "JOSE ANTONIO KAST RIST": 281513,
+        "FRANCO PARISI FERNANDEZ": 271077,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 213838,
+        "EVELYN MATTHEI FORNET": 165105,
+        "HAROLD MAYNE-NICHOLLS SECUL": 19430,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 18201,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 9775
+      },
+      "blankVotes2025": 16604,
+      "nullVotes2025": 45054
+    },
+    {
+      "code": "13",
+      "id": "metropolitana-de-santiago",
+      "name": "Metropolitana de Santiago",
+      "geoName": "Región Metropolitana de Santiago",
+      "population2024": 7400741,
+      "validVotes2025": 4993297,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 1555364,
+        "JOSE ANTONIO KAST RIST": 1089241,
+        "FRANCO PARISI FERNANDEZ": 712090,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 641948,
+        "EVELYN MATTHEI FORNET": 820672,
+        "HAROLD MAYNE-NICHOLLS SECUL": 73026,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 62573,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 38383
+      },
+      "blankVotes2025": 47133,
+      "nullVotes2025": 131383
+    },
+    {
+      "code": "6",
+      "id": "ohiggins",
+      "name": "Libertador General Bernardo O'Higgins",
+      "geoName": "Región del Libertador General Bernardo O'Higgins",
+      "population2024": 987228,
+      "validVotes2025": 728898,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 178464,
+        "JOSE ANTONIO KAST RIST": 185871,
+        "FRANCO PARISI FERNANDEZ": 159711,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 100999,
+        "EVELYN MATTHEI FORNET": 82702,
+        "HAROLD MAYNE-NICHOLLS SECUL": 8204,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 9068,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 3879
+      },
+      "blankVotes2025": 8461,
+      "nullVotes2025": 21561
+    },
+    {
+      "code": "7",
+      "id": "maule",
+      "name": "Maule",
+      "geoName": "Región del Maule",
+      "population2024": 1123008,
+      "validVotes2025": 828808,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 178901,
+        "JOSE ANTONIO KAST RIST": 252781,
+        "FRANCO PARISI FERNANDEZ": 183696,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 113151,
+        "EVELYN MATTHEI FORNET": 79602,
+        "HAROLD MAYNE-NICHOLLS SECUL": 7732,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 9189,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 3756
+      },
+      "blankVotes2025": 10017,
+      "nullVotes2025": 23048
+    },
+    {
+      "code": "16",
+      "id": "nuble",
+      "name": "Ñuble",
+      "geoName": "Región de Ñuble",
+      "population2024": 512289,
+      "validVotes2025": 391647,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 74514,
+        "JOSE ANTONIO KAST RIST": 123889,
+        "FRANCO PARISI FERNANDEZ": 86525,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 59230,
+        "EVELYN MATTHEI FORNET": 38014,
+        "HAROLD MAYNE-NICHOLLS SECUL": 3422,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 3966,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 2087
+      },
+      "blankVotes2025": 4433,
+      "nullVotes2025": 10049
+    },
+    {
+      "code": "8",
+      "id": "biobio",
+      "name": "Biobío",
+      "geoName": "Región del Biobío",
+      "population2024": 1613059,
+      "validVotes2025": 1175275,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 259310,
+        "JOSE ANTONIO KAST RIST": 318208,
+        "FRANCO PARISI FERNANDEZ": 295100,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 155915,
+        "EVELYN MATTHEI FORNET": 113951,
+        "HAROLD MAYNE-NICHOLLS SECUL": 12558,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 12763,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 7470
+      },
+      "blankVotes2025": 12472,
+      "nullVotes2025": 32703
+    },
+    {
+      "code": "9",
+      "id": "la-araucania",
+      "name": "La Araucanía",
+      "geoName": "Región de La Araucanía",
+      "population2024": 1010423,
+      "validVotes2025": 750962,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 147176,
+        "JOSE ANTONIO KAST RIST": 244509,
+        "FRANCO PARISI FERNANDEZ": 154487,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 115541,
+        "EVELYN MATTHEI FORNET": 68952,
+        "HAROLD MAYNE-NICHOLLS SECUL": 7393,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 8243,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 4661
+      },
+      "blankVotes2025": 8910,
+      "nullVotes2025": 19180
+    },
+    {
+      "code": "14",
+      "id": "los-rios",
+      "name": "Los Ríos",
+      "geoName": "Región de Los Ríos",
+      "population2024": 398230,
+      "validVotes2025": 302110,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 73814,
+        "JOSE ANTONIO KAST RIST": 81183,
+        "FRANCO PARISI FERNANDEZ": 61224,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 47312,
+        "EVELYN MATTHEI FORNET": 29860,
+        "HAROLD MAYNE-NICHOLLS SECUL": 3493,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 3170,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 2054
+      },
+      "blankVotes2025": 3334,
+      "nullVotes2025": 7892
+    },
+    {
+      "code": "10",
+      "id": "los-lagos",
+      "name": "Los Lagos",
+      "geoName": "Región de Los Lagos",
+      "population2024": 890284,
+      "validVotes2025": 645202,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 142614,
+        "JOSE ANTONIO KAST RIST": 174884,
+        "FRANCO PARISI FERNANDEZ": 140847,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 104158,
+        "EVELYN MATTHEI FORNET": 64513,
+        "HAROLD MAYNE-NICHOLLS SECUL": 7293,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 6887,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 4006
+      },
+      "blankVotes2025": 9310,
+      "nullVotes2025": 18650
+    },
+    {
+      "code": "11",
+      "id": "aysen",
+      "name": "Aysén del General Carlos Ibáñez del Campo",
+      "geoName": "Región de Aysén del General Carlos Ibáñez del Campo",
+      "population2024": 100745,
+      "validVotes2025": 69754,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 18971,
+        "JOSE ANTONIO KAST RIST": 16069,
+        "FRANCO PARISI FERNANDEZ": 11562,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 14140,
+        "EVELYN MATTHEI FORNET": 7017,
+        "HAROLD MAYNE-NICHOLLS SECUL": 729,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 802,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 464
+      },
+      "blankVotes2025": 1148,
+      "nullVotes2025": 1920
+    },
+    {
+      "code": "12",
+      "id": "magallanes",
+      "name": "Magallanes y de la Antártica Chilena",
+      "geoName": "Región de Magallanes y de la Antártica Chilena",
+      "population2024": 166537,
+      "validVotes2025": 116375,
+      "votes2025": {
+        "JEANNETTE JARA ROMAN": 33616,
+        "JOSE ANTONIO KAST RIST": 27426,
+        "FRANCO PARISI FERNANDEZ": 19170,
+        "JOHANNES KAISER BARENTS-VON HOHENHAGEN": 19739,
+        "EVELYN MATTHEI FORNET": 11784,
+        "HAROLD MAYNE-NICHOLLS SECUL": 1768,
+        "MARCO ANTONIO ENRIQUEZ-OMINAMI GUMUCIO": 2177,
+        "EDUARDO ANTONIO ARTES BRICHETTI": 695
+      },
+      "blankVotes2025": 1770,
+      "nullVotes2025": 4249
+    }
+  ]
+}
