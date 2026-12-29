@@ -6,7 +6,7 @@ import WeeklyBriefing from './desk/WeeklyBriefing';
 import CampaignSummary from './desk/CampaignSummary';
 import { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { EventChoice } from '@/types/game';
+import { EventChoice, type PoliticalValueKey } from '@/types/game';
 import CampaignDeskBar from './desk/CampaignDeskBar';
 import CampaignStage from './desk/CampaignStage';
 import CampaignSidebarTabs from './desk/CampaignSidebarTabs';
@@ -14,6 +14,8 @@ import CampaignDebugMenu from './CampaignDebugMenu';
 import EventModal from './EventModal';
 import NewsFeed from './NewsFeed';
 import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
+import AgendaDialog from './AgendaDialog';
+import ContrastDialog from './ContrastDialog';
 import MergerDialog from './MergerDialog';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import { getEventDeckStatus } from '@/lib/eventDeck';
@@ -24,6 +26,8 @@ import { getElectionWeek, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
 import { governmentPollingShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
+import { canLaunchAgenda, canLaunchContrast } from '@/lib/campaignStrategy';
+import { assessNoConfidenceMotion } from '@/lib/governingStrategy';
 import {
   presidentialCampaignSummary,
   presidentialSystemForCountry,
@@ -34,9 +38,12 @@ import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 export default function CampaignView() {
   const { state, actions } = useGame();
-  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw'>();
+  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw' | 'no-confidence'>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
+  const [policyAxis, setPolicyAxis] = useState<PoliticalValueKey | undefined>(undefined);
+  const [showAgendaDialog, setShowAgendaDialog] = useState(false);
+  const [showContrastDialog, setShowContrastDialog] = useState(false);
   const [showMergerDialog, setShowMergerDialog] = useState(false);
   const [stageMode, setStageMode] = useDeskPreference<AtlasColorMode>('map', ['winner', 'share', 'lead'], 'winner');
   const [stagePartyKey, setStagePartyKey] = useState<string | null>(null);
@@ -150,6 +157,18 @@ export default function CampaignView() {
     scrollToTop();
   };
 
+  const handleInspectBattlegrounds = () => {
+    setStageMode('lead');
+    setStageHighlightPartyKey(null);
+    setMobileView('map');
+    requestAnimationFrame(() => {
+      document.getElementById('campaign-stage')?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
   const handleShowOnMap = (candidateId: number) => {
     if (!state.candidates.some(candidate => candidate.id === candidateId)) return;
     setStageHighlightPartyKey(null);
@@ -205,7 +224,7 @@ export default function CampaignView() {
       />
 
       <CampaignSummary state={state} onParliament={() => setGraphView('Parliament')} />
-      <WeeklyBriefing state={state} />
+      <WeeklyBriefing state={state} onInspectBattlegrounds={handleInspectBattlegrounds} />
 
       {notice && (
         <p role="status" className="desk-notice site-notice-amber">
@@ -325,14 +344,51 @@ export default function CampaignView() {
           <CampaignSidebarTabs
             onOpenGraph={setGraphView}
             canViewGraph={canViewPollingGraph}
-            onOpenPolicyDialog={() => setShowPolicyDialog(true)}
+            onOpenPolicyDialog={(axis?: PoliticalValueKey) => {
+              setPolicyAxis(axis);
+              setShowPolicyDialog(true);
+            }}
+            onOpenAgendaDialog={() => setShowAgendaDialog(true)}
+            onOpenContrastDialog={() => setShowContrastDialog(true)}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
+            onTableNoConfidence={() => setConfirmation('no-confidence')}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
           />
         </div>
 
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
+          {state.lastDecisionFeedback && (!currentEvent || state.lastDecisionFeedback.kind === 'policy' || state.lastDecisionFeedback.kind === 'strategy') && (
+            <aside className="desk-receipt" aria-label="Recent decision summary">
+              <span className="desk-receipt-label">
+                {state.lastDecisionFeedback.kind === 'policy'
+                  ? 'Policy scheduled'
+                  : state.lastDecisionFeedback.kind === 'strategy'
+                    ? 'Strategy'
+                    : 'Decision'}
+              </span>
+              <span className="desk-receipt-summary" title={state.lastDecisionFeedback.summary}>
+                {state.lastDecisionFeedback.summary}
+              </span>
+              <button
+                type="button"
+                className="desk-receipt-dismiss"
+                aria-label="Dismiss decision summary"
+                onClick={() => actions.dismissDecisionFeedback()}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+              {state.lastDecisionFeedback.signals.length > 0 && (
+                <ul className="desk-receipt-signals" aria-label="Effects">
+                  {state.lastDecisionFeedback.signals.map((signal, index) => (
+                    <li key={`${signal.label}-${index}`} className={`desk-receipt-chip is-${signal.tone}`}>
+                      {signal.label}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+          )}
           <NewsFeed
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}
@@ -342,22 +398,61 @@ export default function CampaignView() {
         </div>
       </div>
 
-      {confirmation && <ConfirmDialog
-        title={confirmation === 'snap' ? 'Call a snap election?' : 'Withdraw from the race?'}
-        description={confirmation === 'snap'
-          ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
-          : 'Your presidential campaign will end. The election will go ahead without you.'}
-        action={confirmation === 'snap' ? 'Call election' : 'Withdraw'}
-        onCancel={() => setConfirmation(undefined)}
-        onConfirm={() => {
-          setConfirmation(undefined);
-          if (confirmation === 'snap') actions.callElection();
-          else actions.withdrawPresidential();
-        }}
-      />}
+      {confirmation && (() => {
+        const noConf = confirmation === 'no-confidence' ? assessNoConfidenceMotion(state) : null;
+        return (
+          <ConfirmDialog
+            title={confirmation === 'snap'
+              ? 'Call a snap election?'
+              : confirmation === 'no-confidence'
+                ? 'Table a no-confidence motion?'
+                : 'Withdraw from the race?'}
+            description={confirmation === 'snap'
+              ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
+              : confirmation === 'no-confidence'
+                ? `Parliamentary outlook: ${noConf?.oddsLabel ?? 'Close'}. ${
+                    noConf?.triggersEarlyElection
+                      ? 'Passing brings down the government and triggers an early election; defeat rallies the government.'
+                      : 'Passing replaces the cabinet with a caretaker administration until election day; defeat rallies the government.'
+                  }`
+                : 'Your presidential campaign will end. The election will go ahead without you.'}
+            action={confirmation === 'snap'
+              ? 'Call election'
+              : confirmation === 'no-confidence'
+                ? 'Table motion'
+                : 'Withdraw'}
+            onCancel={() => setConfirmation(undefined)}
+            onConfirm={() => {
+              const kind = confirmation;
+              setConfirmation(undefined);
+              if (kind === 'snap') actions.callElection();
+              else if (kind === 'no-confidence') actions.tableNoConfidence();
+              else actions.withdrawPresidential();
+            }}
+          />
+        );
+      })()}
       {showPolicyDialog && canQueueCampaignPolicy(state) && (
         <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
-          onClose={() => setShowPolicyDialog(false)} />
+          initialAxis={policyAxis}
+          onClose={() => {
+            setShowPolicyDialog(false);
+            setPolicyAxis(undefined);
+          }} />
+      )}
+      {showAgendaDialog && canLaunchAgenda(state) && (
+        <AgendaDialog
+          state={state}
+          onLaunch={actions.launchAgenda}
+          onClose={() => setShowAgendaDialog(false)}
+        />
+      )}
+      {showContrastDialog && canLaunchContrast(state) && (
+        <ContrastDialog
+          state={state}
+          onLaunch={actions.launchContrast}
+          onClose={() => setShowContrastDialog(false)}
+        />
       )}
       {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}
       <PollingGraphModal

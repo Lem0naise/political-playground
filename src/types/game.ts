@@ -62,6 +62,62 @@ export interface IdeologyDrift {
   totalWeeks: number;
 }
 
+export interface AxisShiftRecord {
+  delta: number;
+  week: number;
+}
+
+export interface Fundamentals {
+  economy: number;
+  services: number;
+  security: number;
+}
+
+/** Optional per-week modifiers to fundamentals (groundwork for future economic/budget sliders). */
+export interface FundamentalsModifiers {
+  economy?: number;
+  services?: number;
+  security?: number;
+}
+
+export interface RegionalEffect {
+  /** Signed utility offset for voters living in this region. */
+  utility: number;
+  /** Optional signed turnout probability modifier for voters living in this region. */
+  turnout?: number;
+  /** Remaining campaign weeks before expiring. */
+  weeks: number;
+  /** Optional origin tag ('mayor' | 'story' | 'campaign'). */
+  source?: string;
+}
+
+export type LeaderTrait = 'campaigner' | 'technocrat' | 'populist' | 'statesman' | 'communicator';
+export type GoverningPriority = 'balanced' | 'growth' | 'services' | 'security';
+
+export interface AgendaCampaign {
+  axis: PoliticalValueKey;
+  weeksRemaining: number;
+  totalWeeks: number;
+  /** Base salience boost above 1.0 (e.g. 0.50 -> 1.50x weight at launch). */
+  strength: number;
+}
+
+export interface ContrastCampaign {
+  targetParty: string;
+  targetId: number;
+  axis: PoliticalValueKey;
+  weeksRemaining: number;
+  totalWeeks: number;
+}
+
+export interface RegionalFocusState {
+  region: string;
+  weeksActive: number;
+  /** Last committed region/weeks from the previous poll (prevents same-week A->B->A fatigue reset). */
+  committedRegion?: string;
+  committedWeeks?: number;
+}
+
 export interface Candidate {
   id: number;
   /** Optional place scope (nation or region names). Omitted means contests everywhere. */
@@ -70,7 +126,17 @@ export interface Candidate {
   coalition?: boolean;
   name: string;
   party: string;
+  /** Leader archetype trait affecting campaign mechanics. */
+  leaderTrait?: LeaderTrait;
   base_utility_modifier?: number;
+  /** Slow-moving credibility/integrity valence channel (-450..+450), hit by scandals and U-turns. */
+  trust?: number;
+  /** Slow-moving governing competence/record valence channel (-500..+500), driven by fundamentals. */
+  record?: number;
+  /** Recent significant axis shifts for U-turn credibility detection. */
+  recentAxisHistory?: Partial<Record<PoliticalValueKey, AxisShiftRecord>>;
+  /** Durable issue-ownership reputation per axis (-100..+100), persists across terms. */
+  issueOwnership?: Partial<Record<PoliticalValueKey, number>>;
   poll_percentage?: number;
   vals: number[];
   colour: string;
@@ -87,6 +153,8 @@ export interface Candidate {
   leaderCooldown?: number;
   leadershipBaseline?: number;
   nascent_penalty?: number;
+  /** Campaign week until which this AI party cannot trigger another split or breakaway. */
+  splitCooldownUntil?: number;
   /** True once a presidential candidate has withdrawn from the race. */
   withdrawn?: boolean;
 }
@@ -126,6 +194,8 @@ export interface Country {
   vals: PoliticalValues;
   scale: number;
   hos: string;
+  /** Optional baseline civic participation ceiling (0..1, e.g. 0.94 compulsory, 0.70 voluntary). Defaults to BASE_PARTICIPATION. */
+  participation?: number;
   leaderNameWeights?: Record<string, number>;
   /** Office held by the winning party leader, e.g. "Prime Minister", "President", "Chancellor". */
   headOfGovernmentTitle?: string;
@@ -448,6 +518,18 @@ export interface AmbientSignals {
   polarization: boolean;
 }
 
+export interface DecisionFeedbackSignal {
+  label: string;
+  tone: 'positive' | 'negative' | 'neutral';
+}
+
+export interface DecisionFeedback {
+  week: number;
+  kind: 'decision' | 'policy' | 'strategy';
+  summary: string;
+  signals: DecisionFeedbackSignal[];
+}
+
 export interface PendingEventContext {
   source: 'story' | 'crisis' | 'formation' | 'random' | 'faction' | 'coalition';
   storyId?: string;
@@ -670,6 +752,27 @@ export interface GameState {
   trendMomentum?: Partial<Record<PoliticalValueKey, number>>;
   /** National axis values at campaign launch, for the "public mood has moved" readout. */
   initialMoodValues?: PoliticalValues;
+  /** Real-world conditions (0–100) anchoring governing approval and record. */
+  fundamentals?: Fundamentals;
+  previousFundamentals?: Fundamentals;
+  /** Optional weekly modifiers to fundamentals (groundwork for future economic sliders). */
+  fundamentalsModifiers?: FundamentalsModifiers;
+  /** Active governing priority stance shaping fundamentals & coalition dynamics (8.5b). */
+  governingPriority?: GoverningPriority;
+  /** Polls remaining before an opposition player can table another no-confidence motion. */
+  noConfidenceCooldown?: number;
+  /** Active localized utility/turnout effects keyed by region/nation name -> party name. */
+  regionalEffects?: Record<string, Record<string, RegionalEffect>>;
+  /** Active regional ground-game focus chosen by the player (8.5a). */
+  regionalFocus?: RegionalFocusState | null;
+  /** Active national agenda salience push chosen by the player (8.5a). */
+  agendaCampaign?: AgendaCampaign | null;
+  /** Polls remaining before the player can launch another agenda push. */
+  agendaCooldown?: number;
+  /** Active contrast/attack campaign targeting a rival party (8.5a). */
+  contrastCampaign?: ContrastCampaign | null;
+  /** Polls remaining before the player can launch another contrast campaign. */
+  contrastCooldown?: number;
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   previousBlocStats?: BlocStatistics[];
@@ -697,6 +800,8 @@ export interface GameState {
   lastEventWeek?: number;
   /** Last answered decision, independent of the standalone event interval. */
   lastDecisionWeek?: number;
+  /** Transient receipt shown right after answering a decision or scheduling a policy; cleared next poll. */
+  lastDecisionFeedback?: DecisionFeedback;
   /** Titles of deck events used recently (decisions and quiet-week coverage). */
   recentEventTitles?: string[];
   /** Rich news items (event outcomes) to publish in the next weekly feed. */
@@ -720,8 +825,12 @@ export interface GameState {
   governmentVoteShare?: number;
   lowConfidencePolls?: number;
   governmentCollapse?: GovernmentCollapse;
-  /** Polls since the current government took office. */
+  /** Polls since the current government took office (current mandate clock; used by snap elections). */
   weeksInGovernment?: number;
+  /** Continuous polls the current lead party has held office across consecutive terms (for multi-term wear). */
+  consecutiveLeadWeeks?: number;
+  /** Remaining weeks (0..2) of a brief post-election bounce for a crisis-free returning lead party. */
+  returningGovernmentBounce?: number;
 }
 
 export interface CoalitionOffer {
@@ -790,7 +899,8 @@ export const CABINET_POSITIONS: Record<string, CabinetPosition> = {
 
 // Game configuration constants
 export const DEBUG = false;
-export const TOO_FAR_DISTANCE = 140; // higher means more voters
+export const TOO_FAR_DISTANCE = 140; // ideological alienation reference scale
+export const BASE_PARTICIPATION = 0.80; // default civic turnout ceiling before ideological apathy/mobilization
 export const VOTE_MANDATE = false;
 // A party/coalition needs a strict majority of the vote share; exactly 50% is not a majority.
 export const MAJORITY_THRESHOLD = 50;
@@ -842,9 +952,9 @@ export const TREND_MAGNITUDE_SCALE = 1.2;
 /** Per-poll decay of the accumulated mood direction. */
 export const TREND_MOMENTUM_DECAY = 0.94;
 /** Spawn weight for a trend that agrees with the established mood. */
-export const TREND_MOMENTUM_ALIGN_WEIGHT = 3;
+export const TREND_MOMENTUM_ALIGN_WEIGHT = 1.9;
 /** Spawn weight for a trend that pushes against it. */
-export const TREND_MOMENTUM_OPPOSE_WEIGHT = 0.35;
+export const TREND_MOMENTUM_OPPOSE_WEIGHT = 0.6;
 /** Cap on accumulated momentum per axis. */
 export const TREND_MOMENTUM_MAX = 8;
 /** Divider converting a party's distance from the public mood into drift probability. */
@@ -865,8 +975,8 @@ export const SPLIT_OTHER_AXIS_NOISE = 5;
 export const SPLIT_TREND_WINDOW = 4;
 /** Applied to each split roll after its size, decline and collapse adjustments. */
 export const SPLIT_CHANCE_MULTIPLIER = 0.65;
-/** Chance an AI merger keeps the surviving party's name instead of a generated one. */
-export const MERGER_KEEP_NAME_CHANCE = 0.4;
+/** Fallback chance an AI absorption keeps the surviving party's name instead of a generated one. */
+export const MERGER_KEEP_NAME_CHANCE = 0.75;
 /** Longest generated party name (existing names run 3–40 characters, averaging 16). */
 export const PARTY_NAME_MAX_LENGTH = 36;
 

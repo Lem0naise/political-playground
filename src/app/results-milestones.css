@@ -107,6 +107,30 @@
   font-weight: 500;
 }
 
+.result-milestones-log {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--rm-border);
+}
+
+.result-milestones-log summary {
+  cursor: pointer;
+  color: var(--rm-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.result-milestones-log summary:hover {
+  color: var(--rm-ink);
+}
+
+.result-milestones-log .result-milestones-list {
+  margin-top: 0.35rem;
+}
+
 .result-report-slot {
   display: flex;
   flex-wrap: wrap;

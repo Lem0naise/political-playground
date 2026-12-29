@@ -65,6 +65,32 @@ import { canContinuePresidentialElection, continuePresidentialElection } from '@
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
+import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
+import { createDefaultFundamentals } from '@/lib/fundamentals';
+import {
+  AGENDA_COOLDOWN_WEEKS,
+  AGENDA_DURATION_WEEKS,
+  assessContrastRisk,
+  assignLeaderTrait,
+  buildAgendaFeedback,
+  buildContrastFeedback,
+  buildRegionalFocusFeedback,
+  canLaunchAgenda,
+  canLaunchContrast,
+  CONTRAST_COOLDOWN_WEEKS,
+  CONTRAST_DURATION_WEEKS,
+  createAgendaCampaign,
+  createContrastCampaign,
+  effectiveRemainingPolls,
+  eligibleCampaignRegions,
+  STRATEGY_AXIS_LABELS,
+} from '@/lib/campaignStrategy';
+import {
+  buildGoverningPriorityFeedback,
+  isGoverningPriority,
+  resolveNoConfidenceMotion,
+} from '@/lib/governingStrategy';
+import type { GoverningPriority } from '@/types/game';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 export type CampaignDebugCommand =
@@ -95,7 +121,13 @@ interface GameContextType {
     startCoalitionFormation: () => void;
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
+    setRegionalFocus: (region: string | null) => boolean;
+    launchAgenda: (axis: typeof VALUES[number]) => boolean;
+    launchContrast: (targetId: number, axis: typeof VALUES[number]) => boolean;
+    setGoverningPriority: (priority: GoverningPriority) => boolean;
+    tableNoConfidence: () => boolean;
     queuePolicy: (policyId: string) => boolean;
+    dismissDecisionFeedback: () => void;
     negotiateMerger: (command: MergerCommand) => boolean;
     chooseLocalAction: (raceKey: string, command: LocalCommand) => void;
     resumeCampaign: () => void;
@@ -119,7 +151,13 @@ type GameAction =
   | { type: 'NEGOTIATE'; payload: { command: CoalitionCommand; now: number } }
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
+  | { type: 'SET_REGIONAL_FOCUS'; payload: { region: string | null } }
+  | { type: 'LAUNCH_AGENDA'; payload: { axis: typeof VALUES[number] } }
+  | { type: 'LAUNCH_CONTRAST'; payload: { targetId: number; axis: typeof VALUES[number] } }
+  | { type: 'SET_GOVERNING_PRIORITY'; payload: { priority: GoverningPriority } }
+  | { type: 'TABLE_NO_CONFIDENCE' }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
+  | { type: 'DISMISS_DECISION_FEEDBACK' }
   | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
   | { type: 'CHOOSE_LOCAL_ACTION'; raceKey: string; command: LocalCommand }
   | { type: 'CONTINUE_CAMPAIGN' }
@@ -162,6 +200,8 @@ const initialState: GameState = {
   lastDecisionWeek: 0,
   pendingEventContext: null,
   weeksInGovernment: 0,
+  consecutiveLeadWeeks: 0,
+  returningGovernmentBounce: 0,
   electoralSystem: { mode: 'national-pr' },
   campaignType: 'parliamentary',
 };
@@ -340,7 +380,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const approvalEffects = advancePartyApproval(candidates, state);
       const { results, blocStats, unaffiliatedVoters, districtVotes } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout,
-        undefined, useDistricts ? districtConfig : undefined
+        undefined, useDistricts ? districtConfig : undefined,
+        {
+          government: getGovernmentParties({ ...state, candidates }),
+          regionalEffects: state.regionalEffects,
+        },
       );
       const incumbentPartiesByDistrict = state.previousElection?.districtHolders
         ?? state.sittingParliament?.districtHolders;
@@ -442,7 +486,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         // A new campaign opens with no established mood and a fresh baseline
         // for the "public mood has moved" readout.
         trendMomentum: {},
-        initialMoodValues: { ...state.countryData.vals }
+        initialMoodValues: { ...state.countryData.vals },
+        fundamentals: continuingTerm ? (state.fundamentals ?? createDefaultFundamentals()) : createDefaultFundamentals(),
+        previousFundamentals: continuingTerm ? (state.previousFundamentals ?? state.fundamentals) : undefined,
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
@@ -525,7 +571,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         action.payload.choice.effect,
         action.payload.choice.boost,
         observedBlocs(state.countryData, state.blocStats),
-        bestBoost
+        bestBoost,
+        campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
       );
 
       const eventNewsToPass = [...eventNews];
@@ -533,10 +580,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         && Boolean(change.newName) && change.newName !== state.playerCandidate.name;
       if (resigned && change.newName) {
         updatedPlayerCandidate.name = change.newName;
+        updatedPlayerCandidate.leaderTrait = assignLeaderTrait(change.newName, updatedPlayerCandidate.party);
         updatedPlayerCandidate.leaderCooldown = 15; // Long cooldown after change
 
-        // Reset the utility penalty slightly to give them a fighting chance (matches AI behavior)
-        updatedPlayerCandidate.base_utility_modifier = Math.max(0, (updatedPlayerCandidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
+        // Softly reset standing to give them a fighting chance (matches AI behavior)
+        updatedPlayerCandidate.base_utility_modifier = Math.max(
+          -STANDING_CLAMP,
+          Math.min(STANDING_CLAMP, (updatedPlayerCandidate.base_utility_modifier || 0) * 0.5 + LEADER_RESET_UTILITY)
+        );
 
         // Post-election baseline is the exact result; mid-campaign has a bit of a buffer
         updatedPlayerCandidate.leadershipBaseline = state.currentPoll === 0
@@ -613,10 +664,30 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // resolution delta are applied exactly once, here.
       let approvalTotalDelta = choiceApprovalDelta;
       let storiesAfterEvent = state.activeStories ?? [];
+      let regionalEffectsAfterEvent = state.regionalEffects;
       if (eventContext?.source === 'story' && eventContext.storyId) {
         const stance = stanceFromBoost(boost);
         const resolutionDelta = approvalFromResolution(actorRole, stance);
         approvalTotalDelta += resolutionDelta;
+        const resolvedStory = storiesAfterEvent.find(item => item.id === eventContext.storyId);
+        const storyRegion = resolvedStory?.variables?.region;
+        if (storyRegion && stance !== 'moderate') {
+          const currentRegion = regionalEffectsAfterEvent?.[storyRegion] ?? {};
+          const existing = currentRegion[updatedPlayerCandidate.party];
+          const delta = stance === 'strong' ? 160 : -140;
+          regionalEffectsAfterEvent = {
+            ...(regionalEffectsAfterEvent ?? {}),
+            [storyRegion]: {
+              ...currentRegion,
+              [updatedPlayerCandidate.party]: {
+                utility: Math.max(-500, Math.min(500, (existing?.utility ?? 0) + delta)),
+                ...(existing?.turnout ? { turnout: existing.turnout } : {}),
+                weeks: Math.max(existing?.weeks ?? 0, 6),
+                source: 'story',
+              },
+            },
+          };
+        }
         storiesAfterEvent = resolveStory(storiesAfterEvent, eventContext.storyId, {
           choiceIndex: action.payload.event.choices.indexOf(action.payload.choice),
           choiceText,
@@ -675,6 +746,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingPlayerEvent: null,
         pendingEventContext: null,
         activeStories: storiesAfterEvent,
+        regionalEffects: regionalEffectsAfterEvent,
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
@@ -740,10 +812,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
+        governingPriority: 'balanced',
+        noConfidenceCooldown: 0,
         governmentApproval: approval,
         previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
+        consecutiveLeadWeeks: state.incumbentGovernment?.[0] === coalition.coalitionPartners[0]?.party
+          ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
       };
@@ -942,6 +1019,13 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         lastEventWeek: 0,
         lastDecisionWeek: 0,
         recentPartySplit: undefined,
+        regionalFocus: null,
+        agendaCampaign: null,
+        agendaCooldown: 0,
+        contrastCampaign: null,
+        contrastCooldown: 0,
+        governingPriority: 'balanced',
+        noConfidenceCooldown: 0,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
         },
@@ -956,6 +1040,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: undefined,
         lowConfidencePolls: 0,
         weeksInGovernment: 0,
+        consecutiveLeadWeeks: returningGovernment ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: returningGovernment && !crisisElection ? 2 : 0,
       };
     }
 
@@ -978,6 +1064,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         lastDecisionWeek: loaded.lastDecisionWeek ?? 0,
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
+        consecutiveLeadWeeks: loaded.consecutiveLeadWeeks ?? loaded.weeksInGovernment ?? 0,
+        returningGovernmentBounce: loaded.returningGovernmentBounce ?? 0,
       });
       const recovered = recoverCaretaker(restored);
       if (recovered === restored) return restored;
@@ -1017,12 +1105,135 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     case 'NEGOTIATE_MERGER':
       return negotiatePlayerMerger(state, action.command);
 
+    case 'SET_REGIONAL_FOCUS': {
+      if (state.phase !== 'campaign' || state.currentPoll <= 0) return state;
+      const nextRegion = action.payload.region?.trim() || null;
+      if (nextRegion === (state.regionalFocus?.region ?? null)) return state;
+      if (nextRegion) {
+        const valid = eligibleCampaignRegions(state);
+        if (!valid.includes(nextRegion)) return state;
+      }
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const committedRegion = state.regionalFocus?.committedRegion;
+      const committedWeeks = state.regionalFocus?.committedWeeks ?? 0;
+      // Preserve fatigue if switching back to the region committed at the previous poll (blocks same-week A->B->A reset).
+      const restoredWeeks = nextRegion && nextRegion === committedRegion ? committedWeeks : 0;
+      // Replace any un-published regional focus news from this same poll week so switching doesn't spam headlines.
+      const newsPrefix = `regional-focus:${state.currentPoll}:`;
+      const filteredPending = (state.pendingNews ?? []).filter(item => !item.id.startsWith(newsPrefix));
+      const trailItem = nextRegion && player && nextRegion !== committedRegion
+        ? newsItem(`${player.name} focuses ${player.party} campaign in ${nextRegion}`, {
+            id: `${newsPrefix}${nextRegion}`,
+            category: 'event',
+            priority: 'medium',
+            dateline: nextRegion,
+            detail: `Ground organisation stepped up across ${nextRegion}.`,
+          })
+        : undefined;
+      return {
+        ...state,
+        regionalFocus: nextRegion
+          ? {
+              region: nextRegion,
+              weeksActive: restoredWeeks,
+              ...(committedRegion ? { committedRegion, committedWeeks } : {}),
+            }
+          : committedRegion
+            ? null
+            : null,
+        lastDecisionFeedback: buildRegionalFocusFeedback(state.currentPoll, nextRegion),
+        pendingNews: trailItem ? [...filteredPending, trailItem] : filteredPending,
+      };
+    }
+
+    case 'LAUNCH_AGENDA': {
+      if (!canLaunchAgenda(state)) return state;
+      const axis = action.payload.axis;
+      if (!VALUES.includes(axis)) return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const label = STRATEGY_AXIS_LABELS[axis];
+      const effectiveWeeks = Math.min(AGENDA_DURATION_WEEKS, effectiveRemainingPolls(state));
+      const item = player
+        ? newsItem(`${player.party} pushes ${label.toLowerCase()} to the top of the campaign agenda`, {
+            id: `agenda:${state.currentPoll}:${axis}`,
+            category: 'policy',
+            priority: 'high',
+            detail: `${player.name} aims to make ${label.toLowerCase()} the defining issue over the next ${effectiveWeeks} ${effectiveWeeks === 1 ? 'week' : 'weeks'}.`,
+          })
+        : undefined;
+      return {
+        ...state,
+        agendaCampaign: createAgendaCampaign(axis),
+        agendaCooldown: AGENDA_COOLDOWN_WEEKS,
+        lastDecisionFeedback: buildAgendaFeedback(state.currentPoll, axis, effectiveWeeks),
+        ...(item ? { pendingNews: [...(state.pendingNews ?? []), item] } : {}),
+      };
+    }
+
+    case 'LAUNCH_CONTRAST': {
+      if (!canLaunchContrast(state)) return state;
+      const { targetId, axis } = action.payload;
+      if (!VALUES.includes(axis)) return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const target = state.candidates.find(c => c.id === targetId && !c.is_player && !c.withdrawn);
+      if (!player || !target) return state;
+      const risk = assessContrastRisk(player, target, axis);
+      const effectiveWeeks = Math.min(CONTRAST_DURATION_WEEKS, effectiveRemainingPolls(state));
+      const label = STRATEGY_AXIS_LABELS[axis];
+      const item = newsItem(`${player.party} launches ${label.toLowerCase()} contrast campaign against ${target.party}`, {
+        id: `contrast:${state.currentPoll}:${target.id}:${axis}`,
+        category: 'event',
+        priority: 'high',
+        detail: `${player.name} takes direct aim at ${target.name} over ${label.toLowerCase()}.`,
+      });
+      return {
+        ...state,
+        contrastCampaign: createContrastCampaign(target, axis),
+        contrastCooldown: CONTRAST_COOLDOWN_WEEKS,
+        lastDecisionFeedback: buildContrastFeedback(state.currentPoll, target.party, axis, risk.highRisk, effectiveWeeks),
+        pendingNews: [...(state.pendingNews ?? []), item],
+      };
+    }
+
+    case 'SET_GOVERNING_PRIORITY': {
+      if (state.phase !== 'campaign' || state.currentPoll <= 0 || state.campaignType === 'presidential' || state.governmentCollapse) return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      if (!player || getGovernmentParties(state)[0] !== player.party) return state;
+      const priority = action.payload.priority;
+      if (!isGoverningPriority(priority) || priority === (state.governingPriority ?? 'balanced')) return state;
+      return {
+        ...state,
+        governingPriority: priority,
+        lastDecisionFeedback: buildGoverningPriorityFeedback(state.currentPoll, priority),
+      };
+    }
+
+    case 'TABLE_NO_CONFIDENCE': {
+      const outcome = resolveNoConfidenceMotion(state);
+      if (!outcome) return state;
+      const paper = getPaperAssignment(state.eventVariables, state.country, outcome.news.id);
+      const stamped = { ...outcome.news, paperName: paper.name, paperKey: paper.style.key };
+      return {
+        ...outcome.state,
+        politicalNews: [stamped, ...outcome.state.politicalNews].slice(0, MAX_FEED_ITEMS),
+        pendingNews: [...(outcome.state.pendingNews ?? []), stamped],
+      };
+    }
+
     case 'QUEUE_POLICY': {
       if (!canQueueCampaignPolicy(state)) return state;
       const policy = getCampaignPolicy(action.payload.policyId);
       if (!policy || !campaignPolicyOptions(state, policy.axis).some(option => option.id === policy.id)) return state;
-      return { ...state, pendingPolicyId: policy.id, policyCooldown: POLICY_COOLDOWN_POLLS };
+      return {
+        ...state,
+        pendingPolicyId: policy.id,
+        policyCooldown: POLICY_COOLDOWN_POLLS,
+        lastDecisionFeedback: buildPolicyFeedback(state, policy),
+      };
     }
+
+    case 'DISMISS_DECISION_FEEDBACK':
+      return state.lastDecisionFeedback ? { ...state, lastDecisionFeedback: undefined } : state;
 
     default:
       return state;
@@ -1032,7 +1243,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 function gameReducer(state: GameState, action: GameAction): GameState {
   const reduced = reduceGame(state, action);
   const next = action.type === 'HANDLE_EVENT' && reduced !== state && !reduced.pendingPlayerEvent
-    ? { ...reduced, lastDecisionWeek: state.currentPoll }
+    ? {
+        ...reduced,
+        lastDecisionWeek: state.currentPoll,
+        lastDecisionFeedback: buildDecisionFeedback(
+          state,
+          reduced,
+          displayChoiceText(action.payload.choice, getPlayerRole(state)),
+          action.payload.choice,
+        ),
+      }
     : reduced;
   if (next === state || action.type === 'SET_EVENT_VARIABLES') return next;
   const previous = action.type === 'LOAD_STATE' ? next : state;
@@ -1056,7 +1276,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const reduced = gameReducer(previous, action);
     const electionCalled = !previous.snapElection && !!reduced.snapElection;
     const governmentFell = !previous.governmentCollapse && !!reduced.governmentCollapse;
-    const next = followUp && reduced !== previous && !electionCalled && !governmentFell ? gameReducer(reduced, followUp) : reduced;
+    const followed = followUp && reduced !== previous && !electionCalled && !governmentFell ? gameReducer(reduced, followUp) : reduced;
+    // Preserve a decision receipt generated by HANDLE_EVENT when immediately followed by NEXT_POLL.
+    const next = action.type === 'HANDLE_EVENT'
+      && followUp?.type === 'NEXT_POLL'
+      && reduced.lastDecisionFeedback
+      && followed !== reduced
+      && followed.phase === 'campaign'
+      ? { ...followed, lastDecisionFeedback: { ...reduced.lastDecisionFeedback, week: followed.currentPoll } }
+      : followed;
     stateRef.current = next;
     setState(next);
     if (next !== previous && isCampaignPhase(next.phase)
@@ -1160,9 +1388,38 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       apply({ type: 'SET_TARGETED_BLOC', payload: { blocId } });
     }, [apply]),
 
+    setRegionalFocus: useCallback((region: string | null) => {
+      const before = stateRef.current;
+      return apply({ type: 'SET_REGIONAL_FOCUS', payload: { region } }) !== before;
+    }, [apply]),
+
+    launchAgenda: useCallback((axis: typeof VALUES[number]) => {
+      const before = stateRef.current;
+      return apply({ type: 'LAUNCH_AGENDA', payload: { axis } }) !== before;
+    }, [apply]),
+
+    launchContrast: useCallback((targetId: number, axis: typeof VALUES[number]) => {
+      const before = stateRef.current;
+      return apply({ type: 'LAUNCH_CONTRAST', payload: { targetId, axis } }) !== before;
+    }, [apply]),
+
+    setGoverningPriority: useCallback((priority: GoverningPriority) => {
+      const before = stateRef.current;
+      return apply({ type: 'SET_GOVERNING_PRIORITY', payload: { priority } }) !== before;
+    }, [apply]),
+
+    tableNoConfidence: useCallback(() => {
+      const before = stateRef.current;
+      return apply({ type: 'TABLE_NO_CONFIDENCE' }) !== before;
+    }, [apply]),
+
     queuePolicy: useCallback((policyId: string) => {
       const before = stateRef.current;
       return apply({ type: 'QUEUE_POLICY', payload: { policyId } }) !== before;
+    }, [apply]),
+
+    dismissDecisionFeedback: useCallback(() => {
+      apply({ type: 'DISMISS_DECISION_FEEDBACK' });
     }, [apply]),
 
     negotiateMerger: useCallback((command: MergerCommand) => {

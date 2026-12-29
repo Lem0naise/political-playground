@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '8.2.0',
+    date: '2026-12-29',
+    changes: [
+      'Campaign clarity: active simulation forces (party tailwind/headwind, approval and turnout drag, active national trends, ongoing platform drift and close battleground seats) now surface as compact visual chips on the campaign desk.',
+      'Immediate decision and policy receipts show what your choice changed (standing, approval, platform shift, coalition strain or government pressure) right after answering; pre-decision direction hints were removed from event choices.',
+      'Polls sidebar rows expand inline to show an 8-week sparkline, top moving voter blocs and active party status chips without crowding the standings list.',
+      'Party tab adds qualitative leadership security and coalition partner cohesion meters plus a clickable approval sparkline; voter bloc cards show weekly player deltas, and analysed bloc reports reveal priority issue tags with a direct policy shortcut.',
+    ],
+  },
+  {
     version: '8.1.0',
     date: '2026-12-29',
     changes: [

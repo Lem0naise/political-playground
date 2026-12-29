@@ -65,6 +65,8 @@ export function continuePresidentialElection(state: GameState): GameState {
     coalitionTension: undefined,
     confidenceSupport: undefined,
     weeksInGovernment: 0,
+    consecutiveLeadWeeks: 0,
+    returningGovernmentBounce: 0,
     lowConfidencePolls: 0,
     snapElection: undefined,
     governmentCollapse: undefined,

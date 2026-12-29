@@ -364,15 +364,21 @@ export default function PresidentialResultsView() {
     : null), [milestoneRound, milestoneBreakdown, presidentialUnitLabel, unitWord.many, unitWord.one]);
 
   useEffect(() => {
-    if (!revealActive || !milestoneContext) {
-      if (!revealActive) {
-        milestoneTrackerRef.current = createPresidentialMilestoneTracker();
-        milestoneRunRef.current.active = false;
-        setLiveMilestones(previous => (previous.length ? [] : previous));
-      }
+    if (!milestoneContext) {
+      milestoneTrackerRef.current = createPresidentialMilestoneTracker();
+      milestoneRunRef.current.active = false;
+      setLiveMilestones(previous => (previous.length ? [] : previous));
       return;
     }
     const key = `${activeRound}:${reveal.run}`;
+    if (!revealActive) {
+      milestoneRunRef.current.active = false;
+      // Clear log only if switching to a different round that hasn't run this reveal
+      if (milestoneRunRef.current.key && !milestoneRunRef.current.key.startsWith(`${activeRound}:`)) {
+        setLiveMilestones([]);
+      }
+      return;
+    }
     if (!milestoneRunRef.current.active || milestoneRunRef.current.key !== key) {
       milestoneRunRef.current = { key, active: true };
       milestoneTrackerRef.current = createPresidentialMilestoneTracker();
@@ -385,7 +391,7 @@ export default function PresidentialResultsView() {
     );
     milestoneTrackerRef.current = tracker;
     if (milestones.length) {
-      setLiveMilestones(previous => appendMilestones(previous, milestones, 4));
+      setLiveMilestones(previous => appendMilestones(previous, milestones, 32));
     }
   }, [activeRound, marks.declared, milestoneContext, reveal.run, revealActive]);
 
@@ -912,7 +918,7 @@ export default function PresidentialResultsView() {
                       );
                     })}
                   </div>
-                  <ResultsMilestones items={liveMilestones} live />
+                  <ResultsMilestones items={liveMilestones.slice(-4)} live />
                 </div>
               ) : (
                 <div className="presidential-live-pending" role="group" aria-label="Declaration Night in progress">
@@ -922,7 +928,7 @@ export default function PresidentialResultsView() {
                     {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                     The result will be announced when every {unitWord.one} has reported.
                   </p>
-                  <ResultsMilestones items={liveMilestones} live />
+                  <ResultsMilestones items={liveMilestones.slice(-4)} live />
                 </div>
               )
             ) : (
@@ -981,6 +987,7 @@ export default function PresidentialResultsView() {
                 <ResultsMilestones
                   items={settledMilestones}
                   title={isFinalStage ? 'Final records' : 'Declaration Night'}
+                  logItems={liveMilestones}
                 />
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {

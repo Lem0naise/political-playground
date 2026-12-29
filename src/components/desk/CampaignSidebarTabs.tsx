@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskPreference } from '@/hooks/useDeskPreference';
 import { useGame } from '@/contexts/GameContext';
+import type { PoliticalValueKey } from '@/types/game';
 import { localCities, localRaceOptions } from '@/lib/localElections';
 import LocalElectionsPanel from '@/components/LocalElectionsPanel';
 import PollingGraphModal, { type GraphView } from '@/components/PollingGraphModal';
@@ -19,8 +20,12 @@ export interface CampaignSidebarTabsProps {
   onOpenGraph?: (view: GraphView) => void;
   /** Overrides the default graph availability check (polling/government history). */
   canViewGraph?: boolean;
-  /** Opens the parent-owned PolicyAnnouncementDialog (Party tab). */
-  onOpenPolicyDialog?: () => void;
+  /** Opens the parent-owned PolicyAnnouncementDialog (Party and Blocs tabs). */
+  onOpenPolicyDialog?: (axis?: PoliticalValueKey) => void;
+  /** Opens the parent-owned AgendaDialog (Party tab). */
+  onOpenAgendaDialog?: () => void;
+  /** Opens the parent-owned ContrastDialog (Party tab). */
+  onOpenContrastDialog?: () => void;
   /** Opens the parent-owned MergerDialog (Party tab, explore or review offer). */
   onOpenMergerDialog?: () => void;
   /**
@@ -28,6 +33,8 @@ export interface CampaignSidebarTabsProps {
    * confirmation prompt and calling actions.callElection().
    */
   onCallSnapElection?: () => void;
+  /** Invoked by "Table no-confidence vote" in opposition. */
+  onTableNoConfidence?: () => void;
   /**
    * Invoked by "Withdraw from the race" in a presidential campaign. The parent
    * owns the confirmation prompt and calls actions.withdrawPresidential().
@@ -59,8 +66,11 @@ export default function CampaignSidebarTabs({
   onOpenGraph,
   canViewGraph,
   onOpenPolicyDialog,
+  onOpenAgendaDialog,
+  onOpenContrastDialog,
   onOpenMergerDialog,
   onCallSnapElection,
+  onTableNoConfidence,
   onWithdrawPresidential,
   initialTab = 'polls',
   hideLocal = false,
@@ -174,7 +184,13 @@ export default function CampaignSidebarTabs({
         hidden={current !== 'blocs'}
         className="desk-sidebar-panel"
       >
-        {current === 'blocs' && <CampaignSidebarBlocs onOpenGraph={openGraph} canViewGraph={graphsEnabled} />}
+        {current === 'blocs' && (
+          <CampaignSidebarBlocs
+            onOpenGraph={openGraph}
+            onOpenPolicyDialog={onOpenPolicyDialog}
+            canViewGraph={graphsEnabled}
+          />
+        )}
       </div>
 
       <div
@@ -187,9 +203,13 @@ export default function CampaignSidebarTabs({
       >
         <PartyTabPanel
           onOpenPolicyDialog={onOpenPolicyDialog}
+          onOpenAgendaDialog={onOpenAgendaDialog}
+          onOpenContrastDialog={onOpenContrastDialog}
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
+          onTableNoConfidence={onTableNoConfidence}
           onWithdrawPresidential={onWithdrawPresidential}
+          onOpenGraph={openGraph}
         />
       </div>
 

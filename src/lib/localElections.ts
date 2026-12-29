@@ -1,6 +1,7 @@
 import cityData from '@/data/localElections.json';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { STANDING_CLAMP, type GameState, type NewsItem } from '@/types/game';
+import { placesIn } from '@/lib/places';
+import { STANDING_CLAMP, type GameState, type NewsItem, type RegionalEffect } from '@/types/game';
 import type { LocalCommand, LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
 
 type City = (typeof cityData.BELGIUM)[number];
@@ -170,6 +171,29 @@ function withLocalStanding(state: GameState, race: LocalRace, result: LocalResul
   return { ...state, candidates, playerCandidate: candidates.find(candidate => candidate.is_player) ?? state.playerCandidate };
 }
 
+function withLocalRegionalBoost(
+  state: GameState,
+  city: City,
+  winner: LocalNominee,
+): Record<string, Record<string, RegionalEffect>> | undefined {
+  if (winner.partyId === undefined) return state.regionalEffects;
+  const place = placesIn(state.country).find(p => p.city.toLowerCase() === city.name.toLowerCase());
+  const region = place?.region;
+  if (!region) return state.regionalEffects;
+  const currentRegion = state.regionalEffects?.[region] ?? {};
+  const existing = currentRegion[winner.party];
+  const merged: RegionalEffect = {
+    utility: Math.min(450, (existing?.utility ?? 0) + 180),
+    turnout: Math.min(0.08, (existing?.turnout ?? 0) + 0.025),
+    weeks: Math.max(existing?.weeks ?? 0, 12),
+    source: 'mayor',
+  };
+  return {
+    ...(state.regionalEffects ?? {}),
+    [region]: { ...currentRegion, [winner.party]: merged },
+  };
+}
+
 /** Step after the national ballot so a local result can only affect later polls. */
 export function advanceLocalElections(
   state: GameState, mayStart: boolean, paused: boolean, previouslyPaused = false,
@@ -203,9 +227,11 @@ export function advanceLocalElections(
       const result = countRace(state, data, race, city);
       const [winner, runnerUp] = result.standings;
       const held = data.mayors[city.id]?.name === winner.nominee.name && data.mayors[city.id]?.party === winner.nominee.party;
+      const boostedState = withLocalStanding(state, race, result);
       return {
         state: {
-          ...withLocalStanding(state, race, result),
+          ...boostedState,
+          regionalEffects: withLocalRegionalBoost(boostedState, city, winner.nominee),
           localElections: {
             ...data, race: undefined, nextRaceWeek: week + 22 + Math.floor(variation(seed, `${localRaceKey(race)}:next`) * 3),
             history: [...data.history, result].slice(-HISTORY_LIMIT),
