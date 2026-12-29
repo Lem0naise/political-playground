@@ -18,7 +18,7 @@
     "smoke:desk": "node scripts/smoke-desk.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "simulate:all": "node scripts/simulate-all.mjs",
-    "verify:ui": "node scripts/verify-ui-helpers.mjs"
+    "verify:ui": "node scripts/verify-ui-helpers.mjs && node scripts/verify-legacy.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",

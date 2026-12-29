@@ -97,6 +97,41 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+function normalizeLegacy(base: Record<string, unknown>, country: string, presidential: boolean) {
+    const strings = (value: unknown) => Array.isArray(value) && value.every(item => typeof item === 'string');
+    const numbers = (value: unknown) => isRecord(value) && Object.values(value).every(Number.isFinite);
+    const axes = (value: unknown) => value === undefined ||
+        (Array.isArray(value) && value.length === VALUES.length && value.every(Number.isFinite));
+    const events = Array.isArray(base.politicalEvents) ? base.politicalEvents.filter(event =>
+        isRecord(event) && positiveInteger(event.term) && Number.isSafeInteger(event.week)
+        && typeof event.title === 'string' && typeof event.kind === 'string'
+        && strings(event.before ?? []) && strings(event.after ?? [])) : [];
+    const olderPolls = Array.isArray(base.olderPolls) ? base.olderPolls.filter(poll =>
+        isRecord(poll) && positiveInteger(poll.week) && numbers(poll.percentages)
+        && (poll.approval == null || Number.isFinite(poll.approval))) : [];
+    const elections: NonNullable<GameState['elections']> = [];
+    for (const item of Array.isArray(base.elections) ? base.elections : []) {
+        if (!isRecord(item) || item.country !== country || !positiveInteger(item.term) || !positiveInteger(item.week)
+            || elections.some(entry => entry.term === item.term) || typeof item.mode !== 'string'
+            || ![item.turnout, item.scale, item.electorate].every(Number.isFinite)
+            || !strings(item.incumbents) || !axes(item.mood) || !numbers(item.holders ?? {})
+            || !Array.isArray(item.parties) || !item.parties.length || !item.parties.every(p => isRecord(p)
+                && typeof p.party === 'string' && typeof p.leader === 'string' && typeof p.colour === 'string'
+                && /^#[0-9a-f]{6}$/i.test(p.colour) && [p.id, p.votes, p.percentage, p.seats ?? 0].every(Number.isFinite)
+                && axes(p.ideology))) continue;
+        const rounds = presidential ? normalizePresidentialState(item.presidential, country) : undefined;
+        if (presidential && !rounds) continue;
+        const validRows = (value: unknown, check: (v: Record<string, unknown>) => boolean) =>
+            value === undefined || (Array.isArray(value) && value.every(row => isRecord(row) && check(row)));
+        if (!validRows(item.blocs, row => typeof row.name === 'string' && numbers(row.percentages))
+            || !validRows(item.regions, row => typeof row.name === 'string' && numbers(row.shares))
+            || !validRows(item.closest, row => strings([row.name, row.winner, row.runnerUp]) && Number.isFinite(row.margin))
+            || !validRows(item.transfers, row => strings([row.from, row.to]) && [row.count, row.fromTotal, row.percentage].every(Number.isFinite))) continue;
+        elections.push({ ...item, presidential: rounds } as NonNullable<GameState['elections']>[number]);
+    }
+    return { elections: elections.sort((a, b) => a.term - b.term), politicalEvents: events, olderPolls };
+}
+
 function positiveInteger(value: unknown) {
     return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
@@ -1088,8 +1123,18 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 ? entry.ideology : undefined;
             const termStartWeek = typeof entry.termStartWeek === 'number' && Number.isSafeInteger(entry.termStartWeek)
                 && entry.termStartWeek > 0 ? entry.termStartWeek : undefined;
-            return { ...entry, partyColours, ideology, termStartWeek };
+            const cabinet = isRecord(entry.cabinet) ? Object.fromEntries(Object.entries(entry.cabinet)
+                .filter(([office, holders]) => Object.hasOwn(CABINET_POSITIONS, office)
+                    && Array.isArray(holders) && holders.every(holder => typeof holder === 'string'))) : undefined;
+            return { ...entry, partyColours, ideology, termStartWeek, cabinet,
+                playerParty: typeof entry.playerParty === 'string' ? entry.playerParty : undefined,
+                departure: typeof entry.departure === 'string' ? entry.departure : undefined,
+                mandatePercent: Number.isFinite(entry.mandatePercent) ? entry.mandatePercent : undefined,
+                startApproval: normalizeApproval(entry.startApproval, undefined),
+                endApproval: normalizeApproval(entry.endApproval, undefined),
+            };
         }) as GameState['governmentTenures'] : [],
+        ...normalizeLegacy(base, countryKey, campaignType === 'presidential'),
         pastPollingTerms,
         activeTrend: Array.isArray(base.activeTrend) ? base.activeTrend as GameState['activeTrend'] : [],
         trendHistory: Array.isArray(base.trendHistory) ? base.trendHistory as GameState['trendHistory'] : [],

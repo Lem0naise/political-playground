@@ -1,3 +1,4 @@
+import { recordLegacy } from '@/lib/recordLegacy';
 import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { advanceAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
@@ -1030,9 +1031,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
   const next = action.type === 'HANDLE_EVENT' && reduced !== state && !reduced.pendingPlayerEvent
     ? { ...reduced, lastDecisionWeek: state.currentPoll }
     : reduced;
-  return next === state || action.type === 'SET_EVENT_VARIABLES' ? next
-    : recordGovernmentTenure(action.type === 'LOAD_STATE' ? next : state,
-        recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next));
+  if (next === state || action.type === 'SET_EVENT_VARIABLES') return next;
+  const previous = action.type === 'LOAD_STATE' ? next : state;
+  const recorded = recordGovernmentTenure(previous, recordGovernmentHistory(previous, next));
+  return recordLegacy(previous, recorded, action.type === 'LOAD_STATE');
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);

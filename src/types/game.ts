@@ -176,6 +176,12 @@ export interface ElectoralSystemState {
 }
 
 export interface GovernmentTenure {
+  cabinet?: Record<string, string[]>;
+  mandatePercent?: number;
+  startApproval?: number;
+  endApproval?: number;
+  departure?: string;
+  playerParty?: string;
   partyColours?: Record<string, string>;
   ideology?: number[];
   changed?: boolean;
@@ -603,6 +609,9 @@ export interface SittingParliament {
 }
 
 export interface GameState {
+  olderPolls?: Pick<PollingSnapshot, 'week' | 'approval' | 'percentages'>[];
+  elections?: import('./legacy').ArchivedElection[];
+  politicalEvents?: import('./legacy').PoliticalEvent[];
   country: string;
   countryData: Country;
   blocAnchors?: BlocAnchors;
