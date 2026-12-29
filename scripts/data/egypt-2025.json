@@ -1,0 +1,4423 @@
+{
+  "source": "Egypt House of Representatives election law, Law No. 85 of 2025 constituency tables, and official/reported 2025 election figures",
+  "checkedDate": "2026-12-29",
+  "note": "Reference data for the Egypt House of Representatives mode: the 2025 statutory division into 143 individual constituencies (284 seats) and four closed-list constituencies (102, 102, 40 and 40 seats), plus the reported 2025 election figures. Individual-district compositions are transcribed from Law No. 85 of 2025 amending Laws No. 46 of 2014 and No. 174 of 2020 (Official Gazette issue 23 supplement, 4-5 June 2025), using the consolidated tables published by Law Hub (lawhub.info/eg/?p=13693). The geometry mapping (adm2Features/adm2ShapeIds) uses the 365 geoBoundaries EGY ADM2 marakiz/aqsam features; remote \"Zemam Out\" desert polygons are assigned to a district in their governorate. urbanComponentRatio is a parsing of the statutory qism/markaz wording used only for the local bloc-profile heuristic, not an official urban-population statistic.",
+  "law": {
+    "houseLaw": "Law No. 46 of 2014 issuing the House of Representatives Law",
+    "amendments": [
+      "Law No. 92 of 2015",
+      "Law No. 140 of 2020",
+      "Law No. 85 of 2025"
+    ],
+    "constituencyLaw": "Law No. 174 of 2020 on the division of House of Representatives electoral constituencies, as amended by Law No. 85 of 2025",
+    "officialGazette": "Official Gazette (Al-Waqa’i’ al-Misriyya) issue 23 (supplement), 4 June 2025 (published 5 June 2025)",
+    "verifiedDate": "2026-12-29",
+    "urls": [
+      "https://moj.gov.eg:73/Doc/001/70706852025.pdf",
+      "https://www.elections.eg/images/pdfs/laws/prlaman-46-2014.pdf",
+      "https://lawhub.info/eg/?p=13693",
+      "https://www.parliament-eg.org/members/districts.php",
+      "https://alhasswalawfirm.com/law-library/law-46-2014",
+      "https://eg.andersen.com/wp-content/uploads/2025/11/Law-No.-46-of-2014.pdf"
+    ],
+    "articles": {
+      "article1": "House of Representatives consists of 568 elected members by universal, secret, direct ballot; at least 25% of total seats reserved for women; the President may appoint up to 5% of members under the conditions in the Law.",
+      "article3": "284 seats elected under the individual system and 284 under the closed absolute-list system; parties and independents may contest both.",
+      "article4": "Number of individual constituencies fixed by separate law; four list constituencies (two of 40 seats and two of 102 seats under Law 85/2025; amended from 42/42/100/100 in Law 140/2020).",
+      "article5": "Each closed list has as many candidates and reserves as seats. A 40-seat list must include at least 3 Christians, 2 workers/farmers, 2 youth, 1 person with disability, 1 Egyptian resident abroad and 20 women. A 102-seat list must include at least 9 Christians, 6 workers/farmers, 6 youth, 3 persons with disability, 3 Egyptians resident abroad and 51 women. Lists may combine parties and/or independents.",
+      "article22": "Voters in individual constituencies select as many candidates as seats; voters in list constituencies select one list on a separate ballot at the same time.",
+      "article23": "Individual system: candidate(s) with an absolute majority (>50%) of valid votes in the constituency are elected; otherwise a runoff is held among the top candidates numbering up to twice the remaining seats, and the highest valid-vote candidates equal to the seats are elected. List system: the list with an absolute majority of valid votes wins all seats in the constituency; otherwise a runoff between the top two lists is held and the leading list wins all seats.",
+      "article24": "An unopposed individual candidate or single list is elected only if it obtains at least 5% of registered voters in the constituency; otherwise nominations reopen.",
+      "article27": "The President may appoint up to 5% of elected members (28 of 568 in 2025), at least half of them women, from experts and categories under Constitution arts. 243-244, subject to safeguards."
+    }
+  },
+  "seats": {
+    "total": 596,
+    "elected": 568,
+    "appointed": 28,
+    "individual": 284,
+    "list": 284,
+    "individualConstituencies": 143,
+    "listConstituencies": 4,
+    "womenReservedPercent": 25,
+    "appointmentMaxPercent": 5,
+    "realMajoritySeats": 298,
+    "electedMajoritySeats": 285,
+    "note": "The game models the 568 elected seats only. The 28 presidential appointees are not modelled, so the game majority is 285 of 568 elected seats, not the 298 of 596 in the full House."
+  },
+  "individualDistricts": [
+    {
+      "id": "alexandria-1",
+      "governorateId": "alexandria",
+      "governorate": "Alexandria",
+      "number": 1,
+      "name": "Alexandria 1",
+      "seats": 4,
+      "center": "قسم أول المنتزه",
+      "components": [
+        "أول المنتزه",
+        "ثان المنتزه",
+        "ثالث المنتزه"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Muntazah"
+      ],
+      "adm2ShapeIds": [
+        "37247803B90463856595624"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "alexandria-2",
+      "governorateId": "alexandria",
+      "governorate": "Alexandria",
+      "number": 2,
+      "name": "Alexandria 2",
+      "seats": 3,
+      "center": "قسم أول الرمل",
+      "components": [
+        "أول الرمل",
+        "ثان الرمل"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kesm than Al Raml",
+        "Al Raml"
+      ],
+      "adm2ShapeIds": [
+        "37247803B61972877463363",
+        "37247803B98787115048764"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "alexandria-3",
+      "governorateId": "alexandria",
+      "governorate": "Alexandria",
+      "number": 3,
+      "name": "Alexandria 3",
+      "seats": 2,
+      "center": "قسم سيدي جابر",
+      "components": [
+        "سيدي جابر",
+        "باب شرقي",
+        "العطارين",
+        "الجمرك",
+        "المنشية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Attarin",
+        "Al Manshiyya",
+        "Bab Sharqi",
+        "Al Gumruk",
+        "Sidi Gabir"
+      ],
+      "adm2ShapeIds": [
+        "37247803B2309887607754",
+        "37247803B47768996612794",
+        "37247803B50327552497363",
+        "37247803B59433804182787",
+        "37247803B76316502393625"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "alexandria-4",
+      "governorateId": "alexandria",
+      "governorate": "Alexandria",
+      "number": 4,
+      "name": "Alexandria 4",
+      "seats": 2,
+      "center": "قسم محرم بك",
+      "components": [
+        "محرم بك",
+        "كرموز",
+        "مينا البصل",
+        "اللبان"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Muharam Bik",
+        "A L Labban",
+        "Karmuz",
+        "Mina Al-Basal"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18141858630320",
+        "37247803B27556754464057",
+        "37247803B60489712487225",
+        "37247803B6072823038125"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "alexandria-5",
+      "governorateId": "alexandria",
+      "governorate": "Alexandria",
+      "number": 5,
+      "name": "Alexandria 5",
+      "seats": 4,
+      "center": "قسم الدخيلة",
+      "components": [
+        "الدخيلة",
+        "أول العامرية",
+        "ثان العامرية",
+        "برج العرب"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Port Alexandria Police Department",
+        "Burg al-Arab",
+        "Burg Al-Arab City",
+        "Al Dikhila",
+        "Al Amreia",
+        "Zemam Out"
+      ],
+      "adm2ShapeIds": [
+        "37247803B3923529194747",
+        "37247803B42052057109088",
+        "37247803B47778858868079",
+        "37247803B81947016112808",
+        "37247803B92926604097979",
+        "37247803B99104887182997"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "aswan-1",
+      "governorateId": "aswan",
+      "governorate": "Aswan",
+      "number": 1,
+      "name": "Aswan 1",
+      "seats": 2,
+      "center": "قسم أول أسوان",
+      "components": [
+        "أسوان",
+        "أبو سمبل",
+        "دراو",
+        "أول أسوان",
+        "ثان أسوان",
+        "أسوان الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Aswan",
+        "Daraw",
+        "Abu Simbel",
+        "Zemam Out",
+        "Aswan",
+        "Aswan City"
+      ],
+      "adm2ShapeIds": [
+        "37247803B17658865613215",
+        "37247803B19070372883194",
+        "37247803B4771380676281",
+        "37247803B74353300773864",
+        "37247803B76296882951531",
+        "37247803B88895964793077"
+      ],
+      "urbanComponentRatio": 0.6
+    },
+    {
+      "id": "aswan-2",
+      "governorateId": "aswan",
+      "governorate": "Aswan",
+      "number": 2,
+      "name": "Aswan 2",
+      "seats": 1,
+      "center": "مركز كوم أمبو",
+      "components": [
+        "كوم أمبو"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Kum Umbu"
+      ],
+      "adm2ShapeIds": [
+        "37247803B5042289926655"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "aswan-3",
+      "governorateId": "aswan",
+      "governorate": "Aswan",
+      "number": 3,
+      "name": "Aswan 3",
+      "seats": 1,
+      "center": "مركز نصر النوبة",
+      "components": [
+        "نصر النوبة"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Nasr",
+        "Tushaka"
+      ],
+      "adm2ShapeIds": [
+        "37247803B32135052764998",
+        "37247803B52387591644217"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "aswan-4",
+      "governorateId": "aswan",
+      "governorate": "Aswan",
+      "number": 4,
+      "name": "Aswan 4",
+      "seats": 1,
+      "center": "مركز إدفو",
+      "components": [
+        "إدفو"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Adfu"
+      ],
+      "adm2ShapeIds": [
+        "37247803B96122561755956"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "asyut-1",
+      "governorateId": "asyut",
+      "governorate": "Asyut",
+      "number": 1,
+      "name": "Asyut 1",
+      "seats": 3,
+      "center": "قسم أول أسيوط",
+      "components": [
+        "أسيوط",
+        "أول أسيوط",
+        "ثان أسيوط"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kesm Awal Assuit",
+        "Kesm Than Assuit",
+        "Assuit",
+        "Assuit City"
+      ],
+      "adm2ShapeIds": [
+        "37247803B33059704038679",
+        "37247803B53748377361433",
+        "37247803B81923803494172",
+        "37247803B89417957828076"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "asyut-2",
+      "governorateId": "asyut",
+      "governorate": "Asyut",
+      "number": 2,
+      "name": "Asyut 2",
+      "seats": 4,
+      "center": "مركز القوصية",
+      "components": [
+        "ديروط",
+        "القوصية",
+        "منفلوط"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Manfalut",
+        "Dayrut",
+        "Al-Qusia"
+      ],
+      "adm2ShapeIds": [
+        "37247803B38708414170128",
+        "37247803B43857760448777",
+        "37247803B63984136807861"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "asyut-3",
+      "governorateId": "asyut",
+      "governorate": "Asyut",
+      "number": 3,
+      "name": "Asyut 3",
+      "seats": 3,
+      "center": "مركز الفتح",
+      "components": [
+        "البدارى",
+        "ساحل سليم",
+        "الفتح",
+        "أبنوب",
+        "أسيوط الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al- Badari",
+        "Alfath",
+        "Abnub",
+        "Zemam Out",
+        "Sahil Silim"
+      ],
+      "adm2ShapeIds": [
+        "37247803B32615858974663",
+        "37247803B50219622339720",
+        "37247803B63981628133809",
+        "37247803B70127900746184",
+        "37247803B82943552263009"
+      ],
+      "urbanComponentRatio": 0.25
+    },
+    {
+      "id": "asyut-4",
+      "governorateId": "asyut",
+      "governorate": "Asyut",
+      "number": 4,
+      "name": "Asyut 4",
+      "seats": 2,
+      "center": "مركز أبو تيج",
+      "components": [
+        "أبو تيج",
+        "صدفا",
+        "الغنايم",
+        "أبو تيج"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Abu Tig",
+        "Al-Ghanayem",
+        "Sidfa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B24325700494067",
+        "37247803B60942546572959",
+        "37247803B72914028370389"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "beheira-1",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 1,
+      "name": "Beheira 1",
+      "seats": 3,
+      "center": "قسم دمنهور",
+      "components": [
+        "دمنهور",
+        "دمنهور"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Damanhur",
+        "Damanhur"
+      ],
+      "adm2ShapeIds": [
+        "37247803B72315750145926",
+        "37247803B7643312094608"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "beheira-2",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 2,
+      "name": "Beheira 2",
+      "seats": 3,
+      "center": "قسم كفر الدوار",
+      "components": [
+        "كفر الدوار",
+        "كفر الدوار"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kafr Al-Dawwar",
+        "Kafr Al-Dawwar"
+      ],
+      "adm2ShapeIds": [
+        "37247803B13171530844779",
+        "37247803B70717043240627"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "beheira-3",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 3,
+      "name": "Beheira 3",
+      "seats": 2,
+      "center": "مركز أبو حمص",
+      "components": [
+        "أبو حمص",
+        "إدكو"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Abu Hummus",
+        "Idku"
+      ],
+      "adm2ShapeIds": [
+        "37247803B15817250169024",
+        "37247803B4110362295427"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beheira-4",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 4,
+      "name": "Beheira 4",
+      "seats": 2,
+      "center": "مركز المحمودية",
+      "components": [
+        "المحمودية",
+        "رشيد",
+        "الرحمانية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Rashid",
+        "Al-Mahmudiyya",
+        "Al-Rahmaniyya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B15072818430421",
+        "37247803B49167572517761",
+        "37247803B62002284809719"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beheira-5",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 5,
+      "name": "Beheira 5",
+      "seats": 1,
+      "center": "مركز حوش عيسى",
+      "components": [
+        "حوش عيسى"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Hush Isa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B77234514351972"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beheira-6",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 6,
+      "name": "Beheira 6",
+      "seats": 1,
+      "center": "مركز الدلنجات",
+      "components": [
+        "الدلنجات"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al-Dilingat"
+      ],
+      "adm2ShapeIds": [
+        "37247803B72725893374762"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beheira-7",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 7,
+      "name": "Beheira 7",
+      "seats": 2,
+      "center": "مركز أبو المطامير",
+      "components": [
+        "أبو المطامير",
+        "وادي النطرون",
+        "غرب النوبارية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Zemam Out",
+        "Abu-l-Matamir",
+        "Nubariyya West",
+        "Wadi Al-NatrUn"
+      ],
+      "adm2ShapeIds": [
+        "37247803B42276960376835",
+        "37247803B42865985960585",
+        "37247803B65833428461725",
+        "37247803B8184364272320"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "beheira-8",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 8,
+      "name": "Beheira 8",
+      "seats": 2,
+      "center": "مركز إيتاي البارود",
+      "components": [
+        "إيتاي البارود",
+        "شبراخيت"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Itay Al-Barud",
+        "Shubra Khît"
+      ],
+      "adm2ShapeIds": [
+        "37247803B96571076642873",
+        "37247803B97013363059523"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beheira-9",
+      "governorateId": "beheira",
+      "governorate": "Beheira",
+      "number": 9,
+      "name": "Beheira 9",
+      "seats": 2,
+      "center": "كوم حمادة",
+      "components": [
+        "كوم حمادة",
+        "بدر"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Badr",
+        "Kum Hamada"
+      ],
+      "adm2ShapeIds": [
+        "37247803B14038420995681",
+        "37247803B37481118609375"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beni-suef-1",
+      "governorateId": "beni-suef",
+      "governorate": "Beni Suef",
+      "number": 1,
+      "name": "Beni Suef 1",
+      "seats": 2,
+      "center": "مركز بنى سويف",
+      "components": [
+        "بنى سويف",
+        "بنى سويف",
+        "بنى سويف الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Bani Swayf City",
+        "Bani Swayf",
+        "Bani Swayf"
+      ],
+      "adm2ShapeIds": [
+        "37247803B55078919918818",
+        "37247803B61298803193986",
+        "37247803B71974120040815"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "beni-suef-2",
+      "governorateId": "beni-suef",
+      "governorate": "Beni Suef",
+      "number": 2,
+      "name": "Beni Suef 2",
+      "seats": 3,
+      "center": "مركز ناصر",
+      "components": [
+        "الواسطى",
+        "ناصر"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al Wasta",
+        "Nasir"
+      ],
+      "adm2ShapeIds": [
+        "37247803B53497462847633",
+        "37247803B95648929265509"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beni-suef-3",
+      "governorateId": "beni-suef",
+      "governorate": "Beni Suef",
+      "number": 3,
+      "name": "Beni Suef 3",
+      "seats": 1,
+      "center": "مركز إهناسيا",
+      "components": [
+        "إهناسيا"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Ahnasya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B37545732740300"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "beni-suef-4",
+      "governorateId": "beni-suef",
+      "governorate": "Beni Suef",
+      "number": 4,
+      "name": "Beni Suef 4",
+      "seats": 3,
+      "center": "مركز ببا",
+      "components": [
+        "ببا",
+        "سمسطا",
+        "الفشن"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Biba",
+        "Al Fashn",
+        "Sumusta",
+        "Zemam Out"
+      ],
+      "adm2ShapeIds": [
+        "37247803B33717646792475",
+        "37247803B34846492708063",
+        "37247803B50724482845491",
+        "37247803B53216268294562"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "cairo-1",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 1,
+      "name": "Cairo 1",
+      "seats": 1,
+      "center": "قسم الساحل",
+      "components": [
+        "الساحل"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Sahil"
+      ],
+      "adm2ShapeIds": [
+        "37247803B54164801772616"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-2",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 2,
+      "name": "Cairo 2",
+      "seats": 1,
+      "center": "قسم روض الفرج",
+      "components": [
+        "روض الفرج",
+        "شبرا",
+        "بولاق"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Bulaq",
+        "Shubra",
+        "Rud Al-Farag"
+      ],
+      "adm2ShapeIds": [
+        "37247803B29547542469056",
+        "37247803B2980274366801",
+        "37247803B92272311463105"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-3",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 3,
+      "name": "Cairo 3",
+      "seats": 2,
+      "center": "قسم الزاوية الحمراء",
+      "components": [
+        "الزاوية الحمراء",
+        "الشرابية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Sharabiyya",
+        "Zawiyya Al-Hamra"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22012205190656",
+        "37247803B37865224267935"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-4",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 4,
+      "name": "Cairo 4",
+      "seats": 1,
+      "center": "قسم الزيتون",
+      "components": [
+        "الزيتون",
+        "الأميرية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Zaytun"
+      ],
+      "adm2ShapeIds": [
+        "37247803B62499095418831"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-5",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 5,
+      "name": "Cairo 5",
+      "seats": 1,
+      "center": "قسم حدائق القبة",
+      "components": [
+        "حدائق القبة"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Hadaiq Al-Qubba"
+      ],
+      "adm2ShapeIds": [
+        "37247803B1921003738807"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-6",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 6,
+      "name": "Cairo 6",
+      "seats": 3,
+      "center": "قسم أول مدينة نصر",
+      "components": [
+        "أول مدينة نصر",
+        "ثان مدينة نصر",
+        "ثالث مدينة نصر",
+        "مصر الجديدة",
+        "النزهة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Nuzha",
+        "Madinat Nasr-2",
+        "Nasr City",
+        "Misr al-Gadida"
+      ],
+      "adm2ShapeIds": [
+        "37247803B21469576264473",
+        "37247803B60267904610722",
+        "37247803B64528254011318",
+        "37247803B70915432571750"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-7",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 7,
+      "name": "Cairo 7",
+      "seats": 2,
+      "center": "قسم التجمع الخامس",
+      "components": [
+        "القطامية",
+        "التجمع الخامس",
+        "التجمع الأول",
+        "الشروق",
+        "بدر"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Zemam Out",
+        "New Cairo-3",
+        "Shroq",
+        "New Cairo-2",
+        "Badr",
+        "New Cairo-1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B46264859714526",
+        "37247803B49811870233448",
+        "37247803B54771343993886",
+        "37247803B58056872224952",
+        "37247803B98610862498628",
+        "37247803B99181648743437"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-8",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 8,
+      "name": "Cairo 8",
+      "seats": 2,
+      "center": "قسم أول السلام",
+      "components": [
+        "أول السلام",
+        "ثان السلام"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Salam"
+      ],
+      "adm2ShapeIds": [
+        "37247803B59541002076203"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-9",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 9,
+      "name": "Cairo 9",
+      "seats": 2,
+      "center": "قسم عين شمس",
+      "components": [
+        "عين شمس"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Ain Shams"
+      ],
+      "adm2ShapeIds": [
+        "37247803B66210800118153"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-10",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 10,
+      "name": "Cairo 10",
+      "seats": 2,
+      "center": "قسم المطرية",
+      "components": [
+        "المطرية"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Matariyya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B27962965783351"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-11",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 11,
+      "name": "Cairo 11",
+      "seats": 2,
+      "center": "قسم المرج",
+      "components": [
+        "المرج"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Marg"
+      ],
+      "adm2ShapeIds": [
+        "37247803B51665438591487"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-12",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 12,
+      "name": "Cairo 12",
+      "seats": 1,
+      "center": "قسم الجمالية",
+      "components": [
+        "منشأة ناصر",
+        "الجمالية",
+        "باب الشعرية",
+        "الموسكي"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Gamaliyya",
+        "Bab Al-Shariyya",
+        "Minshat Nasir",
+        "Muski"
+      ],
+      "adm2ShapeIds": [
+        "37247803B35159038955302",
+        "37247803B36275264085145",
+        "37247803B62139513677683",
+        "37247803B88500614059504"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-13",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 13,
+      "name": "Cairo 13",
+      "seats": 1,
+      "center": "قسم الظاهر",
+      "components": [
+        "الوايلي",
+        "الظاهر",
+        "الأزبكية",
+        "قصر النيل"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Zahir",
+        "Al Wayli",
+        "Qasr Al-Nile",
+        "Al Azbakiyya",
+        "Zamalik"
+      ],
+      "adm2ShapeIds": [
+        "37247803B28746183260819",
+        "37247803B46837021628067",
+        "37247803B52731964573716",
+        "37247803B6267278220516",
+        "37247803B72756565577460"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-14",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 14,
+      "name": "Cairo 14",
+      "seats": 1,
+      "center": "قسم السيدة زينب",
+      "components": [
+        "السيدة زينب",
+        "الدرب الأحمر",
+        "عابدين"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Abdin",
+        "Sayyida Zainab",
+        "Al Darb al-Ahmar"
+      ],
+      "adm2ShapeIds": [
+        "37247803B10880133914548",
+        "37247803B41278628102289",
+        "37247803B66957331642315"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-15",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 15,
+      "name": "Cairo 15",
+      "seats": 1,
+      "center": "قسم الخليفة",
+      "components": [
+        "الخليفة",
+        "المقطم"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Khalifa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B15392203431980"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-16",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 16,
+      "name": "Cairo 16",
+      "seats": 1,
+      "center": "قسم مصر القديمة",
+      "components": [
+        "مصر القديمة"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Misr Al-Qadima"
+      ],
+      "adm2ShapeIds": [
+        "37247803B34541492244214"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-17",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 17,
+      "name": "Cairo 17",
+      "seats": 3,
+      "center": "مقرها قسم البساتين",
+      "components": [
+        "البساتين",
+        "دار السلام"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Basatin"
+      ],
+      "adm2ShapeIds": [
+        "37247803B92056872151518"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-18",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 18,
+      "name": "Cairo 18",
+      "seats": 1,
+      "center": "قسم المعادي",
+      "components": [
+        "المعادي"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Maadi"
+      ],
+      "adm2ShapeIds": [
+        "37247803B90563077233192"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "cairo-19",
+      "governorateId": "cairo",
+      "governorate": "Cairo",
+      "number": 19,
+      "name": "Cairo 19",
+      "seats": 3,
+      "center": "قسم حلوان",
+      "components": [
+        "المعصرة",
+        "حلوان",
+        "15 مايو",
+        "التبين"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Tibbin",
+        "Hilwan",
+        "Tura",
+        "15 Mayu"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18410334160069",
+        "37247803B18472339316050",
+        "37247803B1884066406604",
+        "37247803B58448533869188"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "dakahlia-1",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 1,
+      "name": "Dakahlia 1",
+      "seats": 2,
+      "center": "قسم أول المنصورة",
+      "components": [
+        "أول المنصورة",
+        "ثان المنصورة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "E Mansora 2",
+        "El Mansora 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B17472786437270",
+        "37247803B85247487045844"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "dakahlia-2",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 2,
+      "name": "Dakahlia 2",
+      "seats": 2,
+      "center": "مركز المنصورة",
+      "components": [
+        "المنصورة",
+        "محلة دمنة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Mahalet Demna",
+        "El Mansora"
+      ],
+      "adm2ShapeIds": [
+        "37247803B51586038654960",
+        "37247803B83073428854351"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "dakahlia-3",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 3,
+      "name": "Dakahlia 3",
+      "seats": 2,
+      "center": "مركز بلقاس",
+      "components": [
+        "بلقاس",
+        "الستامونى",
+        "جمصة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Gamsa",
+        "Bilqas"
+      ],
+      "adm2ShapeIds": [
+        "37247803B6242604579963",
+        "37247803B88078543557483"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "dakahlia-4",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 4,
+      "name": "Dakahlia 4",
+      "seats": 2,
+      "center": "مركز طلخا",
+      "components": [
+        "طلخا",
+        "نبروه"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Talkha",
+        "Nebro"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18011904824806",
+        "37247803B57477737935705"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "dakahlia-5",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 5,
+      "name": "Dakahlia 5",
+      "seats": 3,
+      "center": "مركز دكرنس",
+      "components": [
+        "دكرنس",
+        "بنى عبيد",
+        "شربين"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Dikirnis",
+        "Shirbin",
+        "Bany Abeed"
+      ],
+      "adm2ShapeIds": [
+        "37247803B48136170412055",
+        "37247803B76793683664752",
+        "37247803B85878422276791"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "dakahlia-6",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 6,
+      "name": "Dakahlia 6",
+      "seats": 2,
+      "center": "مركز منية النصر",
+      "components": [
+        "منية النصر",
+        "ميت سلسيل",
+        "الجمالية",
+        "الكردى"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "MIt Salsil",
+        "Gamaliyya",
+        "Minya Al-Nasr"
+      ],
+      "adm2ShapeIds": [
+        "37247803B51096510617520",
+        "37247803B61815005603813",
+        "37247803B87041728070842"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "dakahlia-7",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 7,
+      "name": "Dakahlia 7",
+      "seats": 2,
+      "center": "قسم المنزلة",
+      "components": [
+        "المنزلة",
+        "المطرية",
+        "المنزلة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Manzala",
+        "Matariyya",
+        "Al-Manasra"
+      ],
+      "adm2ShapeIds": [
+        "37247803B21688775597596",
+        "37247803B28167369066586",
+        "37247803B61040397145628"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "dakahlia-8",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 8,
+      "name": "Dakahlia 8",
+      "seats": 2,
+      "center": "مركز ميت غمر",
+      "components": [
+        "ميت غمر",
+        "ميت غمر"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Mit Ghamr",
+        "Mit Ghamr"
+      ],
+      "adm2ShapeIds": [
+        "37247803B10909701940084",
+        "37247803B25153322962327"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "dakahlia-9",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 9,
+      "name": "Dakahlia 9",
+      "seats": 2,
+      "center": "مركز أجا",
+      "components": [
+        "أجا"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Aga"
+      ],
+      "adm2ShapeIds": [
+        "37247803B31879405836913"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "dakahlia-10",
+      "governorateId": "dakahlia",
+      "governorate": "Dakahlia",
+      "number": 10,
+      "name": "Dakahlia 10",
+      "seats": 2,
+      "center": "مركز السنبلاوين",
+      "components": [
+        "السنبلاوين",
+        "تمى الأمديد"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Tamy Al-Amdid",
+        "Sinbillawin"
+      ],
+      "adm2ShapeIds": [
+        "37247803B352337860507",
+        "37247803B43017025732324"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "damietta-1",
+      "governorateId": "damietta",
+      "governorate": "Damietta",
+      "number": 1,
+      "name": "Damietta 1",
+      "seats": 2,
+      "center": "قسم أول دمياط",
+      "components": [
+        "دمياط",
+        "كفر البطيخ",
+        "رأس البر",
+        "أول دمياط",
+        "ثان دمياط",
+        "دمياط الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Police Department Port of Damietta",
+        "Dumyat Al-Gadida",
+        "Dumyat",
+        "Dumyat 2",
+        "Ras al-Bar",
+        "Dumyat 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B59643082406240",
+        "37247803B6997097478011",
+        "37247803B80197492831052",
+        "37247803B80860993707274",
+        "37247803B87284090425389",
+        "37247803B95914699067070"
+      ],
+      "urbanComponentRatio": 0.8
+    },
+    {
+      "id": "damietta-2",
+      "governorateId": "damietta",
+      "governorate": "Damietta",
+      "number": 2,
+      "name": "Damietta 2",
+      "seats": 2,
+      "center": "مركز كفر سعد",
+      "components": [
+        "كفر سعد",
+        "فارسكور",
+        "الزرقا",
+        "السرو"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kafr Sad",
+        "Fariskur",
+        "Zarqa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B5447548481781",
+        "37247803B71323814972136",
+        "37247803B96389835129643"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "faiyum-1",
+      "governorateId": "faiyum",
+      "governorate": "Faiyum",
+      "number": 1,
+      "name": "Faiyum 1",
+      "seats": 3,
+      "center": "مركز الفيوم",
+      "components": [
+        "الفيوم",
+        "أول الفيوم",
+        "ثان الفيوم",
+        "الفيوم الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Fayyum",
+        "Fayyum",
+        "Fayyum City"
+      ],
+      "adm2ShapeIds": [
+        "37247803B19900063663669",
+        "37247803B48268032297871",
+        "37247803B49261326337106"
+      ],
+      "urbanComponentRatio": 0.75
+    },
+    {
+      "id": "faiyum-2",
+      "governorateId": "faiyum",
+      "governorate": "Faiyum",
+      "number": 2,
+      "name": "Faiyum 2",
+      "seats": 2,
+      "center": "مركز إطسا",
+      "components": [
+        "إطسا"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Zemam Out",
+        "Atsa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B45128523411897",
+        "37247803B59509070430414"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "faiyum-3",
+      "governorateId": "faiyum",
+      "governorate": "Faiyum",
+      "number": 3,
+      "name": "Faiyum 3",
+      "seats": 3,
+      "center": "مركز سنورس",
+      "components": [
+        "سنورس",
+        "سنهور القبلية",
+        "طامية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Sinuras",
+        "Tamya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B57049820860179",
+        "37247803B840289217117"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "faiyum-4",
+      "governorateId": "faiyum",
+      "governorate": "Faiyum",
+      "number": 4,
+      "name": "Faiyum 4",
+      "seats": 2,
+      "center": "مركز أبشواى",
+      "components": [
+        "أبشواى",
+        "يوسف الصديق",
+        "الشواشنة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Abshaway",
+        "Yousef El sadeq"
+      ],
+      "adm2ShapeIds": [
+        "37247803B9213477235230",
+        "37247803B96193438521946"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "gharbia-1",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 1,
+      "name": "Gharbia 1",
+      "seats": 3,
+      "center": "قسم أول طنطا",
+      "components": [
+        "طنطا",
+        "أول طنطا",
+        "ثان طنطا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Tanta",
+        "Tanta 2",
+        "Tanta 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22733539273982",
+        "37247803B26296956455174",
+        "37247803B50363997957176"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "gharbia-2",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 2,
+      "name": "Gharbia 2",
+      "seats": 2,
+      "center": "مركز كفر الزيات",
+      "components": [
+        "كفر الزيات",
+        "بسيون"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Basyun",
+        "Kafr Al-Zayyat"
+      ],
+      "adm2ShapeIds": [
+        "37247803B14729269607977",
+        "37247803B98548852573050"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "gharbia-3",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 3,
+      "name": "Gharbia 3",
+      "seats": 1,
+      "center": "مركز قطور",
+      "components": [
+        "قطور"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Qutur"
+      ],
+      "adm2ShapeIds": [
+        "37247803B52105005453844"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "gharbia-4",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 4,
+      "name": "Gharbia 4",
+      "seats": 2,
+      "center": "قسم أول المحلة الكبرى",
+      "components": [
+        "أول المحلة الكبرى",
+        "ثان المحلة الكبرى",
+        "ثالث المحلة الكبرى"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "El Mahalla El Kobra 2",
+        "El Mahalla El Kobra 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B13399468350664",
+        "37247803B33449651537702"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "gharbia-5",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 5,
+      "name": "Gharbia 5",
+      "seats": 2,
+      "center": "مركز المحلة الكبرى",
+      "components": [
+        "المحلة الكبرى"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "El Mahalla El Kobra"
+      ],
+      "adm2ShapeIds": [
+        "37247803B79184551516010"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "gharbia-6",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 6,
+      "name": "Gharbia 6",
+      "seats": 1,
+      "center": "مركز سمنود",
+      "components": [
+        "سمنود"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Samannud"
+      ],
+      "adm2ShapeIds": [
+        "37247803B28688372464969"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "gharbia-7",
+      "governorateId": "gharbia",
+      "governorate": "Gharbia",
+      "number": 7,
+      "name": "Gharbia 7",
+      "seats": 3,
+      "center": "مركز زفتى",
+      "components": [
+        "زفتى",
+        "السنطة",
+        "زفتى"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Zifta",
+        "Santa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22072181231059",
+        "37247803B92664797200587"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "giza-1",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 1,
+      "name": "Giza 1",
+      "seats": 2,
+      "center": "قسم الجيزة",
+      "components": [
+        "الجيزة",
+        "الدقى",
+        "العجوزة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "DuqqI",
+        "Giza",
+        "Al-Aguza",
+        "Giza"
+      ],
+      "adm2ShapeIds": [
+        "37247803B46347292779018",
+        "37247803B55829024150134",
+        "37247803B56780050438943",
+        "37247803B59036266241246"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-2",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 2,
+      "name": "Giza 2",
+      "seats": 2,
+      "center": "مركز أبو النمرس",
+      "components": [
+        "أبو النمرس",
+        "الحوامدية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Hwamdeia"
+      ],
+      "adm2ShapeIds": [
+        "37247803B31369022265166"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "giza-3",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 3,
+      "name": "Giza 3",
+      "seats": 3,
+      "center": "مركز البدرشين",
+      "components": [
+        "البدرشين",
+        "العياط"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Badrashain",
+        "Ayat"
+      ],
+      "adm2ShapeIds": [
+        "37247803B45225516611894",
+        "37247803B7250727301439"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "giza-4",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 4,
+      "name": "Giza 4",
+      "seats": 1,
+      "center": "مركز الصف",
+      "components": [
+        "الصف"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Saf"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22185494316404"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "giza-5",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 5,
+      "name": "Giza 5",
+      "seats": 1,
+      "center": "مركز أطفيح",
+      "components": [
+        "أطفيح"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Atfeh"
+      ],
+      "adm2ShapeIds": [
+        "37247803B7335021436895"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "giza-6",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 6,
+      "name": "Giza 6",
+      "seats": 3,
+      "center": "قسم بولاق الدكرور",
+      "components": [
+        "بولاق الدكرور"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Bulaq Al-DakrUr"
+      ],
+      "adm2ShapeIds": [
+        "37247803B34210539192827"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-7",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 7,
+      "name": "Giza 7",
+      "seats": 2,
+      "center": "قسم العمرانية",
+      "components": [
+        "العمرانية",
+        "الطالبية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Umraniyya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B30889137034133"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-8",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 8,
+      "name": "Giza 8",
+      "seats": 2,
+      "center": "قسم إمبابة",
+      "components": [
+        "إمبابة",
+        "المنيرة الغربية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Imbaba",
+        "Imbaba"
+      ],
+      "adm2ShapeIds": [
+        "37247803B14597497558400",
+        "37247803B76869719120733"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-9",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 9,
+      "name": "Giza 9",
+      "seats": 2,
+      "center": "قسم الأهرام",
+      "components": [
+        "الأهرام"
+      ],
+      "componentTypes": [
+        "qism"
+      ],
+      "adm2Features": [
+        "Al-Ahram"
+      ],
+      "adm2ShapeIds": [
+        "37247803B9687639154335"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-10",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 10,
+      "name": "Giza 10",
+      "seats": 2,
+      "center": "قسم أول أكتوبر",
+      "components": [
+        "حدائق أكتوبر",
+        "أول أكتوبر",
+        "ثان أكتوبر",
+        "ثالث أكتوبر",
+        "أول الشيخ زايد",
+        "ثان الشيخ زايد",
+        "الواحات البحرية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "6 October-1",
+        "6 October-2",
+        "Zemam Out",
+        "Shaykh Zayed",
+        "Bahariya Oasis"
+      ],
+      "adm2ShapeIds": [
+        "37247803B48784531357995",
+        "37247803B57962000824705",
+        "37247803B81980397210132",
+        "37247803B86158206640686",
+        "37247803B96885043093668"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "giza-11",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 11,
+      "name": "Giza 11",
+      "seats": 1,
+      "center": "مركز كرداسة",
+      "components": [
+        "كرداسة"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Kardasa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B74669546915316"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "giza-12",
+      "governorateId": "giza",
+      "governorate": "Giza",
+      "number": 12,
+      "name": "Giza 12",
+      "seats": 4,
+      "center": "منشأة القناطر",
+      "components": [
+        "أوسيم",
+        "منشأة القناطر",
+        "الوراق"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Auseem",
+        "Waraq"
+      ],
+      "adm2ShapeIds": [
+        "37247803B16391777329697",
+        "37247803B78325352338503"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "ismailia-1",
+      "governorateId": "ismailia",
+      "governorate": "Ismailia",
+      "number": 1,
+      "name": "Ismailia 1",
+      "seats": 2,
+      "center": "قسم ثان الإسماعيلية",
+      "components": [
+        "الإسماعيلية",
+        "أول الإسماعيلية",
+        "ثان الإسماعيلية",
+        "ثالث الإسماعيلية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Ismailiyya 3",
+        "Ismailiyya",
+        "Ismailiyya 2",
+        "Ismailiyya 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B16335235875864",
+        "37247803B77757966140043",
+        "37247803B84345161552096",
+        "37247803B86792300989473"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "ismailia-2",
+      "governorateId": "ismailia",
+      "governorate": "Ismailia",
+      "number": 2,
+      "name": "Ismailia 2",
+      "seats": 1,
+      "center": "مركز القنطرة غرب",
+      "components": [
+        "القنطرة غرب",
+        "القنطرة شرق"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Qantara Gharb, al-",
+        "Qantara Sharq, al-"
+      ],
+      "adm2ShapeIds": [
+        "37247803B15873621471618",
+        "37247803B91574784842387"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "ismailia-3",
+      "governorateId": "ismailia",
+      "governorate": "Ismailia",
+      "number": 3,
+      "name": "Ismailia 3",
+      "seats": 2,
+      "center": "مركز القصاصين الجديدة",
+      "components": [
+        "التل الكبير",
+        "القصاصين الجديدة",
+        "أبو صوير",
+        "فايد"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Fayid",
+        "Tal al-Kabir, al-"
+      ],
+      "adm2ShapeIds": [
+        "37247803B37861588601733",
+        "37247803B71444962307175"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "kafr-el-sheikh-1",
+      "governorateId": "kafr-el-sheikh",
+      "governorate": "Kafr El Sheikh",
+      "number": 1,
+      "name": "Kafr El Sheikh 1",
+      "seats": 3,
+      "center": "مركز كفر الشيخ",
+      "components": [
+        "كفر الشيخ",
+        "قلين",
+        "أول كفر الشيخ",
+        "ثان كفر الشيخ"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kafr Al-Shaykh",
+        "Qillin",
+        "Kafr Al-Shaykh"
+      ],
+      "adm2ShapeIds": [
+        "37247803B58059087530492",
+        "37247803B73362886902816",
+        "37247803B88656028982840"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "kafr-el-sheikh-2",
+      "governorateId": "kafr-el-sheikh",
+      "governorate": "Kafr El Sheikh",
+      "number": 2,
+      "name": "Kafr El Sheikh 2",
+      "seats": 2,
+      "center": "مركز سيدى سالم",
+      "components": [
+        "سيدى سالم",
+        "الرياض"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Sidi Salim",
+        "Riyad"
+      ],
+      "adm2ShapeIds": [
+        "37247803B12762735296795",
+        "37247803B2291437615199"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "kafr-el-sheikh-3",
+      "governorateId": "kafr-el-sheikh",
+      "governorate": "Kafr El Sheikh",
+      "number": 3,
+      "name": "Kafr El Sheikh 3",
+      "seats": 2,
+      "center": "مركز الحامول",
+      "components": [
+        "الحامول",
+        "بيلا",
+        "البرلس",
+        "بيلا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Burullus",
+        "Biyalu",
+        "Al Hamul"
+      ],
+      "adm2ShapeIds": [
+        "37247803B81519659380298",
+        "37247803B81724678096325",
+        "37247803B81871138986317"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "kafr-el-sheikh-4",
+      "governorateId": "kafr-el-sheikh",
+      "governorate": "Kafr El Sheikh",
+      "number": 4,
+      "name": "Kafr El Sheikh 4",
+      "seats": 3,
+      "center": "قسم دسوق",
+      "components": [
+        "دسوق",
+        "مطوبس",
+        "فوة",
+        "دسوق"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Fuwwa",
+        "Disuq",
+        "Disuq",
+        "Mitubas"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18830247212538",
+        "37247803B31091771651272",
+        "37247803B5020556280365",
+        "37247803B73956026156280"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "luxor-1",
+      "governorateId": "luxor",
+      "governorate": "Luxor",
+      "number": 1,
+      "name": "Luxor 1",
+      "seats": 1,
+      "center": "قسم الأقصر",
+      "components": [
+        "الأقصر",
+        "طيبة",
+        "الأقصر"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Luxor",
+        "Tiba police station",
+        "Zemam Out",
+        "Luxor"
+      ],
+      "adm2ShapeIds": [
+        "37247803B46466496002040",
+        "37247803B46763181924450",
+        "37247803B68668933434677",
+        "37247803B96963536963151"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "luxor-2",
+      "governorateId": "luxor",
+      "governorate": "Luxor",
+      "number": 2,
+      "name": "Luxor 2",
+      "seats": 1,
+      "center": "مركز القرنة",
+      "components": [
+        "القرنة",
+        "أرمنت"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Armant"
+      ],
+      "adm2ShapeIds": [
+        "37247803B28192113145833"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "luxor-3",
+      "governorateId": "luxor",
+      "governorate": "Luxor",
+      "number": 3,
+      "name": "Luxor 3",
+      "seats": 1,
+      "center": "مركز إسنا",
+      "components": [
+        "إسنا"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Isna"
+      ],
+      "adm2ShapeIds": [
+        "37247803B29149830762978"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "matrouh-1",
+      "governorateId": "matrouh",
+      "governorate": "Matrouh",
+      "number": 1,
+      "name": "Matrouh 1",
+      "seats": 1,
+      "center": "قسم مطروح",
+      "components": [
+        "مطروح",
+        "سيدي براني",
+        "النجيلة",
+        "السلوم"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Sidi Barani",
+        "Marsa Matruh",
+        "Salloum"
+      ],
+      "adm2ShapeIds": [
+        "37247803B34514127980105",
+        "37247803B7137912263252",
+        "37247803B99889104547734"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "matrouh-2",
+      "governorateId": "matrouh",
+      "governorate": "Matrouh",
+      "number": 2,
+      "name": "Matrouh 2",
+      "seats": 1,
+      "center": "قسم الحمام",
+      "components": [
+        "الحمام",
+        "العلمين",
+        "الضبعة",
+        "سيوة",
+        "مارينا",
+        "العلمين السياحية"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Daba",
+        "Al-Hammam",
+        "North Coast",
+        "North Coast",
+        "Alamn",
+        "Siwa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B11415934472050",
+        "37247803B30384422366927",
+        "37247803B36627997079635",
+        "37247803B38142631960117",
+        "37247803B41250479572628",
+        "37247803B75450946768070"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "menoufia-1",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 1,
+      "name": "Menoufia 1",
+      "seats": 2,
+      "center": "مركز شبين الكوم",
+      "components": [
+        "شبين الكوم",
+        "شبين الكوم"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Shibin al-Kum",
+        "Shibin al-Kum"
+      ],
+      "adm2ShapeIds": [
+        "37247803B46387157880741",
+        "37247803B79022336260348"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "menoufia-2",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 2,
+      "name": "Menoufia 2",
+      "seats": 2,
+      "center": "مركز قويسنا",
+      "components": [
+        "قويسنا",
+        "بركة السبع"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Birkat Al-Sab",
+        "Quwisna"
+      ],
+      "adm2ShapeIds": [
+        "37247803B30511282692114",
+        "37247803B73326223517768"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "menoufia-3",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 3,
+      "name": "Menoufia 3",
+      "seats": 2,
+      "center": "مركز تلا",
+      "components": [
+        "تلا",
+        "الشهداء"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Tala",
+        "Al-Shuhada"
+      ],
+      "adm2ShapeIds": [
+        "37247803B52680576777799",
+        "37247803B57305898539534"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "menoufia-4",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 4,
+      "name": "Menoufia 4",
+      "seats": 2,
+      "center": "مركز أشمون",
+      "components": [
+        "أشمون"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Ashmun"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18007255516355"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "menoufia-5",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 5,
+      "name": "Menoufia 5",
+      "seats": 1,
+      "center": "مركز الباجور",
+      "components": [
+        "الباجور"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al-Bagur"
+      ],
+      "adm2ShapeIds": [
+        "37247803B46685873859675"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "menoufia-6",
+      "governorateId": "menoufia",
+      "governorate": "Menoufia",
+      "number": 6,
+      "name": "Menoufia 6",
+      "seats": 2,
+      "center": "مركز منوف",
+      "components": [
+        "منوف",
+        "السادات",
+        "منوف",
+        "سرس الليان"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Minuf",
+        "Sadat City",
+        "Sirs Al-Layyana City",
+        "Minuf City"
+      ],
+      "adm2ShapeIds": [
+        "37247803B35886288843325",
+        "37247803B47904528840221",
+        "37247803B52946313788554",
+        "37247803B55746965305944"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "minya-1",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 1,
+      "name": "Minya 1",
+      "seats": 3,
+      "center": "قسم أول المنيا",
+      "components": [
+        "المنيا",
+        "أول المنيا",
+        "ثان المنيا",
+        "المنيا الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "New Minya",
+        "Markz Al Minya",
+        "Kesm Al-minya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B40620949995251",
+        "37247803B71676379887746",
+        "37247803B97028957261557"
+      ],
+      "urbanComponentRatio": 0.75
+    },
+    {
+      "id": "minya-2",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 2,
+      "name": "Minya 2",
+      "seats": 3,
+      "center": "مركز سمالوط غرب",
+      "components": [
+        "سمالوط غرب",
+        "سمالوط شرق",
+        "مطاى"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Markz Matay",
+        "Markz Samalut"
+      ],
+      "adm2ShapeIds": [
+        "37247803B33553459827704",
+        "37247803B46419468197970"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "minya-3",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 3,
+      "name": "Minya 3",
+      "seats": 4,
+      "center": "مركز مغاغة",
+      "components": [
+        "مغاغة",
+        "العدوة",
+        "بنى مزار"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Markz Bani Mazar",
+        "Markz Maghagha",
+        "Markz Al Idwa",
+        "Zemam Out"
+      ],
+      "adm2ShapeIds": [
+        "37247803B20583905741630",
+        "37247803B21152276423955",
+        "37247803B26025252880900",
+        "37247803B6993574009783"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "minya-4",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 4,
+      "name": "Minya 4",
+      "seats": 2,
+      "center": "مركز أبو قرقاص",
+      "components": [
+        "أبو قرقاص"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Markz Abu Qurqas"
+      ],
+      "adm2ShapeIds": [
+        "37247803B9734537557155"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "minya-5",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 5,
+      "name": "Minya 5",
+      "seats": 3,
+      "center": "مركز ملوى",
+      "components": [
+        "ملوى",
+        "ملوى"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Kesm Mallawi",
+        "Markz Mallawi"
+      ],
+      "adm2ShapeIds": [
+        "37247803B87955288089668",
+        "37247803B90937698610862"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "minya-6",
+      "governorateId": "minya",
+      "governorate": "Minya",
+      "number": 6,
+      "name": "Minya 6",
+      "seats": 1,
+      "center": "مركز ديرمواس",
+      "components": [
+        "ديرمواس"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Markz Dir Mawas"
+      ],
+      "adm2ShapeIds": [
+        "37247803B40134172984025"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "new-valley-1",
+      "governorateId": "new-valley",
+      "governorate": "New Valley",
+      "number": 1,
+      "name": "New Valley 1",
+      "seats": 1,
+      "center": "قسم الخارجة",
+      "components": [
+        "الخارجة",
+        "باريس"
+      ],
+      "componentTypes": [
+        "qism",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Paris Paris",
+        "Al-Kharga Oasis"
+      ],
+      "adm2ShapeIds": [
+        "37247803B13722182372819",
+        "37247803B20145410144228"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "new-valley-2",
+      "governorateId": "new-valley",
+      "governorate": "New Valley",
+      "number": 2,
+      "name": "New Valley 2",
+      "seats": 1,
+      "center": "مركز الداخلة",
+      "components": [
+        "الداخلة",
+        "الفرافرة",
+        "بلاط"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "A-Dakhla Oasis",
+        "Al Farafra Oasis"
+      ],
+      "adm2ShapeIds": [
+        "37247803B63195966732086",
+        "37247803B67299056810507"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "north-sinai-1",
+      "governorateId": "north-sinai",
+      "governorate": "North Sinai",
+      "number": 1,
+      "name": "North Sinai 1",
+      "seats": 1,
+      "center": "قسم أول العريش",
+      "components": [
+        "أول العريش",
+        "ثان العريش",
+        "ثالث العريش",
+        "رابع العريش",
+        "رفح",
+        "الشيخ زويد"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "El Arish 4",
+        "El Arish 3",
+        "Rafah",
+        "El Arish 1",
+        "Shaykh Zuwayd",
+        "El Arish 2"
+      ],
+      "adm2ShapeIds": [
+        "37247803B14702199074319",
+        "37247803B18293726613988",
+        "37247803B35204215208430",
+        "37247803B82765364508611",
+        "37247803B84548629991625",
+        "37247803B92931346383246"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "north-sinai-2",
+      "governorateId": "north-sinai",
+      "governorate": "North Sinai",
+      "number": 2,
+      "name": "North Sinai 2",
+      "seats": 1,
+      "center": "قسم الحسنة",
+      "components": [
+        "الحسنة",
+        "القسيمة",
+        "نخل",
+        "بئر العبد",
+        "رمانة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Qasima",
+        "Rummana",
+        "Bir Al-Abd",
+        "Al-Hasna",
+        "Nakhl"
+      ],
+      "adm2ShapeIds": [
+        "37247803B24800496222401",
+        "37247803B2824633862511",
+        "37247803B3069705007202",
+        "37247803B43495383669597",
+        "37247803B50825531526089"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "port-said-1",
+      "governorateId": "port-said",
+      "governorate": "Port Said",
+      "number": 1,
+      "name": "Port Said 1",
+      "seats": 1,
+      "center": "قسم أول بورفؤاد",
+      "components": [
+        "أول بورفؤاد",
+        "ثان بورفؤاد",
+        "شرق التفريعة",
+        "الشرق",
+        "العرب",
+        "الضواحي"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al-Dawahy",
+        "Mubark-Sharq Tafrea",
+        "Port Fuad 2",
+        "Al-Arab",
+        "Police Department Port Said Port",
+        "Port Fuad",
+        "Al-Sharq"
+      ],
+      "adm2ShapeIds": [
+        "37247803B10876030245945",
+        "37247803B27460825727162",
+        "37247803B45623855174262",
+        "37247803B56705679670206",
+        "37247803B70757387881176",
+        "37247803B75399963690534",
+        "37247803B90790546702269"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "port-said-2",
+      "governorateId": "port-said",
+      "governorate": "Port Said",
+      "number": 2,
+      "name": "Port Said 2",
+      "seats": 1,
+      "center": "قسم الزهور",
+      "components": [
+        "المناخ",
+        "الزهور",
+        "أول الجنوب",
+        "ثان الجنوب"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al-Ganoub 2",
+        "Al-Munakh",
+        "Al-Zohour",
+        "Al-Ganoub"
+      ],
+      "adm2ShapeIds": [
+        "37247803B49247378717422",
+        "37247803B61340660401138",
+        "37247803B87412130883557",
+        "37247803B91562573257971"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "qalyubia-1",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 1,
+      "name": "Qalyubia 1",
+      "seats": 3,
+      "center": "مركز بنها",
+      "components": [
+        "بنها",
+        "كفر شكر",
+        "أول بنها",
+        "ثان بنها"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Banha",
+        "Kafr Shukr",
+        "Banha"
+      ],
+      "adm2ShapeIds": [
+        "37247803B4989882956634",
+        "37247803B61393331220836",
+        "37247803B8473784659060"
+      ],
+      "urbanComponentRatio": 0.6667
+    },
+    {
+      "id": "qalyubia-2",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 2,
+      "name": "Qalyubia 2",
+      "seats": 2,
+      "center": "مركز طوخ",
+      "components": [
+        "طوخ",
+        "قها"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Qaha",
+        "Tukh"
+      ],
+      "adm2ShapeIds": [
+        "37247803B19157845766633",
+        "37247803B54771061850383"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "qalyubia-3",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 3,
+      "name": "Qalyubia 3",
+      "seats": 3,
+      "center": "قسم ثان شبرا الخيمة",
+      "components": [
+        "أول شبرا الخيمة",
+        "ثان شبرا الخيمة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Shubra Al-Khayma 2",
+        "Shubra Al-Khayma 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B84983151070332",
+        "37247803B87868406017087"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "qalyubia-4",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 4,
+      "name": "Qalyubia 4",
+      "seats": 3,
+      "center": "مركز قليوب",
+      "components": [
+        "قليوب",
+        "القناطر الخيرية",
+        "قليوب"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Qalyub",
+        "Qalyub",
+        "Qanatir Al-Khayriyya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B25886032732937",
+        "37247803B29662728717232",
+        "37247803B61234943331501"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "qalyubia-5",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 5,
+      "name": "Qalyubia 5",
+      "seats": 3,
+      "center": "مركز الخانكة",
+      "components": [
+        "الخانكة",
+        "الخصوص",
+        "الخانكة",
+        "أول العبور",
+        "ثان العبور"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al Khanka",
+        "Zemam Out",
+        "Abour",
+        "Khsos"
+      ],
+      "adm2ShapeIds": [
+        "37247803B26389200974070",
+        "37247803B42023857067519",
+        "37247803B53826434992934",
+        "37247803B74269871636707"
+      ],
+      "urbanComponentRatio": 0.8
+    },
+    {
+      "id": "qalyubia-6",
+      "governorateId": "qalyubia",
+      "governorate": "Qalyubia",
+      "number": 6,
+      "name": "Qalyubia 6",
+      "seats": 2,
+      "center": "مركز شبين القناطر",
+      "components": [
+        "شبين القناطر"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Shibin al-Qanatir"
+      ],
+      "adm2ShapeIds": [
+        "37247803B12662956160688"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "qena-1",
+      "governorateId": "qena",
+      "governorate": "Qena",
+      "number": 1,
+      "name": "Qena 1",
+      "seats": 2,
+      "center": "مركز قنا",
+      "components": [
+        "قنا",
+        "قنا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Qina",
+        "Qina",
+        "Qina City"
+      ],
+      "adm2ShapeIds": [
+        "37247803B17837872993253",
+        "37247803B63367317087021",
+        "37247803B94417968817411"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "qena-2",
+      "governorateId": "qena",
+      "governorate": "Qena",
+      "number": 2,
+      "name": "Qena 2",
+      "seats": 2,
+      "center": "مركز قوص",
+      "components": [
+        "قوص",
+        "قفط",
+        "نقادة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Qift",
+        "Naqada",
+        "Qus"
+      ],
+      "adm2ShapeIds": [
+        "37247803B3351007317987",
+        "37247803B87719226438942",
+        "37247803B95427647060127"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "qena-3",
+      "governorateId": "qena",
+      "governorate": "Qena",
+      "number": 3,
+      "name": "Qena 3",
+      "seats": 3,
+      "center": "مركز نجع حمادي",
+      "components": [
+        "نجع حمادي",
+        "دشنا",
+        "الوقف"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Nag Hammadi",
+        "Dishna",
+        "Zemam Out",
+        "Al Waqf"
+      ],
+      "adm2ShapeIds": [
+        "37247803B20461221508658",
+        "37247803B58798403168141",
+        "37247803B70962807620148",
+        "37247803B80470796626605"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "qena-4",
+      "governorateId": "qena",
+      "governorate": "Qena",
+      "number": 4,
+      "name": "Qena 4",
+      "seats": 2,
+      "center": "مركز أبو تشت",
+      "components": [
+        "أبو تشت",
+        "فرشوط"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Farshut",
+        "Abu Tisht"
+      ],
+      "adm2ShapeIds": [
+        "37247803B34364320668484",
+        "37247803B97823956456767"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "red-sea-1",
+      "governorateId": "red-sea",
+      "governorate": "Red Sea",
+      "number": 1,
+      "name": "Red Sea 1",
+      "seats": 1,
+      "center": "قسم أول الغردقة",
+      "components": [
+        "رأس غارب",
+        "ثان الغردقة",
+        "أول الغردقة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Hurghada 1",
+        "Ras Gharib",
+        "Hurghada 2"
+      ],
+      "adm2ShapeIds": [
+        "37247803B61358518780197",
+        "37247803B82534825994477",
+        "37247803B98457599359411"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "red-sea-2",
+      "governorateId": "red-sea",
+      "governorate": "Red Sea",
+      "number": 2,
+      "name": "Red Sea 2",
+      "seats": 1,
+      "center": "قسم سفاجا",
+      "components": [
+        "سفاجا",
+        "القصير",
+        "مرسى علم"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Safaga",
+        "Marsa Alam",
+        "Qusir"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18851026884182",
+        "37247803B19297711577028",
+        "37247803B34734253794751"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "red-sea-3",
+      "governorateId": "red-sea",
+      "governorate": "Red Sea",
+      "number": 3,
+      "name": "Red Sea 3",
+      "seats": 1,
+      "center": "قسم الشلاتين",
+      "components": [
+        "الشلاتين",
+        "حلايب"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Shallatin",
+        "Halayib"
+      ],
+      "adm2ShapeIds": [
+        "37247803B26246524516343",
+        "37247803B74067375685147"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "sharqia-1",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 1,
+      "name": "Sharqia 1",
+      "seats": 4,
+      "center": "قسم أول الزقازيق",
+      "components": [
+        "الزقازيق",
+        "أول الزقازيق",
+        "ثان الزقازيق",
+        "القنايات"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Zaqaziq 2",
+        "Al-Qanayat",
+        "Zaqaziq",
+        "Zaqaziq 1"
+      ],
+      "adm2ShapeIds": [
+        "37247803B33284186287576",
+        "37247803B43840027244949",
+        "37247803B86566880158535",
+        "37247803B90697971403179"
+      ],
+      "urbanComponentRatio": 0.75
+    },
+    {
+      "id": "sharqia-2",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 2,
+      "name": "Sharqia 2",
+      "seats": 3,
+      "center": "مركز بلبيس",
+      "components": [
+        "بلبيس",
+        "مشتول السوق",
+        "بلبيس"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Mashtul Al-Suq",
+        "Bilbis",
+        "Zemam Out"
+      ],
+      "adm2ShapeIds": [
+        "37247803B39026546430649",
+        "37247803B42171035160974",
+        "37247803B97784107411787"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "sharqia-3",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 3,
+      "name": "Sharqia 3",
+      "seats": 1,
+      "center": "قسم أول العاشر من رمضان",
+      "components": [
+        "أول العاشر من رمضان",
+        "ثان العاشر من رمضان",
+        "ثالث العاشر من رمضان"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "10 Ramadan 1",
+        "10 Ramadan 2"
+      ],
+      "adm2ShapeIds": [
+        "37247803B47496652532681",
+        "37247803B93568001164514"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "sharqia-4",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 4,
+      "name": "Sharqia 4",
+      "seats": 2,
+      "center": "مركز منيا القمح",
+      "components": [
+        "منيا القمح"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Minya al-Qamh"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22128077926758"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sharqia-5",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 5,
+      "name": "Sharqia 5",
+      "seats": 2,
+      "center": "مركز أبو كبير",
+      "components": [
+        "أبو كبير",
+        "ههيا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Abu Kabir",
+        "Hihya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B57835659409223",
+        "37247803B80618316463204"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sharqia-6",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 6,
+      "name": "Sharqia 6",
+      "seats": 2,
+      "center": "مركز ديرب نجم",
+      "components": [
+        "ديرب نجم",
+        "الإبراهيمية"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz"
+      ],
+      "adm2Features": [
+        "Dyarb Nigm",
+        "El-Ibrahimiya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B60189516177334",
+        "37247803B97743479870089"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sharqia-7",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 7,
+      "name": "Sharqia 7",
+      "seats": 3,
+      "center": "مركز فاقوس",
+      "components": [
+        "فاقوس",
+        "أولاد صقر",
+        "كفر صقر",
+        "فاقوس"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Faqus",
+        "Kafr Saqr",
+        "Faqus",
+        "Awlad Saqr"
+      ],
+      "adm2ShapeIds": [
+        "37247803B31970739059734",
+        "37247803B80912790531935",
+        "37247803B81892076694929",
+        "37247803B9128423140503"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "sharqia-8",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 8,
+      "name": "Sharqia 8",
+      "seats": 2,
+      "center": "مركز أبو حماد",
+      "components": [
+        "أبو حماد",
+        "القرين"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Qurin",
+        "Abu Hammad"
+      ],
+      "adm2ShapeIds": [
+        "37247803B18399614023642",
+        "37247803B30253280006981"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "sharqia-9",
+      "governorateId": "sharqia",
+      "governorate": "Sharqia",
+      "number": 9,
+      "name": "Sharqia 9",
+      "seats": 2,
+      "center": "مركز الحسينية",
+      "components": [
+        "الحسينية",
+        "صان الحجر",
+        "منشأة أبو عمر",
+        "الصالحية الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Al-Salhiyya",
+        "Al-Husayniya"
+      ],
+      "adm2ShapeIds": [
+        "37247803B28046922888397",
+        "37247803B51599084555013"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "sohag-1",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 1,
+      "name": "Sohag 1",
+      "seats": 2,
+      "center": "مركز سوهاج",
+      "components": [
+        "سوهاج",
+        "جزيرة شندويل",
+        "أول سوهاج",
+        "ثان سوهاج",
+        "سوهاج الجديدة"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Suhag",
+        "Suhag City",
+        "Suhag",
+        "Suhag-2"
+      ],
+      "adm2ShapeIds": [
+        "37247803B36599937729420",
+        "37247803B45887361748458",
+        "37247803B47370411243252",
+        "37247803B53988405424911"
+      ],
+      "urbanComponentRatio": 0.75
+    },
+    {
+      "id": "sohag-2",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 2,
+      "name": "Sohag 2",
+      "seats": 2,
+      "center": "مركز أخميم",
+      "components": [
+        "أخميم",
+        "ساقلتة",
+        "الكوثر"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Saqulta",
+        "Zemam Out",
+        "Kawther",
+        "Akhmim City",
+        "Akhmim"
+      ],
+      "adm2ShapeIds": [
+        "37247803B11540085647408",
+        "37247803B22410072002885",
+        "37247803B38602183359422",
+        "37247803B43234746614791",
+        "37247803B62515716527778"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "sohag-3",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 3,
+      "name": "Sohag 3",
+      "seats": 1,
+      "center": "مركز المراغة",
+      "components": [
+        "المراغة"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al-Maragha"
+      ],
+      "adm2ShapeIds": [
+        "37247803B96203293605859"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sohag-4",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 4,
+      "name": "Sohag 4",
+      "seats": 3,
+      "center": "مركز طهطا",
+      "components": [
+        "طما",
+        "طهطا",
+        "جهينة",
+        "طهطا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Tama",
+        "Kesm Tahta",
+        "Guhayna Al-Gharbiyya",
+        "Tahta"
+      ],
+      "adm2ShapeIds": [
+        "37247803B5321471482777",
+        "37247803B59901173509251",
+        "37247803B67659065091710",
+        "37247803B8272861874741"
+      ],
+      "urbanComponentRatio": 0.3333
+    },
+    {
+      "id": "sohag-5",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 5,
+      "name": "Sohag 5",
+      "seats": 2,
+      "center": "مركز جرجا",
+      "components": [
+        "جرجا",
+        "العسيرات",
+        "جرجا"
+      ],
+      "componentTypes": [
+        "markaz",
+        "qism"
+      ],
+      "adm2Features": [
+        "Girga",
+        "Al Usayrat",
+        "Girga"
+      ],
+      "adm2ShapeIds": [
+        "37247803B10377703685184",
+        "37247803B53334820254906",
+        "37247803B67165443918142"
+      ],
+      "urbanComponentRatio": 0.5
+    },
+    {
+      "id": "sohag-6",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 6,
+      "name": "Sohag 6",
+      "seats": 1,
+      "center": "مركز المنشأة",
+      "components": [
+        "المنشأة"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al-Minshat"
+      ],
+      "adm2ShapeIds": [
+        "37247803B33567976679520"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sohag-7",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 7,
+      "name": "Sohag 7",
+      "seats": 2,
+      "center": "مركز البلينا",
+      "components": [
+        "البلينا"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Al-Balyana"
+      ],
+      "adm2ShapeIds": [
+        "37247803B40738105773266"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "sohag-8",
+      "governorateId": "sohag",
+      "governorate": "Sohag",
+      "number": 8,
+      "name": "Sohag 8",
+      "seats": 1,
+      "center": "مركز دار السلام",
+      "components": [
+        "دار السلام"
+      ],
+      "componentTypes": [
+        "markaz"
+      ],
+      "adm2Features": [
+        "Dar al-Salam"
+      ],
+      "adm2ShapeIds": [
+        "37247803B4319107870519"
+      ],
+      "urbanComponentRatio": 0.0
+    },
+    {
+      "id": "south-sinai-1",
+      "governorateId": "south-sinai",
+      "governorate": "South Sinai",
+      "number": 1,
+      "name": "South Sinai 1",
+      "seats": 1,
+      "center": "قسم أول شرم الشيخ",
+      "components": [
+        "أول شرم الشيخ",
+        "ثان شرم الشيخ",
+        "دهب",
+        "نويبع",
+        "سانت كاترين",
+        "طابا"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Nuweiba",
+        "Sant Katrin",
+        "Sharm el-Sheikh",
+        "Taba",
+        "Dahab"
+      ],
+      "adm2ShapeIds": [
+        "37247803B27009685632556",
+        "37247803B38427943153509",
+        "37247803B39887765706268",
+        "37247803B8228928204650",
+        "37247803B99399074441335"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "south-sinai-2",
+      "governorateId": "south-sinai",
+      "governorate": "South Sinai",
+      "number": 2,
+      "name": "South Sinai 2",
+      "seats": 1,
+      "center": "قسم الطور",
+      "components": [
+        "الطور",
+        "رأس سدر",
+        "أبو زنيمة",
+        "أبو رديس"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Ras Sidr",
+        "Abu Radis",
+        "Al-Tur"
+      ],
+      "adm2ShapeIds": [
+        "37247803B11741715008069",
+        "37247803B44606701734202",
+        "37247803B51826009871737"
+      ],
+      "urbanComponentRatio": 1.0
+    },
+    {
+      "id": "suez-1",
+      "governorateId": "suez",
+      "governorate": "Suez",
+      "number": 1,
+      "name": "Suez 1",
+      "seats": 2,
+      "center": "قسم السويس",
+      "components": [
+        "الأربعين",
+        "فيصل",
+        "الجناين",
+        "السويس",
+        "عتاقة"
+      ],
+      "componentTypes": [
+        "qism",
+        "qism",
+        "qism",
+        "qism",
+        "qism"
+      ],
+      "adm2Features": [
+        "Suez",
+        "Faysal",
+        "Port Suez Police Department",
+        "Al-Ganayin",
+        "Al-Arbiin",
+        "Ataqa"
+      ],
+      "adm2ShapeIds": [
+        "37247803B22529416419300",
+        "37247803B30609980444918",
+        "37247803B57319556498410",
+        "37247803B61862544009771",
+        "37247803B66278795403604",
+        "37247803B89602955599025"
+      ],
+      "urbanComponentRatio": 1.0
+    }
+  ],
+  "listConstituencies": [
+    {
+      "id": "list-cairo-central-south-delta",
+      "name": "Cairo, Central and Southern Delta",
+      "seats": 102,
+      "governorates": [
+        "cairo",
+        "qalyubia",
+        "dakahlia",
+        "menoufia",
+        "gharbia",
+        "kafr-el-sheikh"
+      ],
+      "districtIds": [
+        "cairo-1",
+        "cairo-2",
+        "cairo-3",
+        "cairo-4",
+        "cairo-5",
+        "cairo-6",
+        "cairo-7",
+        "cairo-8",
+        "cairo-9",
+        "cairo-10",
+        "cairo-11",
+        "cairo-12",
+        "cairo-13",
+        "cairo-14",
+        "cairo-15",
+        "cairo-16",
+        "cairo-17",
+        "cairo-18",
+        "cairo-19",
+        "dakahlia-1",
+        "dakahlia-2",
+        "dakahlia-3",
+        "dakahlia-4",
+        "dakahlia-5",
+        "dakahlia-6",
+        "dakahlia-7",
+        "dakahlia-8",
+        "dakahlia-9",
+        "dakahlia-10",
+        "gharbia-1",
+        "gharbia-2",
+        "gharbia-3",
+        "gharbia-4",
+        "gharbia-5",
+        "gharbia-6",
+        "gharbia-7",
+        "kafr-el-sheikh-1",
+        "kafr-el-sheikh-2",
+        "kafr-el-sheikh-3",
+        "kafr-el-sheikh-4",
+        "menoufia-1",
+        "menoufia-2",
+        "menoufia-3",
+        "menoufia-4",
+        "menoufia-5",
+        "menoufia-6",
+        "qalyubia-1",
+        "qalyubia-2",
+        "qalyubia-3",
+        "qalyubia-4",
+        "qalyubia-5",
+        "qalyubia-6"
+      ]
+    },
+    {
+      "id": "list-north-central-south-upper-egypt",
+      "name": "Northern, Central and Southern Upper Egypt",
+      "seats": 102,
+      "governorates": [
+        "giza",
+        "faiyum",
+        "beni-suef",
+        "minya",
+        "asyut",
+        "new-valley",
+        "sohag",
+        "qena",
+        "luxor",
+        "aswan",
+        "red-sea"
+      ],
+      "districtIds": [
+        "aswan-1",
+        "aswan-2",
+        "aswan-3",
+        "aswan-4",
+        "asyut-1",
+        "asyut-2",
+        "asyut-3",
+        "asyut-4",
+        "beni-suef-1",
+        "beni-suef-2",
+        "beni-suef-3",
+        "beni-suef-4",
+        "faiyum-1",
+        "faiyum-2",
+        "faiyum-3",
+        "faiyum-4",
+        "giza-1",
+        "giza-2",
+        "giza-3",
+        "giza-4",
+        "giza-5",
+        "giza-6",
+        "giza-7",
+        "giza-8",
+        "giza-9",
+        "giza-10",
+        "giza-11",
+        "giza-12",
+        "luxor-1",
+        "luxor-2",
+        "luxor-3",
+        "minya-1",
+        "minya-2",
+        "minya-3",
+        "minya-4",
+        "minya-5",
+        "minya-6",
+        "new-valley-1",
+        "new-valley-2",
+        "qena-1",
+        "qena-2",
+        "qena-3",
+        "qena-4",
+        "red-sea-1",
+        "red-sea-2",
+        "red-sea-3",
+        "sohag-1",
+        "sohag-2",
+        "sohag-3",
+        "sohag-4",
+        "sohag-5",
+        "sohag-6",
+        "sohag-7",
+        "sohag-8"
+      ]
+    },
+    {
+      "id": "list-eastern-delta",
+      "name": "Eastern Delta",
+      "seats": 40,
+      "governorates": [
+        "sharqia",
+        "damietta",
+        "port-said",
+        "ismailia",
+        "suez",
+        "north-sinai",
+        "south-sinai"
+      ],
+      "districtIds": [
+        "damietta-1",
+        "damietta-2",
+        "ismailia-1",
+        "ismailia-2",
+        "ismailia-3",
+        "north-sinai-1",
+        "north-sinai-2",
+        "port-said-1",
+        "port-said-2",
+        "sharqia-1",
+        "sharqia-2",
+        "sharqia-3",
+        "sharqia-4",
+        "sharqia-5",
+        "sharqia-6",
+        "sharqia-7",
+        "sharqia-8",
+        "sharqia-9",
+        "south-sinai-1",
+        "south-sinai-2",
+        "suez-1"
+      ]
+    },
+    {
+      "id": "list-alexandria-western-delta",
+      "name": "Alexandria and Western Delta",
+      "seats": 40,
+      "governorates": [
+        "alexandria",
+        "beheira",
+        "matrouh"
+      ],
+      "districtIds": [
+        "alexandria-1",
+        "alexandria-2",
+        "alexandria-3",
+        "alexandria-4",
+        "alexandria-5",
+        "beheira-1",
+        "beheira-2",
+        "beheira-3",
+        "beheira-4",
+        "beheira-5",
+        "beheira-6",
+        "beheira-7",
+        "beheira-8",
+        "beheira-9",
+        "matrouh-1",
+        "matrouh-2"
+      ]
+    }
+  ],
+  "adminGeometry": {
+    "source": "geoBoundaries EGY ADM2 (marakiz and aqsam)",
+    "boundaryID": "EGY-ADM2-37247803",
+    "boundarySource": "OCHA ROMENA/HDX and CAPMAS",
+    "boundaryYear": "2020",
+    "featureCount": 365,
+    "url": "https://www.geoboundaries.org/api/current/gbOpen/EGY/ADM2/",
+    "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+    "note": "The 143 constituencies use dissolved ADM2 marakiz/aqsam features mapped from the Law 85/2025 composition tables; boundaries are administrative approximations, not official NEA election-boundary geometry. Fourteen multi-governorate or remote \"Zemam Out\" desert polygons are assigned to the district in the governorate where they lie."
+  },
+  "results2025": {
+    "election": "2025 House of Representatives election (two phases 10-11 and 24-25 November 2025, overseas 7-8 November, runoffs and reruns after annulments, final results 10 January 2026; 28 appointees announced 11 January 2026)",
+    "finalResultsDate": "2026-01-10",
+    "appointmentsDate": "2026-01-11",
+    "registeredVoters": 69891913,
+    "participatingVoters": 22657211,
+    "turnoutPercent": 32.41,
+    "validVotes": 21150656,
+    "invalidVotes": 1506555,
+    "electedSeats": 568,
+    "listSeatsWonByUnifiedList": 284,
+    "electedWomen": 146,
+    "electedWomenIndividual": 4,
+    "electedWomenList": 142,
+    "appointedMembers": 28,
+    "appointedWomen": 14,
+    "partySeatsElected": [
+      {
+        "party": "Nation's Future Party",
+        "seats": 227
+      },
+      {
+        "party": "Homeland Defenders Party",
+        "seats": 87
+      },
+      {
+        "party": "National Front Party",
+        "seats": 65
+      },
+      {
+        "party": "Republican People’s Party",
+        "seats": 25
+      },
+      {
+        "party": "Egyptian Social Democratic Party",
+        "seats": 11
+      },
+      {
+        "party": "Justice Party",
+        "seats": 11
+      },
+      {
+        "party": "Egyptian Wafd Party",
+        "seats": 10
+      },
+      {
+        "party": "Reform and Development Party",
+        "seats": 9
+      },
+      {
+        "party": "Al-Nour Party",
+        "seats": 6
+      },
+      {
+        "party": "National Progressive Unionist Rally Party",
+        "seats": 5
+      },
+      {
+        "party": "Egyptian Congress Party",
+        "seats": 4
+      },
+      {
+        "party": "Egyptian Freedom Party",
+        "seats": 2
+      },
+      {
+        "party": "Generation’s Will Party",
+        "seats": 1
+      },
+      {
+        "party": "Conservative Party",
+        "seats": 1
+      },
+      {
+        "party": "Consciousness Party",
+        "seats": 1
+      },
+      {
+        "party": "Independents",
+        "seats": 103
+      }
+    ],
+    "partyTableNote": "Elected seats before the 28 presidential appointments, as reported by Ahram Online on 10 January 2026. Some outlets reported minor party-level differences (for example Homeland Defenders 86 vs 87, Republican People’s Party 24 vs 25); the aggregate of 568 elected seats (284 individual + 284 list) and 28 appointees is consistent.",
+    "listNote": "The National Unified List for Egypt was the only list in all four list constituencies and took all 284 list seats, led by the Nation’s Future Party; its internal allocation among constituent parties and independents (including 8 reported independent list seats) is not represented in the game.",
+    "sources": [
+      "https://english.ahram.org.eg/NewsContent/1/64/560239/Egypt/Politics-/NEA-reports--voter-turnout-as-Egypt-completes-long.aspx",
+      "https://www.egyptke.com/149863",
+      "https://www.tahiamasr.com/1013850",
+      "https://en.wikipedia.org/wiki/2025_Egyptian_parliamentary_election",
+      "https://data.ipu.org/parliament/EG/EG-LC01/election/EG-LC01-E20251110/",
+      "https://electos.net/countries/egypt/"
+    ],
+    "blocs": [
+      "state_security_loyalists",
+      "urban_secular_modernists",
+      "squeezed_working_class",
+      "underground_traditionalists",
+      "nile_basin_farmers"
+    ]
+  },
+  "blocs": [
+    "state_security_loyalists",
+    "urban_secular_modernists",
+    "squeezed_working_class",
+    "underground_traditionalists",
+    "nile_basin_farmers"
+  ]
+}

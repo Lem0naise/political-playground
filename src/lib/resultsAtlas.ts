@@ -908,7 +908,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   if (!config) return null;
 
   const isParallelMixed = result.mode === 'parallel-mixed';
-  const prRegionNoun = state.country === 'MEXICO' ? 'PR circumscription' : 'PR block';
+  const prRegionNoun = config.parallelMixed?.prRegionNoun
+    ?? (state.country === 'MEXICO' ? 'PR circumscription' : 'PR block');
   const isBlockMode = result.mode === 'district-block';
   // A block-vote config whose divisions all elect one seat by plurality is
   // functionally a First Past the Post map (for example USA's 50-state Senate).
@@ -1059,7 +1060,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     : result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
     ? { first: result.mode === 'mixed-member-pr' && config.mixedMember?.regionalLists === false ? 'Electorate' : 'Constituency', second: 'List' }
     : result.mode === 'parallel-mixed'
-      ? { first: 'District', second: 'PR' }
+      ? (config.parallelMixed?.tierLabels ?? { first: 'District', second: 'PR' })
       : result.mode === 'compensatory-pr'
         ? { first: 'Regional', second: 'National' }
         : result.mode === 'district-pr' && config.listTier

@@ -103,7 +103,11 @@ export interface DistrictGroup {
   name: string;
   districtIds: string[];
   seats: number;
-  /** Seat allocation method. Defaults to sainte-lague. */
+  /**
+   * Seat allocation method. Defaults to sainte-lague. `block` gives every
+   * seat in the group to the highest-polling eligible list (winner-take-all
+   * closed-list constituency, e.g. Egypt's House of Representatives).
+   */
   allocation?: SeatAllocationMethod;
   /**
    * Optional first divisor for modified Sainte-Laguë (e.g. 1.2 in Sweden or
@@ -141,7 +145,7 @@ export interface DistrictGroup {
   guaranteedSeats?: number;
 }
 
-export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder';
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder' | 'block';
 
 export interface ElectionModeInfo {
   label?: string;
@@ -249,6 +253,10 @@ export interface ParallelMixedConfig {
   maxTotalSeats?: number;
   /** Maximum overrepresentation in chamber percentage points above national vote share. */
   maxOverrepresentationPoints?: number;
+  /** Optional display labels for the two tiers (defaults District / PR). */
+  tierLabels?: { first: string; second: string };
+  /** Optional noun for the second-tier groups in results copy (defaults PR block). */
+  prRegionNoun?: string;
 }
 
 /**

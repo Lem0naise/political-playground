@@ -127,7 +127,7 @@ export function DistrictDetailBody({
     <p className="atlas-dc-note">
       {nationalPrPool
         ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
-        : `${model.prNationalList ? 'Nationwide party-list' : `Separate PR block (${unit.groupName ?? unit.region})`}: ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}
+        : `${model.prNationalList ? 'Nationwide party-list' : `Separate ${model.prRegionNoun} (${unit.groupName ?? unit.region})`}: ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}
       ${prThreshold !== undefined ? `, with a ${thresholdPercentLabel(prThreshold)} threshold of valid votes (below-threshold lists win no seats)` : ''}.
       ${prHeadline ? `${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the party-list seats.` : ''}`}
     </p>

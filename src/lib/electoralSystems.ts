@@ -798,6 +798,7 @@ function allocateLargestRemainderByKey(
 
 /** Human-readable highest-averages / quota method label for results copy. */
 export function allocationMethodLabel(method: SeatAllocationMethod | undefined, firstDivisor?: number): string {
+  if (method === 'block') return 'Block vote (winner takes all)';
   if (method === 'hare-largest-remainder') return 'Hare quota · largest remainder';
   if (method === 'd-hondt') return 'D’Hondt';
   if (method === 'droop-largest-remainder') return 'Droop quota · largest remainder';
@@ -1538,6 +1539,25 @@ function allocateDistrictPrGroups(
       admitted = admitted.filter(id => countryEligible.has(id) || (exemptIds?.has(id) ?? false));
     }
     const integerQuota = group.integerQuota === true;
+
+    if (group.allocation === 'block') {
+      // Winner-take-all list/block group (Egypt's closed-list constituencies):
+      // every seat in the group goes to the highest-polling eligible list;
+      // ties break by candidate ID. Zero-vote groups award no seats.
+      const positive = admitted.filter(id => (ownVotes[String(id)] ?? 0) > 0);
+      let leader: number | undefined;
+      for (const id of positive) {
+        if (leader === undefined
+          || (ownVotes[String(id)] ?? 0) > (ownVotes[String(leader)] ?? 0)
+          || ((ownVotes[String(id)] ?? 0) === (ownVotes[String(leader)] ?? 0) && id < leader)) {
+          leader = id;
+        }
+      }
+      const seats = leader === undefined ? {} : { [String(leader)]: group.seats };
+      groupResultMap.set(group.id, { groupId: group.id, votes: ownVotes, seats });
+      addSeats(seats);
+      continue;
+    }
 
     const bonus = group.majorityBonus;
     let seats: Record<string, number>;
