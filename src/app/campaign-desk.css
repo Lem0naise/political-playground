@@ -1485,6 +1485,7 @@
 }
 .desk-trend h3 { font: bold 1.25rem Georgia, serif; }
 .desk-trend-chart { position: relative; height: clamp(170px, 16vw, 240px); }
+.desk-news .desk-trend-chart { height: clamp(320px, 30vw, 520px); }
 .desk-trend-key {
   display: flex;
   flex-wrap: wrap;
