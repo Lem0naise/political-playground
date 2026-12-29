@@ -242,7 +242,7 @@ function archivedMood(state: GameState): number[] | undefined {
  * independent of the live GameState and omits electorate rows and map geometry.
  */
 export function archiveElection(state: GameState): ArchivedElection {
-  const presidentialState = state.campaignType === 'presidential' && state.presidential
+  const presidentialState = state.campaignType !== 'parliamentary' && state.presidential
     ? structuredClone(state.presidential)
     : undefined;
   const isPresidential = !!presidentialState;

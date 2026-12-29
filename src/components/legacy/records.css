@@ -1,0 +1,477 @@
+/* Campaign records: compact paper-and-ink record board. */
+.legacy-records {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  color: var(--site-ink);
+  overflow-wrap: anywhere;
+}
+
+.records-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem 0.85rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 2px solid var(--site-ink);
+}
+
+.records-eyebrow {
+  margin: 0;
+  color: var(--site-accent-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.records-title {
+  margin: 0.15rem 0 0;
+  font-family: var(--site-font-editorial, Georgia, 'Times New Roman', serif);
+  font-size: clamp(1.45rem, 3vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.records-summary {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 0.82rem;
+}
+
+.records-empty {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--site-border-strong);
+  border-radius: var(--site-panel-radius, 0.75rem);
+  background: var(--site-surface-muted);
+  color: var(--site-muted);
+  font-size: 0.86rem;
+}
+
+.records-section {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.records-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+}
+
+.records-section-title {
+  margin: 0;
+  font-family: var(--site-font-editorial, Georgia, 'Times New Roman', serif);
+  font-size: 1.14rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.records-note {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 0.75rem;
+}
+
+.records-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-panel-radius, 0.75rem);
+  background: var(--site-surface);
+  box-shadow: var(--site-shadow-sm);
+}
+
+.records-card[data-status='new'] {
+  border-color: var(--site-accent);
+  box-shadow: inset 3px 0 0 var(--site-accent), var(--site-shadow-sm);
+}
+
+.records-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+
+.records-label {
+  color: var(--site-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.records-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--site-border);
+  border-radius: 9999px;
+  background: var(--site-badge-bg);
+  padding: 0.08rem 0.45rem;
+  color: var(--site-badge-ink);
+  font-size: 0.66rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.records-card[data-status='new'] .records-tag {
+  border-color: var(--site-accent);
+  background: var(--site-accent-soft);
+  color: var(--site-accent-ink);
+}
+
+.records-player-win {
+  border-color: var(--site-success-bg);
+  background: var(--site-success-soft);
+  color: var(--site-success-ink);
+}
+
+.records-value {
+  margin: 0.05rem 0 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--site-ink);
+}
+
+.records-value.is-up {
+  color: var(--site-success-ink);
+}
+
+.records-value.is-down {
+  color: var(--site-accent-ink);
+}
+
+.records-holder {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.records-swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--site-border-strong);
+}
+
+.records-detail,
+.records-previous {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.records-previous {
+  font-style: italic;
+}
+
+.records-muted {
+  color: var(--site-muted);
+  font-weight: 500;
+}
+
+.records-link {
+  align-self: flex-start;
+  min-height: 2rem;
+  margin-top: 0.1rem;
+  padding: 0.2rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: var(--site-accent-ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.records-link:hover {
+  color: var(--site-accent-hover);
+}
+
+.records-link:focus-visible,
+.records-election:focus-visible,
+.records-events > summary:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+
+/* Player career */
+.records-career {
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-panel-radius, 0.75rem);
+  background: var(--site-surface-muted);
+}
+
+.records-career-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+}
+
+.records-career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.45rem 0.85rem;
+  margin: 0;
+}
+
+.records-career-grid > div {
+  min-width: 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--site-border);
+}
+
+.records-career-grid dt {
+  color: var(--site-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.records-career-grid dd {
+  margin: 0.12rem 0 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.records-career-detail {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--site-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.records-career-terms {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.records-party-history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.76rem;
+}
+
+.records-party-history-label {
+  color: var(--site-muted);
+  font-weight: 650;
+}
+
+.records-party-history ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records-party-history li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Election archive */
+.records-elections {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records-election {
+  display: grid;
+  gap: 0.14rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-control-radius, 0.5rem);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.records-election:hover {
+  border-color: var(--site-border-strong);
+  background: var(--site-surface-muted);
+}
+
+.records-election-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+}
+
+.records-election-title {
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.records-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.records-election-system {
+  color: var(--site-muted);
+  font-size: 0.72rem;
+}
+
+.records-election-winner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.records-election-detail {
+  color: var(--site-muted);
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+
+.records-election-cta {
+  justify-self: start;
+  margin-top: 0.1rem;
+  color: var(--site-accent-ink);
+  font-size: 0.73rem;
+  font-weight: 650;
+}
+
+/* Political events */
+.records-events {
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-panel-radius, 0.75rem);
+  background: var(--site-surface);
+}
+
+.records-events > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  color: var(--site-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.records-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 9999px;
+  background: var(--site-badge-bg);
+  color: var(--site-badge-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.records-event-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0 0.7rem 0.7rem;
+  list-style: none;
+}
+
+.records-event {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--site-border);
+}
+
+.records-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--site-muted);
+  font-size: 0.7rem;
+}
+
+.records-event-kind {
+  color: var(--site-accent-ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.records-event-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.records-event-change {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 420px) {
+  .records-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .records-value {
+    font-size: 1.14rem;
+  }
+}

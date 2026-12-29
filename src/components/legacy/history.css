@@ -1,0 +1,42 @@
+.political-history { min-width: 0; overflow-wrap: anywhere; color: var(--site-ink); }
+.history-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  border-block: 1px solid var(--site-border);
+  margin: 1rem 0;
+}
+.history-nav button {
+  border-bottom: 3px solid transparent;
+  min-height: 44px;
+  padding: .5rem .7rem;
+  font-weight: 600;
+  color: var(--site-muted);
+}
+.history-nav button:hover { background: var(--site-surface-muted); }
+.history-nav button[aria-pressed=true] { color: var(--site-ink); border-color: var(--site-accent); }
+.history-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  max-width: 100%;
+}
+.history-field select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: .5rem;
+  border-radius: .5rem;
+  border: 1px solid var(--site-border-strong);
+  background: var(--site-surface);
+  color: inherit;
+}
+.evolution-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,24rem),1fr)); }
+.evolution-grid h3 { font: bold 1.25rem Georgia, serif; margin-bottom: .5rem; }
+.evolution-row { display: grid; grid-template-columns: 7rem 1fr 4rem; align-items: center; gap: .4rem; padding-block: .4rem; border-top: 1px solid var(--site-border); }
+.evolution-row strong { text-align: right; }
+.evolution-track { position: relative; height: .7rem; background: var(--site-surface-strong); }
+.evolution-track b, .evolution-track i { position: absolute; height: 100%; }
+.evolution-track i { left: 50%; border-left: 1px solid var(--site-ink); }

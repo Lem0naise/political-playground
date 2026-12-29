@@ -1893,3 +1893,104 @@ button.paper-option:hover {
 .tenure-ranking > li > strong { text-align: right; }
 .tenure-track { margin-top: 0.5rem; background: var(--site-surface-strong); }
 .tenure-track > div { height: 0.4rem; background: var(--site-accent); }
+
+/* Government tenure records */
+.tenure-entry summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  flex-wrap: wrap;
+}
+.tenure-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tenure-tag-majority { color: var(--site-accent-ink); }
+.tenure-tag-minority { color: var(--site-muted); }
+.tenure-tag-caretaker { color: var(--site-muted); }
+.tenure-tag-player { color: var(--site-accent-ink); }
+.tenure-details {
+  display: grid;
+  gap: 0.65rem;
+  padding-bottom: 0.85rem;
+  font-size: 0.86rem;
+}
+.tenure-details h5 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--site-muted);
+}
+.tenure-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+}
+.tenure-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.45rem 0.8rem;
+  margin: 0;
+}
+.tenure-facts > div {
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--site-border);
+}
+.tenure-facts dt {
+  font-size: 0.7rem;
+  color: var(--site-muted);
+}
+.tenure-facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 650;
+}
+.tenure-approval-trend {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.tenure-sparkline {
+  width: 7.5rem;
+  height: 1.9rem;
+  color: var(--site-accent);
+  flex: none;
+}
+.tenure-approval-values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+.tenure-cabinet ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0;
+}
+.tenure-cabinet li {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.4rem 0.75rem;
+  padding-block: 0.25rem;
+  border-top: 1px solid var(--site-border);
+}
+.tenure-office { color: var(--site-muted); }
+.tenure-holders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+}
+.tenure-holder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

@@ -9,6 +9,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '8.1.0',
     date: '2026-12-29',
     changes: [
+      'Political history keeps election reports, party changes, cabinets and career records across terms. Compare past results and track the national mood over time.',
+      'Declaration Night marks confirmed milestones. Export election graphics as landscape or square PNGs.',
       'Campaign setup pairs country search with election settings, editable rosters and a compact party selector.',
       'Coalition talks show how each partner changes the majority gap. Cabinet offers keep the terms and actions together on smaller screens.',
       'Election results, Parliament, cabinet and voter charts follow the selected theme. Parliament selections now stay highlighted until changed.',

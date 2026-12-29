@@ -12,6 +12,9 @@ import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import CabinetView from './CabinetView';
 import VoterFlowSankey from './VoterFlowSankey';
 import ParliamentChart from './ParliamentChart';
+import ResultsMilestones from './ResultsMilestones';
+import ReportButton from './legacy/ReportButton';
+import { buildBriefingFinalMilestones } from '@/lib/resultsMilestones';
 import '../app/paper-ui.css';
 
 const points = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
@@ -81,6 +84,7 @@ export default function BriefingResultsView() {
   const analysed = (state.targetingWeeksActive ?? 0) >= 4 && blocs.some(bloc => bloc.blocId === state.targetedBlocId);
   const canViewGraphs = state.pollingHistory.length > 0;
   const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
+  const finalMilestones = buildBriefingFinalMilestones(state);
 
   const nextAction = (
     <button
@@ -144,6 +148,7 @@ export default function BriefingResultsView() {
               </dd>
             </div>
           </dl>
+          <ResultsMilestones items={finalMilestones} title="Final records" />
           {electionPolicy && (
             <p className="mt-3 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-muted)] px-3 py-2 text-left text-sm site-ink-secondary">
               {electionPolicy.text}
@@ -151,6 +156,7 @@ export default function BriefingResultsView() {
           )}
           <div className="paper-actions">
             {nextAction}
+            <ReportButton />
             <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer"
               className="site-btn-secondary text-sm" onClick={() => track('discord_click_results')}>
               Join Discord

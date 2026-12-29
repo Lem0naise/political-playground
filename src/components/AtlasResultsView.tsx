@@ -25,6 +25,17 @@ import AtlasMapStage from './atlas/AtlasMapStage';
 import AtlasTabsContent from './atlas/AtlasTabsContent';
 import AtlasDetailPanel from './atlas/AtlasDetailPanel';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
+import ResultsMilestones from './ResultsMilestones';
+import ReportButton from './legacy/ReportButton';
+import {
+  advanceAtlasMilestones,
+  appendMilestones,
+  atlasMilestoneContext,
+  buildAtlasFinalMilestones,
+  createAtlasMilestoneTracker,
+  type AtlasMilestoneTracker,
+  type ResultMilestone,
+} from '@/lib/resultsMilestones';
 import '../app/atlas.css';
 
 const TABS: Array<{ id: AtlasTab; label: string }> = [
@@ -83,6 +94,17 @@ export default function AtlasResultsView() {
   const revealNowTokenRef = useRef(0);
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
   const majorityAnnouncedRef = useRef(false);
+  const [liveMilestones, setLiveMilestones] = useState<ResultMilestone[]>([]);
+  const milestoneTrackerRef = useRef<AtlasMilestoneTracker>(createAtlasMilestoneTracker());
+  const milestoneRunRef = useRef<{ run: number; active: boolean }>({ run: 0, active: false });
+  const milestoneContext = useMemo(
+    () => (model ? atlasMilestoneContext(model, state) : null),
+    [model, state],
+  );
+  const finalMilestones = useMemo(
+    () => (model ? buildAtlasFinalMilestones(model, state) : []),
+    [model, state],
+  );
 
   const [tab, setTab] = useState<AtlasTab>('map');
   const [mode, setMode] = useState<AtlasColorMode>('winner');
@@ -200,6 +222,31 @@ export default function AtlasResultsView() {
     majorityAnnouncedRef.current = true;
     setRevealAnnouncement(`${majorityParty.party} reaches ${model.majoritySeats} seats, securing a majority.`);
   }, [revealActive, revealProgress, model]);
+
+  useEffect(() => {
+    if (!revealActive || !milestoneContext) {
+      if (!revealActive) {
+        milestoneTrackerRef.current = createAtlasMilestoneTracker();
+        milestoneRunRef.current.active = false;
+        setLiveMilestones(previous => (previous.length ? [] : previous));
+      }
+      return;
+    }
+    if (!milestoneRunRef.current.active || milestoneRunRef.current.run !== reveal.run) {
+      milestoneRunRef.current = { run: reveal.run, active: true };
+      milestoneTrackerRef.current = createAtlasMilestoneTracker();
+      setLiveMilestones([]);
+    }
+    const { tracker, milestones } = advanceAtlasMilestones(
+      milestoneContext,
+      milestoneTrackerRef.current,
+      revealProgress,
+    );
+    milestoneTrackerRef.current = tracker;
+    if (milestones.length) {
+      setLiveMilestones(previous => appendMilestones(previous, milestones, 4));
+    }
+  }, [revealActive, reveal.run, revealProgress, milestoneContext]);
 
   // A hidden tab completes immediately rather than finishing stale timers later.
   useEffect(() => {
@@ -471,6 +518,11 @@ export default function AtlasResultsView() {
                 <path d="M15 6l-6 6 6 6" />
               </svg>
             </button>
+            {!revealActive && (
+              <div className="result-report-slot">
+                <ReportButton />
+              </div>
+            )}
           </div>
           <ThemeToggle compact />
         </div>
@@ -503,6 +555,9 @@ export default function AtlasResultsView() {
             ? `Counting ${districtUnitMany}: ${declaredRevealUnits} of ${totalRevealUnits} declared. ${model.majoritySeats} of ${model.totalSeats} seats for a majority.`
             : undefined}
         />
+        {revealActive
+          ? <ResultsMilestones items={liveMilestones} live />
+          : <ResultsMilestones items={finalMilestones} title="Final records" />}
       </header>
 
       {/* 2. Map stage */}

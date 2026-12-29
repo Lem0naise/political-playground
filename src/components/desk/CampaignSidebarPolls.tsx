@@ -1,7 +1,6 @@
 import DeskPollingGraph from './DeskPollingGraph';
 import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
-import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import type { GraphView } from '@/components/PollingGraphModal';
 import { comparePollResults } from '@/lib/electoralSystems';
 
@@ -21,42 +20,40 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
   const { state } = useGame();
   const presidential = state.campaignType === 'presidential';
   const sortedResults = [...state.pollResults].sort(comparePollResults);
-  const historyLink = (state.governmentTenures?.length || state.pastPollingTerms?.length) ? (
+  const historyLink = (
     <button
       type="button"
       className="desk-sidebar-link"
-      onClick={() => onOpenGraph('Government history')}
+      onClick={() => onOpenGraph('Political history')}
     >
-      {presidential ? 'President' : getHeadOfGovernmentTitle(state.countryData)} history
+      Political history
     </button>
-  ) : null;
+  );
   const graphsEnabled = canViewGraph ?? (state.pollingHistory.length > 0 || !!state.governmentTenures?.length);
 
   if (sortedResults.length === 0) {
     return (
       <div className="desk-sidebar-stack">
         <p className="desk-sidebar-empty">Start the campaign to see polling.</p>
-        {(graphsEnabled || historyLink) && (
-          <div className="desk-sidebar-links">
-            <button
-              type="button"
-              className="desk-sidebar-link"
-              disabled={!graphsEnabled}
-              onClick={() => onOpenGraph('Party polling')}
-            >
-              Polling graph
-            </button>
-            <button
-              type="button"
-              className="desk-sidebar-link"
-              disabled={!graphsEnabled}
-              onClick={() => onOpenGraph('Parliament')}
-            >
-              Parliament
-            </button>
-            {historyLink}
-          </div>
-        )}
+        <div className="desk-sidebar-links">
+          <button
+            type="button"
+            className="desk-sidebar-link"
+            disabled={!graphsEnabled}
+            onClick={() => onOpenGraph('Party polling')}
+          >
+            Polling graph
+          </button>
+          <button
+            type="button"
+            className="desk-sidebar-link"
+            disabled={!graphsEnabled}
+            onClick={() => onOpenGraph('Parliament')}
+          >
+            Parliament
+          </button>
+          {historyLink}
+        </div>
       </div>
     );
   }

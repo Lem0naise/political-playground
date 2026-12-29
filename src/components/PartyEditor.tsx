@@ -1,17 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { VALUES, type PoliticalValueKey } from '@/types/game';
+import { VALUES } from '@/types/game';
 import { PLATFORM_PRESETS, type SetupParty } from '@/lib/setupParties';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
-
-const AXIS_LABELS: Record<PoliticalValueKey, string> = {
-  prog_cons: 'Progressive ↔ Conservative',
-  nat_glob: 'Nationalist ↔ Globalist',
-  env_eco: 'Environmental ↔ Pro-growth',
-  soc_cap: 'Socialist ↔ Capitalist',
-  pac_mil: 'Pacifist ↔ Militarist',
-  auth_ana: 'Authoritarian ↔ Anarchist',
-  rel_sec: 'Religious ↔ Secular',
-};
+import { AXIS_LABELS } from '@/lib/axisLabels';
 
 interface Props {
   party: SetupParty;

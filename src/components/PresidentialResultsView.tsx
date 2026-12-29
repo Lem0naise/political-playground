@@ -33,6 +33,16 @@ import ThemeToggle from './ThemeToggle';
 import PresidentialRunoffSankey from './PresidentialRunoffSankey';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import VoterFlowSankey from './VoterFlowSankey';
+import ResultsMilestones from './ResultsMilestones';
+import ReportButton from './legacy/ReportButton';
+import {
+  advancePresidentialMilestones,
+  appendMilestones,
+  buildPresidentialSettledMilestones,
+  createPresidentialMilestoneTracker,
+  type PresidentialMilestoneTracker,
+  type ResultMilestone,
+} from '@/lib/resultsMilestones';
 import '../app/presidential.css';
 
 type RoundNumber = 1 | 2 | 3;
@@ -235,6 +245,7 @@ export default function PresidentialResultsView() {
   const [graphView, setGraphView] = useState<GraphView>();
   const presidential = state.presidential;
   const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
+  const presidentialUnitLabel = useCallback((key: string) => presidentialMapUnitLabel(config, key), [config]);
   const system = presidential ? presidentialSystemForResult(presidential, state.country) : 'two-round';
   const hasRunoff = !!presidential?.secondRound;
   const hasThirdElection = !!presidential?.thirdRound;
@@ -329,6 +340,55 @@ export default function PresidentialResultsView() {
     justDeclared: ReadonlySet<string>;
   }>(() => ({ declared: new Set(), justDeclared: new Set() }));
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
+  const [liveMilestones, setLiveMilestones] = useState<ResultMilestone[]>([]);
+  const milestoneTrackerRef = useRef<PresidentialMilestoneTracker>(createPresidentialMilestoneTracker());
+  const milestoneRunRef = useRef<{ key: string; active: boolean }>({ key: '', active: false });
+  const milestoneRound = presidential
+    ? activeRound === 3 && presidential.thirdRound
+      ? presidential.thirdRound
+      : activeRound === 2 && presidential.secondRound
+        ? presidential.secondRound
+        : presidential.firstRound
+    : undefined;
+  const milestoneBreakdown = milestoneRound
+    ? (isElectoralCollege ? milestoneRound.states : milestoneRound.regions)
+    : undefined;
+  const milestoneContext = useMemo(() => (milestoneRound && milestoneBreakdown
+    ? {
+        rows: milestoneRound.results,
+        breakdown: milestoneBreakdown,
+        unitOne: unitWord.one,
+        unitMany: unitWord.many,
+        unitLabel: presidentialUnitLabel,
+      }
+    : null), [milestoneRound, milestoneBreakdown, presidentialUnitLabel, unitWord.many, unitWord.one]);
+
+  useEffect(() => {
+    if (!revealActive || !milestoneContext) {
+      if (!revealActive) {
+        milestoneTrackerRef.current = createPresidentialMilestoneTracker();
+        milestoneRunRef.current.active = false;
+        setLiveMilestones(previous => (previous.length ? [] : previous));
+      }
+      return;
+    }
+    const key = `${activeRound}:${reveal.run}`;
+    if (!milestoneRunRef.current.active || milestoneRunRef.current.key !== key) {
+      milestoneRunRef.current = { key, active: true };
+      milestoneTrackerRef.current = createPresidentialMilestoneTracker();
+      setLiveMilestones([]);
+    }
+    const { tracker, milestones } = advancePresidentialMilestones(
+      milestoneContext,
+      milestoneTrackerRef.current,
+      marks.declared,
+    );
+    milestoneTrackerRef.current = tracker;
+    if (milestones.length) {
+      setLiveMilestones(previous => appendMilestones(previous, milestones, 4));
+    }
+  }, [activeRound, marks.declared, milestoneContext, reveal.run, revealActive]);
+
   const liveRace = useMemo(() => {
     if (!presidential || !revealActive) return null;
     const showingRunoff = activeRound === 2 && !!presidential.secondRound;
@@ -709,6 +769,24 @@ export default function PresidentialResultsView() {
   const mustViewRunoff = nextStageRound !== undefined;
   const runoffActionLabel = nextStageRound ? roundName(nextStageRound) : 'Continue Playing';
   const stageOptions: RoundNumber[] = [1, ...(hasRunoff ? [2] : []), ...(hasThirdElection ? [3] : [])] as RoundNumber[];
+  const settledMilestones = buildPresidentialSettledMilestones({
+    system,
+    activeRound,
+    isFinalStage,
+    rows,
+    breakdown,
+    unitMany: unitWord.many,
+    winner,
+    finalists: finalistPair,
+    nextStageLabel: nextStageRound ? roundName(nextStageRound) : undefined,
+    winnerDelegations,
+    electoralMajority: generalMajority,
+    unitSummary,
+  });
+  const finalRevealKey = finalStageRound === 3
+    ? thirdRevealKey
+    : finalStageRound === 2 ? secondRevealKey : firstRevealKey;
+  const finalRevealed = !revealActive && (isFinalStage || (!!finalRevealKey && hasSeenReveal(finalRevealKey)));
   const handleRoundTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (isPlurality) return;
     const idx = stageOptions.indexOf(activeRound);
@@ -834,6 +912,7 @@ export default function PresidentialResultsView() {
                       );
                     })}
                   </div>
+                  <ResultsMilestones items={liveMilestones} live />
                 </div>
               ) : (
                 <div className="presidential-live-pending" role="group" aria-label="Declaration Night in progress">
@@ -843,6 +922,7 @@ export default function PresidentialResultsView() {
                     {declaredCount} of {plan?.steps.length ?? 0} {unitWord.many} declared.
                     The result will be announced when every {unitWord.one} has reported.
                   </p>
+                  <ResultsMilestones items={liveMilestones} live />
                 </div>
               )
             ) : (
@@ -860,6 +940,11 @@ export default function PresidentialResultsView() {
                     <h2 id="presidential-results-heading">{statusHeadline}</h2>
                   </div>
                 </div>
+                {finalRevealed && (
+                  <div className="result-report-slot">
+                    <ReportButton />
+                  </div>
+                )}
                 <div
                   className="presidential-nation-bar"
                   role="img"
@@ -893,6 +978,10 @@ export default function PresidentialResultsView() {
                     </div>
                   )}
                 </dl>
+                <ResultsMilestones
+                  items={settledMilestones}
+                  title={isFinalStage ? 'Final records' : 'Declaration Night'}
+                />
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {
                     const { row, status, isAdvancing, isWinner, swing, votesLabel, comparison, evLabel } = view;

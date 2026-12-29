@@ -78,6 +78,9 @@ try {
   await capture('history');
   await text('Time in office').click();
   await visible('.tenure-ranking');
+  await text('Records').click();
+  await text('Elections').click();
+  await text('No archived elections yet.').waitFor();
   await page.keyboard.press('Escape');
   await text('Dark').click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -142,6 +145,20 @@ try {
     await page.locator('body').press('Space');
   }
   await visible('.atlas-title');
+  await page.getByRole('button', { name: 'Election report', exact: true }).first().click();
+  await visible('.history-field select');
+  await visible('.election-graphic');
+  await visible('.er-report');
+  await page.locator('.election-graphic-export summary').click();
+  await visible('.election-graphic-export-preview canvas');
+  await capture('election-report');
+  await text('Records').click();
+  await visible('.records-career');
+  await text('Timeline').click();
+  await visible('.timeline');
+  await text('Evolution').click();
+  await visible('.evolution-row');
+  await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
   console.log('Desk smoke passed · UK campaign, dialog, responsive views, save import, preferences and results');
 } finally {
