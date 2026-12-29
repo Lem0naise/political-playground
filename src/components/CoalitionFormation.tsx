@@ -16,7 +16,8 @@ import CabinetView from './CabinetView';
 import '../app/paper-ui.css';
 
 function coalitionSeatInfo(coalition: CoalitionState, pollResults: PollResult[]) {
-  const total = pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const total = pollResults.find(result => typeof result.seatTotal === 'number')?.seatTotal
+    ?? pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
   const won = coalition.coalitionPartners.reduce((sum, party) =>
     sum + (pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0), 0);
   return { total, won };

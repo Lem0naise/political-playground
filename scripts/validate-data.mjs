@@ -404,7 +404,7 @@ if (districts?.countries) {
         errors.push(`districts.json: ${countryName} parallelMixed must be an object`);
       } else {
         for (const key of Object.keys(parallel)) {
-          if (!['nationalPr', 'thresholdPercent', 'maxTotalSeats', 'maxOverrepresentationPoints', 'tierLabels', 'prRegionNoun'].includes(key)) {
+          if (!['nationalPr', 'thresholdPercent', 'maxTotalSeats', 'maxOverrepresentationPoints', 'tierLabels', 'prRegionNoun', 'vacantDistrictSeats'].includes(key)) {
             errors.push(`districts.json: ${countryName} parallelMixed has unknown key ${key}`);
           }
         }
@@ -437,6 +437,10 @@ if (districts?.countries) {
             || parallel.maxOverrepresentationPoints < 0
             || parallel.maxOverrepresentationPoints > 100)) {
           errors.push(`districts.json: ${countryName} parallelMixed.maxOverrepresentationPoints must be between 0 and 100`);
+        }
+        if (parallel.vacantDistrictSeats !== undefined
+          && (!Number.isInteger(parallel.vacantDistrictSeats) || parallel.vacantDistrictSeats < 0)) {
+          errors.push(`districts.json: ${countryName} parallelMixed.vacantDistrictSeats must be a non-negative integer`);
         }
       }
     }

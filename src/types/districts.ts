@@ -257,6 +257,13 @@ export interface ParallelMixedConfig {
   tierLabels?: { first: string; second: string };
   /** Optional noun for the second-tier groups in results copy (defaults PR block). */
   prRegionNoun?: string;
+  /**
+   * Statutory district seats that are not represented on the map and elect no
+   * members in the model (for example Russia's 11 constituencies in occupied
+   * Ukrainian territory excluded from the 83-subject scope). They still count
+   * toward the chamber total and the majority threshold.
+   */
+  vacantDistrictSeats?: number;
 }
 
 /**

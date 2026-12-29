@@ -2350,6 +2350,7 @@ export function allocateDistrictSeats(
     const prSeats = districts.groups.reduce((sum, group) => sum + Math.max(0, Math.floor(group.seats)), 0);
     const districtSeats = districts.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
     const parallel = districts.parallelMixed;
+    const vacantDistrictSeats = Math.max(0, Math.floor(parallel?.vacantDistrictSeats ?? 0));
     let groups: DistrictGroupResult[];
     if (parallel?.nationalPr) {
       // One national PR pool (Mexico): raw district votes form the national
@@ -2374,7 +2375,7 @@ export function allocateDistrictSeats(
         thresholdPercent: parallel.thresholdPercent,
         maxTotalSeats: parallel.maxTotalSeats,
         maxOverrepresentationPoints: parallel.maxOverrepresentationPoints,
-        totalMrSeats: districts.districts.length,
+        totalMrSeats: districts.districts.length + vacantDistrictSeats,
         prSeats,
       });
       groups = allocateNationalParallelMixedGroups(
@@ -2389,7 +2390,7 @@ export function allocateDistrictSeats(
       districts: districtResults,
       groups,
       seatsByParty,
-      totalSeats: districtSeats + prSeats,
+      totalSeats: districtSeats + prSeats + vacantDistrictSeats,
     };
   }
 
@@ -2655,10 +2656,17 @@ export function hasSeatResults(results: PollResult[]): boolean {
   return results.some(result => result.seats !== undefined);
 }
 
+/** Statutory chamber total for seat results, including vacant/excluded seats when declared. */
+function seatTotalOf(results: PollResult[]): number {
+  const declared = results.find(result => typeof result.seatTotal === 'number'
+    && Number.isFinite(result.seatTotal) && result.seatTotal > 0)?.seatTotal;
+  return declared ?? results.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+}
+
 /** Share used for majority tests: seat share in district modes, vote share otherwise. */
 export function mandateShareForParties(results: PollResult[], parties: readonly string[]): number {
   if (hasSeatResults(results)) {
-    const total = results.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+    const total = seatTotalOf(results);
     const won = results.reduce((sum, result) => parties.includes(result.candidate.party) ? sum + (result.seats ?? 0) : sum, 0);
     return total > 0 ? won / total * 100 : 0;
   }
@@ -2667,7 +2675,7 @@ export function mandateShareForParties(results: PollResult[], parties: readonly 
 
 export function mandateShareForCandidate(results: PollResult[], partyName: string): number {
   if (hasSeatResults(results)) {
-    const total = results.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+    const total = seatTotalOf(results);
     const won = results.find(result => result.candidate.party === partyName)?.seats ?? 0;
     return total > 0 ? won / total * 100 : 0;
   }
@@ -2676,7 +2684,7 @@ export function mandateShareForCandidate(results: PollResult[], partyName: strin
 
 export function mandateScores(results: PollResult[]): Record<string, number> {
   if (hasSeatResults(results)) {
-    const total = results.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+    const total = seatTotalOf(results);
     return Object.fromEntries(results.map(result => [result.candidate.party,
       total > 0 ? (result.seats ?? 0) / total * 100 : 0]));
   }

@@ -134,7 +134,8 @@ export function buildSittingParliament(
       seatsByParty[party] = (seatsByParty[party] ?? 0) + Math.round(seats);
     }
     const districtHolders = buildDistrictHolders(districtResult, partyByCandidateId);
-    const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
+    const totalSeats = districtResult.totalSeats
+      || Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
     if (totalSeats <= 0) return undefined;
     return {
       seatsByParty,

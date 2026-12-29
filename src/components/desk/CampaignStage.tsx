@@ -102,7 +102,8 @@ function NationalPrFallback({
 
   const hasSeats = rankedResults.some(r => r.seats !== undefined);
   const totalSeats = hasSeats
-    ? rankedResults.reduce((sum, r) => sum + Math.max(0, Math.round(r.seats ?? 0)), 0)
+    ? rankedResults.find(r => typeof r.seatTotal === 'number')?.seatTotal
+      ?? rankedResults.reduce((sum, r) => sum + Math.max(0, Math.round(r.seats ?? 0)), 0)
     : 0;
   const barTotal = hasSeats && totalSeats > 0 ? totalSeats : 100;
   const majoritySeats = hasSeats && totalSeats > 0 ? Math.floor(totalSeats / 2) + 1 : 0;

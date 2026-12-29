@@ -1,0 +1,4068 @@
+{
+  "description": "Reference table for the 2026 Russian State Duma single-member constituencies inside the 83 internationally recognised federal subjects, with registered voters and official party-list votes by constituency aggregated from the 2026 election research snapshot.",
+  "checked": "2026-12-29",
+  "law": {
+    "electionLaw": "Federal Law No. 20-FZ of 22 February 2014 \"On Elections of Deputies of the State Duma of the Federal Assembly of the Russian Federation\" (consolidated text as amended 2 May 2026, Federal Law No. 130-FZ)",
+    "districtingLaw": "Federal Law No. 107-FZ of 23 May 2025 \"On Approval of the Scheme of Single-Member Electoral Constituencies for Elections of Deputies of the State Duma\"",
+    "system": "Parallel mixed-member majoritarian: 450 deputies, 225 elected in single-member constituencies by first past the post and 225 elected in the single federal constituency by proportional party-list representation; 5% list threshold with statutory fallback rules (20-FZ arts. 88(7)-(9)); list seats by Hare quota and largest remainder (20-FZ art. 89); 226 seats for a majority.",
+    "term": "Five years (Constitution art. 96; 20-FZ art. 5).",
+    "redistricting": "107-FZ replaced the 2015 scheme (Federal Law No. 300-FZ) for the 2026 election; 115-FZ of 23 May 2025 reduced the scheme duration from ten to five years. The 2026 scheme allocates 225 constituencies across 89 subjects listed in the amended Constitution, including 11 constituencies in Crimea, Sevastopol and the four Ukrainian regions claimed/occupied in 2022. Those 11 are excluded here."
+  },
+  "election2026": {
+    "date": "18-20 September 2026",
+    "declared": "25 September 2026 (CEC Resolution No. 53/357-9)",
+    "chamberSeats": 450,
+    "majority": 226,
+    "listSeats": 225,
+    "singleMemberSeats": 225,
+    "listThresholdPercent": 5,
+    "registeredVoters": 112789817,
+    "turnoutPercent": 59.58,
+    "validListVotes": 66288656,
+    "invalidListVotes": 913571,
+    "listVoteShares": [
+      {
+        "party": "United Russia",
+        "votes": 39118497,
+        "percent": 59.01,
+        "seats": 140
+      },
+      {
+        "party": "CPRF",
+        "votes": 9051776,
+        "percent": 13.66,
+        "seats": 32
+      },
+      {
+        "party": "LDPR",
+        "votes": 5970578,
+        "percent": 9.01,
+        "seats": 21
+      },
+      {
+        "party": "New People",
+        "votes": 5253202,
+        "percent": 7.92,
+        "seats": 19
+      },
+      {
+        "party": "A Just Russia",
+        "votes": 3589806,
+        "percent": 5.42,
+        "seats": 13
+      },
+      {
+        "party": "Party of Pensioners",
+        "votes": 1286329,
+        "percent": 1.94,
+        "seats": 0
+      },
+      {
+        "party": "The Greens",
+        "votes": 761542,
+        "percent": 1.15,
+        "seats": 0
+      },
+      {
+        "party": "Communists of Russia",
+        "votes": 555943,
+        "percent": 0.84,
+        "seats": 0
+      },
+      {
+        "party": "Rodina",
+        "votes": 469972,
+        "percent": 0.71,
+        "seats": 0
+      },
+      {
+        "party": "Party of Direct Democracy",
+        "votes": 231011,
+        "percent": 0.35,
+        "seats": 0
+      }
+    ],
+    "districtSeatsWon": {
+      "United Russia": 209,
+      "CPRF": 5,
+      "A Just Russia": 4,
+      "LDPR": 2,
+      "Rodina": 1,
+      "Independents": 4
+    },
+    "note": "CEC figures include voting in Crimea, Sevastopol and the Russian-occupied Ukrainian territories; the European Union and Ukraine reject the applicability of the election there. The 83-subject district layer and local profiles exclude those 11 constituencies."
+  },
+  "geometry": {
+    "source": "Global Election Simulator 2026 State Duma single-member constituency reconstruction, based on OpenStreetMap contributors and salnsg/Rus_MO 2025 municipalities, following the Federal Law 107-FZ district schedule",
+    "url": "https://globalelectionsimulator.com/russia-legislative-districts-2026.topo.json.gz",
+    "notesUrl": "https://globalelectionsimulator.com/russia-legislative-districts-2026.txt",
+    "license": "Open Database License 1.0 (ODbL); © OpenStreetMap contributors; includes adapted OSM data and salnsg/Rus_MO",
+    "featureCount": 225,
+    "inScopeCount": 214,
+    "excludedCount": 11,
+    "note": "Reconstructed display geometry, not an official CEC GIS file and not a map of territorial control. The source notes flag estimated boundaries where the statutory schedule lists villages without surveyed lines (parts of Moscow Oblast, Kaliningrad Oblast, Arkhangelsk rural separations); coordinates above 180 degrees in Chukotka are retained for date-line continuity."
+  },
+  "weights": {
+    "series": "Registered voters by 2026 single-member constituency, summed from the 2026 protocol snapshot (unique party-list protocols; uik and DEG protocols) by district",
+    "total": 106241998,
+    "note": "Total for the 214 in-scope constituencies only. National 2026 registered voters were 112,789,817 across 89 subjects plus overseas voters; the difference is mainly the excluded 11 constituencies and overseas voters. Figures are registered voters, not population.",
+    "source": "Spiceman161, duma-election-2026 research snapshot 30 September 2026 (CC BY 4.0) and CEC/CIK protocols; https://github.com/Spiceman161/duma-election-2026/releases/tag/research-2026-09-30"
+  },
+  "results2026": {
+    "source": "2026 Russian legislative election party-list results by single-member constituency, aggregated from the Spiceman161 duma-election-2026 research snapshot (30 September 2026) of CEC/CIK protocols; snapshot is a research compilation and is not certified final data",
+    "url": "https://github.com/Spiceman161/duma-election-2026/releases/tag/research-2026-09-30",
+    "license": "CC BY 4.0 for snapshot compilation; underlying CEC/CIK public election data",
+    "partyMapping": {
+      "unitedRussia": "party-vserossiiskaya-politicheskaya-partiya-edinaya-rossiya",
+      "kprf": "party-kprf-politicheskaya-partiya-kommunisticheskaya-partiya-rossiiskoi-federatsii",
+      "ldpr": "party-politicheskaya-partiya-ldpr-liberalno-demokraticheskaya-partiya-rossii",
+      "aJustRussia": "party-sotsialisticheskaya-politicheskaya-partiya-spravedlivaya-rossiya",
+      "newPeople": "party-politicheskaya-partiya-novye-lyudi"
+    },
+    "note": "Party-list votes only; single-member candidate votes are not used for the local profiles. The official results were produced under severe state control and repression, without independent OSCE observation, with Yabloko barred from the federal list and voting staged in occupied Ukrainian territory. They are used only as a relative regional signal, not as evidence of free voter preferences."
+  },
+  "excludedDistricts": [
+    {
+      "nr": 13,
+      "name": "Makiivka",
+      "nameRu": "Макеевский",
+      "regionSlug": "donetsk-peoples-republic",
+      "regionName": "Donetsk People's Republic",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 14,
+      "name": "Donetsk",
+      "nameRu": "Донецкий",
+      "regionSlug": "donetsk-peoples-republic",
+      "regionName": "Donetsk People's Republic",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 15,
+      "name": "Horlivka",
+      "nameRu": "Горловский",
+      "regionSlug": "donetsk-peoples-republic",
+      "regionName": "Donetsk People's Republic",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 22,
+      "name": "Simferopol",
+      "nameRu": "Симферопольский",
+      "regionSlug": "republic-of-crimea-russia",
+      "regionName": "Republic of Crimea (Russia)",
+      "reason": "annexed by Russia in 2014; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 23,
+      "name": "Kerch",
+      "nameRu": "Керченский",
+      "regionSlug": "republic-of-crimea-russia",
+      "regionName": "Republic of Crimea (Russia)",
+      "reason": "annexed by Russia in 2014; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 24,
+      "name": "Yevpatoria",
+      "nameRu": "Евпаторийский",
+      "regionSlug": "republic-of-crimea-russia",
+      "regionName": "Republic of Crimea (Russia)",
+      "reason": "annexed by Russia in 2014; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 25,
+      "name": "Luhansk",
+      "nameRu": "Луганский",
+      "regionSlug": "luhansk-peoples-republic",
+      "regionName": "Luhansk People's Republic",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 26,
+      "name": "Alchevsk",
+      "nameRu": "Алчевский",
+      "regionSlug": "luhansk-peoples-republic",
+      "regionName": "Luhansk People's Republic",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 93,
+      "name": "Zaporizhzhia",
+      "nameRu": "Запорожский",
+      "regionSlug": "russian-occupation-of-zaporizhzhia-oblast",
+      "regionName": "Russian occupation of Zaporizhzhia Oblast",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 187,
+      "name": "Kherson",
+      "nameRu": "Херсонский",
+      "regionSlug": "russian-occupation-of-kherson-oblast",
+      "regionName": "Russian occupation of Kherson Oblast",
+      "reason": "Russian-occupied Ukrainian territory; claimed annexation in 2022; internationally recognised as Ukraine"
+    },
+    {
+      "nr": 219,
+      "name": "Sevastopol",
+      "nameRu": "Севастопольский",
+      "regionSlug": "sevastopol",
+      "regionName": "Sevastopol",
+      "reason": "annexed by Russia in 2014; internationally recognised as Ukraine"
+    }
+  ],
+  "districts": [
+    {
+      "nr": 1,
+      "id": "duma-1-adygea",
+      "name": "Adygea",
+      "nameRu": "Адыгейский",
+      "regionId": "adygea",
+      "regionName": "Adygea",
+      "registeredVoters2026": 338821,
+      "totalPartyListVotes": 266085,
+      "partyListVotes": {
+        "unitedRussia": 176990,
+        "kprf": 32033,
+        "ldpr": 25052,
+        "aJustRussia": 13639,
+        "newPeople": 12144,
+        "other": 6227
+      }
+    },
+    {
+      "nr": 2,
+      "id": "duma-2-altai",
+      "name": "Altai",
+      "nameRu": "Алтайский",
+      "regionId": "altai-republic",
+      "regionName": "Altai Republic",
+      "registeredVoters2026": 164464,
+      "totalPartyListVotes": 74310,
+      "partyListVotes": {
+        "unitedRussia": 33172,
+        "kprf": 21336,
+        "ldpr": 7015,
+        "aJustRussia": 2904,
+        "newPeople": 5812,
+        "other": 4071
+      }
+    },
+    {
+      "nr": 3,
+      "id": "duma-3-ufa",
+      "name": "Ufa",
+      "nameRu": "Уфимский",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 509588,
+      "totalPartyListVotes": 387930,
+      "partyListVotes": {
+        "unitedRussia": 224898,
+        "kprf": 43328,
+        "ldpr": 37186,
+        "aJustRussia": 33792,
+        "newPeople": 34871,
+        "other": 13855
+      }
+    },
+    {
+      "nr": 4,
+      "id": "duma-4-blagoveshchensk",
+      "name": "Blagoveshchensk",
+      "nameRu": "Благовещенский",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 507352,
+      "totalPartyListVotes": 398323,
+      "partyListVotes": {
+        "unitedRussia": 248316,
+        "kprf": 38783,
+        "ldpr": 37334,
+        "aJustRussia": 33380,
+        "newPeople": 28678,
+        "other": 11832
+      }
+    },
+    {
+      "nr": 5,
+      "id": "duma-5-beloretsk",
+      "name": "Beloretsk",
+      "nameRu": "Белорецкий",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 534300,
+      "totalPartyListVotes": 391768,
+      "partyListVotes": {
+        "unitedRussia": 209147,
+        "kprf": 63628,
+        "ldpr": 37182,
+        "aJustRussia": 36395,
+        "newPeople": 35849,
+        "other": 9567
+      }
+    },
+    {
+      "nr": 6,
+      "id": "duma-6-neftekamsk",
+      "name": "Neftekamsk",
+      "nameRu": "Нефтекамский",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 456205,
+      "totalPartyListVotes": 363792,
+      "partyListVotes": {
+        "unitedRussia": 227755,
+        "kprf": 35354,
+        "ldpr": 29844,
+        "aJustRussia": 26707,
+        "newPeople": 29476,
+        "other": 14656
+      }
+    },
+    {
+      "nr": 7,
+      "id": "duma-7-salavat",
+      "name": "Salavat",
+      "nameRu": "Салаватский",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 437387,
+      "totalPartyListVotes": 353445,
+      "partyListVotes": {
+        "unitedRussia": 227157,
+        "kprf": 32732,
+        "ldpr": 25237,
+        "aJustRussia": 28665,
+        "newPeople": 28630,
+        "other": 11024
+      }
+    },
+    {
+      "nr": 8,
+      "id": "duma-8-sterlitamak",
+      "name": "Sterlitamak",
+      "nameRu": "Стерлитамакский",
+      "regionId": "bashkortostan",
+      "regionName": "Bashkortostan",
+      "registeredVoters2026": 481158,
+      "totalPartyListVotes": 390870,
+      "partyListVotes": {
+        "unitedRussia": 260409,
+        "kprf": 37783,
+        "ldpr": 26935,
+        "aJustRussia": 27803,
+        "newPeople": 29184,
+        "other": 8756
+      }
+    },
+    {
+      "nr": 9,
+      "id": "duma-9-buryatia",
+      "name": "Buryatia",
+      "nameRu": "Бурятский",
+      "regionId": "buryatia",
+      "regionName": "Buryatia",
+      "registeredVoters2026": 679725,
+      "totalPartyListVotes": 331422,
+      "partyListVotes": {
+        "unitedRussia": 172798,
+        "kprf": 80087,
+        "ldpr": 29188,
+        "aJustRussia": 10292,
+        "newPeople": 22641,
+        "other": 16416
+      }
+    },
+    {
+      "nr": 10,
+      "id": "duma-10-makhachkala",
+      "name": "Makhachkala",
+      "nameRu": "Махачкалинский",
+      "regionId": "dagestan",
+      "regionName": "Dagestan",
+      "registeredVoters2026": 580846,
+      "totalPartyListVotes": 518695,
+      "partyListVotes": {
+        "unitedRussia": 478368,
+        "kprf": 13283,
+        "ldpr": 7642,
+        "aJustRussia": 14330,
+        "newPeople": 1671,
+        "other": 3401
+      }
+    },
+    {
+      "nr": 11,
+      "id": "duma-11-buynaksk",
+      "name": "Buynaksk",
+      "nameRu": "Буйнакский",
+      "regionId": "dagestan",
+      "regionName": "Dagestan",
+      "registeredVoters2026": 575355,
+      "totalPartyListVotes": 529063,
+      "partyListVotes": {
+        "unitedRussia": 488138,
+        "kprf": 13064,
+        "ldpr": 7376,
+        "aJustRussia": 14796,
+        "newPeople": 2658,
+        "other": 3031
+      }
+    },
+    {
+      "nr": 12,
+      "id": "duma-12-derbent",
+      "name": "Derbent",
+      "nameRu": "Дербентский",
+      "regionId": "dagestan",
+      "regionName": "Dagestan",
+      "registeredVoters2026": 580363,
+      "totalPartyListVotes": 540070,
+      "partyListVotes": {
+        "unitedRussia": 501720,
+        "kprf": 12714,
+        "ldpr": 8129,
+        "aJustRussia": 13752,
+        "newPeople": 1507,
+        "other": 2248
+      }
+    },
+    {
+      "nr": 16,
+      "id": "duma-16-ingushetia",
+      "name": "Ingushetia",
+      "nameRu": "Ингушский",
+      "regionId": "ingushetia",
+      "regionName": "Ingushetia",
+      "registeredVoters2026": 259513,
+      "totalPartyListVotes": 235104,
+      "partyListVotes": {
+        "unitedRussia": 213743,
+        "kprf": 7034,
+        "ldpr": 2536,
+        "aJustRussia": 4144,
+        "newPeople": 6643,
+        "other": 1004
+      }
+    },
+    {
+      "nr": 17,
+      "id": "duma-17-kabardino-balkaria",
+      "name": "Kabardino-Balkaria",
+      "nameRu": "Кабардино-Балкарский",
+      "regionId": "kabardino-balkaria",
+      "regionName": "Kabardino-Balkaria",
+      "registeredVoters2026": 552964,
+      "totalPartyListVotes": 468183,
+      "partyListVotes": {
+        "unitedRussia": 329396,
+        "kprf": 80097,
+        "ldpr": 24078,
+        "aJustRussia": 18123,
+        "newPeople": 14562,
+        "other": 1927
+      }
+    },
+    {
+      "nr": 18,
+      "id": "duma-18-kalmykia",
+      "name": "Kalmykia",
+      "nameRu": "Калмыцкий",
+      "regionId": "kalmykia",
+      "regionName": "Kalmykia",
+      "registeredVoters2026": 197977,
+      "totalPartyListVotes": 101493,
+      "partyListVotes": {
+        "unitedRussia": 56728,
+        "kprf": 20493,
+        "ldpr": 10082,
+        "aJustRussia": 6332,
+        "newPeople": 5396,
+        "other": 2462
+      }
+    },
+    {
+      "nr": 19,
+      "id": "duma-19-karachay-cherkessia",
+      "name": "Karachay-Cherkessia",
+      "nameRu": "Карачаево-Черкесский",
+      "regionId": "karachay-cherkessia",
+      "regionName": "Karachay-Cherkessia",
+      "registeredVoters2026": 299986,
+      "totalPartyListVotes": 254159,
+      "partyListVotes": {
+        "unitedRussia": 189075,
+        "kprf": 33308,
+        "ldpr": 15135,
+        "aJustRussia": 8703,
+        "newPeople": 3624,
+        "other": 4314
+      }
+    },
+    {
+      "nr": 20,
+      "id": "duma-20-karelia",
+      "name": "Karelia",
+      "nameRu": "Карельский",
+      "regionId": "karelia",
+      "regionName": "Republic of Karelia",
+      "registeredVoters2026": 501699,
+      "totalPartyListVotes": 209723,
+      "partyListVotes": {
+        "unitedRussia": 68821,
+        "kprf": 36023,
+        "ldpr": 30084,
+        "aJustRussia": 27482,
+        "newPeople": 26853,
+        "other": 20460
+      }
+    },
+    {
+      "nr": 21,
+      "id": "duma-21-syktyvkar",
+      "name": "Syktyvkar",
+      "nameRu": "Сыктывкарский",
+      "regionId": "komi-republic",
+      "regionName": "Komi Republic",
+      "registeredVoters2026": 611564,
+      "totalPartyListVotes": 307209,
+      "partyListVotes": {
+        "unitedRussia": 136271,
+        "kprf": 66438,
+        "ldpr": 37995,
+        "aJustRussia": 14872,
+        "newPeople": 27338,
+        "other": 24295
+      }
+    },
+    {
+      "nr": 27,
+      "id": "duma-27-mari-el",
+      "name": "Mari El",
+      "nameRu": "Марийский",
+      "regionId": "mari-el",
+      "regionName": "Mari El",
+      "registeredVoters2026": 518949,
+      "totalPartyListVotes": 252465,
+      "partyListVotes": {
+        "unitedRussia": 111717,
+        "kprf": 76588,
+        "ldpr": 20334,
+        "aJustRussia": 10176,
+        "newPeople": 19426,
+        "other": 14224
+      }
+    },
+    {
+      "nr": 28,
+      "id": "duma-28-mordovia",
+      "name": "Mordovia",
+      "nameRu": "Мордовский",
+      "regionId": "mordovia",
+      "regionName": "Republic of Mordovia",
+      "registeredVoters2026": 553276,
+      "totalPartyListVotes": 409307,
+      "partyListVotes": {
+        "unitedRussia": 285992,
+        "kprf": 39569,
+        "ldpr": 35719,
+        "aJustRussia": 14004,
+        "newPeople": 18863,
+        "other": 15160
+      }
+    },
+    {
+      "nr": 29,
+      "id": "duma-29-yakutia",
+      "name": "Yakutia",
+      "nameRu": "Якутский",
+      "regionId": "sakha-republic",
+      "regionName": "Sakha Republic",
+      "registeredVoters2026": 654083,
+      "totalPartyListVotes": 327377,
+      "partyListVotes": {
+        "unitedRussia": 143729,
+        "kprf": 82622,
+        "ldpr": 21467,
+        "aJustRussia": 24345,
+        "newPeople": 38040,
+        "other": 17174
+      }
+    },
+    {
+      "nr": 30,
+      "id": "duma-30-north-ossetia",
+      "name": "North Ossetia",
+      "nameRu": "Северо-Осетинский",
+      "regionId": "north-ossetiaalania",
+      "regionName": "North Ossetia–Alania",
+      "registeredVoters2026": 513912,
+      "totalPartyListVotes": 434106,
+      "partyListVotes": {
+        "unitedRussia": 286208,
+        "kprf": 28984,
+        "ldpr": 31100,
+        "aJustRussia": 58665,
+        "newPeople": 22091,
+        "other": 7058
+      }
+    },
+    {
+      "nr": 31,
+      "id": "duma-31-privolzhsky",
+      "name": "Privolzhsky",
+      "nameRu": "Приволжский",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 507468,
+      "totalPartyListVotes": 383397,
+      "partyListVotes": {
+        "unitedRussia": 282914,
+        "kprf": 40476,
+        "ldpr": 16465,
+        "aJustRussia": 6996,
+        "newPeople": 25669,
+        "other": 10877
+      }
+    },
+    {
+      "nr": 32,
+      "id": "duma-32-moskovsky",
+      "name": "Moskovsky",
+      "nameRu": "Московский",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 523683,
+      "totalPartyListVotes": 410347,
+      "partyListVotes": {
+        "unitedRussia": 303908,
+        "kprf": 42936,
+        "ldpr": 19127,
+        "aJustRussia": 9327,
+        "newPeople": 23212,
+        "other": 11837
+      }
+    },
+    {
+      "nr": 33,
+      "id": "duma-33-nizhnekamsk",
+      "name": "Nizhnekamsk",
+      "nameRu": "Нижнекамский",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 437203,
+      "totalPartyListVotes": 364559,
+      "partyListVotes": {
+        "unitedRussia": 275657,
+        "kprf": 38797,
+        "ldpr": 10815,
+        "aJustRussia": 11265,
+        "newPeople": 19257,
+        "other": 8768
+      }
+    },
+    {
+      "nr": 34,
+      "id": "duma-34-naberezhnye-chelny",
+      "name": "Naberezhnye Chelny",
+      "nameRu": "Набережно-Челнинский",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 515803,
+      "totalPartyListVotes": 385639,
+      "partyListVotes": {
+        "unitedRussia": 274516,
+        "kprf": 42135,
+        "ldpr": 20806,
+        "aJustRussia": 6919,
+        "newPeople": 32040,
+        "other": 9223
+      }
+    },
+    {
+      "nr": 35,
+      "id": "duma-35-almetyevsk",
+      "name": "Almetyevsk",
+      "nameRu": "Альметьевский",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 439771,
+      "totalPartyListVotes": 366269,
+      "partyListVotes": {
+        "unitedRussia": 274364,
+        "kprf": 38986,
+        "ldpr": 11264,
+        "aJustRussia": 10495,
+        "newPeople": 20887,
+        "other": 10273
+      }
+    },
+    {
+      "nr": 36,
+      "id": "duma-36-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "tatarstan",
+      "regionName": "Tatarstan",
+      "registeredVoters2026": 510745,
+      "totalPartyListVotes": 319450,
+      "partyListVotes": {
+        "unitedRussia": 208922,
+        "kprf": 44596,
+        "ldpr": 23211,
+        "aJustRussia": 3690,
+        "newPeople": 33559,
+        "other": 5472
+      }
+    },
+    {
+      "nr": 37,
+      "id": "duma-37-tuva",
+      "name": "Tuva",
+      "nameRu": "Тывинский",
+      "regionId": "tuva",
+      "regionName": "Tuva",
+      "registeredVoters2026": 207596,
+      "totalPartyListVotes": 170665,
+      "partyListVotes": {
+        "unitedRussia": 151042,
+        "kprf": 5983,
+        "ldpr": 4653,
+        "aJustRussia": 3405,
+        "newPeople": 3647,
+        "other": 1935
+      }
+    },
+    {
+      "nr": 38,
+      "id": "duma-38-udmurtia",
+      "name": "Udmurtia",
+      "nameRu": "Удмуртский",
+      "regionId": "udmurtia",
+      "regionName": "Udmurtia",
+      "registeredVoters2026": 554198,
+      "totalPartyListVotes": 275093,
+      "partyListVotes": {
+        "unitedRussia": 127260,
+        "kprf": 53008,
+        "ldpr": 30311,
+        "aJustRussia": 14716,
+        "newPeople": 33296,
+        "other": 16502
+      }
+    },
+    {
+      "nr": 39,
+      "id": "duma-39-izhevsk",
+      "name": "Izhevsk",
+      "nameRu": "Ижевский",
+      "regionId": "udmurtia",
+      "regionName": "Udmurtia",
+      "registeredVoters2026": 603020,
+      "totalPartyListVotes": 312119,
+      "partyListVotes": {
+        "unitedRussia": 154438,
+        "kprf": 56272,
+        "ldpr": 32660,
+        "aJustRussia": 15142,
+        "newPeople": 33956,
+        "other": 19651
+      }
+    },
+    {
+      "nr": 40,
+      "id": "duma-40-khakassia",
+      "name": "Khakassia",
+      "nameRu": "Хакасский",
+      "regionId": "khakassia",
+      "regionName": "Khakassia",
+      "registeredVoters2026": 387407,
+      "totalPartyListVotes": 161952,
+      "partyListVotes": {
+        "unitedRussia": 67158,
+        "kprf": 43919,
+        "ldpr": 15266,
+        "aJustRussia": 8286,
+        "newPeople": 14886,
+        "other": 12437
+      }
+    },
+    {
+      "nr": 41,
+      "id": "duma-41-chechnya",
+      "name": "Chechnya",
+      "nameRu": "Чеченский",
+      "regionId": "chechnya",
+      "regionName": "Chechnya",
+      "registeredVoters2026": 878224,
+      "totalPartyListVotes": 834805,
+      "partyListVotes": {
+        "unitedRussia": 776760,
+        "kprf": 4966,
+        "ldpr": 33466,
+        "aJustRussia": 12630,
+        "newPeople": 3389,
+        "other": 3594
+      }
+    },
+    {
+      "nr": 42,
+      "id": "duma-42-kanash",
+      "name": "Kanash",
+      "nameRu": "Канашский",
+      "regionId": "chuvashia",
+      "regionName": "Chuvashia",
+      "registeredVoters2026": 447770,
+      "totalPartyListVotes": 272829,
+      "partyListVotes": {
+        "unitedRussia": 145809,
+        "kprf": 48167,
+        "ldpr": 21329,
+        "aJustRussia": 17000,
+        "newPeople": 23616,
+        "other": 16908
+      }
+    },
+    {
+      "nr": 43,
+      "id": "duma-43-cheboksary",
+      "name": "Cheboksary",
+      "nameRu": "Чебоксарский",
+      "regionId": "chuvashia",
+      "regionName": "Chuvashia",
+      "registeredVoters2026": 458756,
+      "totalPartyListVotes": 267871,
+      "partyListVotes": {
+        "unitedRussia": 130390,
+        "kprf": 51852,
+        "ldpr": 23837,
+        "aJustRussia": 16578,
+        "newPeople": 25961,
+        "other": 19253
+      }
+    },
+    {
+      "nr": 44,
+      "id": "duma-44-barnaul",
+      "name": "Barnaul",
+      "nameRu": "Барнаульский",
+      "regionId": "altai-krai",
+      "regionName": "Altai Krai",
+      "registeredVoters2026": 559397,
+      "totalPartyListVotes": 242727,
+      "partyListVotes": {
+        "unitedRussia": 102234,
+        "kprf": 53911,
+        "ldpr": 28972,
+        "aJustRussia": 15608,
+        "newPeople": 24245,
+        "other": 17757
+      }
+    },
+    {
+      "nr": 45,
+      "id": "duma-45-biysk",
+      "name": "Biysk",
+      "nameRu": "Бийский",
+      "regionId": "altai-krai",
+      "regionName": "Altai Krai",
+      "registeredVoters2026": 598051,
+      "totalPartyListVotes": 247157,
+      "partyListVotes": {
+        "unitedRussia": 103180,
+        "kprf": 52183,
+        "ldpr": 27230,
+        "aJustRussia": 17556,
+        "newPeople": 28680,
+        "other": 18328
+      }
+    },
+    {
+      "nr": 46,
+      "id": "duma-46-slavgorod",
+      "name": "Slavgorod",
+      "nameRu": "Славгородский",
+      "regionId": "altai-krai",
+      "regionName": "Altai Krai",
+      "registeredVoters2026": 569362,
+      "totalPartyListVotes": 261915,
+      "partyListVotes": {
+        "unitedRussia": 116963,
+        "kprf": 54198,
+        "ldpr": 30072,
+        "aJustRussia": 16752,
+        "newPeople": 25665,
+        "other": 18265
+      }
+    },
+    {
+      "nr": 47,
+      "id": "duma-47-zabaykalsky",
+      "name": "Zabaykalsky",
+      "nameRu": "Забайкальский",
+      "regionId": "zabaykalsky-krai",
+      "regionName": "Zabaykalsky Krai",
+      "registeredVoters2026": 734201,
+      "totalPartyListVotes": 299047,
+      "partyListVotes": {
+        "unitedRussia": 124009,
+        "kprf": 52379,
+        "ldpr": 47032,
+        "aJustRussia": 22749,
+        "newPeople": 25180,
+        "other": 27698
+      }
+    },
+    {
+      "nr": 48,
+      "id": "duma-48-kamchatka",
+      "name": "Kamchatka",
+      "nameRu": "Камчатский",
+      "regionId": "kamchatka-krai",
+      "regionName": "Kamchatka Krai",
+      "registeredVoters2026": 227813,
+      "totalPartyListVotes": 108488,
+      "partyListVotes": {
+        "unitedRussia": 65968,
+        "kprf": 12927,
+        "ldpr": 10681,
+        "aJustRussia": 5297,
+        "newPeople": 7210,
+        "other": 6405
+      }
+    },
+    {
+      "nr": 49,
+      "id": "duma-49-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 527856,
+      "totalPartyListVotes": 295405,
+      "partyListVotes": {
+        "unitedRussia": 172650,
+        "kprf": 54443,
+        "ldpr": 24683,
+        "aJustRussia": 11454,
+        "newPeople": 18365,
+        "other": 13810
+      }
+    },
+    {
+      "nr": 50,
+      "id": "duma-50-north-western",
+      "name": "North-Western",
+      "nameRu": "Северо-Западный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 477159,
+      "totalPartyListVotes": 284135,
+      "partyListVotes": {
+        "unitedRussia": 166159,
+        "kprf": 48596,
+        "ldpr": 24959,
+        "aJustRussia": 12568,
+        "newPeople": 22415,
+        "other": 9438
+      }
+    },
+    {
+      "nr": 51,
+      "id": "duma-51-south-western",
+      "name": "South-Western",
+      "nameRu": "Юго-Западный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 530831,
+      "totalPartyListVotes": 298846,
+      "partyListVotes": {
+        "unitedRussia": 170704,
+        "kprf": 52490,
+        "ldpr": 23556,
+        "aJustRussia": 16712,
+        "newPeople": 22406,
+        "other": 12978
+      }
+    },
+    {
+      "nr": 52,
+      "id": "duma-52-western",
+      "name": "Western",
+      "nameRu": "Западный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 545010,
+      "totalPartyListVotes": 411942,
+      "partyListVotes": {
+        "unitedRussia": 255824,
+        "kprf": 63152,
+        "ldpr": 35518,
+        "aJustRussia": 11850,
+        "newPeople": 32870,
+        "other": 12728
+      }
+    },
+    {
+      "nr": 53,
+      "id": "duma-53-black-sea",
+      "name": "Black Sea",
+      "nameRu": "Черноморский",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 468341,
+      "totalPartyListVotes": 331548,
+      "partyListVotes": {
+        "unitedRussia": 186836,
+        "kprf": 59773,
+        "ldpr": 28877,
+        "aJustRussia": 17030,
+        "newPeople": 25919,
+        "other": 13113
+      }
+    },
+    {
+      "nr": 54,
+      "id": "duma-54-southern",
+      "name": "Southern",
+      "nameRu": "Южный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 543456,
+      "totalPartyListVotes": 351438,
+      "partyListVotes": {
+        "unitedRussia": 192728,
+        "kprf": 68315,
+        "ldpr": 33522,
+        "aJustRussia": 16782,
+        "newPeople": 28395,
+        "other": 11696
+      }
+    },
+    {
+      "nr": 55,
+      "id": "duma-55-south-eastern",
+      "name": "South-Eastern",
+      "nameRu": "Юго-Восточный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 445496,
+      "totalPartyListVotes": 355216,
+      "partyListVotes": {
+        "unitedRussia": 212800,
+        "kprf": 63407,
+        "ldpr": 29665,
+        "aJustRussia": 7463,
+        "newPeople": 32504,
+        "other": 9377
+      }
+    },
+    {
+      "nr": 56,
+      "id": "duma-56-eastern",
+      "name": "Eastern",
+      "nameRu": "Восточный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 508647,
+      "totalPartyListVotes": 421303,
+      "partyListVotes": {
+        "unitedRussia": 293603,
+        "kprf": 44503,
+        "ldpr": 28767,
+        "aJustRussia": 10992,
+        "newPeople": 33356,
+        "other": 10082
+      }
+    },
+    {
+      "nr": 57,
+      "id": "duma-57-northern",
+      "name": "Northern",
+      "nameRu": "Северный",
+      "regionId": "krasnodar-krai",
+      "regionName": "Krasnodar Krai",
+      "registeredVoters2026": 442946,
+      "totalPartyListVotes": 344463,
+      "partyListVotes": {
+        "unitedRussia": 227468,
+        "kprf": 46877,
+        "ldpr": 22919,
+        "aJustRussia": 7022,
+        "newPeople": 29846,
+        "other": 10331
+      }
+    },
+    {
+      "nr": 58,
+      "id": "duma-58-krasnoyarsk",
+      "name": "Krasnoyarsk",
+      "nameRu": "Красноярский",
+      "regionId": "krasnoyarsk-krai",
+      "regionName": "Krasnoyarsk Krai",
+      "registeredVoters2026": 496696,
+      "totalPartyListVotes": 224066,
+      "partyListVotes": {
+        "unitedRussia": 86018,
+        "kprf": 46586,
+        "ldpr": 37080,
+        "aJustRussia": 10321,
+        "newPeople": 25390,
+        "other": 18671
+      }
+    },
+    {
+      "nr": 59,
+      "id": "duma-59-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "krasnoyarsk-krai",
+      "regionName": "Krasnoyarsk Krai",
+      "registeredVoters2026": 574606,
+      "totalPartyListVotes": 260190,
+      "partyListVotes": {
+        "unitedRussia": 101668,
+        "kprf": 50019,
+        "ldpr": 41749,
+        "aJustRussia": 11053,
+        "newPeople": 35366,
+        "other": 20335
+      }
+    },
+    {
+      "nr": 60,
+      "id": "duma-60-divnogorsk",
+      "name": "Divnogorsk",
+      "nameRu": "Дивногорский",
+      "regionId": "krasnoyarsk-krai",
+      "regionName": "Krasnoyarsk Krai",
+      "registeredVoters2026": 525406,
+      "totalPartyListVotes": 266371,
+      "partyListVotes": {
+        "unitedRussia": 109212,
+        "kprf": 58269,
+        "ldpr": 36936,
+        "aJustRussia": 11733,
+        "newPeople": 28138,
+        "other": 22083
+      }
+    },
+    {
+      "nr": 61,
+      "id": "duma-61-yeniseysk",
+      "name": "Yeniseysk",
+      "nameRu": "Енисейский",
+      "regionId": "krasnoyarsk-krai",
+      "regionName": "Krasnoyarsk Krai",
+      "registeredVoters2026": 443111,
+      "totalPartyListVotes": 242358,
+      "partyListVotes": {
+        "unitedRussia": 118477,
+        "kprf": 38660,
+        "ldpr": 40298,
+        "aJustRussia": 10074,
+        "newPeople": 16297,
+        "other": 18552
+      }
+    },
+    {
+      "nr": 62,
+      "id": "duma-62-perm",
+      "name": "Perm",
+      "nameRu": "Пермский",
+      "regionId": "perm-krai",
+      "regionName": "Perm Krai",
+      "registeredVoters2026": 515144,
+      "totalPartyListVotes": 235818,
+      "partyListVotes": {
+        "unitedRussia": 119062,
+        "kprf": 38012,
+        "ldpr": 23407,
+        "aJustRussia": 11404,
+        "newPeople": 26023,
+        "other": 17910
+      }
+    },
+    {
+      "nr": 63,
+      "id": "duma-63-chusovoy",
+      "name": "Chusovoy",
+      "nameRu": "Чусовской",
+      "regionId": "perm-krai",
+      "regionName": "Perm Krai",
+      "registeredVoters2026": 488047,
+      "totalPartyListVotes": 208154,
+      "partyListVotes": {
+        "unitedRussia": 97839,
+        "kprf": 37131,
+        "ldpr": 23665,
+        "aJustRussia": 9975,
+        "newPeople": 23430,
+        "other": 16114
+      }
+    },
+    {
+      "nr": 64,
+      "id": "duma-64-kungur",
+      "name": "Kungur",
+      "nameRu": "Кунгурский",
+      "regionId": "perm-krai",
+      "regionName": "Perm Krai",
+      "registeredVoters2026": 507856,
+      "totalPartyListVotes": 227605,
+      "partyListVotes": {
+        "unitedRussia": 110014,
+        "kprf": 38806,
+        "ldpr": 25153,
+        "aJustRussia": 10461,
+        "newPeople": 26059,
+        "other": 17112
+      }
+    },
+    {
+      "nr": 65,
+      "id": "duma-65-kudymkar",
+      "name": "Kudymkar",
+      "nameRu": "Кудымкарский",
+      "regionId": "perm-krai",
+      "regionName": "Perm Krai",
+      "registeredVoters2026": 455451,
+      "totalPartyListVotes": 224641,
+      "partyListVotes": {
+        "unitedRussia": 123299,
+        "kprf": 31758,
+        "ldpr": 25398,
+        "aJustRussia": 10156,
+        "newPeople": 18102,
+        "other": 15928
+      }
+    },
+    {
+      "nr": 66,
+      "id": "duma-66-vladivostok",
+      "name": "Vladivostok",
+      "nameRu": "Владивостокский",
+      "regionId": "primorsky-krai",
+      "regionName": "Primorsky Krai",
+      "registeredVoters2026": 512630,
+      "totalPartyListVotes": 313265,
+      "partyListVotes": {
+        "unitedRussia": 197946,
+        "kprf": 28239,
+        "ldpr": 35330,
+        "aJustRussia": 16820,
+        "newPeople": 24304,
+        "other": 10626
+      }
+    },
+    {
+      "nr": 67,
+      "id": "duma-67-artyom",
+      "name": "Artyom",
+      "nameRu": "Артёмовский",
+      "regionId": "primorsky-krai",
+      "regionName": "Primorsky Krai",
+      "registeredVoters2026": 464437,
+      "totalPartyListVotes": 299900,
+      "partyListVotes": {
+        "unitedRussia": 188571,
+        "kprf": 24501,
+        "ldpr": 35644,
+        "aJustRussia": 15893,
+        "newPeople": 24290,
+        "other": 11001
+      }
+    },
+    {
+      "nr": 68,
+      "id": "duma-68-arsenyev",
+      "name": "Arsenyev",
+      "nameRu": "Арсеньевский",
+      "regionId": "primorsky-krai",
+      "regionName": "Primorsky Krai",
+      "registeredVoters2026": 428023,
+      "totalPartyListVotes": 274074,
+      "partyListVotes": {
+        "unitedRussia": 170566,
+        "kprf": 24386,
+        "ldpr": 32337,
+        "aJustRussia": 14076,
+        "newPeople": 20947,
+        "other": 11762
+      }
+    },
+    {
+      "nr": 69,
+      "id": "duma-69-stavropol",
+      "name": "Stavropol",
+      "nameRu": "Ставропольский",
+      "regionId": "stavropol-krai",
+      "regionName": "Stavropol Krai",
+      "registeredVoters2026": 492097,
+      "totalPartyListVotes": 407565,
+      "partyListVotes": {
+        "unitedRussia": 280768,
+        "kprf": 36488,
+        "ldpr": 32644,
+        "aJustRussia": 13512,
+        "newPeople": 38112,
+        "other": 6041
+      }
+    },
+    {
+      "nr": 70,
+      "id": "duma-70-nevinnomyssk",
+      "name": "Nevinnomyssk",
+      "nameRu": "Невинномысский",
+      "regionId": "stavropol-krai",
+      "regionName": "Stavropol Krai",
+      "registeredVoters2026": 470330,
+      "totalPartyListVotes": 393211,
+      "partyListVotes": {
+        "unitedRussia": 271968,
+        "kprf": 34608,
+        "ldpr": 33664,
+        "aJustRussia": 13103,
+        "newPeople": 32100,
+        "other": 7768
+      }
+    },
+    {
+      "nr": 71,
+      "id": "duma-71-mineralnye-vody",
+      "name": "Mineralnye Vody",
+      "nameRu": "Кавминводский",
+      "regionId": "stavropol-krai",
+      "regionName": "Stavropol Krai",
+      "registeredVoters2026": 507332,
+      "totalPartyListVotes": 406981,
+      "partyListVotes": {
+        "unitedRussia": 278103,
+        "kprf": 41946,
+        "ldpr": 21705,
+        "aJustRussia": 12694,
+        "newPeople": 43459,
+        "other": 9074
+      }
+    },
+    {
+      "nr": 72,
+      "id": "duma-72-georgiyevsk",
+      "name": "Georgiyevsk",
+      "nameRu": "Георгиевский",
+      "regionId": "stavropol-krai",
+      "regionName": "Stavropol Krai",
+      "registeredVoters2026": 433908,
+      "totalPartyListVotes": 328186,
+      "partyListVotes": {
+        "unitedRussia": 212740,
+        "kprf": 46714,
+        "ldpr": 21907,
+        "aJustRussia": 10734,
+        "newPeople": 28745,
+        "other": 7346
+      }
+    },
+    {
+      "nr": 73,
+      "id": "duma-73-khabarovsk",
+      "name": "Khabarovsk",
+      "nameRu": "Хабаровский",
+      "regionId": "khabarovsk-krai",
+      "regionName": "Khabarovsk Krai",
+      "registeredVoters2026": 468760,
+      "totalPartyListVotes": 195563,
+      "partyListVotes": {
+        "unitedRussia": 100327,
+        "kprf": 32699,
+        "ldpr": 23915,
+        "aJustRussia": 9383,
+        "newPeople": 16593,
+        "other": 12646
+      }
+    },
+    {
+      "nr": 74,
+      "id": "duma-74-komsomolsk-na-amure",
+      "name": "Komsomolsk-na-Amure",
+      "nameRu": "Комсомольский",
+      "regionId": "khabarovsk-krai",
+      "regionName": "Khabarovsk Krai",
+      "registeredVoters2026": 472414,
+      "totalPartyListVotes": 193621,
+      "partyListVotes": {
+        "unitedRussia": 92906,
+        "kprf": 33451,
+        "ldpr": 27393,
+        "aJustRussia": 9988,
+        "newPeople": 16252,
+        "other": 13631
+      }
+    },
+    {
+      "nr": 75,
+      "id": "duma-75-amur",
+      "name": "Amur",
+      "nameRu": "Амурский",
+      "regionId": "amur-oblast",
+      "regionName": "Amur Oblast",
+      "registeredVoters2026": 604406,
+      "totalPartyListVotes": 332096,
+      "partyListVotes": {
+        "unitedRussia": 203635,
+        "kprf": 46147,
+        "ldpr": 35432,
+        "aJustRussia": 12168,
+        "newPeople": 19982,
+        "other": 14732
+      }
+    },
+    {
+      "nr": 76,
+      "id": "duma-76-arkhangelsk",
+      "name": "Arkhangelsk",
+      "nameRu": "Архангельский",
+      "regionId": "arkhangelsk-oblast",
+      "regionName": "Arkhangelsk Oblast",
+      "registeredVoters2026": 405682,
+      "totalPartyListVotes": 173689,
+      "partyListVotes": {
+        "unitedRussia": 65221,
+        "kprf": 34179,
+        "ldpr": 27131,
+        "aJustRussia": 11516,
+        "newPeople": 20373,
+        "other": 15269
+      }
+    },
+    {
+      "nr": 77,
+      "id": "duma-77-kotlas",
+      "name": "Kotlas",
+      "nameRu": "Котласский",
+      "regionId": "arkhangelsk-oblast",
+      "regionName": "Arkhangelsk Oblast",
+      "registeredVoters2026": 431210,
+      "totalPartyListVotes": 181956,
+      "partyListVotes": {
+        "unitedRussia": 62981,
+        "kprf": 35125,
+        "ldpr": 28034,
+        "aJustRussia": 16333,
+        "newPeople": 21288,
+        "other": 18195
+      }
+    },
+    {
+      "nr": 78,
+      "id": "duma-78-astrakhan",
+      "name": "Astrakhan",
+      "nameRu": "Астраханский",
+      "regionId": "astrakhan-oblast",
+      "regionName": "Astrakhan Oblast",
+      "registeredVoters2026": 701294,
+      "totalPartyListVotes": 396864,
+      "partyListVotes": {
+        "unitedRussia": 216125,
+        "kprf": 48244,
+        "ldpr": 52642,
+        "aJustRussia": 24063,
+        "newPeople": 27812,
+        "other": 27978
+      }
+    },
+    {
+      "nr": 79,
+      "id": "duma-79-belgorod",
+      "name": "Belgorod",
+      "nameRu": "Белгородский",
+      "regionId": "belgorod-oblast",
+      "regionName": "Belgorod Oblast",
+      "registeredVoters2026": 635004,
+      "totalPartyListVotes": 408720,
+      "partyListVotes": {
+        "unitedRussia": 231062,
+        "kprf": 54859,
+        "ldpr": 41750,
+        "aJustRussia": 23183,
+        "newPeople": 31841,
+        "other": 26025
+      }
+    },
+    {
+      "nr": 80,
+      "id": "duma-80-stary-oskol",
+      "name": "Stary Oskol",
+      "nameRu": "Старооскольский",
+      "regionId": "belgorod-oblast",
+      "regionName": "Belgorod Oblast",
+      "registeredVoters2026": 621109,
+      "totalPartyListVotes": 406285,
+      "partyListVotes": {
+        "unitedRussia": 255834,
+        "kprf": 50267,
+        "ldpr": 35622,
+        "aJustRussia": 18457,
+        "newPeople": 23200,
+        "other": 22905
+      }
+    },
+    {
+      "nr": 81,
+      "id": "duma-81-bryansk",
+      "name": "Bryansk",
+      "nameRu": "Брянский",
+      "regionId": "bryansk-oblast",
+      "regionName": "Bryansk Oblast",
+      "registeredVoters2026": 474109,
+      "totalPartyListVotes": 364598,
+      "partyListVotes": {
+        "unitedRussia": 244731,
+        "kprf": 39903,
+        "ldpr": 47355,
+        "aJustRussia": 11392,
+        "newPeople": 13246,
+        "other": 7971
+      }
+    },
+    {
+      "nr": 82,
+      "id": "duma-82-unecha",
+      "name": "Unecha",
+      "nameRu": "Унечский",
+      "regionId": "bryansk-oblast",
+      "regionName": "Bryansk Oblast",
+      "registeredVoters2026": 459723,
+      "totalPartyListVotes": 370516,
+      "partyListVotes": {
+        "unitedRussia": 249932,
+        "kprf": 38283,
+        "ldpr": 51024,
+        "aJustRussia": 12054,
+        "newPeople": 12902,
+        "other": 6321
+      }
+    },
+    {
+      "nr": 83,
+      "id": "duma-83-vladimir",
+      "name": "Vladimir",
+      "nameRu": "Владимирский",
+      "regionId": "vladimir-oblast",
+      "regionName": "Vladimir Oblast",
+      "registeredVoters2026": 523871,
+      "totalPartyListVotes": 257810,
+      "partyListVotes": {
+        "unitedRussia": 143099,
+        "kprf": 39959,
+        "ldpr": 27463,
+        "aJustRussia": 10211,
+        "newPeople": 22257,
+        "other": 14821
+      }
+    },
+    {
+      "nr": 84,
+      "id": "duma-84-suzdal",
+      "name": "Suzdal",
+      "nameRu": "Суздальский",
+      "regionId": "vladimir-oblast",
+      "regionName": "Vladimir Oblast",
+      "registeredVoters2026": 534514,
+      "totalPartyListVotes": 228841,
+      "partyListVotes": {
+        "unitedRussia": 107933,
+        "kprf": 44922,
+        "ldpr": 25940,
+        "aJustRussia": 11246,
+        "newPeople": 23180,
+        "other": 15620
+      }
+    },
+    {
+      "nr": 85,
+      "id": "duma-85-volgograd",
+      "name": "Volgograd",
+      "nameRu": "Волгоградский",
+      "regionId": "volgograd-oblast",
+      "regionName": "Volgograd Oblast",
+      "registeredVoters2026": 582206,
+      "totalPartyListVotes": 399472,
+      "partyListVotes": {
+        "unitedRussia": 254672,
+        "kprf": 50587,
+        "ldpr": 37739,
+        "aJustRussia": 27086,
+        "newPeople": 18971,
+        "other": 10417
+      }
+    },
+    {
+      "nr": 86,
+      "id": "duma-86-mikhaylovka",
+      "name": "Mikhaylovka",
+      "nameRu": "Михайловский",
+      "regionId": "volgograd-oblast",
+      "regionName": "Volgograd Oblast",
+      "registeredVoters2026": 612616,
+      "totalPartyListVotes": 425052,
+      "partyListVotes": {
+        "unitedRussia": 271295,
+        "kprf": 55427,
+        "ldpr": 37859,
+        "aJustRussia": 29590,
+        "newPeople": 20142,
+        "other": 10739
+      }
+    },
+    {
+      "nr": 87,
+      "id": "duma-87-volzhsky",
+      "name": "Volzhsky",
+      "nameRu": "Волжский",
+      "regionId": "volgograd-oblast",
+      "regionName": "Volgograd Oblast",
+      "registeredVoters2026": 555009,
+      "totalPartyListVotes": 358794,
+      "partyListVotes": {
+        "unitedRussia": 220344,
+        "kprf": 49796,
+        "ldpr": 34216,
+        "aJustRussia": 25516,
+        "newPeople": 18989,
+        "other": 9933
+      }
+    },
+    {
+      "nr": 88,
+      "id": "duma-88-vologda",
+      "name": "Vologda",
+      "nameRu": "Вологодский",
+      "regionId": "vologda-oblast",
+      "regionName": "Vologda Oblast",
+      "registeredVoters2026": 478586,
+      "totalPartyListVotes": 229138,
+      "partyListVotes": {
+        "unitedRussia": 81450,
+        "kprf": 53321,
+        "ldpr": 33509,
+        "aJustRussia": 13291,
+        "newPeople": 26775,
+        "other": 20792
+      }
+    },
+    {
+      "nr": 89,
+      "id": "duma-89-cherepovets",
+      "name": "Cherepovets",
+      "nameRu": "Череповецкий",
+      "regionId": "vologda-oblast",
+      "regionName": "Vologda Oblast",
+      "registeredVoters2026": 414876,
+      "totalPartyListVotes": 194167,
+      "partyListVotes": {
+        "unitedRussia": 53038,
+        "kprf": 63570,
+        "ldpr": 28302,
+        "aJustRussia": 11827,
+        "newPeople": 20217,
+        "other": 17213
+      }
+    },
+    {
+      "nr": 90,
+      "id": "duma-90-voronezh",
+      "name": "Voronezh",
+      "nameRu": "Воронежский",
+      "regionId": "voronezh-oblast",
+      "regionName": "Voronezh Oblast",
+      "registeredVoters2026": 599715,
+      "totalPartyListVotes": 408802,
+      "partyListVotes": {
+        "unitedRussia": 277581,
+        "kprf": 49193,
+        "ldpr": 24388,
+        "aJustRussia": 10660,
+        "newPeople": 29918,
+        "other": 17062
+      }
+    },
+    {
+      "nr": 91,
+      "id": "duma-91-anna",
+      "name": "Anna",
+      "nameRu": "Аннинский",
+      "regionId": "voronezh-oblast",
+      "regionName": "Voronezh Oblast",
+      "registeredVoters2026": 606370,
+      "totalPartyListVotes": 434122,
+      "partyListVotes": {
+        "unitedRussia": 306983,
+        "kprf": 46642,
+        "ldpr": 22487,
+        "aJustRussia": 10288,
+        "newPeople": 30002,
+        "other": 17720
+      }
+    },
+    {
+      "nr": 92,
+      "id": "duma-92-pavlovsk",
+      "name": "Pavlovsk",
+      "nameRu": "Павловский",
+      "regionId": "voronezh-oblast",
+      "regionName": "Voronezh Oblast",
+      "registeredVoters2026": 587570,
+      "totalPartyListVotes": 493123,
+      "partyListVotes": {
+        "unitedRussia": 389237,
+        "kprf": 40200,
+        "ldpr": 19736,
+        "aJustRussia": 8365,
+        "newPeople": 19102,
+        "other": 16483
+      }
+    },
+    {
+      "nr": 94,
+      "id": "duma-94-ivanovo",
+      "name": "Ivanovo",
+      "nameRu": "Ивановский",
+      "regionId": "ivanovo-oblast",
+      "regionName": "Ivanovo Oblast",
+      "registeredVoters2026": 748580,
+      "totalPartyListVotes": 414413,
+      "partyListVotes": {
+        "unitedRussia": 241577,
+        "kprf": 63834,
+        "ldpr": 41774,
+        "aJustRussia": 18309,
+        "newPeople": 25521,
+        "other": 23398
+      }
+    },
+    {
+      "nr": 95,
+      "id": "duma-95-irkutsk",
+      "name": "Irkutsk",
+      "nameRu": "Иркутский",
+      "regionId": "irkutsk-oblast",
+      "regionName": "Irkutsk Oblast",
+      "registeredVoters2026": 471676,
+      "totalPartyListVotes": 184890,
+      "partyListVotes": {
+        "unitedRussia": 65535,
+        "kprf": 44520,
+        "ldpr": 23884,
+        "aJustRussia": 12008,
+        "newPeople": 25704,
+        "other": 13239
+      }
+    },
+    {
+      "nr": 96,
+      "id": "duma-96-angarsk",
+      "name": "Angarsk",
+      "nameRu": "Ангарский",
+      "regionId": "irkutsk-oblast",
+      "regionName": "Irkutsk Oblast",
+      "registeredVoters2026": 471581,
+      "totalPartyListVotes": 172593,
+      "partyListVotes": {
+        "unitedRussia": 66718,
+        "kprf": 40125,
+        "ldpr": 22555,
+        "aJustRussia": 11138,
+        "newPeople": 20821,
+        "other": 11236
+      }
+    },
+    {
+      "nr": 97,
+      "id": "duma-97-shelekhov",
+      "name": "Shelekhov",
+      "nameRu": "Шелеховский",
+      "regionId": "irkutsk-oblast",
+      "regionName": "Irkutsk Oblast",
+      "registeredVoters2026": 467736,
+      "totalPartyListVotes": 180318,
+      "partyListVotes": {
+        "unitedRussia": 66475,
+        "kprf": 45538,
+        "ldpr": 22320,
+        "aJustRussia": 10641,
+        "newPeople": 22902,
+        "other": 12442
+      }
+    },
+    {
+      "nr": 98,
+      "id": "duma-98-bratsk",
+      "name": "Bratsk",
+      "nameRu": "Братский",
+      "regionId": "irkutsk-oblast",
+      "regionName": "Irkutsk Oblast",
+      "registeredVoters2026": 406267,
+      "totalPartyListVotes": 144254,
+      "partyListVotes": {
+        "unitedRussia": 52554,
+        "kprf": 33746,
+        "ldpr": 21887,
+        "aJustRussia": 9242,
+        "newPeople": 16262,
+        "other": 10563
+      }
+    },
+    {
+      "nr": 99,
+      "id": "duma-99-kaliningrad",
+      "name": "Kaliningrad",
+      "nameRu": "Калининградский",
+      "regionId": "kaliningrad-oblast",
+      "regionName": "Kaliningrad Oblast",
+      "registeredVoters2026": 422831,
+      "totalPartyListVotes": 221546,
+      "partyListVotes": {
+        "unitedRussia": 119424,
+        "kprf": 30238,
+        "ldpr": 22433,
+        "aJustRussia": 11504,
+        "newPeople": 24356,
+        "other": 13591
+      }
+    },
+    {
+      "nr": 100,
+      "id": "duma-100-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "kaliningrad-oblast",
+      "regionName": "Kaliningrad Oblast",
+      "registeredVoters2026": 420817,
+      "totalPartyListVotes": 201686,
+      "partyListVotes": {
+        "unitedRussia": 107085,
+        "kprf": 29425,
+        "ldpr": 20592,
+        "aJustRussia": 9147,
+        "newPeople": 23130,
+        "other": 12307
+      }
+    },
+    {
+      "nr": 101,
+      "id": "duma-101-kaluga",
+      "name": "Kaluga",
+      "nameRu": "Калужский",
+      "regionId": "kaluga-oblast",
+      "regionName": "Kaluga Oblast",
+      "registeredVoters2026": 786487,
+      "totalPartyListVotes": 383016,
+      "partyListVotes": {
+        "unitedRussia": 175455,
+        "kprf": 66686,
+        "ldpr": 40199,
+        "aJustRussia": 27120,
+        "newPeople": 42739,
+        "other": 30817
+      }
+    },
+    {
+      "nr": 102,
+      "id": "duma-102-kemerovo",
+      "name": "Kemerovo",
+      "nameRu": "Кемеровский",
+      "regionId": "kemerovo-oblast",
+      "regionName": "Kemerovo Oblast",
+      "registeredVoters2026": 462590,
+      "totalPartyListVotes": 325217,
+      "partyListVotes": {
+        "unitedRussia": 232290,
+        "kprf": 26293,
+        "ldpr": 29460,
+        "aJustRussia": 10175,
+        "newPeople": 16603,
+        "other": 10396
+      }
+    },
+    {
+      "nr": 103,
+      "id": "duma-103-prokopyevsk",
+      "name": "Prokopyevsk",
+      "nameRu": "Прокопьевский",
+      "regionId": "kemerovo-oblast",
+      "regionName": "Kemerovo Oblast",
+      "registeredVoters2026": 453149,
+      "totalPartyListVotes": 307523,
+      "partyListVotes": {
+        "unitedRussia": 217748,
+        "kprf": 24218,
+        "ldpr": 28353,
+        "aJustRussia": 12667,
+        "newPeople": 14546,
+        "other": 9991
+      }
+    },
+    {
+      "nr": 104,
+      "id": "duma-104-zavodsky",
+      "name": "Zavodsky",
+      "nameRu": "Заводский",
+      "regionId": "kemerovo-oblast",
+      "regionName": "Kemerovo Oblast",
+      "registeredVoters2026": 459174,
+      "totalPartyListVotes": 326290,
+      "partyListVotes": {
+        "unitedRussia": 226441,
+        "kprf": 27514,
+        "ldpr": 32702,
+        "aJustRussia": 12667,
+        "newPeople": 16724,
+        "other": 10242
+      }
+    },
+    {
+      "nr": 105,
+      "id": "duma-105-novokuznetsk",
+      "name": "Novokuznetsk",
+      "nameRu": "Новокузнецкий",
+      "regionId": "kemerovo-oblast",
+      "regionName": "Kemerovo Oblast",
+      "registeredVoters2026": 468196,
+      "totalPartyListVotes": 308411,
+      "partyListVotes": {
+        "unitedRussia": 214299,
+        "kprf": 25707,
+        "ldpr": 31362,
+        "aJustRussia": 12824,
+        "newPeople": 15953,
+        "other": 8266
+      }
+    },
+    {
+      "nr": 106,
+      "id": "duma-106-kirov",
+      "name": "Kirov",
+      "nameRu": "Кировский",
+      "regionId": "kirov-oblast",
+      "regionName": "Kirov Oblast",
+      "registeredVoters2026": 468361,
+      "totalPartyListVotes": 227482,
+      "partyListVotes": {
+        "unitedRussia": 82933,
+        "kprf": 40211,
+        "ldpr": 47244,
+        "aJustRussia": 15248,
+        "newPeople": 25010,
+        "other": 16836
+      }
+    },
+    {
+      "nr": 107,
+      "id": "duma-107-kirovo-chepetsk",
+      "name": "Kirovo-Chepetsk",
+      "nameRu": "Кирово-Чепецкий",
+      "regionId": "kirov-oblast",
+      "regionName": "Kirov Oblast",
+      "registeredVoters2026": 510374,
+      "totalPartyListVotes": 251452,
+      "partyListVotes": {
+        "unitedRussia": 89348,
+        "kprf": 45906,
+        "ldpr": 43547,
+        "aJustRussia": 22121,
+        "newPeople": 30967,
+        "other": 19563
+      }
+    },
+    {
+      "nr": 108,
+      "id": "duma-108-kostroma",
+      "name": "Kostroma",
+      "nameRu": "Костромской",
+      "regionId": "kostroma-oblast",
+      "regionName": "Kostroma Oblast",
+      "registeredVoters2026": 492164,
+      "totalPartyListVotes": 226830,
+      "partyListVotes": {
+        "unitedRussia": 110333,
+        "kprf": 42309,
+        "ldpr": 24157,
+        "aJustRussia": 11191,
+        "newPeople": 23240,
+        "other": 15600
+      }
+    },
+    {
+      "nr": 109,
+      "id": "duma-109-kurgan",
+      "name": "Kurgan",
+      "nameRu": "Курганский",
+      "regionId": "kurgan-oblast",
+      "regionName": "Kurgan Oblast",
+      "registeredVoters2026": 623606,
+      "totalPartyListVotes": 360807,
+      "partyListVotes": {
+        "unitedRussia": 210562,
+        "kprf": 48604,
+        "ldpr": 36384,
+        "aJustRussia": 16805,
+        "newPeople": 27821,
+        "other": 20631
+      }
+    },
+    {
+      "nr": 110,
+      "id": "duma-110-kursk",
+      "name": "Kursk",
+      "nameRu": "Курский",
+      "regionId": "kursk-oblast",
+      "regionName": "Kursk Oblast",
+      "registeredVoters2026": 457185,
+      "totalPartyListVotes": 257763,
+      "partyListVotes": {
+        "unitedRussia": 152403,
+        "kprf": 33024,
+        "ldpr": 22770,
+        "aJustRussia": 12340,
+        "newPeople": 20884,
+        "other": 16342
+      }
+    },
+    {
+      "nr": 111,
+      "id": "duma-111-seimsky",
+      "name": "Seimsky",
+      "nameRu": "Сеймский",
+      "regionId": "kursk-oblast",
+      "regionName": "Kursk Oblast",
+      "registeredVoters2026": 442040,
+      "totalPartyListVotes": 250412,
+      "partyListVotes": {
+        "unitedRussia": 158096,
+        "kprf": 29355,
+        "ldpr": 22326,
+        "aJustRussia": 10376,
+        "newPeople": 15767,
+        "other": 14492
+      }
+    },
+    {
+      "nr": 112,
+      "id": "duma-112-vsevolozhsk",
+      "name": "Vsevolozhsk",
+      "nameRu": "Всеволожский",
+      "regionId": "leningrad-oblast",
+      "regionName": "Leningrad Oblast",
+      "registeredVoters2026": 489715,
+      "totalPartyListVotes": 287293,
+      "partyListVotes": {
+        "unitedRussia": 170889,
+        "kprf": 24696,
+        "ldpr": 43187,
+        "aJustRussia": 10495,
+        "newPeople": 19217,
+        "other": 18809
+      }
+    },
+    {
+      "nr": 113,
+      "id": "duma-113-gatchina",
+      "name": "Gatchina",
+      "nameRu": "Гатчинский",
+      "regionId": "leningrad-oblast",
+      "regionName": "Leningrad Oblast",
+      "registeredVoters2026": 464627,
+      "totalPartyListVotes": 282983,
+      "partyListVotes": {
+        "unitedRussia": 165189,
+        "kprf": 31630,
+        "ldpr": 35059,
+        "aJustRussia": 12913,
+        "newPeople": 20482,
+        "other": 17710
+      }
+    },
+    {
+      "nr": 114,
+      "id": "duma-114-volkhov",
+      "name": "Volkhov",
+      "nameRu": "Волховский",
+      "regionId": "leningrad-oblast",
+      "regionName": "Leningrad Oblast",
+      "registeredVoters2026": 479768,
+      "totalPartyListVotes": 308092,
+      "partyListVotes": {
+        "unitedRussia": 185473,
+        "kprf": 27872,
+        "ldpr": 28462,
+        "aJustRussia": 21623,
+        "newPeople": 30211,
+        "other": 14451
+      }
+    },
+    {
+      "nr": 115,
+      "id": "duma-115-lipetsk",
+      "name": "Lipetsk",
+      "nameRu": "Липецкий",
+      "regionId": "lipetsk-oblast",
+      "regionName": "Lipetsk Oblast",
+      "registeredVoters2026": 436211,
+      "totalPartyListVotes": 226856,
+      "partyListVotes": {
+        "unitedRussia": 106360,
+        "kprf": 43086,
+        "ldpr": 24570,
+        "aJustRussia": 12065,
+        "newPeople": 20994,
+        "other": 19781
+      }
+    },
+    {
+      "nr": 116,
+      "id": "duma-116-levoberezhny",
+      "name": "Levoberezhny",
+      "nameRu": "Левобережный",
+      "regionId": "lipetsk-oblast",
+      "regionName": "Lipetsk Oblast",
+      "registeredVoters2026": 434237,
+      "totalPartyListVotes": 233955,
+      "partyListVotes": {
+        "unitedRussia": 120071,
+        "kprf": 40354,
+        "ldpr": 26455,
+        "aJustRussia": 11032,
+        "newPeople": 17221,
+        "other": 18822
+      }
+    },
+    {
+      "nr": 117,
+      "id": "duma-117-magadan",
+      "name": "Magadan",
+      "nameRu": "Магаданский",
+      "regionId": "magadan-oblast",
+      "regionName": "Magadan Oblast",
+      "registeredVoters2026": 98756,
+      "totalPartyListVotes": 53907,
+      "partyListVotes": {
+        "unitedRussia": 33508,
+        "kprf": 6407,
+        "ldpr": 5257,
+        "aJustRussia": 1829,
+        "newPeople": 4394,
+        "other": 2512
+      }
+    },
+    {
+      "nr": 118,
+      "id": "duma-118-balashikha",
+      "name": "Balashikha",
+      "nameRu": "Балашихинский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 458937,
+      "totalPartyListVotes": 235677,
+      "partyListVotes": {
+        "unitedRussia": 133586,
+        "kprf": 41764,
+        "ldpr": 24504,
+        "aJustRussia": 12201,
+        "newPeople": 18140,
+        "other": 5482
+      }
+    },
+    {
+      "nr": 119,
+      "id": "duma-119-dmitrov",
+      "name": "Dmitrov",
+      "nameRu": "Дмитровский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 532887,
+      "totalPartyListVotes": 260719,
+      "partyListVotes": {
+        "unitedRussia": 151398,
+        "kprf": 32989,
+        "ldpr": 27210,
+        "aJustRussia": 13656,
+        "newPeople": 23606,
+        "other": 11860
+      }
+    },
+    {
+      "nr": 120,
+      "id": "duma-120-kolomna",
+      "name": "Kolomna",
+      "nameRu": "Коломенский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 456638,
+      "totalPartyListVotes": 238570,
+      "partyListVotes": {
+        "unitedRussia": 140891,
+        "kprf": 32473,
+        "ldpr": 22343,
+        "aJustRussia": 10225,
+        "newPeople": 21949,
+        "other": 10689
+      }
+    },
+    {
+      "nr": 121,
+      "id": "duma-121-krasnogorsk",
+      "name": "Krasnogorsk",
+      "nameRu": "Красногорский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 584050,
+      "totalPartyListVotes": 325354,
+      "partyListVotes": {
+        "unitedRussia": 199659,
+        "kprf": 39026,
+        "ldpr": 29741,
+        "aJustRussia": 12512,
+        "newPeople": 27164,
+        "other": 17252
+      }
+    },
+    {
+      "nr": 122,
+      "id": "duma-122-lyubertsy",
+      "name": "Lyubertsy",
+      "nameRu": "Люберецкий",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 541294,
+      "totalPartyListVotes": 293389,
+      "partyListVotes": {
+        "unitedRussia": 157988,
+        "kprf": 37703,
+        "ldpr": 27296,
+        "aJustRussia": 32501,
+        "newPeople": 29442,
+        "other": 8459
+      }
+    },
+    {
+      "nr": 123,
+      "id": "duma-123-mytishchi",
+      "name": "Mytishchi",
+      "nameRu": "Мытищинский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 471836,
+      "totalPartyListVotes": 257193,
+      "partyListVotes": {
+        "unitedRussia": 142470,
+        "kprf": 35042,
+        "ldpr": 24996,
+        "aJustRussia": 14585,
+        "newPeople": 24280,
+        "other": 15820
+      }
+    },
+    {
+      "nr": 124,
+      "id": "duma-124-odintsovo",
+      "name": "Odintsovo",
+      "nameRu": "Одинцовский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 580207,
+      "totalPartyListVotes": 312221,
+      "partyListVotes": {
+        "unitedRussia": 186214,
+        "kprf": 38856,
+        "ldpr": 23208,
+        "aJustRussia": 12352,
+        "newPeople": 30494,
+        "other": 21097
+      }
+    },
+    {
+      "nr": 125,
+      "id": "duma-125-orekhovo-zuyevo",
+      "name": "Orekhovo-Zuyevo",
+      "nameRu": "Орехово-Зуевский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 510876,
+      "totalPartyListVotes": 267505,
+      "partyListVotes": {
+        "unitedRussia": 131680,
+        "kprf": 35892,
+        "ldpr": 39679,
+        "aJustRussia": 27844,
+        "newPeople": 21591,
+        "other": 10819
+      }
+    },
+    {
+      "nr": 126,
+      "id": "duma-126-podolsk",
+      "name": "Podolsk",
+      "nameRu": "Подольский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 545520,
+      "totalPartyListVotes": 266947,
+      "partyListVotes": {
+        "unitedRussia": 149801,
+        "kprf": 47845,
+        "ldpr": 25011,
+        "aJustRussia": 9312,
+        "newPeople": 24113,
+        "other": 10865
+      }
+    },
+    {
+      "nr": 127,
+      "id": "duma-127-sergiyev-posad",
+      "name": "Sergiyev Posad",
+      "nameRu": "Сергиево-Посадский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 507728,
+      "totalPartyListVotes": 249361,
+      "partyListVotes": {
+        "unitedRussia": 143253,
+        "kprf": 32017,
+        "ldpr": 19096,
+        "aJustRussia": 15285,
+        "newPeople": 22220,
+        "other": 17490
+      }
+    },
+    {
+      "nr": 128,
+      "id": "duma-128-serpukhov",
+      "name": "Serpukhov",
+      "nameRu": "Серпуховский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 546966,
+      "totalPartyListVotes": 263300,
+      "partyListVotes": {
+        "unitedRussia": 145957,
+        "kprf": 41184,
+        "ldpr": 24033,
+        "aJustRussia": 14520,
+        "newPeople": 24762,
+        "other": 12844
+      }
+    },
+    {
+      "nr": 129,
+      "id": "duma-129-shchyolkovo",
+      "name": "Shchyolkovo",
+      "nameRu": "Щёлковский",
+      "regionId": "moscow-oblast",
+      "regionName": "Moscow Oblast",
+      "registeredVoters2026": 474136,
+      "totalPartyListVotes": 254272,
+      "partyListVotes": {
+        "unitedRussia": 151030,
+        "kprf": 29454,
+        "ldpr": 24583,
+        "aJustRussia": 10387,
+        "newPeople": 25334,
+        "other": 13484
+      }
+    },
+    {
+      "nr": 130,
+      "id": "duma-130-murmansk",
+      "name": "Murmansk",
+      "nameRu": "Мурманский",
+      "regionId": "murmansk-oblast",
+      "regionName": "Murmansk Oblast",
+      "registeredVoters2026": 505964,
+      "totalPartyListVotes": 244281,
+      "partyListVotes": {
+        "unitedRussia": 100271,
+        "kprf": 38983,
+        "ldpr": 34938,
+        "aJustRussia": 18416,
+        "newPeople": 30938,
+        "other": 20735
+      }
+    },
+    {
+      "nr": 131,
+      "id": "duma-131-nizhny-novgorod",
+      "name": "Nizhny Novgorod",
+      "nameRu": "Нижегородский",
+      "regionId": "nizhny-novgorod-oblast",
+      "regionName": "Nizhny Novgorod Oblast",
+      "registeredVoters2026": 477060,
+      "totalPartyListVotes": 285227,
+      "partyListVotes": {
+        "unitedRussia": 147162,
+        "kprf": 45478,
+        "ldpr": 31889,
+        "aJustRussia": 18608,
+        "newPeople": 27622,
+        "other": 14468
+      }
+    },
+    {
+      "nr": 132,
+      "id": "duma-132-prioksky",
+      "name": "Prioksky",
+      "nameRu": "Приокский",
+      "regionId": "nizhny-novgorod-oblast",
+      "regionName": "Nizhny Novgorod Oblast",
+      "registeredVoters2026": 495379,
+      "totalPartyListVotes": 297531,
+      "partyListVotes": {
+        "unitedRussia": 164186,
+        "kprf": 38298,
+        "ldpr": 33363,
+        "aJustRussia": 18559,
+        "newPeople": 27911,
+        "other": 15214
+      }
+    },
+    {
+      "nr": 133,
+      "id": "duma-133-avtozavodsky",
+      "name": "Avtozavodsky",
+      "nameRu": "Автозаводский",
+      "regionId": "nizhny-novgorod-oblast",
+      "regionName": "Nizhny Novgorod Oblast",
+      "registeredVoters2026": 519002,
+      "totalPartyListVotes": 324689,
+      "partyListVotes": {
+        "unitedRussia": 182370,
+        "kprf": 46015,
+        "ldpr": 37320,
+        "aJustRussia": 19859,
+        "newPeople": 26275,
+        "other": 12850
+      }
+    },
+    {
+      "nr": 134,
+      "id": "duma-134-kanavinsky",
+      "name": "Kanavinsky",
+      "nameRu": "Канавинский",
+      "regionId": "nizhny-novgorod-oblast",
+      "regionName": "Nizhny Novgorod Oblast",
+      "registeredVoters2026": 498997,
+      "totalPartyListVotes": 260950,
+      "partyListVotes": {
+        "unitedRussia": 130425,
+        "kprf": 43611,
+        "ldpr": 33904,
+        "aJustRussia": 17526,
+        "newPeople": 24213,
+        "other": 11271
+      }
+    },
+    {
+      "nr": 135,
+      "id": "duma-135-bor",
+      "name": "Bor",
+      "nameRu": "Борский",
+      "regionId": "nizhny-novgorod-oblast",
+      "regionName": "Nizhny Novgorod Oblast",
+      "registeredVoters2026": 483178,
+      "totalPartyListVotes": 321904,
+      "partyListVotes": {
+        "unitedRussia": 180459,
+        "kprf": 44940,
+        "ldpr": 39928,
+        "aJustRussia": 18249,
+        "newPeople": 24714,
+        "other": 13614
+      }
+    },
+    {
+      "nr": 136,
+      "id": "duma-136-novgorod",
+      "name": "Novgorod",
+      "nameRu": "Новгородский",
+      "regionId": "novgorod-oblast",
+      "regionName": "Novgorod Oblast",
+      "registeredVoters2026": 465627,
+      "totalPartyListVotes": 200596,
+      "partyListVotes": {
+        "unitedRussia": 82420,
+        "kprf": 36565,
+        "ldpr": 23799,
+        "aJustRussia": 15703,
+        "newPeople": 24032,
+        "other": 18077
+      }
+    },
+    {
+      "nr": 137,
+      "id": "duma-137-novosibirsk",
+      "name": "Novosibirsk",
+      "nameRu": "Новосибирский",
+      "regionId": "novosibirsk-oblast",
+      "regionName": "Novosibirsk Oblast",
+      "registeredVoters2026": 541014,
+      "totalPartyListVotes": 227785,
+      "partyListVotes": {
+        "unitedRussia": 94122,
+        "kprf": 48536,
+        "ldpr": 24386,
+        "aJustRussia": 11454,
+        "newPeople": 29837,
+        "other": 19450
+      }
+    },
+    {
+      "nr": 138,
+      "id": "duma-138-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "novosibirsk-oblast",
+      "regionName": "Novosibirsk Oblast",
+      "registeredVoters2026": 576256,
+      "totalPartyListVotes": 249248,
+      "partyListVotes": {
+        "unitedRussia": 116397,
+        "kprf": 44932,
+        "ldpr": 25483,
+        "aJustRussia": 11318,
+        "newPeople": 32616,
+        "other": 18502
+      }
+    },
+    {
+      "nr": 139,
+      "id": "duma-139-iskitim",
+      "name": "Iskitim",
+      "nameRu": "Искитимский",
+      "regionId": "novosibirsk-oblast",
+      "regionName": "Novosibirsk Oblast",
+      "registeredVoters2026": 522226,
+      "totalPartyListVotes": 237141,
+      "partyListVotes": {
+        "unitedRussia": 106557,
+        "kprf": 46465,
+        "ldpr": 25092,
+        "aJustRussia": 17342,
+        "newPeople": 25126,
+        "other": 16559
+      }
+    },
+    {
+      "nr": 140,
+      "id": "duma-140-barabinsk",
+      "name": "Barabinsk",
+      "nameRu": "Барабинский",
+      "regionId": "novosibirsk-oblast",
+      "regionName": "Novosibirsk Oblast",
+      "registeredVoters2026": 568113,
+      "totalPartyListVotes": 215121,
+      "partyListVotes": {
+        "unitedRussia": 91337,
+        "kprf": 45818,
+        "ldpr": 24232,
+        "aJustRussia": 10502,
+        "newPeople": 26355,
+        "other": 16877
+      }
+    },
+    {
+      "nr": 141,
+      "id": "duma-141-omsk",
+      "name": "Omsk",
+      "nameRu": "Омский",
+      "regionId": "omsk-oblast",
+      "regionName": "Omsk Oblast",
+      "registeredVoters2026": 475341,
+      "totalPartyListVotes": 196763,
+      "partyListVotes": {
+        "unitedRussia": 81666,
+        "kprf": 47256,
+        "ldpr": 20804,
+        "aJustRussia": 10001,
+        "newPeople": 21309,
+        "other": 15727
+      }
+    },
+    {
+      "nr": 142,
+      "id": "duma-142-moskalenki",
+      "name": "Moskalenki",
+      "nameRu": "Москаленский",
+      "regionId": "omsk-oblast",
+      "regionName": "Omsk Oblast",
+      "registeredVoters2026": 510778,
+      "totalPartyListVotes": 215819,
+      "partyListVotes": {
+        "unitedRussia": 93114,
+        "kprf": 49546,
+        "ldpr": 22390,
+        "aJustRussia": 10686,
+        "newPeople": 23663,
+        "other": 16420
+      }
+    },
+    {
+      "nr": 143,
+      "id": "duma-143-lyubinsky",
+      "name": "Lyubinsky",
+      "nameRu": "Любинский",
+      "regionId": "omsk-oblast",
+      "regionName": "Omsk Oblast",
+      "registeredVoters2026": 439969,
+      "totalPartyListVotes": 217159,
+      "partyListVotes": {
+        "unitedRussia": 108080,
+        "kprf": 42122,
+        "ldpr": 21835,
+        "aJustRussia": 10645,
+        "newPeople": 19230,
+        "other": 15247
+      }
+    },
+    {
+      "nr": 144,
+      "id": "duma-144-orenburg",
+      "name": "Orenburg",
+      "nameRu": "Оренбургский",
+      "regionId": "orenburg-oblast",
+      "regionName": "Orenburg Oblast",
+      "registeredVoters2026": 502378,
+      "totalPartyListVotes": 300362,
+      "partyListVotes": {
+        "unitedRussia": 200070,
+        "kprf": 37530,
+        "ldpr": 18913,
+        "aJustRussia": 11303,
+        "newPeople": 18672,
+        "other": 13874
+      }
+    },
+    {
+      "nr": 145,
+      "id": "duma-145-buguruslan",
+      "name": "Buguruslan",
+      "nameRu": "Бугурусланский",
+      "regionId": "orenburg-oblast",
+      "regionName": "Orenburg Oblast",
+      "registeredVoters2026": 501531,
+      "totalPartyListVotes": 276495,
+      "partyListVotes": {
+        "unitedRussia": 177612,
+        "kprf": 40599,
+        "ldpr": 18366,
+        "aJustRussia": 11264,
+        "newPeople": 15196,
+        "other": 13458
+      }
+    },
+    {
+      "nr": 146,
+      "id": "duma-146-orsk",
+      "name": "Orsk",
+      "nameRu": "Орский",
+      "regionId": "orenburg-oblast",
+      "regionName": "Orenburg Oblast",
+      "registeredVoters2026": 457330,
+      "totalPartyListVotes": 246173,
+      "partyListVotes": {
+        "unitedRussia": 147979,
+        "kprf": 36544,
+        "ldpr": 18155,
+        "aJustRussia": 15686,
+        "newPeople": 14377,
+        "other": 13432
+      }
+    },
+    {
+      "nr": 147,
+      "id": "duma-147-oryol",
+      "name": "Oryol",
+      "nameRu": "Орловский",
+      "regionId": "oryol-oblast",
+      "regionName": "Oryol Oblast",
+      "registeredVoters2026": 579880,
+      "totalPartyListVotes": 309057,
+      "partyListVotes": {
+        "unitedRussia": 135668,
+        "kprf": 81920,
+        "ldpr": 25883,
+        "aJustRussia": 23412,
+        "newPeople": 24102,
+        "other": 18072
+      }
+    },
+    {
+      "nr": 148,
+      "id": "duma-148-penza",
+      "name": "Penza",
+      "nameRu": "Пензенский",
+      "regionId": "penza-oblast",
+      "regionName": "Penza Oblast",
+      "registeredVoters2026": 479496,
+      "totalPartyListVotes": 290657,
+      "partyListVotes": {
+        "unitedRussia": 156629,
+        "kprf": 55285,
+        "ldpr": 31744,
+        "aJustRussia": 6096,
+        "newPeople": 31400,
+        "other": 9503
+      }
+    },
+    {
+      "nr": 149,
+      "id": "duma-149-lermontovsky",
+      "name": "Lermontovsky",
+      "nameRu": "Лермонтовский",
+      "regionId": "penza-oblast",
+      "regionName": "Penza Oblast",
+      "registeredVoters2026": 501076,
+      "totalPartyListVotes": 295567,
+      "partyListVotes": {
+        "unitedRussia": 155493,
+        "kprf": 55802,
+        "ldpr": 33104,
+        "aJustRussia": 5819,
+        "newPeople": 32517,
+        "other": 12832
+      }
+    },
+    {
+      "nr": 150,
+      "id": "duma-150-pskov",
+      "name": "Pskov",
+      "nameRu": "Псковский",
+      "regionId": "pskov-oblast",
+      "regionName": "Pskov Oblast",
+      "registeredVoters2026": 495075,
+      "totalPartyListVotes": 256352,
+      "partyListVotes": {
+        "unitedRussia": 141739,
+        "kprf": 37952,
+        "ldpr": 24053,
+        "aJustRussia": 15696,
+        "newPeople": 20751,
+        "other": 16161
+      }
+    },
+    {
+      "nr": 151,
+      "id": "duma-151-rostov",
+      "name": "Rostov",
+      "nameRu": "Ростовский",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 552237,
+      "totalPartyListVotes": 360029,
+      "partyListVotes": {
+        "unitedRussia": 201816,
+        "kprf": 57048,
+        "ldpr": 44967,
+        "aJustRussia": 13469,
+        "newPeople": 27833,
+        "other": 14896
+      }
+    },
+    {
+      "nr": 152,
+      "id": "duma-152-bataysk",
+      "name": "Bataysk",
+      "nameRu": "Батайский",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 516206,
+      "totalPartyListVotes": 330822,
+      "partyListVotes": {
+        "unitedRussia": 199250,
+        "kprf": 49433,
+        "ldpr": 37392,
+        "aJustRussia": 10376,
+        "newPeople": 21535,
+        "other": 12836
+      }
+    },
+    {
+      "nr": 153,
+      "id": "duma-153-novocherkassk",
+      "name": "Novocherkassk",
+      "nameRu": "Новочеркасский",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 529568,
+      "totalPartyListVotes": 359121,
+      "partyListVotes": {
+        "unitedRussia": 207105,
+        "kprf": 55788,
+        "ldpr": 44099,
+        "aJustRussia": 11292,
+        "newPeople": 26447,
+        "other": 14390
+      }
+    },
+    {
+      "nr": 154,
+      "id": "duma-154-neklinovsky",
+      "name": "Neklinovsky",
+      "nameRu": "Неклиновский",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 495132,
+      "totalPartyListVotes": 318367,
+      "partyListVotes": {
+        "unitedRussia": 182747,
+        "kprf": 48267,
+        "ldpr": 42685,
+        "aJustRussia": 10576,
+        "newPeople": 19075,
+        "other": 15017
+      }
+    },
+    {
+      "nr": 155,
+      "id": "duma-155-belaya-kalitva",
+      "name": "Belaya Kalitva",
+      "nameRu": "Белокалитвинский",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 509602,
+      "totalPartyListVotes": 344993,
+      "partyListVotes": {
+        "unitedRussia": 205768,
+        "kprf": 52371,
+        "ldpr": 38454,
+        "aJustRussia": 12956,
+        "newPeople": 19915,
+        "other": 15529
+      }
+    },
+    {
+      "nr": 156,
+      "id": "duma-156-ust-donetsky",
+      "name": "Ust-Donetsky",
+      "nameRu": "Усть-Донецкий",
+      "regionId": "rostov-oblast",
+      "regionName": "Rostov Oblast",
+      "registeredVoters2026": 515562,
+      "totalPartyListVotes": 354989,
+      "partyListVotes": {
+        "unitedRussia": 209294,
+        "kprf": 56887,
+        "ldpr": 39314,
+        "aJustRussia": 12041,
+        "newPeople": 20820,
+        "other": 16633
+      }
+    },
+    {
+      "nr": 157,
+      "id": "duma-157-ryazan",
+      "name": "Ryazan",
+      "nameRu": "Рязанский",
+      "regionId": "ryazan-oblast",
+      "regionName": "Ryazan Oblast",
+      "registeredVoters2026": 427264,
+      "totalPartyListVotes": 244423,
+      "partyListVotes": {
+        "unitedRussia": 153114,
+        "kprf": 29742,
+        "ldpr": 22323,
+        "aJustRussia": 12259,
+        "newPeople": 13650,
+        "other": 13335
+      }
+    },
+    {
+      "nr": 158,
+      "id": "duma-158-skopin",
+      "name": "Skopin",
+      "nameRu": "Скопинский",
+      "regionId": "ryazan-oblast",
+      "regionName": "Ryazan Oblast",
+      "registeredVoters2026": 429360,
+      "totalPartyListVotes": 234307,
+      "partyListVotes": {
+        "unitedRussia": 142292,
+        "kprf": 29443,
+        "ldpr": 21321,
+        "aJustRussia": 11228,
+        "newPeople": 16929,
+        "other": 13094
+      }
+    },
+    {
+      "nr": 159,
+      "id": "duma-159-samara",
+      "name": "Samara",
+      "nameRu": "Самарский",
+      "regionId": "samara-oblast",
+      "regionName": "Samara Oblast",
+      "registeredVoters2026": 500152,
+      "totalPartyListVotes": 270867,
+      "partyListVotes": {
+        "unitedRussia": 154249,
+        "kprf": 46408,
+        "ldpr": 20698,
+        "aJustRussia": 7999,
+        "newPeople": 26167,
+        "other": 15346
+      }
+    },
+    {
+      "nr": 160,
+      "id": "duma-160-tolyatti",
+      "name": "Tolyatti",
+      "nameRu": "Тольяттинский",
+      "regionId": "samara-oblast",
+      "regionName": "Samara Oblast",
+      "registeredVoters2026": 465848,
+      "totalPartyListVotes": 196154,
+      "partyListVotes": {
+        "unitedRussia": 88797,
+        "kprf": 40625,
+        "ldpr": 18731,
+        "aJustRussia": 12450,
+        "newPeople": 23991,
+        "other": 11560
+      }
+    },
+    {
+      "nr": 161,
+      "id": "duma-161-krasnoglinsky",
+      "name": "Krasnoglinsky",
+      "nameRu": "Красноглинский",
+      "regionId": "samara-oblast",
+      "regionName": "Samara Oblast",
+      "registeredVoters2026": 464929,
+      "totalPartyListVotes": 281624,
+      "partyListVotes": {
+        "unitedRussia": 198479,
+        "kprf": 32827,
+        "ldpr": 16446,
+        "aJustRussia": 6486,
+        "newPeople": 14177,
+        "other": 13209
+      }
+    },
+    {
+      "nr": 162,
+      "id": "duma-162-zhigulyovsk",
+      "name": "Zhigulyovsk",
+      "nameRu": "Жигулёвский",
+      "regionId": "samara-oblast",
+      "regionName": "Samara Oblast",
+      "registeredVoters2026": 442134,
+      "totalPartyListVotes": 294546,
+      "partyListVotes": {
+        "unitedRussia": 198633,
+        "kprf": 38440,
+        "ldpr": 19731,
+        "aJustRussia": 8291,
+        "newPeople": 16495,
+        "other": 12956
+      }
+    },
+    {
+      "nr": 163,
+      "id": "duma-163-promyshlenny",
+      "name": "Promyshlenny",
+      "nameRu": "Промышленный",
+      "regionId": "samara-oblast",
+      "regionName": "Samara Oblast",
+      "registeredVoters2026": 483259,
+      "totalPartyListVotes": 219378,
+      "partyListVotes": {
+        "unitedRussia": 98936,
+        "kprf": 54872,
+        "ldpr": 22257,
+        "aJustRussia": 7586,
+        "newPeople": 22034,
+        "other": 13693
+      }
+    },
+    {
+      "nr": 164,
+      "id": "duma-164-saratov",
+      "name": "Saratov",
+      "nameRu": "Саратовский",
+      "regionId": "saratov-oblast",
+      "regionName": "Saratov Oblast",
+      "registeredVoters2026": 475161,
+      "totalPartyListVotes": 295347,
+      "partyListVotes": {
+        "unitedRussia": 192972,
+        "kprf": 63228,
+        "ldpr": 15381,
+        "aJustRussia": 16147,
+        "newPeople": 3890,
+        "other": 3729
+      }
+    },
+    {
+      "nr": 165,
+      "id": "duma-165-balakovo",
+      "name": "Balakovo",
+      "nameRu": "Балаковский",
+      "regionId": "saratov-oblast",
+      "regionName": "Saratov Oblast",
+      "registeredVoters2026": 463443,
+      "totalPartyListVotes": 314391,
+      "partyListVotes": {
+        "unitedRussia": 202543,
+        "kprf": 65795,
+        "ldpr": 19794,
+        "aJustRussia": 16084,
+        "newPeople": 3443,
+        "other": 6732
+      }
+    },
+    {
+      "nr": 166,
+      "id": "duma-166-balashov",
+      "name": "Balashov",
+      "nameRu": "Балашовский",
+      "regionId": "saratov-oblast",
+      "regionName": "Saratov Oblast",
+      "registeredVoters2026": 423192,
+      "totalPartyListVotes": 281472,
+      "partyListVotes": {
+        "unitedRussia": 183529,
+        "kprf": 63325,
+        "ldpr": 13799,
+        "aJustRussia": 15536,
+        "newPeople": 2329,
+        "other": 2954
+      }
+    },
+    {
+      "nr": 167,
+      "id": "duma-167-engels",
+      "name": "Engels",
+      "nameRu": "Энгельсский",
+      "regionId": "saratov-oblast",
+      "regionName": "Saratov Oblast",
+      "registeredVoters2026": 454882,
+      "totalPartyListVotes": 305083,
+      "partyListVotes": {
+        "unitedRussia": 190603,
+        "kprf": 73115,
+        "ldpr": 17669,
+        "aJustRussia": 14994,
+        "newPeople": 4963,
+        "other": 3739
+      }
+    },
+    {
+      "nr": 168,
+      "id": "duma-168-sakhalin",
+      "name": "Sakhalin",
+      "nameRu": "Сахалинский",
+      "regionId": "sakhalin-oblast",
+      "regionName": "Sakhalin Oblast",
+      "registeredVoters2026": 378297,
+      "totalPartyListVotes": 180189,
+      "partyListVotes": {
+        "unitedRussia": 112477,
+        "kprf": 25499,
+        "ldpr": 14168,
+        "aJustRussia": 5431,
+        "newPeople": 12835,
+        "other": 9779
+      }
+    },
+    {
+      "nr": 169,
+      "id": "duma-169-sverdlovsk",
+      "name": "Sverdlovsk",
+      "nameRu": "Свердловский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 480308,
+      "totalPartyListVotes": 192782,
+      "partyListVotes": {
+        "unitedRussia": 65620,
+        "kprf": 38066,
+        "ldpr": 18384,
+        "aJustRussia": 16332,
+        "newPeople": 40384,
+        "other": 13996
+      }
+    },
+    {
+      "nr": 170,
+      "id": "duma-170-kamensk-uralsky",
+      "name": "Kamensk-Uralsky",
+      "nameRu": "Каменск-Уральский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 478080,
+      "totalPartyListVotes": 205501,
+      "partyListVotes": {
+        "unitedRussia": 79453,
+        "kprf": 41788,
+        "ldpr": 22689,
+        "aJustRussia": 17051,
+        "newPeople": 31548,
+        "other": 12972
+      }
+    },
+    {
+      "nr": 171,
+      "id": "duma-171-beryozovsky",
+      "name": "Beryozovsky",
+      "nameRu": "Берёзовский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 494850,
+      "totalPartyListVotes": 217470,
+      "partyListVotes": {
+        "unitedRussia": 86702,
+        "kprf": 40785,
+        "ldpr": 21497,
+        "aJustRussia": 18423,
+        "newPeople": 35343,
+        "other": 14720
+      }
+    },
+    {
+      "nr": 172,
+      "id": "duma-172-nizhny-tagil",
+      "name": "Nizhny Tagil",
+      "nameRu": "Нижнетагильский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 463522,
+      "totalPartyListVotes": 226481,
+      "partyListVotes": {
+        "unitedRussia": 102442,
+        "kprf": 41010,
+        "ldpr": 25900,
+        "aJustRussia": 19619,
+        "newPeople": 24887,
+        "other": 12623
+      }
+    },
+    {
+      "nr": 173,
+      "id": "duma-173-asbest",
+      "name": "Asbest",
+      "nameRu": "Асбестовский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 479103,
+      "totalPartyListVotes": 235074,
+      "partyListVotes": {
+        "unitedRussia": 104931,
+        "kprf": 42530,
+        "ldpr": 28461,
+        "aJustRussia": 17833,
+        "newPeople": 27328,
+        "other": 13991
+      }
+    },
+    {
+      "nr": 174,
+      "id": "duma-174-pervouralsk",
+      "name": "Pervouralsk",
+      "nameRu": "Первоуральский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 440645,
+      "totalPartyListVotes": 207440,
+      "partyListVotes": {
+        "unitedRussia": 86943,
+        "kprf": 45303,
+        "ldpr": 22558,
+        "aJustRussia": 17276,
+        "newPeople": 22879,
+        "other": 12481
+      }
+    },
+    {
+      "nr": 175,
+      "id": "duma-175-serov",
+      "name": "Serov",
+      "nameRu": "Серовский",
+      "regionId": "sverdlovsk-oblast",
+      "regionName": "Sverdlovsk Oblast",
+      "registeredVoters2026": 446918,
+      "totalPartyListVotes": 236753,
+      "partyListVotes": {
+        "unitedRussia": 115077,
+        "kprf": 39043,
+        "ldpr": 27639,
+        "aJustRussia": 19107,
+        "newPeople": 22408,
+        "other": 13479
+      }
+    },
+    {
+      "nr": 176,
+      "id": "duma-176-smolensk",
+      "name": "Smolensk",
+      "nameRu": "Смоленский",
+      "regionId": "smolensk-oblast",
+      "regionName": "Smolensk Oblast",
+      "registeredVoters2026": 714637,
+      "totalPartyListVotes": 430047,
+      "partyListVotes": {
+        "unitedRussia": 284733,
+        "kprf": 36622,
+        "ldpr": 37092,
+        "aJustRussia": 26961,
+        "newPeople": 27690,
+        "other": 16949
+      }
+    },
+    {
+      "nr": 177,
+      "id": "duma-177-tambov",
+      "name": "Tambov",
+      "nameRu": "Тамбовский",
+      "regionId": "tambov-oblast",
+      "regionName": "Tambov Oblast",
+      "registeredVoters2026": 766663,
+      "totalPartyListVotes": 452583,
+      "partyListVotes": {
+        "unitedRussia": 298469,
+        "kprf": 58346,
+        "ldpr": 30296,
+        "aJustRussia": 23761,
+        "newPeople": 23219,
+        "other": 18492
+      }
+    },
+    {
+      "nr": 178,
+      "id": "duma-178-tver",
+      "name": "Tver",
+      "nameRu": "Тверской",
+      "regionId": "tver-oblast",
+      "regionName": "Tver Oblast",
+      "registeredVoters2026": 495045,
+      "totalPartyListVotes": 217155,
+      "partyListVotes": {
+        "unitedRussia": 100741,
+        "kprf": 39245,
+        "ldpr": 25578,
+        "aJustRussia": 10598,
+        "newPeople": 25139,
+        "other": 15854
+      }
+    },
+    {
+      "nr": 179,
+      "id": "duma-179-zavolzhsky",
+      "name": "Zavolzhsky",
+      "nameRu": "Заволжский",
+      "regionId": "tver-oblast",
+      "regionName": "Tver Oblast",
+      "registeredVoters2026": 490475,
+      "totalPartyListVotes": 230918,
+      "partyListVotes": {
+        "unitedRussia": 113537,
+        "kprf": 39204,
+        "ldpr": 25346,
+        "aJustRussia": 11801,
+        "newPeople": 24958,
+        "other": 16072
+      }
+    },
+    {
+      "nr": 180,
+      "id": "duma-180-tomsk",
+      "name": "Tomsk",
+      "nameRu": "Томский",
+      "regionId": "tomsk-oblast",
+      "regionName": "Tomsk Oblast",
+      "registeredVoters2026": 747626,
+      "totalPartyListVotes": 322312,
+      "partyListVotes": {
+        "unitedRussia": 127563,
+        "kprf": 65011,
+        "ldpr": 36401,
+        "aJustRussia": 29183,
+        "newPeople": 45078,
+        "other": 19076
+      }
+    },
+    {
+      "nr": 181,
+      "id": "duma-181-tula",
+      "name": "Tula",
+      "nameRu": "Тульский",
+      "regionId": "tula-oblast",
+      "regionName": "Tula Oblast",
+      "registeredVoters2026": 548641,
+      "totalPartyListVotes": 288643,
+      "partyListVotes": {
+        "unitedRussia": 158350,
+        "kprf": 41667,
+        "ldpr": 27688,
+        "aJustRussia": 17875,
+        "newPeople": 24498,
+        "other": 18565
+      }
+    },
+    {
+      "nr": 182,
+      "id": "duma-182-novomoskovsk",
+      "name": "Novomoskovsk",
+      "nameRu": "Новомосковский",
+      "regionId": "tula-oblast",
+      "regionName": "Tula Oblast",
+      "registeredVoters2026": 559679,
+      "totalPartyListVotes": 286530,
+      "partyListVotes": {
+        "unitedRussia": 151585,
+        "kprf": 41778,
+        "ldpr": 25681,
+        "aJustRussia": 24567,
+        "newPeople": 21558,
+        "other": 21361
+      }
+    },
+    {
+      "nr": 183,
+      "id": "duma-183-tyumen",
+      "name": "Tyumen",
+      "nameRu": "Тюменский",
+      "regionId": "tyumen-oblast",
+      "regionName": "Tyumen Oblast",
+      "registeredVoters2026": 554584,
+      "totalPartyListVotes": 377691,
+      "partyListVotes": {
+        "unitedRussia": 239290,
+        "kprf": 42865,
+        "ldpr": 41058,
+        "aJustRussia": 18204,
+        "newPeople": 21987,
+        "other": 14287
+      }
+    },
+    {
+      "nr": 184,
+      "id": "duma-184-zavodoukovsk",
+      "name": "Zavodoukovsk",
+      "nameRu": "Заводоуковский",
+      "regionId": "tyumen-oblast",
+      "regionName": "Tyumen Oblast",
+      "registeredVoters2026": 638573,
+      "totalPartyListVotes": 416732,
+      "partyListVotes": {
+        "unitedRussia": 246934,
+        "kprf": 50439,
+        "ldpr": 50695,
+        "aJustRussia": 26470,
+        "newPeople": 30218,
+        "other": 11976
+      }
+    },
+    {
+      "nr": 185,
+      "id": "duma-185-ulyanovsk",
+      "name": "Ulyanovsk",
+      "nameRu": "Ульяновский",
+      "regionId": "ulyanovsk-oblast",
+      "regionName": "Ulyanovsk Oblast",
+      "registeredVoters2026": 460079,
+      "totalPartyListVotes": 295855,
+      "partyListVotes": {
+        "unitedRussia": 139054,
+        "kprf": 69528,
+        "ldpr": 28173,
+        "aJustRussia": 19581,
+        "newPeople": 27434,
+        "other": 12085
+      }
+    },
+    {
+      "nr": 186,
+      "id": "duma-186-radishchevo",
+      "name": "Radishchevo",
+      "nameRu": "Радищевский",
+      "regionId": "ulyanovsk-oblast",
+      "regionName": "Ulyanovsk Oblast",
+      "registeredVoters2026": 457385,
+      "totalPartyListVotes": 326223,
+      "partyListVotes": {
+        "unitedRussia": 180751,
+        "kprf": 70554,
+        "ldpr": 27372,
+        "aJustRussia": 12684,
+        "newPeople": 23759,
+        "other": 11103
+      }
+    },
+    {
+      "nr": 188,
+      "id": "duma-188-chelyabinsk",
+      "name": "Chelyabinsk",
+      "nameRu": "Челябинский",
+      "regionId": "chelyabinsk-oblast",
+      "regionName": "Chelyabinsk Oblast",
+      "registeredVoters2026": 514156,
+      "totalPartyListVotes": 268900,
+      "partyListVotes": {
+        "unitedRussia": 145195,
+        "kprf": 28138,
+        "ldpr": 21854,
+        "aJustRussia": 30771,
+        "newPeople": 29214,
+        "other": 13728
+      }
+    },
+    {
+      "nr": 189,
+      "id": "duma-189-metallurgichesky",
+      "name": "Metallurgichesky",
+      "nameRu": "Металлургический",
+      "regionId": "chelyabinsk-oblast",
+      "regionName": "Chelyabinsk Oblast",
+      "registeredVoters2026": 515605,
+      "totalPartyListVotes": 275174,
+      "partyListVotes": {
+        "unitedRussia": 130589,
+        "kprf": 35902,
+        "ldpr": 24288,
+        "aJustRussia": 32457,
+        "newPeople": 34556,
+        "other": 17382
+      }
+    },
+    {
+      "nr": 190,
+      "id": "duma-190-korkino",
+      "name": "Korkino",
+      "nameRu": "Коркинский",
+      "regionId": "chelyabinsk-oblast",
+      "regionName": "Chelyabinsk Oblast",
+      "registeredVoters2026": 510446,
+      "totalPartyListVotes": 255501,
+      "partyListVotes": {
+        "unitedRussia": 120419,
+        "kprf": 26267,
+        "ldpr": 19209,
+        "aJustRussia": 51650,
+        "newPeople": 24184,
+        "other": 13772
+      }
+    },
+    {
+      "nr": 191,
+      "id": "duma-191-magnitogorsk",
+      "name": "Magnitogorsk",
+      "nameRu": "Магнитогорский",
+      "regionId": "chelyabinsk-oblast",
+      "regionName": "Chelyabinsk Oblast",
+      "registeredVoters2026": 531381,
+      "totalPartyListVotes": 317987,
+      "partyListVotes": {
+        "unitedRussia": 157092,
+        "kprf": 43077,
+        "ldpr": 35153,
+        "aJustRussia": 27563,
+        "newPeople": 33891,
+        "other": 21211
+      }
+    },
+    {
+      "nr": 192,
+      "id": "duma-192-zlatoust",
+      "name": "Zlatoust",
+      "nameRu": "Златоустовский",
+      "regionId": "chelyabinsk-oblast",
+      "regionName": "Chelyabinsk Oblast",
+      "registeredVoters2026": 496392,
+      "totalPartyListVotes": 287598,
+      "partyListVotes": {
+        "unitedRussia": 149983,
+        "kprf": 33356,
+        "ldpr": 26827,
+        "aJustRussia": 31996,
+        "newPeople": 27217,
+        "other": 18219
+      }
+    },
+    {
+      "nr": 193,
+      "id": "duma-193-yaroslavl",
+      "name": "Yaroslavl",
+      "nameRu": "Ярославский",
+      "regionId": "yaroslavl-oblast",
+      "regionName": "Yaroslavl Oblast",
+      "registeredVoters2026": 515360,
+      "totalPartyListVotes": 204913,
+      "partyListVotes": {
+        "unitedRussia": 74159,
+        "kprf": 41497,
+        "ldpr": 23107,
+        "aJustRussia": 17304,
+        "newPeople": 33073,
+        "other": 15773
+      }
+    },
+    {
+      "nr": 194,
+      "id": "duma-194-rostov",
+      "name": "Rostov",
+      "nameRu": "Ростовский",
+      "regionId": "yaroslavl-oblast",
+      "regionName": "Yaroslavl Oblast",
+      "registeredVoters2026": 468452,
+      "totalPartyListVotes": 204055,
+      "partyListVotes": {
+        "unitedRussia": 77536,
+        "kprf": 38015,
+        "ldpr": 23203,
+        "aJustRussia": 24733,
+        "newPeople": 25197,
+        "other": 15371
+      }
+    },
+    {
+      "nr": 195,
+      "id": "duma-195-babushkinsky",
+      "name": "Babushkinsky",
+      "nameRu": "Бабушкинский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 532034,
+      "totalPartyListVotes": 277880,
+      "partyListVotes": {
+        "unitedRussia": 144703,
+        "kprf": 34475,
+        "ldpr": 20765,
+        "aJustRussia": 18416,
+        "newPeople": 28246,
+        "other": 31275
+      }
+    },
+    {
+      "nr": 196,
+      "id": "duma-196-kuntsevo",
+      "name": "Kuntsevo",
+      "nameRu": "Кунцевский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 467889,
+      "totalPartyListVotes": 236358,
+      "partyListVotes": {
+        "unitedRussia": 118084,
+        "kprf": 34198,
+        "ldpr": 15839,
+        "aJustRussia": 17119,
+        "newPeople": 26178,
+        "other": 24940
+      }
+    },
+    {
+      "nr": 197,
+      "id": "duma-197-leningradsky",
+      "name": "Leningradsky",
+      "nameRu": "Ленинградский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 537074,
+      "totalPartyListVotes": 272512,
+      "partyListVotes": {
+        "unitedRussia": 132410,
+        "kprf": 34553,
+        "ldpr": 22096,
+        "aJustRussia": 20299,
+        "newPeople": 34038,
+        "other": 29116
+      }
+    },
+    {
+      "nr": 198,
+      "id": "duma-198-lyublino",
+      "name": "Lyublino",
+      "nameRu": "Люблинский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 532718,
+      "totalPartyListVotes": 286431,
+      "partyListVotes": {
+        "unitedRussia": 158054,
+        "kprf": 32743,
+        "ldpr": 19309,
+        "aJustRussia": 15191,
+        "newPeople": 30015,
+        "other": 31119
+      }
+    },
+    {
+      "nr": 199,
+      "id": "duma-199-medvedkovo",
+      "name": "Medvedkovo",
+      "nameRu": "Медведковский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 486836,
+      "totalPartyListVotes": 263397,
+      "partyListVotes": {
+        "unitedRussia": 135407,
+        "kprf": 33308,
+        "ldpr": 20040,
+        "aJustRussia": 18480,
+        "newPeople": 27679,
+        "other": 28483
+      }
+    },
+    {
+      "nr": 200,
+      "id": "duma-200-nagatinsky",
+      "name": "Nagatinsky",
+      "nameRu": "Нагатинский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 502801,
+      "totalPartyListVotes": 265276,
+      "partyListVotes": {
+        "unitedRussia": 137492,
+        "kprf": 31594,
+        "ldpr": 22311,
+        "aJustRussia": 16068,
+        "newPeople": 28368,
+        "other": 29443
+      }
+    },
+    {
+      "nr": 201,
+      "id": "duma-201-new-moscow",
+      "name": "New Moscow",
+      "nameRu": "Новомосковский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 528952,
+      "totalPartyListVotes": 281053,
+      "partyListVotes": {
+        "unitedRussia": 155579,
+        "kprf": 31182,
+        "ldpr": 21462,
+        "aJustRussia": 14617,
+        "newPeople": 28490,
+        "other": 29723
+      }
+    },
+    {
+      "nr": 202,
+      "id": "duma-202-orekhovo-borisovo",
+      "name": "Orekhovo-Borisovo",
+      "nameRu": "Орехово-Борисовский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 521290,
+      "totalPartyListVotes": 280153,
+      "partyListVotes": {
+        "unitedRussia": 146644,
+        "kprf": 37298,
+        "ldpr": 21072,
+        "aJustRussia": 16141,
+        "newPeople": 27154,
+        "other": 31844
+      }
+    },
+    {
+      "nr": 203,
+      "id": "duma-203-perovo",
+      "name": "Perovo",
+      "nameRu": "Перовский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 555274,
+      "totalPartyListVotes": 307823,
+      "partyListVotes": {
+        "unitedRussia": 160303,
+        "kprf": 38485,
+        "ldpr": 25505,
+        "aJustRussia": 17388,
+        "newPeople": 30951,
+        "other": 35191
+      }
+    },
+    {
+      "nr": 204,
+      "id": "duma-204-preobrazhensky",
+      "name": "Preobrazhensky",
+      "nameRu": "Преображенский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 478136,
+      "totalPartyListVotes": 258337,
+      "partyListVotes": {
+        "unitedRussia": 128575,
+        "kprf": 34567,
+        "ldpr": 22284,
+        "aJustRussia": 15390,
+        "newPeople": 27024,
+        "other": 30497
+      }
+    },
+    {
+      "nr": 205,
+      "id": "duma-205-tushino",
+      "name": "Tushino",
+      "nameRu": "Тушинский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 503288,
+      "totalPartyListVotes": 256481,
+      "partyListVotes": {
+        "unitedRussia": 118161,
+        "kprf": 39077,
+        "ldpr": 18526,
+        "aJustRussia": 20107,
+        "newPeople": 32220,
+        "other": 28390
+      }
+    },
+    {
+      "nr": 206,
+      "id": "duma-206-khovrino",
+      "name": "Khovrino",
+      "nameRu": "Ховринский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 495840,
+      "totalPartyListVotes": 262750,
+      "partyListVotes": {
+        "unitedRussia": 128799,
+        "kprf": 34884,
+        "ldpr": 20693,
+        "aJustRussia": 19384,
+        "newPeople": 30717,
+        "other": 28273
+      }
+    },
+    {
+      "nr": 207,
+      "id": "duma-207-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 508668,
+      "totalPartyListVotes": 249877,
+      "partyListVotes": {
+        "unitedRussia": 122728,
+        "kprf": 33728,
+        "ldpr": 17636,
+        "aJustRussia": 14227,
+        "newPeople": 32677,
+        "other": 28881
+      }
+    },
+    {
+      "nr": 208,
+      "id": "duma-208-cheryomushki",
+      "name": "Cheryomushki",
+      "nameRu": "Черёмушкинский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 519404,
+      "totalPartyListVotes": 266229,
+      "partyListVotes": {
+        "unitedRussia": 125616,
+        "kprf": 38041,
+        "ldpr": 18372,
+        "aJustRussia": 20155,
+        "newPeople": 35150,
+        "other": 28895
+      }
+    },
+    {
+      "nr": 209,
+      "id": "duma-209-chertanovo",
+      "name": "Chertanovo",
+      "nameRu": "Чертановский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 472406,
+      "totalPartyListVotes": 258817,
+      "partyListVotes": {
+        "unitedRussia": 133709,
+        "kprf": 33694,
+        "ldpr": 18129,
+        "aJustRussia": 14829,
+        "newPeople": 28254,
+        "other": 30202
+      }
+    },
+    {
+      "nr": 210,
+      "id": "duma-210-solntsevo",
+      "name": "Solntsevo",
+      "nameRu": "Солнцевский",
+      "regionId": "moscow",
+      "regionName": "Moscow",
+      "registeredVoters2026": 502922,
+      "totalPartyListVotes": 250452,
+      "partyListVotes": {
+        "unitedRussia": 132369,
+        "kprf": 29215,
+        "ldpr": 18050,
+        "aJustRussia": 17129,
+        "newPeople": 28747,
+        "other": 24942
+      }
+    },
+    {
+      "nr": 211,
+      "id": "duma-211-eastern",
+      "name": "Eastern",
+      "nameRu": "Восточный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 532807,
+      "totalPartyListVotes": 294251,
+      "partyListVotes": {
+        "unitedRussia": 149492,
+        "kprf": 26217,
+        "ldpr": 31967,
+        "aJustRussia": 20351,
+        "newPeople": 38945,
+        "other": 27279
+      }
+    },
+    {
+      "nr": 212,
+      "id": "duma-212-western",
+      "name": "Western",
+      "nameRu": "Западный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 464780,
+      "totalPartyListVotes": 247785,
+      "partyListVotes": {
+        "unitedRussia": 142748,
+        "kprf": 27738,
+        "ldpr": 23515,
+        "aJustRussia": 10929,
+        "newPeople": 26082,
+        "other": 16773
+      }
+    },
+    {
+      "nr": 213,
+      "id": "duma-213-northern",
+      "name": "Northern",
+      "nameRu": "Северный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 560677,
+      "totalPartyListVotes": 295521,
+      "partyListVotes": {
+        "unitedRussia": 165844,
+        "kprf": 29414,
+        "ldpr": 36390,
+        "aJustRussia": 8531,
+        "newPeople": 34173,
+        "other": 21169
+      }
+    },
+    {
+      "nr": 214,
+      "id": "duma-214-north-eastern",
+      "name": "North-Eastern",
+      "nameRu": "Северо-Восточный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 551726,
+      "totalPartyListVotes": 290696,
+      "partyListVotes": {
+        "unitedRussia": 157806,
+        "kprf": 30863,
+        "ldpr": 38279,
+        "aJustRussia": 5775,
+        "newPeople": 36697,
+        "other": 21276
+      }
+    },
+    {
+      "nr": 215,
+      "id": "duma-215-north-western",
+      "name": "North-Western",
+      "nameRu": "Северо-Западный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 518064,
+      "totalPartyListVotes": 276656,
+      "partyListVotes": {
+        "unitedRussia": 155743,
+        "kprf": 28753,
+        "ldpr": 34946,
+        "aJustRussia": 5896,
+        "newPeople": 31830,
+        "other": 19488
+      }
+    },
+    {
+      "nr": 216,
+      "id": "duma-216-central",
+      "name": "Central",
+      "nameRu": "Центральный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 458918,
+      "totalPartyListVotes": 247645,
+      "partyListVotes": {
+        "unitedRussia": 132160,
+        "kprf": 26289,
+        "ldpr": 24746,
+        "aJustRussia": 11056,
+        "newPeople": 30279,
+        "other": 23115
+      }
+    },
+    {
+      "nr": 217,
+      "id": "duma-217-south-eastern",
+      "name": "South-Eastern",
+      "nameRu": "Юго-Восточный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 502421,
+      "totalPartyListVotes": 259483,
+      "partyListVotes": {
+        "unitedRussia": 141981,
+        "kprf": 30412,
+        "ldpr": 29111,
+        "aJustRussia": 8511,
+        "newPeople": 29717,
+        "other": 19751
+      }
+    },
+    {
+      "nr": 218,
+      "id": "duma-218-southern",
+      "name": "Southern",
+      "nameRu": "Южный",
+      "regionId": "saint-petersburg",
+      "regionName": "Saint Petersburg",
+      "registeredVoters2026": 504297,
+      "totalPartyListVotes": 263232,
+      "partyListVotes": {
+        "unitedRussia": 151982,
+        "kprf": 27257,
+        "ldpr": 27057,
+        "aJustRussia": 7067,
+        "newPeople": 31654,
+        "other": 18215
+      }
+    },
+    {
+      "nr": 220,
+      "id": "duma-220-jewish",
+      "name": "Jewish",
+      "nameRu": "Еврейский",
+      "regionId": "jewish-autonomous-oblast",
+      "regionName": "Jewish Autonomous Oblast",
+      "registeredVoters2026": 112938,
+      "totalPartyListVotes": 62895,
+      "partyListVotes": {
+        "unitedRussia": 34995,
+        "kprf": 9312,
+        "ldpr": 6028,
+        "aJustRussia": 2292,
+        "newPeople": 4179,
+        "other": 6089
+      }
+    },
+    {
+      "nr": 221,
+      "id": "duma-221-nenets",
+      "name": "Nenets",
+      "nameRu": "Ненецкий",
+      "regionId": "nenets-autonomous-okrug",
+      "regionName": "Nenets Autonomous Okrug",
+      "registeredVoters2026": 39790,
+      "totalPartyListVotes": 20267,
+      "partyListVotes": {
+        "unitedRussia": 8704,
+        "kprf": 4787,
+        "ldpr": 3089,
+        "aJustRussia": 952,
+        "newPeople": 1577,
+        "other": 1158
+      }
+    },
+    {
+      "nr": 222,
+      "id": "duma-222-khanty-mansiysk",
+      "name": "Khanty-Mansiysk",
+      "nameRu": "Ханты-Мансийский",
+      "regionId": "khanty-mansi-autonomous-okrug",
+      "regionName": "Khanty-Mansi Autonomous Okrug – Yugra",
+      "registeredVoters2026": 569045,
+      "totalPartyListVotes": 373614,
+      "partyListVotes": {
+        "unitedRussia": 229362,
+        "kprf": 38334,
+        "ldpr": 46912,
+        "aJustRussia": 15914,
+        "newPeople": 26361,
+        "other": 16731
+      }
+    },
+    {
+      "nr": 223,
+      "id": "duma-223-nizhnevartovsk",
+      "name": "Nizhnevartovsk",
+      "nameRu": "Нижневартовский",
+      "regionId": "khanty-mansi-autonomous-okrug",
+      "regionName": "Khanty-Mansi Autonomous Okrug – Yugra",
+      "registeredVoters2026": 597166,
+      "totalPartyListVotes": 336686,
+      "partyListVotes": {
+        "unitedRussia": 170384,
+        "kprf": 42890,
+        "ldpr": 53194,
+        "aJustRussia": 20464,
+        "newPeople": 28666,
+        "other": 21088
+      }
+    },
+    {
+      "nr": 224,
+      "id": "duma-224-chukotka",
+      "name": "Chukotka",
+      "nameRu": "Чукотский",
+      "regionId": "chukotka-autonomous-okrug",
+      "regionName": "Chukotka Autonomous Okrug",
+      "registeredVoters2026": 34013,
+      "totalPartyListVotes": 19263,
+      "partyListVotes": {
+        "unitedRussia": 12704,
+        "kprf": 1723,
+        "ldpr": 2285,
+        "aJustRussia": 814,
+        "newPeople": 893,
+        "other": 844
+      }
+    },
+    {
+      "nr": 225,
+      "id": "duma-225-yamalo-nenets",
+      "name": "Yamalo-Nenets",
+      "nameRu": "Ямало-Ненецкий",
+      "regionId": "yamalo-nenets-autonomous-okrug",
+      "regionName": "Yamalo-Nenets Autonomous Okrug",
+      "registeredVoters2026": 368303,
+      "totalPartyListVotes": 272635,
+      "partyListVotes": {
+        "unitedRussia": 201075,
+        "kprf": 22140,
+        "ldpr": 26658,
+        "aJustRussia": 8294,
+        "newPeople": 9784,
+        "other": 4684
+      }
+    }
+  ]
+}

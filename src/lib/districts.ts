@@ -230,7 +230,8 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
   if (mode === 'compensatory-pr') return districts.compensatoryPr?.totalSeats ?? 0;
   const districtSeats = districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
-  return mode === 'parallel-mixed' ? districtSeats + prSeats : prSeats;
+  const vacantSeats = Math.max(0, Math.floor(districts.parallelMixed?.vacantDistrictSeats ?? 0));
+  return mode === 'parallel-mixed' ? districtSeats + prSeats + vacantSeats : prSeats;
 }
 
 /** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
@@ -285,12 +286,13 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     const districtSeats = config?.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0) ?? 0;
     const sntvDistricts = config?.districts.filter(isSntvDistrict).length ?? 0;
     const prSeats = config?.groups.reduce((total, group) => total + group.seats, 0) ?? 0;
+    const vacantSeats = Math.max(0, Math.floor(config?.parallelMixed?.vacantDistrictSeats ?? 0));
     if (sntvDistricts > 0) {
       const sntvSeats = config!.districts.filter(isSntvDistrict)
         .reduce((total, district) => total + districtSeatsAtStake(district), 0);
-      return `${districtSeats + prSeats} seats · ${districtSeats - sntvSeats} district FPTP + ${sntvSeats} SNTV (${sntvDistricts} multi-seat ${sntvDistricts === 1 ? 'district' : 'districts'}) + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'list' : 'lists'})`;
+      return `${districtSeats + prSeats + vacantSeats} seats · ${districtSeats - sntvSeats} district FPTP + ${sntvSeats} SNTV (${sntvDistricts} multi-seat ${sntvDistricts === 1 ? 'district' : 'districts'}) + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'list' : 'lists'})${vacantSeats ? ` + ${vacantSeats} excluded district ${vacantSeats === 1 ? 'seat' : 'seats'}` : ''}`;
     }
-    return `${districtSeats + prSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})`;
+    return `${districtSeats + prSeats + vacantSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})${vacantSeats ? ` + ${vacantSeats} excluded district ${vacantSeats === 1 ? 'seat' : 'seats'}` : ''}`;
   }
   if (isNationalListMode(country, mode)) {
     return `${districtSeatCount(country, mode)} seats · national list across ${config?.districts.length ?? 0} districts`;

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const districtsFile = path.join(root, 'src/data/districts.json');
 const referenceFile = path.join(root, 'scripts/data/russia-federal-subjects.json');
+const dumaReferenceFile = path.join(root, 'scripts/data/russia-duma-2026.json');
 const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 
 function fail(message) {
@@ -22,6 +23,7 @@ function fail(message) {
 
 if (!fs.existsSync(districtsFile)) fail('src/data/districts.json is missing');
 if (!fs.existsSync(referenceFile)) fail('scripts/data/russia-federal-subjects.json is missing');
+if (!fs.existsSync(dumaReferenceFile)) fail('scripts/data/russia-duma-2026.json is missing');
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
 const harness = `
@@ -35,7 +37,16 @@ import {
   resetEngineState,
   setEngineState,
 } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
-import { availableElectionModes, getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  availableElectionModes,
+  districtSeatCount,
+  electionModeDescription,
+  electionModeLabel,
+  getCountryDistricts,
+  getCountryDistrictsForMode,
+  modeSummary,
+} from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import { allocateDistrictSeats, mandateShareForParties } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { continuePresidentialElection } from ${JSON.stringify(path.join(root, 'src/lib/presidentialContinuation.ts'))};
 import {
@@ -71,6 +82,7 @@ const root = process.env.RUSSIA_VERIFY_ROOT;
 const countries = JSON.parse(readFileSync(path.join(root, 'public/data/countries.json'), 'utf8'));
 const partyCatalog = JSON.parse(readFileSync(path.join(root, 'public/data/parties.json'), 'utf8'));
 const reference = JSON.parse(readFileSync(path.join(root, 'scripts/data/russia-federal-subjects.json'), 'utf8'));
+const dumaReference = JSON.parse(readFileSync(path.join(root, 'scripts/data/russia-duma-2026.json'), 'utf8'));
 const country = countries.RUSSIA;
 const presets = partyCatalog.RUSSIA ?? [];
 
@@ -107,10 +119,24 @@ const excludedTerms = ['crimea', 'sevastopol', 'donetsk', 'luhansk', 'kherson', 
 const config = getCountryDistricts('RUSSIA');
 assert(config, 'RUSSIA is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', 'RUSSIA should use mapKind admin');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'RUSSIA should only offer national-pr as a setup mode (no parliamentary district modes)');
-assert(JSON.stringify(availableElectionModes('RUSSIA')) === JSON.stringify(['national-pr']),
-  'availableElectionModes(RUSSIA) should be national-pr only');
+assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr', 'parallel-mixed']),
+  'RUSSIA should offer national-pr and parallel-mixed setup modes');
+assert(JSON.stringify(availableElectionModes('RUSSIA')) === JSON.stringify(['national-pr', 'parallel-mixed']),
+  'availableElectionModes(RUSSIA) should be national-pr and parallel-mixed');
+assert(config.modeLayers && config.modeLayers['parallel-mixed'], 'RUSSIA parallel-mixed mode layer is missing');
+assert(electionModeLabel('RUSSIA', 'parallel-mixed') === 'State Duma', 'RUSSIA Duma mode label mismatch');
+assert(districtSeatCount('RUSSIA', 'parallel-mixed') === 450,
+  'RUSSIA parallel-mixed chamber should be 450 seats, got ' + districtSeatCount('RUSSIA', 'parallel-mixed'));
+assert(/450 seats/.test(modeSummary('RUSSIA', 'parallel-mixed'))
+  && /214 mapped/.test(modeSummary('RUSSIA', 'parallel-mixed'))
+  && /225 national PR/.test(modeSummary('RUSSIA', 'parallel-mixed')),
+  'RUSSIA Duma summary should state 450 seats, 214 mapped districts and 225 national PR');
+const dumaDescription = electionModeDescription('RUSSIA', 'parallel-mixed');
+assert(/5%/.test(dumaDescription) && /226/.test(dumaDescription) && /214/.test(dumaDescription)
+  && /11/.test(dumaDescription) && /Crimea/.test(dumaDescription) && /Sevastopol/.test(dumaDescription)
+  && /excluded/.test(dumaDescription) && /state control/.test(dumaDescription)
+  && /not simulated/.test(dumaDescription),
+  'RUSSIA Duma description should cover the system, exclusions and unfree-environment caveat');
 assert(config.presidentialUnit === 'district', 'RUSSIA presidentialUnit should be district');
 assert(JSON.stringify(config.presidentialUnitLabels) === JSON.stringify({ one: 'federal subject', many: 'federal subjects' }),
   'RUSSIA presidential unit labels mismatch');
@@ -174,6 +200,169 @@ assert(weightTotal === 144699673,
 assert(JSON.stringify([...districtIds].sort()) === JSON.stringify(reference.subjects.map(subject => subject.id).sort()),
   'map district ids must match the 83-subject reference table');
 assert(pathTotal > 50000 && pathTotal < 300000, 'RUSSIA path size looks implausible: ' + pathTotal);
+
+// 1b. 2026 State Duma parallel-mixed layer inside the 83-subject scope.
+const dumaConfig = getCountryDistrictsForMode('RUSSIA', 'parallel-mixed');
+assert(dumaConfig && dumaConfig.districts.length === 214,
+  'RUSSIA parallel-mixed layer should contain 214 mapped constituencies, found ' + (dumaConfig ? dumaConfig.districts.length : 'missing'));
+assert(dumaConfig.groups.length === 1 && dumaConfig.groups[0].seats === 225
+  && dumaConfig.groups[0].districtIds.length === 214,
+  'RUSSIA Duma PR tier should be one 225-seat national group covering all 214 mapped constituencies');
+assert(dumaConfig.parallelMixed && dumaConfig.parallelMixed.nationalPr === true
+  && dumaConfig.parallelMixed.thresholdPercent === 5
+  && dumaConfig.parallelMixed.vacantDistrictSeats === 11,
+  'RUSSIA parallelMixed should configure nationalPr, 5% threshold and 11 vacant excluded district seats');
+assert(getCountryDistrictsForMode('RUSSIA', 'national-pr').districts.length === 83,
+  'national-pr should keep the 83-subject base layer');
+assert(dumaReference.districts.length === 214 && dumaReference.excludedDistricts.length === 11
+  && dumaReference.geometry.featureCount === 225 && dumaReference.geometry.inScopeCount === 214,
+  'Duma reference table counts mismatch');
+assert(dumaReference.law.electionLaw.includes('20-FZ')
+  && dumaReference.law.districtingLaw.includes('107-FZ')
+  && dumaReference.election2026.chamberSeats === 450
+  && dumaReference.election2026.majority === 226
+  && dumaReference.election2026.listThresholdPercent === 5,
+  'Duma reference law/2026 election metadata mismatch');
+const excludedDumaNrs = dumaReference.excludedDistricts.map(d => d.nr).sort((a, b) => a - b);
+assert(JSON.stringify(excludedDumaNrs) === JSON.stringify([13, 14, 15, 22, 23, 24, 25, 26, 93, 187, 219]),
+  'Duma excluded constituency numbers mismatch');
+assert(dumaReference.excludedDistricts.every(d => /Ukraine/.test(d.reason)),
+  'every excluded Duma constituency should state the Ukraine/international-recognition caveat');
+
+const dumaRefByNr = new Map(dumaReference.districts.map(d => [d.nr, d]));
+const dumaIds = new Set();
+const dumaById = new Map();
+let dumaWeightTotal = 0;
+let dumaPathTotal = 0;
+for (const district of dumaConfig.districts) {
+  assert(!dumaIds.has(district.id), 'duplicate Duma district id ' + district.id);
+  const excludedDumaTerms = ['crimea', 'sevastopol', 'luhansk', 'zaporizh', 'kherson'];
+  assert(!excludedDumaTerms.some(term => district.id.includes(term) || district.name.toLowerCase().includes(term)
+    || (district.region ?? '').toLowerCase().includes(term)),
+    'excluded territory must not appear in the Duma layer: ' + district.id);
+  const nr = Number(/^duma-(\\d+)-/.exec(district.id)?.[1]);
+  assert(Number.isInteger(nr) && dumaRefByNr.has(nr), 'unexpected Duma district id ' + district.id);
+  const ref = dumaRefByNr.get(nr);
+  assert(ref.id === district.id && 'No. ' + nr + ' — ' + ref.name === district.name,
+    'Duma district name/id mismatch for ' + district.id);
+  assert(district.nation === 'Russia' && district.region === ref.regionName,
+    'Duma district region mismatch for ' + district.id);
+  assert(district.weight === ref.registeredVoters2026 && Number.isSafeInteger(district.weight) && district.weight > 0,
+    'Duma district weight should match 2026 registered voters for ' + district.id);
+  assert(JSON.stringify(Object.keys(district.blocs ?? {})) === JSON.stringify(BLOC_IDS),
+    district.id + ' should use all five RUSSIA blocs in order');
+  const values = Object.values(district.blocs);
+  assert(values.every(value => typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 1)
+    && Math.abs(values.reduce((sum, value) => sum + value, 0) - 1) < 1e-9,
+    district.id + ' has invalid Duma bloc shares');
+  assert(typeof district.path === 'string' && district.path.startsWith('M') && district.path.endsWith('Z')
+    && district.path.length > 20, district.id + ' has invalid SVG path');
+  assert(Array.isArray(district.label) && district.label.length === 2
+    && district.label[0] >= 0 && district.label[0] <= 1000
+    && district.label[1] >= 0 && district.label[1] <= 700,
+    district.id + ' label is outside the 1000x700 canvas');
+  dumaIds.add(district.id);
+  dumaById.set(district.id, district);
+  dumaWeightTotal += district.weight;
+  dumaPathTotal += district.path.length;
+}
+assert(dumaIds.size === 214 && dumaWeightTotal === 106241998,
+  'Duma layer weights should sum to 2026 registered voters 106,241,998, found ' + dumaWeightTotal);
+assert(dumaPathTotal > 300000 && dumaPathTotal < 700000,
+  'Duma path size looks implausible: ' + dumaPathTotal);
+assert(new Set(dumaConfig.districts.map(district => district.region)).size === 83,
+  'Duma constituencies should cover all 83 federal subjects');
+const dumaRegionCounts = new Map();
+for (const district of dumaConfig.districts) {
+  dumaRegionCounts.set(district.region, (dumaRegionCounts.get(district.region) ?? 0) + 1);
+}
+assert(dumaRegionCounts.get('Moscow') === 16 && dumaRegionCounts.get('Moscow Oblast') === 12
+  && dumaRegionCounts.get('Krasnodar Krai') === 9 && dumaRegionCounts.get('Saint Petersburg') === 8
+  && dumaRegionCounts.get('Sverdlovsk Oblast') === 7 && dumaRegionCounts.get('Tatarstan') === 6,
+  'Duma district apportionment by subject does not match 107-FZ');
+for (let index = 0; index < BLOC_IDS.length; index++) {
+  const weighted = dumaConfig.districts.reduce((sum, district) =>
+    sum + district.weight * district.blocs[BLOC_IDS[index]], 0) / dumaWeightTotal;
+  assert(Math.abs(weighted - country.blocs[index].weight) < 0.02,
+    'Duma ' + BLOC_IDS[index] + ' weighted average ' + weighted.toFixed(4)
+      + ' drifted from baseline ' + country.blocs[index].weight);
+}
+const derbent = dumaById.get('duma-12-derbent');
+const tushino = dumaById.get('duma-205-tushino');
+const sverdlovsk = dumaById.get('duma-169-sverdlovsk');
+const chechnyaDuma = dumaById.get('duma-41-chechnya');
+const cherepovets = dumaById.get('duma-89-cherepovets');
+const kareliaDuma = dumaById.get('duma-20-karelia');
+assert(derbent && tushino && sverdlovsk && chechnyaDuma && cherepovets && kareliaDuma,
+  'key State Duma constituencies are missing');
+assert(derbent.blocs.state_dependent_loyalists > 0.70 && derbent.blocs.urban_pragmatists < 0.02,
+  'Derbent should be overwhelmingly state_dependent_loyalists');
+assert(tushino.blocs.urban_pragmatists > 0.25 && sverdlovsk.blocs.urban_pragmatists > 0.35,
+  'urban Moscow/Sverdlovsk districts should have elevated urban_pragmatists shares');
+assert(chechnyaDuma.blocs.state_dependent_loyalists > 0.65 && chechnyaDuma.blocs.urban_pragmatists < 0.02,
+  'Chechnya constituency should be overwhelmingly state_dependent_loyalists');
+assert(cherepovets.blocs.nostalgic_socialists > 0.25,
+  'Cherepovets should have an elevated nostalgic_socialists share');
+assert(kareliaDuma.blocs.ethnic_regionalists > 0.18,
+  'Karelia should have an elevated ethnic_regionalists share from the subject-type prior');
+assert(tushino.blocs.urban_pragmatists > chechnyaDuma.blocs.urban_pragmatists
+  && chechnyaDuma.blocs.state_dependent_loyalists > tushino.blocs.state_dependent_loyalists,
+  'Duma constituency profiles should vary across the country');
+const dumaLabel = id => dumaById.get(id).label;
+assert(dumaLabel('duma-130-murmansk')[1] < dumaLabel('duma-218-southern')[1],
+  'Duma map should be north-up');
+assert(dumaLabel('duma-99-kaliningrad')[0] < dumaLabel('duma-196-kuntsevo')[0]
+  && dumaLabel('duma-196-kuntsevo')[0] < dumaLabel('duma-224-chukotka')[0]
+  && dumaLabel('duma-95-irkutsk')[0] < dumaLabel('duma-73-khabarovsk')[0],
+  'Duma map should be west-to-east without antimeridian wrapping');
+assert(dumaLabel('duma-224-chukotka')[0] > 800, 'Chukotka constituency should sit at the far east');
+const dumaLayerSource = config.modeLayers['parallel-mixed'].source;
+assert(/107-FZ/.test(dumaLayerSource.source) && /OpenStreetMap/.test(dumaLayerSource.source)
+  && /Open Database License 1\.0/.test(dumaLayerSource.license)
+  && /Rus_MO/.test(dumaLayerSource.license) && /not an official CEC GIS file/.test(dumaLayerSource.mapNote)
+  && /excluded/.test(dumaLayerSource.note) && /unfree|state control/.test(dumaLayerSource.note)
+  && /not polling data/.test(dumaLayerSource.note),
+  'Duma layer source should document reconstruction, licence, exclusions and unfree-result caveat');
+assert(/107-FZ/.test(config.source.source) && /2026 State Duma/.test(config.source.source)
+  && /excluded/.test(config.source.note) && /vacantDistrictSeats: 11/.test(config.source.note),
+  'RUSSIA base source note should mention the Duma layer and excluded seats');
+
+// Allocation fixture: 214 FPTP seats + 225 national PR + 11 excluded = 450 chamber;
+// 5% threshold excludes low-polling lists from PR, and a district winner below 5%
+// still keeps its single-seat constituency win (parallel, not compensatory).
+const dumaTallies = dumaConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index === 0
+    ? { '0': 30000, '1': 5000, '2': 10000, '3': 55000 }
+    : { '0': 580000, '1': 270000, '2': 110000, '3': 40000 },
+}));
+const dumaAllocation = allocateDistrictSeats('parallel-mixed', dumaConfig, dumaTallies, [0, 1, 2, 3]);
+assert(dumaAllocation.mode === 'parallel-mixed' && dumaAllocation.totalSeats === 450,
+  'Duma allocation should total 450 seats, got ' + dumaAllocation.totalSeats);
+assert(dumaAllocation.districts.length === 214 && dumaAllocation.groups.length === 1,
+  'Duma allocation should have 214 mapped districts and one national PR group');
+assert(dumaAllocation.groups[0].groupId === 'state-duma-national-pr'
+  && Object.values(dumaAllocation.groups[0].seats).reduce((sum, count) => sum + count, 0) === 225,
+  'Duma allocation should award 225 national PR seats');
+assert(Object.values(dumaAllocation.seatsByParty).reduce((sum, count) => sum + count, 0) === 439,
+  'Duma allocation should award 439 non-vacant seats (450 minus 11 excluded)');
+assert((dumaAllocation.groups[0].seats['3'] ?? 0) === 0
+  && (dumaAllocation.seatsByParty['3'] ?? 0) === 1,
+  'a district winner below the 5% list threshold should keep its district seat but win no PR seats');
+assert(Object.values(dumaAllocation.seatsByParty).every(count => Number.isInteger(count) && count >= 0),
+  'Duma seat counts should be non-negative integers');
+const majorityCheck = [0, 1, 2, 3].map(id => ({
+  candidate: { id, name: 'Candidate ' + id, party: 'Party ' + id, vals: [], colour: '#000000' },
+  votes: 1000,
+  percentage: 25,
+  seats: id === 0 ? 226 : 0,
+  seatTotal: 450,
+}));
+assert(Math.abs(mandateShareForParties(majorityCheck, ['Party 0']) - (226 / 450) * 100) < 1e-9,
+  'seatTotal should keep majority share denominated by the 450-seat chamber');
+const noMajorityCheck = majorityCheck.map(row => ({ ...row, seats: row.candidate.id === 0 ? 220 : 0 }));
+assert(mandateShareForParties(noMajorityCheck, ['Party 0']) <= 50,
+  '220 seats should not be a majority of the 450-seat chamber');
 
 // Reference national totals, type counts and bloc behaviour.
 assert(reference.weights.total === 144699673 && reference.geometry.featureCount === 83,
@@ -653,6 +842,51 @@ assert(continued.incumbentGovernment?.length === 1
     && candidate.id === runoffFixture.winnerId),
   'RUSSIA continuation should record the previous winner as incumbent president');
 
+// 6. State Duma parallel-mixed save round-trip with vacant excluded seats.
+const dumaSaveCandidates = makeCandidates().map((candidate, index) => ({
+  ...candidate,
+  is_player: index === 0,
+}));
+const dumaPollResults = dumaSaveCandidates.map(candidate => ({
+  candidate,
+  votes: 1000,
+  percentage: 25,
+  seats: dumaAllocation.seatsByParty[String(candidate.id)] ?? 0,
+  seatTotal: dumaAllocation.totalSeats,
+}));
+const dumaRawSave = {
+  country: 'RUSSIA',
+  phase: 'results',
+  totalPolls: 12,
+  currentPoll: 12,
+  countryData: country,
+  candidates: dumaSaveCandidates,
+  playerCandidate: dumaSaveCandidates[0],
+  votingData: [],
+  pollResults: dumaPollResults,
+  electoralSystem: { mode: 'parallel-mixed' },
+  districtResults: JSON.parse(JSON.stringify(dumaAllocation)),
+};
+const normalizedDuma = normalizeGameState(dumaRawSave);
+assert(normalizedDuma, 'valid RUSSIA parallel-mixed save should normalize');
+assert(normalizedDuma.electoralSystem?.mode === 'parallel-mixed',
+  'RUSSIA Duma save should preserve parallel-mixed mode');
+assert(normalizedDuma.districtResults?.mode === 'parallel-mixed'
+  && normalizedDuma.districtResults.totalSeats === 450
+  && normalizedDuma.districtResults.districts.length === 214
+  && normalizedDuma.districtResults.groups.length === 1,
+  'RUSSIA Duma district results should round-trip 214 districts, one PR group and 450 total seats');
+assert(Object.values(normalizedDuma.districtResults.seatsByParty).reduce((sum, count) => sum + count, 0) === 439,
+  'RUSSIA Duma save should retain 439 awarded seats while the chamber totals 450');
+const badDumaSave = JSON.parse(JSON.stringify(dumaRawSave));
+badDumaSave.districtResults.totalSeats = 439;
+assert(normalizeGameState(badDumaSave)?.districtResults === undefined,
+  'RUSSIA Duma save with a 439-seat total must not normalize district results; statutory chamber is 450');
+const normalizedDumaAgain = normalizeGameState(JSON.parse(JSON.stringify(normalizedDuma)));
+assert(normalizedDumaAgain?.districtResults?.totalSeats === 450
+  && normalizedDumaAgain.districtResults.mode === 'parallel-mixed',
+  'RUSSIA Duma save should round-trip a second time');
+
 console.log('Russia federal-subject map and presidential verification');
 console.log('  Map: 83 internationally recognised federal subjects, 2021 Census weights total 144,699,673');
 console.log('  Exclusions: no Crimea, Sevastopol or 2022-claimed Ukrainian territory features');
@@ -663,6 +897,7 @@ console.log('  Projection: 83-subject variation, shares sum to 100, population-w
 console.log('  Reveal: 83 chronological federal-subject steps, declared shares converge to national result');
 console.log('  Runoff: >50% wins round one; exact 50% advances top two; transfers cover every voter');
 console.log('  Saves: 83-subject breakdowns, transfers, withdrawals and continuation round-trip; legacy defaults to two-round');
+console.log('  State Duma: parallel-mixed 450-seat chamber, 214 mapped constituency FPTP + 225 national PR + 11 excluded vacant seats, 5% threshold, 226 majority');
 console.log('Assertions passed.');
 `;
 

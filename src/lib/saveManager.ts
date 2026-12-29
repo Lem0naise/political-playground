@@ -730,8 +730,11 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
             groups.push({ groupId: definition.id, votes, seats });
         }
         const districtSeatTotal = config.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
+        const vacantDistrictSeats = raw.mode === 'parallel-mixed'
+            ? Math.max(0, Math.floor(config.parallelMixed?.vacantDistrictSeats ?? 0))
+            : 0;
         const expectedTotal = raw.mode === 'parallel-mixed'
-            ? districtSeatTotal + expectedGroupSeats
+            ? districtSeatTotal + expectedGroupSeats + vacantDistrictSeats
             : expectedGroupSeats;
         if (raw.totalSeats !== expectedTotal || groupSeatTotal !== expectedGroupSeats) return undefined;
     }
@@ -751,7 +754,7 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
         if (hasSntv) {
             if (partySeatTotal !== summedDistrictSeats + summedGroupSeats) return undefined;
             if (summedDistrictSeats + summedGroupSeats > raw.totalSeats) return undefined;
-        } else if (partySeatTotal !== raw.totalSeats) {
+        } else if (partySeatTotal + Math.max(0, Math.floor(config.parallelMixed?.vacantDistrictSeats ?? 0)) !== raw.totalSeats) {
             return undefined;
         }
     } else if (partySeatTotal > raw.totalSeats) return undefined;
@@ -871,8 +874,13 @@ function normalizeSittingParliament(raw: unknown, country: string): SittingParli
     const parties = Array.isArray(raw.parties)
         ? raw.parties.filter((party): party is string => typeof party === 'string' && party.length > 0)
         : Object.keys(seatsByParty);
-    const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
-    if (totalSeats <= 0) return undefined;
+    const awardedSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
+    if (awardedSeats <= 0) return undefined;
+    const parallelConfig = raw.mode === 'parallel-mixed' && country
+        ? getCountryDistrictsForMode(country, 'parallel-mixed')
+        : undefined;
+    const vacantDistrictSeats = Math.max(0, Math.floor(parallelConfig?.parallelMixed?.vacantDistrictSeats ?? 0));
+    const totalSeats = awardedSeats + vacantDistrictSeats;
     const districtHolders = normalizeDistrictHolders(raw.districtHolders);
     const mode = raw.mode === 'national-pr'
         ? 'national-pr'

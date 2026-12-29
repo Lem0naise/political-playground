@@ -355,7 +355,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         : undefined;
       const initialResultsWithSeats = results.map(result => ({
         ...result,
-        ...(initialDistrictResult ? { seats: initialDistrictResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
+        ...(initialDistrictResult ? {
+          seats: initialDistrictResult.seatsByParty[String(result.candidate.id)] ?? 0,
+          seatTotal: initialDistrictResult.totalSeats,
+        } : {}),
       }));
       // Term 1 has no earlier election in the simulation; the opening poll's
       // allocation is the documented sitting-parliament baseline shown until
