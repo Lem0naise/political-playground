@@ -1,6 +1,8 @@
 import type { Candidate, GameState, PollResult, PreviousElection } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
-import type { CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup } from '@/types/districts';
+import type {
+  CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup, QuotientThreshold,
+} from '@/types/districts';
 import { districtAllowsParty, districtSeatsAtStake, getCountryDistrictsForMode, isNationalListMode } from '@/lib/districts';
 import { comparePollResults, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
@@ -103,6 +105,8 @@ export interface AtlasDistrictUnit {
   groupSeats: Record<string, number> | null;
   /** Optional group vote threshold percentage (0–100, e.g. 3 for 3%). */
   groupThreshold?: number;
+  /** Optional group threshold measured against the rounded electoral quotient. */
+  groupQuotientThreshold?: QuotientThreshold;
   /** Whether candidate id is on the ballot in this district. */
   standing: Set<string>;
 }
@@ -761,6 +765,7 @@ function buildDistrictUnit(
       ? groupRes.seats
       : null,
     ...(group?.threshold !== undefined ? { groupThreshold: group.threshold } : {}),
+    ...(group?.quotientThreshold !== undefined ? { groupQuotientThreshold: group.quotientThreshold } : {}),
     standing,
   };
 }

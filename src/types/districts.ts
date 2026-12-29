@@ -98,6 +98,19 @@ export interface GroupThresholdException {
   regionalOnly?: boolean;
 }
 
+/**
+ * Optional threshold measured against a rounded electoral quotient rather than
+ * a share of valid votes (for example Brazil's sobras gate: lists need at
+ * least 80% of the state electoral quotient, where the quotient is valid votes
+ * divided by seats rounded to the nearest integer with exactly .5 rounded down).
+ */
+export interface QuotientThreshold {
+  /** Minimum share (%) of the rounded electoral quotient (e.g. 80). */
+  percent: number;
+  /** How valid votes / seats is rounded before applying `percent`. */
+  rounding: 'half-down';
+}
+
 export interface DistrictGroup {
   id: string;
   name: string;
@@ -130,6 +143,13 @@ export interface DistrictGroup {
    * win no seats.
    */
   threshold?: number;
+  /**
+   * Optional threshold measured against the group's rounded electoral
+   * quotient instead of a percentage of valid votes. Mutually exclusive with
+   * `threshold`. If no list clears the gate, positive-vote lists still fill
+   * the seats (for example Brazil's second sobras phase).
+   */
+  quotientThreshold?: QuotientThreshold;
   /** Groups summed to measure the threshold vote. Defaults to this group. */
   thresholdVoteGroupIds?: string[];
   /** Optional regional-only list exception to `threshold`. */

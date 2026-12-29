@@ -671,6 +671,28 @@ if (districts?.countries) {
         || !Number.isFinite(group.threshold) || group.threshold < 0 || group.threshold > 100)) {
         errors.push(`districts.json: ${countryName}/${group.id} threshold must be a percentage between 0 and 100`);
       }
+      if (group.quotientThreshold !== undefined) {
+        if (group.threshold !== undefined) {
+          errors.push(`districts.json: ${countryName}/${group.id} cannot combine threshold and quotientThreshold`);
+        }
+        const quotientThreshold = group.quotientThreshold;
+        if (!quotientThreshold || typeof quotientThreshold !== 'object' || Array.isArray(quotientThreshold)) {
+          errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold must be an object`);
+        } else {
+          for (const key of Object.keys(quotientThreshold)) {
+            if (!['percent', 'rounding'].includes(key)) {
+              errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold has unknown key ${key}`);
+            }
+          }
+          if (typeof quotientThreshold.percent !== 'number' || !Number.isFinite(quotientThreshold.percent)
+            || quotientThreshold.percent <= 0 || quotientThreshold.percent > 100) {
+            errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold.percent must be a percentage in (0, 100]`);
+          }
+          if (quotientThreshold.rounding !== 'half-down') {
+            errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold.rounding must be "half-down"`);
+          }
+        }
+      }
       validGroupRefs(group.thresholdVoteGroupIds, 'thresholdVoteGroupIds', group.id);
       if (group.thresholdException !== undefined) {
         const exception = group.thresholdException;

@@ -1,7 +1,8 @@
 import type { PollResult } from '@/types/game';
 import type {
   CountryDistricts, DistrictElectionResult, DistrictGroup, DistrictGroupResult, DistrictResult,
-  DistrictTacticalTransfers, DistrictTally, ElectionMode, MajorityBonusRule, SeatAllocationMethod,
+  DistrictTacticalTransfers, DistrictTally, ElectionMode, MajorityBonusRule, QuotientThreshold,
+  SeatAllocationMethod,
 } from '@/types/districts';
 import { districtSeatsAtStake } from '@/lib/districts';
 
@@ -169,12 +170,22 @@ export function applyTacticalSqueeze(
   return { votes, squeezed, race };
 }
 
+/** Round valid votes / seats to the nearest integer, with exactly .5 rounded down. */
+function roundElectoralQuotient(value: number): number {
+  return Math.floor(value + 0.5 - 1e-9);
+}
+
 /**
- * Filter list candidates by a vote-share threshold (percentage, 0–100).
- * The threshold is measured on `thresholdVotes`; seats are allocated from
- * `ownVotes`. Lists that miss the threshold keep their votes in the valid-vote
- * total but win no seats. If every list misses, fall back to the positive-vote
- * lists in this allocation area so the seats still fill.
+ * Filter list candidates by a threshold before seat allocation.
+ *
+ * A percentage threshold is a share of `thresholdVotes` (0–100). A
+ * `quotientThreshold` is instead a share of the rounded electoral quotient:
+ * `total threshold votes / group seats`, rounded half down, times the
+ * configured percentage (for example Brazil's 80%-of-QE sobras gate). The
+ * test is measured on `thresholdVotes`; seats are allocated from `ownVotes`.
+ * Lists that miss the threshold keep their votes in the valid-vote total but
+ * win no seats. If every list misses, fall back to the positive-vote lists in
+ * this allocation area so the seats still fill (Brazil's second sobras phase).
  */
 function filterCandidatesByThreshold(
   thresholdVotes: Record<string, number>,
@@ -182,11 +193,30 @@ function filterCandidatesByThreshold(
   candidateIds: number[],
   thresholdPercent?: number,
   exemptIds?: ReadonlySet<number>,
+  quotientThreshold?: QuotientThreshold,
+  seats?: number,
 ): number[] {
+  const ownPositive = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
+  if (quotientThreshold) {
+    const total = totalVotes(thresholdVotes);
+    if (total <= 0) return ownPositive;
+    const divisor = seats ?? 0;
+    if (!Number.isFinite(divisor) || divisor <= 0) return ownPositive;
+    const quotient = roundElectoralQuotient(total / divisor);
+    if (quotient <= 0 || !Number.isFinite(quotientThreshold.percent)
+      || quotientThreshold.percent <= 0) {
+      return ownPositive;
+    }
+    const required = quotient * (quotientThreshold.percent / 100);
+    const tolerance = 1e-9 * Math.max(1, required);
+    const passing = candidateIds.filter(id =>
+      (thresholdVotes[String(id)] ?? 0) + tolerance >= required
+      || (exemptIds?.has(id) ?? false));
+    return passing.some(id => ownPositive.includes(id)) ? passing : ownPositive;
+  }
   if (thresholdPercent === undefined || !Number.isFinite(thresholdPercent) || thresholdPercent <= 0) {
     return candidateIds;
   }
-  const ownPositive = candidateIds.filter(id => (ownVotes[String(id)] ?? 0) > 0);
   const total = totalVotes(thresholdVotes);
   if (total <= 0) return ownPositive;
   const passing = candidateIds.filter(id =>
@@ -1534,6 +1564,8 @@ function allocateDistrictPrGroups(
       candidateIds,
       group.threshold,
       exemptIds,
+      group.quotientThreshold,
+      group.seats,
     );
     if (countryEligible) {
       admitted = admitted.filter(id => countryEligible.has(id) || (exemptIds?.has(id) ?? false));
@@ -2423,6 +2455,7 @@ export function allocateDistrictSeats(
     }
     let admitted = filterCandidatesByThreshold(
       nationalVotes, nationalVotes, candidateIds, groupDefinition.threshold,
+      undefined, groupDefinition.quotientThreshold, groupDefinition.seats,
     );
     const countryEligible = countryThresholdEligibleIds(districts, votesByDistrict, candidateIds, coalitionIds);
     if (countryEligible) admitted = admitted.filter(id => countryEligible.has(id));

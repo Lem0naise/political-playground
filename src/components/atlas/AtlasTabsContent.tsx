@@ -3,7 +3,7 @@ import type { GameState } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { thresholdPercentLabel } from '@/lib/districts';
+import { quotientThresholdLabel, thresholdPercentLabel } from '@/lib/districts';
 import { formatVotes } from '@/lib/gameEngine';
 import {
   clamp,
@@ -864,7 +864,8 @@ function AtlasTabsContent({
                     <tr>
                       <th scope="col">{model.nationalList || model.isParallelMixed || model.isSemiLinked ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
                       <th scope="col" className="num">{model.isCompensatoryPr ? 'Regional seats' : 'Seats'}</th>
-                      {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                      {model.config.groups.some(entry => entry.threshold !== undefined
+                        || entry.quotientThreshold !== undefined) && (
                         <th scope="col" className="num">Threshold</th>
                       )}
                       <th scope="col">Winners</th>
@@ -881,9 +882,14 @@ function AtlasTabsContent({
                         <tr key={group.groupId}>
                           <th scope="row">{definition?.name ?? group.groupId}</th>
                           <td className="num">{definition?.seats ?? 0}</td>
-                          {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                          {model.config.groups.some(entry => entry.threshold !== undefined
+                            || entry.quotientThreshold !== undefined) && (
                             <td className="num">
-                              {definition?.threshold !== undefined ? thresholdPercentLabel(definition.threshold) : '—'}
+                              {definition?.threshold !== undefined
+                                ? thresholdPercentLabel(definition.threshold)
+                                : definition?.quotientThreshold !== undefined
+                                  ? quotientThresholdLabel(definition.quotientThreshold.percent)
+                                  : '—'}
                             </td>
                           )}
                           <td>{winners.join(', ')}</td>

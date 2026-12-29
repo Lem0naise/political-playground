@@ -13,10 +13,16 @@ function buildDistrictHolders(
       .map(([id, seats]) => [id, Number(seats)] as const)
       .filter(([, seats]) => Number.isFinite(seats) && seats > 0)
       .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
-    const winnerId = seatWinners[0]?.[0] ?? (district.winners?.length ? String(district.winners[0]) : undefined);
-    if (!winnerId) continue;
+    // Only record a district holder when the district's own seat allocation
+    // names a single party. PR districts have no district-level seats (their
+    // seats live in groups), and split multi-member districts have no single
+    // holder; the local vote leader is not a seat holder there.
+    const winnerId = seatWinners[0]?.[0];
+    if (winnerId === undefined) continue;
     const party = partyByCandidateId.get(winnerId);
-    if (party) holders[district.districtId] = party;
+    if (!party) continue;
+    if (seatWinners.some(([id]) => partyByCandidateId.get(id) !== party)) continue;
+    holders[district.districtId] = party;
   }
   return Object.keys(holders).length ? holders : undefined;
 }

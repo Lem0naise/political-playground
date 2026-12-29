@@ -240,6 +240,12 @@ export function thresholdPercentLabel(threshold: number): string {
   return `${percent}%`;
 }
 
+/** Human-readable label for a share of the rounded electoral quotient (80 -> "80% of QE"). */
+export function quotientThresholdLabel(percent: number): string {
+  const rounded = Math.round(percent * 100) / 100;
+  return `${rounded}% of QE`;
+}
+
 export function modeSummary(country: string, mode: ElectionMode): string {
   const config = getCountryDistrictsForMode(country, mode);
   const override = config?.modeInfo?.[mode]?.summary;

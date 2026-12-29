@@ -39,7 +39,7 @@ import {
   getCountryDistricts,
   isNationalListMode,
   modeSummary,
-  thresholdPercentLabel,
+  quotientThresholdLabel,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 import { buildAtlasModel, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
@@ -66,6 +66,10 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 import { buildPresidentialRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
+import {
+  buildPreviousElection,
+  buildSittingParliament,
+} from ${JSON.stringify(path.join(root, 'src/lib/electionHistory.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -187,9 +191,10 @@ for (const group of config.groups) {
     \`\${group.name}: expected \${EXPECTED_SEATS_BY_NAME[group.name]} seats, found \${group.seats}\`);
   assert(group.seats >= 8 && group.seats <= 70, \`\${group.name} seats outside constitutional 8-70 range\`);
   assert(group.allocation === 'd-hondt', \`\${group.name} should use D'Hondt\`);
-  const expectedThreshold = 80 / group.seats;
-  assert(Math.abs(group.threshold - expectedThreshold) < 0.001,
-    \`\${group.name}: threshold should be 80% of the electoral quotient (80/seats = \${expectedThreshold.toFixed(4)}%), found \${group.threshold}\`);
+  assert(group.threshold === undefined,
+    \`\${group.name} should use the statutory rounded-quotient gate, not a rounded vote-share threshold\`);
+  assert(group.quotientThreshold?.percent === 80 && group.quotientThreshold?.rounding === 'half-down',
+    \`\${group.name}: quotientThreshold should be 80% of the half-down rounded electoral quotient, found \${JSON.stringify(group.quotientThreshold)}\`);
   totalSeats += group.seats;
 }
 assert(totalSeats === EXPECTED_SEAT_TOTAL, \`expected 513 Chamber seats, found \${totalSeats}\`);
@@ -214,16 +219,19 @@ assert(electionModeLabel('BRAZIL', 'district-pr') === 'Chamber of Deputies', 'Br
 const description = electionModeDescription('BRAZIL', 'district-pr');
 assert(/D.Hondt/.test(description), 'mode description should mention D’Hondt');
 assert(/80%/.test(description), 'mode description should mention the 80% electoral-quotient gate');
+assert(/rounded to the nearest integer with \.5 rounded down/.test(description),
+  'mode description should explain the half-down rounded electoral quotient');
 assert(/257/.test(description), 'mode description should mention the 257-seat majority');
 assert(/27/.test(description) && /open-list/.test(description), 'mode description should mention 27 units and open-list PR');
 assert(/not simulated|not modelled/i.test(description), 'mode description should state candidate-level rules are not simulated');
 const summary = modeSummary('BRAZIL', 'district-pr');
 assert(/513 seats/.test(summary) && /27 states/.test(summary) && /80%/.test(summary),
   \`unexpected Brazil summary: \${summary}\`);
-assert(thresholdPercentLabel(config.groups.find(group => group.seats === 8).threshold) === '10%',
-  '8-seat state threshold should display as 10%');
-assert(thresholdPercentLabel(config.groups.find(group => group.seats === 70).threshold) === '1.14%',
-  'São Paulo threshold should display as 1.14%');
+assert(quotientThresholdLabel(config.groups.find(group => group.seats === 8).quotientThreshold.percent) === '80% of QE',
+  '8-seat state quotient gate should display as 80% of QE');
+assert(config.groups.every(group => group.quotientThreshold?.percent === 80
+  && group.quotientThreshold?.rounding === 'half-down' && group.threshold === undefined),
+  'all 27 state groups should carry the same statutory quotient gate');
 assert(displayCountryName('BRAZIL') === 'Brazil', 'display country name should be Brazil');
 assert(unitWordsForCountry('BRAZIL').district.one === 'state' && unitWordsForCountry('BRAZIL').district.many === 'states',
   'Brazil district unit word should be state');
@@ -259,7 +267,7 @@ function referenceBrazil(votes, candidateIds, seats) {
   const total = candidateIds.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
   const positive = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
   if (total <= 0 || seats <= 0) return result;
-  const quotient = Math.round(total / seats - 1e-9);
+  const quotient = Math.floor(total / seats + 0.5 - 1e-9);
   let filled = 0;
   for (const id of positive) {
     const partyQuotient = Math.floor((votes[String(id)] ?? 0) / quotient);
@@ -299,7 +307,10 @@ const uniform = votes => config.districts.map(district => ({ districtId: distric
 const exampleConfig = {
   ...config,
   districts: [{ id: 'example', name: 'Example', weight: 1, blocs: {}, path: 'M0 0', label: [0, 0] }],
-  groups: [{ id: 'example', name: 'Example', districtIds: ['example'], seats: 10, allocation: 'd-hondt', threshold: 8 }],
+  groups: [{
+    id: 'example', name: 'Example', districtIds: ['example'], seats: 10, allocation: 'd-hondt',
+    quotientThreshold: { percent: 80, rounding: 'half-down' },
+  }],
 };
 const exampleVotes = { 1: 190000, 2: 130000, 3: 90000, 4: 60000, 5: 20000, 6: 10000 };
 const exampleResult = allocateDistrictSeats('district-pr', exampleConfig,
@@ -342,17 +353,70 @@ for (const [name, votes, actual] of [
   }
 }
 
-// If no list reaches 80% of the quotient, all positive lists compete
-// (the "sobra das sobras" fallback after the 2024 STF ruling).
-const allSmallVotes = { 1: 90000, 2: 80000, 3: 70000, 4: 60000, 5: 50000, 6: 49000 };
+// If no list reaches 80% of the rounded quotient, all positive lists compete
+// (the "sobra das sobras" fallback after the 2024 STF ruling). With 10 seats
+// the gate is 80% of 1/10 of valid votes = 8%, so 16 lists all below 8% test
+// the actual fallback (a handful of large lists would not).
+const fallbackIds = Array.from({ length: 16 }, (_, index) => index + 1);
+const fallbackVotes = Object.fromEntries(fallbackIds.map(id => [String(id), 1000 + id]));
+const fallbackTotal = Object.values(fallbackVotes).reduce((sum, votes) => sum + votes, 0);
+const fallbackQuotient = Math.floor(fallbackTotal / 10 + 0.5 - 1e-9);
+assert(Math.max(...Object.values(fallbackVotes)) < 0.8 * fallbackQuotient,
+  'fallback fixture must place every list below 80% of the rounded quotient');
 const fallbackResult = allocateDistrictSeats('district-pr', boundaryConfig,
-  [{ districtId: 'example', votes: allSmallVotes }], [1, 2, 3, 4, 5, 6]);
+  [{ districtId: 'example', votes: fallbackVotes }], fallbackIds);
 assert(sumSeats(fallbackResult.groups[0].seats) === 10, 'sobra-das-sobras fallback must fill all 10 seats');
 assert(Object.keys(fallbackResult.groups[0].seats).length >= 5, 'fallback should seat multiple small lists');
-const fallbackExpected = referenceBrazil(allSmallVotes, [1, 2, 3, 4, 5, 6], 10);
-for (const id of [1, 2, 3, 4, 5, 6]) {
+const fallbackExpected = referenceBrazil(fallbackVotes, fallbackIds, 10);
+for (const id of fallbackIds) {
   assert((fallbackResult.groups[0].seats[String(id)] ?? 0) === fallbackExpected[String(id)],
     \`fallback party \${id} mismatch\`);
+}
+
+// Statutory boundary regressions:
+// Alagoas: 9 seats, 900 valid votes => QE 100, 80% QE = 80. A list on exactly
+// 80 votes qualifies and wins the ninth sobra; rounding the percentage to
+// 8.8889% would wrongly exclude it (producing 3-3-3 instead of 3-3-2-1).
+const alagoasGroup = config.groups.find(group => group.name === 'Alagoas');
+const alagoasConfig = {
+  ...config,
+  districts: config.districts.filter(district => alagoasGroup.districtIds.includes(district.id)),
+  groups: [alagoasGroup],
+};
+const alagoasIds = [1, 2, 3, 4];
+const alagoasVotes = { 1: 300, 2: 300, 3: 220, 4: 80 };
+const alagoasResult = allocateDistrictSeats('district-pr', alagoasConfig,
+  [{ districtId: alagoasGroup.districtIds[0], votes: alagoasVotes }], alagoasIds);
+const alagoasSeats = alagoasResult.groups[0].seats;
+assert((alagoasSeats['4'] ?? 0) === 1,
+  'Alagoas list on exactly 80% of QE (80/900 = 8.888888...%) must qualify and win a sobra');
+const alagoasExpected = referenceBrazil(alagoasVotes, alagoasIds, 9);
+for (const id of alagoasIds) {
+  assert((alagoasSeats[String(id)] ?? 0) === alagoasExpected[String(id)],
+    \`Alagoas regression party \${id}: expected \${alagoasExpected[String(id)]}, found \${alagoasSeats[String(id)] ?? 0}\`);
+}
+// Acre: 8 seats, 84 valid votes => exact 10.5, statutory QE 10 (half down),
+// 80% QE = 8 votes. A list with 8 votes qualifies; the old continuous 10% gate
+// (8.4 votes) wrongly excluded it. At 7 votes it is excluded.
+const acreGroup = config.groups.find(group => group.name === 'Acre');
+const acreConfig = {
+  ...config,
+  districts: config.districts.filter(district => acreGroup.districtIds.includes(district.id)),
+  groups: [acreGroup],
+};
+const acreIds = [1, 2, 3, 4];
+for (const [partyOneVotes, expectedPartyOne] of [[8, 1], [7, 0]]) {
+  const acreVotes = { 1: partyOneVotes, 2: 23, 3: 23, 4: 84 - partyOneVotes - 46 };
+  const acreResult = allocateDistrictSeats('district-pr', acreConfig,
+    [{ districtId: acreGroup.districtIds[0], votes: acreVotes }], acreIds);
+  const acreSeats = acreResult.groups[0].seats;
+  assert((acreSeats['1'] ?? 0) === expectedPartyOne,
+    \`Acre QE half-down regression with \${partyOneVotes} votes: expected party 1 to win \${expectedPartyOne}, found \${acreSeats['1'] ?? 0}\`);
+  const acreExpected = referenceBrazil(acreVotes, acreIds, 8);
+  for (const id of acreIds) {
+    assert((acreSeats[String(id)] ?? 0) === acreExpected[String(id)],
+      \`Acre QE regression (\${partyOneVotes}) party \${id}: expected \${acreExpected[String(id)]}, found \${acreSeats[String(id)] ?? 0}\`);
+  }
 }
 
 // 3. Full 513-seat fixture across the real 27 state groups.
@@ -399,12 +463,15 @@ const gateVotes = { 1: 30000, 2: 20000, 3: 10000, 4: 9000, 5: 9000, 6: 9000, 7: 
 const gateIds = [1, 2, 3, 4, 5, 6, 7, 8];
 const gateConfig = {
   ...exampleConfig,
-  groups: [{ id: 'example', name: 'Example', districtIds: ['example'], seats: 8, allocation: 'd-hondt', threshold: 10 }],
+  groups: [{
+    id: 'example', name: 'Example', districtIds: ['example'], seats: 8, allocation: 'd-hondt',
+    quotientThreshold: { percent: 80, rounding: 'half-down' },
+  }],
 };
 const gated = allocateDistrictSeats('district-pr', gateConfig,
   [{ districtId: 'example', votes: gateVotes }], gateIds);
 const ungated = allocateDistrictSeats('district-pr',
-  { ...gateConfig, groups: [{ ...gateConfig.groups[0], threshold: undefined }] },
+  { ...gateConfig, groups: [{ ...gateConfig.groups[0], quotientThreshold: undefined }] },
   [{ districtId: 'example', votes: gateVotes }], gateIds);
 assert((gated.seatsByParty['4'] ?? 0) === 0 && (gated.seatsByParty['5'] ?? 0) === 0,
   '9% lists must be excluded by the 80%-of-quotient gate in an 8-seat state');
@@ -493,8 +560,10 @@ assert(atlas.seatAllocationLevel === 'district', 'Brazil seat allocation table s
 assert(atlas.unitWords.district.one === 'state' && atlas.regionAnchors.length === 5,
   'Atlas should expose state units and five region anchors');
 const saoPaulo = atlas.districtMap.get('sao-paulo');
-assert(saoPaulo && saoPaulo.groupName === 'São Paulo' && saoPaulo.groupThreshold === config.groups.find(group => group.name === 'São Paulo').threshold,
-  'Atlas state detail should carry its 80%-QE gate threshold');
+assert(saoPaulo && saoPaulo.groupName === 'São Paulo'
+  && saoPaulo.groupQuotientThreshold?.percent === 80 && saoPaulo.groupQuotientThreshold?.rounding === 'half-down'
+  && saoPaulo.groupThreshold === undefined,
+  'Atlas state detail should carry its 80%-of-rounded-QE gate, not a rounded vote-share threshold');
 assert(sumSeats(saoPaulo.groupSeats) === 70, 'São Paulo groupSeats should sum to 70');
 assert(atlas.thresholdSummary === null, 'Brazil has no national seat threshold summary');
 assert(atlas.seatParties.every(party => party.seats > 0), 'Atlas seat parties should exclude zero-seat lists');
@@ -505,6 +574,22 @@ assert(plan, 'Brazil should build a reveal plan');
 assert(plan.steps.length === 27, \`expected 27 state reveal steps, found \${plan.steps.length}\`);
 assert(plan.steps.reduce((sum, step) => sum + step.seatsCount, 0) === 513, 'reveal steps must declare 513 seats');
 assert(plan.districtOrder.length === 27 && plan.totalSeats === 513, 'reveal must cover all 27 states');
+
+// Multi-member PR states have no single district-level seat holder: local vote
+// leaders must not leak into previousElection.districtHolders metadata.
+const previousFromPr = buildPreviousElection({
+  ...atlasState,
+  electoralSystem: { mode: 'district-pr' },
+  candidates: atlasCandidates,
+  pollResults: atlasPolls,
+  campaignTerm: 1,
+});
+assert(previousFromPr && previousFromPr.mode === 'district-pr', 'Brazil PR previous election should be captured');
+assert(previousFromPr.districtHolders === undefined,
+  'Brazil state-wide PR vote leaders must not be stored as single district holders');
+const sittingFromPr = buildSittingParliament('district-pr', atlasPolls, fullResult, { term: 1 });
+assert(sittingFromPr && sittingFromPr.districtHolders === undefined,
+  'Brazil sitting parliament must not invent single district holders for multi-member states');
 
 // 6. Save round-trip and malformed save rejection.
 const rawSave = {

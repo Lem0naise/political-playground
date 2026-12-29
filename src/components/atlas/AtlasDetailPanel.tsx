@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { allocationMethodLabel } from '@/lib/electoralSystems';
 import { formatVotes } from '@/lib/gameEngine';
-import { thresholdPercentLabel } from '@/lib/districts';
+import { quotientThresholdLabel, thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
   leadStatText,
@@ -116,6 +116,7 @@ export function DistrictDetailBody({
   const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
   const prMethod = allocationMethodLabel(prGroup?.allocation, prGroup?.firstDivisor);
   const prThreshold = prGroup?.threshold;
+  const prQuotientThreshold = prGroup?.quotientThreshold;
   const parallelRules = model.isParallelMixed ? model.config.parallelMixed : undefined;
   const nationalPrPool = parallelRules?.nationalPr === true;
   const prRuleNote = [
@@ -128,7 +129,11 @@ export function DistrictDetailBody({
       {nationalPrPool
         ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
         : `${model.prNationalList ? 'Nationwide party-list' : `Separate ${model.prRegionNoun} (${unit.groupName ?? unit.region})`}: ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}
-      ${prThreshold !== undefined ? `, with a ${thresholdPercentLabel(prThreshold)} threshold of valid votes (below-threshold lists win no seats)` : ''}.
+      ${prThreshold !== undefined
+        ? `, with a ${thresholdPercentLabel(prThreshold)} threshold of valid votes (below-threshold lists win no seats)`
+        : prQuotientThreshold !== undefined
+          ? `, with a ${quotientThresholdLabel(prQuotientThreshold.percent)} threshold (below-threshold lists win no seats)`
+          : ''}.
       ${prHeadline ? `${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the party-list seats.` : ''}`}
     </p>
   ) : null;
@@ -439,6 +444,11 @@ export function DistrictDetailBody({
           {!model.nationalList && !isFptp && unit.groupThreshold !== undefined && (
             <p className="atlas-dc-note">
               Lists below {thresholdPercentLabel(unit.groupThreshold)} of valid votes in this {model.unitWords.district.one} are excluded from seat allocation.
+            </p>
+          )}
+          {!model.nationalList && !isFptp && unit.groupQuotientThreshold !== undefined && (
+            <p className="atlas-dc-note">
+              Lists below {thresholdPercentLabel(unit.groupQuotientThreshold.percent)} of the {model.unitWords.district.one} electoral quotient (valid votes divided by seats, rounded half down) are excluded from seat allocation.
             </p>
           )}
           {!model.nationalList && !isFptp && model.thresholdSummary && (
