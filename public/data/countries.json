@@ -5640,7 +5640,7 @@
       },
       {
         "id": "religious_nationalists",
-        "weight": 0.15,
+        "weight": 0.03,
         "variance": 30,
         "center": {
           "prog_cons": 85,
@@ -5656,6 +5656,29 @@
           "nat_glob": 1.8,
           "prog_cons": 1.5,
           "soc_cap": 0.4
+        }
+      },
+      {
+        "id": "military_conservatives",
+        "weight": 0.12,
+        "variance": 28,
+        "center": {
+          "prog_cons": 65,
+          "nat_glob": -65,
+          "env_eco": 40,
+          "soc_cap": 10,
+          "pac_mil": 80,
+          "auth_ana": -30,
+          "rel_sec": -30
+        },
+        "salience": {
+          "pac_mil": 1.8,
+          "nat_glob": 1.5,
+          "prog_cons": 1.3,
+          "auth_ana": 1.1,
+          "rel_sec": 0.8,
+          "env_eco": 0.7,
+          "soc_cap": 0.8
         }
       },
       {
