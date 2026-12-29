@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checkedDate": "2026-12-27",
+  "checkedDate": "2026-12-29",
   "blocs": [
     "sovereigntist_blue_collar",
     "urban_progressive_liberals",
@@ -15,7 +15,11 @@
       "resultWorkbook": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024/files/endgueltiges_ergebnis_beschluss_bundeswahlbehoerde_16102024.xlsx",
       "finalDeclaration": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024",
       "stateSeatAllocation": "BGBl. II Nr. 180/2023 (https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2023_II_180/BGBLA_2023_II_180.pdfsig)",
-      "license": "Official public data of the Austrian Federal Ministry of the Interior (BMI) / Bundeswahlbehörde"
+      "license": "Official public data of the Austrian Federal Ministry of the Interior (BMI) / Bundeswahlbehörde",
+      "mandateTable": "https://www.bmi.gv.at/412/nationalratswahlen/nationalratswahl_2024/files/endgueltiger_mandatsspiegel_bf_24102024.pdf",
+      "seatAllocation": "BGBl. II Nr. 180/2023 (https://ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2023_II_180/BGBLA_2023_II_180.pdfsig)",
+      "regionalSeatContingents": "https://www.bmi.gv.at/412/nationalratswahlen/wahlkreiseinteilung.html",
+      "electoralLaw": "Nationalrats-Wahlordnung 1992 (NRWO), consolidated 2026: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10001199"
     },
     "presidential2022": {
       "electionDate": "2022-10-09",
@@ -28,6 +32,12 @@
       "metadata": "https://www.geoboundaries.org/api/current/gbOpen/AUT/ADM1/",
       "download": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/AUT/ADM1/geoBoundaries-AUT-ADM1_simplified.geojson",
       "license": "Creative Commons Attribution-ShareAlike 2.0"
+    },
+    "regionalWahlkreiseGeometry": {
+      "source": "Statistik Austria open.data WFS Regionale Gliederungen: Regionalwahlkreise (GEODATA:STATISTIK_AUSTRIA_RWK_20260101, Gebietsstand 1 January 2026)",
+      "metadata": "https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_REG_SRV_1",
+      "service": "https://statistik.at/gs-open/GEODATA/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=GEODATA:STATISTIK_AUSTRIA_RWK_20260101&outputFormat=application/json&srsName=EPSG:4326",
+      "license": "Creative Commons Namensnennung 4.0 International (CC BY 4.0)"
     }
   },
   "parties": [
@@ -97,6 +107,37 @@
         "GAZA": 19376,
         "KPÖ": 116891,
         "KEINE": 27830
+      },
+      "mandateTiers2024": {
+        "note": "Official BMI endgültiger Mandatsspiegel of 24 October 2024. Regional basic mandates and Land-list mandates come from the first and second Hare scrutiny (with Wahlzahl = ceil(Land valid votes / Land seats)); the federal list top-up comes from the third D’Hondt scrutiny over all 183 seats.",
+        "regionalBasic": {
+          "ÖVP": 30,
+          "SPÖ": 15,
+          "FPÖ": 34,
+          "GRÜNE": 1,
+          "NEOS": 0
+        },
+        "stateList": {
+          "ÖVP": 13,
+          "SPÖ": 19,
+          "FPÖ": 14,
+          "GRÜNE": 10,
+          "NEOS": 12
+        },
+        "federalList": {
+          "ÖVP": 8,
+          "SPÖ": 7,
+          "FPÖ": 9,
+          "GRÜNE": 5,
+          "NEOS": 6
+        },
+        "finalSeats": {
+          "ÖVP": 51,
+          "SPÖ": 41,
+          "FPÖ": 57,
+          "GRÜNE": 16,
+          "NEOS": 18
+        }
       }
     },
     "states": [
@@ -120,6 +161,21 @@
           "GAZA": 344,
           "KPÖ": 2425,
           "KEINE": 894
+        },
+        "wahlzahl2024": 27157,
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 0,
+          "SPÖ": 0,
+          "FPÖ": 1,
+          "GRÜNE": 0,
+          "NEOS": 0
         }
       },
       {
@@ -142,6 +198,21 @@
           "GAZA": 0,
           "KPÖ": 5438,
           "KEINE": 2299
+        },
+        "wahlzahl2024": 27403,
+        "basicMandates2024": {
+          "ÖVP": 0,
+          "SPÖ": 0,
+          "FPÖ": 4,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 2,
+          "FPÖ": 0,
+          "GRÜNE": 0,
+          "NEOS": 0
         }
       },
       {
@@ -164,6 +235,21 @@
           "GAZA": 3227,
           "KPÖ": 16738,
           "KEINE": 6101
+        },
+        "wahlzahl2024": 28405,
+        "basicMandates2024": {
+          "ÖVP": 7,
+          "SPÖ": 3,
+          "FPÖ": 7,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 4,
+          "SPÖ": 4,
+          "FPÖ": 3,
+          "GRÜNE": 2,
+          "NEOS": 3
         }
       },
       {
@@ -186,6 +272,21 @@
           "GAZA": 2322,
           "KPÖ": 17534,
           "KEINE": 5999
+        },
+        "wahlzahl2024": 27133,
+        "basicMandates2024": {
+          "ÖVP": 7,
+          "SPÖ": 4,
+          "FPÖ": 6,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 2,
+          "FPÖ": 3,
+          "GRÜNE": 2,
+          "NEOS": 2
         }
       },
       {
@@ -208,6 +309,21 @@
           "GAZA": 0,
           "KPÖ": 10081,
           "KEINE": 1928
+        },
+        "wahlzahl2024": 27586,
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 0,
+          "FPÖ": 2,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1,
+          "GRÜNE": 0,
+          "NEOS": 0
         }
       },
       {
@@ -230,6 +346,21 @@
           "GAZA": 1128,
           "KPÖ": 22764,
           "KEINE": 3893
+        },
+        "wahlzahl2024": 27417,
+        "basicMandates2024": {
+          "ÖVP": 6,
+          "SPÖ": 2,
+          "FPÖ": 7,
+          "GRÜNE": 1,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 3,
+          "FPÖ": 1,
+          "GRÜNE": 1,
+          "NEOS": 2
         }
       },
       {
@@ -252,6 +383,21 @@
           "GAZA": 1534,
           "KPÖ": 8094,
           "KEINE": 2070
+        },
+        "wahlzahl2024": 24923,
+        "basicMandates2024": {
+          "ÖVP": 3,
+          "SPÖ": 0,
+          "FPÖ": 2,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 2,
+          "FPÖ": 2,
+          "GRÜNE": 1,
+          "NEOS": 1
         }
       },
       {
@@ -274,6 +420,21 @@
           "GAZA": 1768,
           "KPÖ": 2972,
           "KEINE": 1135
+        },
+        "wahlzahl2024": 24659,
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 0,
+          "FPÖ": 2,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 0,
+          "SPÖ": 1,
+          "FPÖ": 0,
+          "GRÜNE": 0,
+          "NEOS": 1
         }
       },
       {
@@ -296,6 +457,1140 @@
           "GAZA": 9053,
           "KPÖ": 30845,
           "KEINE": 3511
+        },
+        "wahlzahl2024": 24396,
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 5,
+          "FPÖ": 3,
+          "GRÜNE": 0,
+          "NEOS": 0
+        },
+        "stateListMandates2024": {
+          "ÖVP": 3,
+          "SPÖ": 4,
+          "FPÖ": 3,
+          "GRÜNE": 4,
+          "NEOS": 3
+        }
+      }
+    ],
+    "regionalWahlkreise": [
+      {
+        "id": "burgenland-nord",
+        "code": "1A",
+        "officialCode": "G1A000",
+        "name": "Burgenland Nord",
+        "stateId": "burgenland",
+        "stateName": "Burgenland",
+        "registeredVoters": 124968,
+        "validVotes": 102026,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 28008,
+          "SPÖ": 27565,
+          "FPÖ": 28837,
+          "GRÜNE": 5280,
+          "NEOS": 7434,
+          "BIER": 2212,
+          "MFG": 0,
+          "BGE": 40,
+          "LMP": 479,
+          "GAZA": 292,
+          "KPÖ": 1366,
+          "KEINE": 513
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "burgenland-sued",
+        "code": "1B",
+        "officialCode": "G1B000",
+        "name": "Burgenland Süd",
+        "stateId": "burgenland",
+        "stateName": "Burgenland",
+        "registeredVoters": 108770,
+        "validVotes": 88073,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 26279,
+          "SPÖ": 23809,
+          "FPÖ": 25881,
+          "GRÜNE": 3646,
+          "NEOS": 4866,
+          "BIER": 1605,
+          "MFG": 0,
+          "BGE": 116,
+          "LMP": 379,
+          "GAZA": 52,
+          "KPÖ": 1059,
+          "KEINE": 381
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "klagenfurt",
+        "code": "2A",
+        "officialCode": "G2A000",
+        "name": "Klagenfurt",
+        "stateId": "kaernten",
+        "stateName": "Kärnten",
+        "registeredVoters": 120983,
+        "validVotes": 89202,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 18634,
+          "SPÖ": 21187,
+          "FPÖ": 29393,
+          "GRÜNE": 5770,
+          "NEOS": 9012,
+          "BIER": 1997,
+          "MFG": 0,
+          "BGE": 0,
+          "LMP": 672,
+          "GAZA": 0,
+          "KPÖ": 1969,
+          "KEINE": 568
+        },
+        "basicMandates2024": {
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "villach",
+        "code": "2B",
+        "officialCode": "G2B000",
+        "name": "Villach",
+        "stateId": "kaernten",
+        "stateName": "Kärnten",
+        "registeredVoters": 95502,
+        "validVotes": 72574,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 13055,
+          "SPÖ": 17998,
+          "FPÖ": 28054,
+          "GRÜNE": 3749,
+          "NEOS": 5878,
+          "BIER": 1651,
+          "MFG": 0,
+          "BGE": 0,
+          "LMP": 439,
+          "GAZA": 0,
+          "KPÖ": 1243,
+          "KEINE": 507
+        },
+        "basicMandates2024": {
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "kaernten-west",
+        "code": "2C",
+        "officialCode": "G2C000",
+        "name": "Kärnten West",
+        "stateId": "kaernten",
+        "stateName": "Kärnten",
+        "registeredVoters": 97683,
+        "validVotes": 76268,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 17416,
+          "SPÖ": 15193,
+          "FPÖ": 32236,
+          "GRÜNE": 2723,
+          "NEOS": 5272,
+          "BIER": 1644,
+          "MFG": 0,
+          "BGE": 0,
+          "LMP": 353,
+          "GAZA": 0,
+          "KPÖ": 892,
+          "KEINE": 539
+        },
+        "basicMandates2024": {
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "kaernten-ost",
+        "code": "2D",
+        "officialCode": "G2D000",
+        "name": "Kärnten Ost",
+        "stateId": "kaernten",
+        "stateName": "Kärnten",
+        "registeredVoters": 118162,
+        "validVotes": 90784,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 19299,
+          "SPÖ": 21656,
+          "FPÖ": 36536,
+          "GRÜNE": 3269,
+          "NEOS": 5623,
+          "BIER": 2001,
+          "MFG": 0,
+          "BGE": 0,
+          "LMP": 381,
+          "GAZA": 0,
+          "KPÖ": 1334,
+          "KEINE": 685
+        },
+        "basicMandates2024": {
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "weinviertel",
+        "code": "3A",
+        "officialCode": "G3A000",
+        "name": "Weinviertel",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 172783,
+        "validVotes": 141958,
+        "seats": 5,
+        "partyVotes": {
+          "ÖVP": 47566,
+          "SPÖ": 25312,
+          "FPÖ": 39404,
+          "GRÜNE": 9719,
+          "NEOS": 12462,
+          "BIER": 3265,
+          "MFG": 360,
+          "BGE": 0,
+          "LMP": 740,
+          "GAZA": 173,
+          "KPÖ": 2138,
+          "KEINE": 819
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "waldviertel",
+        "code": "3B",
+        "officialCode": "G3B000",
+        "name": "Waldviertel",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 173679,
+        "validVotes": 143880,
+        "seats": 5,
+        "partyVotes": {
+          "ÖVP": 52456,
+          "SPÖ": 22732,
+          "FPÖ": 43749,
+          "GRÜNE": 7795,
+          "NEOS": 10078,
+          "BIER": 2955,
+          "MFG": 547,
+          "BGE": 0,
+          "LMP": 882,
+          "GAZA": 139,
+          "KPÖ": 1817,
+          "KEINE": 730
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "mostviertel",
+        "code": "3C",
+        "officialCode": "G3C000",
+        "name": "Mostviertel",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 194196,
+        "validVotes": 161960,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 51711,
+          "SPÖ": 30069,
+          "FPÖ": 49735,
+          "GRÜNE": 9962,
+          "NEOS": 11416,
+          "BIER": 3247,
+          "MFG": 892,
+          "BGE": 0,
+          "LMP": 997,
+          "GAZA": 181,
+          "KPÖ": 2595,
+          "KEINE": 1155
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "niederoesterreich-mitte",
+        "code": "3D",
+        "officialCode": "G3D000",
+        "name": "Niederösterreich Mitte",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 243188,
+        "validVotes": 197959,
+        "seats": 7,
+        "partyVotes": {
+          "ÖVP": 56595,
+          "SPÖ": 41071,
+          "FPÖ": 52876,
+          "GRÜNE": 16882,
+          "NEOS": 18675,
+          "BIER": 4242,
+          "MFG": 722,
+          "BGE": 0,
+          "LMP": 1636,
+          "GAZA": 446,
+          "KPÖ": 3711,
+          "KEINE": 1103
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "niederoesterreich-sued",
+        "code": "3E",
+        "officialCode": "G3E000",
+        "name": "Niederösterreich Süd",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 161052,
+        "validVotes": 126114,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 33728,
+          "SPÖ": 27257,
+          "FPÖ": 42144,
+          "GRÜNE": 6259,
+          "NEOS": 8912,
+          "BIER": 2639,
+          "MFG": 478,
+          "BGE": 0,
+          "LMP": 845,
+          "GAZA": 992,
+          "KPÖ": 2104,
+          "KEINE": 756
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "thermenregion",
+        "code": "3F",
+        "officialCode": "G3F000",
+        "name": "Thermenregion",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 197219,
+        "validVotes": 159610,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 40323,
+          "SPÖ": 38458,
+          "FPÖ": 40271,
+          "GRÜNE": 13303,
+          "NEOS": 18767,
+          "BIER": 2934,
+          "MFG": 461,
+          "BGE": 0,
+          "LMP": 1021,
+          "GAZA": 809,
+          "KPÖ": 2451,
+          "KEINE": 812
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "niederoesterreich-ost",
+        "code": "3G",
+        "officialCode": "G3G000",
+        "name": "Niederösterreich Ost",
+        "stateId": "niederoesterreich",
+        "stateName": "Niederösterreich",
+        "registeredVoters": 153967,
+        "validVotes": 119483,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 32208,
+          "SPÖ": 27665,
+          "FPÖ": 38327,
+          "GRÜNE": 5992,
+          "NEOS": 8946,
+          "BIER": 2429,
+          "MFG": 283,
+          "BGE": 0,
+          "LMP": 498,
+          "GAZA": 487,
+          "KPÖ": 1922,
+          "KEINE": 726
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "linz-und-umgebung",
+        "code": "4A",
+        "officialCode": "G4A000",
+        "name": "Linz und Umgebung",
+        "stateId": "oberoesterreich",
+        "stateName": "Oberösterreich",
+        "registeredVoters": 240123,
+        "validVotes": 178812,
+        "seats": 7,
+        "partyVotes": {
+          "ÖVP": 37367,
+          "SPÖ": 46783,
+          "FPÖ": 46329,
+          "GRÜNE": 18417,
+          "NEOS": 17546,
+          "BIER": 2967,
+          "MFG": 1109,
+          "BGE": 0,
+          "LMP": 1090,
+          "GAZA": 832,
+          "KPÖ": 5339,
+          "KEINE": 1033
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "innviertel",
+        "code": "4B",
+        "officialCode": "G4B000",
+        "name": "Innviertel",
+        "stateId": "oberoesterreich",
+        "stateName": "Oberösterreich",
+        "registeredVoters": 165943,
+        "validVotes": 129386,
+        "seats": 5,
+        "partyVotes": {
+          "ÖVP": 38724,
+          "SPÖ": 18293,
+          "FPÖ": 47535,
+          "GRÜNE": 8102,
+          "NEOS": 9058,
+          "BIER": 2498,
+          "MFG": 1291,
+          "BGE": 0,
+          "LMP": 626,
+          "GAZA": 247,
+          "KPÖ": 2128,
+          "KEINE": 884
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "hausruckviertel",
+        "code": "4C",
+        "officialCode": "G4C000",
+        "name": "Hausruckviertel",
+        "stateId": "oberoesterreich",
+        "stateName": "Oberösterreich",
+        "registeredVoters": 273190,
+        "validVotes": 215815,
+        "seats": 8,
+        "partyVotes": {
+          "ÖVP": 56396,
+          "SPÖ": 41294,
+          "FPÖ": 69815,
+          "GRÜNE": 16731,
+          "NEOS": 18229,
+          "BIER": 4475,
+          "MFG": 1718,
+          "BGE": 0,
+          "LMP": 1236,
+          "GAZA": 624,
+          "KPÖ": 3881,
+          "KEINE": 1416
+        },
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 1,
+          "FPÖ": 2
+        }
+      },
+      {
+        "id": "traunviertel",
+        "code": "4D",
+        "officialCode": "G4D000",
+        "name": "Traunviertel",
+        "stateId": "oberoesterreich",
+        "stateName": "Oberösterreich",
+        "registeredVoters": 195450,
+        "validVotes": 156301,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 38746,
+          "SPÖ": 34768,
+          "FPÖ": 47293,
+          "GRÜNE": 12724,
+          "NEOS": 12839,
+          "BIER": 3066,
+          "MFG": 1449,
+          "BGE": 0,
+          "LMP": 948,
+          "GAZA": 350,
+          "KPÖ": 3080,
+          "KEINE": 1038
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "muehlviertel",
+        "code": "4E",
+        "officialCode": "G4E000",
+        "name": "Mühlviertel",
+        "stateId": "oberoesterreich",
+        "stateName": "Oberösterreich",
+        "registeredVoters": 223065,
+        "validVotes": 187939,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 57526,
+          "SPÖ": 34865,
+          "FPÖ": 53543,
+          "GRÜNE": 15726,
+          "NEOS": 14958,
+          "BIER": 3461,
+          "MFG": 1716,
+          "BGE": 0,
+          "LMP": 1141,
+          "GAZA": 269,
+          "KPÖ": 3106,
+          "KEINE": 1628
+        },
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "salzburg-stadt",
+        "code": "5A",
+        "officialCode": "G5A000",
+        "name": "Salzburg Stadt",
+        "stateId": "salzburg",
+        "stateName": "Salzburg",
+        "registeredVoters": 94828,
+        "validVotes": 67736,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 17585,
+          "SPÖ": 14089,
+          "FPÖ": 14176,
+          "GRÜNE": 9134,
+          "NEOS": 6758,
+          "BIER": 761,
+          "MFG": 226,
+          "BGE": 0,
+          "LMP": 455,
+          "GAZA": 0,
+          "KPÖ": 4207,
+          "KEINE": 345
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "flachgau-tennengau",
+        "code": "5B",
+        "officialCode": "G5B000",
+        "name": "Flachgau/Tennengau",
+        "stateId": "salzburg",
+        "stateName": "Salzburg",
+        "registeredVoters": 158777,
+        "validVotes": 126636,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 40513,
+          "SPÖ": 18962,
+          "FPÖ": 35581,
+          "GRÜNE": 11411,
+          "NEOS": 11916,
+          "BIER": 2102,
+          "MFG": 655,
+          "BGE": 0,
+          "LMP": 753,
+          "GAZA": 0,
+          "KPÖ": 3857,
+          "KEINE": 886
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "lungau-pinzgau-pongau",
+        "code": "5C",
+        "officialCode": "G5C000",
+        "name": "Lungau/Pinzgau/Pongau",
+        "stateId": "salzburg",
+        "stateName": "Salzburg",
+        "registeredVoters": 137615,
+        "validVotes": 109067,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 37638,
+          "SPÖ": 17904,
+          "FPÖ": 34224,
+          "GRÜNE": 5338,
+          "NEOS": 8702,
+          "BIER": 1772,
+          "MFG": 398,
+          "BGE": 0,
+          "LMP": 377,
+          "GAZA": 0,
+          "KPÖ": 2017,
+          "KEINE": 697
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "graz-und-umgebung",
+        "code": "6A",
+        "officialCode": "G6A000",
+        "name": "Graz und Umgebung",
+        "stateId": "steiermark",
+        "stateName": "Steiermark",
+        "registeredVoters": 316057,
+        "validVotes": 243796,
+        "seats": 9,
+        "partyVotes": {
+          "ÖVP": 56360,
+          "SPÖ": 49565,
+          "FPÖ": 60161,
+          "GRÜNE": 31026,
+          "NEOS": 26787,
+          "BIER": 4136,
+          "MFG": 836,
+          "BGE": 0,
+          "LMP": 1502,
+          "GAZA": 826,
+          "KPÖ": 11378,
+          "KEINE": 1219
+        },
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "SPÖ": 1,
+          "FPÖ": 2,
+          "GRÜNE": 1
+        }
+      },
+      {
+        "id": "oststeiermark",
+        "code": "6B",
+        "officialCode": "G6B000",
+        "name": "Oststeiermark",
+        "stateId": "steiermark",
+        "stateName": "Steiermark",
+        "registeredVoters": 214694,
+        "validVotes": 170850,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 58140,
+          "SPÖ": 22208,
+          "FPÖ": 60540,
+          "GRÜNE": 9671,
+          "NEOS": 11205,
+          "BIER": 3365,
+          "MFG": 690,
+          "BGE": 0,
+          "LMP": 834,
+          "GAZA": 100,
+          "KPÖ": 3167,
+          "KEINE": 930
+        },
+        "basicMandates2024": {
+          "ÖVP": 2,
+          "FPÖ": 2
+        }
+      },
+      {
+        "id": "weststeiermark",
+        "code": "6C",
+        "officialCode": "G6C000",
+        "name": "Weststeiermark",
+        "stateId": "steiermark",
+        "stateName": "Steiermark",
+        "registeredVoters": 159920,
+        "validVotes": 123946,
+        "seats": 5,
+        "partyVotes": {
+          "ÖVP": 34244,
+          "SPÖ": 20768,
+          "FPÖ": 48448,
+          "GRÜNE": 6084,
+          "NEOS": 7971,
+          "BIER": 2195,
+          "MFG": 458,
+          "BGE": 0,
+          "LMP": 586,
+          "GAZA": 50,
+          "KPÖ": 2544,
+          "KEINE": 598
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "obersteiermark",
+        "code": "6D",
+        "officialCode": "G6D000",
+        "name": "Obersteiermark",
+        "stateId": "steiermark",
+        "stateName": "Steiermark",
+        "registeredVoters": 260444,
+        "validVotes": 201654,
+        "seats": 7,
+        "partyVotes": {
+          "ÖVP": 50953,
+          "SPÖ": 45105,
+          "FPÖ": 69118,
+          "GRÜNE": 9213,
+          "NEOS": 14466,
+          "BIER": 4236,
+          "MFG": 766,
+          "BGE": 0,
+          "LMP": 824,
+          "GAZA": 152,
+          "KPÖ": 5675,
+          "KEINE": 1146
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 2
+        }
+      },
+      {
+        "id": "innsbruck",
+        "code": "7A",
+        "officialCode": "G7A000",
+        "name": "Innsbruck",
+        "stateId": "tirol",
+        "stateName": "Tirol",
+        "registeredVoters": 81342,
+        "validVotes": 58305,
+        "seats": 2,
+        "partyVotes": {
+          "ÖVP": 12054,
+          "SPÖ": 13439,
+          "FPÖ": 12828,
+          "GRÜNE": 8649,
+          "NEOS": 6834,
+          "BIER": 929,
+          "MFG": 181,
+          "BGE": 0,
+          "LMP": 336,
+          "GAZA": 555,
+          "KPÖ": 2272,
+          "KEINE": 228
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "innsbruck-land",
+        "code": "7B",
+        "officialCode": "G7B000",
+        "name": "Innsbruck-Land",
+        "stateId": "tirol",
+        "stateName": "Tirol",
+        "registeredVoters": 195140,
+        "validVotes": 146046,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 43077,
+          "SPÖ": 23198,
+          "FPÖ": 43130,
+          "GRÜNE": 11592,
+          "NEOS": 16323,
+          "BIER": 2999,
+          "MFG": 711,
+          "BGE": 0,
+          "LMP": 916,
+          "GAZA": 552,
+          "KPÖ": 2822,
+          "KEINE": 726
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "unterland",
+        "code": "7C",
+        "officialCode": "G7C000",
+        "name": "Unterland",
+        "stateId": "tirol",
+        "stateName": "Tirol",
+        "registeredVoters": 122654,
+        "validVotes": 91070,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 30381,
+          "SPÖ": 11963,
+          "FPÖ": 28261,
+          "GRÜNE": 6112,
+          "NEOS": 9046,
+          "BIER": 2124,
+          "MFG": 633,
+          "BGE": 0,
+          "LMP": 403,
+          "GAZA": 210,
+          "KPÖ": 1448,
+          "KEINE": 489
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "oberland",
+        "code": "7D",
+        "officialCode": "G7D000",
+        "name": "Oberland",
+        "stateId": "tirol",
+        "stateName": "Tirol",
+        "registeredVoters": 101447,
+        "validVotes": 74040,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 26522,
+          "SPÖ": 9561,
+          "FPÖ": 21501,
+          "GRÜNE": 4336,
+          "NEOS": 7642,
+          "BIER": 1927,
+          "MFG": 370,
+          "BGE": 0,
+          "LMP": 409,
+          "GAZA": 187,
+          "KPÖ": 1141,
+          "KEINE": 444
+        },
+        "basicMandates2024": {
+          "ÖVP": 1
+        }
+      },
+      {
+        "id": "osttirol",
+        "code": "7E",
+        "officialCode": "G7E000",
+        "name": "Osttirol",
+        "stateId": "tirol",
+        "stateName": "Tirol",
+        "registeredVoters": 39250,
+        "validVotes": 29293,
+        "seats": 1,
+        "partyVotes": {
+          "ÖVP": 11578,
+          "SPÖ": 3109,
+          "FPÖ": 8790,
+          "GRÜNE": 1725,
+          "NEOS": 2439,
+          "BIER": 819,
+          "MFG": 100,
+          "BGE": 0,
+          "LMP": 109,
+          "GAZA": 30,
+          "KPÖ": 411,
+          "KEINE": 183
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "vorarlberg-nord",
+        "code": "8A",
+        "officialCode": "G8A000",
+        "name": "Vorarlberg Nord",
+        "stateId": "vorarlberg",
+        "stateName": "Vorarlberg",
+        "registeredVoters": 153345,
+        "validVotes": 108204,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 32390,
+          "SPÖ": 13901,
+          "FPÖ": 28493,
+          "GRÜNE": 12473,
+          "NEOS": 13844,
+          "BIER": 2456,
+          "MFG": 563,
+          "BGE": 0,
+          "LMP": 699,
+          "GAZA": 1198,
+          "KPÖ": 1618,
+          "KEINE": 569
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "vorarlberg-sued",
+        "code": "8B",
+        "officialCode": "G8B000",
+        "name": "Vorarlberg Süd",
+        "stateId": "vorarlberg",
+        "stateName": "Vorarlberg",
+        "registeredVoters": 122694,
+        "validVotes": 89064,
+        "seats": 4,
+        "partyVotes": {
+          "ÖVP": 25045,
+          "SPÖ": 11927,
+          "FPÖ": 25015,
+          "GRÜNE": 9942,
+          "NEOS": 11087,
+          "BIER": 2236,
+          "MFG": 547,
+          "BGE": 0,
+          "LMP": 775,
+          "GAZA": 570,
+          "KPÖ": 1354,
+          "KEINE": 566
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "wien-innen-sued",
+        "code": "9A",
+        "officialCode": "G9A000",
+        "name": "Wien Innen-Süd",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 102947,
+        "validVotes": 76990,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 12712,
+          "SPÖ": 23676,
+          "FPÖ": 10688,
+          "GRÜNE": 12694,
+          "NEOS": 10761,
+          "BIER": 1374,
+          "MFG": 156,
+          "BGE": 0,
+          "LMP": 540,
+          "GAZA": 582,
+          "KPÖ": 3501,
+          "KEINE": 306
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "wien-innen-west",
+        "code": "9B",
+        "officialCode": "G9B000",
+        "name": "Wien Innen-West",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 88589,
+        "validVotes": 70582,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 12630,
+          "SPÖ": 20027,
+          "FPÖ": 7782,
+          "GRÜNE": 13440,
+          "NEOS": 11413,
+          "BIER": 1004,
+          "MFG": 132,
+          "BGE": 0,
+          "LMP": 521,
+          "GAZA": 334,
+          "KPÖ": 3092,
+          "KEINE": 207
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "wien-innen-ost",
+        "code": "9C",
+        "officialCode": "G9C000",
+        "name": "Wien Innen-Ost",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 102685,
+        "validVotes": 70956,
+        "seats": 3,
+        "partyVotes": {
+          "ÖVP": 9767,
+          "SPÖ": 23832,
+          "FPÖ": 12239,
+          "GRÜNE": 10926,
+          "NEOS": 7330,
+          "BIER": 1394,
+          "MFG": 144,
+          "BGE": 0,
+          "LMP": 400,
+          "GAZA": 1170,
+          "KPÖ": 3499,
+          "KEINE": 255
+        },
+        "basicMandates2024": {}
+      },
+      {
+        "id": "wien-sued",
+        "code": "9D",
+        "officialCode": "G9D000",
+        "name": "Wien Süd",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 216702,
+        "validVotes": 139482,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 21407,
+          "SPÖ": 45708,
+          "FPÖ": 37376,
+          "GRÜNE": 10923,
+          "NEOS": 10783,
+          "BIER": 3773,
+          "MFG": 280,
+          "BGE": 0,
+          "LMP": 680,
+          "GAZA": 2830,
+          "KPÖ": 5108,
+          "KEINE": 614
+        },
+        "basicMandates2024": {
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "wien-sued-west",
+        "code": "9E",
+        "officialCode": "G9E000",
+        "name": "Wien Süd-West",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 210621,
+        "validVotes": 155511,
+        "seats": 6,
+        "partyVotes": {
+          "ÖVP": 30434,
+          "SPÖ": 43712,
+          "FPÖ": 30752,
+          "GRÜNE": 19968,
+          "NEOS": 18571,
+          "BIER": 3158,
+          "MFG": 310,
+          "BGE": 0,
+          "LMP": 1133,
+          "GAZA": 1350,
+          "KPÖ": 5462,
+          "KEINE": 661
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 1,
+          "FPÖ": 1
+        }
+      },
+      {
+        "id": "wien-nord-west",
+        "code": "9F",
+        "officialCode": "G9F000",
+        "name": "Wien Nord-West",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 163019,
+        "validVotes": 122040,
+        "seats": 5,
+        "partyVotes": {
+          "ÖVP": 24251,
+          "SPÖ": 33208,
+          "FPÖ": 19245,
+          "GRÜNE": 18755,
+          "NEOS": 16948,
+          "BIER": 2081,
+          "MFG": 208,
+          "BGE": 0,
+          "LMP": 936,
+          "GAZA": 979,
+          "KPÖ": 4977,
+          "KEINE": 452
+        },
+        "basicMandates2024": {
+          "SPÖ": 1
+        }
+      },
+      {
+        "id": "wien-nord",
+        "code": "9G",
+        "officialCode": "G9G000",
+        "name": "Wien Nord",
+        "stateId": "wien",
+        "stateName": "Wien",
+        "registeredVoters": 243366,
+        "validVotes": 169476,
+        "seats": 7,
+        "partyVotes": {
+          "ÖVP": 29016,
+          "SPÖ": 50396,
+          "FPÖ": 48206,
+          "GRÜNE": 12648,
+          "NEOS": 15582,
+          "BIER": 4266,
+          "MFG": 395,
+          "BGE": 0,
+          "LMP": 937,
+          "GAZA": 1808,
+          "KPÖ": 5206,
+          "KEINE": 1016
+        },
+        "basicMandates2024": {
+          "ÖVP": 1,
+          "SPÖ": 2,
+          "FPÖ": 1
         }
       }
     ]

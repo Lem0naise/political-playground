@@ -186,10 +186,10 @@ assert(presidentialSpreadInfoForCountry('AUSTRIA') === undefined,
 const config = getCountryDistricts('AUSTRIA');
 assert(config, 'AUSTRIA is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', 'AUSTRIA mapKind should be admin (administrative state boundaries)');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'AUSTRIA should offer national-pr only as its parliamentary mode, found ' + JSON.stringify(config.modes));
-assert(JSON.stringify(availableElectionModes('AUSTRIA')) === JSON.stringify(['national-pr']),
-  'availableElectionModes should return [national-pr] for AUSTRIA');
+assert(JSON.stringify(config.modes) === JSON.stringify(['district-pr', 'national-pr']),
+  'AUSTRIA should offer district-pr and national-pr as its parliamentary modes, found ' + JSON.stringify(config.modes));
+assert(JSON.stringify(availableElectionModes('AUSTRIA')) === JSON.stringify(['district-pr', 'national-pr']),
+  'availableElectionModes should return [district-pr, national-pr] for AUSTRIA');
 assert(config.presidentialUnit === 'district', 'AUSTRIA presidentialUnit should be district');
 assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
   'AUSTRIA presidentialUnitLabels should be state/states');
@@ -759,7 +759,7 @@ console.log('Austria presidential verification');
 console.log('  Registration: AUSTRIA qualifies for presidential campaigns and uses the two-round system');
 console.log('  Copy: direct suffrage, >50% first-round win, second ballot fourth Sunday, 6-year/two-term rule, 9 states, limits');
 console.log('  Map: 9 Bundesländer from geoBoundaries AUT ADM1, 6,346,059 registered-voter weights, curated 5-bloc heuristic profiles');
-console.log('  Units: national-pr-only parliamentary modes; presidentialUnit district with state/states labels; 9 metadata seat groups (183)');
+console.log('  Units: 9 Bundesländer base layer for presidential (district-pr adds a 39-Regionalwahlkreis mode layer); 9 metadata seat groups (183)');
 console.log('  Projection: 9-state shares sum to 100, vary geographically and anchor to national shares; >50% wins, exact 50% runoff');
 console.log('  Reveal/saves: 9-step Declaration Night plan, withdrawals, continuation and presidential save round-trip/legacy defaults pass');
 console.log('Assertions passed.');
