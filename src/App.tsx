@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { Link, Routes, Route } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -10,8 +10,8 @@ import { GameProvider, useGame } from '@/contexts/GameContext';
 import SiteHeader from '@/components/SiteHeader';
 import ThemeToggle from '@/components/ThemeToggle';
 import Home from '@/pages/Home';
-import Credits from '@/pages/Credits';
-import Methodology from '@/pages/Methodology';
+const Credits = lazy(() => import('@/pages/Credits'));
+const Methodology = lazy(() => import('@/pages/Methodology'));
 
 export default function App() {
   const siteTitle = "The Political Playground - Fictional Election Simulator";
@@ -95,11 +95,13 @@ function SiteShell() {
       )}
 
       <div className="flex-1">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/credits" element={<Credits />} />
-          <Route path="/methodology" element={<Methodology />} />
-        </Routes>
+        <Suspense fallback={<p role="status" className="site-container py-8">Loading page…</p>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/credits" element={<Credits />} />
+            <Route path="/methodology" element={<Methodology />} />
+          </Routes>
+        </Suspense>
       </div>
 
       <SiteFooter />

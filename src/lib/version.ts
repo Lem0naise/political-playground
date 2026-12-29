@@ -6,6 +6,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '8.1.0',
+    date: '2026-12-29',
+    changes: [
+      'The campaign desk shows your lead, weekly swing and majority gap. Weekly briefings highlight changes in voter blocs, rival polling and government approval.',
+      'Separate mobile views for news, projections and party management. Map colours and sidebar tabs are remembered for the session.',
+      'Advance with Space or C. Number keys focus decision responses for review. Choices show policy direction and immediate feedback. Confirmation dialogs support Escape and keyboard navigation.',
+      'Maps and later screens load on demand. District setup and weekly polling reuse calculations for voters in the same bloc.',
+    ],
+  },
+  {
     version: '8.0.0',
     date: '2026-12-27',
     changes: [

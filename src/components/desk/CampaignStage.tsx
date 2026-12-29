@@ -98,7 +98,6 @@ function NationalPrFallback({
     [rankedResults],
   );
   const leader = rankedResults[0];
-  const runnerUp = rankedResults[1];
 
   const hasSeats = rankedResults.some(r => r.seats !== undefined);
   const totalSeats = hasSeats
@@ -109,8 +108,6 @@ function NationalPrFallback({
 
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
-  const playerDelta = formatDelta(playerResult?.change);
-  const leaderMargin = leader && runnerUp ? leader.percentage - runnerUp.percentage : null;
 
   const barAriaSummary = rankedResults
     .map(r => {
@@ -181,61 +178,10 @@ function NationalPrFallback({
         </p>
       </div>
 
-      <div className="desk-stage-stats">
-        {leader && (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Leader</span>
-            <span className="desk-stage-stat-value">
-              <i
-                className="desk-stage-swatch"
-                style={{ backgroundColor: leader.candidate.colour || '#64748b' }}
-                aria-hidden="true"
-              />
-              <span>{leader.percentage.toFixed(1)}%</span>
-            </span>
-            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
-              {leader.candidate.party}
-            </span>
-          </div>
-        )}
-
-        {playerResult ? (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Your party</span>
-            <span className="desk-stage-stat-value">
-              <i
-                className="desk-stage-swatch"
-                style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }}
-                aria-hidden="true"
-              />
-              <span>{playerResult.percentage.toFixed(1)}%</span>
-            </span>
-            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
-              {playerDelta ? playerDelta.text : playerResult.candidate.party}
-            </span>
-          </div>
-        ) : (
-          runnerUp && leaderMargin !== null && (
-            <div className="desk-stage-stat">
-              <span className="desk-stage-stat-label">Lead</span>
-              <span className="desk-stage-stat-value">+{leaderMargin.toFixed(1)} pp</span>
-              <span className="desk-stage-stat-sub" title={`Ahead of ${runnerUp.candidate.party}`}>
-                over {runnerUp.candidate.party}
-              </span>
-            </div>
-          )
-        )}
-
-        <div className="desk-stage-stat">
-          <span className="desk-stage-stat-label">Est. turnout</span>
-          <span className="desk-stage-stat-value">
-            {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
-          </span>
-          <span className="desk-stage-stat-sub">
-            {hasSeats && totalSeats > 0 ? `${totalSeats} seats total` : '100-dot vote-share diagram'}
-          </span>
-        </div>
-      </div>
+      <p className="text-center text-sm site-tabular">
+        {leader && <>Leading · {leader.candidate.party} · </>}
+        Estimated turnout {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
+      </p>
     </section>
   );
 }

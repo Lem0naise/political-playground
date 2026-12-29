@@ -1,8 +1,9 @@
+import { lazy } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { isDistrictMode } from '@/lib/districts';
-import AtlasResultsView from './AtlasResultsView';
-import BriefingResultsView from './BriefingResultsView';
-import PresidentialResultsView from './PresidentialResultsView';
+const AtlasResultsView = lazy(() => import('./AtlasResultsView'));
+const BriefingResultsView = lazy(() => import('./BriefingResultsView'));
+const PresidentialResultsView = lazy(() => import('./PresidentialResultsView'));
 
 export default function ResultsView() {
   const { state } = useGame();

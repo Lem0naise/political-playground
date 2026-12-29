@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import ConfirmDialog from './ConfirmDialog';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
@@ -34,20 +36,8 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
     return 'Election Simulator';
   })();
 
-  const handleNewCampaign = () => {
-    if (inActiveRun) {
-      const confirmed = window.confirm(
-        'Return to the main menu and start a new campaign? Your current progress is autosaved when browser storage is available.'
-      );
-      if (!confirmed) return;
-    } else if (showSetupStep) {
-      const confirmed = window.confirm(
-        'Return to the main menu? Your current party setup, including any edits, will be discarded.'
-      );
-      if (!confirmed) return;
-    }
-    actions.resetGame();
-  };
+  const [confirmReset, setConfirmReset] = useState(false);
+  const handleNewCampaign = () => setConfirmReset(true);
 
   return (
     <header className={`site-header ${compact ? 'site-header-compact' : ''}`}>
@@ -80,6 +70,15 @@ export default function SiteHeader({ compact = false }: SiteHeaderProps) {
           <ThemeToggle compact={compact} />
         </nav>
       </div>
+      {confirmReset && <ConfirmDialog
+        title="Return to the main menu?"
+        description={inActiveRun
+          ? 'Your campaign is autosaved when browser storage is available.'
+          : 'Your current party setup and edits will be discarded.'}
+        action={inActiveRun ? 'Return to menu' : 'Discard setup'}
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={() => { setConfirmReset(false); actions.resetGame(); }}
+      />}
     </header>
   );
 }

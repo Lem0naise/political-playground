@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { getCountryDistricts } from '@/lib/districts';
-
-const FRANCE_DISTRICTS = getCountryDistricts('FRANCE')?.districts ?? [];
+import { useCountryMap } from '@/hooks/useCountryMap';
 
 /**
  * Decorative example map for the front page: the real 577 French constituency
@@ -10,12 +9,13 @@ const FRANCE_DISTRICTS = getCountryDistricts('FRANCE')?.districts ?? [];
  * the premise on its own.
  */
 const HeroFranceMap = memo(function HeroFranceMap() {
-  if (FRANCE_DISTRICTS.length === 0) return null;
+  const { ready } = useCountryMap('FRANCE');
+  const FRANCE_DISTRICTS = getCountryDistricts('FRANCE')?.districts ?? [];
   return (
     <figure className="site-hero-map" aria-hidden="true">
       <svg className="site-hero-map-svg" viewBox="0 0 1000 700" focusable="false">
         <g>
-          {FRANCE_DISTRICTS.map(district => (
+          {ready && FRANCE_DISTRICTS.map(district => (
             <path key={district.id} d={district.path} />
           ))}
         </g>

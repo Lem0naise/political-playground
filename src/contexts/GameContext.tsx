@@ -48,7 +48,7 @@ import {
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
-import { availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { loadCountryMap, availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
@@ -1184,6 +1184,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     resumeSavedCampaign: useCallback(async (id: string) => {
       await flush();
       const record = await readCampaign(id);
+      if (record) await loadCountryMap(record.save.gameState.country);
       const save = record && decodeSave(record.save);
       if (!record || !save || !save.engineState || !isCampaignPhase(save.gameState.phase)
         || isCampaignPhase(stateRef.current.phase)) return false;

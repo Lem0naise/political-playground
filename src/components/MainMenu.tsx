@@ -10,7 +10,8 @@ import { campaignSummaryLabel } from '@/lib/campaignSummary';
 import { countryCardTags, countryDisplayName } from '@/lib/countryMetadata';
 import type { CampaignType, Country } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import { availableElectionModes, electionModeLabel, getCountryDistrictsForMode, modeSummary } from '@/lib/districts';
+import { useCountryMap } from '@/hooks/useCountryMap';
+import { loadCountryMap, availableElectionModes, electionModeLabel, getCountryDistrictsForMode, modeSummary } from '@/lib/districts';
 import {
   presidentialCampaignSummary,
   supportsPresidentialCampaign,
@@ -100,6 +101,7 @@ export default function MainMenu({
     if (!query) return orderedCountries;
     return orderedCountries.filter(([key, country]) => matchesCountrySearch(key, country.hos, query));
   }, [orderedCountries, search]);
+  const map = useCountryMap(selectedCountry);
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
   const activeMode = availableModes.includes(electoralMode) ? electoralMode : availableModes[0] ?? 'national-pr';
@@ -147,7 +149,10 @@ export default function MainMenu({
     setLoadError(null);
     try {
       const saved = importSaveGame(await file.text());
-      if (saved) await onLoad(saved);
+      if (saved) {
+        await loadCountryMap(saved.gameState.country);
+        await onLoad(saved);
+      }
       else setLoadError('That file is not a valid Political Playground save.');
     } catch {
       setLoadError('Could not read that save file.');
@@ -343,7 +348,9 @@ export default function MainMenu({
               </div>
             )}
 
-            {districts && (activeMode !== 'national-pr'
+            {map.failed && <p role="alert" className="mt-3">Could not load this map. <button className="site-btn-secondary" onClick={map.retry}>Retry</button></p>}
+            {country && !map.ready && !map.failed && <p role="status">Preparing campaign…</p>}
+            {map.ready && districts && (activeMode !== 'national-pr'
               || (districts.modes?.length === 1 && districts.modes[0] === 'national-pr')) && (
               <div className="site-card-muted mt-3 p-3">
                 <DistrictMap
@@ -375,7 +382,7 @@ export default function MainMenu({
             </p>
             <button
               type="button" className="site-btn-primary shrink-0 sm:min-w-44"
-              disabled={!country || !partyCatalogReady || loading} onClick={() => void onContinue()}
+              disabled={!country || !map.ready || !partyCatalogReady || loading} onClick={() => void onContinue()}
             >
               Choose a party
             </button>

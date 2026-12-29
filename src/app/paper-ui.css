@@ -507,7 +507,7 @@
   overscroll-behavior: contain;
   padding: 1.1rem;
   border: 1px solid var(--site-border-strong);
-  border-radius: 0.9rem;
+  border-radius: var(--site-panel-radius);
   background-color: var(--site-surface);
   color: var(--site-ink);
   box-shadow: var(--site-shadow);

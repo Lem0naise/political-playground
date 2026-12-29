@@ -53,6 +53,20 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+import { blocMovements, policyDirection, signedPoints } from ${JSON.stringify(path.join(root, 'src/lib/campaignBriefing.ts'))};
+
+const row = (week, blocId, share) => ({
+  week, blocId, blocName: blocId, electorate: 100, percentages: { Test: share },
+});
+const first = [row(1, 'A', 12), row(1, 'B', 23)];
+const second = [row(2, 'B', 20), row(2, 'A', 13), row(2, 'C', 42)];
+const desk = { currentPoll: 2, blocStatsHistory: [first, second], blocStats: second };
+assert(blocMovements(desk, 'Test').map(item => item.delta).join() === '-3,1', 'Match blocs by ID and ignore new groups');
+assert(blocMovements(desk, 'New party').length === 0, 'Do not invent a prior share');
+assert(blocMovements({ ...desk, currentPoll: 3 }, 'Test').length === 0, 'Ignore stale history');
+assert(policyDirection({ effect: { soc_cap: -5, env_eco: 10 } }) === 'growth-oriented', 'Use strongest axis');
+assert(signedPoints(-0.01) === '0.0 pp' && signedPoints(1.21) === '+1.2 pp', 'Readable poll changes');
+
 // 1. Explicit country categories.
 const expectedOverrides = {
   'ROMAN EMPIRE 117 AD': 'historical',

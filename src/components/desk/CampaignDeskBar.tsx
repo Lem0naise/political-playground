@@ -75,8 +75,8 @@ export default function CampaignDeskBar({
       className={ctaClass}
       onClick={onPrimaryAction}
       disabled={primaryDisabled}
-      aria-keyshortcuts="c"
-      title={preCampaign ? 'Launch campaign (C)' : finalPoll ? 'Final polling (C)' : 'Continue (C)'}
+      aria-keyshortcuts="c Space"
+      title="Advance with Space or C"
     >
       {preCampaign ? 'LAUNCH CAMPAIGN' : finalPoll ? 'FINAL POLLING' : (
         <>CONTINUE <span aria-hidden="true">&gt;</span></>
@@ -91,6 +91,7 @@ export default function CampaignDeskBar({
           <div className="desk-strip-inner">
             <div className="desk-strip-date">
               <span className="desk-date-pill site-tabular">{dateLabel}</span>
+              {!preCampaign && <span className="desk-week site-tabular">Week {currentPoll} of {electionWeek}</span>}
               {preCampaign && <span className="desk-pre-chip">PRE-CAMPAIGN</span>}
               {state.snapElection && <span className="desk-snap-chip">SNAP</span>}
             </div>

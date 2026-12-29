@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { resolve } from 'node:path';
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(15000);
+  await page.addInitScript(() => {
+    let seed = 83;
+    Math.random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32);
+  });
+  const text = name => page.getByText(name, { exact: true }).first();
+  const visible = selector => page.locator(selector).first().waitFor({ state: 'visible' });
+  const capture = async name => {
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' overflow');
+    if (process.env.SCREENSHOT_DIR) {
+      await page.screenshot({ path: resolve(process.env.SCREENSHOT_DIR, name + '.png') });
+    }
+  };
+  await page.goto(process.env.GAME_URL || 'http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+  await text('UK').click();
+  await text('First Past the Post').click();
+  await page.locator('summary').filter({ hasText: 'Campaign options' }).click();
+  await page.locator('#campaign-length').press('Home');
+  await text('Choose a party').click();
+  await text('Labour').click();
+  await page.getByRole('button', { name: /Start campaign as Labour/ }).click();
+  await visible('.desk-summary');
+  await text('New campaign').click();
+  await visible('[role="dialog"]');
+  await page.keyboard.press('c');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.desk-week').innerText(), 'Week 1 of 4');
+  await text('Lead').click();
+  await page.getByRole('tab', { name: 'Blocs' }).click();
+  await page.keyboard.press('c');
+  await visible('.desk-brief');
+  await capture('desktop');
+  await text('Dark').click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture('mobile-news');
+  await text('Map').click();
+  await capture('mobile-map');
+  await text('Polls & party').click();
+  await visible('.desk-sidebar');
+  await capture('mobile-party');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const download = page.waitForEvent('download');
+  await text('Export save file').click();
+  const save = await (await download).path();
+  if (await page.locator('.desk-debug').count() && !await page.locator('.desk-choice').count()) {
+    await text('Campaign debug').click();
+    await text('Start breakaway dispute').click();
+    await visible('.desk-choice');
+    await page.keyboard.press('c');
+    await page.keyboard.press('1');
+    assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
+    await page.keyboard.press('Enter');
+    await visible('.desk-notice');
+    assert.equal(await page.locator('.desk-choice').count(), 0);
+  }
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('input[type=file]').first().setInputFiles(save);
+  await visible('.desk-brief');
+  assert.equal(await text('Lead').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.getByRole('tab', { name: 'Blocs' }).getAttribute('aria-selected'), 'true');
+  for (let week = 2; week < 4; week++) {
+    await text('Week ' + week + ' of 4').waitFor();
+    if (await page.locator('.desk-choice').count()) {
+      await page.keyboard.press('1');
+      assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
+      await page.keyboard.press('Enter');
+      await visible('.desk-notice');
+    }
+    await page.locator('body').press('Space');
+  }
+  await visible('.atlas-title');
+  assert.deepEqual(errors, []);
+  console.log('Desk smoke passed · UK campaign, dialog, responsive views, save import, preferences and results');
+} finally {
+  await browser.close();
+}

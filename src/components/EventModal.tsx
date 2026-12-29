@@ -1,3 +1,4 @@
+import { policyDirection } from '@/lib/campaignBriefing';
 import { useId } from 'react';
 import { Event, EventChoice, PendingEventContext, PlayerRole } from '@/types/game';
 import { getPaperAssignment, getPaperStyle, NewsPaperStyle } from '@/lib/newsPaperStyles';
@@ -94,6 +95,7 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
         </details>
       )}
 
+      <p className="desk-key-hint">Press a number to focus a response, then Enter to confirm.</p>
       <div className="desk-decision-choices">
         <div className="desk-decision-options">
           {event.choices.map((choice, index) => (
@@ -103,8 +105,10 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
               className="desk-choice"
               onClick={() => onChoice(choice)}
             >
+              <kbd className="desk-key" aria-hidden="true">{index + 1}</kbd>
               <span className="desk-choice-text" style={{ fontFamily: style.bodyFont }}>
                 {displayChoiceText(choice, role)}
+                {policyDirection(choice) && <small className="desk-direction">Leans more {policyDirection(choice)}</small>}
               </span>
               <span className="desk-choice-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">

@@ -89,6 +89,10 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
       <ol className="desk-sidebar-poll-list" aria-label="Poll standings">
         {sortedResults.map((result, index) => {
           const { candidate, percentage } = result;
+          const recent = state.pollingHistory.slice(-4).flatMap(row => {
+            const share = row.percentages[candidate.party];
+            return share == null ? [] : [`W${row.week} · ${share.toFixed(1)}%`];
+          });
           const inGovernment = government.includes(candidate.party);
           const change = result.change ?? 0;
           const hasSwing = Math.abs(change) > 0.05;
@@ -132,7 +136,14 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                 />
               </div>
               <div className="desk-sidebar-poll-figures">
-                <span className="desk-sidebar-pct">{percentage.toFixed(1)}%</span>
+                {recent.length > 1 ? (
+                  <details className="desk-recent">
+                    <summary className="desk-sidebar-pct" aria-label={`${candidate.party} ${percentage.toFixed(1)}%, recent polls`}>
+                      {percentage.toFixed(1)}%
+                    </summary>
+                    <div>{recent.map(label => <div key={label}>{label}</div>)}</div>
+                  </details>
+                ) : <span className="desk-sidebar-pct">{percentage.toFixed(1)}%</span>}
                 <span
                   className={`desk-sidebar-change${changeClass}`}
                   title={changeLabel}

@@ -47,8 +47,6 @@ interface BusyFeedback {
   message: string;
 }
 
-const MIN_BUSY_VISIBLE_MS = 360;
-
 function nextPaint(): Promise<void> {
   return new Promise(resolve => {
     if (typeof window === 'undefined' || typeof requestAnimationFrame !== 'function') {
@@ -57,10 +55,6 @@ function nextPaint(): Promise<void> {
     }
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   });
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function rosterFromSave(state: GameState): RosterDraft {
@@ -188,7 +182,6 @@ export default function CampaignSetup() {
     }
 
     const displayCountry = countryDisplayName(countryKey);
-    const started = performance.now();
     flushSync(() => setBusyFeedback({ country: displayCountry, message: stages[0].message }));
     try {
       await nextPaint();
@@ -199,8 +192,6 @@ export default function CampaignSetup() {
         }
         stages[index].run();
       }
-      const remaining = MIN_BUSY_VISIBLE_MS - (performance.now() - started);
-      if (remaining > 0) await delay(remaining);
     } finally {
       busyRef.current = false;
       if (mountedRef.current) {

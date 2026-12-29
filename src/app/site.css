@@ -4,6 +4,12 @@
  * structure, and the original Political Playground dark slate/gold theme.
  */
 
+:root {
+  --site-control-radius: 0.5rem;
+  --site-panel-radius: 0.75rem;
+  --site-control-height: 2.75rem;
+}
+
 :root,
 [data-theme="light"] {
   --site-bg: #f3f1eb;
@@ -129,6 +135,7 @@
 
 @layer components {
   .site-page {
+    font-variant-numeric: tabular-nums;
     background: var(--site-page-gradient);
     color: var(--site-ink);
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
@@ -385,27 +392,15 @@
   }
 
   /* Paper card & editorial surfaces */
-  .site-card {
+  .site-card, .site-card-flat, .site-card-muted {
     background-color: var(--site-surface);
     border: 1px solid var(--site-border);
-    border-radius: 0.875rem;
-    box-shadow: var(--site-shadow);
+    border-radius: var(--site-panel-radius);
     color: var(--site-ink);
   }
 
-  .site-card-flat {
-    background-color: var(--site-surface);
-    border: 1px solid var(--site-border);
-    border-radius: 0.75rem;
-    color: var(--site-ink);
-  }
-
-  .site-card-muted {
-    background-color: var(--site-surface-muted);
-    border: 1px solid var(--site-border);
-    border-radius: 0.65rem;
-    color: var(--site-ink);
-  }
+  .site-card { box-shadow: var(--site-shadow-sm); }
+  .site-card-muted { background-color: var(--site-surface-muted); }
 
   .site-rule {
     border-color: var(--site-border);
@@ -448,21 +443,28 @@
   }
 
   /* Buttons */
-  .site-btn-primary {
+  .site-btn-primary, .site-btn-secondary, .site-btn-action {
     display: inline-flex;
-    min-height: 2.75rem;
+    min-height: var(--site-control-height);
     align-items: center;
     justify-content: center;
-    gap: 0.45rem;
-    border-radius: 0.55rem;
+    gap: 0.4rem;
+    border-radius: var(--site-control-radius);
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-btn-action { min-height: 2.35rem; }
+  }
+
+  .site-btn-primary {
     border: 1px solid transparent;
     background-color: var(--site-accent);
     padding: 0.6rem 1.05rem;
-    text-align: center;
     font-size: 0.92rem;
-    font-weight: 600;
     color: #ffffff;
-    cursor: pointer;
     box-shadow: var(--site-shadow-sm);
     transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
   }
@@ -484,20 +486,11 @@
   }
 
   .site-btn-secondary {
-    display: inline-flex;
-    min-height: 2.6rem;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    border-radius: 0.55rem;
     border: 1px solid var(--site-border-strong);
     background-color: var(--site-surface);
     padding: 0.55rem 0.95rem;
-    text-align: center;
     font-size: 0.9rem;
-    font-weight: 600;
     color: var(--site-ink);
-    cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
@@ -529,19 +522,11 @@
   }
 
   .site-btn-action {
-    display: inline-flex;
-    min-height: 2.35rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.45rem;
     border: 1px solid var(--site-border-strong);
     background-color: var(--site-surface-muted);
     padding: 0.4rem 0.8rem;
-    text-align: center;
     font-size: 0.85rem;
-    font-weight: 600;
     color: var(--site-ink);
-    cursor: pointer;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
 
@@ -654,7 +639,8 @@
   /* Inputs */
   .site-input {
     width: 100%;
-    border-radius: 0.55rem;
+    min-height: var(--site-control-height);
+    border-radius: var(--site-control-radius);
     border: 1px solid var(--site-border-strong);
     background-color: var(--site-input-bg);
     padding: 0.625rem 0.85rem;

@@ -3,6 +3,7 @@ import type { CountryDistricts, DistrictDefinition, ElectionMode } from '@/types
 import type { CampaignType } from '@/types/game';
 
 interface DistrictDataFile {
+  loadCountry?: (country: string) => Promise<void>;
   version: number;
   countries: Record<string, CountryDistricts>;
 }
@@ -51,6 +52,11 @@ export function isSntvDistrict(district: Pick<DistrictDefinition, 'method'>): bo
 /** True when a district-block district's seats are split by PR instead of winner-take-all. */
 export function isPrDistrict(district: Pick<DistrictDefinition, 'method'>): boolean {
   return district.method === 'pr';
+}
+
+/** Await before previewing, simulating or restoring a country in the browser. */
+export async function loadCountryMap(country: string) {
+  await data.loadCountry?.(country);
 }
 
 export function getCountryDistricts(country: string): CountryDistricts | undefined {

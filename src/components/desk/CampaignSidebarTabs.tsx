@@ -1,4 +1,5 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useDeskPreference } from '@/hooks/useDeskPreference';
 import { useGame } from '@/contexts/GameContext';
 import { localCities, localRaceOptions } from '@/lib/localElections';
 import LocalElectionsPanel from '@/components/LocalElectionsPanel';
@@ -67,7 +68,7 @@ export default function CampaignSidebarTabs({
 }: CampaignSidebarTabsProps) {
   const { state } = useGame();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const [active, setActive] = useState<CampaignSidebarTab>(initialTab);
+  const [active, setActive] = useDeskPreference<CampaignSidebarTab>('sidebar', ['polls', 'blocs', 'party', 'local'], initialTab);
   const [internalGraphView, setInternalGraphView] = useState<GraphView>();
   const tabRefs = useRef<Partial<Record<CampaignSidebarTab, HTMLButtonElement | null>>>({});
 
@@ -162,7 +163,7 @@ export default function CampaignSidebarTabs({
         hidden={current !== 'polls'}
         className="desk-sidebar-panel"
       >
-        <CampaignSidebarPolls onOpenGraph={openGraph} canViewGraph={graphsEnabled} />
+        {current === 'polls' && <CampaignSidebarPolls onOpenGraph={openGraph} canViewGraph={graphsEnabled} />}
       </div>
 
       <div
@@ -173,7 +174,7 @@ export default function CampaignSidebarTabs({
         hidden={current !== 'blocs'}
         className="desk-sidebar-panel"
       >
-        <CampaignSidebarBlocs onOpenGraph={openGraph} canViewGraph={graphsEnabled} />
+        {current === 'blocs' && <CampaignSidebarBlocs onOpenGraph={openGraph} canViewGraph={graphsEnabled} />}
       </div>
 
       <div
