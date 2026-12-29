@@ -173,10 +173,10 @@ assert(URUGUAY_PRESETS.length === 5 && URUGUAY_PRESETS.some(p => p.party === 'Br
 const config = getCountryDistricts('URUGUAY');
 assert(config, 'URUGUAY is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', 'Uruguay mapKind should be admin, found ' + config.mapKind);
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'Uruguay should offer only national-pr among parliamentary modes (presidential is separate), got ' + JSON.stringify(config.modes));
-assert(JSON.stringify(availableElectionModes('URUGUAY')) === JSON.stringify(['national-pr']),
-  'Uruguay available modes should stay national-pr');
+assert(JSON.stringify(config.modes) === JSON.stringify(['district-pr', 'national-pr']),
+  'Uruguay should offer Chamber district-pr and national-pr modes (presidential is separate), got ' + JSON.stringify(config.modes));
+assert(JSON.stringify(availableElectionModes('URUGUAY')) === JSON.stringify(['district-pr', 'national-pr']),
+  'Uruguay available modes should be district-pr and national-pr');
 assert(config.presidentialUnit === 'district', 'Uruguay presidentialUnit should be district');
 assert(config.presidentialUnitLabels?.one === 'department' && config.presidentialUnitLabels?.many === 'departments',
   'Uruguay presidentialUnitLabels should be department/departments');
@@ -184,11 +184,13 @@ assert(config.presidentialSpread === undefined, 'Uruguay should not configure a 
 assert(config.presidentialFirstRound === undefined, 'Uruguay should keep the generic >50% first-round rule');
 assert(presidentialUnitCount(config) === 19, 'Uruguay presidential projection should resolve 19 units');
 assert(config.districts.length === 19, 'Uruguay map must have 19 departments, found ' + config.districts.length);
-assert(Array.isArray(config.groups) && config.groups.length === 1, 'Uruguay should carry one dormant metadata group');
-assert(config.groups[0].seats === 99 && config.groups[0].districtIds.length === 19,
-  'Uruguay dormant metadata group should cover all 19 departments with 99 seats');
-assert(new Set(config.groups[0].districtIds).size === 19,
-  'Uruguay metadata group must list each department once');
+assert(Array.isArray(config.groups) && config.groups.length === 19, 'Uruguay should carry 19 departmental Chamber groups');
+assert(config.groups.reduce((sum, group) => sum + group.seats, 0) === 99,
+  'Uruguay departmental Chamber groups should total 99 seats');
+assert(config.groups.every(group => Array.isArray(group.districtIds) && group.districtIds.length === 1
+  && group.allocation === 'd-hondt'), 'Uruguay Chamber groups should be single-department D’Hondt groups');
+assert(new Set(config.groups.flatMap(group => group.districtIds)).size === 19,
+  'Uruguay Chamber groups must cover each department once');
 assert(/geoBoundaries/.test(config.source?.source ?? '') && /ODbL|Open Data Commons/.test(config.source?.license ?? ''),
   'Uruguay source should credit geoBoundaries and ODbL');
 assert(/Corte Electoral/.test(config.source?.source ?? '') && /INE|Instituto Nacional/.test(config.source?.source ?? ''),
@@ -243,7 +245,7 @@ for (const district of config.districts) {
   }
 }
 assert(districtIds.size === 19, 'Uruguay must map all 19 departments');
-assert(config.groups[0].districtIds.every(id => districtIds.has(id)), 'metadata group references unknown department');
+assert(config.groups.every(group => group.districtIds.every(id => districtIds.has(id))), 'Chamber group references unknown department');
 assert(districtById.get('artigas').label[1] < districtById.get('montevideo').label[1],
   'map should be north-up: Artigas above Montevideo');
 assert(districtById.get('rocha').label[0] > districtById.get('colonia').label[0],

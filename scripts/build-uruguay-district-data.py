@@ -1,26 +1,55 @@
 #!/usr/bin/env python3
 """Build the URUGUAY 19-department map in src/data/districts.json.
 
-Uruguay's standalone Presidential election is a nationwide two-round vote
-(Constitution Article 151, checked 27 December 2026): the President and
-Vice-President are elected jointly and directly by the Cuerpo Electoral for a
-five-year term by an absolute majority of voters; if no candidacy obtains that
-majority on the last Sunday of October, a second election is held on the last
-Sunday of November between the two most-voted candidacies. Corte Electoral
-Circular N. 11906 (31 July 2024), Article 67, provides that blank and null
-ballots are counted when determining whether a candidacy has that majority.
-The game models a first-round win with more than 50% of valid candidate votes
-and otherwise a top-two runoff; it does not model blank/null ballots, the
-double simultaneous vote, party primaries or a joint Vice-President ticket.
+Uruguay's 19 departments serve both the standalone presidential campaign and
+the Chamber of Representatives district-PR mode.
 
-No district parliamentary mode is offered for Uruguay. The 19 departments are
-bundled only as the local projection, results-map and Declaration Night layer
-for the presidential campaign (`presidentialUnit: "district"`,
-`presidentialUnitLabels` department/departments). They are not an electoral
-college: the national popular vote decides the presidency. A single dormant
-99-seat metadata group covers all 19 districts because the shared district
-schema requires at least one group covering every district; it is not used by
-the presidential campaign and does not enable a district mode.
+Presidential election (preserved from the original map):
+  A nationwide two-round vote (Constitution Article 151, checked 29 December
+  2026): the President and Vice-President are elected jointly and directly by
+  the Cuerpo Electoral for a five-year term by an absolute majority of voters;
+  if no candidacy obtains that majority on the last Sunday of October, a
+  second election is held on the last Sunday of November between the two
+  most-voted candidacies. Corte Electoral Circular N. 11906 (31 July 2024),
+  Article 67, counts blank and null ballots when determining whether a
+  candidacy has that majority. The game models a first-round win with more
+  than 50% of valid candidate votes and otherwise a top-two runoff; blank/null
+  ballots, party primaries and a joint Vice-President ticket are not modelled.
+  The 19 departments are only a local projection, results-map and Declaration
+  Night layer for the presidential campaign (presidentialUnit: "district",
+  presidentialUnitLabels department/departments); they are not an electoral
+  college.
+
+Chamber of Representatives (district-pr mode):
+  99 members elected for five years; 50 seats form a strict majority
+  (Constitution Article 88). Apportionment for the 27 October 2024 election is
+  Corte Electoral Circular N. 11.910 (19 August 2024), confirmed in Acta
+  N. 10755 p. 2: Montevideo 38, Canelones 16, Maldonado 5, Colonia 4, Salto 4,
+  Rivera/Paysandu/San Jose/Tacuarembo 3 each, and two each for the remaining
+  ten departments (constitutional minimum of two). Deputies are elected by
+  proportional representation (D'Hondt highest averages) taking account of the
+  national vote for each lema, with no sub-lema accumulation (Constitution
+  Article 88, 1996 reform). Ley 7.912 arts. 5-10 use a three-stage count:
+  departmental whole quotients first, national D'Hondt allocation of all 99
+  seats among lemas, then complementary departmental placement by descending
+  cocientes, and finally D'Hondt among each lema's departmental lists. The
+  game approximates this at party level with one D'Hondt group per department
+  (99 seats, 19 department groups, no statutory threshold); sub-lemas,
+  multiple lists and candidate ranking are not modelled, and the direct
+  departmental allocation does not reproduce the real national-by-lema
+  totals. The official 27 October 2024 national D'Hondt result was Frente
+  Amplio 48, Partido Nacional 29, Partido Colorado 17, Identidad Soberana 2,
+  Cabildo Abierto 2 and Partido Independiente 1.
+
+Senate (mode copy only):
+  30 senators elected for five years in one nationwide constituency by
+  D'Hondt highest averages on the same party/lema vote; 16 seats form a
+  majority (Constitution arts. 94-96). The Vice-President presides with voice
+  and vote. Parties may present multiple Senate lists grouped in sub-lemas and
+  sub-lema accumulation is permitted for the Senate (Constitution art. 96).
+  The game's national-pr mode is the shared national vote-share campaign and
+  does not allocate the 30 Senate seats separately; its mode copy documents
+  the system.
 
 Geometry:
   geoBoundaries URY ADM1 (boundary ID URY-ADM1-27058087, boundary year 2017,
@@ -32,13 +61,15 @@ Geometry:
 
 Weights:
   Registered voters (habilitados) for the 27 October 2024 national election
-  from Corte Electoral data reproduced in INE, Anuario Estadístico Nacional
-  2024, Volumen N° 101, table 3.8.1, total 2,727,120.
+  from Corte Electoral data reproduced in INE, Anuario Estadistico Nacional
+  2024, Volumen N° 101, table 3.8.1, total 2,727,120. These are also the
+  apportionment electorate basis.
 
 Local blocs:
   Each department's five game bloc shares are derived from the official 27
-  October 2024 presidential first-round votes by lema (Corte Electoral via INE
-  Anuario 2024 table 3.8.2) using the documented party-family heuristic in
+  October 2024 electoral lema votes (INE table 3.8.2, identical to the
+  presidential first round under the double simultaneous vote) using the
+  documented party-family heuristic in
   scripts/data/uruguay-2024-presidential.json and this script. They are
   curated approximations, not official bloc data or polling.
 
@@ -60,6 +91,7 @@ warnings.filterwarnings('ignore')
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS_PATH = ROOT / 'src/data/districts.json'
 REFERENCE_PATH = ROOT / 'scripts/data/uruguay-2024-presidential.json'
+PARLIAMENTARY_REFERENCE_PATH = ROOT / 'scripts/data/uruguay-2024-parliamentary.json'
 COUNTRIES_PATH = ROOT / 'public/data/countries.json'
 CACHE = Path('/tmp/opencode/geo/uruguay')
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -79,7 +111,7 @@ BLOC_IDS = [
     'independent_social_liberals',
 ]
 
-# 2024 presidential first-round lemas -> game bloc heuristic.
+# 2024 lema votes -> game bloc heuristic (also verified by scripts/verify-uruguay-*.mjs).
 # FA + AP = left/progressive; PN + PCN = traditionalist centre-right/rural;
 # PC = liberal centre-right; CA + IS = right-wing populist/nationalist;
 # PI + PERI + PCA + AR = small centrist/social-liberal/green/reform lists.
@@ -94,6 +126,10 @@ BLOC_LEMAS = {
 EXPECTED_REGISTERED = 2_727_120
 EXPECTED_VALID_VOTES = 2_324_147
 EXPECTED_DEPARTMENTS = 19
+EXPECTED_CHAMBER_SEATS = 99
+EXPECTED_CHAMBER_MAJORITY = 50
+EXPECTED_SENATE_SEATS = 30
+EXPECTED_SENATE_MAJORITY = 16
 
 
 def fetch_cached() -> None:
@@ -126,6 +162,24 @@ def derive_blocs(votes: dict[str, int]) -> dict[str, float]:
     if any(value <= 0 for value in rounded.values()):
         raise RuntimeError(f'Non-positive normalized bloc share: {rounded}')
     return rounded
+
+
+def dhondt(votes: dict[str, int], seats: int) -> dict[str, int]:
+    """Deterministic D'Hondt allocation used to validate the 2024 reference."""
+    allocation = {key: 0 for key in votes}
+    order = list(votes)
+    for _ in range(seats):
+        best = None
+        best_quotient = -1.0
+        for key in order:
+            quotient = votes[key] / (allocation[key] + 1)
+            if quotient > best_quotient:
+                best = key
+                best_quotient = quotient
+        if best is None or votes[best] <= 0:
+            break
+        allocation[best] += 1
+    return allocation
 
 
 def fit_projector(geoms, box_width: float, box_height: float, padding: float):
@@ -162,6 +216,7 @@ def path_and_label(geom, min_area: float = 0.15) -> tuple[str, list[float]]:
 def build_entry() -> dict:
     fetch_cached()
     reference = json.loads(REFERENCE_PATH.read_text(encoding='utf-8'))
+    parliamentary = json.loads(PARLIAMENTARY_REFERENCE_PATH.read_text(encoding='utf-8'))
     countries = json.loads(COUNTRIES_PATH.read_text(encoding='utf-8'))
     known_blocs = [bloc['id'] for bloc in countries['URUGUAY']['blocs']]
     if known_blocs != BLOC_IDS:
@@ -184,6 +239,48 @@ def build_entry() -> dict:
             raise RuntimeError(f"{entry['id']}: unexpected lema set")
         if sum(entry['votes2024'].values()) <= 0:
             raise RuntimeError(f"{entry['id']}: no 2024 votes")
+
+    # Validate the 2024 parliamentary reference against the official totals.
+    meta = parliamentary['meta']
+    if meta['totalRegisteredVoters'] != EXPECTED_REGISTERED or meta['totalValidLemaVotes'] != EXPECTED_VALID_VOTES:
+        raise RuntimeError('Parliamentary reference meta totals mismatch')
+    chamber = parliamentary['chamber']
+    senate = parliamentary['senate']
+    if chamber['seats'] != EXPECTED_CHAMBER_SEATS or chamber['majority'] != EXPECTED_CHAMBER_MAJORITY:
+        raise RuntimeError('Chamber seat/majority reference mismatch')
+    if senate['seats'] != EXPECTED_SENATE_SEATS or senate['majority'] != EXPECTED_SENATE_MAJORITY:
+        raise RuntimeError('Senate seat/majority reference mismatch')
+    apportionment = chamber['apportionment']
+    if set(apportionment) != set(ids):
+        raise RuntimeError('Apportionment keys do not match department ids')
+    if sum(apportionment.values()) != EXPECTED_CHAMBER_SEATS or any(seats < 2 for seats in apportionment.values()):
+        raise RuntimeError('Apportionment must sum to 99 with at least 2 seats per department')
+
+    national_votes = {lema: sum(entry['votes2024'][lema] for entry in departments) for lema in reference['lemaLabels']}
+    for body, seats in ((chamber, EXPECTED_CHAMBER_SEATS), (senate, EXPECTED_SENATE_SEATS)):
+        official = body['nationalSeatsByLema']
+        if set(official) != set(lemas) or sum(official.values()) != seats:
+            raise RuntimeError(f'National seat reference mismatch for {seats} seats')
+        computed = dhondt(national_votes, seats)
+        if {lema: count for lema, count in computed.items() if count} != {
+            lema: count for lema, count in official.items() if count
+        }:
+            raise RuntimeError(f'2024 national D\'Hondt check failed for {seats} seats: {computed}')
+
+    candidate_department = chamber['candidateDepartmentSeatsByLema']
+    if set(candidate_department) != set(ids):
+        raise RuntimeError('Candidate-department seat table keys mismatch')
+    if sum(sum(row.values()) for row in candidate_department.values()) != EXPECTED_CHAMBER_SEATS:
+        raise RuntimeError('Candidate-department seat table must sum to 99')
+    candidate_totals = {lema: 0 for lema in lemas}
+    for entry in departments:
+        row = candidate_department[entry['id']]
+        if any(lema not in lemas or not isinstance(count, int) or count < 1 for lema, count in row.items()):
+            raise RuntimeError(f"Invalid candidate-department seats for {entry['id']}")
+        for lema, count in row.items():
+            candidate_totals[lema] += count
+    if candidate_totals != chamber['nationalSeatsByLema']:
+        raise RuntimeError('Candidate-department seat totals do not match national Chamber seats')
 
     raw = json.loads(CACHE_PATH.read_text(encoding='utf-8'))
     raw_geoms = {}
@@ -218,6 +315,7 @@ def build_entry() -> dict:
     }
 
     districts = []
+    groups = []
     for entry in departments:
         geom = layout[entry['iso']]
         path, label = path_and_label(geom)
@@ -230,10 +328,56 @@ def build_entry() -> dict:
             'path': path,
             'label': label,
         })
+        groups.append({
+            'id': entry['id'],
+            'name': entry['name'],
+            'districtIds': [entry['id']],
+            'seats': apportionment[entry['id']],
+            'allocation': 'd-hondt',
+        })
 
     return {
         'mapKind': 'admin',
-        'modes': ['national-pr'],
+        'modes': ['district-pr', 'national-pr'],
+        'modeInfo': {
+            'district-pr': {
+                'label': 'Chamber of Representatives',
+                'description': (
+                    'Uruguay’s 99-member Chamber of Representatives is elected for five years with at least two '
+                    'seats per department; 50 seats form a majority. The 2024 Corte Electoral apportionment gives '
+                    'Montevideo 38, Canelones 16, Maldonado 5, Colonia 4, Salto 4, Rivera, Paysandú, San José and '
+                    'Tacuarembó 3 each, and two to each of the other ten departments. Deputies are allocated by '
+                    'D’Hondt highest averages on the same party/lema vote as the presidential and Senate elections, '
+                    'with no sub-lema accumulation (Constitution art. 88, 1996 reform). Real law first fixes each '
+                    'lema’s 99-seat national total and then places seats in departments through the Ley 7.912 '
+                    'whole-quotient and complementary cociente procedure before dividing each lema’s seats among '
+                    'its lists. The game approximates this at party level with a D’Hondt allocation inside each of '
+                    'the 19 departments; sub-lemas, multiple lists and candidate rankings are not modelled. There '
+                    'is no statutory threshold (about 1% of valid votes is the effective threshold).'
+                ),
+                'summary': '99 seats · 19 departments · D’Hondt · 50 majority',
+            },
+            'national-pr': {
+                'label': 'Senate — national vote share',
+                'description': (
+                    'Uruguay’s 30-member Senate (plus the Vice-President, who presides with voice and vote) is '
+                    'elected for five years in one nationwide constituency by D’Hondt highest averages on the same '
+                    'party/lema vote; 16 seats form a majority. Parties may present multiple Senate lists grouped in '
+                    'sub-lemas, and Senate seats are distributed proportionally among sub-lemas and lists '
+                    '(Constitution arts. 94–96). This game mode is the shared national vote-share campaign (the '
+                    'party or coalition with more than 50% of the national vote forms a government); it does not '
+                    'separately allocate the 30 Senate seats, and Senate sub-lemas and lists are not modelled.'
+                ),
+                'summary': '30 Senate seats · national vote share decides the result',
+            },
+        },
+        'unitWords': {
+            'district': {
+                'one': 'department',
+                'many': 'departments',
+                'label': 'Departments',
+            },
+        },
         'presidentialUnit': 'district',
         'presidentialUnitLabels': {
             'one': 'department',
@@ -242,9 +386,10 @@ def build_entry() -> dict:
         'source': {
             'source': (
                 'Administrative departments from geoBoundaries URY ADM1 (OpenStreetMap / Wambacher, ODbL 1.0); '
-                '19-department presidential projection layer; 27 October 2024 registered voters and '
-                'presidential first-round returns from Corte Electoral data in INE Anuario Estadístico Nacional 2024 '
-                '(tables 3.8.1 and 3.8.2)'
+                '19-department presidential projection layer and Chamber of Representatives district-PR map; '
+                '27 October 2024 registered voters, lema votes and legislative returns from Corte Electoral '
+                'Circular N.° 11.910 (19 August 2024), Acta N.° 10755 (November 2024) and INE Anuario Estadístico '
+                'Nacional 2024 (tables 3.8.1–3.8.5); Constitution arts. 88, 94–96 and 151 and Ley 7.912'
             ),
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/URY/ADM1/',
             'license': 'GeoBoundaries URY ADM1: Open Data Commons Open Database License (ODbL) 1.0',
@@ -253,25 +398,32 @@ def build_entry() -> dict:
                 'Uruguay is a single nationwide presidential constituency (Constitution Article 151): the 19 departments '
                 'are only a local projection, results-map and Declaration Night layer and are not an electoral college. '
                 'Weights are the 27 October 2024 registered voters (habilitados) from Corte Electoral via INE Anuario '
-                'Estadístico Nacional 2024 table 3.8.1 (total 2,727,120). Local bloc profiles map the 2024 first-round '
-                'presidential votes by lema (INE table 3.8.2, total 2,324,147) to the five Uruguay game blocs with the '
-                'documented party-family heuristic in scripts/data/uruguay-2024-presidential.json; they are curated '
-                'approximations, not official bloc data, polling or a prediction. No district parliamentary mode is '
-                'offered; the single 99-seat group is dormant schema metadata covering all 19 departments and is not '
-                'used by the presidential campaign. The game models a >50% valid-vote first-round win and top-two '
-                'runoff; real law uses an absolute majority of voters (blank and null ballots counted), and the '
-                'double simultaneous vote, party primaries and joint President-Vice-President ticket are not modelled.'
+                'Estadístico Nacional 2024 table 3.8.1 (total 2,727,120). Local bloc profiles map the 2024 lema votes '
+                '(INE table 3.8.2, total 2,324,147) to the five Uruguay game blocs with the documented party-family '
+                'heuristic in scripts/data/uruguay-2024-presidential.json; they are curated approximations, not official '
+                'bloc data, polling or a prediction. Chamber (district-pr): 99 seats, 50-seat majority; 2024 apportionment '
+                'from Corte Electoral Circular N.° 11.910 and Acta N.° 10755 p. 2 gives Montevideo 38, Canelones 16, '
+                'Maldonado 5, Colonia 4, Salto 4, Rivera/Paysandú/San José/Tacuarembó 3 each and two for the other ten '
+                'departments (constitutional minimum of two). Real law elects deputies by D’Hondt proportional '
+                'representation on the national lema vote with no sub-lema accumulation (Constitution art. 88), using '
+                'departmental whole quotients, a national 99-seat D’Hondt lema allocation, complementary departmental '
+                'placement and list allocation under Ley 7.912 arts. 5–10; the official 2024 national result was FA 48, '
+                'PN 29, PC 17, IS 2, CA 2 and PI 1. This game approximates the Chamber at party level with a D’Hondt '
+                'allocation in each department, so it does not reproduce the national-by-lema totals; sub-lemas, '
+                'multiple lists and candidate rankings are not modelled, and there is no statutory threshold. The INE '
+                '3.8.5 candidate-department table differs from the seat apportionment for Canelones (18 v 16), Colonia '
+                '(3 v 4) and Salto (3 v 4) because Ley 7.912 art. 9(c) proclaimed Identidad Soberana and Cabildo Abierto '
+                'candidates from Canelones for seats allocated to Colonia and Salto. See '
+                'scripts/data/uruguay-2024-parliamentary.json. Senate: the 30 senators are elected nationwide by D’Hondt '
+                'on the same lema vote (16-seat majority, Constitution arts. 94–96, with sub-lemas permitted); the shared '
+                'national-pr game mode documents the Senate but does not allocate its seats separately. Presidential '
+                'nuance: the game models a >50% valid-vote first-round win and top-two runoff; real law uses an '
+                'absolute majority of voters (blank and null ballots counted), and the double simultaneous vote, party '
+                'primaries and joint President-Vice-President ticket are not modelled.'
             ),
         },
         'districts': districts,
-        'groups': [
-            {
-                'id': 'uruguay',
-                'name': 'Uruguay',
-                'districtIds': [entry['id'] for entry in departments],
-                'seats': 99,
-            },
-        ],
+        'groups': groups,
     }
 
 
@@ -285,13 +437,15 @@ def main() -> None:
     temp_path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     temp_path.replace(DISTRICTS_PATH)
     total_chars = sum(len(district['path']) for district in entry['districts'])
-    print(f'Updated URUGUAY: {len(entry["districts"])} departments, {total_chars} path chars')
-    assert len(entry['districts']) == 19 and len(entry['groups']) == 1
+    print(f'Updated URUGUAY: {len(entry["districts"])} departments, {len(entry["groups"])} seat groups, {total_chars} path chars')
+    assert len(entry['districts']) == 19 and len(entry['groups']) == 19
     assert sum(district['weight'] for district in entry['districts']) == EXPECTED_REGISTERED
-    assert len(entry['groups'][0]['districtIds']) == 19 and entry['groups'][0]['seats'] == 99
-    assert entry['modes'] == ['national-pr']
+    assert all(len(group['districtIds']) == 1 and group['allocation'] == 'd-hondt' for group in entry['groups'])
+    assert sum(group['seats'] for group in entry['groups']) == EXPECTED_CHAMBER_SEATS
+    assert entry['modes'] == ['district-pr', 'national-pr']
     assert entry['presidentialUnit'] == 'district'
     assert entry['presidentialUnitLabels'] == {'one': 'department', 'many': 'departments'}
+    assert entry['unitWords']['district'] == {'one': 'department', 'many': 'departments', 'label': 'Departments'}
     assert all(0 < value < 1 for district in entry['districts'] for value in district['blocs'].values())
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     by_id = {district['id']: district for district in entry['districts']}
