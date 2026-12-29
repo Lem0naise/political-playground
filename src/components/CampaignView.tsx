@@ -1,3 +1,4 @@
+import DeskPollingGraph from './desk/DeskPollingGraph';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import ConfirmDialog from './ConfirmDialog';
 import { useDeskPreference } from '@/hooks/useDeskPreference';
@@ -336,6 +337,7 @@ export default function CampaignView() {
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}
           />
+          <DeskPollingGraph location="news" onExpand={() => setGraphView('Party polling')} />
           {import.meta.env.DEV && <CampaignDebugMenu />}
         </div>
       </div>

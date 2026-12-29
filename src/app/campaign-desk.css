@@ -1470,3 +1470,30 @@
   .desk-recent summary { padding-inline-start: 0.2rem; }
   .desk-sidebar .desk-sidebar-change { font-size: 0.75rem; }
 }
+
+.desk-trend {
+  background: var(--site-surface);
+  border-top: 2px solid var(--site-ink);
+  padding: 0.75rem 0 0;
+}
+.desk-news > .desk-trend { padding: 1rem 1.25rem; }
+.desk-trend header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.desk-trend h3 { font: bold 1.25rem Georgia, serif; }
+.desk-trend-chart { position: relative; height: clamp(170px, 16vw, 240px); }
+.desk-trend-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+}
+.desk-trend-key li { display: flex; gap: 0.35rem; align-items: center; overflow-wrap: anywhere; }
+
+@media (max-width: 1023px) {
+  .desk-sidebar-links:has(+ .desk-trend) .desk-polling-shortcut { display: none; }
+}

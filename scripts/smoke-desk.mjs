@@ -39,7 +39,15 @@ try {
   await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.keyboard.press('c');
   await visible('.desk-brief');
+  const checkTrend = async container => {
+    await visible(container + ' .desk-trend canvas');
+    assert.equal(await page.locator('.desk-trend').count(), 1);
+    await page.getByRole('button', { name: 'Expand polling graph' }).click();
+    await visible('[role="dialog"] canvas');
+    await page.keyboard.press('Escape');
+  };
   await capture('desktop');
+  await checkTrend('.desk-news');
   await page.getByRole('tab', { name: 'Polls' }).click();
   const tracks = await page.locator('.desk-sidebar-poll-scale-track, .desk-sidebar-poll-bar')
     .evaluateAll(nodes => nodes.map(node => {
@@ -86,6 +94,8 @@ try {
   await visible('.desk-sidebar');
   await capture('mobile-party');
   await page.getByRole('tab', { name: 'Polls' }).click();
+  await checkTrend('.desk-sidebar');
+  await page.locator('.desk-trend').scrollIntoViewIfNeeded();
   await capture('mobile-polls');
   await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.setViewportSize({ width: 1440, height: 900 });

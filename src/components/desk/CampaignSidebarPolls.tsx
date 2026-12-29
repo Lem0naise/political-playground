@@ -1,3 +1,4 @@
+import DeskPollingGraph from './DeskPollingGraph';
 import { useGame } from '@/contexts/GameContext';
 import { getGovernmentParties } from '@/lib/roleEngine';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -172,7 +173,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
       <div className="desk-sidebar-links">
         <button
           type="button"
-          className="desk-sidebar-link"
+          className="desk-sidebar-link desk-polling-shortcut"
           disabled={!graphsEnabled}
           onClick={() => onOpenGraph('Party polling')}
         >
@@ -188,6 +189,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
         </button>
         {historyLink}
       </div>
+      <DeskPollingGraph location="polls" onExpand={() => onOpenGraph('Party polling')} />
     </div>
   );
 }
