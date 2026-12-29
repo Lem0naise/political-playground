@@ -51,22 +51,21 @@ export default function Methodology() {
           <h2 className="site-display text-lg">Voters &amp; polls</h2>
           <p className="site-muted mt-2">
             Voters are simulated across seven ideological axes and grouped into national blocs.
-            Weekly polls turn their preferences, turnout, approval and campaign events into party
-            vote shares. National vote shares exclude abstentions. Bloc support includes
-            everyone in the bloc, even those who abstain. Membership can change, so weekly
-            bloc movements do not add up to the national swing.
+            Weekly ballots combine proximity, directional appeal, dynamic issue salience, party
+            standing, durable trust, governing record, issue ownership, and baseline civic
+            participation modulated by mobilization and ideological distance. National vote shares
+            exclude abstentions; bloc figures include every member of the bloc.
           </p>
         </div>
         <div className="site-card p-4 text-sm leading-relaxed">
           <h2 className="site-display text-lg">Districts &amp; seats</h2>
           <p className="site-muted mt-2">
-            Where a country has a district map, local support is projected from each district&rsquo;s
-            voter-bloc mix and the live poll, then reconciled with the national vote. Local-seat
-            contests (FPTP, block and constituency first-vote tiers) apply tactical squeeze to
-            third place and below, sending squeezed voters to whichever of the top two is their
-            second choice, and give the previous district holder a small 2-point local
-            incumbency advantage; seats are allocated using the configured thresholds, quotas,
-            bonuses and multi-tier rules.
+            Where a country has a district map, individual voters are stratified into constituencies
+            by local bloc mix so regional ground-game focus, local stories, and mayoral wins shift
+            votes where those voters actually live, while tiny districts blend smoothly with an
+            empirical-Bayes prior and reconcile to the live poll. Local-seat contests apply tactical
+            squeeze toward the top two and a 2-point incumbent-holder edge before allocating seats
+            by each country&rsquo;s thresholds, quotas, bonuses, and multi-tier rules.
           </p>
         </div>
         <div className="site-card p-4 text-sm leading-relaxed">

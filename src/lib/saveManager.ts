@@ -13,6 +13,7 @@ import {
   assignLeaderTrait,
   CONTRAST_COOLDOWN_WEEKS,
   CONTRAST_DURATION_WEEKS,
+  eligibleCampaignRegions,
   isLeaderTrait,
 } from '@/lib/campaignStrategy';
 import { isGoverningPriority, NO_CONFIDENCE_COOLDOWN, OWNERSHIP_CLAMP } from '@/lib/governingStrategy';
@@ -1187,7 +1188,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
             ? Object.fromEntries(
                 Object.entries(rawOwnership).filter(([axis, val]) =>
                     (VALUES as readonly string[]).includes(axis)
-                    && typeof val === 'number' && Number.isFinite(val) && Math.abs(val) >= 1.5
+                    && typeof val === 'number' && Number.isFinite(val) && Math.abs(val) >= 0.25
                 ).map(([axis, val]) => [axis, Math.max(-OWNERSHIP_CLAMP, Math.min(OWNERSHIP_CLAMP, val as number))])
             )
             : undefined;
@@ -1469,9 +1470,23 @@ export function normalizeGameState(raw: unknown): GameState | null {
         regionalFocus: (() => {
             const rf = base.regionalFocus;
             if (!isRecord(rf) || typeof rf.region !== 'string' || !rf.region.trim()) return null;
+            const region = rf.region.trim();
+            const eligible = eligibleCampaignRegions({
+                country: countryKey,
+                campaignType,
+                electoralSystem,
+                candidates,
+                playerCandidate,
+            });
+            if (eligible.length > 0 && !eligible.includes(region)) return null;
+            if (campaignType === 'presidential') return null;
             const weeksActive = typeof rf.weeksActive === 'number' && Number.isSafeInteger(rf.weeksActive) && rf.weeksActive >= 0
                 ? rf.weeksActive : 0;
-            return { region: rf.region.trim(), weeksActive };
+            const committedRegion = typeof rf.committedRegion === 'string' && rf.committedRegion.trim()
+                ? rf.committedRegion.trim() : region;
+            const committedWeeks = typeof rf.committedWeeks === 'number' && Number.isSafeInteger(rf.committedWeeks) && rf.committedWeeks >= 0
+                ? rf.committedWeeks : weeksActive;
+            return { region, weeksActive, committedRegion, committedWeeks };
         })(),
         agendaCampaign: (() => {
             const ac = base.agendaCampaign;
@@ -1496,12 +1511,13 @@ export function normalizeGameState(raw: unknown): GameState | null {
             if (typeof cc.targetParty !== 'string' || !cc.targetParty.trim()) return null;
             if (!(VALUES as readonly string[]).includes(String(cc.axis))) return null;
             if (typeof cc.weeksRemaining !== 'number' || !Number.isSafeInteger(cc.weeksRemaining) || cc.weeksRemaining <= 0) return null;
-            if (!candidates.some(c => c.id === cc.targetId || c.party === cc.targetParty)) return null;
+            const target = candidates.find(c => c.id === cc.targetId && !c.is_player && !c.withdrawn);
+            if (!target) return null;
             const totalWeeks = typeof cc.totalWeeks === 'number' && Number.isSafeInteger(cc.totalWeeks) && cc.totalWeeks > 0
                 ? Math.min(12, cc.totalWeeks) : CONTRAST_DURATION_WEEKS;
             return {
-                targetId: cc.targetId,
-                targetParty: cc.targetParty.trim(),
+                targetId: target.id,
+                targetParty: target.party,
                 axis: cc.axis as typeof VALUES[number],
                 weeksRemaining: Math.min(totalWeeks, cc.weeksRemaining),
                 totalWeeks,

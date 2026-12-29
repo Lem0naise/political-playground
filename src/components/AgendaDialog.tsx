@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
-import { AGENDA_DURATION_WEEKS, agendaAxisOptions } from '@/lib/campaignStrategy';
+import { AGENDA_DURATION_WEEKS, agendaAxisOptions, effectiveRemainingPolls } from '@/lib/campaignStrategy';
 import type { GameState, PoliticalValueKey } from '@/types/game';
 import '../app/paper-ui.css';
 
@@ -15,10 +15,9 @@ export default function AgendaDialog({ state, onLaunch, onClose }: Props) {
   const options = agendaAxisOptions(state);
   const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
   const ownership = player?.issueOwnership;
-  const defaultAxis = options.find(o => (ownership?.[o.axis] ?? 0) >= 24)?.axis
-    ?? options.find(o => o.fit === 'favourable')?.axis
-    ?? options[0]?.axis
-    ?? 'soc_cap';
+  const effectiveWeeks = Math.max(1, Math.min(AGENDA_DURATION_WEEKS, effectiveRemainingPolls(state)));
+  const bestOption = [...options].sort((a, b) => b.score - a.score)[0];
+  const defaultAxis = bestOption?.axis ?? 'soc_cap';
   const [selectedAxis, setSelectedAxis] = useState<PoliticalValueKey>(defaultAxis);
   const dialog = useDialogBehavior(onClose);
 
@@ -39,7 +38,7 @@ export default function AgendaDialog({ state, onLaunch, onClose }: Props) {
       >
         <h2 id="agenda-dialog-title" className="paper-modal-title">Push issue agenda</h2>
         <p className="paper-modal-text mt-1">
-          Elevates voter focus on one issue for {AGENDA_DURATION_WEEKS} weeks.
+          Elevates voter focus on one issue for {effectiveWeeks} {effectiveWeeks === 1 ? 'week' : 'weeks'}.
         </p>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <fieldset className="space-y-2">
@@ -70,7 +69,7 @@ export default function AgendaDialog({ state, onLaunch, onClose }: Props) {
           <div className="paper-modal-actions">
             <button type="button" className="paper-btn-secondary" onClick={onClose}>Cancel</button>
             <button type="submit" className="paper-btn-primary">
-              Push for {AGENDA_DURATION_WEEKS} weeks
+              Push for {effectiveWeeks} {effectiveWeeks === 1 ? 'week' : 'weeks'}
             </button>
           </div>
         </form>

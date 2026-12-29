@@ -57,20 +57,25 @@ const {
   assignLeaderTrait,
   resolveLeaderTrait,
   availableCampaignRegions,
+  eligibleCampaignRegions,
   regionalFocusEffect,
   mergeRegionalFocusIntoEffects,
   createAgendaCampaign,
   agendaFocusForPoll,
   agendaAxisOptions,
   tickAgendaState,
+  assessContrastRisk,
   recommendedContrastAxis,
   createContrastCampaign,
+  reconcileContrastCampaign,
   advanceContrastCampaign,
   effectiveFundamentalsModifiers,
   priorityCoalitionDelta,
   chooseAiGoverningPriority,
   advanceIssueOwnership,
   recordIssueOwnershipAction,
+  scaleOwnership,
+  mergeOwnership,
   issueOwnershipUtility,
   assessNoConfidenceMotion,
   resolveNoConfidenceMotion,
@@ -78,6 +83,7 @@ const {
   assignVoterDistricts,
   conductPoll,
   createCandidate,
+  executePartyMerger,
   applyEventEffect,
   applyThermostaticMomentum,
   decayTrendMomentum,
@@ -343,6 +349,48 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.ok((rival.base_utility_modifier ?? 0) <= -150, `Expected strong contrast hit on unpopular rival, got ${rival.base_utility_modifier}`);
   assert.ok((rival.trust ?? 0) < 0);
   assert.equal(step.contrastCampaign.weeksRemaining, 2);
+
+  // Astra regression checks:
+  // 1) Presidential & unscoped national-PR cannot pick regions; scoped party cannot pick ineligible regions
+  const snp = createCandidate(99, 'SNP Leader', 'SNP', -20, -20, -20, -20, 0, 0, 0, '#FDF38E', 0, 0, ['Scotland']);
+  snp.is_player = true;
+  assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'presidential', electoralSystem: { mode: 'national-pr' }, candidates: [comm], playerCandidate: comm }), []);
+  assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'parliamentary', electoralSystem: { mode: 'national-pr' }, candidates: [comm], playerCandidate: comm }), []);
+  assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'parliamentary', electoralSystem: { mode: 'district-fptp' }, candidates: [snp], playerCandidate: snp }), [], 'Single-nation scoped party has <2 eligible regions');
+
+  // 2) Contrast warning & actual backlash agree at high-trust target (trust = 100)
+  const highTrustRival = createCandidate(12, 'Trusted', 'Trusted Party', 0, 0, 0, -60, 0, 0, 0, '#abcdef');
+  highTrustRival.trust = 100;
+  const attacker = createCandidate(13, 'Attacker', 'Attacker Party', 0, 0, 0, 40, 0, 0, 0, '#fedcba');
+  attacker.is_player = true;
+  assert.equal(assessContrastRisk(attacker, highTrustRival, 'soc_cap').highRisk, true);
+  advanceContrastCampaign(
+    { contrastCampaign: createContrastCampaign(highTrustRival, 'soc_cap'), contrastCooldown: 8, governmentApproval: 50, incumbentGovernment: [] },
+    [attacker, highTrustRival],
+    6,
+    () => 0.99,
+  );
+  assert.ok((attacker.trust ?? 0) <= -20, `High-trust target backlash must trigger even after target trust drops (attacker trust=${attacker.trust})`);
+
+  // 3) Contrast reconciliation follows merger successor and cancels dissolved or player-merged targets
+  const reconMerged = reconcileContrastCampaign(
+    createContrastCampaign(rival, 'soc_cap'),
+    [comm, highTrustRival],
+    new Map([[rival.id, highTrustRival.id]]),
+  );
+  assert.equal(reconMerged?.targetId, highTrustRival.id);
+  const reconDissolved = reconcileContrastCampaign(
+    createContrastCampaign(rival, 'soc_cap'),
+    [comm],
+    new Map([[rival.id, null]]),
+  );
+  assert.equal(reconDissolved, null);
+  const reconSelf = reconcileContrastCampaign(
+    createContrastCampaign(rival, 'soc_cap'),
+    [comm],
+    new Map([[rival.id, comm.id]]),
+  );
+  assert.equal(reconSelf, null);
 }
 
 // 5b. 8.5b Governing Priorities, Issue Ownership, and Parliamentary No-Confidence Motion
@@ -360,14 +408,21 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   const aiPrio = chooseAiGoverningPriority('balanced', marketPartner, { economy: 55, services: 52, security: 38 });
   assert.equal(aiPrio, 'security', 'AI PM should pivot to shore up sagging security');
 
-  // Issue ownership accumulates under strong economy & agenda push, amplifies with salience, and drops on U-turn
+  // Small weekly ownership increments accumulate cleanly for both senior & junior partners (no 1.5 dead zone!)
+  const sr = createCandidate(220, 'SR', 'Senior', 0, 0, 0, 10, 0, 0, 0);
+  const jr = createCandidate(221, 'JR', 'Junior', 0, 0, 0, 10, 0, 0, 0);
+  advanceIssueOwnership([sr, jr], ['Senior', 'Junior'], { economy: 55, services: 50, security: 50 }, null, undefined);
+  assert.ok((sr.issueOwnership?.soc_cap ?? 0) > 0.5, 'Senior partner must accumulate small weekly ownership');
+  assert.ok((jr.issueOwnership?.soc_cap ?? 0) > 0.3, 'Junior partner must accumulate small weekly ownership');
+
+  // Issue ownership accumulates with diminishing returns, amplifies with salience, and drops on U-turn
   const govP = createCandidate(22, 'PM', 'Gov', 0, 0, 0, 10, 0, 0, 0);
   govP.is_player = true;
   const mood = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 15, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
-  for (let w = 0; w < 8; w++) {
+  for (let w = 0; w < 10; w++) {
     advanceIssueOwnership([govP], ['Gov'], { economy: 66, services: 50, security: 50 }, createAgendaCampaign('soc_cap'), mood);
   }
-  assert.ok((govP.issueOwnership?.soc_cap ?? 0) >= 35, `Expected strong Economy ownership, got ${govP.issueOwnership?.soc_cap}`);
+  assert.ok((govP.issueOwnership?.soc_cap ?? 0) >= 30 && (govP.issueOwnership?.soc_cap ?? 0) < 90, `Expected strong bounded Economy ownership, got ${govP.issueOwnership?.soc_cap}`);
   const normalWeights = [1, 1, 1, 1, 1, 1, 1];
   const agendaWeights = [0.9, 0.9, 0.9, 1.6, 0.9, 0.9, 0.9];
   const uNormal = issueOwnershipUtility(govP, normalWeights);
@@ -376,11 +431,18 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   const ownChips = issueOwnershipSignals(govP, 2);
   assert.ok(ownChips.some(c => c.label === 'Trusted on Economy' && c.tone === 'positive'));
 
+  // Unified merger/split ownership inheritance
+  const merged = executePartyMerger([govP, marketPartner], govP, marketPartner, 30, 10, 'United Gov');
+  const mergedParty = merged.candidates.find(c => c.party === 'United Gov');
+  assert.ok((mergedParty?.issueOwnership?.soc_cap ?? 0) > 20, 'Merged party should inherit vote-weighted ownership');
+  assert.ok((scaleOwnership(govP.issueOwnership, 0.8)?.soc_cap ?? 0) > 20);
+  assert.ok((mergeOwnership(govP.issueOwnership, 30, { soc_cap: -20 }, 10)?.soc_cap ?? 0) > 10);
+
   const beforeUTurn = govP.issueOwnership.soc_cap;
   recordIssueOwnershipAction(govP, { soc_cap: -12 }, -90);
   assert.ok(govP.issueOwnership.soc_cap < beforeUTurn - 10, 'U-turn should erode issue ownership');
 
-  // Parliamentary no-confidence motion: blocked when healthy, enabled when vulnerable, collapses on pass / rallies on fail
+  // Parliamentary no-confidence motion: respects majority size, seatless guard, C&S sponsor removal, and late-term schedule
   const opp = createCandidate(23, 'Opp', 'Opposition', -20, 0, 0, -20, 0, 0, 0);
   opp.is_player = true;
   const pm = createCandidate(24, 'PM', 'Governing', 20, 0, 0, 20, 0, 0, 0);
@@ -389,10 +451,10 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     countryData: countries.UK,
     candidates: [opp, pm],
     playerCandidate: opp,
-    pollResults: [{ candidate: opp, votes: 40, percentage: 45 }, { candidate: pm, votes: 48, percentage: 55 }],
-    initialPollResults: { Opposition: 45, Governing: 55 },
-    previousPollResults: { Opposition: 45, Governing: 55 },
-    governmentMandate: { Opposition: 45, Governing: 55 },
+    pollResults: [{ candidate: opp, votes: 46, percentage: 46 }, { candidate: pm, votes: 54, percentage: 54 }],
+    initialPollResults: { Opposition: 46, Governing: 54 },
+    previousPollResults: { Opposition: 46, Governing: 54 },
+    governmentMandate: { Opposition: 46, Governing: 54 },
     incumbentGovernment: ['Governing'],
     governmentApproval: 52,
     currentPoll: 10,
@@ -404,9 +466,31 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   };
   assert.equal(assessNoConfidenceMotion(baseNcState).canTable, false);
 
-  const vulnState = { ...baseNcState, governmentApproval: 31 };
+  // Cohesive massive 75% majority is NOT vulnerable to 30% approval alone!
+  const hugeMaj = assessNoConfidenceMotion({
+    ...baseNcState,
+    governmentMandate: { Opposition: 25, Governing: 75 },
+    governmentApproval: 30,
+  });
+  assert.equal(hugeMaj.canTable, false, 'Massive cohesive 75% majority should not fall to approval alone');
+
+  // Seatless party cannot table a motion
+  const seatless = assessNoConfidenceMotion({
+    ...baseNcState,
+    governmentMandate: { Opposition: 0, Governing: 48 },
+    governmentApproval: 30,
+  });
+  assert.equal(seatless.canTable, false, 'Seatless party must not table no-confidence');
+
+  // Thin 54% majority at 28% approval IS vulnerable
+  const vulnState = { ...baseNcState, governmentApproval: 28 };
   const vulnAssess = assessNoConfidenceMotion(vulnState);
   assert.equal(vulnAssess.canTable, true);
+  assert.equal(vulnAssess.triggersEarlyElection, true);
+
+  // Late-term motion near election day accurately reports caretaker-only (triggersEarlyElection=false)
+  const lateAssess = assessNoConfidenceMotion({ ...vulnState, currentPoll: 50, totalPolls: 52 });
+  assert.equal(lateAssess.triggersEarlyElection, false);
 
   const passed = resolveNoConfidenceMotion(vulnState, () => 0.01);
   assert.ok(passed && passed.passed);
@@ -416,7 +500,7 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
 
   const failed = resolveNoConfidenceMotion(vulnState, () => 0.99);
   assert.ok(failed && !failed.passed);
-  assert.equal(failed.state.governmentApproval, 35);
+  assert.equal(failed.state.governmentApproval, 32);
   assert.equal(failed.state.noConfidenceCooldown, 12);
 }
 
@@ -457,7 +541,10 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   const norm = normalizeGameState(rawSave);
   assert.ok(norm);
   assert.equal(norm.candidates[0].leaderTrait, 'statesman');
-  assert.deepEqual(norm.regionalFocus, { region: 'North West', weeksActive: 3 });
+  assert.equal(norm.regionalFocus.region, 'North West');
+  assert.equal(norm.regionalFocus.weeksActive, 3);
+  assert.equal(norm.regionalFocus.committedRegion, 'North West');
+  assert.equal(norm.regionalFocus.committedWeeks, 3);
   assert.equal(norm.agendaCampaign.axis, 'soc_cap');
   assert.equal(norm.agendaCooldown, 4);
   assert.equal(norm.contrastCampaign.targetParty, 'Conservatives');
@@ -466,6 +553,13 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(norm.noConfidenceCooldown, 7);
   assert.deepEqual(norm.candidates[0].issueOwnership, { soc_cap: 42, pac_mil: -30 });
   assert.equal(norm.regionalEffects.Expired, undefined);
+
+  // Self-targeting contrast campaign in tampered save must be dropped
+  const tampered = normalizeGameState({
+    ...rawSave,
+    contrastCampaign: { targetId: 1, targetParty: 'Labour', axis: 'soc_cap', weeksRemaining: 2, totalWeeks: 3 },
+  });
+  assert.equal(tampered.contrastCampaign, null, 'Save normalization must reject self-targeted contrast');
 
   const legacy = normalizeGameState({
     country: 'UK',

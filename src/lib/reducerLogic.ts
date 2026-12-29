@@ -44,8 +44,10 @@ import {
 import {
   advanceContrastCampaign,
   agendaFocusForPoll,
+  eligibleCampaignRegions,
   mergeRegionalFocusIntoEffects,
-  REGIONAL_FOCUS_BANDWIDTH_COST,
+  reconcileContrastCampaign,
+  REGIONAL_FOCUS_OPPORTUNITY_COST,
   resolveLeaderTrait,
   tickAgendaState,
 } from '@/lib/campaignStrategy';
@@ -447,19 +449,19 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
-  // Determine governing priority (player chooses when in government; AI PM adapts when AI governs).
+  // Determine governing priority (ONLY the lead government party / PM sets it; AI PM adapts when AI leads).
   const previousFundamentals = normalizeFundamentals(state.fundamentals);
   const playerAtPoll = candidates.find(c => c.is_player);
   const pmAtPoll = governmentAtPoll.length > 0
     ? candidates.find(c => c.party === governmentAtPoll[0])
     : undefined;
-  const playerInGovAtPoll = !!(playerAtPoll && governmentAtPoll.includes(playerAtPoll.party));
+  const playerLeadsGovAtPoll = !!(playerAtPoll && governmentAtPoll[0] === playerAtPoll.party);
   const activePriority = !governmentAtPoll.length || state.governmentCollapse
     ? 'balanced'
-    : playerInGovAtPoll
+    : playerLeadsGovAtPoll
       ? (state.governingPriority ?? 'balanced')
       : chooseAiGoverningPriority(state.governingPriority, pmAtPoll, previousFundamentals);
-  const aiPriorityNews = !playerInGovAtPoll && pmAtPoll && activePriority !== (state.governingPriority ?? 'balanced') && activePriority !== 'balanced'
+  const aiPriorityNews = !playerLeadsGovAtPoll && pmAtPoll && activePriority !== (state.governingPriority ?? 'balanced') && activePriority !== 'balanced'
     ? newsItem(`${pmAtPoll.party} pivots government focus to ${GOVERNING_PRIORITIES[activePriority].label.toLowerCase()}`, {
         id: `ai-priority:${nextPollNum}:${activePriority}`,
         category: 'government',
@@ -482,15 +484,17 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     const govCandidates = candidates.filter(c => governmentAtPoll.includes(c.party));
     trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates);
   }
-  const activeRegionalFocus = state.regionalFocus && playerAtPoll
+  // Validate regionalFocus against actual polling eligibility (clear invalid focus before applying any cost).
+  const validFocusRegions = eligibleCampaignRegions({
+    country: state.country,
+    campaignType: state.campaignType,
+    electoralSystem: state.electoralSystem,
+    candidates,
+    playerCandidate: playerAtPoll ?? null,
+  });
+  const activeRegionalFocus = state.regionalFocus && playerAtPoll && validFocusRegions.includes(state.regionalFocus.region)
     ? state.regionalFocus
     : null;
-  if (activeRegionalFocus && playerAtPoll) {
-    playerAtPoll.base_utility_modifier = Math.max(
-      -STANDING_CLAMP,
-      Math.min(STANDING_CLAMP, (playerAtPoll.base_utility_modifier ?? 0) - REGIONAL_FOCUS_BANDWIDTH_COST),
-    );
-  }
   // Poll with current regionalEffects BEFORE decaying them so a k-week bonus runs all k polls!
   const pollRegionalEffects = mergeRegionalFocusIntoEffects(
     state.regionalEffects,
@@ -499,7 +503,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   );
   const decayedRegionalEffects = decayRegionalEffects(state.regionalEffects);
   const nextRegionalFocus = activeRegionalFocus
-    ? { ...activeRegionalFocus, weeksActive: activeRegionalFocus.weeksActive + 1 }
+    ? {
+        region: activeRegionalFocus.region,
+        weeksActive: activeRegionalFocus.weeksActive + 1,
+        committedRegion: activeRegionalFocus.region,
+        committedWeeks: activeRegionalFocus.weeksActive + 1,
+      }
     : null;
 
   // Apply active contrast campaign before the ballot so pressure shows up this week
@@ -540,6 +549,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       outreach: state.targetedBlocId,
       outreachWeeks: state.targetingWeeksActive,
       regionalEffects: pollRegionalEffects,
+      regionalFocusPenalty: activeRegionalFocus ? REGIONAL_FOCUS_OPPORTUNITY_COST : 0,
     },
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
@@ -1691,7 +1701,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     regionalFocus: nextRegionalFocus,
     agendaCampaign: agendaStep.agendaCampaign,
     agendaCooldown: agendaStep.agendaCooldown,
-    contrastCampaign: contrastStep.contrastCampaign,
+    contrastCampaign: reconcileContrastCampaign(contrastStep.contrastCampaign, local.state.candidates, voteTargets),
     contrastCooldown: contrastStep.contrastCooldown,
     currentPoll: nextPollNum,
     votingData: votingDataRef,

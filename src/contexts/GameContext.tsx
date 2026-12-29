@@ -69,16 +69,20 @@ import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarit
 import { createDefaultFundamentals } from '@/lib/fundamentals';
 import {
   AGENDA_COOLDOWN_WEEKS,
+  AGENDA_DURATION_WEEKS,
+  assessContrastRisk,
   assignLeaderTrait,
-  availableCampaignRegions,
   buildAgendaFeedback,
   buildContrastFeedback,
   buildRegionalFocusFeedback,
   canLaunchAgenda,
   canLaunchContrast,
   CONTRAST_COOLDOWN_WEEKS,
+  CONTRAST_DURATION_WEEKS,
   createAgendaCampaign,
   createContrastCampaign,
+  effectiveRemainingPolls,
+  eligibleCampaignRegions,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
 import {
@@ -1097,13 +1101,20 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const nextRegion = action.payload.region?.trim() || null;
       if (nextRegion === (state.regionalFocus?.region ?? null)) return state;
       if (nextRegion) {
-        const valid = availableCampaignRegions(state.country, state.electoralSystem?.mode);
+        const valid = eligibleCampaignRegions(state);
         if (!valid.includes(nextRegion)) return state;
       }
       const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
-      const trailItem = nextRegion && player
+      const committedRegion = state.regionalFocus?.committedRegion;
+      const committedWeeks = state.regionalFocus?.committedWeeks ?? 0;
+      // Preserve fatigue if switching back to the region committed at the previous poll (blocks same-week A->B->A reset).
+      const restoredWeeks = nextRegion && nextRegion === committedRegion ? committedWeeks : 0;
+      // Replace any un-published regional focus news from this same poll week so switching doesn't spam headlines.
+      const newsPrefix = `regional-focus:${state.currentPoll}:`;
+      const filteredPending = (state.pendingNews ?? []).filter(item => !item.id.startsWith(newsPrefix));
+      const trailItem = nextRegion && player && nextRegion !== committedRegion
         ? newsItem(`${player.name} focuses ${player.party} campaign in ${nextRegion}`, {
-            id: `regional-focus:${state.currentPoll}:${nextRegion}`,
+            id: `${newsPrefix}${nextRegion}`,
             category: 'event',
             priority: 'medium',
             dateline: nextRegion,
@@ -1112,9 +1123,17 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         : undefined;
       return {
         ...state,
-        regionalFocus: nextRegion ? { region: nextRegion, weeksActive: 0 } : null,
+        regionalFocus: nextRegion
+          ? {
+              region: nextRegion,
+              weeksActive: restoredWeeks,
+              ...(committedRegion ? { committedRegion, committedWeeks } : {}),
+            }
+          : committedRegion
+            ? null
+            : null,
         lastDecisionFeedback: buildRegionalFocusFeedback(state.currentPoll, nextRegion),
-        ...(trailItem ? { pendingNews: [...(state.pendingNews ?? []), trailItem] } : {}),
+        pendingNews: trailItem ? [...filteredPending, trailItem] : filteredPending,
       };
     }
 
@@ -1124,19 +1143,20 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (!VALUES.includes(axis)) return state;
       const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
       const label = STRATEGY_AXIS_LABELS[axis];
+      const effectiveWeeks = Math.min(AGENDA_DURATION_WEEKS, effectiveRemainingPolls(state));
       const item = player
         ? newsItem(`${player.party} pushes ${label.toLowerCase()} to the top of the campaign agenda`, {
             id: `agenda:${state.currentPoll}:${axis}`,
             category: 'policy',
             priority: 'high',
-            detail: `${player.name} aims to make ${label.toLowerCase()} the defining issue over the next 4 weeks.`,
+            detail: `${player.name} aims to make ${label.toLowerCase()} the defining issue over the next ${effectiveWeeks} ${effectiveWeeks === 1 ? 'week' : 'weeks'}.`,
           })
         : undefined;
       return {
         ...state,
         agendaCampaign: createAgendaCampaign(axis),
         agendaCooldown: AGENDA_COOLDOWN_WEEKS,
-        lastDecisionFeedback: buildAgendaFeedback(state.currentPoll, axis),
+        lastDecisionFeedback: buildAgendaFeedback(state.currentPoll, axis, effectiveWeeks),
         ...(item ? { pendingNews: [...(state.pendingNews ?? []), item] } : {}),
       };
     }
@@ -1148,9 +1168,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
       const target = state.candidates.find(c => c.id === targetId && !c.is_player && !c.withdrawn);
       if (!player || !target) return state;
-      const axisIdx = VALUES.indexOf(axis);
-      const axisGap = axisIdx >= 0 ? Math.abs((player.vals[axisIdx] ?? 0) - (target.vals[axisIdx] ?? 0)) : 25;
-      const highRisk = (target.trust ?? 0) >= 80 || (player.trust ?? 0) <= -80 || axisGap < 15;
+      const risk = assessContrastRisk(player, target, axis);
+      const effectiveWeeks = Math.min(CONTRAST_DURATION_WEEKS, effectiveRemainingPolls(state));
       const label = STRATEGY_AXIS_LABELS[axis];
       const item = newsItem(`${player.party} launches ${label.toLowerCase()} contrast campaign against ${target.party}`, {
         id: `contrast:${state.currentPoll}:${target.id}:${axis}`,
@@ -1162,14 +1181,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ...state,
         contrastCampaign: createContrastCampaign(target, axis),
         contrastCooldown: CONTRAST_COOLDOWN_WEEKS,
-        lastDecisionFeedback: buildContrastFeedback(state.currentPoll, target.party, axis, highRisk),
+        lastDecisionFeedback: buildContrastFeedback(state.currentPoll, target.party, axis, risk.highRisk, effectiveWeeks),
         pendingNews: [...(state.pendingNews ?? []), item],
       };
     }
 
     case 'SET_GOVERNING_PRIORITY': {
       if (state.phase !== 'campaign' || state.currentPoll <= 0 || state.campaignType === 'presidential' || state.governmentCollapse) return state;
-      if (getPlayerRole(state) !== 'government') return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      if (!player || getGovernmentParties(state)[0] !== player.party) return state;
       const priority = action.payload.priority;
       if (!isGoverningPriority(priority) || priority === (state.governingPriority ?? 'balanced')) return state;
       return {

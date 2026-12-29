@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import {
+  assessContrastRisk,
   CONTRAST_DURATION_WEEKS,
+  effectiveRemainingPolls,
   recommendedContrastAxis,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
@@ -44,17 +46,8 @@ export default function ContrastDialog({ state, onLaunch, onClose }: Props) {
     }
   };
 
-  const axisIdx = VALUES.indexOf(axis);
-  const gap = player && selectedRival && axisIdx >= 0
-    ? Math.abs((player.vals[axisIdx] ?? 0) - (selectedRival.vals[axisIdx] ?? 0))
-    : 25;
-  const riskLabel = selectedRival && (selectedRival.trust ?? 0) >= 80
-    ? 'High-trust rival · Backlash risk'
-    : gap < 15
-      ? 'Narrow policy gap · Backlash risk'
-      : (player?.trust ?? 0) <= -80
-        ? 'Low party trust · Backlash risk'
-        : null;
+  const risk = assessContrastRisk(player, selectedRival, axis);
+  const effectiveWeeks = Math.max(1, Math.min(CONTRAST_DURATION_WEEKS, effectiveRemainingPolls(state)));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,7 +66,7 @@ export default function ContrastDialog({ state, onLaunch, onClose }: Props) {
       >
         <h2 id="contrast-dialog-title" className="paper-modal-title">Contrast campaign</h2>
         <p className="paper-modal-text mt-1">
-          Targets one rival over {CONTRAST_DURATION_WEEKS} weeks.
+          Targets one rival over {effectiveWeeks} {effectiveWeeks === 1 ? 'week' : 'weeks'}.
         </p>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-semibold">
@@ -105,13 +98,13 @@ export default function ContrastDialog({ state, onLaunch, onClose }: Props) {
               ))}
             </select>
           </label>
-          {riskLabel && (
-            <p className="strategy-risk-note" role="status">{riskLabel}</p>
+          {risk.label && (
+            <p className="strategy-risk-note" role="status">{risk.label}</p>
           )}
           <div className="paper-modal-actions">
             <button type="button" className="paper-btn-secondary" onClick={onClose}>Cancel</button>
             <button type="submit" className="paper-btn-primary" disabled={!selectedRival}>
-              Launch for {CONTRAST_DURATION_WEEKS} weeks
+              Launch for {effectiveWeeks} {effectiveWeeks === 1 ? 'week' : 'weeks'}
             </button>
           </div>
         </form>

@@ -1,7 +1,16 @@
 import { coalitionMandate, mandateShare } from '@/lib/coalitionStability';
+import {
+  effectiveFundamentalsModifiers,
+  GOVERNING_PRIORITIES,
+  GOVERNING_PRIORITY_LIST,
+  isGoverningPriority,
+  priorityCoalitionDelta,
+  type GoverningPriorityConfig,
+} from '@/lib/governingPriority';
 import { enterCaretaker } from '@/lib/governmentConfidence';
 import { newsItem } from '@/lib/newsroom';
-import { applyApprovalDelta, getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
+import { applyApprovalDelta, getGovernmentParties, getLeadGovernmentParty, getPlayerRole } from '@/lib/roleEngine';
+import { scheduleCollapseElection } from '@/lib/snapElection';
 import {
   MAJORITY_THRESHOLD,
   STANDING_CLAMP,
@@ -10,7 +19,6 @@ import {
   type Candidate,
   type DecisionFeedback,
   type Fundamentals,
-  type FundamentalsModifiers,
   type GameState,
   type GoverningPriority,
   type NewsItem,
@@ -18,100 +26,19 @@ import {
   type PoliticalValues,
 } from '@/types/game';
 
+export {
+  effectiveFundamentalsModifiers,
+  GOVERNING_PRIORITIES,
+  GOVERNING_PRIORITY_LIST,
+  isGoverningPriority,
+  priorityCoalitionDelta,
+  type GoverningPriorityConfig,
+};
+
 export const NO_CONFIDENCE_COOLDOWN = 12;
 export const OWNERSHIP_CLAMP = 100;
 export const OWNERSHIP_DECAY = 0.992;
 export const OWNERSHIP_UTILITY_CLAMP = 240;
-
-export interface GoverningPriorityConfig {
-  id: GoverningPriority;
-  label: string;
-  /** Short 3–5 word tooltip trade-off summary. */
-  summary: string;
-  modifiers: FundamentalsModifiers;
-  /** Axis + direction that coalition partners judge this priority against. */
-  coalitionAxis?: { axis: PoliticalValueKey; sign: 1 | -1 };
-}
-
-export const GOVERNING_PRIORITY_LIST: readonly GoverningPriority[] = [
-  'balanced',
-  'growth',
-  'services',
-  'security',
-];
-
-export const GOVERNING_PRIORITIES: Record<GoverningPriority, GoverningPriorityConfig> = {
-  balanced: {
-    id: 'balanced',
-    label: 'Balanced',
-    summary: 'Steady posture, no trade-off',
-    modifiers: {},
-  },
-  growth: {
-    id: 'growth',
-    label: 'Economy',
-    summary: 'Economy ▲ · Services ▼',
-    modifiers: { economy: 0.55, services: -0.2 },
-    coalitionAxis: { axis: 'soc_cap', sign: 1 },
-  },
-  services: {
-    id: 'services',
-    label: 'Services',
-    summary: 'Services ▲ · Economy ▼',
-    modifiers: { services: 0.55, economy: -0.2 },
-    coalitionAxis: { axis: 'soc_cap', sign: -1 },
-  },
-  security: {
-    id: 'security',
-    label: 'Security',
-    summary: 'Security ▲ · Economy/Services ▼',
-    modifiers: { security: 0.55, economy: -0.1, services: -0.1 },
-    coalitionAxis: { axis: 'auth_ana', sign: -1 },
-  },
-};
-
-export function isGoverningPriority(value: unknown): value is GoverningPriority {
-  return typeof value === 'string' && (GOVERNING_PRIORITY_LIST as readonly string[]).includes(value);
-}
-
-/** Combine the active governing priority with any custom fundamentalsModifiers. */
-export function effectiveFundamentalsModifiers(
-  priority: GoverningPriority | undefined,
-  extra: FundamentalsModifiers | undefined,
-): FundamentalsModifiers | undefined {
-  const base = priority && isGoverningPriority(priority) ? GOVERNING_PRIORITIES[priority].modifiers : {};
-  const economy = (base.economy ?? 0) + (extra?.economy ?? 0);
-  const services = (base.services ?? 0) + (extra?.services ?? 0);
-  const security = (base.security ?? 0) + (extra?.security ?? 0);
-  if (Math.abs(economy) < 1e-6 && Math.abs(services) < 1e-6 && Math.abs(security) < 1e-6) {
-    return undefined;
-  }
-  return {
-    ...(Math.abs(economy) >= 1e-6 ? { economy } : {}),
-    ...(Math.abs(services) >= 1e-6 ? { services } : {}),
-    ...(Math.abs(security) >= 1e-6 ? { security } : {}),
-  };
-}
-
-/**
- * Weekly coalition tension nudge from the active governing priority.
- * Junior partners ideologically aligned with the priority relax (-0.30/wk);
- * partners strongly opposed chafe (+0.45/wk).
- */
-export function priorityCoalitionDelta(
-  priority: GoverningPriority | undefined,
-  partner: Pick<Candidate, 'vals'>,
-): number {
-  if (!priority || priority === 'balanced') return 0;
-  const cfg = GOVERNING_PRIORITIES[priority];
-  if (!cfg.coalitionAxis) return 0;
-  const idx = VALUES.indexOf(cfg.coalitionAxis.axis);
-  if (idx < 0) return 0;
-  const stance = (partner.vals[idx] ?? 0) * cfg.coalitionAxis.sign;
-  if (stance >= 20) return -0.3;
-  if (stance <= -20) return 0.45;
-  return 0;
-}
 
 /** Lightweight AI priority selection when an AI party leads the government. */
 export function chooseAiGoverningPriority(
@@ -146,21 +73,59 @@ export function chooseAiGoverningPriority(
 
 function clampOwnership(value: number): number {
   const clamped = Math.max(-OWNERSHIP_CLAMP, Math.min(OWNERSHIP_CLAMP, value));
-  return Math.abs(clamped) < 1.5 ? 0 : clamped;
+  return Math.abs(clamped) < 0.01 ? 0 : clamped;
 }
 
-function adjustOwnership(candidate: Candidate, axis: PoliticalValueKey, delta: number): void {
-  if (!Number.isFinite(delta) || Math.abs(delta) < 0.01) return;
-  const map = { ...(candidate.issueOwnership ?? {}) };
-  const next = clampOwnership((map[axis] ?? 0) + delta);
-  if (next === 0) delete map[axis];
-  else map[axis] = next;
-  candidate.issueOwnership = Object.keys(map).length ? map : undefined;
+/** Apply diminishing returns to same-direction ownership gains so parties don't permanently pin at ±100. */
+function applyDiminishingGain(current: number, delta: number): number {
+  if (delta === 0) return current;
+  const sameDirection = current !== 0 && Math.sign(current) === Math.sign(delta);
+  const scale = sameDirection ? Math.max(0.12, 1 - Math.abs(current) / 110) : 1;
+  return clampOwnership(current + delta * scale);
+}
+
+/** Scale an ownership map uniformly (used when a party splits or breaks away). */
+export function scaleOwnership(
+  map: Candidate['issueOwnership'],
+  factor: number,
+): Candidate['issueOwnership'] {
+  if (!map || !Number.isFinite(factor) || factor <= 0) return undefined;
+  const out: Partial<Record<PoliticalValueKey, number>> = {};
+  for (const axis of VALUES) {
+    const val = map[axis];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      const scaled = clampOwnership(val * factor);
+      if (Math.abs(scaled) >= 0.05) out[axis] = scaled;
+    }
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Vote-weighted merge of two parties' durable issue ownership maps. */
+export function mergeOwnership(
+  first: Candidate['issueOwnership'],
+  firstWeight: number,
+  second: Candidate['issueOwnership'],
+  secondWeight: number,
+): Candidate['issueOwnership'] {
+  if (!first && !second) return undefined;
+  const total = firstWeight + secondWeight;
+  const w1 = total > 0 ? firstWeight / total : 0.5;
+  const w2 = total > 0 ? secondWeight / total : 0.5;
+  const out: Partial<Record<PoliticalValueKey, number>> = {};
+  for (const axis of VALUES) {
+    const v1 = first?.[axis] ?? 0;
+    const v2 = second?.[axis] ?? 0;
+    const combined = clampOwnership(v1 * w1 + v2 * w2);
+    if (Math.abs(combined) >= 0.05) out[axis] = combined;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /**
  * Advance durable per-axis issue ownership across all parties each poll:
- * - Slow geometric decay (0.992/wk) so reputations endure across terms.
+ * - Accumulates all weekly deltas per axis before applying diminishing returns,
+ *   slow decay (0.992/wk), and a single clamp (zero dead-zone truncation!).
  * - Governing parties earn/lose ownership from real Fundamentals performance.
  * - Active Agenda Setter push builds ownership on the pushed axis (when aligned with mood).
  */
@@ -176,45 +141,52 @@ export function advanceIssueOwnership(
   const secGap = fundamentals ? fundamentals.security - 50 : 0;
 
   for (const candidate of candidates) {
-    // 1. Slow decay of existing issue ownership
-    if (candidate.issueOwnership) {
-      const nextMap: Partial<Record<PoliticalValueKey, number>> = {};
-      for (const axis of VALUES) {
-        const val = candidate.issueOwnership[axis];
-        if (typeof val === 'number' && Number.isFinite(val)) {
-          const decayed = clampOwnership(val * OWNERSHIP_DECAY);
-          if (decayed !== 0) nextMap[axis] = decayed;
-        }
-      }
-      candidate.issueOwnership = Object.keys(nextMap).length ? nextMap : undefined;
-    }
+    const deltas: Partial<Record<PoliticalValueKey, number>> = {};
+    const add = (axis: PoliticalValueKey, delta: number) => {
+      if (!Number.isFinite(delta) || Math.abs(delta) < 1e-6) return;
+      deltas[axis] = (deltas[axis] ?? 0) + delta;
+    };
 
-    // 2. Governing fundamentals performance -> durable issue ownership
+    // 1. Governing fundamentals performance -> durable issue ownership
     const govIdx = governmentParties.indexOf(candidate.party);
     if (govIdx >= 0 && fundamentals) {
       const share = govIdx === 0 ? 1 : 0.55;
-      if (Math.abs(econGap) >= 4) {
-        adjustOwnership(candidate, 'soc_cap', Math.max(-3.2, Math.min(2.6, econGap * 0.25)) * share);
+      if (Math.abs(econGap) >= 3) {
+        add('soc_cap', Math.max(-1.8, Math.min(1.5, econGap * 0.14)) * share);
       }
-      if (Math.abs(servGap) >= 4) {
-        adjustOwnership(candidate, 'env_eco', Math.max(-2.6, Math.min(2.2, servGap * 0.2)) * share);
-        adjustOwnership(candidate, 'soc_cap', Math.max(-1.2, Math.min(1.0, servGap * 0.1)) * share);
+      if (Math.abs(servGap) >= 3) {
+        // Public services map thematically to social-welfare / economic stewardship (not environment)
+        add('prog_cons', Math.max(-1.3, Math.min(1.1, servGap * 0.10)) * share);
+        add('soc_cap', Math.max(-0.8, Math.min(0.7, servGap * 0.07)) * share);
       }
-      if (Math.abs(secGap) >= 4) {
-        adjustOwnership(candidate, 'pac_mil', Math.max(-2.8, Math.min(2.4, secGap * 0.22)) * share);
-        adjustOwnership(candidate, 'auth_ana', Math.max(-2.4, Math.min(2.0, secGap * 0.18)) * share);
+      if (Math.abs(secGap) >= 3) {
+        add('pac_mil', Math.max(-1.6, Math.min(1.4, secGap * 0.13)) * share);
+        add('auth_ana', Math.max(-1.4, Math.min(1.2, secGap * 0.11)) * share);
       }
     }
 
-    // 3. Player's active Agenda push builds ownership on that axis if reasonably aligned with mood
+    // 2. Player's active Agenda push builds ownership on that axis if reasonably aligned with mood
     if (candidate.is_player && activeAgenda && activeAgenda.weeksRemaining > 0) {
       const axisIdx = VALUES.indexOf(activeAgenda.axis);
       const moodVal = mood ? (mood[activeAgenda.axis] ?? 0) : 0;
       const dist = axisIdx >= 0 ? Math.abs((candidate.vals[axisIdx] ?? 0) - moodVal) : 30;
       if (dist <= 45) {
-        adjustOwnership(candidate, activeAgenda.axis, dist <= 20 ? 5.5 : 3.0);
+        add(activeAgenda.axis, dist <= 20 ? 4.0 : 2.2);
       }
     }
+
+    // 3. Apply slow decay + accumulated deltas once per axis with diminishing returns
+    const nextMap: Partial<Record<PoliticalValueKey, number>> = {};
+    for (const axis of VALUES) {
+      const existing = candidate.issueOwnership?.[axis] ?? 0;
+      const decayed = existing * OWNERSHIP_DECAY;
+      const delta = deltas[axis] ?? 0;
+      const nextVal = delta !== 0 ? applyDiminishingGain(decayed, delta) : clampOwnership(decayed);
+      if (Math.abs(nextVal) >= 0.05) {
+        nextMap[axis] = nextVal;
+      }
+    }
+    candidate.issueOwnership = Object.keys(nextMap).length ? nextMap : undefined;
   }
 }
 
@@ -225,10 +197,21 @@ export function recordIssueOwnershipAction(
   uTurnPenalty: number,
 ): void {
   if (!effect) return;
+  const map = { ...(candidate.issueOwnership ?? {}) };
+  let changed = false;
   for (const axis of VALUES) {
     const val = effect[axis];
     if (typeof val !== 'number' || !Number.isFinite(val) || Math.abs(val) < 5) continue;
-    adjustOwnership(candidate, axis, uTurnPenalty < 0 ? -16 : 6);
+    const current = map[axis] ?? 0;
+    const next = uTurnPenalty < 0
+      ? clampOwnership(current - 16)
+      : applyDiminishingGain(current, 5.5);
+    if (Math.abs(next) < 0.05) delete map[axis];
+    else map[axis] = next;
+    changed = true;
+  }
+  if (changed) {
+    candidate.issueOwnership = Object.keys(map).length ? map : undefined;
   }
 }
 
@@ -257,6 +240,7 @@ export interface NoConfidenceAssessment {
   vulnerable: boolean;
   passChance: number;
   oddsLabel: 'Likely' | 'Close' | 'Long shot';
+  triggersEarlyElection: boolean;
   reason?: string;
 }
 
@@ -264,24 +248,62 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
   const presidential = state.campaignType === 'presidential';
   const role = getPlayerRole(state);
   const gov = getGovernmentParties(state);
-  const visible = !presidential && state.phase === 'campaign' && state.currentPoll > 0 && role === 'opposition' && gov.length > 0 && !state.governmentCollapse;
-  if (!visible) {
-    return { visible: false, canTable: false, vulnerable: false, passChance: 0, oddsLabel: 'Long shot' };
+  const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+  const visible = !presidential
+    && state.phase === 'campaign'
+    && state.currentPoll > 0
+    && role === 'opposition'
+    && gov.length > 0
+    && !state.governmentCollapse
+    && !!player;
+  if (!visible || !player) {
+    return {
+      visible: false,
+      canTable: false,
+      vulnerable: false,
+      passChance: 0,
+      oddsLabel: 'Long shot',
+      triggersEarlyElection: false,
+    };
   }
 
-  const approval = state.governmentApproval ?? 50;
-  const maxTension = Math.max(0, ...gov.slice(1).map(p => state.coalitionTension?.[p] ?? 0));
   const mandate = coalitionMandate(state);
-  const govSeatsShare = mandateShare(mandate, [...gov, ...(state.confidenceSupport ?? [])]);
-  const isMinority = govSeatsShare <= MAJORITY_THRESHOLD;
-  const vulnerable = approval < 38 || maxTension >= 10 || isMinority;
+  const playerMandate = mandateShare(mandate, [player.party]);
+  // If the sponsoring party was providing confidence-and-supply, it withdraws its own backing.
+  const remainingSupport = (state.confidenceSupport ?? []).filter(p => p !== player.party);
+  const effectiveGovShare = mandateShare(mandate, [...gov, ...remainingSupport]);
+  const isMinority = effectiveGovShare <= MAJORITY_THRESHOLD;
+  const majorityMargin = Math.max(0, effectiveGovShare - MAJORITY_THRESHOLD);
 
-  let passChance = 0.08;
-  if (isMinority) passChance += 0.52;
-  if (maxTension >= 14) passChance += 0.42;
-  else if (maxTension >= 10) passChance += 0.24;
-  if (approval < 38) passChance += (38 - approval) * 0.024;
-  passChance = Math.max(0.12, Math.min(0.88, passChance));
+  const approval = state.governmentApproval ?? 50;
+  // Estimate potential parliamentary defections from strained junior partners + low-approval backbenchers.
+  let strainedPartnerShare = 0;
+  let maxTension = 0;
+  for (const partner of gov.slice(1)) {
+    const t = state.coalitionTension?.[partner] ?? 0;
+    if (t > maxTension) maxTension = t;
+    if (t >= 10) {
+      const pShare = mandateShare(mandate, [partner]);
+      const defectWeight = t >= 14 ? 0.95 : 0.45 + ((t - 10) / 4) * 0.45;
+      strainedPartnerShare += pShare * defectWeight;
+    }
+  }
+  const pmShare = mandateShare(mandate, [gov[0]]);
+  // Backbench revolt scales only when approval is genuinely dire (< 36%) and is bounded to realistic rebellion size (~22% of caucus).
+  const revoltFraction = approval < 36 ? Math.min(0.22, (36 - approval) * 0.011) : 0;
+  const expectedDefections = strainedPartnerShare + pmShare * revoltFraction;
+  const arithmeticSurplus = expectedDefections - majorityMargin;
+  const vulnerable = isMinority || (maxTension >= 10 && strainedPartnerShare >= majorityMargin * 0.5) || (approval < 36 && expectedDefections >= majorityMargin * 0.65);
+
+  let passChance: number;
+  if (isMinority) {
+    const shortfall = Math.max(0, MAJORITY_THRESHOLD - effectiveGovShare);
+    passChance = 0.62 + Math.min(0.24, shortfall * 0.015) + Math.max(0, (44 - approval) * 0.008);
+  } else {
+    // Logistic response around arithmeticSurplus = 0 (defections needed to erase majority margin)
+    passChance = 1 / (1 + Math.exp(-arithmeticSurplus * 0.35));
+  }
+  passChance = Math.max(0.08, Math.min(0.88, passChance));
 
   const oddsLabel: NoConfidenceAssessment['oddsLabel'] = passChance >= 0.58
     ? 'Likely'
@@ -289,20 +311,42 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
       ? 'Close'
       : 'Long shot';
 
+  const pmParty = getLeadGovernmentParty(state) ?? gov[0];
+  const pmLeader = state.candidates.find(c => c.party === pmParty)?.name;
+  const triggersEarlyElection = !!scheduleCollapseElection(
+    state,
+    { week: state.currentPoll, reason: 'confidence-lost' },
+    pmParty,
+    pmLeader,
+  );
+
+  if (playerMandate <= 0) {
+    return { visible, canTable: false, vulnerable, passChance, oddsLabel, triggersEarlyElection, reason: 'Requires parliamentary representation to table a motion.' };
+  }
   if (state.pendingPlayerEvent) {
-    return { visible, canTable: false, vulnerable, passChance, oddsLabel, reason: 'Resolve this week’s decision first.' };
+    return { visible, canTable: false, vulnerable, passChance, oddsLabel, triggersEarlyElection, reason: 'Resolve this week’s decision first.' };
   }
   if (state.snapElection) {
-    return { visible, canTable: false, vulnerable, passChance, oddsLabel, reason: 'An early election is already scheduled.' };
+    return { visible, canTable: false, vulnerable, passChance, oddsLabel, triggersEarlyElection, reason: 'An early election is already scheduled.' };
   }
   if ((state.noConfidenceCooldown ?? 0) > 0) {
     const w = state.noConfidenceCooldown!;
-    return { visible, canTable: false, vulnerable, passChance, oddsLabel, reason: `Available in ${w} ${w === 1 ? 'week' : 'weeks'}.` };
+    return { visible, canTable: false, vulnerable, passChance, oddsLabel, triggersEarlyElection, reason: `Available in ${w} ${w === 1 ? 'week' : 'weeks'}.` };
   }
   if (!vulnerable) {
-    return { visible, canTable: false, vulnerable, passChance, oddsLabel, reason: 'Requires approval under 38%, coalition strain, or minority government.' };
+    return {
+      visible,
+      canTable: false,
+      vulnerable,
+      passChance,
+      oddsLabel,
+      triggersEarlyElection,
+      reason: majorityMargin >= 12
+        ? 'Government majority is too large without major coalition strain or collapse.'
+        : 'Requires minority government, coalition strain, or approval under 36%.',
+    };
   }
-  return { visible, canTable: true, vulnerable, passChance, oddsLabel };
+  return { visible, canTable: true, vulnerable, passChance, oddsLabel, triggersEarlyElection };
 }
 
 export function resolveNoConfidenceMotion(
@@ -335,11 +379,14 @@ export function resolveNoConfidenceMotion(
       { ...state, candidates, playerCandidate: updatedPlayer, noConfidenceCooldown: NO_CONFIDENCE_COOLDOWN },
       { week: state.currentPoll, reason: 'confidence-lost' },
     );
+    const hasEarlyElection = !!collapsed.snapElection;
     const news = newsItem(`GOVERNMENT FALLS: ${player.party} wins no-confidence vote against ${pmParty}`, {
       id: `no-confidence-pass:${state.currentPoll}`,
       category: 'government',
       priority: 'critical',
-      detail: `Parliament voted no confidence in ${pmParty}. A caretaker administration takes over ahead of an early election.`,
+      detail: hasEarlyElection
+        ? `Parliament voted no confidence in ${pmParty}. A caretaker administration takes over ahead of an early election.`
+        : `Parliament voted no confidence in ${pmParty}. A caretaker administration will serve until election day.`,
     });
     const feedback: DecisionFeedback = {
       week: state.currentPoll,
@@ -347,7 +394,7 @@ export function resolveNoConfidenceMotion(
       summary: 'No-confidence motion passed',
       signals: [
         { label: 'Government fell', tone: 'positive' },
-        { label: 'Snap election', tone: 'neutral' },
+        { label: hasEarlyElection ? 'Snap election' : 'Caretaker until election', tone: 'neutral' },
         { label: 'Standing ▲', tone: 'positive' },
       ],
     };
@@ -363,6 +410,7 @@ export function resolveNoConfidenceMotion(
   const easedTension = state.coalitionTension
     ? Object.fromEntries(Object.entries(state.coalitionTension).map(([k, v]) => [k, Math.max(0, v - 3)]))
     : undefined;
+  const remainingSupport = state.confidenceSupport?.filter(p => p !== player.party);
   const news = newsItem(`${pmParty} survives ${player.party} no-confidence vote`, {
     id: `no-confidence-fail:${state.currentPoll}`,
     category: 'government',
@@ -383,6 +431,7 @@ export function resolveNoConfidenceMotion(
       ...state,
       candidates,
       playerCandidate: updatedPlayer,
+      confidenceSupport: remainingSupport,
       governmentApproval: nextApproval,
       coalitionTension: easedTension,
       noConfidenceCooldown: NO_CONFIDENCE_COOLDOWN,

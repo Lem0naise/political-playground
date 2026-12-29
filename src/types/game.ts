@@ -113,6 +113,9 @@ export interface ContrastCampaign {
 export interface RegionalFocusState {
   region: string;
   weeksActive: number;
+  /** Last committed region/weeks from the previous poll (prevents same-week A->B->A fatigue reset). */
+  committedRegion?: string;
+  committedWeeks?: number;
 }
 
 export interface Candidate {

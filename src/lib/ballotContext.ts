@@ -30,6 +30,8 @@ export interface PollOptions {
   outreachWeeks?: number;
   /** Active regional effects keyed by region/nation name -> party name -> effect. */
   regionalEffects?: Record<string, Record<string, RegionalEffect>>;
+  /** Temporary ballot-only national opportunity cost while player focuses a region (no durable standing injury). */
+  regionalFocusPenalty?: number;
 }
 
 export function bounded(value: number | undefined, limit: number): number {
@@ -121,8 +123,11 @@ export function ballotContexts(
       const local = mock ? 0 : (Math.random() + Math.random() - 1) * 65;
       const credibility = bounded(candidate.trust, 450) + bounded(candidate.record, 500);
       const ownership = issueOwnershipUtility(candidate, normalizedWeights);
+      const focusCost = candidate.is_player && options.regionalFocusPenalty
+        ? bounded(options.regionalFocusPenalty, 120)
+        : 0;
       return {
-        utility: national[i] + local + (junior ? -65 : 0),
+        utility: national[i] + local + (junior ? -65 : 0) + focusCost,
         credibility,
         ownership,
         mobilization: outreach + bounded(candidate.momentum, 2) * 0.004,
@@ -159,6 +164,49 @@ function normalizePlaceKey(value: string): string {
  * substring matches (e.g. "Northern England" -> "North East" / "North West"),
  * and falls back cleanly when a map uses different region labels.
  */
+/**
+ * Canonical geographic key for a district, supporting all 49 bundled maps:
+ * 1) `district.region` (when the map has >=2 distinct regions/nations)
+ * 2) `district.nation`
+ * 3) Seat-group name (`config.groups`) when the map groups by provinces/cantons/states
+ * 4) `district.name` when the map is a flat 2–35 unit regional map (e.g. Netherlands, Ireland)
+ */
+export function districtGeographicKeys(config: CountryDistricts | undefined): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!config?.districts?.length) return map;
+  const regNation = new Set<string>();
+  for (const d of config.districts) {
+    const label = d.region?.trim() || d.nation?.trim();
+    if (label) regNation.add(label);
+  }
+  if (regNation.size >= 2) {
+    for (const d of config.districts) {
+      const label = d.region?.trim() || d.nation?.trim();
+      if (label) map.set(d.id, label);
+    }
+    return map;
+  }
+  const groups = config.groups ?? [];
+  if (groups.length >= 2) {
+    for (const g of groups) {
+      const label = g.name?.trim() || g.id;
+      if (!label) continue;
+      for (const id of g.districtIds) {
+        map.set(id, label);
+      }
+    }
+    if (new Set(map.values()).size >= 2) return map;
+    map.clear();
+  }
+  if (config.districts.length >= 2 && config.districts.length <= 35) {
+    for (const d of config.districts) {
+      const label = d.name?.trim();
+      if (label) map.set(d.id, label);
+    }
+  }
+  return map;
+}
+
 export function resolveDistrictRegionKey(
   rawRegion: string | undefined,
   config: CountryDistricts | undefined,
@@ -169,6 +217,9 @@ export function resolveDistrictRegionKey(
   for (const d of config.districts) {
     if (d.region) keys.add(d.region);
     if (d.nation) keys.add(d.nation);
+  }
+  for (const label of districtGeographicKeys(config).values()) {
+    keys.add(label);
   }
   if (keys.has(trimmed)) return trimmed;
   const norm = normalizePlaceKey(trimmed);
@@ -247,12 +298,16 @@ export function buildDistrictLocalTables(
     return arr;
   };
 
+  const geoKeys = districtGeographicKeys(config);
+
   for (let d = 0; d < dCount; d++) {
     const district = config.districts[d];
-    const regionKey = district.region || district.nation || '__all__';
+    const geoKey = geoKeys.get(district.id);
+    const regionKey = district.region || geoKey || district.nation || '__all__';
     const shock = getRegionShock(regionKey);
-    const regionByParty = district.region ? resolvedEffects.get(district.region) : undefined;
-    const nationByParty = district.nation && district.nation !== district.region
+    const regionByParty = (district.region ? resolvedEffects.get(district.region) : undefined)
+      ?? (geoKey && geoKey !== district.region ? resolvedEffects.get(geoKey) : undefined);
+    const nationByParty = district.nation && district.nation !== district.region && district.nation !== geoKey
       ? resolvedEffects.get(district.nation)
       : undefined;
     const base = d * cCount;

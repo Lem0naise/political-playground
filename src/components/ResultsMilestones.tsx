@@ -10,7 +10,10 @@ interface ResultsMilestonesProps {
 }
 
 export default function ResultsMilestones({ items, live = false, title, logItems }: ResultsMilestonesProps) {
-  const persistedLog = !live && logItems?.length ? logItems : [];
+  const shownTexts = new Set(items.map(item => `${item.label}:${item.text}`));
+  const persistedLog = !live && logItems?.length
+    ? logItems.filter(item => !shownTexts.has(`${item.label}:${item.text}`))
+    : [];
   if (!items.length && !persistedLog.length) return null;
   const heading = title ?? (live ? 'Confirmed milestones' : undefined);
   return (

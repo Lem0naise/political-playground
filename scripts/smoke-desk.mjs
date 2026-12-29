@@ -85,10 +85,10 @@ try {
   await visible('.desk-receipt');
   await page.getByRole('button', { name: 'Push agenda' }).click();
   await visible('[role="dialog"]');
-  await page.getByRole('button', { name: /Push for 4 weeks/i }).click();
+  await page.getByRole('button', { name: /Push for \d+ weeks?/i }).click();
   await page.getByRole('button', { name: 'Contrast rival' }).click();
   await visible('[role="dialog"]');
-  await page.getByRole('button', { name: /Launch for 3 weeks/i }).click();
+  await page.getByRole('button', { name: /Launch for \d+ weeks?/i }).click();
   const forceText = await page.locator('.desk-forces').innerText();
   assert.match(forceText, /Focus: Scotland/);
   assert.match(forceText, /Agenda:/);

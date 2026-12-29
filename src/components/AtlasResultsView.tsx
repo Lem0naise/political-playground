@@ -224,12 +224,15 @@ export default function AtlasResultsView() {
   }, [revealActive, revealProgress, model]);
 
   useEffect(() => {
-    if (!revealActive || !milestoneContext) {
-      if (!revealActive) {
-        milestoneTrackerRef.current = createAtlasMilestoneTracker();
-        milestoneRunRef.current.active = false;
-        setLiveMilestones(previous => (previous.length ? [] : previous));
-      }
+    if (!milestoneContext) {
+      milestoneTrackerRef.current = createAtlasMilestoneTracker();
+      milestoneRunRef.current.active = false;
+      setLiveMilestones(previous => (previous.length ? [] : previous));
+      return;
+    }
+    if (!revealActive) {
+      // Preserve the accumulated Declaration Night milestone log after counting settles!
+      milestoneRunRef.current.active = false;
       return;
     }
     if (!milestoneRunRef.current.active || milestoneRunRef.current.run !== reveal.run) {
@@ -244,7 +247,7 @@ export default function AtlasResultsView() {
     );
     milestoneTrackerRef.current = tracker;
     if (milestones.length) {
-      setLiveMilestones(previous => appendMilestones(previous, milestones, 4));
+      setLiveMilestones(previous => appendMilestones(previous, milestones, 32));
     }
   }, [revealActive, reveal.run, revealProgress, milestoneContext]);
 
@@ -556,7 +559,7 @@ export default function AtlasResultsView() {
             : undefined}
         />
         {revealActive
-          ? <ResultsMilestones items={liveMilestones} live />
+          ? <ResultsMilestones items={liveMilestones.slice(-4)} live />
           : <ResultsMilestones items={finalMilestones} title="Final records" logItems={liveMilestones} />}
       </header>
 

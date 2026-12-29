@@ -17,34 +17,34 @@ This document tracks what shipped during the v8.1 UI polish and Political Legacy
 - **Government archive & records:** cabinet compositions, parliamentary strength, formation/departure approval, approval sparklines, departure reasons, majority/minority/caretaker tags, save-local campaign records, and player career statistics.
 - **Declaration Night milestones:** spoiler-free live milestones and settled records across Atlas, Presidential, and Briefing results views.
 
-### Campaign Clarity (8.2 — `feature/clarity-8.2`)
+### Campaign Clarity (8.2 — `feature/overhaul-of-engine`)
 - **Active forces strip:** compact visual chips on the campaign desk surfacing active national trends, qualitative party tailwind/headwind, approval/turnout drag, ongoing ideology drift, and clickable close battleground seat counts (no raw internal utility numbers).
-- **Immediate decision & policy receipts:** dismissible 1-row receipt right after answering a decision or scheduling a policy showing factual standing, approval, drift, coalition, and opposition-pressure deltas; pre-decision direction hints removed from event choices.
-- **Inspectable Polls & Blocs:** expandable party rows in the Polls sidebar (8-week SVG sparkline, top moving voter blocs, active status chips), inline player bloc deltas, salience priority pills revealed only on analysed blocs, and a direct policy shortcut from the Analyst report.
-- **Party Hub health meters:** qualitative leadership security and coalition cohesion meters plus a clickable inline approval sparkline.
+- **Immediate decision & policy receipts:** dismissible 1-row receipt right after answering a decision, scheduling a policy, or launching a campaign strategy showing factual standing, trust/U-turn, approval, drift, coalition, and opposition-pressure deltas; pre-decision direction hints removed from event choices.
+- **Inspectable Polls & Blocs:** expandable party rows in the Polls sidebar (8-week SVG sparkline, top moving voter blocs, leader traits, active status & issue-ownership chips), inline player bloc deltas, salience priority pills revealed only on analysed blocs, and a direct policy shortcut from the Analyst report.
+- **Party Hub health meters:** qualitative leadership security and coalition cohesion meters, clickable inline approval sparkline, and three compact glanceable Fundamentals bars (`Economy · Services · Security`).
+
+### Engine Overhaul & Realism (8.3 — `feature/overhaul-of-engine`)
+- **Individual district voters & regional channels (8.3a):** stratified largest-remainder `(district, bloc)` voter assignment, candidate-specific Rao–Blackwellized per-district tallies with empirical-Bayes prior blending and per-`(scope × region)` exact reconciliation, local district personality, correlated regional shocks, and localized regional effects from mayoral wins, stories, and campaign focus.
+- **Realism mechanics & turnout calibration (8.3b):** persistent `Economy / Services / Security` fundamentals with extensible `FundamentalsModifiers`, 3-channel valence (`Momentum`, `Trust` with cross-term-safe U-turn penalties, `Record`), dynamic salience (`wₐ`), hybrid directional + proximity utility, bounded negative partisanship, correlated within-bloc draws, Wlezien thermostatic mood pull, chronic coalition incompatibility/low-approval stress, realistic `Country.participation` turnout baselines across regimes, and Turkey/Israel data fixes.
+
+### Strategy & Governing Depth (8.5 — `feature/overhaul-of-engine`)
+- **Campaign actions (8.5a):** Regional Focus ground game (ramping regional utility/turnout boost with national bandwidth trade-off), Agenda Setter (4-week salience push with qualitative fit & ownership indicators), Contrast / Attack campaigns (3-week rival offensive with backlash risk and rival counter-fire), and deterministic Leader Traits (`Campaigner`, `Technocrat`, `Populist`, `Statesman`, `Communicator`).
+- **Governing depth & opposition leverage (8.5b):** Governing Priority stance (`Balanced · Economy · Services · Security`) wired to fundamentals trade-offs and coalition partner friction, durable cross-term Issue Ownership amplified by Agenda salience, AI PM priority adaptation, parliamentary Motion of No Confidence for opposition players when the government is vulnerable, and a collapsible persistent Declaration Night milestone log.
 
 ---
 
 ## Remaining roadmap
 
-### 8.3 — Realism & electoral-system depth
-- **Selective integration of `simulation/electoral-realism`:** evaluate and port vetted simulation/calibration mechanics with automated regression guards (impossible turnout, seat totals, broken transfers, extreme polling volatility).
-- **High-ROI country depth upgrades:**
-  - `district-two-round` mode (primarily so France's Assemblée nationale uses genuine two-round constituency elections rather than single-round FPTP).
-  - Hungary constituency-vote compensation (replacing the current `mixed-member-pr` approximation).
-  - Colombia Hare-quota and Argentina threshold-denominator formula fixes.
-  - Australia House IRV and party-level sequential STV Senate model.
-- **Counterfactual electoral systems (optional):** allow running alternative modes on existing country maps (e.g. UK regional PR) as clearly labelled what-if modes.
+### Future electoral-system depth (optional)
+- `district-two-round` mode (primarily so France's Assemblée nationale uses genuine two-round constituency elections rather than single-round FPTP).
+- Hungary constituency-vote compensation (replacing the current `mixed-member-pr` approximation).
+- Colombia Hare-quota and Argentina threshold-denominator formula fixes.
+- Australia House IRV and party-level sequential STV Senate model.
+- Counterfactual electoral systems (e.g. UK regional PR) as clearly labelled what-if modes.
 
-### 8.5 — Strategy
-- Campaign targeting (regional/bloc focus).
-- Party reputation and issue ownership across terms.
-- Deeper governing consequences and coalition friction.
-
-### Polish & engineering follow-ups
-- **Persistent Declaration Night milestone log:** keep live Declaration Night milestones readable after counting settles (e.g. collapsible log in the results view/Seats tab and optionally archived on `ArchivedElection`) without needing to replay the reveal.
+### Engineering follow-ups
 - **Component decomposition:** break up large view components (`AtlasMapStage.tsx`, `PresidentialResultsView.tsx`, `AtlasTabsContent.tsx`, `AtlasDetailPanel.tsx`, `PollingGraphModal.tsx`).
-- **Testing & reproducibility:** deterministic RNG seeds for reproducible campaigns, desktop/mobile screenshot regression baselines, and multi-country multi-term QA sweeps.
+- **Testing & reproducibility:** deterministic RNG seeds for reproducible campaigns and desktop/mobile screenshot regression baselines.
 
 ### Explicitly out of scope for now
 - Wholesale visual redesign away from the newspaper/broadcast identity.

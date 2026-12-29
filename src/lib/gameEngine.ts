@@ -37,10 +37,10 @@ import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics 
 import { generateLeaderName } from '@/lib/leaderNames';
 import { districtAllowsParty, getCountryDistricts, sanitizeScopeForDistricts } from '@/lib/districts';
 import { calibrateDistrictBlocShares } from '@/lib/districtProjection';
-import { ballotContexts, buildDistrictLocalTables, participationRank, type BallotContext, type DistrictLocalTables, type PollOptions } from '@/lib/ballotContext';
+import { ballotContexts, buildDistrictLocalTables, districtGeographicKeys, participationRank, type BallotContext, type DistrictLocalTables, type PollOptions } from '@/lib/ballotContext';
 import { applyAxisHistoryAndUTurn } from '@/lib/fundamentals';
 import { assignLeaderTrait, resolveLeaderTrait } from '@/lib/campaignStrategy';
-import { recordIssueOwnershipAction } from '@/lib/governingStrategy';
+import { mergeOwnership, recordIssueOwnershipAction, scaleOwnership } from '@/lib/governingStrategy';
 import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally } from '@/types/districts';
 
 export type { PollOptions } from '@/lib/ballotContext';
@@ -1730,21 +1730,17 @@ function voteForCandidate(
   if (context.runoff) {
     minWeightedSq = Math.max(0, minWeightedSq - Math.min(22000, (worstLoss - minWeightedSq) * 0.65));
   }
-  const hardCutoff = TOO_FAR_DISTANCE * 1.25;
-  if (minWeightedSq > Math.pow(hardCutoff, 2)) {
-    probs.fill(0);
-    return abstention;
-  }
 
   // Baseline civic participation sets the turnout ceiling; mobilization lifts it
   // (so ground game and bloc outreach turn out even ideologically close voters),
-  // while ideological distance applies a bounded alienation drag rather than a cliff.
+  // while ideological distance applies a smooth, continuous alienation tail
+  // with no sudden cliff discontinuity.
+  const minDist = Math.sqrt(Math.max(0, minWeightedSq));
   const apathyStartDistance = TOO_FAR_DISTANCE * 0.55;
-  const apathyStartSq = Math.pow(apathyStartDistance, 2);
   let baseApathyChance = 0;
-  if (minWeightedSq > apathyStartSq) {
-    const apathyRangeSq = Math.pow(hardCutoff, 2) - apathyStartSq;
-    baseApathyChance = ((minWeightedSq - apathyStartSq) / apathyRangeSq) * 0.38;
+  if (minDist > apathyStartDistance) {
+    const excess = (minDist - apathyStartDistance) / 85;
+    baseApathyChance = 0.65 * ((excess * excess) / (1 + excess * excess));
   }
   const pRank = participationRank(voterIndex);
   let chosenAbstain = 0;
@@ -2021,10 +2017,11 @@ export function conductPoll(
   // Reconcile within (scopeGroup x region) cells so regional boosts never leak
   // into unaffected regions sharing the same ballot scope, and pre-seed every
   // cell with zeros so zero-turnout cells never keep phantom votes.
+  const geoKeys = districtById && districtConfig ? districtGeographicKeys(districtConfig) : undefined;
   const districtReconcileKeys = districtById && districtConfig
     ? new Map(districtConfig.districts.map(district => {
       const scopeKey = districtGroupKeys?.get(district.id) ?? 'all';
-      const regionKey = district.region || district.nation || '__all__';
+      const regionKey = district.region || geoKeys?.get(district.id) || district.nation || '__all__';
       return [district.id, `${scopeKey}\0${regionKey}`];
     }))
     : undefined;
@@ -2948,6 +2945,9 @@ export function executePartySplit(
       colour: generateDistinctColour(usedColours), is_player: false, vals: rebelVals,
       poll_percentage: currentPct * factionShare,
       swing: candidate.swing ? candidate.swing * 0.3 : 0,
+      leaderTrait: assignLeaderTrait(newLeader, breakawayName),
+      issueOwnership: scaleOwnership(candidate.issueOwnership, 0.35),
+      record: candidate.record ? candidate.record * 0.2 : undefined,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * factionShare * 0.3),
       nascent_penalty: playerSplit ? 3500 : 12000
     };
@@ -2998,22 +2998,29 @@ export function executePartySplit(
     ...(playerSplit ? cloneCandidate(candidate) : {}),
     ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
     id: newId1, name: originalLeader, party: mantle,
+    leaderTrait: candidate.leaderTrait ?? assignLeaderTrait(originalLeader, mantle),
     colour: firstColour, is_player: candidate.is_player, vals: mantleVals,
     poll_percentage: currentPct * splitShare,
     swing: candidate.swing || 0,
     approvalVoteEffect: candidate.approvalVoteEffect,
     approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+    trust: candidate.trust ? candidate.trust * 0.7 : undefined,
+    record: candidate.record ? candidate.record * 0.8 : undefined,
+    issueOwnership: scaleOwnership(candidate.issueOwnership, 0.8),
     base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
     nascent_penalty: playerSplit ? candidate.nascent_penalty : 1500
   };
   const splinter2: Candidate = {
     id: newId2, name: newLeader, party: rebel,
+    leaderTrait: assignLeaderTrait(newLeader, rebel),
     ...(candidate.scope?.length ? { scope: [...candidate.scope] } : {}),
     colour: secondColour, is_player: false, vals: rebelVals,
     poll_percentage: currentPct * (1 - splitShare),
     swing: candidate.swing || 0,
     approvalVoteEffect: candidate.approvalVoteEffect,
     approvalTurnoutEffect: candidate.approvalTurnoutEffect,
+    record: candidate.record ? candidate.record * 0.2 : undefined,
+    issueOwnership: scaleOwnership(candidate.issueOwnership, 0.35),
     base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
     nascent_penalty: 1500
   };
@@ -3122,6 +3129,7 @@ export function executePartyMerger(
     id: player ? survivingLeader.id : allocateCandidateId(candidates),
     name: survivingLeader.name,
     party: mergedName,
+    leaderTrait: survivingLeader.leaderTrait ?? assignLeaderTrait(survivingLeader.name, mergedName),
     ...(mergedScope ? { scope: mergedScope } : { scope: undefined }),
     colour: survivingLeader.colour,
     is_player: player,
@@ -3131,6 +3139,9 @@ export function executePartyMerger(
     swing: survivingLeader.swing || 0,
     approvalVoteEffect: weighted(survivingLeader.approvalVoteEffect, partner.approvalVoteEffect),
     approvalTurnoutEffect: weighted(survivingLeader.approvalTurnoutEffect, partner.approvalTurnoutEffect),
+    trust: weighted(survivingLeader.trust, partner.trust) || undefined,
+    record: weighted(survivingLeader.record, partner.record) || undefined,
+    issueOwnership: mergeOwnership(survivingLeader.issueOwnership, leaderShare, partner.issueOwnership, partnerShare),
     base_utility_modifier: player ? weighted(survivingLeader.base_utility_modifier, partner.base_utility_modifier)
       : ((survivingLeader.base_utility_modifier || 0) + (partner.base_utility_modifier || 0)) * 0.7,
     nascent_penalty: 0,

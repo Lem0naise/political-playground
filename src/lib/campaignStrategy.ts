@@ -1,7 +1,15 @@
-import { getCountryDistricts, getCountryDistrictsForMode } from '@/lib/districts';
+import {
+  districtAllowsParty,
+  getCountryDistricts,
+  getCountryDistrictsForMode,
+  hasApplicableScope,
+  isDistrictMode,
+  sanitizeScopeForDistricts,
+} from '@/lib/districts';
 import { TRUST_CLAMP } from '@/lib/fundamentals';
 import { newsItem } from '@/lib/newsroom';
 import { getGovernmentParties } from '@/lib/roleEngine';
+import { getElectionWeek } from '@/lib/snapElection';
 import {
   STANDING_CLAMP,
   VALUES,
@@ -17,7 +25,7 @@ import {
   type RegionalFocusState,
 } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
-import type { AgendaFocus } from '@/lib/ballotContext';
+import { districtGeographicKeys, type AgendaFocus } from '@/lib/ballotContext';
 
 export const AGENDA_DURATION_WEEKS = 4;
 export const AGENDA_COOLDOWN_WEEKS = 6;
@@ -26,12 +34,13 @@ export const AGENDA_BASE_STRENGTH = 0.5;
 export const CONTRAST_DURATION_WEEKS = 3;
 export const CONTRAST_COOLDOWN_WEEKS = 8;
 
-export const REGIONAL_FOCUS_BANDWIDTH_COST = 25;
+/** Temporary ballot-only national opportunity cost while focusing a region (no durable standing injury). */
+export const REGIONAL_FOCUS_OPPORTUNITY_COST = -35;
 
 export interface LeaderTraitProfile {
   id: LeaderTrait;
   label: string;
-  /** Compact 4–6 word tooltip summary (no prose essays). */
+  /** Accurate 4–6 word tooltip summary matching actual modifiers. */
   summary: string;
   regionalBoost: number;
   contrastBacklash: number;
@@ -66,7 +75,7 @@ export const LEADER_TRAITS: Record<LeaderTrait, LeaderTraitProfile> = {
   technocrat: {
     id: 'technocrat',
     label: 'Technocrat',
-    summary: 'Stronger governing record, steadier swings',
+    summary: 'Stronger governing record, milder event swings',
     regionalBoost: 1.0,
     contrastBacklash: 1.05,
     recordRate: 1.25,
@@ -78,7 +87,7 @@ export const LEADER_TRAITS: Record<LeaderTrait, LeaderTraitProfile> = {
   populist: {
     id: 'populist',
     label: 'Populist',
-    summary: 'Bigger campaign swings, sharper backlash',
+    summary: 'Bigger event swings, lower trust resilience',
     regionalBoost: 1.05,
     contrastBacklash: 0.85,
     recordRate: 0.9,
@@ -146,16 +155,42 @@ export function resolveLeaderTrait(candidate: Pick<Candidate, 'name' | 'party' |
   return LEADER_TRAITS[id];
 }
 
-/**
- * Unique sorted regions available for regional ground-game focus in this country.
- * Returns `[]` when the country has fewer than 2 distinct regions (e.g. single-district nations).
- */
+/** All distinct regions present on a country's map (used for static/reference lookups). */
 export function availableCampaignRegions(country: string, mode?: ElectionMode): string[] {
   const config = (mode ? getCountryDistrictsForMode(country, mode) : undefined) ?? getCountryDistricts(country);
   if (!config?.districts?.length) return [];
+  const regions = new Set<string>(districtGeographicKeys(config).values());
+  if (regions.size < 2) return [];
+  return [...regions].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Regions where the player can actually run a regional ground game in this live campaign.
+ * Matches the exact polling pipeline eligibility:
+ * - Parliamentary campaigns only (presidential races are a nationwide ballot).
+ * - Requires district polling (`isDistrictMode` or a scoped party on the ballot).
+ * - Filters out regions where a scoped player party cannot appear on the ballot.
+ */
+export function eligibleCampaignRegions(
+  state: Pick<GameState, 'country' | 'campaignType' | 'electoralSystem' | 'candidates' | 'playerCandidate'>,
+): string[] {
+  if (state.campaignType === 'presidential') return [];
+  const mode = state.electoralSystem?.mode;
+  const config = getCountryDistrictsForMode(state.country, mode);
+  if (!config?.districts?.length) return [];
+  const usesDistricts = isDistrictMode(mode)
+    || state.candidates.some(candidate => hasApplicableScope(candidate, state.country, state.campaignType));
+  if (!usesDistricts) return [];
+
+  const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+  const playerScope = player ? sanitizeScopeForDistricts(player.scope, config) : undefined;
+  const geoKeys = districtGeographicKeys(config);
   const regions = new Set<string>();
   for (const district of config.districts) {
-    const label = district.region?.trim() || district.nation?.trim();
+    if (playerScope?.length && !districtAllowsParty(district, { scope: playerScope }, config)) {
+      continue;
+    }
+    const label = geoKeys.get(district.id);
     if (label) regions.add(label);
   }
   if (regions.size < 2) return [];
@@ -207,11 +242,18 @@ export function mergeRegionalFocusIntoEffects(
   };
 }
 
+export function effectiveRemainingPolls(state: Pick<GameState, 'currentPoll' | 'totalPolls' | 'snapElection'>): number {
+  return Math.max(0, getElectionWeek(state) - state.currentPoll);
+}
+
 // ─── Agenda Setter ───────────────────────────────────────────────────────────
 
-export function canLaunchAgenda(state: Pick<GameState, 'phase' | 'currentPoll' | 'agendaCampaign' | 'agendaCooldown' | 'pendingPlayerEvent'>): boolean {
+export function canLaunchAgenda(
+  state: Pick<GameState, 'phase' | 'currentPoll' | 'totalPolls' | 'snapElection' | 'agendaCampaign' | 'agendaCooldown' | 'pendingPlayerEvent'>,
+): boolean {
   return state.phase === 'campaign'
     && state.currentPoll > 0
+    && effectiveRemainingPolls(state) >= 1
     && !state.pendingPlayerEvent
     && !state.agendaCampaign
     && !(state.agendaCooldown && state.agendaCooldown > 0);
@@ -259,45 +301,90 @@ export interface AxisAdvantage {
   label: string;
   fit: 'favourable' | 'contested' | 'uphill';
   tag: string;
+  /** Internal ranking score combining share-weighted competitive edge, ownership, and headroom. */
+  score: number;
 }
 
 /**
  * Qualitative alignment indicator per axis comparing the player's distance to
- * the national mood against the field average. Zero raw numbers.
+ * the national mood against the polling-share-weighted rival field (so fringe
+ * parties cannot skew recommendations). Zero raw numbers exposed in UI.
  */
 export function agendaAxisOptions(
-  state: Pick<GameState, 'countryData' | 'candidates' | 'playerCandidate'>,
+  state: Pick<GameState, 'countryData' | 'candidates' | 'playerCandidate' | 'pollResults'>,
 ): AxisAdvantage[] {
   const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
   const mood = state.countryData?.vals;
   const rivals = state.candidates.filter(c => !c.is_player && !c.withdrawn);
+  const shareById = new Map((state.pollResults ?? []).map(r => [r.candidate.id, r.percentage]));
+
   return VALUES.map((axis, idx) => {
     const label = STRATEGY_AXIS_LABELS[axis];
     if (!player || !mood || !rivals.length) {
-      return { axis, label, fit: 'contested' as const, tag: 'Contested' };
+      return { axis, label, fit: 'contested' as const, tag: 'Contested', score: 0 };
     }
     const target = mood[axis] ?? 0;
     const playerDist = Math.abs((player.vals[idx] ?? 0) - target);
-    const rivalAvg = rivals.reduce((sum, r) => sum + Math.abs((r.vals[idx] ?? 0) - target), 0) / rivals.length;
+    let weightedDist = 0;
+    let totalWeight = 0;
+    for (const r of rivals) {
+      const w = Math.max(1, shareById.get(r.id) ?? r.poll_percentage ?? 5);
+      weightedDist += Math.abs((r.vals[idx] ?? 0) - target) * w;
+      totalWeight += w;
+    }
+    const rivalAvg = totalWeight > 0 ? weightedDist / totalWeight : playerDist;
     const advantage = rivalAvg - playerDist;
-    if (advantage >= 10) return { axis, label, fit: 'favourable' as const, tag: 'Favourable' };
-    if (advantage <= -10) return { axis, label, fit: 'uphill' as const, tag: 'Uphill' };
-    return { axis, label, fit: 'contested' as const, tag: 'Contested' };
+    const own = player.issueOwnership?.[axis] ?? 0;
+    const headroom = Math.max(0, 1 - Math.abs(own) / 100);
+    const score = advantage + own * 0.35 + (advantage > 0 ? headroom * 8 : 0);
+
+    if (advantage >= 8) return { axis, label, fit: 'favourable' as const, tag: 'Favourable', score };
+    if (advantage <= -8) return { axis, label, fit: 'uphill' as const, tag: 'Uphill', score };
+    return { axis, label, fit: 'contested' as const, tag: 'Contested', score };
   });
 }
 
 // ─── Contrast / Attack Campaign ──────────────────────────────────────────────
 
 export function canLaunchContrast(
-  state: Pick<GameState, 'phase' | 'currentPoll' | 'contrastCampaign' | 'contrastCooldown' | 'pendingPlayerEvent' | 'candidates'>,
+  state: Pick<GameState, 'phase' | 'currentPoll' | 'totalPolls' | 'snapElection' | 'contrastCampaign' | 'contrastCooldown' | 'pendingPlayerEvent' | 'candidates'>,
 ): boolean {
   const hasRival = state.candidates.some(c => !c.is_player && !c.withdrawn);
   return state.phase === 'campaign'
     && state.currentPoll > 0
+    && effectiveRemainingPolls(state) >= 2
     && !state.pendingPlayerEvent
     && !state.contrastCampaign
     && !(state.contrastCooldown && state.contrastCooldown > 0)
     && hasRival;
+}
+
+export interface ContrastRiskAssessment {
+  highRisk: boolean;
+  label: string | null;
+  axisGap: number;
+}
+
+/** Shared pre-attack contrast risk assessment used by ContrastDialog, GameContext, and advanceContrastCampaign. */
+export function assessContrastRisk(
+  player: Pick<Candidate, 'vals' | 'trust'> | null | undefined,
+  target: Pick<Candidate, 'vals' | 'trust'> | null | undefined,
+  axis: PoliticalValueKey,
+): ContrastRiskAssessment {
+  const axisIdx = VALUES.indexOf(axis);
+  const axisGap = player && target && axisIdx >= 0
+    ? Math.abs((player.vals[axisIdx] ?? 0) - (target.vals[axisIdx] ?? 0))
+    : 25;
+  if (target && (target.trust ?? 0) >= 80) {
+    return { highRisk: true, label: 'High-trust rival · Backlash risk', axisGap };
+  }
+  if (axisGap < 15) {
+    return { highRisk: true, label: 'Narrow policy gap · Backlash risk', axisGap };
+  }
+  if (player && (player.trust ?? 0) <= -80) {
+    return { highRisk: true, label: 'Low party trust · Backlash risk', axisGap };
+  }
+  return { highRisk: false, label: null, axisGap };
 }
 
 /** Pick the sharpest wedge issue between the player and a rival (where player is closer to mood or far apart). */
@@ -331,6 +418,26 @@ export function createContrastCampaign(target: Pick<Candidate, 'id' | 'party'>, 
   };
 }
 
+/** Reconcile an active contrast campaign against post-poll lifecycle changes (splits/mergers/dissolutions). */
+export function reconcileContrastCampaign(
+  campaign: ContrastCampaign | null | undefined,
+  activeCandidates: readonly Candidate[],
+  voteTargets: ReadonlyMap<number, number | null>,
+): ContrastCampaign | null {
+  if (!campaign || campaign.weeksRemaining <= 0) return null;
+  const resolvedId = voteTargets.has(campaign.targetId)
+    ? (voteTargets.get(campaign.targetId) ?? null)
+    : campaign.targetId;
+  if (resolvedId === null) return null;
+  const target = activeCandidates.find(c => c.id === resolvedId && !c.is_player && !c.withdrawn);
+  if (!target) return null;
+  return {
+    ...campaign,
+    targetId: target.id,
+    targetParty: target.party,
+  };
+}
+
 export interface ContrastStepResult {
   contrastCampaign: ContrastCampaign | null;
   contrastCooldown: number;
@@ -339,8 +446,9 @@ export interface ContrastStepResult {
 
 /**
  * Resolve one weekly beat of an active contrast campaign against a rival party.
- * Deals standing/trust pressure to the target, with realistic backlash risk if
- * attacking a high-trust rival or an ideological twin, plus a chance of rival counter-fire.
+ * Evaluates backlash risk against the PRE-ATTACK snapshot so advertised risks
+ * match resolution exactly, applies diminishing returns against already-battered
+ * rivals, and allows counter-fire on both beats 1 and 2.
  */
 export function advanceContrastCampaign(
   state: Pick<GameState, 'contrastCampaign' | 'contrastCooldown' | 'governmentApproval' | 'incumbentGovernment'>,
@@ -354,38 +462,38 @@ export function advanceContrastCampaign(
     return { contrastCampaign: null, contrastCooldown: nextCooldown, news: [] };
   }
   const player = candidates.find(c => c.is_player);
-  const target = candidates.find(c => c.id === campaign.targetId)
-    ?? candidates.find(c => c.party === campaign.targetParty && !c.is_player);
+  const target = candidates.find(c => c.id === campaign.targetId && !c.is_player && !c.withdrawn);
   if (!player || !target) {
     return { contrastCampaign: null, contrastCooldown: nextCooldown, news: [] };
   }
 
+  // Evaluate risk BEFORE damaging target so warning & actual backlash match!
+  const risk = assessContrastRisk(player, target, campaign.axis);
   const trait = resolveLeaderTrait(player);
-  const axisIdx = VALUES.indexOf(campaign.axis);
-  const axisGap = axisIdx >= 0 ? Math.abs((player.vals[axisIdx] ?? 0) - (target.vals[axisIdx] ?? 0)) : 25;
   const gov = getGovernmentParties({ incumbentGovernment: state.incumbentGovernment, candidates });
   const targetInGov = gov.includes(target.party);
   const lowGovApproval = targetInGov && (state.governmentApproval ?? 50) < 44;
 
-  // Target weakness: stronger hit if target has weak trust/record, is unpopular in office, or has a clear policy gap
-  const vulnerability = ((target.trust ?? 0) < -60 ? 45 : 0)
+  // Target weakness with diminishing returns if rival trust is already deeply battered
+  const preTargetTrust = target.trust ?? 0;
+  const saturation = preTargetTrust < -150 ? Math.max(0.4, 1 - (Math.abs(preTargetTrust) - 150) / 350) : 1;
+  const vulnerability = (preTargetTrust < -60 ? 40 : 0)
     + ((target.record ?? 0) < -80 ? 35 : 0)
     + (lowGovApproval ? 40 : 0)
-    + Math.min(45, axisGap * 0.45);
-  const hit = Math.round(115 + vulnerability);
+    + Math.min(45, risk.axisGap * 0.45);
+  const hit = Math.round((110 + vulnerability) * saturation);
+  const trustHit = Math.round(24 * saturation);
   target.base_utility_modifier = Math.max(
     -STANDING_CLAMP,
     Math.min(STANDING_CLAMP, (target.base_utility_modifier ?? 0) - hit),
   );
-  target.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, (target.trust ?? 0) - 28));
+  target.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, preTargetTrust - trustHit));
 
   const news: NewsItem[] = [];
   const axisLabel = STRATEGY_AXIS_LABELS[campaign.axis].toLowerCase();
 
-  // Backlash risk: attacking a high-trust rival, attacking with low trust, or attacking an ideological twin
-  const highRisk = (target.trust ?? 0) >= 80 || (player.trust ?? 0) <= -80 || axisGap < 15;
-  if (highRisk) {
-    const trustCost = Math.round(28 * trait.contrastBacklash);
+  if (risk.highRisk) {
+    const trustCost = Math.round(26 * trait.contrastBacklash);
     player.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, (player.trust ?? 0) - trustCost));
     player.base_utility_modifier = Math.max(
       -STANDING_CLAMP,
@@ -404,8 +512,13 @@ export function advanceContrastCampaign(
     player.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, (player.trust ?? 0) - baseWear));
   }
 
-  // Mid-campaign rival counter-punch (25% chance on week 2)
-  if (campaign.weeksRemaining === campaign.totalWeeks - 1 && rand() < 0.25) {
+  // Rival counter-fire chance on beat 1 (12%) or beat 2 (20%)
+  const counterProb = campaign.weeksRemaining === campaign.totalWeeks
+    ? 0.12
+    : campaign.weeksRemaining === campaign.totalWeeks - 1
+      ? 0.20
+      : 0;
+  if (counterProb > 0 && rand() < counterProb) {
     player.base_utility_modifier = Math.max(
       -STANDING_CLAMP,
       Math.min(STANDING_CLAMP, (player.base_utility_modifier ?? 0) - 65),
@@ -446,12 +559,12 @@ export function buildRegionalFocusFeedback(week: number, region: string | null):
     summary: `Ground game · ${region}`,
     signals: [
       { label: `${region} ▲`, tone: 'positive' },
-      { label: 'Builds weekly', tone: 'neutral' },
+      { label: 'National −', tone: 'neutral' },
     ],
   };
 }
 
-export function buildAgendaFeedback(week: number, axis: PoliticalValueKey): DecisionFeedback {
+export function buildAgendaFeedback(week: number, axis: PoliticalValueKey, effectiveWeeks: number): DecisionFeedback {
   const label = STRATEGY_AXIS_LABELS[axis];
   return {
     week,
@@ -459,7 +572,7 @@ export function buildAgendaFeedback(week: number, axis: PoliticalValueKey): Deci
     summary: `Agenda push · ${label}`,
     signals: [
       { label: `${label} salience ▲`, tone: 'positive' },
-      { label: `${AGENDA_DURATION_WEEKS}w`, tone: 'neutral' },
+      { label: `${effectiveWeeks}w`, tone: 'neutral' },
     ],
   };
 }
@@ -469,6 +582,7 @@ export function buildContrastFeedback(
   targetParty: string,
   axis: PoliticalValueKey,
   highRisk: boolean,
+  effectiveWeeks: number,
 ): DecisionFeedback {
   const label = STRATEGY_AXIS_LABELS[axis];
   return {
@@ -478,7 +592,7 @@ export function buildContrastFeedback(
     signals: [
       { label: `${targetParty} ▼`, tone: 'positive' },
       ...(highRisk ? [{ label: 'Backlash risk', tone: 'negative' as const }] : []),
-      { label: `${CONTRAST_DURATION_WEEKS}w`, tone: 'neutral' },
+      { label: `${effectiveWeeks}w`, tone: 'neutral' },
     ],
   };
 }

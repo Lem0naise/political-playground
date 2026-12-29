@@ -410,7 +410,11 @@ export default function CampaignView() {
             description={confirmation === 'snap'
               ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
               : confirmation === 'no-confidence'
-                ? `Parliamentary outlook: ${noConf?.oddsLabel ?? 'Close'}. Passing brings down the government and triggers an early election; defeat rallies the government.`
+                ? `Parliamentary outlook: ${noConf?.oddsLabel ?? 'Close'}. ${
+                    noConf?.triggersEarlyElection
+                      ? 'Passing brings down the government and triggers an early election; defeat rallies the government.'
+                      : 'Passing replaces the cabinet with a caretaker administration until election day; defeat rallies the government.'
+                  }`
                 : 'Your presidential campaign will end. The election will go ahead without you.'}
             action={confirmation === 'snap'
               ? 'Call election'

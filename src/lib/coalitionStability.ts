@@ -1,5 +1,5 @@
 import { coalitionPolicyGap, fillCabinet } from '@/lib/coalitionEngine';
-import { priorityCoalitionDelta } from '@/lib/governingStrategy';
+import { priorityCoalitionDelta } from '@/lib/governingPriority';
 import { enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { newsItem } from '@/lib/newsroom';
 import { applyGovernmentShock, getGovernmentParties } from '@/lib/roleEngine';

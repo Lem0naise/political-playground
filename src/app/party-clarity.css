@@ -214,6 +214,18 @@
   outline-offset: 1px;
 }
 
+.party-priority-readonly {
+  margin: 0;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--desk-rule, var(--site-border));
+  font-size: 0.65rem;
+  color: var(--desk-muted, var(--site-muted));
+}
+
+.party-priority-readonly strong {
+  color: var(--desk-ink, var(--site-ink));
+}
+
 .party-fund-item {
   display: flex;
   flex-direction: column;

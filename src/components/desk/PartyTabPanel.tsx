@@ -13,9 +13,9 @@ import {
   valenceSignals,
 } from '@/lib/campaignClarity';
 import {
-  availableCampaignRegions,
   canLaunchAgenda,
   canLaunchContrast,
+  eligibleCampaignRegions,
   resolveLeaderTrait,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
@@ -145,9 +145,11 @@ export default function PartyTabPanel({
   const showActions = state.currentPoll > 0;
   const trait = resolveLeaderTrait(player);
   const campaignRegions = showActions
-    ? availableCampaignRegions(state.country, state.electoralSystem?.mode)
+    ? eligibleCampaignRegions(state)
     : [];
-  const activeRegion = state.regionalFocus?.region ?? '';
+  const activeRegion = state.regionalFocus?.region && campaignRegions.includes(state.regionalFocus.region)
+    ? state.regionalFocus.region
+    : '';
   const agendaOpen = canLaunchAgenda(state);
   const contrastOpen = canLaunchContrast(state);
   const agendaTitle = state.agendaCampaign
@@ -175,7 +177,8 @@ export default function PartyTabPanel({
   const fundamentals = state.currentPoll > 0
     ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals)
     : [];
-  const canSetPriority = !presidential && role === 'government' && !state.governmentCollapse && state.currentPoll > 0;
+  const canSetPriority = isHead && state.currentPoll > 0;
+  const isJuniorPartner = !presidential && role === 'government' && !isHead && !state.governmentCollapse && state.currentPoll > 0;
   const activePriority = state.governingPriority ?? 'balanced';
   const noConfidence = assessNoConfidenceMotion(state);
   const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || valence.length > 0 || ownershipChips.length > 0 || ideologyShifts.length > 0;
@@ -336,6 +339,11 @@ export default function PartyTabPanel({
               })}
             </div>
           )}
+          {isJuniorPartner && (
+            <p className="party-priority-readonly" title={GOVERNING_PRIORITIES[activePriority].summary}>
+              Cabinet priority · <strong>{GOVERNING_PRIORITIES[activePriority].label}</strong>
+            </p>
+          )}
         </div>
       )}
 
@@ -434,14 +442,16 @@ export default function PartyTabPanel({
 
       {showActions ? (
         <div className="desk-sidebar-actions-section">
-          <h3 className="desk-sidebar-heading">Party actions</h3>
+          <h3 className="desk-sidebar-heading">Strategy</h3>
           <div className="desk-sidebar-actions">
             {campaignRegions.length >= 2 && (
               <label className="party-region-focus">
                 <span className="party-region-label">
                   Ground game
-                  {state.regionalFocus && (
-                    <span className="party-region-weeks"> · {state.regionalFocus.weeksActive}w</span>
+                  {activeRegion && (
+                    <span className="party-region-weeks" title="Temporary ballot-only national opportunity cost while focused">
+                      {' '}· {state.regionalFocus?.weeksActive ?? 0}w (Local ▲ · Nat −)
+                    </span>
                   )}
                 </span>
                 <select
@@ -467,7 +477,11 @@ export default function PartyTabPanel({
                 if (canAnnounce) onOpenPolicyDialog?.();
               }}
             >
-              Announce a policy
+              {queuedPolicy
+                ? `Policy queued`
+                : state.policyCooldown
+                  ? `Announce policy (${state.policyCooldown}w)`
+                  : 'Announce a policy'}
             </button>
 
             <div className="party-strategy-grid">
