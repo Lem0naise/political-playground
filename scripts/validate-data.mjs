@@ -638,6 +638,10 @@ if (districts?.countries) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }
+      if (group.guaranteedSeats !== undefined && (!Number.isInteger(group.guaranteedSeats)
+        || group.guaranteedSeats < 0 || group.guaranteedSeats > group.seats)) {
+        errors.push(`districts.json: ${countryName}/${group.id} guaranteedSeats must be a non-negative integer no greater than seats`);
+      }
       if (group.firstDivisor !== undefined && (typeof group.firstDivisor !== 'number'
         || !Number.isFinite(group.firstDivisor) || group.firstDivisor <= 0)) {
         errors.push(`districts.json: ${countryName}/${group.id} firstDivisor must be a positive number`);
@@ -926,6 +930,10 @@ if (districts?.countries) {
               continue;
             }
             layerGroupIds.add(group.id);
+            if (group.guaranteedSeats !== undefined && (!Number.isInteger(group.guaranteedSeats)
+              || group.guaranteedSeats < 0 || group.guaranteedSeats > group.seats)) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} guaranteedSeats must be a non-negative integer no greater than seats`);
+            }
             if (!Array.isArray(group.districtIds) || !group.districtIds.length) {
               errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} has no districts`);
               continue;

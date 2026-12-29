@@ -132,6 +132,13 @@ export interface DistrictGroup {
   thresholdException?: GroupThresholdException;
   /** Optional majority bonus applied when allocating this group's seats. */
   majorityBonus?: MajorityBonusRule;
+  /**
+   * Minimum seats each admitted list receives before the remaining group
+   * seats are allocated proportionally (for example Ukraine's 9 guaranteed
+   * national-list seats for each party clearing the 5% threshold). Omitted or
+   * 0 means no guarantee. Only applies to groups without a majority bonus.
+   */
+  guaranteedSeats?: number;
 }
 
 export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder';

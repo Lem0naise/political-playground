@@ -1584,7 +1584,30 @@ function allocateDistrictPrGroups(
         seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor, integerQuota);
       }
     } else {
-      seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor, integerQuota);
+      const guaranteed = Math.max(0, Math.floor(group.guaranteedSeats ?? 0));
+      if (guaranteed > 0) {
+        // Guaranteed seats per admitted list (Ukraine's 9 national-list seats),
+        // then the remaining seats are allocated proportionally among those
+        // lists by the group's normal method.
+        const pool = admitted.filter(id => (ownVotes[String(id)] ?? 0) > 0);
+        const guaranteedPool = pool.length ? pool : admitted;
+        const guaranteedTotal = Math.min(group.seats, guaranteed * guaranteedPool.length);
+        const perList = guaranteedPool.length ? Math.floor(guaranteedTotal / guaranteedPool.length) : 0;
+        seats = {};
+        if (perList > 0) {
+          for (const id of guaranteedPool) seats[String(id)] = perList;
+        }
+        const remaining = group.seats - perList * guaranteedPool.length;
+        if (remaining > 0) {
+          const extra = allocateByMethod(ownVotes, guaranteedPool, remaining, group.allocation, group.firstDivisor, integerQuota);
+          for (const id of guaranteedPool) {
+            const count = extra[String(id)] ?? 0;
+            if (count > 0) seats[String(id)] = (seats[String(id)] ?? 0) + count;
+          }
+        }
+      } else {
+        seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor, integerQuota);
+      }
     }
     groupResultMap.set(group.id, { groupId: group.id, votes: ownVotes, seats });
     addSeats(seats);
