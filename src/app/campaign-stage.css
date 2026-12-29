@@ -1217,9 +1217,17 @@ html[data-theme='dark'] .desk-stage {
     max-height: 440px;
   }
 
-  /* The horizontally scrolling desk legend bar crowds the map on phones/tablets. */
   .desk-stage .atlas-legend-desk {
-    display: none;
+    padding: 0 0.25rem;
+  }
+
+  .desk-stage .atlas-legend-desk-sw {
+    flex: none;
+  }
+
+  .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
+    min-height: 40px;
+    font-size: 0.75rem;
   }
 }
 

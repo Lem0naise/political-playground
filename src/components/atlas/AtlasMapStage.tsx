@@ -12,6 +12,7 @@ import {
   LEAD_MAX,
   leadText,
   memberPaths,
+  partyHighlightDistricts,
   mixRgb,
   INK_RAMP_DARK,
   INK_RAMP_LIGHT,
@@ -367,9 +368,9 @@ export default function AtlasMapStage({
   const highlightParty = highlightPartyKey ? model.partyMap.get(highlightPartyKey) : undefined;
   const highlightDistricts = useMemo(
     () => (highlightPartyKey
-      ? model.districts.filter(d => d.hasResult && (d.winnerSeatCounts[highlightPartyKey] ?? 0) > 0)
+      ? partyHighlightDistricts(model, highlightPartyKey)
       : []),
-    [model.districts, highlightPartyKey],
+    [model, highlightPartyKey],
   );
   const highlightSeats = highlightDistricts.reduce((sum, district) =>
     sum + (highlightPartyKey ? district.winnerSeatCounts[highlightPartyKey] ?? 0 : 0), 0);

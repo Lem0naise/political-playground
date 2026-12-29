@@ -420,13 +420,17 @@
   white-space: nowrap;
 }
 
-/* Compact single-row poll standings: rank/dot, party, bar, figures. */
+/* Keep every track aligned with the scale, regardless of swing text width. */
+.desk-sidebar-poll-scale,
+.desk-sidebar-poll-row {
+  grid-template-columns: 1.05rem 0.55rem minmax(0, 1.3fr) minmax(96px, 1fr) 7.5rem;
+}
+
 .desk-sidebar-poll-scale {
   display: grid;
-  grid-template-columns: 1.05rem 0.55rem minmax(0, 1.3fr) minmax(96px, 1fr) minmax(4.6rem, auto);
   column-gap: 0.42rem;
   align-items: center;
-  padding: 0 0.55rem 0.25rem;
+  padding: 0 calc(0.5rem + 1px) 0.25rem;
 }
 
 .desk-sidebar-poll-scale-spacer {
@@ -448,7 +452,6 @@
 
 .desk-sidebar-poll-row {
   display: grid;
-  grid-template-columns: 1.05rem 0.55rem minmax(0, 1.3fr) minmax(96px, 1fr) minmax(4.6rem, auto);
   align-items: center;
   column-gap: 0.42rem;
   padding: 0.28rem 0.5rem;
@@ -490,7 +493,7 @@
 
 .desk-sidebar-poll-figures {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
   justify-items: end;
   gap: 0 0.45rem;

@@ -9,6 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '8.1.0',
     date: '2026-12-29',
     changes: [
+      'Poll bars stay aligned at zero swing. Proportional map legends highlight the same district leaders shown by the map colours.',
       'The campaign desk shows weekly swing, majority gap and changes in bloc support. Select projected seats for Parliament or the government row for the new timeline and time-in-office rankings.',
       'Pinch to zoom election maps. District panels focus on local results. Desktop polls scroll with the page and show swing alongside vote share.',
       'Ordinary news decisions leave a week free after an answer. Leadership, coalition and faction crises can still demand an immediate response.',

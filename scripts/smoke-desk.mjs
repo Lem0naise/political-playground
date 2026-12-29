@@ -40,6 +40,16 @@ try {
   await page.keyboard.press('c');
   await visible('.desk-brief');
   await capture('desktop');
+  await page.getByRole('tab', { name: 'Polls' }).click();
+  const tracks = await page.locator('.desk-sidebar-poll-scale-track, .desk-sidebar-poll-bar')
+    .evaluateAll(nodes => nodes.map(node => {
+      const { x, width } = node.getBoundingClientRect();
+      return [x, width];
+    }));
+  assert.ok(tracks.length > 2 && tracks.every(([x, width]) => width > 0
+    && Math.abs(x - tracks[0][0]) < 1 && Math.abs(width - tracks[0][1]) < 1),
+    'All poll bars should line up with the same axis');
+  await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.locator('.desk-seats-link').click();
   assert.equal(await text('Parliament if election held today').getAttribute('aria-pressed'), 'true');
   await page.keyboard.press('Escape');
