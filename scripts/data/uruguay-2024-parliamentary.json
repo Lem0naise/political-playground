@@ -1,0 +1,173 @@
+{
+  "meta": {
+    "election": "2024 Uruguayan general election — legislative elections, 27 October 2024",
+    "source": "Corte Electoral Acta N.° 10755 (November 2024) for Chamber and Senate seat totals and the departmental seat table; Corte Electoral Circular N.° 11.910 (19 August 2024) for the preliminary Chamber apportionment; INE Anuario Estadístico Nacional 2024, Volumen N° 101, tables 3.8.1–3.8.5 (registered voters, valid lema votes, and seats by lema and department).",
+    "sourceUrls": [
+      "https://www.gub.uy/corte-electoral/institucional/informacion-gestion/actas/acta-n-107552024",
+      "https://www.gub.uy/corte-electoral/institucional/normativa/circular-n-11910-fecha-19082024-adjudicacion-previa-bancas-representantes",
+      "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2024-volumen-n-101/38-eleccion-0",
+      "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2024-volumen-n-101/38-eleccion-1",
+      "https://www.gub.uy/instituto-nacional-estadistica/comunicacion/publicaciones/anuario-estadistico-nacional-2024-volumen-n-101/38-eleccion-3"
+    ],
+    "checkedDate": "2026-12-29",
+    "totalRegisteredVoters": 2727120,
+    "totalValidLemaVotes": 2324147,
+    "nextNationalElection": "2029-10-28",
+    "nextRunoff": "2029-11-25"
+  },
+  "chamber": {
+    "seats": 99,
+    "majority": 50,
+    "termYears": 5,
+    "formula": "D'Hondt highest averages; Constitution art. 88 and Ley 7.912 arts. 5-10",
+    "apportionmentBasis": "Corte Electoral apportionment by registered voters (habilitados) for the 27 October 2024 election, with a constitutional minimum of two representatives per department (Constitution art. 88); Circular N.° 11.910 (19 August 2024), confirmed in Acta N.° 10755 p. 2.",
+    "apportionment": {
+      "montevideo": 38,
+      "artigas": 2,
+      "canelones": 16,
+      "cerro-largo": 2,
+      "colonia": 4,
+      "durazno": 2,
+      "flores": 2,
+      "florida": 2,
+      "lavalleja": 2,
+      "maldonado": 5,
+      "paysandu": 3,
+      "rio-negro": 2,
+      "rivera": 3,
+      "rocha": 2,
+      "salto": 4,
+      "san-jose": 3,
+      "soriano": 2,
+      "tacuarembo": 3,
+      "treinta-y-tres": 2
+    },
+    "nationalSeatsByLema": {
+      "fa": 48,
+      "pn": 29,
+      "pc": 17,
+      "pi": 1,
+      "ap": 0,
+      "peri": 0,
+      "pca": 0,
+      "is": 2,
+      "ar": 0,
+      "pcn": 0,
+      "ca": 2
+    },
+    "candidateDepartmentSeatsByLema": {
+      "montevideo": {
+        "fa": 21,
+        "pn": 8,
+        "pc": 6,
+        "pi": 1,
+        "is": 1,
+        "ca": 1
+      },
+      "artigas": {
+        "fa": 1,
+        "pn": 1
+      },
+      "canelones": {
+        "fa": 9,
+        "pn": 4,
+        "pc": 3,
+        "is": 1,
+        "ca": 1
+      },
+      "cerro-largo": {
+        "fa": 1,
+        "pn": 1
+      },
+      "colonia": {
+        "fa": 1,
+        "pn": 1,
+        "pc": 1
+      },
+      "durazno": {
+        "fa": 1,
+        "pn": 1
+      },
+      "flores": {
+        "fa": 1,
+        "pn": 1
+      },
+      "florida": {
+        "fa": 1,
+        "pn": 1
+      },
+      "lavalleja": {
+        "fa": 1,
+        "pn": 1
+      },
+      "maldonado": {
+        "fa": 2,
+        "pn": 2,
+        "pc": 1
+      },
+      "paysandu": {
+        "fa": 1,
+        "pn": 1,
+        "pc": 1
+      },
+      "rio-negro": {
+        "fa": 1,
+        "pn": 1
+      },
+      "rivera": {
+        "fa": 1,
+        "pc": 2
+      },
+      "rocha": {
+        "fa": 1,
+        "pn": 1
+      },
+      "salto": {
+        "fa": 1,
+        "pn": 1,
+        "pc": 1
+      },
+      "san-jose": {
+        "fa": 1,
+        "pn": 1,
+        "pc": 1
+      },
+      "soriano": {
+        "fa": 1,
+        "pn": 1
+      },
+      "tacuarembo": {
+        "fa": 1,
+        "pn": 1,
+        "pc": 1
+      },
+      "treinta-y-tres": {
+        "fa": 1,
+        "pn": 1
+      }
+    },
+    "candidateDepartmentNote": "INE table 3.8.5 tallies elected seats by the proclaimed candidate's department (sum 99): Canelones 18, Colonia 3, Salto 3. The constitutional/statutory seat apportionment used for the election is Canelones 16, Colonia 4, Salto 4: under Ley 7.912 art. 9(c), seats 98 and 99 were allocated to Colonia and Salto but filled by Identidad Soberana and Cabildo Abierto candidates proclaimed from Canelones (Acta N.° 10755 p. 7).",
+    "notes": "The 27 October 2024 lema vote (2,324,147 valid votes) is the same party vote used for the Chamber and Senate because of Uruguay's double simultaneous vote. Nationwide D'Hondt on those votes for 99 Chamber seats yields exactly the official Acta N.° 10755 totals: FA 48, PN 29, PC 17, IS 2, CA 2, PI 1 (50 seats form a majority). Under Ley 7.912 arts. 5-10, departmental Juntas first allocate whole departmental quotients (59 seats in 2024); the Corte Electoral fixes each lema's national seat total; complementary seats are placed across departments by descending cocientes subject to departmental and lema caps; and each lema's departmental seats are divided among its lists by D'Hondt (Constitution art. 88 prohibits sub-lema accumulation for deputies). There is no statutory vote threshold; about 1% of valid votes is the effective threshold for a seat in 2024. The game's district-pr mode approximates the system with party-level D'Hondt in each department."
+  },
+  "senate": {
+    "seats": 30,
+    "majority": 16,
+    "termYears": 5,
+    "plusVicePresident": true,
+    "formula": "D'Hondt highest averages in one nationwide constituency; Constitution arts. 94-96 and Ley 7.912",
+    "nationalSeatsByLema": {
+      "fa": 16,
+      "pn": 9,
+      "pc": 5,
+      "pi": 0,
+      "ap": 0,
+      "peri": 0,
+      "pca": 0,
+      "is": 0,
+      "ar": 0,
+      "pcn": 0,
+      "ca": 0
+    },
+    "notes": "The 30 senators are elected nationwide by D'Hondt on the same 2,324,147 valid lema votes: FA 16, PN 9, PC 5 (16 seats form a majority). The Vice-President of the Republic presides over the Senate with voice and vote (Constitution art. 94). Within each lema, Senate seats are distributed proportionally among sub-lemas and their lists (Constitution art. 96; Ley 7.912 arts. 6-7); sub-lema accumulation is permitted for the Senate but prohibited for the Chamber. The game's national-pr mode exposes this system in its mode copy but is the shared national vote-share campaign and does not allocate the 30 Senate seats separately."
+  }
+}

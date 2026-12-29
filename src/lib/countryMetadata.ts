@@ -1,4 +1,4 @@
-import { availableElectionModes, electionModeLabel, getCountryDistricts } from '@/lib/districts';
+import { availableElectionModes, electionModeLabel, getCountryDistricts, getCountryDistrictsForMode } from '@/lib/districts';
 import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
 import { countryCategory, type CountryCategory } from '@/lib/countryCategories';
 
@@ -173,7 +173,9 @@ const SYSTEM_SHORT_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function shortElectionModeLabel(country: string, mode: ReturnType<typeof availableElectionModes>[number]): string {
-  return SYSTEM_SHORT_LABELS[mode] ?? electionModeLabel(country, mode);
+  return getCountryDistricts(country)?.modeInfo?.[mode]?.shortLabel
+    ?? SYSTEM_SHORT_LABELS[mode]
+    ?? electionModeLabel(country, mode);
 }
 
 export interface CountryCardTags {
@@ -192,9 +194,9 @@ export interface CountryCardTags {
  */
 export function countryCardTags(country: string): CountryCardTags {
   const modes = availableElectionModes(country);
-  const districts = getCountryDistricts(country);
   const districtModes = modes.filter(mode => mode !== 'national-pr');
   const primaryModes = districtModes.length > 0 ? districtModes : modes;
+  const primaryConfig = getCountryDistrictsForMode(country, primaryModes[0] ?? 'national-pr');
   const system = primaryModes.map(mode => shortElectionModeLabel(country, mode)).join(' · ');
   const systemTitle = primaryModes.map(mode => electionModeLabel(country, mode)).join(' · ');
   const presidential = supportsPresidentialCampaign(country);
@@ -202,8 +204,8 @@ export function countryCardTags(country: string): CountryCardTags {
     category: countryCategory(country),
     system,
     systemTitle,
-    hasMap: !!districts && districts.districts.length > 0,
-    districtCount: districts?.districts.length ?? 0,
+    hasMap: !!primaryConfig && (primaryConfig.districts?.length ?? 0) > 0,
+    districtCount: primaryConfig?.districts.length ?? 0,
     presidential,
     presidentialTitle: presidential ? `${countryDisplayName(country)} presidential election` : undefined,
   };

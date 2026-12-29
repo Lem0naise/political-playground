@@ -707,7 +707,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const resultsWithChange = finalNewResults.map(result => ({
     ...result,
     change: result.percentage - (state.previousPollResults[result.candidate.party] ?? result.percentage),
-    ...(districtResult ? { seats: districtResult.seatsByParty[String(result.candidate.id)] ?? 0 } : {}),
+    ...(districtResult ? {
+      seats: districtResult.seatsByParty[String(result.candidate.id)] ?? 0,
+      seatTotal: districtResult.totalSeats,
+    } : {}),
   }));
   const resultsByCandidateId = new Map(resultsWithChange.map(result => [result.candidate.id, result]));
 
@@ -1179,10 +1182,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     roleItems.length = 0;
   }
   const head = freshCandidates.find(party => party.party === govPartiesLive[0]);
-  const seatResultsTotal = resultsWithChange.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const seatResultsTotal = resultsWithChange.find(result => typeof result.seatTotal === 'number' && result.seatTotal > 0)?.seatTotal
+    ?? resultsWithChange.reduce((sum, result) => sum + (result.seats ?? 0), 0);
   const baselineSeats = state.sittingParliament?.totalSeats ?? 0;
-  const seatShareOf = (seatsByParty: Record<string, number> | undefined, parties: readonly string[]) => {
-    const total = Object.values(seatsByParty ?? {}).reduce((sum, seats) => sum + seats, 0);
+  const seatShareOf = (seatsByParty: Record<string, number> | undefined, parties: readonly string[], chamberSeats?: number) => {
+    const total = chamberSeats && chamberSeats > 0
+      ? chamberSeats
+      : Object.values(seatsByParty ?? {}).reduce((sum, seats) => sum + seats, 0);
     return total > 0 ? parties.reduce((sum, party) => sum + (seatsByParty?.[party] ?? 0), 0) / total * 100 : 0;
   };
   const currentHeadResult = head ? resultsWithChange.find(result => result.candidate.party === head.party) : undefined;
@@ -1192,7 +1198,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       : 0
     : governmentShareAtPoll(resultsWithChange, govPartiesLive);
   const openingMandateShare = districtMode
-    ? baselineSeats > 0 ? seatShareOf(state.sittingParliament?.seatsByParty, govPartiesLive) : 0
+    ? baselineSeats > 0 ? seatShareOf(state.sittingParliament?.seatsByParty, govPartiesLive, baselineSeats) : 0
     : govPartiesLive.reduce((total, party) => total + (state.initialPollResults[party] ?? 0), 0);
   const mandateLeadShare = districtMode
     ? seatResultsTotal > 0 ? (currentHeadResult?.seats ?? 0) / seatResultsTotal * 100 : 0

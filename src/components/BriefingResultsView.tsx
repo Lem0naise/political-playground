@@ -63,7 +63,8 @@ export default function BriefingResultsView() {
 
   const playerResult = ranked.find(result => result.candidate.is_player);
   const coalition = state.coalitionState?.negotiationPhase === 'complete' ? state.coalitionState : undefined;
-  const totalSeats = pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+  const totalSeats = pollResults.find(result => typeof result.seatTotal === 'number')?.seatTotal
+    ?? pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
   const coalitionSeats = coalition ? coalition.coalitionPartners.reduce((sum, party) =>
     sum + (pollResults.find(result => result.candidate.id === party.id)?.seats ?? 0), 0) : 0;
   const needsTalks = !coalition && mandateShareForParties(pollResults, [mandateRanked[0]?.candidate.party ?? '']) <= MAJORITY_THRESHOLD;

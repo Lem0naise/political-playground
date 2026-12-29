@@ -53,10 +53,19 @@ Greece is offered with `modes: ["district-pr", "national-pr"]` (no FPTP mode for
 
 `nationalList: true` tells the Atlas to treat this as a nationwide allocation: the 59 constituency polygons show **local vote strengths**, while party seat totals come from the single 300-seat national pool. The 13 administrative regions serve as an Atlas grouping layer and a place attribute.
 
-This captures **Article 99's national party result** — threshold, sliding bonus, proportional pool and Hare largest remainder — including the exact 25%/40%/3% boundaries. It is deliberately a party-level model:
+A separate `listTier: { seats: 15, labels: { first: "Constituency", second: "State list" } }` splits each party's national total into a **party-level State-list tier** and the remaining constituency seats, using **Article 100(1)–(3)**:
 
-1. **Article 100 geographic distribution is not modelled.** The real law separately assigns the 15 State-list seats and distributes the 285 constituency seats (using each constituency's local votes and quota, then reconciling to the national totals); the game does not elect separate constituency MPs or model preference crosses (*stavroi*). All 300 seats are allocated in the single national group per Article 99.
-2. **The 15 State seats are not a separate tier.** They are part of the 300-seat national pool; the game has no separate State-list candidate selection.
+- The national electoral measure is `floor(total qualifying votes / 15)`.
+- Each qualifying list first receives `floor(party national votes / measure)` State seats.
+- Unallocated State seats then go one each to the largest unused remainders (`party votes - seats × measure`).
+- The rest of each party's Article 99 total (300 − 15 = 285 seats across the chamber) is reported as its constituency seats.
+
+The Atlas party table therefore shows **Constituency** and **State list** columns per party. This is still a party-level model and does not choose individual State-list candidates or assign constituency seats to the 59 polygons.
+
+This captures **Article 99's national party result** — threshold, sliding bonus, proportional pool and Hare largest remainder — including the exact 25%/40%/3% boundaries, plus the party-level State-list split of Article 100(1)–(3):
+
+1. **Article 100(4)–(8) geographic distribution is not modelled.** The real law distributes the 285 constituency seats among the 59 constituencies using each constituency's local votes, quota and remainders, then reconciles deviations with the national totals and leading-party bonus; the game does not elect separate constituency MPs or model preference crosses (*stavroi*). Constituency polygons show local vote strengths, while the constituency tier is only each party's national total minus its State-list seats.
+2. **State-list seats are a party-level tier, not separate candidates.** The 15 State-list seats are split out at party level via `listTier`; the game does not model State-list candidate rosters, the requirement that a qualifying party actually field a State list, or candidate availability/overhang corrections under Article 99(5).
 3. **Coalitions and the “single party” test are not modelled.** Article 99(2)(b) gives the sliding bonus to the leading coalition list only if the average share of its member parties exceeds the largest single party's share, as certified by the Areios Pagos First Section. The game elects parties individually, so every list is treated as a single party; the game's own post-election coalition bargaining operates on the resulting party seats.
 4. **Overseas votes** are not a separate constituency in this implementation. The 59 constituencies are the domestic map units; the Article 99 threshold would include overseas votes in a full dataset. Law 5285/2026's overseas constituency does not apply to the next election.
 
@@ -67,7 +76,7 @@ To express Greece's sliding bonus without hard-coding a country special case:
 - `MajorityBonusRule` in `src/types/districts.ts` gains optional `sliding?: { stepPct, seatsPerStep, maxSeats }`. `seats` remains the fixed bonus when `sliding` is omitted (Italy's 42% / 70-seat rule is unchanged) and becomes the minimum bonus at `thresholdPct` when `sliding` is present.
 - `majorityBonusSeats(rule, leaderSharePct)` in `src/lib/electoralSystems.ts` computes the bonus; `allocateDistrictPrGroups` uses it for the existing bonus branch. The threshold, each step and the max cap are inclusive; fixed-bonus rules behave exactly as before.
 - `scripts/validate-data.mjs` validates `sliding` (`stepPct` in (0,100], positive integer `seatsPerStep`, integer `maxSeats` between `seats` and both `group.seats` and `capSeats`).
-- No change was needed to the saved result shape; `normalizeGameState` accepts the one-group 300-seat district-PR result and rejects inconsistent group/party totals. `src/lib/resultsAtlas.ts` adds Greek unit words (`constituency/constituencies`, `region/regions`) and display name.
+- `CountryDistricts.listTier` (`NationalListTierRule` in `src/types/districts.ts`) is an optional nationwide list tier for a single-group `district-pr` national allocation (`nationalList: true`, group covering every district, list seats below the group total). `allocateNationalListTierSeats` in `src/lib/electoralSystems.ts` applies the integer-measure/largest-unused-remainder formula with a party-seat capacity guard; `allocateDistrictSeats` reports `listSeatsByParty` and `constituencySeatsByParty`. `normalizeGameState` validates the optional tier totals and per-party decomposition while still accepting older saves that omit both fields. `src/lib/resultsAtlas.ts` builds `tierLabels`/`tierSeats` for the Atlas party table, and adds Greek unit words (`constituency/constituencies`, `region/regions`) and display name.
 
 ## Map derivation and provenance
 
@@ -185,20 +194,20 @@ Checked 26 December 2026:
 
 - Builder: `python3 scripts/build-greece-district-data.py` (Python 3.10+, `shapely`; downloads the simplified geoBoundaries file to `/tmp/opencode/geo/greece/grc-adm3-simplified.geojson` if missing). Reads `scripts/data/greece-constituencies-2023.json`; validates the 59 populations reproduce the 285 seats; replaces only `countries.GREECE` in `src/data/districts.json` atomically; asserts 59 districts, one 300-seat group, canonical modes and bloc sums.
 - Verifier: `node scripts/verify-greece-districts.mjs` (esbuild-bundled TypeScript harness). It checks:
-  - 59 districts, 59 group memberships, 13 regions with expected constituency counts, one 300-seat Hare group with 3% threshold and sliding 20–50 bonus (25%–40%, 0.5-point steps), `nationalList`, modes/labels/summary/unit words, provenance/licence notes;
+  - 59 districts, 59 group memberships, 13 regions with expected constituency counts, one 300-seat Hare group with 3% threshold and sliding 20–50 bonus (25%–40%, 0.5-point steps), `nationalList`, the 15-seat `listTier` with Constituency/State list labels, modes/labels/summary/unit words, provenance/licence notes;
   - official PD 8/2023 weights (total 9,715,375) and independent apportionment recomputation (256 floor + 29 remainder seats) against the embedded 59-seat table;
   - local bloc shares match an independent re-mapping of the committed June 2023 reference JSON, sum to 1, use only Greek bloc IDs and sit within documented national-average ranges;
   - map paths/labels are inside 1000 × 700, closed, and north-up/west-left across Thessaloniki, Athens, Crete, Corfu, Lesbos, the Dodecanese, Achaea and Evros;
   - sliding bonus direct boundaries (24.99, 25, 25.4, 25.5, 27.5, 30, 35, 37.5, 39.5, 40, 40.1, 100) and fixed-rule backward compatibility;
   - engine fixtures against an independent Hare + threshold + sliding-bonus reference: 24.9% no bonus, exact 25% (20), 25.4% (20), 25.5% (21), 39.5% (49), 40% (50), 55% (50), exact 3% qualifies, 2.99% excluded, 40% + exact 3% list, zero votes, single-party 100%;
-  - mandate helpers (`mandateScores`, `mandateShareForParties`, `mandateShareForCandidate`, `sortResultsByMandate`), a 300-seat sitting parliament, `normalizeGameState` round-trip and rejection of inconsistent party/group totals, and the Atlas model (national list threshold 3, 300 seats / 151 majority, 13 regions, local-vote-leader mode noun, national group seats mirrored on districts).
+  - Article 100(1)–(3) State-list tier fixtures: floored-measure divergence from fractional Hare (20 votes / 3 seats), overfill trim guard, party-seat capacity cap, and per-party State(15)+Constituency(285)=Article 99 total checks;
+  - mandate helpers (`mandateScores`, `mandateShareForParties`, `mandateShareForCandidate`, `sortResultsByMandate`), a 300-seat sitting parliament, `normalizeGameState` round-trip (including tier fields, legacy saves without tiers, and rejection of inconsistent party/group/tier totals), and the Atlas model (national list threshold 3, 300 seats / 151 majority, 13 regions, local-vote-leader mode noun, national group seats mirrored on districts, Constituency/State list tier columns).
 - Before handing off run: `npm run validate:data`, `node scripts/verify-greece-districts.mjs`, `npm run verify`, `npm run typecheck`, `npm run build`. No `package.json`, version/changelog or shared README/doc edits were made in this branch; the lead wires the verifier into `verify:districts` and updates shared lists/docs.
 
 ## Limitations checklist
 
-- **National party allocation only (Article 99).** Article 100's geographic distribution of the 285 constituency seats and the 15 State seats, local quota/remainder reconciliation and preference crosses are not modelled; constituency polygons show local party strengths, not separately elected constituency MPs.
-- **No separate State-list tier.** The 15 State-list seats are inside the 300-seat national pool rather than allocated in a separate group/tier.
-- **Coalition bonus test not modelled.** Lists are treated as single parties; the coalition-average rule and Areios Pagos recognition are omitted.
+- **National party allocation plus party-level State-list split.** Article 99 party totals and the party-level 15-seat State-list tier of Article 100(1)–(3) are modelled; Article 100(4)–(8)'s geographic distribution of the 285 constituency seats, local quota/remainder reconciliation, distinct State-list candidate rosters and preference crosses are not. Constituency polygons show local party strengths and do not elect separate constituency MPs.
+- **Coalition bonus test not modelled.** Lists are treated as single parties; the coalition-average rule and Areios Pagos recognition are omitted. The game has no pre-election coalition lists or member-party structure to apply the average test to; post-election bargaining happens after seats are awarded.
 - **Administrative geometry, not official electoral boundaries.** 324 distinct 2010 ADM3 municipalities are dissolved by statutory membership; current 332 municipalities include post-2010 splits that all remain in the same constituency. `mapKind` is `admin`; small islands/islets below the simplification threshold are dropped and Oraiokastro's duplicated polygon is merged.
 - **Mount Athos is omitted** from the district polygons because it is not part of any electoral constituency.
 - **Weights are 2021 legal population**, not registered voters; the 285 seat table is PD 8/2023 (the latest published apportionment checked; no newer census decree exists as of December 2026).

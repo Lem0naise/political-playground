@@ -1,0 +1,562 @@
+{
+  "version": 1,
+  "election": {
+    "nextElection": "2027-03-07",
+    "lastElection": "2023-03-05",
+    "lastElectionName": "XV Riigikogu elections",
+    "totalSeats": 101,
+    "majoritySeats": 51,
+    "districtCount": 12,
+    "nationalThresholdPercent": 5,
+    "districtQuotaRemainderPercent": 75,
+    "divisorExponent": 0.9,
+    "validVotes2023": 610299,
+    "partyVotes2023": 604411,
+    "independentVotes2023": 5888,
+    "officialDistrictSeats2023": 75,
+    "officialPersonalMandates2023": 9,
+    "officialCompensationMandates2023": 26,
+    "sources": {
+      "results2023": "https://opendata.valimised.ee/api/RK_2023/RESULTS.xml and VOTING_RESULT_IN_COUNTIES.xml (CC BY 4.0)",
+      "apportionment2027": "https://www.riigiteataja.ee/akt/304122026003 (VVK decision nr 109, 3 December 2026)",
+      "voters2027": "https://www.siseministeerium.ee/sites/default/files/documents/2026-11/Riigikogu%20valijate%20arv%201.11.2026%20seisuga%20%28maakondades%20Tartu%20ja%20Tallinna%20linnas%20v%C3%A4lisriikides%29_0.pdf"
+    }
+  },
+  "apportionment2027": {
+    "totalVoters": 982878,
+    "domesticVoters": 890887,
+    "abroadVoters": 91991,
+    "date": "2026-11-01",
+    "seats": {
+      "1": 10,
+      "2": 13,
+      "3": 8,
+      "4": 16,
+      "5": 6,
+      "6": 5,
+      "7": 6,
+      "8": 6,
+      "9": 8,
+      "10": 8,
+      "11": 8,
+      "12": 7
+    }
+  },
+  "blocIds": [
+    "urban_liberals",
+    "national_conservatives",
+    "minority_integrationists",
+    "nordic_social_democrats",
+    "rural_traditionalists"
+  ],
+  "blocMatrix": {
+    "REF": {
+      "urban_liberals": 0.8,
+      "nordic_social_democrats": 0.2
+    },
+    "EE200": {
+      "urban_liberals": 0.75,
+      "nordic_social_democrats": 0.25
+    },
+    "KESK": {
+      "minority_integrationists": 0.55,
+      "rural_traditionalists": 0.25,
+      "nordic_social_democrats": 0.2
+    },
+    "EKRE": {
+      "national_conservatives": 0.8,
+      "rural_traditionalists": 0.2
+    },
+    "SDE": {
+      "nordic_social_democrats": 0.75,
+      "urban_liberals": 0.25
+    },
+    "IE": {
+      "rural_traditionalists": 0.45,
+      "national_conservatives": 0.35,
+      "urban_liberals": 0.2
+    }
+  },
+  "parties": [
+    {
+      "code": "REF",
+      "officialName": "Eesti Reformierakond",
+      "votes2023": 190632,
+      "percentage2023": 31.2,
+      "seats2023": 37,
+      "englishName": "Reform Party",
+      "gameParty": "Reform Party"
+    },
+    {
+      "code": "EKRE",
+      "officialName": "Eesti Konservatiivne Rahvaerakond",
+      "votes2023": 97966,
+      "percentage2023": 16.1,
+      "seats2023": 17,
+      "englishName": "Conservative People's Party of Estonia",
+      "gameParty": "EKRE"
+    },
+    {
+      "code": "KESK",
+      "officialName": "Eesti Keskerakond",
+      "votes2023": 93254,
+      "percentage2023": 15.3,
+      "seats2023": 16,
+      "englishName": "Centre Party",
+      "gameParty": "Centre Party"
+    },
+    {
+      "code": "EE200",
+      "officialName": "Erakond Eesti 200",
+      "votes2023": 81329,
+      "percentage2023": 13.3,
+      "seats2023": 14,
+      "englishName": "Estonia 200",
+      "gameParty": null
+    },
+    {
+      "code": "SDE",
+      "officialName": "Sotsiaaldemokraatlik Erakond",
+      "votes2023": 56584,
+      "percentage2023": 9.3,
+      "seats2023": 9,
+      "englishName": "Social Democratic Party",
+      "gameParty": "Social Democrats"
+    },
+    {
+      "code": "IE",
+      "officialName": "ISAMAA Erakond",
+      "votes2023": 50118,
+      "percentage2023": 8.2,
+      "seats2023": 8,
+      "englishName": "Isamaa",
+      "gameParty": "Isamaa"
+    },
+    {
+      "code": "EÜVP",
+      "officialName": "EESTIMAA ÜHENDATUD VASAKPARTEI",
+      "votes2023": 14605,
+      "percentage2023": 2.4,
+      "seats2023": 0,
+      "englishName": "Estonian United Left Party",
+      "gameParty": null
+    },
+    {
+      "code": "PP",
+      "officialName": "Erakond Parempoolsed",
+      "votes2023": 14037,
+      "percentage2023": 2.3,
+      "seats2023": 0,
+      "englishName": "Parempoolsed",
+      "gameParty": null
+    },
+    {
+      "code": "ROH",
+      "officialName": "Erakond Eestimaa Rohelised",
+      "votes2023": 5886,
+      "percentage2023": 1.0,
+      "seats2023": 0,
+      "englishName": "Estonian Greens",
+      "gameParty": null
+    }
+  ],
+  "districts": [
+    {
+      "number": 1,
+      "id": "tallinn-1",
+      "name": "Tallinn Haabersti, Põhja-Tallinn and Kristiine",
+      "officialNameEt": "Tallinna Haabersti, Põhja-Tallinna ja Kristiine linnaosa",
+      "officialName2023": "Tallinna Haabersti, Põhja-Tallinna ja Kristiine linnaosa",
+      "seats2027": 10,
+      "seats2023": 10,
+      "voters2027": 100325,
+      "votersInList2023": 95660,
+      "votedCount2023": 62010,
+      "validVotes2023": 61610,
+      "simpleQuota2023": 6161.0,
+      "independentVotes2023": 79,
+      "partyVotes2023": {
+        "REF": 19346,
+        "EKRE": 5956,
+        "KESK": 12870,
+        "EE200": 9638,
+        "SDE": 6165,
+        "IE": 3471,
+        "EÜVP": 2016,
+        "PP": 1404,
+        "ROH": 665
+      },
+      "officialDistrictSeats2023": {
+        "REF": 3,
+        "EKRE": 1,
+        "KESK": 2,
+        "EE200": 1,
+        "SDE": 1
+      },
+      "officialPersonalMandates2023": 1
+    },
+    {
+      "number": 2,
+      "id": "tallinn-2",
+      "name": "Tallinn Kesklinn, Lasnamäe and Pirita",
+      "officialNameEt": "Tallinna Kesklinna, Lasnamäe ja Pirita linnaosa",
+      "officialName2023": "Tallinna Kesklinna, Lasnamäe ja Pirita linnaosa",
+      "seats2027": 13,
+      "seats2023": 13,
+      "voters2027": 126216,
+      "votersInList2023": 121703,
+      "votedCount2023": 75264,
+      "validVotes2023": 74813,
+      "simpleQuota2023": 5754.8462,
+      "independentVotes2023": 71,
+      "partyVotes2023": {
+        "REF": 22012,
+        "EKRE": 6772,
+        "KESK": 21693,
+        "EE200": 8147,
+        "SDE": 6434,
+        "IE": 4020,
+        "EÜVP": 3697,
+        "PP": 1202,
+        "ROH": 765
+      },
+      "officialDistrictSeats2023": {
+        "REF": 4,
+        "EKRE": 1,
+        "KESK": 4,
+        "EE200": 1,
+        "SDE": 1
+      },
+      "officialPersonalMandates2023": 2
+    },
+    {
+      "number": 3,
+      "id": "tallinn-3",
+      "name": "Tallinn Mustamäe and Nõmme",
+      "officialNameEt": "Tallinna Mustamäe ja Nõmme linnaosa",
+      "officialName2023": "Tallinna Mustamäe ja Nõmme linnaosa",
+      "seats2027": 8,
+      "seats2023": 8,
+      "voters2027": 74618,
+      "votersInList2023": 74270,
+      "votedCount2023": 51310,
+      "validVotes2023": 51084,
+      "simpleQuota2023": 6385.5,
+      "independentVotes2023": 0,
+      "partyVotes2023": {
+        "REF": 17730,
+        "EKRE": 5960,
+        "KESK": 9654,
+        "EE200": 7263,
+        "SDE": 4563,
+        "IE": 3305,
+        "EÜVP": 953,
+        "PP": 1072,
+        "ROH": 584
+      },
+      "officialDistrictSeats2023": {
+        "REF": 3,
+        "EKRE": 1,
+        "KESK": 1,
+        "EE200": 1
+      },
+      "officialPersonalMandates2023": 1
+    },
+    {
+      "number": 4,
+      "id": "harju-rapla",
+      "name": "Harju and Rapla (excluding Tallinn)",
+      "officialNameEt": "Harju- (v.a Tallinn) ja Raplamaa",
+      "officialName2023": "Harju- (v.a Tallinn) ja Raplamaa",
+      "seats2027": 16,
+      "seats2023": 16,
+      "voters2027": 159824,
+      "votersInList2023": 151230,
+      "votedCount2023": 106075,
+      "validVotes2023": 105586,
+      "simpleQuota2023": 6599.125,
+      "independentVotes2023": 878,
+      "partyVotes2023": {
+        "REF": 42277,
+        "EKRE": 15380,
+        "KESK": 10724,
+        "EE200": 14423,
+        "SDE": 7483,
+        "IE": 8796,
+        "EÜVP": 1334,
+        "PP": 3544,
+        "ROH": 747
+      },
+      "officialDistrictSeats2023": {
+        "REF": 6,
+        "EKRE": 2,
+        "KESK": 1,
+        "EE200": 2,
+        "SDE": 1,
+        "IE": 1
+      },
+      "officialPersonalMandates2023": 2
+    },
+    {
+      "number": 5,
+      "id": "hiiu-laane-saare",
+      "name": "Hiiu, Lääne and Saare",
+      "officialNameEt": "Hiiu-, Lääne- ja Saaremaa",
+      "officialName2023": "Hiiu-, Lääne- ja Saaremaa",
+      "seats2027": 6,
+      "seats2023": 6,
+      "voters2027": 54942,
+      "votersInList2023": 54833,
+      "votedCount2023": 36017,
+      "validVotes2023": 35856,
+      "simpleQuota2023": 5976.0,
+      "independentVotes2023": 0,
+      "partyVotes2023": {
+        "REF": 9912,
+        "EKRE": 6951,
+        "KESK": 4030,
+        "EE200": 6116,
+        "SDE": 4977,
+        "IE": 2814,
+        "EÜVP": 0,
+        "PP": 745,
+        "ROH": 311
+      },
+      "officialDistrictSeats2023": {
+        "REF": 1,
+        "EKRE": 1,
+        "EE200": 1,
+        "SDE": 1
+      },
+      "officialPersonalMandates2023": 0
+    },
+    {
+      "number": 6,
+      "id": "laane-viru",
+      "name": "Lääne-Viru",
+      "officialNameEt": "Lääne-Virumaa",
+      "officialName2023": "Lääne-Virumaa",
+      "seats2027": 5,
+      "seats2023": 5,
+      "voters2027": 46110,
+      "votersInList2023": 46777,
+      "votedCount2023": 28449,
+      "validVotes2023": 28277,
+      "simpleQuota2023": 5655.4,
+      "independentVotes2023": 53,
+      "partyVotes2023": {
+        "REF": 8783,
+        "EKRE": 5779,
+        "KESK": 3788,
+        "EE200": 2474,
+        "SDE": 2110,
+        "IE": 3881,
+        "EÜVP": 415,
+        "PP": 844,
+        "ROH": 150
+      },
+      "officialDistrictSeats2023": {
+        "REF": 1,
+        "EKRE": 1
+      },
+      "officialPersonalMandates2023": 1
+    },
+    {
+      "number": 7,
+      "id": "ida-viru",
+      "name": "Ida-Viru",
+      "officialNameEt": "Ida-Virumaa",
+      "officialName2023": "Ida-Virumaa",
+      "seats2027": 6,
+      "seats2023": 6,
+      "voters2027": 64135,
+      "votersInList2023": 63897,
+      "votedCount2023": 29807,
+      "validVotes2023": 29542,
+      "simpleQuota2023": 4923.6667,
+      "independentVotes2023": 4578,
+      "partyVotes2023": {
+        "REF": 4173,
+        "EKRE": 2476,
+        "KESK": 7621,
+        "EE200": 2454,
+        "SDE": 2250,
+        "IE": 1171,
+        "EÜVP": 4397,
+        "PP": 282,
+        "ROH": 140
+      },
+      "officialDistrictSeats2023": {
+        "REF": 1,
+        "KESK": 1
+      },
+      "officialPersonalMandates2023": 0
+    },
+    {
+      "number": 8,
+      "id": "jarva-viljandi",
+      "name": "Järva and Viljandi",
+      "officialNameEt": "Järva- ja Viljandimaa",
+      "officialName2023": "Järva- ja Viljandimaa",
+      "seats2027": 6,
+      "seats2023": 7,
+      "voters2027": 62362,
+      "votersInList2023": 64186,
+      "votedCount2023": 39544,
+      "validVotes2023": 39297,
+      "simpleQuota2023": 5613.8571,
+      "independentVotes2023": 124,
+      "partyVotes2023": {
+        "REF": 10933,
+        "EKRE": 9153,
+        "KESK": 4021,
+        "EE200": 4195,
+        "SDE": 5084,
+        "IE": 4673,
+        "EÜVP": 0,
+        "PP": 806,
+        "ROH": 308
+      },
+      "officialDistrictSeats2023": {
+        "REF": 2,
+        "EKRE": 1,
+        "SDE": 1,
+        "IE": 1
+      },
+      "officialPersonalMandates2023": 1
+    },
+    {
+      "number": 9,
+      "id": "jogeva-tartu",
+      "name": "Jõgeva and Tartu (excluding Tartu city)",
+      "officialNameEt": "Jõgeva- ja Tartumaa (v.a Tartu linn)",
+      "officialName2023": "Jõgeva- ja Tartumaa (v.a Tartu linn)",
+      "seats2027": 8,
+      "seats2023": 7,
+      "voters2027": 74914,
+      "votersInList2023": 72900,
+      "votedCount2023": 47204,
+      "validVotes2023": 46891,
+      "simpleQuota2023": 6698.7143,
+      "independentVotes2023": 0,
+      "partyVotes2023": {
+        "REF": 14229,
+        "EKRE": 9244,
+        "KESK": 4298,
+        "EE200": 6860,
+        "SDE": 4235,
+        "IE": 5609,
+        "EÜVP": 719,
+        "PP": 1207,
+        "ROH": 490
+      },
+      "officialDistrictSeats2023": {
+        "REF": 2,
+        "EKRE": 1,
+        "EE200": 1,
+        "IE": 1
+      },
+      "officialPersonalMandates2023": 0
+    },
+    {
+      "number": 10,
+      "id": "tartu-linn",
+      "name": "Tartu city",
+      "officialNameEt": "Tartu linn",
+      "officialName2023": "Tartu linn",
+      "seats2027": 8,
+      "seats2023": 8,
+      "voters2027": 74702,
+      "votersInList2023": 73456,
+      "votedCount2023": 49263,
+      "validVotes2023": 49068,
+      "simpleQuota2023": 6133.5,
+      "independentVotes2023": 0,
+      "partyVotes2023": {
+        "REF": 17627,
+        "EKRE": 7138,
+        "KESK": 3600,
+        "EE200": 9043,
+        "SDE": 4869,
+        "IE": 4219,
+        "EÜVP": 786,
+        "PP": 965,
+        "ROH": 821
+      },
+      "officialDistrictSeats2023": {
+        "REF": 3,
+        "EKRE": 1,
+        "EE200": 1,
+        "SDE": 1
+      },
+      "officialPersonalMandates2023": 1
+    },
+    {
+      "number": 11,
+      "id": "voru-valga-polva",
+      "name": "Võru, Valga and Põlva",
+      "officialNameEt": "Võru-, Valga- ja Põlvamaa",
+      "officialName2023": "Võru-, Valga- ja Põlvamaa",
+      "seats2027": 8,
+      "seats2023": 8,
+      "voters2027": 74165,
+      "votersInList2023": 76214,
+      "votedCount2023": 44745,
+      "validVotes2023": 44403,
+      "simpleQuota2023": 5550.375,
+      "independentVotes2023": 105,
+      "partyVotes2023": {
+        "REF": 10655,
+        "EKRE": 11759,
+        "KESK": 5949,
+        "EE200": 5105,
+        "SDE": 5476,
+        "IE": 3784,
+        "EÜVP": 0,
+        "PP": 1015,
+        "ROH": 555
+      },
+      "officialDistrictSeats2023": {
+        "REF": 2,
+        "EKRE": 2,
+        "KESK": 1,
+        "EE200": 1,
+        "SDE": 1
+      },
+      "officialPersonalMandates2023": 0
+    },
+    {
+      "number": 12,
+      "id": "parnu",
+      "name": "Pärnu",
+      "officialNameEt": "Pärnumaa",
+      "officialName2023": "Pärnumaa",
+      "seats2027": 7,
+      "seats2023": 7,
+      "voters2027": 70565,
+      "votersInList2023": 71003,
+      "votedCount2023": 44113,
+      "validVotes2023": 43872,
+      "simpleQuota2023": 6267.4286,
+      "independentVotes2023": 0,
+      "partyVotes2023": {
+        "REF": 12955,
+        "EKRE": 11398,
+        "KESK": 5006,
+        "EE200": 5611,
+        "SDE": 2938,
+        "IE": 4375,
+        "EÜVP": 288,
+        "PP": 951,
+        "ROH": 350
+      },
+      "officialDistrictSeats2023": {
+        "REF": 2,
+        "EKRE": 2,
+        "KESK": 1,
+        "EE200": 1
+      },
+      "officialPersonalMandates2023": 0
+    }
+  ]
+}

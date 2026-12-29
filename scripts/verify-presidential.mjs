@@ -478,12 +478,12 @@ assert(presidentialMapUnitKey(nationConfig.districts[0], districtBreakdown, nati
 // USA layers: the new 435-district House geometry must not leak into the
 // 50-state Senate path or the 50-state, 535-EV presidential Electoral College.
 const usaPresidentialConfig = getCountryDistricts('USA');
-const usaHouseConfig = getCountryDistrictsForMode('USA', 'district-pr');
-const usaSenateConfig = getCountryDistrictsForMode('USA', 'district-fptp');
+const usaHouseConfig = getCountryDistrictsForMode('USA', 'district-fptp');
+const usaSenateConfig = getCountryDistrictsForMode('USA', 'district-block');
 assert(usaPresidentialConfig && usaPresidentialConfig.districts.length === 50 && usaPresidentialConfig.groups.length === 50,
   'USA presidential/Senate layer must stay at 50 states');
 assert(usaHouseConfig && usaHouseConfig.districts.length === 435 && usaHouseConfig.groups.length === 435,
-  'USA House mode layer should provide 435 congressional districts');
+  'USA House FPTP mode layer should provide 435 congressional districts');
 assert(usaSenateConfig && usaSenateConfig.districts.length === 50 && usaSenateConfig.groups.length === 50,
   'USA Senate FPTP layer must stay at 50 states');
 assert(usaHouseConfig.groups.every(group => group.seats === 1), 'every USA House district group must elect one member');

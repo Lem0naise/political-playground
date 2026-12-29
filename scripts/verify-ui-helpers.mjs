@@ -97,8 +97,9 @@ assert(franceTags.category === 'modern' && franceTags.system.includes('FPTP')
   && franceTags.presidential && franceTags.hasMap && franceTags.districtCount === 577,
   'France tags should report Modern, FPTP, Presidential, Map (577)');
 const estoniaTags = countryCardTags('ESTONIA');
-assert(!estoniaTags.presidential && !estoniaTags.hasMap && estoniaTags.system === 'National PR',
-  'Estonia tags should report National PR and no presidential/map tags');
+assert(!estoniaTags.presidential && estoniaTags.hasMap && estoniaTags.system === 'District PR'
+  && estoniaTags.districtCount === 12,
+  'Estonia tags should report District PR and a 12-district map, with no presidential tag');
 const sordlandTags = countryCardTags('SORDLAND');
 assert(sordlandTags.category === 'fictional' && sordlandTags.system === 'National PR',
   'Sordland tags should report Fictional and National PR');

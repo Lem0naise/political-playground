@@ -1,0 +1,122 @@
+{
+  "source": "2022 Kresimirian Assembly Election reference results supplied by the author (May 2022; Kresimiria is fictional).",
+  "note": "Candidate-level shares are retained for verification and documentation only. The live game models one candidate per party; independent candidates (Bran Maj, Boj Volansky, Bogumil Hrdlicka) are not part of the default roster. National shares are the unweighted average of the ten equal districts.",
+  "nationalShares": {
+    "BD": 31.7,
+    "CRF": 21.2,
+    "NP": 17.2,
+    "VJ": 12.3,
+    "BLF": 9.2,
+    "SoK": 2.1
+  },
+  "nationalChange": {
+    "BD": -4.8,
+    "CRF": 6.1,
+    "NP": 2.7,
+    "VJ": -6.5,
+    "BLF": 0.8,
+    "SoK": -0.7
+  },
+  "districts": [
+    {
+      "id": "sinj",
+      "name": "I (Sinj)",
+      "candidates": [
+        { "name": "Magdalena Zuvic", "party": "Blue Dawn", "code": "BD", "share": 31.5, "elected": true },
+        { "name": "Adnan Sitar", "party": "Civic Renewal Front", "code": "CRF", "share": 28.8, "elected": true },
+        { "name": "Luka Pavlic", "party": "Blue Dawn", "code": "BD", "share": 25.1, "elected": false },
+        { "name": "Silvija Sablic", "party": "Civic Renewal Front", "code": "CRF", "share": 14.6, "elected": false }
+      ]
+    },
+    {
+      "id": "kakerovecska",
+      "name": "II (Kakerovecska)",
+      "candidates": [
+        { "name": "Vesna Horvatin", "party": "Civic Renewal Front", "code": "CRF", "share": 38.1, "elected": true },
+        { "name": "Matej Kovac", "party": "Civic Renewal Front", "code": "CRF", "share": 30.9, "elected": true },
+        { "name": "Viktor Durak", "party": "Vjetrusa", "code": "VJ", "share": 16.2, "elected": false },
+        { "name": "Zlatko Mihevc", "party": "Blue Dawn", "code": "BD", "share": 14.8, "elected": false }
+      ]
+    },
+    {
+      "id": "pologradska",
+      "name": "III (Pologradska)",
+      "candidates": [
+        { "name": "Bran Maj", "party": "Independent", "code": "IND_MAJ", "share": 39.1, "elected": true },
+        { "name": "Malik Kondratiev", "party": "Sons of Kresimir", "code": "SoK", "share": 21.1, "elected": true },
+        { "name": "Kiel Turundzhov", "party": "Blue Dawn", "code": "BD", "share": 21.0, "elected": false },
+        { "name": "George Dulev", "party": "Vjetrusa", "code": "VJ", "share": 18.8, "elected": false }
+      ]
+    },
+    {
+      "id": "severnivaraje",
+      "name": "IV (Severnivaraje)",
+      "candidates": [
+        { "name": "Syv Iric", "party": "Northern Power", "code": "NP", "share": 41.7, "elected": true },
+        { "name": "Branimir Hup", "party": "Northern Power", "code": "NP", "share": 34.2, "elected": true },
+        { "name": "Gordan Tomiac", "party": "Blue Dawn", "code": "BD", "share": 13.1, "elected": false },
+        { "name": "Marsel Mukac", "party": "Vjetrusa", "code": "VJ", "share": 11.0, "elected": false }
+      ]
+    },
+    {
+      "id": "moskiprovac",
+      "name": "V (Moskiprovac)",
+      "candidates": [
+        { "name": "Dino Colic", "party": "Blue Dawn", "code": "BD", "share": 35.1, "elected": true },
+        { "name": "Ivana Bogdan", "party": "Blue Dawn", "code": "BD", "share": 30.4, "elected": true },
+        { "name": "Lidija Babic", "party": "Civic Renewal Front", "code": "CRF", "share": 21.3, "elected": false },
+        { "name": "Sasa Bubravacovic", "party": "Vjetrusa", "code": "VJ", "share": 13.2, "elected": false }
+      ]
+    },
+    {
+      "id": "viskogorje",
+      "name": "VI (Viskogorje)",
+      "candidates": [
+        { "name": "Chwa Spas", "party": "Northern Power", "code": "NP", "share": 43.5, "elected": true },
+        { "name": "Sifet Izbe", "party": "Northern Power", "code": "NP", "share": 28.9, "elected": true },
+        { "name": "Stoyan Vasilis", "party": "Blue Dawn", "code": "BD", "share": 15.8, "elected": false },
+        { "name": "Tilen Petrovic", "party": "Vjetrusa", "code": "VJ", "share": 11.8, "elected": false }
+      ]
+    },
+    {
+      "id": "ravna-skrad",
+      "name": "VII (Ravna Skrad)",
+      "candidates": [
+        { "name": "Zoran Pesic", "party": "Blue Dawn", "code": "BD", "share": 32.0, "elected": true },
+        { "name": "Drazen Horvat", "party": "Civic Renewal Front", "code": "CRF", "share": 30.7, "elected": true },
+        { "name": "Natalia Rybarova", "party": "Blue Dawn", "code": "BD", "share": 25.5, "elected": false },
+        { "name": "Marko Friscic", "party": "Vjetrusa", "code": "VJ", "share": 11.8, "elected": false }
+      ]
+    },
+    {
+      "id": "zahodecelska",
+      "name": "VIII (Zahodecelska)",
+      "candidates": [
+        { "name": "Kresimir Bukowski", "party": "Blue Dawn", "code": "BD", "share": 30.1, "elected": true },
+        { "name": "Misko Maretic", "party": "Vjetrusa", "code": "VJ", "share": 24.4, "elected": true },
+        { "name": "Nils Billing", "party": "Northern Power", "code": "NP", "share": 23.9, "elected": false },
+        { "name": "Mattias Lagerlof", "party": "Civic Renewal Front", "code": "CRF", "share": 21.6, "elected": false }
+      ]
+    },
+    {
+      "id": "decelska",
+      "name": "IX (Decelska)",
+      "candidates": [
+        { "name": "Ari Stov", "party": "Blue Dawn", "code": "BD", "share": 38.2, "elected": true },
+        { "name": "Illes Mehic", "party": "Civic Renewal Front", "code": "CRF", "share": 26.1, "elected": true },
+        { "name": "Boj Volansky", "party": "Independent", "code": "IND_VOLANSKY", "share": 20.3, "elected": false },
+        { "name": "Dav Volovic", "party": "Vjetrusa", "code": "VJ", "share": 15.4, "elected": false }
+      ]
+    },
+    {
+      "id": "moraviskameja",
+      "name": "X (Moraviskameja)",
+      "candidates": [
+        { "name": "Isaak von Steuer", "party": "Bosken Liberation Front", "code": "BLF", "share": 48.1, "elected": true },
+        { "name": "Ikka Wallman", "party": "Bosken Liberation Front", "code": "BLF", "share": 43.5, "elected": true },
+        { "name": "Bogumil Hrdlicka", "party": "Independent", "code": "IND_HRDLICKA", "share": 4.3, "elected": false },
+        { "name": "Niko Rozman", "party": "Blue Dawn", "code": "BD", "share": 4.1, "elected": false }
+      ]
+    }
+  ]
+}

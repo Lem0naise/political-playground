@@ -1,0 +1,2683 @@
+{
+  "checkedDate": "2026-12-29",
+  "description": "Chile 28 Chamber of Deputies districts: SERVEL preliminary 2025 parliamentary results by district and party/pact, elected deputies, 2024 Census district populations, and the 2017 transitional vs 2026 updated seat apportionments.",
+  "sources": {
+    "parliamentaryResults2025": {
+      "source": "Servicio Electoral de Chile (SERVEL), Resultados Preliminares Elección Presidencial y Parlamentarias 2025, 28 district workbooks PRELIMINARES_DIPUTADOS_DISTRITO_1..28.xlsx (published 20 November 2025; 99.99% of tables; in-Chile, excludes overseas voting)",
+      "url": "https://www.servel.cl/wp-content/uploads/2025/11/PRELIMINARES_DIPUTADOS.zip",
+      "page": "https://www.servel.cl/resultados-preliminares-eleccion-presidencial-y-parlamentarias-2025/",
+      "note": "Party and pact votes are sums of candidate rows in each district workbook; blank/null counts are the workbook summary rows. Pact-level D'Hondt on these pact totals reproduces every district's elected-by-source count in the 2025 election (155 seats). Final official district totals may differ slightly; this snapshot is used only for relative local profiles and verification, not as an official result archive."
+    },
+    "apportionment2026": {
+      "source": "SERVEL Resolution O-129, 16 April 2026, Diario Oficial N° 44.428 (18 April 2026), CVE 2799067, updating the 155 Chamber seats under Ley 18.700 art. 189 from the 2024 Census (minimum 3, maximum 8 per district)",
+      "url": "https://servel.cl/wp-content/uploads/2026/04/Diario-Oficial-18-04-2026-RO-129-2026-actualiza-asignacion-escanos-diputados.pdf",
+      "diarioOficialUrl": "https://www.diariooficial.interior.gob.cl/publicaciones/2026/04/18/44428/01/2799067.pdf",
+      "published": "2026-04-18",
+      "effectiveElection": "2029",
+      "note": "The 2025 election used the transitional Ley 20.840 apportionment (seats2025); the game config uses the current 2026 legal distribution (seats2026), first applicable to the November 2029 parliamentary election."
+    },
+    "population2024": {
+      "source": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024, Cuadro 2 \"Población censada por sexo y razón hombre-mujer, según comuna\" (published 27 March 2025), aggregated by the SERVEL 2025 district commune composition",
+      "url": "https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/D1_Poblacion-censada-por-sexo-y-edad-en-grupos-quinquenales.xlsx",
+      "page": "https://censo2024.ine.gob.cl/resultados/",
+      "valuesTotal": 18480432,
+      "note": "Commune names are matched to the SERVEL workbook commune list; Llay-Llay is census \"Llaillay\" and Marchigüe is census \"Marchihue\". District populations sum exactly to the 16 official regional populations (total 18,480,432)."
+    },
+    "districtGeometry": {
+      "source": "Biblioteca del Congreso Nacional de Chile (BCN), Mapa Electoral MIL1 ArcGIS MapServer, layer 8 \"Distritos Electorales\" (province polygons tagged dis_elec 1..28; dissolved by district for the build), retrieved 29 December 2026",
+      "url": "https://arcgiswebad.bcn.cl/arcgis/rest/services/Mapa_Electoral_MIL1/MapServer/8",
+      "license": "BCN public map service; the service declares no explicit licence field (copyrightText blank). Used with attribution to BCN as official public reference geometry; not a SERVEL legal boundary download.",
+      "note": "Province features with dis_elec values were dissolved into 28 districts matching the SERVEL 2025 commune composition. Geometry is simplified and omits remote Pacific islands (Easter Island, Juan Fernández, Desventuradas, Sala y Gómez) and the Chilean Antarctic claim for legibility."
+    }
+  },
+  "blocs": [
+    "radical_student_left",
+    "center_left_concertacion",
+    "traditional_right_elite",
+    "hardline_nationalist_right",
+    "disenchanted_working_class"
+  ],
+  "partyToBlocs": {
+    "PARTIDO REPUBLICANO DE CHILE": {
+      "hardline_nationalist_right": 0.85,
+      "traditional_right_elite": 0.1,
+      "disenchanted_working_class": 0.05
+    },
+    "PARTIDO DE LA GENTE": {
+      "disenchanted_working_class": 0.75,
+      "hardline_nationalist_right": 0.15,
+      "traditional_right_elite": 0.1
+    },
+    "UNION DEMOCRATA INDEPENDIENTE": {
+      "traditional_right_elite": 0.55,
+      "hardline_nationalist_right": 0.35,
+      "center_left_concertacion": 0.05,
+      "disenchanted_working_class": 0.05
+    },
+    "RENOVACION NACIONAL": {
+      "traditional_right_elite": 0.6,
+      "hardline_nationalist_right": 0.2,
+      "center_left_concertacion": 0.15,
+      "disenchanted_working_class": 0.05
+    },
+    "FRENTE AMPLIO": {
+      "radical_student_left": 0.8,
+      "center_left_concertacion": 0.15,
+      "disenchanted_working_class": 0.05
+    },
+    "PARTIDO NACIONAL LIBERTARIO": {
+      "hardline_nationalist_right": 0.85,
+      "traditional_right_elite": 0.1,
+      "disenchanted_working_class": 0.05
+    },
+    "PARTIDO SOCIALISTA DE CHILE": {
+      "center_left_concertacion": 0.7,
+      "radical_student_left": 0.2,
+      "disenchanted_working_class": 0.1
+    },
+    "PARTIDO COMUNISTA DE CHILE": {
+      "radical_student_left": 0.85,
+      "center_left_concertacion": 0.1,
+      "disenchanted_working_class": 0.05
+    },
+    "FEDERACION REGIONALISTA VERDE SOCIAL": {
+      "radical_student_left": 0.35,
+      "center_left_concertacion": 0.35,
+      "traditional_right_elite": 0.15,
+      "disenchanted_working_class": 0.15
+    },
+    "PARTIDO DEMOCRATA CRISTIANO": {
+      "center_left_concertacion": 0.65,
+      "radical_student_left": 0.1,
+      "traditional_right_elite": 0.15,
+      "disenchanted_working_class": 0.1
+    },
+    "PARTIDO POR LA DEMOCRACIA": {
+      "center_left_concertacion": 0.7,
+      "radical_student_left": 0.15,
+      "disenchanted_working_class": 0.15
+    },
+    "PARTIDO SOCIAL CRISTIANO": {
+      "hardline_nationalist_right": 0.5,
+      "traditional_right_elite": 0.35,
+      "center_left_concertacion": 0.05,
+      "disenchanted_working_class": 0.1
+    },
+    "PARTIDO ACCIÓN HUMANISTA": {
+      "radical_student_left": 0.75,
+      "center_left_concertacion": 0.15,
+      "disenchanted_working_class": 0.1
+    },
+    "EVOLUCION POLITICA": {
+      "traditional_right_elite": 0.6,
+      "center_left_concertacion": 0.15,
+      "hardline_nationalist_right": 0.15,
+      "disenchanted_working_class": 0.1
+    },
+    "PARTIDO LIBERAL DE CHILE": {
+      "center_left_concertacion": 0.6,
+      "radical_student_left": 0.25,
+      "disenchanted_working_class": 0.15
+    },
+    "PARTIDO RADICAL DE CHILE": {
+      "center_left_concertacion": 0.65,
+      "radical_student_left": 0.2,
+      "disenchanted_working_class": 0.15
+    },
+    "PARTIDO DEMOCRATAS CHILE": {
+      "traditional_right_elite": 0.55,
+      "center_left_concertacion": 0.2,
+      "hardline_nationalist_right": 0.15,
+      "disenchanted_working_class": 0.1
+    },
+    "PARTIDO HUMANISTA": {
+      "radical_student_left": 0.7,
+      "center_left_concertacion": 0.15,
+      "disenchanted_working_class": 0.15
+    },
+    "PARTIDO ECOLOGISTA VERDE": {
+      "radical_student_left": 0.5,
+      "center_left_concertacion": 0.25,
+      "disenchanted_working_class": 0.25
+    },
+    "MOVIMIENTO AMARILLOS POR CHILE": {
+      "center_left_concertacion": 0.3,
+      "traditional_right_elite": 0.3,
+      "disenchanted_working_class": 0.25,
+      "radical_student_left": 0.05,
+      "hardline_nationalist_right": 0.1
+    },
+    "IGUALDAD": {
+      "radical_student_left": 0.7,
+      "center_left_concertacion": 0.15,
+      "disenchanted_working_class": 0.15
+    },
+    "INDEPENDIENTES": {
+      "radical_student_left": 0.15,
+      "center_left_concertacion": 0.25,
+      "traditional_right_elite": 0.25,
+      "hardline_nationalist_right": 0.1,
+      "disenchanted_working_class": 0.25
+    },
+    "PARTIDO ALIANZA VERDE POPULAR": {
+      "radical_student_left": 0.15,
+      "center_left_concertacion": 0.15,
+      "traditional_right_elite": 0.1,
+      "hardline_nationalist_right": 0.2,
+      "disenchanted_working_class": 0.4
+    },
+    "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": {
+      "radical_student_left": 0.85,
+      "center_left_concertacion": 0.05,
+      "disenchanted_working_class": 0.1
+    },
+    "POPULAR": {
+      "radical_student_left": 0.2,
+      "center_left_concertacion": 0.15,
+      "traditional_right_elite": 0.1,
+      "hardline_nationalist_right": 0.2,
+      "disenchanted_working_class": 0.35
+    }
+  },
+  "nationalTotals": {
+    "validVotes2025": 10721354,
+    "blankVotes2025": 961887,
+    "nullVotes2025": 1724206,
+    "seats2025": 155,
+    "seats2026": 155,
+    "population2024": 18480432
+  },
+  "pacts2025": [
+    "CAMBIO POR CHILE",
+    "CANDIDATURA INDEPENDIENTE",
+    "CHILE GRANDE Y UNIDO",
+    "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA",
+    "MOVIMIENTO AMARILLOS POR CHILE",
+    "PARTIDO ALIANZA VERDE POPULAR",
+    "PARTIDO DE LA GENTE",
+    "PARTIDO DE TRABAJADORES REVOLUCIONARIOS",
+    "PARTIDO ECOLOGISTA VERDE",
+    "POPULAR",
+    "UNIDAD POR CHILE",
+    "VERDES, REGIONALISTAS Y HUMANISTAS"
+  ],
+  "parties2025": [
+    "EVOLUCION POLITICA",
+    "FEDERACION REGIONALISTA VERDE SOCIAL",
+    "FRENTE AMPLIO",
+    "IGUALDAD",
+    "INDEPENDIENTES",
+    "MOVIMIENTO AMARILLOS POR CHILE",
+    "PARTIDO ACCIÓN HUMANISTA",
+    "PARTIDO ALIANZA VERDE POPULAR",
+    "PARTIDO COMUNISTA DE CHILE",
+    "PARTIDO DE LA GENTE",
+    "PARTIDO DE TRABAJADORES REVOLUCIONARIOS",
+    "PARTIDO DEMOCRATA CRISTIANO",
+    "PARTIDO DEMOCRATAS CHILE",
+    "PARTIDO ECOLOGISTA VERDE",
+    "PARTIDO HUMANISTA",
+    "PARTIDO LIBERAL DE CHILE",
+    "PARTIDO NACIONAL LIBERTARIO",
+    "PARTIDO POR LA DEMOCRACIA",
+    "PARTIDO RADICAL DE CHILE",
+    "PARTIDO REPUBLICANO DE CHILE",
+    "PARTIDO SOCIAL CRISTIANO",
+    "PARTIDO SOCIALISTA DE CHILE",
+    "POPULAR",
+    "RENOVACION NACIONAL",
+    "UNION DEMOCRATA INDEPENDIENTE"
+  ],
+  "districts": [
+    {
+      "number": 1,
+      "id": "distrito-1",
+      "name": "Distrito 1 — Arica y Parinacota",
+      "region": "Arica y Parinacota",
+      "comunas": [
+        "ARICA",
+        "CAMARONES",
+        "GENERAL LAGOS",
+        "PUTRE"
+      ],
+      "population2024": 244569,
+      "seats2025": 3,
+      "seats2026": 3,
+      "validVotes2025": 135251,
+      "blankVotes2025": 7764,
+      "nullVotes2025": 13954,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 35225,
+        "CHILE GRANDE Y UNIDO": 14075,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 4518,
+        "PARTIDO DE LA GENTE": 14563,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 2965,
+        "POPULAR": 1625,
+        "UNIDAD POR CHILE": 56632,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 5648
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 1027,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 681,
+        "PARTIDO ACCIÓN HUMANISTA": 4967,
+        "PARTIDO DE LA GENTE": 14563,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 2965,
+        "PARTIDO DEMOCRATA CRISTIANO": 18558,
+        "PARTIDO HUMANISTA": 4518,
+        "PARTIDO LIBERAL DE CHILE": 29127,
+        "PARTIDO NACIONAL LIBERTARIO": 10088,
+        "PARTIDO POR LA DEMOCRACIA": 1900,
+        "PARTIDO REPUBLICANO DE CHILE": 18083,
+        "PARTIDO SOCIAL CRISTIANO": 7054,
+        "PARTIDO SOCIALISTA DE CHILE": 7047,
+        "POPULAR": 1625,
+        "RENOVACION NACIONAL": 8421,
+        "UNION DEMOCRATA INDEPENDIENTE": 4627
+      },
+      "elected2025": [
+        {
+          "name": "LUIS MALLA VALENZUELA",
+          "party": "PARTIDO LIBERAL DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 29127
+        },
+        {
+          "name": "JORGE DIAZ IBARRA",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 18558
+        },
+        {
+          "name": "STEPHANIE JELDREZ ORTIZ",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 12471
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "id": "distrito-2",
+      "name": "Distrito 2 — Tarapacá",
+      "region": "Tarapacá",
+      "comunas": [
+        "ALTO HOSPICIO",
+        "CAMIÑA",
+        "COLCHANE",
+        "HUARA",
+        "IQUIQUE",
+        "PICA",
+        "POZO ALMONTE"
+      ],
+      "population2024": 369806,
+      "seats2025": 3,
+      "seats2026": 3,
+      "validVotes2025": 183318,
+      "blankVotes2025": 10575,
+      "nullVotes2025": 19609,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 39532,
+        "CHILE GRANDE Y UNIDO": 43592,
+        "PARTIDO DE LA GENTE": 24791,
+        "UNIDAD POR CHILE": 60199,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 15204
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 4113,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 9602,
+        "FRENTE AMPLIO": 4432,
+        "PARTIDO ACCIÓN HUMANISTA": 5602,
+        "PARTIDO COMUNISTA DE CHILE": 16136,
+        "PARTIDO DE LA GENTE": 24791,
+        "PARTIDO DEMOCRATA CRISTIANO": 14206,
+        "PARTIDO DEMOCRATAS CHILE": 2169,
+        "PARTIDO NACIONAL LIBERTARIO": 18450,
+        "PARTIDO POR LA DEMOCRACIA": 25425,
+        "PARTIDO REPUBLICANO DE CHILE": 17222,
+        "PARTIDO SOCIAL CRISTIANO": 3860,
+        "RENOVACION NACIONAL": 17977,
+        "UNION DEMOCRATA INDEPENDIENTE": 19333
+      },
+      "elected2025": [
+        {
+          "name": "CARLOS JOSE CARVAJAL GALLARDO",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 25425
+        },
+        {
+          "name": "XIMENA NARANJO PINTO",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 19333
+        },
+        {
+          "name": "ALVARO JOFRE CACERES",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 14950
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "id": "distrito-3",
+      "name": "Distrito 3 — Antofagasta",
+      "region": "Antofagasta",
+      "comunas": [
+        "ANTOFAGASTA",
+        "CALAMA",
+        "MARIA ELENA",
+        "MEJILLONES",
+        "OLLAGUE",
+        "SAN PEDRO DE ATACAMA",
+        "SIERRA GORDA",
+        "TALTAL",
+        "TOCOPILLA"
+      ],
+      "population2024": 635416,
+      "seats2025": 5,
+      "seats2026": 6,
+      "validVotes2025": 320589,
+      "blankVotes2025": 27789,
+      "nullVotes2025": 63315,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 51813,
+        "CHILE GRANDE Y UNIDO": 39029,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 7144,
+        "PARTIDO DE LA GENTE": 62747,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 13906,
+        "POPULAR": 3546,
+        "UNIDAD POR CHILE": 121585,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 20819
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 10282,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 14850,
+        "FRENTE AMPLIO": 8492,
+        "IGUALDAD": 2189,
+        "PARTIDO ACCIÓN HUMANISTA": 5969,
+        "PARTIDO COMUNISTA DE CHILE": 10941,
+        "PARTIDO DE LA GENTE": 62747,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 13906,
+        "PARTIDO DEMOCRATA CRISTIANO": 1837,
+        "PARTIDO DEMOCRATAS CHILE": 9954,
+        "PARTIDO HUMANISTA": 4955,
+        "PARTIDO LIBERAL DE CHILE": 74651,
+        "PARTIDO NACIONAL LIBERTARIO": 15545,
+        "PARTIDO POR LA DEMOCRACIA": 13659,
+        "PARTIDO RADICAL DE CHILE": 12005,
+        "PARTIDO REPUBLICANO DE CHILE": 19013,
+        "PARTIDO SOCIAL CRISTIANO": 17255,
+        "POPULAR": 3546,
+        "RENOVACION NACIONAL": 18793
+      },
+      "elected2025": [
+        {
+          "name": "SEBASTIAN PATRICIO VIDELA CASTILLO",
+          "party": "PARTIDO LIBERAL DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 74651
+        },
+        {
+          "name": "FABIAN OSSANDON BRICEÑO",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 33298
+        },
+        {
+          "name": "JAIME ARAYA GUERRERO",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 13659
+        },
+        {
+          "name": "CARLO ARQUEROS PIZARRO",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 12530
+        },
+        {
+          "name": "MARCELA HERNANDO PEREZ",
+          "party": "PARTIDO RADICAL DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 12005
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "id": "distrito-4",
+      "name": "Distrito 4 — Atacama",
+      "region": "Atacama",
+      "comunas": [
+        "ALTO DEL CARMEN",
+        "CALDERA",
+        "CHAÑARAL",
+        "COPIAPO",
+        "DIEGO DE ALMAGRO",
+        "FREIRINA",
+        "HUASCO",
+        "TIERRA AMARILLA",
+        "VALLENAR"
+      ],
+      "population2024": 299180,
+      "seats2025": 5,
+      "seats2026": 3,
+      "validVotes2025": 173275,
+      "blankVotes2025": 14376,
+      "nullVotes2025": 22885,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 28478,
+        "CHILE GRANDE Y UNIDO": 24250,
+        "PARTIDO DE LA GENTE": 25561,
+        "POPULAR": 9309,
+        "UNIDAD POR CHILE": 53491,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 32186
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 1527,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 32186,
+        "PARTIDO COMUNISTA DE CHILE": 12601,
+        "PARTIDO DE LA GENTE": 25561,
+        "PARTIDO NACIONAL LIBERTARIO": 7512,
+        "PARTIDO POR LA DEMOCRACIA": 19623,
+        "PARTIDO REPUBLICANO DE CHILE": 15705,
+        "PARTIDO SOCIAL CRISTIANO": 5261,
+        "PARTIDO SOCIALISTA DE CHILE": 21267,
+        "POPULAR": 9309,
+        "RENOVACION NACIONAL": 18395,
+        "UNION DEMOCRATA INDEPENDIENTE": 4328
+      },
+      "elected2025": [
+        {
+          "name": "JAIME MULET MARTINEZ",
+          "party": "FEDERACION REGIONALISTA VERDE SOCIAL",
+          "pact": "VERDES, REGIONALISTAS Y HUMANISTAS",
+          "votes": 20639
+        },
+        {
+          "name": "JUAN SANTANA CASTILLO",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 19484
+        },
+        {
+          "name": "CRISTIAN TAPIA RAMOS",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 18374
+        },
+        {
+          "name": "PAULA ANDREA OLMOS CONTRERAS",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 10009
+        },
+        {
+          "name": "IGNACIO URCULLU CLEMENT-LUND",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 8405
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "id": "distrito-5",
+      "name": "Distrito 5 — Coquimbo",
+      "region": "Coquimbo",
+      "comunas": [
+        "ANDACOLLO",
+        "CANELA",
+        "COMBARBALA",
+        "COQUIMBO",
+        "ILLAPEL",
+        "LA HIGUERA",
+        "LA SERENA",
+        "LOS VILOS",
+        "MONTE PATRIA",
+        "OVALLE",
+        "PAIHUANO",
+        "PUNITAQUI",
+        "RIO HURTADO",
+        "SALAMANCA",
+        "VICUÑA"
+      ],
+      "population2024": 832864,
+      "seats2025": 7,
+      "seats2026": 8,
+      "validVotes2025": 452179,
+      "blankVotes2025": 49192,
+      "nullVotes2025": 84251,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 78078,
+        "CHILE GRANDE Y UNIDO": 77171,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 16316,
+        "MOVIMIENTO AMARILLOS POR CHILE": 31641,
+        "PARTIDO DE LA GENTE": 65595,
+        "UNIDAD POR CHILE": 162413,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 20965
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 6002,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 7939,
+        "FRENTE AMPLIO": 15182,
+        "IGUALDAD": 16316,
+        "MOVIMIENTO AMARILLOS POR CHILE": 31641,
+        "PARTIDO ACCIÓN HUMANISTA": 13026,
+        "PARTIDO COMUNISTA DE CHILE": 23395,
+        "PARTIDO DE LA GENTE": 65595,
+        "PARTIDO DEMOCRATA CRISTIANO": 9988,
+        "PARTIDO DEMOCRATAS CHILE": 3775,
+        "PARTIDO NACIONAL LIBERTARIO": 32236,
+        "PARTIDO POR LA DEMOCRACIA": 9648,
+        "PARTIDO RADICAL DE CHILE": 9149,
+        "PARTIDO REPUBLICANO DE CHILE": 25550,
+        "PARTIDO SOCIAL CRISTIANO": 20292,
+        "PARTIDO SOCIALISTA DE CHILE": 95051,
+        "RENOVACION NACIONAL": 29508,
+        "UNION DEMOCRATA INDEPENDIENTE": 37886
+      },
+      "elected2025": [
+        {
+          "name": "DANIEL MANOUCHEHRI MOGHADAM KASHAN LOBOS",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 95051
+        },
+        {
+          "name": "MARCO ANTONIO SULANTAY OLIVARES",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 22995
+        },
+        {
+          "name": "NATHALIE CASTILLO ROJAS",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 19494
+        },
+        {
+          "name": "EILEEN PATRICIA URQUETA ROJAS",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 15818
+        },
+        {
+          "name": "CAROLINA TELLO ROJAS",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 15182
+        },
+        {
+          "name": "ERICH GROHS MARIN",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 13822
+        },
+        {
+          "name": "BERNARDO SALINAS MAYA",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 3901
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "id": "distrito-6",
+      "name": "Distrito 6 — Valparaíso",
+      "region": "Valparaíso",
+      "comunas": [
+        "CABILDO",
+        "CALERA",
+        "CALLE LARGA",
+        "CATEMU",
+        "HIJUELAS",
+        "LA CRUZ",
+        "LA LIGUA",
+        "LIMACHE",
+        "LLAY-LLAY",
+        "LOS ANDES",
+        "NOGALES",
+        "OLMUE",
+        "PANQUEHUE",
+        "PAPUDO",
+        "PETORCA",
+        "PUCHUNCAVI",
+        "PUTAENDO",
+        "QUILLOTA",
+        "QUILPUE",
+        "QUINTERO",
+        "RINCONADA",
+        "SAN ESTEBAN",
+        "SAN FELIPE",
+        "SANTA MARIA",
+        "VILLA ALEMANA",
+        "ZAPALLAR"
+      ],
+      "population2024": 1006523,
+      "seats2025": 8,
+      "seats2026": 8,
+      "validVotes2025": 593657,
+      "blankVotes2025": 61067,
+      "nullVotes2025": 101012,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 141485,
+        "CHILE GRANDE Y UNIDO": 106056,
+        "PARTIDO DE LA GENTE": 87416,
+        "UNIDAD POR CHILE": 217410,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 41290
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 17525,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 16384,
+        "FRENTE AMPLIO": 49160,
+        "PARTIDO ACCIÓN HUMANISTA": 24906,
+        "PARTIDO COMUNISTA DE CHILE": 33467,
+        "PARTIDO DE LA GENTE": 87416,
+        "PARTIDO DEMOCRATA CRISTIANO": 40715,
+        "PARTIDO LIBERAL DE CHILE": 27577,
+        "PARTIDO NACIONAL LIBERTARIO": 35727,
+        "PARTIDO POR LA DEMOCRACIA": 12319,
+        "PARTIDO RADICAL DE CHILE": 15728,
+        "PARTIDO REPUBLICANO DE CHILE": 96766,
+        "PARTIDO SOCIAL CRISTIANO": 8992,
+        "PARTIDO SOCIALISTA DE CHILE": 38444,
+        "RENOVACION NACIONAL": 63301,
+        "UNION DEMOCRATA INDEPENDIENTE": 25230
+      },
+      "elected2025": [
+        {
+          "name": "CHIARA BARCHIESI CHAVEZ",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 63129
+        },
+        {
+          "name": "LUIS PARDO SAINZ",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 43631
+        },
+        {
+          "name": "NELSON VENEGAS SALAZAR",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 38444
+        },
+        {
+          "name": "SOFIA GONZALEZ CORTES",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 33467
+        },
+        {
+          "name": "JAVIER OLIVARES AVENDAÑO",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 32254
+        },
+        {
+          "name": "CRISTIAN MELLA ANDAUR",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 31183
+        },
+        {
+          "name": "FRANCISCA BELLO CAMPOS",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 30608
+        },
+        {
+          "name": "BENJAMIN LORCA INZUNZA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 19759
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "id": "distrito-7",
+      "name": "Distrito 7 — Valparaíso",
+      "region": "Valparaíso",
+      "comunas": [
+        "ALGARROBO",
+        "CARTAGENA",
+        "CASABLANCA",
+        "CONCON",
+        "EL QUISCO",
+        "EL TABO",
+        "ISLA DE PASCUA",
+        "JUAN FERNANDEZ",
+        "SAN ANTONIO",
+        "SANTO DOMINGO",
+        "VALPARAISO",
+        "VIÑA DEL MAR"
+      ],
+      "population2024": 889530,
+      "seats2025": 8,
+      "seats2026": 8,
+      "validVotes2025": 563663,
+      "blankVotes2025": 47209,
+      "nullVotes2025": 87155,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 129977,
+        "CHILE GRANDE Y UNIDO": 128091,
+        "PARTIDO DE LA GENTE": 61093,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 7792,
+        "POPULAR": 8937,
+        "UNIDAD POR CHILE": 181416,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 46357
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 26218,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 39195,
+        "FRENTE AMPLIO": 74762,
+        "PARTIDO ACCIÓN HUMANISTA": 7162,
+        "PARTIDO COMUNISTA DE CHILE": 37679,
+        "PARTIDO DE LA GENTE": 61093,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 7792,
+        "PARTIDO DEMOCRATA CRISTIANO": 13709,
+        "PARTIDO LIBERAL DE CHILE": 3689,
+        "PARTIDO NACIONAL LIBERTARIO": 33505,
+        "PARTIDO POR LA DEMOCRACIA": 10141,
+        "PARTIDO RADICAL DE CHILE": 16472,
+        "PARTIDO REPUBLICANO DE CHILE": 89330,
+        "PARTIDO SOCIAL CRISTIANO": 7142,
+        "PARTIDO SOCIALISTA DE CHILE": 24964,
+        "POPULAR": 8937,
+        "RENOVACION NACIONAL": 41988,
+        "UNION DEMOCRATA INDEPENDIENTE": 59885
+      },
+      "elected2025": [
+        {
+          "name": "HOTUITI TEAO DRAGO",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 46272
+        },
+        {
+          "name": "JAIME BASSA MERCADO",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 40469
+        },
+        {
+          "name": "LUIS FERNANDO SANCHEZ OSSA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 37999
+        },
+        {
+          "name": "LUIS CUELLO PEÑA Y LILLO",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 37679
+        },
+        {
+          "name": "JORGE BRITO HASBUN",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 34293
+        },
+        {
+          "name": "ANDRES CELIS MONTT",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 27765
+        },
+        {
+          "name": "JUAN MARCELO VALENZUELA HENRIQUEZ",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 26339
+        },
+        {
+          "name": "SEBASTIAN ZAMORA SOTO",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 26033
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "id": "distrito-8",
+      "name": "Distrito 8 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "CERRILLOS",
+        "COLINA",
+        "ESTACION CENTRAL",
+        "LAMPA",
+        "MAIPU",
+        "PUDAHUEL",
+        "QUILICURA",
+        "TILTIL"
+      ],
+      "population2024": 1541364,
+      "seats2025": 8,
+      "seats2026": 8,
+      "validVotes2025": 777192,
+      "blankVotes2025": 74721,
+      "nullVotes2025": 147735,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 194340,
+        "CHILE GRANDE Y UNIDO": 123070,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 42459,
+        "PARTIDO DE LA GENTE": 109245,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 11838,
+        "UNIDAD POR CHILE": 254136,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 42104
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 25704,
+        "FRENTE AMPLIO": 55932,
+        "PARTIDO ACCIÓN HUMANISTA": 16400,
+        "PARTIDO COMUNISTA DE CHILE": 121977,
+        "PARTIDO DE LA GENTE": 109245,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 11838,
+        "PARTIDO DEMOCRATA CRISTIANO": 37245,
+        "PARTIDO DEMOCRATAS CHILE": 24304,
+        "PARTIDO HUMANISTA": 42459,
+        "PARTIDO LIBERAL DE CHILE": 25617,
+        "PARTIDO NACIONAL LIBERTARIO": 55046,
+        "PARTIDO RADICAL DE CHILE": 13365,
+        "PARTIDO REPUBLICANO DE CHILE": 126038,
+        "PARTIDO SOCIAL CRISTIANO": 13256,
+        "RENOVACION NACIONAL": 46844,
+        "UNION DEMOCRATA INDEPENDIENTE": 51922
+      },
+      "elected2025": [
+        {
+          "name": "GUSTAVO GATICA VILLARROEL",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 95442
+        },
+        {
+          "name": "AGUSTIN ROMERO LEIVA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 54052
+        },
+        {
+          "name": "CRISTIAN CONTRERAS RADOVIC",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 53111
+        },
+        {
+          "name": "ENRIQUE BASSALETTI RIESS",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 47838
+        },
+        {
+          "name": "TATIANA URRUTIA HERRERA",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 33529
+        },
+        {
+          "name": "MARCOS BARRAZA GOMEZ",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 26535
+        },
+        {
+          "name": "MARIO OLAVARRIA RODRIGUEZ",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 24053
+        },
+        {
+          "name": "PIER KARLEZI HAZLEBY",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 23113
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "id": "distrito-9",
+      "name": "Distrito 9 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "CERRO NAVIA",
+        "CONCHALI",
+        "HUECHURABA",
+        "INDEPENDENCIA",
+        "LO PRADO",
+        "QUINTA NORMAL",
+        "RECOLETA",
+        "RENCA"
+      ],
+      "population2024": 986466,
+      "seats2025": 7,
+      "seats2026": 8,
+      "validVotes2025": 516170,
+      "blankVotes2025": 54678,
+      "nullVotes2025": 119770,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 129385,
+        "CHILE GRANDE Y UNIDO": 77556,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 30080,
+        "PARTIDO ALIANZA VERDE POPULAR": 15816,
+        "PARTIDO DE LA GENTE": 66498,
+        "UNIDAD POR CHILE": 173100,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 23735
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 21553,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 7261,
+        "FRENTE AMPLIO": 36527,
+        "PARTIDO ACCIÓN HUMANISTA": 16474,
+        "PARTIDO ALIANZA VERDE POPULAR": 15816,
+        "PARTIDO COMUNISTA DE CHILE": 38948,
+        "PARTIDO DE LA GENTE": 66498,
+        "PARTIDO DEMOCRATAS CHILE": 17133,
+        "PARTIDO HUMANISTA": 30080,
+        "PARTIDO NACIONAL LIBERTARIO": 36403,
+        "PARTIDO POR LA DEMOCRACIA": 52913,
+        "PARTIDO REPUBLICANO DE CHILE": 80418,
+        "PARTIDO SOCIAL CRISTIANO": 12564,
+        "PARTIDO SOCIALISTA DE CHILE": 44712,
+        "RENOVACION NACIONAL": 12506,
+        "UNION DEMOCRATA INDEPENDIENTE": 26364
+      },
+      "elected2025": [
+        {
+          "name": "CARLOS CUADRADO PRATS",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 45676
+        },
+        {
+          "name": "BORIS BARRERA MORENO",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 38948
+        },
+        {
+          "name": "JOSE CARLOS MEZA PEREIRA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 34075
+        },
+        {
+          "name": "JAVIERA RODRIGUEZ PASCUAL",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 25366
+        },
+        {
+          "name": "TAMARA ALEJANDRA RAMIREZ RAMIREZ",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 24022
+        },
+        {
+          "name": "CESAR VALENZUELA MAASS",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 23877
+        },
+        {
+          "name": "GUILLERMO RAMIREZ DIEZ",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 19252
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "id": "distrito-10",
+      "name": "Distrito 10 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "LA GRANJA",
+        "MACUL",
+        "PROVIDENCIA",
+        "SAN JOAQUIN",
+        "SANTIAGO",
+        "ÑUÑOA"
+      ],
+      "population2024": 1155721,
+      "seats2025": 8,
+      "seats2026": 8,
+      "validVotes2025": 652681,
+      "blankVotes2025": 51886,
+      "nullVotes2025": 99387,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 141720,
+        "CHILE GRANDE Y UNIDO": 156528,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 23756,
+        "PARTIDO ALIANZA VERDE POPULAR": 12506,
+        "PARTIDO DE LA GENTE": 38341,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 15796,
+        "UNIDAD POR CHILE": 246803,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 17231
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 7988,
+        "FRENTE AMPLIO": 131787,
+        "PARTIDO ACCIÓN HUMANISTA": 9243,
+        "PARTIDO ALIANZA VERDE POPULAR": 12506,
+        "PARTIDO COMUNISTA DE CHILE": 64913,
+        "PARTIDO DE LA GENTE": 38341,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 15796,
+        "PARTIDO DEMOCRATA CRISTIANO": 5285,
+        "PARTIDO DEMOCRATAS CHILE": 9050,
+        "PARTIDO HUMANISTA": 23756,
+        "PARTIDO NACIONAL LIBERTARIO": 48616,
+        "PARTIDO POR LA DEMOCRACIA": 35805,
+        "PARTIDO REPUBLICANO DE CHILE": 76561,
+        "PARTIDO SOCIAL CRISTIANO": 16543,
+        "PARTIDO SOCIALISTA DE CHILE": 9013,
+        "RENOVACION NACIONAL": 81282,
+        "UNION DEMOCRATA INDEPENDIENTE": 66196
+      },
+      "elected2025": [
+        {
+          "name": "GONZALO WINTER ETCHEBERRY",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 94679
+        },
+        {
+          "name": "FRANCISCO ORREGO GUTIERREZ",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 60639
+        },
+        {
+          "name": "JOSE ANTONIO KAST ADRIASOLA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 57131
+        },
+        {
+          "name": "JORGE ALESSANDRI VERGARA",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 56854
+        },
+        {
+          "name": "IRACI HASSLER JACOB",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 47117
+        },
+        {
+          "name": "EMILIA SCHNEIDER VIDELA",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 31367
+        },
+        {
+          "name": "HANS MAROWSKI CUEVAS",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 28446
+        },
+        {
+          "name": "LORENA FRIES MONLEON",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 5741
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "id": "distrito-11",
+      "name": "Distrito 11 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "LA REINA",
+        "LAS CONDES",
+        "LO BARNECHEA",
+        "PEÑALOLEN",
+        "VITACURA"
+      ],
+      "population2024": 821522,
+      "seats2025": 6,
+      "seats2026": 8,
+      "validVotes2025": 534482,
+      "blankVotes2025": 29842,
+      "nullVotes2025": 50220,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 162375,
+        "CHILE GRANDE Y UNIDO": 202636,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 16751,
+        "PARTIDO ALIANZA VERDE POPULAR": 3111,
+        "PARTIDO DE LA GENTE": 24475,
+        "UNIDAD POR CHILE": 89343,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 35791
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 41325,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 1709,
+        "FRENTE AMPLIO": 47162,
+        "PARTIDO ACCIÓN HUMANISTA": 34082,
+        "PARTIDO ALIANZA VERDE POPULAR": 3111,
+        "PARTIDO DE LA GENTE": 24475,
+        "PARTIDO DEMOCRATA CRISTIANO": 4938,
+        "PARTIDO DEMOCRATAS CHILE": 1675,
+        "PARTIDO HUMANISTA": 16751,
+        "PARTIDO LIBERAL DE CHILE": 33510,
+        "PARTIDO NACIONAL LIBERTARIO": 47466,
+        "PARTIDO POR LA DEMOCRACIA": 2047,
+        "PARTIDO RADICAL DE CHILE": 1686,
+        "PARTIDO REPUBLICANO DE CHILE": 111915,
+        "PARTIDO SOCIAL CRISTIANO": 2994,
+        "RENOVACION NACIONAL": 90619,
+        "UNION DEMOCRATA INDEPENDIENTE": 69017
+      },
+      "elected2025": [
+        {
+          "name": "DIEGO SCHALPER SEPULVEDA",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 70056
+        },
+        {
+          "name": "CATALINA DEL REAL MIHOVILOVIC",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 57526
+        },
+        {
+          "name": "CONSTANZA HUBE PORTUS",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 56497
+        },
+        {
+          "name": "CRISTIAN ARAYA LERDO DE TEJADA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 42808
+        },
+        {
+          "name": "CONSTANZA SCHONHAUT SOTO",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 26328
+        },
+        {
+          "name": "CLAUDIA MORA VEGA",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 20563
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "id": "distrito-12",
+      "name": "Distrito 12 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "LA FLORIDA",
+        "LA PINTANA",
+        "PIRQUE",
+        "PUENTE ALTO",
+        "SAN JOSE DE MAIPO"
+      ],
+      "population2024": 1164844,
+      "seats2025": 7,
+      "seats2026": 8,
+      "validVotes2025": 633466,
+      "blankVotes2025": 55622,
+      "nullVotes2025": 125978,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 159868,
+        "CHILE GRANDE Y UNIDO": 77787,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 31705,
+        "PARTIDO ALIANZA VERDE POPULAR": 11848,
+        "PARTIDO DE LA GENTE": 128701,
+        "UNIDAD POR CHILE": 118390,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 105167
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 8619,
+        "FRENTE AMPLIO": 28379,
+        "PARTIDO ACCIÓN HUMANISTA": 96548,
+        "PARTIDO ALIANZA VERDE POPULAR": 11848,
+        "PARTIDO COMUNISTA DE CHILE": 55756,
+        "PARTIDO DE LA GENTE": 128701,
+        "PARTIDO DEMOCRATA CRISTIANO": 10373,
+        "PARTIDO DEMOCRATAS CHILE": 4648,
+        "PARTIDO HUMANISTA": 31705,
+        "PARTIDO NACIONAL LIBERTARIO": 33717,
+        "PARTIDO REPUBLICANO DE CHILE": 94147,
+        "PARTIDO SOCIAL CRISTIANO": 32004,
+        "PARTIDO SOCIALISTA DE CHILE": 23882,
+        "RENOVACION NACIONAL": 59220,
+        "UNION DEMOCRATA INDEPENDIENTE": 13919
+      },
+      "elected2025": [
+        {
+          "name": "PAMELA JILES MORENO",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 96529
+        },
+        {
+          "name": "ALVARO CARTER FERNANDEZ",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 70389
+        },
+        {
+          "name": "ANA MARIA GAZMURI VIEIRA",
+          "party": "PARTIDO ACCIÓN HUMANISTA",
+          "pact": "VERDES, REGIONALISTAS Y HUMANISTAS",
+          "votes": 59246
+        },
+        {
+          "name": "XIMENA OSSANDON IRARRAZABAL",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 49671
+        },
+        {
+          "name": "DANIELA SERRANO SALAZAR",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 45585
+        },
+        {
+          "name": "MACARENA SANTELICES CAÑAS",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 23758
+        },
+        {
+          "name": "ZANDRA PARISI FERNANDEZ",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 15623
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "id": "distrito-13",
+      "name": "Distrito 13 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "EL BOSQUE",
+        "LA CISTERNA",
+        "LO ESPEJO",
+        "PEDRO AGUIRRE CERDA",
+        "SAN MIGUEL",
+        "SAN RAMON"
+      ],
+      "population2024": 668602,
+      "seats2025": 5,
+      "seats2026": 6,
+      "validVotes2025": 375779,
+      "blankVotes2025": 35305,
+      "nullVotes2025": 78239,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 90649,
+        "CHILE GRANDE Y UNIDO": 48465,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 20147,
+        "PARTIDO ALIANZA VERDE POPULAR": 5978,
+        "PARTIDO DE LA GENTE": 39295,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 13044,
+        "UNIDAD POR CHILE": 124725,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 33476
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 16749,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 30627,
+        "FRENTE AMPLIO": 47012,
+        "PARTIDO ACCIÓN HUMANISTA": 2849,
+        "PARTIDO ALIANZA VERDE POPULAR": 5978,
+        "PARTIDO COMUNISTA DE CHILE": 30689,
+        "PARTIDO DE LA GENTE": 39295,
+        "PARTIDO DE TRABAJADORES REVOLUCIONARIOS": 13044,
+        "PARTIDO DEMOCRATA CRISTIANO": 6126,
+        "PARTIDO HUMANISTA": 20147,
+        "PARTIDO NACIONAL LIBERTARIO": 22260,
+        "PARTIDO POR LA DEMOCRACIA": 9447,
+        "PARTIDO RADICAL DE CHILE": 3318,
+        "PARTIDO REPUBLICANO DE CHILE": 59246,
+        "PARTIDO SOCIAL CRISTIANO": 9143,
+        "PARTIDO SOCIALISTA DE CHILE": 28133,
+        "RENOVACION NACIONAL": 22195,
+        "UNION DEMOCRATA INDEPENDIENTE": 9521
+      },
+      "elected2025": [
+        {
+          "name": "GAEL YEOMANS ARAYA",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 47012
+        },
+        {
+          "name": "FELIPE ROSS CORREA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 36816
+        },
+        {
+          "name": "LORENA PIZARRO SIERRA",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 30689
+        },
+        {
+          "name": "VALENTINA BECERRA PEÑA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 22430
+        },
+        {
+          "name": "EDUARDO DURAN SALINAS",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 17723
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "id": "distrito-14",
+      "name": "Distrito 14 — Metropolitana de Santiago",
+      "region": "Metropolitana de Santiago",
+      "comunas": [
+        "ALHUE",
+        "BUIN",
+        "CALERA DE TANGO",
+        "CURACAVI",
+        "EL MONTE",
+        "ISLA DE MAIPO",
+        "MARIA PINTO",
+        "MELIPILLA",
+        "PADRE HURTADO",
+        "PAINE",
+        "PEÑAFLOR",
+        "SAN BERNARDO",
+        "SAN PEDRO",
+        "TALAGANTE"
+      ],
+      "population2024": 1062222,
+      "seats2025": 6,
+      "seats2026": 8,
+      "validVotes2025": 583365,
+      "blankVotes2025": 56975,
+      "nullVotes2025": 109247,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 143980,
+        "CHILE GRANDE Y UNIDO": 99591,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 27659,
+        "PARTIDO ALIANZA VERDE POPULAR": 9255,
+        "PARTIDO DE LA GENTE": 69854,
+        "UNIDAD POR CHILE": 210846,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 22180
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 2017,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 18752,
+        "FRENTE AMPLIO": 49822,
+        "PARTIDO ACCIÓN HUMANISTA": 3428,
+        "PARTIDO ALIANZA VERDE POPULAR": 9255,
+        "PARTIDO COMUNISTA DE CHILE": 47273,
+        "PARTIDO DE LA GENTE": 69854,
+        "PARTIDO DEMOCRATA CRISTIANO": 12272,
+        "PARTIDO HUMANISTA": 27659,
+        "PARTIDO NACIONAL LIBERTARIO": 30810,
+        "PARTIDO POR LA DEMOCRACIA": 28575,
+        "PARTIDO RADICAL DE CHILE": 18684,
+        "PARTIDO REPUBLICANO DE CHILE": 101223,
+        "PARTIDO SOCIAL CRISTIANO": 11947,
+        "PARTIDO SOCIALISTA DE CHILE": 54220,
+        "RENOVACION NACIONAL": 40637,
+        "UNION DEMOCRATA INDEPENDIENTE": 56937
+      },
+      "elected2025": [
+        {
+          "name": "IGNACIO ACHURRA DIAZ",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 49822
+        },
+        {
+          "name": "MARISELA SANTIBAÑEZ NOVOA",
+          "party": "PARTIDO COMUNISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 47273
+        },
+        {
+          "name": "JAIME COLOMA ALAMOS",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 46745
+        },
+        {
+          "name": "DIEGO VERGARA RODRIGUEZ",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 46025
+        },
+        {
+          "name": "JUAN IRARRAZAVAL ROSSEL",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 43248
+        },
+        {
+          "name": "RAUL LEIVA CARVAJAL",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 41859
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "id": "distrito-15",
+      "name": "Distrito 15 — Libertador General Bernardo O'Higgins",
+      "region": "Libertador General Bernardo O'Higgins",
+      "comunas": [
+        "CODEGUA",
+        "COINCO",
+        "COLTAUCO",
+        "DOÑIHUE",
+        "GRANEROS",
+        "MACHALI",
+        "MALLOA",
+        "MOSTAZAL",
+        "OLIVAR",
+        "QUINTA DE TILCOCO",
+        "RANCAGUA",
+        "RENGO",
+        "REQUINOA"
+      ],
+      "population2024": 581589,
+      "seats2025": 5,
+      "seats2026": 5,
+      "validVotes2025": 348290,
+      "blankVotes2025": 26793,
+      "nullVotes2025": 57164,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 62825,
+        "CHILE GRANDE Y UNIDO": 75000,
+        "MOVIMIENTO AMARILLOS POR CHILE": 8752,
+        "PARTIDO ALIANZA VERDE POPULAR": 6975,
+        "PARTIDO DE LA GENTE": 35948,
+        "UNIDAD POR CHILE": 127847,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 30943
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 13081,
+        "FRENTE AMPLIO": 26041,
+        "MOVIMIENTO AMARILLOS POR CHILE": 8752,
+        "PARTIDO ACCIÓN HUMANISTA": 17862,
+        "PARTIDO ALIANZA VERDE POPULAR": 6975,
+        "PARTIDO COMUNISTA DE CHILE": 8683,
+        "PARTIDO DE LA GENTE": 35948,
+        "PARTIDO DEMOCRATAS CHILE": 15617,
+        "PARTIDO NACIONAL LIBERTARIO": 16662,
+        "PARTIDO POR LA DEMOCRACIA": 70015,
+        "PARTIDO RADICAL DE CHILE": 3758,
+        "PARTIDO REPUBLICANO DE CHILE": 37650,
+        "PARTIDO SOCIAL CRISTIANO": 8513,
+        "PARTIDO SOCIALISTA DE CHILE": 19350,
+        "RENOVACION NACIONAL": 19400,
+        "UNION DEMOCRATA INDEPENDIENTE": 39983
+      },
+      "elected2025": [
+        {
+          "name": "RAUL SOTO MARDONES",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 65327
+        },
+        {
+          "name": "NATALIA ROMERO TALGUIA",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 34688
+        },
+        {
+          "name": "FERNANDO UGARTE TEJEDA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 28818
+        },
+        {
+          "name": "VALENTINA CACERES MONSALVEZ",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 26041
+        },
+        {
+          "name": "FERNANDO ZAMORANO PERALTA",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 4688
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "id": "distrito-16",
+      "name": "Distrito 16 — Libertador General Bernardo O'Higgins",
+      "region": "Libertador General Bernardo O'Higgins",
+      "comunas": [
+        "CHEPICA",
+        "CHIMBARONGO",
+        "LA ESTRELLA",
+        "LAS CABRAS",
+        "LITUECHE",
+        "LOLOL",
+        "MARCHIGUE",
+        "NANCAGUA",
+        "NAVIDAD",
+        "PALMILLA",
+        "PAREDONES",
+        "PERALILLO",
+        "PEUMO",
+        "PICHIDEGUA",
+        "PICHILEMU",
+        "PLACILLA",
+        "PUMANQUE",
+        "SAN FERNANDO",
+        "SAN VICENTE",
+        "SANTA CRUZ"
+      ],
+      "population2024": 405639,
+      "seats2025": 4,
+      "seats2026": 3,
+      "validVotes2025": 261609,
+      "blankVotes2025": 25653,
+      "nullVotes2025": 40940,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 42126,
+        "CHILE GRANDE Y UNIDO": 71817,
+        "PARTIDO DE LA GENTE": 29430,
+        "UNIDAD POR CHILE": 82339,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 35897
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 3129,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 32787,
+        "FRENTE AMPLIO": 20574,
+        "PARTIDO ACCIÓN HUMANISTA": 3110,
+        "PARTIDO DE LA GENTE": 29430,
+        "PARTIDO DEMOCRATA CRISTIANO": 16587,
+        "PARTIDO NACIONAL LIBERTARIO": 10114,
+        "PARTIDO POR LA DEMOCRACIA": 4249,
+        "PARTIDO RADICAL DE CHILE": 17848,
+        "PARTIDO REPUBLICANO DE CHILE": 30329,
+        "PARTIDO SOCIAL CRISTIANO": 1683,
+        "PARTIDO SOCIALISTA DE CHILE": 23081,
+        "RENOVACION NACIONAL": 26033,
+        "UNION DEMOCRATA INDEPENDIENTE": 42655
+      },
+      "elected2025": [
+        {
+          "name": "RICARDO NEUMANN BERTIN",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 31783
+        },
+        {
+          "name": "CAROLINA CUCUMIDES CALDERON",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 23081
+        },
+        {
+          "name": "FELIX BUGUEÑO SOTELO",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 20574
+        },
+        {
+          "name": "SEBASTIAN CRISTOFFANINI JARAQUEMADA",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 17668
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "id": "distrito-17",
+      "name": "Distrito 17 — Maule",
+      "region": "Maule",
+      "comunas": [
+        "CONSTITUCION",
+        "CUREPTO",
+        "CURICO",
+        "EMPEDRADO",
+        "HUALAÑE",
+        "LICANTEN",
+        "MAULE",
+        "MOLINA",
+        "PELARCO",
+        "PENCAHUE",
+        "RAUCO",
+        "RIO CLARO",
+        "ROMERAL",
+        "SAGRADA FAMILIA",
+        "SAN CLEMENTE",
+        "SAN RAFAEL",
+        "TALCA",
+        "TENO",
+        "VICHUQUEN"
+      ],
+      "population2024": 754360,
+      "seats2025": 7,
+      "seats2026": 7,
+      "validVotes2025": 463913,
+      "blankVotes2025": 43280,
+      "nullVotes2025": 61898,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 114366,
+        "CHILE GRANDE Y UNIDO": 97403,
+        "PARTIDO DE LA GENTE": 49177,
+        "UNIDAD POR CHILE": 180397,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 22570
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 47557,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 11073,
+        "FRENTE AMPLIO": 51231,
+        "PARTIDO ACCIÓN HUMANISTA": 11497,
+        "PARTIDO DE LA GENTE": 49177,
+        "PARTIDO DEMOCRATA CRISTIANO": 82753,
+        "PARTIDO DEMOCRATAS CHILE": 3259,
+        "PARTIDO NACIONAL LIBERTARIO": 31186,
+        "PARTIDO RADICAL DE CHILE": 26254,
+        "PARTIDO REPUBLICANO DE CHILE": 60529,
+        "PARTIDO SOCIAL CRISTIANO": 22651,
+        "PARTIDO SOCIALISTA DE CHILE": 20159,
+        "RENOVACION NACIONAL": 13669,
+        "UNION DEMOCRATA INDEPENDIENTE": 32918
+      },
+      "elected2025": [
+        {
+          "name": "PRISCILLA CASTILLO GERLI",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 47841
+        },
+        {
+          "name": "ROBERTO CELEDON FERNANDEZ",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 44455
+        },
+        {
+          "name": "JORGE GUZMAN ZEPEDA",
+          "party": "EVOLUCION POLITICA",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 36957
+        },
+        {
+          "name": "JAVIER MUÑOZ RIQUELME",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 34912
+        },
+        {
+          "name": "BENJAMIN MORENO BASCUR",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 34318
+        },
+        {
+          "name": "GERMAN VERDUGO SOTO",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 21275
+        },
+        {
+          "name": "GUILLERMO VICTORIANO VALDES CARMONA",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 12480
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "id": "distrito-18",
+      "name": "Distrito 18 — Maule",
+      "region": "Maule",
+      "comunas": [
+        "CAUQUENES",
+        "CHANCO",
+        "COLBUN",
+        "LINARES",
+        "LONGAVI",
+        "PARRAL",
+        "PELLUHUE",
+        "RETIRO",
+        "SAN JAVIER",
+        "VILLA ALEGRE",
+        "YERBAS BUENAS"
+      ],
+      "population2024": 368648,
+      "seats2025": 4,
+      "seats2026": 3,
+      "validVotes2025": 242165,
+      "blankVotes2025": 20835,
+      "nullVotes2025": 30871,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 76585,
+        "CHILE GRANDE Y UNIDO": 61480,
+        "PARTIDO DE LA GENTE": 24354,
+        "UNIDAD POR CHILE": 65707,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 14039
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 2945,
+        "FRENTE AMPLIO": 3245,
+        "PARTIDO ACCIÓN HUMANISTA": 11094,
+        "PARTIDO DE LA GENTE": 24354,
+        "PARTIDO DEMOCRATA CRISTIANO": 2727,
+        "PARTIDO DEMOCRATAS CHILE": 5285,
+        "PARTIDO NACIONAL LIBERTARIO": 7224,
+        "PARTIDO POR LA DEMOCRACIA": 3318,
+        "PARTIDO RADICAL DE CHILE": 35912,
+        "PARTIDO REPUBLICANO DE CHILE": 59619,
+        "PARTIDO SOCIAL CRISTIANO": 9742,
+        "PARTIDO SOCIALISTA DE CHILE": 20505,
+        "RENOVACION NACIONAL": 36019,
+        "UNION DEMOCRATA INDEPENDIENTE": 20176
+      },
+      "elected2025": [
+        {
+          "name": "CONSUELO VELOSO AVILA",
+          "party": "PARTIDO RADICAL DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 35912
+        },
+        {
+          "name": "CRISTIAN MENCHACA PINOCHET",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 32685
+        },
+        {
+          "name": "RODRIGO RAMIREZ PARRA",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 19434
+        },
+        {
+          "name": "DANIEL BUSTOS LEAL",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 13591
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "id": "distrito-19",
+      "name": "Distrito 19 — Ñuble",
+      "region": "Ñuble",
+      "comunas": [
+        "BULNES",
+        "CHILLAN",
+        "CHILLAN VIEJO",
+        "COBQUECURA",
+        "COELEMU",
+        "COIHUECO",
+        "EL CARMEN",
+        "NINHUE",
+        "PEMUCO",
+        "PINTO",
+        "PORTEZUELO",
+        "QUILLON",
+        "QUIRIHUE",
+        "RANQUIL",
+        "SAN CARLOS",
+        "SAN FABIAN",
+        "SAN IGNACIO",
+        "SAN NICOLAS",
+        "TREHUACO",
+        "YUNGAY",
+        "ÑIQUEN"
+      ],
+      "population2024": 512289,
+      "seats2025": 5,
+      "seats2026": 4,
+      "validVotes2025": 334974,
+      "blankVotes2025": 27589,
+      "nullVotes2025": 43486,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 64251,
+        "CHILE GRANDE Y UNIDO": 112025,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 17498,
+        "MOVIMIENTO AMARILLOS POR CHILE": 8269,
+        "PARTIDO ALIANZA VERDE POPULAR": 4922,
+        "PARTIDO DE LA GENTE": 26997,
+        "PARTIDO ECOLOGISTA VERDE": 11265,
+        "UNIDAD POR CHILE": 81506,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 8241
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 8241,
+        "FRENTE AMPLIO": 11888,
+        "IGUALDAD": 17498,
+        "MOVIMIENTO AMARILLOS POR CHILE": 8269,
+        "PARTIDO ALIANZA VERDE POPULAR": 4922,
+        "PARTIDO DE LA GENTE": 26997,
+        "PARTIDO DEMOCRATA CRISTIANO": 38820,
+        "PARTIDO DEMOCRATAS CHILE": 23490,
+        "PARTIDO ECOLOGISTA VERDE": 11265,
+        "PARTIDO LIBERAL DE CHILE": 2250,
+        "PARTIDO NACIONAL LIBERTARIO": 13873,
+        "PARTIDO POR LA DEMOCRACIA": 3123,
+        "PARTIDO RADICAL DE CHILE": 9607,
+        "PARTIDO REPUBLICANO DE CHILE": 24663,
+        "PARTIDO SOCIAL CRISTIANO": 25715,
+        "PARTIDO SOCIALISTA DE CHILE": 15818,
+        "RENOVACION NACIONAL": 44324,
+        "UNION DEMOCRATA INDEPENDIENTE": 44211
+      },
+      "elected2025": [
+        {
+          "name": "FELIPE CAMAÑO CARDENAS",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 38820
+        },
+        {
+          "name": "CRISTOBAL MARTINEZ RAMIREZ",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 24973
+        },
+        {
+          "name": "CARLOS CHANDIA ALARCON",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 23055
+        },
+        {
+          "name": "SARA CONCHA SMITH",
+          "party": "PARTIDO SOCIAL CRISTIANO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 18925
+        },
+        {
+          "name": "FRANCISCO CRISOSTOMO LLANOS",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 15818
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "id": "distrito-20",
+      "name": "Distrito 20 — Biobío",
+      "region": "Biobío",
+      "comunas": [
+        "CHIGUAYANTE",
+        "CONCEPCION",
+        "CORONEL",
+        "FLORIDA",
+        "HUALPEN",
+        "HUALQUI",
+        "PENCO",
+        "SAN PEDRO DE LA PAZ",
+        "SANTA JUANA",
+        "TALCAHUANO",
+        "TOME"
+      ],
+      "population2024": 985468,
+      "seats2025": 8,
+      "seats2026": 8,
+      "validVotes2025": 595374,
+      "blankVotes2025": 43752,
+      "nullVotes2025": 86409,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 156699,
+        "CANDIDATURA INDEPENDIENTE": 14740,
+        "CHILE GRANDE Y UNIDO": 99829,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 32756,
+        "PARTIDO DE LA GENTE": 79767,
+        "PARTIDO ECOLOGISTA VERDE": 40896,
+        "UNIDAD POR CHILE": 129899,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 40788
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 40788,
+        "FRENTE AMPLIO": 12236,
+        "IGUALDAD": 32756,
+        "INDEPENDIENTES": 14740,
+        "PARTIDO COMUNISTA DE CHILE": 26613,
+        "PARTIDO DE LA GENTE": 79767,
+        "PARTIDO DEMOCRATA CRISTIANO": 49828,
+        "PARTIDO DEMOCRATAS CHILE": 22934,
+        "PARTIDO ECOLOGISTA VERDE": 40896,
+        "PARTIDO LIBERAL DE CHILE": 2206,
+        "PARTIDO NACIONAL LIBERTARIO": 20419,
+        "PARTIDO POR LA DEMOCRACIA": 9348,
+        "PARTIDO RADICAL DE CHILE": 1892,
+        "PARTIDO REPUBLICANO DE CHILE": 61180,
+        "PARTIDO SOCIAL CRISTIANO": 75100,
+        "PARTIDO SOCIALISTA DE CHILE": 27776,
+        "RENOVACION NACIONAL": 16180,
+        "UNION DEMOCRATA INDEPENDIENTE": 60715
+      },
+      "elected2025": [
+        {
+          "name": "FRANCESCA MUÑOZ GONZALEZ",
+          "party": "PARTIDO SOCIAL CRISTIANO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 54573
+        },
+        {
+          "name": "PAZ CHARPENTIER RAJCEVICH",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 45513
+        },
+        {
+          "name": "ALVARO ORTIZ VERA",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 42274
+        },
+        {
+          "name": "ANTONIO RIVAS VILLALOBOS",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 27776
+        },
+        {
+          "name": "MARLENE PEREZ CARTES",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 27009
+        },
+        {
+          "name": "SERGIO BOBADILLA MUÑOZ",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 19366
+        },
+        {
+          "name": "PATRICIO ANTONIO BRIONES MOLLER",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 18506
+        },
+        {
+          "name": "ROBERTO ARROYO MUÑOZ",
+          "party": "PARTIDO SOCIAL CRISTIANO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 7978
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "id": "distrito-21",
+      "name": "Distrito 21 — Biobío",
+      "region": "Biobío",
+      "comunas": [
+        "ALTO BIOBIO",
+        "ANTUCO",
+        "ARAUCO",
+        "CABRERO",
+        "CAÑETE",
+        "CONTULMO",
+        "CURANILAHUE",
+        "LAJA",
+        "LEBU",
+        "LOS ALAMOS",
+        "LOS ANGELES",
+        "LOTA",
+        "MULCHEN",
+        "NACIMIENTO",
+        "NEGRETE",
+        "QUILACO",
+        "QUILLECO",
+        "SAN ROSENDO",
+        "SANTA BARBARA",
+        "TIRUA",
+        "TUCAPEL",
+        "YUMBEL"
+      ],
+      "population2024": 627591,
+      "seats2025": 5,
+      "seats2026": 6,
+      "validVotes2025": 396006,
+      "blankVotes2025": 38606,
+      "nullVotes2025": 60456,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 82861,
+        "CHILE GRANDE Y UNIDO": 126354,
+        "IZQUIERDA ECOLOGISTA POPULAR ANIMALISTA Y HUMANISTA": 11815,
+        "PARTIDO DE LA GENTE": 49930,
+        "PARTIDO ECOLOGISTA VERDE": 14893,
+        "UNIDAD POR CHILE": 88544,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 21609
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 21367,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 21609,
+        "FRENTE AMPLIO": 32536,
+        "IGUALDAD": 11815,
+        "PARTIDO DE LA GENTE": 49930,
+        "PARTIDO DEMOCRATA CRISTIANO": 34171,
+        "PARTIDO DEMOCRATAS CHILE": 46657,
+        "PARTIDO ECOLOGISTA VERDE": 14893,
+        "PARTIDO NACIONAL LIBERTARIO": 37838,
+        "PARTIDO RADICAL DE CHILE": 21837,
+        "PARTIDO REPUBLICANO DE CHILE": 30279,
+        "PARTIDO SOCIAL CRISTIANO": 14744,
+        "UNION DEMOCRATA INDEPENDIENTE": 58330
+      },
+      "elected2025": [
+        {
+          "name": "FLOR WEISSE NOVOA",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 36834
+        },
+        {
+          "name": "JOANNA PEREZ OLEA",
+          "party": "PARTIDO DEMOCRATAS CHILE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 33158
+        },
+        {
+          "name": "CRISTOBAL URRUTICOECHEA RIOS",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 28199
+        },
+        {
+          "name": "PATRICIO PINILLA VALENCIA",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 20246
+        },
+        {
+          "name": "LILIAN ALEJANDRA BETANCURT DELGADO",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 14623
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "id": "distrito-22",
+      "name": "Distrito 22 — La Araucanía",
+      "region": "La Araucanía",
+      "comunas": [
+        "ANGOL",
+        "COLLIPULLI",
+        "CURACAUTIN",
+        "ERCILLA",
+        "GALVARINO",
+        "LAUTARO",
+        "LONQUIMAY",
+        "LOS SAUCES",
+        "LUMACO",
+        "MELIPEUCO",
+        "PERQUENCO",
+        "PUREN",
+        "RENAICO",
+        "TRAIGUEN",
+        "VICTORIA",
+        "VILCUN"
+      ],
+      "population2024": 307101,
+      "seats2025": 4,
+      "seats2026": 3,
+      "validVotes2025": 195122,
+      "blankVotes2025": 23458,
+      "nullVotes2025": 25133,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 39699,
+        "CHILE GRANDE Y UNIDO": 77837,
+        "MOVIMIENTO AMARILLOS POR CHILE": 6279,
+        "PARTIDO DE LA GENTE": 17809,
+        "PARTIDO ECOLOGISTA VERDE": 6558,
+        "UNIDAD POR CHILE": 38727,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 8213
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 6867,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 8213,
+        "FRENTE AMPLIO": 12422,
+        "MOVIMIENTO AMARILLOS POR CHILE": 6279,
+        "PARTIDO DE LA GENTE": 17809,
+        "PARTIDO DEMOCRATA CRISTIANO": 1697,
+        "PARTIDO DEMOCRATAS CHILE": 15380,
+        "PARTIDO ECOLOGISTA VERDE": 6558,
+        "PARTIDO NACIONAL LIBERTARIO": 23115,
+        "PARTIDO POR LA DEMOCRACIA": 24608,
+        "PARTIDO REPUBLICANO DE CHILE": 12788,
+        "PARTIDO SOCIAL CRISTIANO": 3796,
+        "RENOVACION NACIONAL": 25834,
+        "UNION DEMOCRATA INDEPENDIENTE": 29756
+      },
+      "elected2025": [
+        {
+          "name": "EDUARDO CRETTON REBOLLEDO",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 29756
+        },
+        {
+          "name": "JUAN CARLOS BELTRAN SILVA",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 25834
+        },
+        {
+          "name": "GLORIA NAVEILLAN ARRIAGADA",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 16428
+        },
+        {
+          "name": "ANDREA PARRA SAUTEREL",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 14447
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "id": "distrito-23",
+      "name": "Distrito 23 — La Araucanía",
+      "region": "La Araucanía",
+      "comunas": [
+        "CARAHUE",
+        "CHOLCHOL",
+        "CUNCO",
+        "CURARREHUE",
+        "FREIRE",
+        "GORBEA",
+        "LONCOCHE",
+        "NUEVA IMPERIAL",
+        "PADRE LAS CASAS",
+        "PITRUFQUEN",
+        "PUCON",
+        "SAAVEDRA",
+        "TEMUCO",
+        "TEODORO SCHMIDT",
+        "TOLTEN",
+        "VILLARRICA"
+      ],
+      "population2024": 703322,
+      "seats2025": 7,
+      "seats2026": 6,
+      "validVotes2025": 431315,
+      "blankVotes2025": 48467,
+      "nullVotes2025": 55828,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 102136,
+        "CHILE GRANDE Y UNIDO": 100837,
+        "MOVIMIENTO AMARILLOS POR CHILE": 33411,
+        "PARTIDO DE LA GENTE": 46011,
+        "PARTIDO ECOLOGISTA VERDE": 15561,
+        "UNIDAD POR CHILE": 103187,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 30172
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 40830,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 30172,
+        "FRENTE AMPLIO": 33919,
+        "MOVIMIENTO AMARILLOS POR CHILE": 33411,
+        "PARTIDO DE LA GENTE": 46011,
+        "PARTIDO DEMOCRATA CRISTIANO": 6054,
+        "PARTIDO DEMOCRATAS CHILE": 7224,
+        "PARTIDO ECOLOGISTA VERDE": 15561,
+        "PARTIDO NACIONAL LIBERTARIO": 26664,
+        "PARTIDO POR LA DEMOCRACIA": 52653,
+        "PARTIDO REPUBLICANO DE CHILE": 55047,
+        "PARTIDO SOCIAL CRISTIANO": 20425,
+        "PARTIDO SOCIALISTA DE CHILE": 10561,
+        "RENOVACION NACIONAL": 31852,
+        "UNION DEMOCRATA INDEPENDIENTE": 20931
+      },
+      "elected2025": [
+        {
+          "name": "STEPHAN SCHUBERT RUBIO",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 40957
+        },
+        {
+          "name": "TOMAS KAST SOMMERHOFF",
+          "party": "EVOLUCION POLITICA",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 35072
+        },
+        {
+          "name": "JOSE MONTALVA FEUERHAKE",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 34139
+        },
+        {
+          "name": "COCA ÑANCO VASQUEZ",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 28602
+        },
+        {
+          "name": "RENE MANUEL GARCIA GARCIA",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 18272
+        },
+        {
+          "name": "CRISTIAN NEIRA MARTINEZ",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 14090
+        },
+        {
+          "name": "FLOR ROSSANY CONTRERAS VIVALLO",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 10800
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "id": "distrito-24",
+      "name": "Distrito 24 — Los Ríos",
+      "region": "Los Ríos",
+      "comunas": [
+        "CORRAL",
+        "FUTRONO",
+        "LA UNION",
+        "LAGO RANCO",
+        "LANCO",
+        "LOS LAGOS",
+        "MAFIL",
+        "MARIQUINA",
+        "PAILLACO",
+        "PANGUIPULLI",
+        "RIO BUENO",
+        "VALDIVIA"
+      ],
+      "population2024": 398230,
+      "seats2025": 5,
+      "seats2026": 3,
+      "validVotes2025": 260720,
+      "blankVotes2025": 20135,
+      "nullVotes2025": 33238,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 47148,
+        "CANDIDATURA INDEPENDIENTE": 28155,
+        "CHILE GRANDE Y UNIDO": 61678,
+        "PARTIDO DE LA GENTE": 25319,
+        "UNIDAD POR CHILE": 89263,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 9157
+      },
+      "partyVotes2025": {
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 9157,
+        "FRENTE AMPLIO": 26359,
+        "INDEPENDIENTES": 28155,
+        "PARTIDO DE LA GENTE": 25319,
+        "PARTIDO DEMOCRATA CRISTIANO": 11011,
+        "PARTIDO NACIONAL LIBERTARIO": 13683,
+        "PARTIDO POR LA DEMOCRACIA": 8103,
+        "PARTIDO RADICAL DE CHILE": 1866,
+        "PARTIDO REPUBLICANO DE CHILE": 28935,
+        "PARTIDO SOCIAL CRISTIANO": 4530,
+        "PARTIDO SOCIALISTA DE CHILE": 41924,
+        "RENOVACION NACIONAL": 22396,
+        "UNION DEMOCRATA INDEPENDIENTE": 39282
+      },
+      "elected2025": [
+        {
+          "name": "MARCOS ILABACA CERDA",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 33882
+        },
+        {
+          "name": "OMAR SABAT GUZMAN",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 26696
+        },
+        {
+          "name": "MATIAS FERNANDEZ HARTWIG",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 26359
+        },
+        {
+          "name": "LEANDRO KUNSTMANN COLLADO",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 23488
+        },
+        {
+          "name": "DANIEL VALENZUELA SALAZAR",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 15114
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "id": "distrito-25",
+      "name": "Distrito 25 — Los Lagos",
+      "region": "Los Lagos",
+      "comunas": [
+        "FRESIA",
+        "FRUTILLAR",
+        "LLANQUIHUE",
+        "LOS MUERMOS",
+        "OSORNO",
+        "PUERTO OCTAY",
+        "PUERTO VARAS",
+        "PURRANQUE",
+        "PUYEHUE",
+        "RIO NEGRO",
+        "SAN JUAN DE LA COSTA",
+        "SAN PABLO"
+      ],
+      "population2024": 362173,
+      "seats2025": 4,
+      "seats2026": 3,
+      "validVotes2025": 236087,
+      "blankVotes2025": 19827,
+      "nullVotes2025": 35002,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 55770,
+        "CHILE GRANDE Y UNIDO": 49960,
+        "PARTIDO DE LA GENTE": 25588,
+        "UNIDAD POR CHILE": 85792,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 18977
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 1576,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 18977,
+        "FRENTE AMPLIO": 7585,
+        "PARTIDO DE LA GENTE": 25588,
+        "PARTIDO DEMOCRATA CRISTIANO": 32333,
+        "PARTIDO LIBERAL DE CHILE": 2813,
+        "PARTIDO NACIONAL LIBERTARIO": 29856,
+        "PARTIDO POR LA DEMOCRACIA": 12322,
+        "PARTIDO REPUBLICANO DE CHILE": 25914,
+        "PARTIDO SOCIALISTA DE CHILE": 30739,
+        "RENOVACION NACIONAL": 16699,
+        "UNION DEMOCRATA INDEPENDIENTE": 31685
+      },
+      "elected2025": [
+        {
+          "name": "HECTOR BARRIA ANGULO",
+          "party": "PARTIDO DEMOCRATA CRISTIANO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 32333
+        },
+        {
+          "name": "EMILIA NUYADO ANCAPICHUN",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 30739
+        },
+        {
+          "name": "DANIEL LILAYU VIVANCO",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 24932
+        },
+        {
+          "name": "PAULINA MUÑOZ MINTE",
+          "party": "PARTIDO NACIONAL LIBERTARIO",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 20438
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "id": "distrito-26",
+      "name": "Distrito 26 — Los Lagos",
+      "region": "Los Lagos",
+      "comunas": [
+        "ANCUD",
+        "CALBUCO",
+        "CASTRO",
+        "CHAITEN",
+        "CHONCHI",
+        "COCHAMO",
+        "CURACO DE VELEZ",
+        "DALCAHUE",
+        "FUTALEUFU",
+        "HUALAIHUE",
+        "MAULLIN",
+        "PALENA",
+        "PUERTO MONTT",
+        "PUQUELDON",
+        "QUEILEN",
+        "QUELLON",
+        "QUEMCHI",
+        "QUINCHAO"
+      ],
+      "population2024": 528111,
+      "seats2025": 5,
+      "seats2026": 5,
+      "validVotes2025": 297783,
+      "blankVotes2025": 34718,
+      "nullVotes2025": 50296,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 59062,
+        "CHILE GRANDE Y UNIDO": 77244,
+        "PARTIDO DE LA GENTE": 50015,
+        "UNIDAD POR CHILE": 88464,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 22998
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 5788,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 22998,
+        "FRENTE AMPLIO": 9510,
+        "PARTIDO COMUNISTA DE CHILE": 5499,
+        "PARTIDO DE LA GENTE": 50015,
+        "PARTIDO DEMOCRATA CRISTIANO": 2612,
+        "PARTIDO LIBERAL DE CHILE": 35484,
+        "PARTIDO NACIONAL LIBERTARIO": 14053,
+        "PARTIDO POR LA DEMOCRACIA": 20462,
+        "PARTIDO REPUBLICANO DE CHILE": 41788,
+        "PARTIDO SOCIAL CRISTIANO": 3221,
+        "PARTIDO SOCIALISTA DE CHILE": 14897,
+        "RENOVACION NACIONAL": 53251,
+        "UNION DEMOCRATA INDEPENDIENTE": 18205
+      },
+      "elected2025": [
+        {
+          "name": "ALEJANDRO JAVIER BERNALES MALDONADO",
+          "party": "PARTIDO LIBERAL DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 35484
+        },
+        {
+          "name": "MAURO GONZALEZ VILLARROEL",
+          "party": "RENOVACION NACIONAL",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 35279
+        },
+        {
+          "name": "CLAUDIA REYES LARENAS",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 30898
+        },
+        {
+          "name": "ALEX MANUEL NAHUELQUIN NAHUELQUIN",
+          "party": "PARTIDO DE LA GENTE",
+          "pact": "PARTIDO DE LA GENTE",
+          "votes": 30393
+        },
+        {
+          "name": "HECTOR ULLOA AGUILERA",
+          "party": "PARTIDO POR LA DEMOCRACIA",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 20462
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "id": "distrito-27",
+      "name": "Distrito 27 — Aysén del General Carlos Ibáñez del Campo",
+      "region": "Aysén del General Carlos Ibáñez del Campo",
+      "comunas": [
+        "AYSEN",
+        "CHILE CHICO",
+        "CISNES",
+        "COCHRANE",
+        "COYHAIQUE",
+        "GUAITECAS",
+        "LAGO VERDE",
+        "O'HIGGINS",
+        "RIO IBAÑEZ",
+        "TORTEL"
+      ],
+      "population2024": 100745,
+      "seats2025": 3,
+      "seats2026": 3,
+      "validVotes2025": 62333,
+      "blankVotes2025": 4515,
+      "nullVotes2025": 5986,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 8818,
+        "CHILE GRANDE Y UNIDO": 16135,
+        "PARTIDO DE LA GENTE": 2431,
+        "UNIDAD POR CHILE": 19967,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 14982
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 2546,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 14982,
+        "FRENTE AMPLIO": 1503,
+        "PARTIDO DE LA GENTE": 2431,
+        "PARTIDO DEMOCRATA CRISTIANO": 904,
+        "PARTIDO DEMOCRATAS CHILE": 777,
+        "PARTIDO NACIONAL LIBERTARIO": 4166,
+        "PARTIDO RADICAL DE CHILE": 7935,
+        "PARTIDO REPUBLICANO DE CHILE": 3795,
+        "PARTIDO SOCIAL CRISTIANO": 857,
+        "PARTIDO SOCIALISTA DE CHILE": 9625,
+        "RENOVACION NACIONAL": 6361,
+        "UNION DEMOCRATA INDEPENDIENTE": 6451
+      },
+      "elected2025": [
+        {
+          "name": "ANDREA MACIAS PALMA",
+          "party": "PARTIDO SOCIALISTA DE CHILE",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 9625
+        },
+        {
+          "name": "RENE ALINCO BUSTOS",
+          "party": "FEDERACION REGIONALISTA VERDE SOCIAL",
+          "pact": "VERDES, REGIONALISTAS Y HUMANISTAS",
+          "votes": 8889
+        },
+        {
+          "name": "ALEJANDRA VALDEBENITO TORRES",
+          "party": "UNION DEMOCRATA INDEPENDIENTE",
+          "pact": "CHILE GRANDE Y UNIDO",
+          "votes": 6451
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "id": "distrito-28",
+      "name": "Distrito 28 — Magallanes y de la Antártica Chilena",
+      "region": "Magallanes y de la Antártica Chilena",
+      "comunas": [
+        "ANTARTICA",
+        "CABO DE HORNOS(EX-NAVARINO)",
+        "LAGUNA BLANCA",
+        "NATALES",
+        "PORVENIR",
+        "PRIMAVERA",
+        "PUNTA ARENAS",
+        "RIO VERDE",
+        "SAN GREGORIO",
+        "TIMAUKEL",
+        "TORRES DEL PAINE"
+      ],
+      "population2024": 166537,
+      "seats2025": 3,
+      "seats2026": 3,
+      "validVotes2025": 100596,
+      "blankVotes2025": 7258,
+      "nullVotes2025": 14742,
+      "pactVotes2025": {
+        "CAMBIO POR CHILE": 26494,
+        "CANDIDATURA INDEPENDIENTE": 30521,
+        "CHILE GRANDE Y UNIDO": 9515,
+        "PARTIDO DE LA GENTE": 5589,
+        "UNIDAD POR CHILE": 24101,
+        "VERDES, REGIONALISTAS Y HUMANISTAS": 4376
+      },
+      "partyVotes2025": {
+        "EVOLUCION POLITICA": 2387,
+        "FEDERACION REGIONALISTA VERDE SOCIAL": 4376,
+        "FRENTE AMPLIO": 9359,
+        "INDEPENDIENTES": 30521,
+        "PARTIDO COMUNISTA DE CHILE": 2660,
+        "PARTIDO DE LA GENTE": 5589,
+        "PARTIDO NACIONAL LIBERTARIO": 3606,
+        "PARTIDO RADICAL DE CHILE": 8287,
+        "PARTIDO REPUBLICANO DE CHILE": 18198,
+        "PARTIDO SOCIAL CRISTIANO": 4690,
+        "PARTIDO SOCIALISTA DE CHILE": 3795,
+        "RENOVACION NACIONAL": 3540,
+        "UNION DEMOCRATA INDEPENDIENTE": 3588
+      },
+      "elected2025": [
+        {
+          "name": "CARLOS ANTONIO KARIM BIANCHI CHELECH",
+          "party": "INDEPENDIENTES",
+          "pact": "CANDIDATURA INDEPENDIENTE",
+          "votes": 24954
+        },
+        {
+          "name": "ALEJANDRO RIQUELME DUCCI",
+          "party": "PARTIDO REPUBLICANO DE CHILE",
+          "pact": "CAMBIO POR CHILE",
+          "votes": 12685
+        },
+        {
+          "name": "JAVIERA MORALES ALVARADO",
+          "party": "FRENTE AMPLIO",
+          "pact": "UNIDAD POR CHILE",
+          "votes": 9359
+        }
+      ]
+    }
+  ]
+}

@@ -1,29 +1,52 @@
 #!/usr/bin/env python3
-"""Build the Ukraine presidential projection map in src/data/districts.json.
+"""Build Ukraine's presidential projection and Verkhovna Rada maps in src/data/districts.json.
 
-Ukraine's President is elected in a single nationwide constituency
-(загальнодержавний округ) for a five-year term by universal, equal and direct
-suffrage in a secret ballot under the Electoral Code of Ukraine (Law No.
-396-IX, Arts. 74, 75, 78 and 80). A candidate who receives more than half of
-the votes of voters who took part in the first vote is elected; otherwise the
-two candidates with the most votes contest a repeat vote on the third Sunday
-after election day, won by the candidate with the greater number of votes
-(Arts. 127(3), 128(1)-(2), 128(18)). The game models that two-round framework
-as if the election were held, while noting that martial law has been in force
-since 24 February 2022 and national elections are suspended under it (Law No.
-389-VIII, Art. 19); the regular 2024 presidential election did not take place.
+Base layer (presidential): Ukraine's President is elected in a single
+nationwide constituency (загальнодержавний округ) for a five-year term by
+universal, equal and direct suffrage in a secret ballot under the Electoral
+Code of Ukraine (Law No. 396-IX, Arts. 74, 75, 78 and 80). A candidate who
+receives more than half of the votes of voters who took part in the first
+vote is elected; otherwise the two candidates with the most votes contest a
+repeat vote on the third Sunday after election day, won by the candidate with
+the greater number of votes (Arts. 127(3), 128(1)-(2), 128(18)). The game
+models that two-round framework as if the election were held, while noting
+that martial law has been in force since 24 February 2022 and national
+elections are suspended under it (Law No. 389-VIII, Art. 19); the regular
+2024 presidential election did not take place.
 
-Ukraine has no bundled parliamentary district map. This entry provides the
-27 first-level administrative regions (24 oblasts, the Autonomous Republic of
-Crimea, and the cities with special status Kyiv and Sevastopol) from
-geoBoundaries UKR ADM1 (OpenStreetMap / Wambacher, ODbL 1.0, boundary year
-2017) solely as the standalone presidential projection, results and
-Declaration Night map layer. The geometry keeps Ukraine's internationally
-recognised territory, including Crimea and Sevastopol; it is an administrative
-layer (mapKind: "admin"), not an official electoral-boundary file. Only the
-national-pr parliamentary mode is offered (matching the pre-existing national
-vote campaign), so the single metadata seat group is schema bookkeeping and
-is never used for district seat allocation.
+The base map stays the 27 first-level administrative regions (24 oblasts, the
+Autonomous Republic of Crimea, and the cities with special status Kyiv and
+Sevastopol) from geoBoundaries UKR ADM1 (OpenStreetMap / Wambacher, ODbL 1.0,
+boundary year 2017). It is the standalone presidential projection, results and
+Declaration Night layer, and the geometry keeps Ukraine's internationally
+recognised territory, including Crimea and Sevastopol. It is an
+administrative layer (mapKind: "admin"), not an official electoral-boundary
+file. The top-level metadata seat group is schema bookkeeping and is never
+used for seat allocation.
+
+Parliamentary layer (Verkhovna Rada): current law (Electoral Code Law No.
+396-IX, Art. 133; Art. 138(5) as amended by Law No. 805-IX of 16 July 2020;
+Arts. 183-186) does NOT retain the 225 single-member FPTP constituencies or
+the 225+225 parallel mixed system used at the 2012, 2014 and 2019 elections.
+Instead all 450 deputies are elected by open-list proportional representation
+in one nationwide multi-member constituency with 25 regional lists and a 5%
+national threshold. Each qualifying party is guaranteed 9 national-list
+seats; the remaining seats are distributed by quota and list order, with a
+Hare quota and largest remainders. Law No. 805-IX (16 July 2020) removed the
+original Code's split of Kyiv city and Dnipropetrovsk oblast into two
+electoral regions each. The 25 legal electoral regions are exactly unions of
+the 27 ADM1 units: 24 oblast-level regions (Kherson merged into the Southern
+region with Crimea and Sevastopol), Kyiv city, and the Southern region
+(Kherson oblast, Autonomous Republic of Crimea and Sevastopol). The builder
+derives the 25-region geometry by dissolving those ADM1 polygons, with no
+invented lines, and exposes it as `modeLayers["district-pr"]`; the game models
+a single 450-seat national-list allocation over the 25 map regions (5%
+threshold, 9 guaranteed seats per qualifying party, Hare largest remainder of
+the remaining seats). Individual candidates, preference votes, regional-list
+allocation details and the statutory integer-floor quota are not modelled.
+Parliamentary elections are suspended under martial law (Law No. 389-VIII,
+Art. 19; Electoral Code Art. 20); the regular October 2023 election was not
+held and the Rada continues under Constitution Art. 83.
 
 Weights are the latest official Ukrainian resident-population estimates:
 1 January 2021 for the 25 mainland regions (24 oblasts + Kyiv city) and the
@@ -45,8 +68,10 @@ reference as corroboration (Poroshenko's western base, Zelensky's eastern and
 southern strength). Crimea and Sevastopol held no Ukrainian voting in 2019;
 their profiles are documented curated placeholders reflecting the pre-2014
 southern/Crimean electorate and occupation uncertainty, not a claim about
-current preferences. These profiles are historical-vote approximations, not
-survey data, official returns under the current party system, or a forecast.
+current preferences. The 25-region parliamentary layer derives each region's
+weight and bloc profile from its member ADM1 units (population-weighted
+average), including the Southern region's merger of Kherson with Crimea and
+Sevastopol.
 
 Only countries.UKRAINE is replaced; every other country and top-level field
 is preserved, writing atomically via a temporary file.
@@ -61,7 +86,7 @@ import urllib.request
 from pathlib import Path
 
 from shapely.geometry import shape
-from shapely.ops import transform as shapely_transform
+from shapely.ops import transform as shapely_transform, unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
 DISTRICTS_PATH = ROOT / 'src/data/districts.json'
@@ -194,6 +219,20 @@ def district_blocs(district_id: str, reference: dict) -> dict[str, float]:
     return normalize_blocs(tuple(scores))
 
 
+def weighted_region_blocs(member_ids: list[str], reference: dict) -> dict[str, float]:
+    """Population-weighted average of member ADM1 bloc profiles."""
+    populations = reference['populations']
+    total = sum(int(populations[member_id]['population']) for member_id in member_ids)
+    if total <= 0:
+        raise RuntimeError(f'Invalid population total for electoral region members {member_ids}')
+    profiles = {member_id: district_blocs(member_id, reference) for member_id in member_ids}
+    scores = [
+        sum(int(populations[member_id]['population']) * profiles[member_id][bloc] for member_id in member_ids) / total
+        for bloc in BLOC_IDS
+    ]
+    return normalize_blocs(tuple(scores))
+
+
 def fit_projector(geoms, width: float, height: float, padding: float):
     min_x = min(geom.bounds[0] for geom in geoms)
     min_y = min(geom.bounds[1] for geom in geoms)
@@ -256,24 +295,60 @@ def build_entry() -> dict:
     if len(raw_geoms) != 27 or len(raw.get('features', [])) != 27:
         raise RuntimeError(f'geoBoundaries UKR ADM1 coverage mismatch: {len(raw_geoms)} features')
 
-    # North-up equirectangular projection: x = lon * cos(mid-lat), y = -lat.
-    bounds = [geom.bounds for geom in raw_geoms.values()]
-    min_lat = min(bound[1] for bound in bounds)
-    max_lat = max(bound[3] for bound in bounds)
-    cos_lat = math.cos(math.radians((min_lat + max_lat) / 2))
+    def project_layout(geoms: dict[str, object]) -> dict[str, object]:
+        # North-up equirectangular projection: x = lon * cos(mid-lat), y = -lat.
+        bounds = [geom.bounds for geom in geoms.values()]
+        min_lat = min(bound[1] for bound in bounds)
+        max_lat = max(bound[3] for bound in bounds)
+        cos_lat = math.cos(math.radians((min_lat + max_lat) / 2))
 
-    def equirect(x, y, z=None):
-        return x * cos_lat, -y
+        def equirect(x, y, z=None):
+            return x * cos_lat, -y
 
-    projected = {
-        district_id: shapely_transform(equirect, geom)
-        for district_id, geom in raw_geoms.items()
-    }
-    fit = fit_projector(list(projected.values()), MAP_WIDTH, MAP_HEIGHT, MAP_PADDING)
-    layout = {
-        district_id: shapely_transform(fit, geom).simplify(SIMPLIFY_TOLERANCE_PX, preserve_topology=True)
-        for district_id, geom in projected.items()
-    }
+        projected = {
+            district_id: shapely_transform(equirect, geom)
+            for district_id, geom in geoms.items()
+        }
+        fit = fit_projector(list(projected.values()), MAP_WIDTH, MAP_HEIGHT, MAP_PADDING)
+        return {
+            district_id: shapely_transform(fit, geom).simplify(SIMPLIFY_TOLERANCE_PX, preserve_topology=True)
+            for district_id, geom in projected.items()
+        }
+
+    layout = project_layout(raw_geoms)
+
+    parliamentary = reference.get('parliamentary')
+    if not isinstance(parliamentary, dict) or parliamentary.get('checkedDate') != '2026-12-29':
+        raise RuntimeError('Ukraine reference is missing the checked parliamentary section')
+    system = parliamentary.get('system') or {}
+    if (system.get('seats') != 450 or system.get('majoritySeats') != 226
+            or system.get('thresholdPercent') != 5 or system.get('guaranteedNationalListSeatsPerParty') != 9
+            or system.get('electoralRegions') != 25):
+        raise RuntimeError('Ukraine parliamentary system parameters do not match the implemented 450-seat open-list PR model')
+    region_specs = parliamentary.get('electoralRegions')
+    if not isinstance(region_specs, list) or len(region_specs) != 25:
+        raise RuntimeError('Ukraine reference must contain exactly 25 parliamentary electoral regions')
+    parliamentary_geoms: dict[str, object] = {}
+    member_owner: dict[str, str] = {}
+    for index, spec in enumerate(region_specs, start=1):
+        if not isinstance(spec, dict) or spec.get('number') != index or not isinstance(spec.get('id'), str):
+            raise RuntimeError(f'Invalid electoral region entry at position {index}')
+        members = spec.get('members')
+        if not isinstance(members, list) or not members:
+            raise RuntimeError(f'Electoral region {spec.get("id")} has no member ADM1 units')
+        for member_id in members:
+            if member_id not in raw_geoms:
+                raise RuntimeError(f'Electoral region {spec.get("id")} references unknown ADM1 unit {member_id}')
+            if member_id in member_owner:
+                raise RuntimeError(f'ADM1 unit {member_id} is assigned to both {member_owner[member_id]} and {spec.get("id")}')
+            member_owner[member_id] = spec['id']
+        if len(members) == 1:
+            parliamentary_geoms[spec['id']] = raw_geoms[members[0]]
+        else:
+            parliamentary_geoms[spec['id']] = unary_union([raw_geoms[member_id] for member_id in members])
+    if set(member_owner) != set(raw_geoms) or len(parliamentary_geoms) != 25:
+        raise RuntimeError('Ukraine parliamentary electoral regions must partition the 27 ADM1 units')
+    parliamentary_layout = project_layout(parliamentary_geoms)
 
     ordered = sorted(
         ((district_id, name) for district_id, name in FEATURES.values()),
@@ -294,9 +369,43 @@ def build_entry() -> dict:
         })
 
     district_ids = [district['id'] for district in districts]
+
+    parliamentary_districts = []
+    for spec in sorted(region_specs, key=lambda item: item['name']):
+        members = spec['members']
+        weight = sum(int(reference['populations'][member_id]['population']) for member_id in members)
+        path, label = path_and_label(parliamentary_layout[spec['id']])
+        parliamentary_districts.append({
+            'id': spec['id'],
+            'name': spec['name'],
+            'nation': 'Ukraine',
+            'weight': weight,
+            'blocs': weighted_region_blocs(members, reference),
+            'path': path,
+            'label': label,
+        })
+    parliamentary_ids = [district['id'] for district in parliamentary_districts]
     return {
         'mapKind': 'admin',
-        'modes': ['national-pr'],
+        'modes': ['district-pr', 'national-pr'],
+        'modeInfo': {
+            'district-pr': {
+                'label': 'Verkhovna Rada (open-list PR)',
+                'description': (
+                    'Ukraine elects all 450 Verkhovna Rada seats by open-list proportional representation in one '
+                    'nationwide multi-member constituency with 25 regional lists and a 5% national threshold. Each '
+                    'qualifying party is guaranteed 9 national-list seats; the remaining seats are shared by Hare '
+                    'quota with largest remainders, and 226 seats form a majority. The map shows the 25 legal '
+                    'electoral regions as local vote areas. Individual candidates, preference votes and regional-list '
+                    'allocation details are not modelled. National elections are suspended under martial law.'
+                ),
+                'summary': '450 seats · 25 electoral regions · 5% threshold · 9 guaranteed seats · Hare quota',
+            },
+        },
+        'thresholds': {
+            'party': 5,
+        },
+        'nationalList': True,
         'presidentialUnit': 'district',
         'presidentialUnitLabels': {
             'one': 'region',
@@ -306,28 +415,38 @@ def build_entry() -> dict:
             'source': (
                 'geoBoundaries UKR ADM1 (OpenStreetMap / Wambacher, ODbL 1.0); '
                 'State Statistics Service of Ukraine pre-war population estimates (2021 mainland, 2014 Crimea/Sevastopol); '
-                'Central Election Commission of Ukraine 2019 presidential election regional results'
+                'Central Election Commission of Ukraine 2019 presidential election regional results; '
+                'Electoral Code of Ukraine Art. 138(5) (25 electoral regions)'
             ),
             'url': METADATA_URL,
             'license': 'GeoBoundaries UKR ADM1: Open Data Commons Open Database License (ODbL) 1.0',
             'mapNote': (
-                '27 first-level administrative regions of Ukraine in the internationally recognised territory: '
-                '24 oblasts, the Autonomous Republic of Crimea, Kyiv (city with special status) and Sevastopol. '
-                'Administrative geometry, not official electoral boundaries: Ukraine has one nationwide presidential '
-                'constituency. Crimea, Sevastopol, Donetsk and Luhansk are drawn as full regional polygons, not omitted.'
+                'Base layer: 27 first-level administrative regions of Ukraine in the internationally recognised '
+                'territory: 24 oblasts, the Autonomous Republic of Crimea, Kyiv (city with special status) and '
+                'Sevastopol, used for the presidential projection. Parliamentary layer: the 25 legal electoral regions '
+                'under Electoral Code Art. 138(5), formed by dissolving those ADM1 units (the Southern region merges '
+                'Kherson, Crimea and Sevastopol; Kyiv city and Kyiv Oblast remain separate). Administrative geometry, '
+                'not official electoral-boundary lines: Crimea, Sevastopol, Donetsk, Luhansk, Zaporizhzhia and Kherson '
+                'are drawn as full regional polygons, not omitted.'
             ),
             'note': (
-                'Presidential projection map only (Electoral Code of Ukraine Arts. 74, 78, 80: one nationwide '
-                'constituency; >50% of votes cast wins round one, otherwise the top two contest a repeat vote on the '
-                'third Sunday after election day). The 27 regions are an analytical local layer and do not elect the '
-                'President. Weights are pre-war Ukrainian population estimates (total 43,941,483: 1 Jan 2021 mainland '
+                'Two layers. Presidential: Electoral Code Arts. 74, 78, 80 elect the President in one nationwide '
+                'constituency; the 27 regions are an analytical local layer and do not elect the President. '
+                'Parliamentary: current law (Arts. 133, 138(5) as amended in July 2020, 183-186) elects all 450 '
+                'Verkhovna Rada seats by open-list proportional representation in one nationwide multi-member '
+                'constituency with 25 electoral regions, a 5% national threshold, 9 guaranteed national-list seats '
+                'per qualifying party and Hare quota with largest remainders. The 225 single-member FPTP '
+                'constituencies and 225+225 parallel mixed system are not current law and are not implemented. '
+                'Weights are pre-war Ukrainian population estimates (total 43,941,483: 1 Jan 2021 mainland '
                 'and last 2014 official Crimea/Sevastopol), not a current electorate roll; post-2022 occupation and '
                 'displacement make current regional population and voting data unavailable. Five local bloc profiles '
                 'are a curated heuristic from 2019 first-round regional results (CEC), with Crimea/Sevastopol '
-                'placeholders because no Ukrainian voting occurred there in 2019; they are not polling or a forecast. '
-                'Martial law has suspended national elections since 24 February 2022 and the regular 2024 election '
-                'did not take place; the game models the two-round election as if held without modelling occupation or '
-                'war administration. No parliamentary district mode is offered; the single group is schema metadata.'
+                'placeholders because no Ukrainian voting occurred there in 2019; the 25-region profiles are '
+                'population-weighted averages of their member regions and are not polling or a forecast. Martial law '
+                'has suspended national elections since 24 February 2022: the regular 2024 presidential election and '
+                'the regular October 2023 parliamentary election did not take place; the game models both elections as '
+                'if held without modelling occupation or war administration. Parliamentary seat allocation omits '
+                'individual candidates, preference votes and regional-list order; the top-level group is metadata.'
             ),
         },
         'districts': districts,
@@ -338,6 +457,27 @@ def build_entry() -> dict:
             'seats': 1,
             'allocation': 'sainte-lague',
         }],
+        'modeLayers': {
+            'district-pr': {
+                'districts': parliamentary_districts,
+                'groups': [{
+                    'id': 'ukraine-national-list',
+                    'name': 'Verkhovna Rada national list (450 seats)',
+                    'districtIds': parliamentary_ids,
+                    'seats': 450,
+                    'allocation': 'hare-largest-remainder',
+                    'threshold': 5,
+                    'guaranteedSeats': 9,
+                }],
+                'unitWords': {
+                    'district': {
+                        'one': 'electoral region',
+                        'many': 'electoral regions',
+                        'label': 'Electoral regions',
+                    },
+                },
+            },
+        },
     }
 
 
@@ -354,9 +494,15 @@ def main() -> None:
     temp_path.replace(DISTRICTS_PATH)
     total_chars = sum(len(district['path']) for district in entry['districts'])
     total_weight = sum(district['weight'] for district in entry['districts'])
-    print(f'Updated UKRAINE: {len(entry["districts"])} regions, {total_weight} weight, {total_chars} path chars')
+    layer = entry['modeLayers']['district-pr']
+    layer_weight = sum(district['weight'] for district in layer['districts'])
+    layer_chars = sum(len(district['path']) for district in layer['districts'])
+    print(
+        f'Updated UKRAINE: base {len(entry["districts"])} regions ({total_weight} weight, {total_chars} path chars), '
+        f'parliamentary {len(layer["districts"])} electoral regions ({layer_weight} weight, {layer_chars} path chars)'
+    )
     assert len(entry['districts']) == 27 and len(entry['groups']) == 1
-    assert entry['modes'] == ['national-pr']
+    assert entry['modes'] == ['district-pr', 'national-pr']
     assert entry['presidentialUnit'] == 'district'
     assert entry['presidentialUnitLabels'] == {'one': 'region', 'many': 'regions'}
     assert total_weight == 43941483
@@ -364,6 +510,16 @@ def main() -> None:
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert len({district['name'] for district in entry['districts']}) == 27
     assert len({district['label'][0] for district in entry['districts']}) > 1
+    assert len(layer['districts']) == 25 and len(layer['groups']) == 1
+    assert layer['groups'][0]['seats'] == 450
+    assert layer['groups'][0]['threshold'] == 5
+    assert layer['groups'][0]['guaranteedSeats'] == 9
+    assert layer_weight == 43941483
+    assert all(0 < value < 1 for district in layer['districts'] for value in district['blocs'].values())
+    assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in layer['districts'])
+    assert len({district['name'] for district in layer['districts']}) == 25
+    assert len({district['path'] for district in layer['districts']}) == 25
+    assert len({district['label'][0] for district in layer['districts']}) > 1
 
 
 if __name__ == '__main__':

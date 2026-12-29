@@ -1,6 +1,8 @@
 import type { Candidate, GameState, PollResult, PreviousElection } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
-import type { CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup } from '@/types/districts';
+import type {
+  CountryDistricts, DistrictDefinition, DistrictElectionResult, DistrictGroup, QuotientThreshold,
+} from '@/types/districts';
 import { districtAllowsParty, districtSeatsAtStake, getCountryDistrictsForMode, isNationalListMode } from '@/lib/districts';
 import { comparePollResults, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
@@ -103,6 +105,8 @@ export interface AtlasDistrictUnit {
   groupSeats: Record<string, number> | null;
   /** Optional group vote threshold percentage (0–100, e.g. 3 for 3%). */
   groupThreshold?: number;
+  /** Optional group threshold measured against the rounded electoral quotient. */
+  groupQuotientThreshold?: QuotientThreshold;
   /** Whether candidate id is on the ballot in this district. */
   standing: Set<string>;
 }
@@ -190,6 +194,10 @@ export interface AtlasModel {
   isLeveling: boolean;
   /** Summary of the leveling rules, when configured. */
   levelingSummary: string | null;
+  /** Estonian quota districts plus national compensation mandates. */
+  isEstonian: boolean;
+  /** Summary of the Estonian district quota / compensation rules, when configured. */
+  estonianSummary: string | null;
   /** Summary of the compensatory two-tier allocation, when configured. */
   compensatorySummary: string | null;
   /** District-PR with one nationwide seat allocation across all districts. */
@@ -711,7 +719,7 @@ function buildDistrictUnit(
   const method: AtlasDistrictUnit['method'] = result.mode === 'district-pr'
     ? 'pr'
     : result.mode === 'district-block'
-      ? (def.method === 'pr' ? 'pr' : 'block')
+      ? (def.method === 'pr' ? 'pr' : districtSeatsAtStake(def) > 1 ? 'block' : 'fptp')
       : def.method === 'sntv'
         ? 'sntv'
         : 'fptp';
@@ -757,6 +765,7 @@ function buildDistrictUnit(
       ? groupRes.seats
       : null,
     ...(group?.threshold !== undefined ? { groupThreshold: group.threshold } : {}),
+    ...(group?.quotientThreshold !== undefined ? { groupQuotientThreshold: group.quotientThreshold } : {}),
     standing,
   };
 }
@@ -908,13 +917,19 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   if (!config) return null;
 
   const isParallelMixed = result.mode === 'parallel-mixed';
-  const prRegionNoun = state.country === 'MEXICO' ? 'PR circumscription' : 'PR block';
-  const isBlockVote = result.mode === 'district-block';
+  const prRegionNoun = config.parallelMixed?.prRegionNoun
+    ?? (state.country === 'MEXICO' ? 'PR circumscription' : 'PR block');
+  const isBlockMode = result.mode === 'district-block';
+  // A block-vote config whose divisions all elect one seat by plurality is
+  // functionally a First Past the Post map (for example USA's 50-state Senate).
+  const isBlockVote = isBlockMode
+    && config.districts.some(district => districtSeatsAtStake(district) > 1 || district.method === 'pr');
   const mixedMember = result.mode === 'mixed-member-pr';
   const isSemiLinked = result.mode === 'semi-linked-mixed';
   const isCompensatoryPr = result.mode === 'compensatory-pr';
   const isLeveling = result.mode === 'district-pr' && !!config.leveling;
-  const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed || isSemiLinked;
+  const isEstonian = result.mode === 'district-pr' && !!config.estonian;
+  const isFptp = result.mode === 'district-fptp' || isBlockMode || isParallelMixed || isSemiLinked;
   const hasSntv = config.districts.some(district => district.method === 'sntv');
   const prNationalList = isParallelMixed && config.groups.length === 1
     && config.groups[0].districtIds.length === config.districts.length;
@@ -1052,13 +1067,20 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const scale = state.countryData.scale || 1;
   const tierLabels: AtlasModel['tierLabels'] = isLeveling
     ? (config.leveling?.tierLabels ?? { first: 'District', second: 'Leveling' })
+    : isEstonian
+      ? (config.estonian?.tierLabels ?? { first: 'District', second: 'Compensation' })
     : result.mode === 'mixed-member-pr' || result.mode === 'semi-linked-mixed'
     ? { first: result.mode === 'mixed-member-pr' && config.mixedMember?.regionalLists === false ? 'Electorate' : 'Constituency', second: 'List' }
     : result.mode === 'parallel-mixed'
-      ? { first: 'District', second: 'PR' }
+      ? (config.parallelMixed?.tierLabels ?? { first: 'District', second: 'PR' })
       : result.mode === 'compensatory-pr'
         ? { first: 'Regional', second: 'National' }
-        : undefined;
+        : result.mode === 'district-pr' && config.listTier
+          ? {
+              first: config.listTier.labels?.first ?? 'Constituency',
+              second: config.listTier.labels?.second ?? 'List',
+            }
+          : undefined;
   const tierSeatsByParty = new Map<string, { first: number; second: number }>();
   if (tierLabels) {
     const addTier = (source: Record<string, number> | undefined, slot: 'first' | 'second') => {
@@ -1081,6 +1103,12 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     } else if (isLeveling) {
       addTier(result.constituencySeatsByParty, 'first');
       addTier(result.levelingSeatsByParty, 'second');
+    } else if (result.mode === 'district-pr' && config.listTier) {
+      addTier(result.constituencySeatsByParty, 'first');
+      addTier(result.listSeatsByParty, 'second');
+    } else if (isEstonian) {
+      addTier(result.constituencySeatsByParty, 'first');
+      addTier(result.compensationSeatsByParty, 'second');
     }
   }
   // Same deterministic display-vote nudge as the old Briefing standings table,
@@ -1187,9 +1215,20 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       return `${levelingRules.totalSeats} seats: ${fixedSeats} ${firstLabel} seats + ${levelingRules.levelingSeats} ${secondLabel} seats; ${thresholdNote}; modified Sainte-Laguë (first divisor ${levelingRules.firstDivisor}).`;
     })()
     : null;
+  const estonianRules = isEstonian ? config.estonian : undefined;
+  const estonianSummary = estonianRules
+    ? (() => {
+      const apportionedSeats = config.groups.reduce((sum, group) => sum + group.seats, 0);
+      const firstLabel = (estonianRules.tierLabels?.first ?? 'district').toLowerCase();
+      const secondLabel = (estonianRules.tierLabels?.second ?? 'compensation').toLowerCase();
+      return `${estonianRules.totalSeats} seats: ${apportionedSeats} seats apportioned across ${config.groups.length} ${unitWords.district.many}; parties at or above ${formatThreshold(estonianRules.thresholdPercent)} nationally win ${firstLabel} seats by simple quota plus one when the remainder reaches ${formatThreshold(estonianRules.districtQuotaRemainderPercent)} of the quota; remaining ${secondLabel} mandates use modified D’Hondt divisors 1, 2^${estonianRules.divisorExponent}, 3^${estonianRules.divisorExponent}… skipping district seats already won.`;
+    })()
+    : null;
   const thresholdSummary = thresholds
     ? `National threshold: ${formatThreshold(thresholds.party)} for parties${thresholds.coalition !== undefined
       ? ` · ${formatThreshold(thresholds.coalition)} for coalitions` : ''}`
+    : estonianRules
+      ? `National threshold: ${formatThreshold(estonianRules.thresholdPercent)} of valid votes`
     : isParallelMixed && config.groups.some(group => group.threshold !== undefined)
       ? `Party-list threshold: ${config.groups.filter(group => group.threshold !== undefined)
         .map(group => formatThreshold(group.threshold as number)).join(' / ')} of valid votes`
@@ -1254,6 +1293,8 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     isCompensatoryPr,
     isLeveling,
     levelingSummary,
+    isEstonian,
+    estonianSummary,
     compensatorySummary,
     nationalList,
     nationalListThreshold,

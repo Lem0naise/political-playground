@@ -286,8 +286,104 @@ function isDistrictResultMode(value: unknown): value is Exclude<ElectionMode, 'n
         || value === 'parallel-mixed' || value === 'mixed-member-pr' || value === 'semi-linked-mixed' || value === 'compensatory-pr';
 }
 
-function normalizeDistrictResults(raw: unknown, country: string): GameState['districtResults'] {
-    if (!isRecord(raw) || !isDistrictResultMode(raw.mode)) return undefined;
+function matchesDistrictLayer(raw: unknown, config: ReturnType<typeof getCountryDistrictsForMode>): boolean {
+    if (!config || !isRecord(raw) || !Array.isArray(raw.districts)) return false;
+    if (raw.districts.length !== config.districts.length) return false;
+    const expected = new Set(config.districts.map(district => district.id));
+    const seen = new Set<string>();
+    for (const entry of raw.districts) {
+        if (!isRecord(entry) || typeof entry.districtId !== 'string'
+            || !expected.has(entry.districtId) || seen.has(entry.districtId)) return false;
+        seen.add(entry.districtId);
+    }
+    return seen.size === expected.size;
+}
+
+function usaDistrictShape(raw: unknown): 'house' | 'state' | undefined {
+    if (matchesDistrictLayer(raw, getCountryDistrictsForMode('USA', 'district-fptp'))) return 'house';
+    if (matchesDistrictLayer(raw, getCountryDistrictsForMode('USA', 'district-block'))) return 'state';
+    return undefined;
+}
+
+function usaElectionLayerForRecord(
+    raw: Record<string, unknown>,
+    totalSeats: number,
+): 'house' | 'state' | undefined {
+    const state = getCountryDistrictsForMode('USA', 'district-block');
+    const house = getCountryDistrictsForMode('USA', 'district-fptp');
+    const stateIds = new Set(state?.districts.map(district => district.id) ?? []);
+    const houseIds = new Set(house?.districts.map(district => district.id) ?? []);
+    const holderIds = isRecord(raw.districtHolders) ? Object.keys(raw.districtHolders) : [];
+    if (holderIds.length) {
+        if (holderIds.every(id => stateIds.has(id))) return 'state';
+        if (holderIds.every(id => houseIds.has(id))) return 'house';
+    }
+    if (state && totalSeats === state.districts.length) return 'state';
+    if (house && totalSeats === house.districts.length) return 'house';
+    return undefined;
+}
+
+/**
+ * Before the USA House moved to real district-fptp semantics, district-pr was
+ * the 435-seat House and district-fptp was the 50-state Senate. Detect legacy
+ * Senate saves from their 50-state district/holder shape so they can migrate
+ * to the new Senate single-seat district-block key instead of the House layer.
+ */
+function isLegacyUsaSenateSave(raw: Record<string, unknown>, country: string): boolean {
+    if (country !== 'USA' || !isRecord(raw.electoralSystem) || raw.electoralSystem.mode !== 'district-fptp') {
+        return false;
+    }
+    const shape = usaDistrictShape(raw.districtResults);
+    if (shape) return shape === 'state';
+    const seatTotal = (record: Record<string, unknown>, fallbackKey?: string): number => {
+        if (fallbackKey && typeof record[fallbackKey] === 'number' && Number.isFinite(record[fallbackKey])) {
+            return record[fallbackKey] as number;
+        }
+        return isRecord(record.seatsByParty)
+            ? Object.values(record.seatsByParty).reduce<number>((sum, value) =>
+                sum + (typeof value === 'number' && Number.isFinite(value) ? value : 0), 0)
+            : 0;
+    };
+    const previous = isRecord(raw.previousElection) ? raw.previousElection : undefined;
+    if (previous && previous.mode === 'district-fptp') {
+        return usaElectionLayerForRecord(previous, seatTotal(previous)) === 'state';
+    }
+    const sitting = isRecord(raw.sittingParliament) ? raw.sittingParliament : undefined;
+    if (sitting && sitting.mode === 'district-fptp') {
+        return usaElectionLayerForRecord(sitting, seatTotal(sitting, 'totalSeats')) === 'state';
+    }
+    return false;
+}
+
+function migrateUsaElectionMode(
+    mode: Exclude<ElectionMode, 'national-pr'>,
+    raw: Record<string, unknown>,
+    totalSeats: number,
+    country: string,
+): Exclude<ElectionMode, 'national-pr'> {
+    if (country !== 'USA') return mode;
+    if (mode === 'district-pr') return 'district-fptp';
+    if (mode === 'district-fptp' && usaElectionLayerForRecord(raw, totalSeats) === 'state') {
+        return 'district-block';
+    }
+    return mode;
+}
+
+function normalizeDistrictResults(input: unknown, country: string): GameState['districtResults'] {
+    if (!isRecord(input)) return undefined;
+    let raw: Record<string, unknown> = input;
+    if (country === 'USA') {
+        const shape = usaDistrictShape(raw);
+        if (raw.mode === 'district-pr' && shape === 'house') {
+            // Legacy 435-district House result: drop the one-seat PR groups and
+            // keep the district winners/votes under the new district-fptp mode.
+            raw = { ...raw, mode: 'district-fptp', groups: [] };
+        } else if (raw.mode === 'district-fptp' && shape === 'state') {
+            // Legacy 50-state Senate result moves to the district-block key.
+            raw = { ...raw, mode: 'district-block' };
+        }
+    }
+    if (!isDistrictResultMode(raw.mode)) return undefined;
     if (!availableElectionModes(country).includes(raw.mode)) return undefined;
     const config = getCountryDistrictsForMode(country, raw.mode as Exclude<ElectionMode, 'national-pr'>);
     if (!config || !Array.isArray(raw.districts) || !Array.isArray(raw.groups)) return undefined;
@@ -374,6 +470,7 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     const groups: NonNullable<GameState['districtResults']>['groups'] = [];
     let nationalListSeatsByParty: Record<string, number> | undefined;
     let levelingSeatsByParty: Record<string, number> | undefined;
+    let compensationSeatsByParty: Record<string, number> | undefined;
     if (isWinnerTakeAll) {
         if (raw.groups.length !== 0) return undefined;
         if (raw.totalSeats !== expectedWinnerTakeAllSeats) return undefined;
@@ -487,6 +584,57 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         const groupSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
         if (groupSeatTotal !== expectedPrSeats) return undefined;
         groups.push({ groupId: nationalGroup.id, votes, seats });
+    } else if (raw.mode === 'district-pr' && config.estonian) {
+        const rules = config.estonian;
+        if (raw.totalSeats !== rules.totalSeats) return undefined;
+        if (config.groups.length !== config.districts.length
+            || config.groups.some(group => group.districtIds.length !== 1)) return undefined;
+        const groupEntries = new Map<string, Record<string, unknown>>();
+        for (const entry of raw.groups) {
+            if (!isRecord(entry) || typeof entry.groupId !== 'string'
+                || groupEntries.has(entry.groupId)) return undefined;
+            groupEntries.set(entry.groupId, entry);
+        }
+        if (groupEntries.size !== config.groups.length) return undefined;
+        let groupSeatTotal = 0;
+        const districtSeatsAggregate: Record<string, number> = {};
+        for (const definition of config.groups) {
+            const entry = groupEntries.get(definition.id);
+            if (!entry) return undefined;
+            const votes = numericRecord(entry.votes);
+            const seats = numericRecord(entry.seats);
+            if (!votes || !seats) return undefined;
+            if (Object.values(seats).some(count => !Number.isInteger(count))) return undefined;
+            const groupTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            if (groupTotal > rules.totalSeats) return undefined;
+            groupSeatTotal += groupTotal;
+            for (const [key, count] of Object.entries(seats)) {
+                if (count > 0) districtSeatsAggregate[key] = (districtSeatsAggregate[key] ?? 0) + count;
+            }
+            groups.push({ groupId: definition.id, votes, seats });
+        }
+        if (groupSeatTotal > rules.totalSeats) return undefined;
+        const constituencies = numericRecord(raw.constituencySeatsByParty);
+        const compensation = numericRecord(raw.compensationSeatsByParty);
+        if (!constituencies || !compensation) return undefined;
+        if (Object.values(constituencies).some(count => !Number.isInteger(count))
+            || Object.values(compensation).some(count => !Number.isInteger(count))) return undefined;
+        const constituencyKeys = new Set([...Object.keys(constituencies), ...Object.keys(districtSeatsAggregate)]);
+        for (const key of constituencyKeys) {
+            if ((constituencies[key] ?? 0) !== (districtSeatsAggregate[key] ?? 0)) return undefined;
+        }
+        const constituencyTotal = Object.values(constituencies).reduce((sum, count) => sum + count, 0);
+        const compensationTotal = Object.values(compensation).reduce((sum, count) => sum + count, 0);
+        if (constituencyTotal !== groupSeatTotal
+            || compensationTotal !== rules.totalSeats - groupSeatTotal) return undefined;
+        for (const key of new Set([
+            ...Object.keys(seatsByParty), ...Object.keys(constituencies), ...Object.keys(compensation),
+        ])) {
+            if ((constituencies[key] ?? 0) + (compensation[key] ?? 0) !== (seatsByParty[key] ?? 0)) {
+                return undefined;
+            }
+        }
+        compensationSeatsByParty = compensation;
     } else if (raw.mode === 'district-pr' && config.leveling) {
         const leveling = config.leveling;
         if (raw.totalSeats !== leveling.totalSeats) return undefined;
@@ -582,8 +730,11 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
             groups.push({ groupId: definition.id, votes, seats });
         }
         const districtSeatTotal = config.districts.reduce((sum, district) => sum + districtSeatsAtStake(district), 0);
+        const vacantDistrictSeats = raw.mode === 'parallel-mixed'
+            ? Math.max(0, Math.floor(config.parallelMixed?.vacantDistrictSeats ?? 0))
+            : 0;
         const expectedTotal = raw.mode === 'parallel-mixed'
-            ? districtSeatTotal + expectedGroupSeats
+            ? districtSeatTotal + expectedGroupSeats + vacantDistrictSeats
             : expectedGroupSeats;
         if (raw.totalSeats !== expectedTotal || groupSeatTotal !== expectedGroupSeats) return undefined;
     }
@@ -603,7 +754,7 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         if (hasSntv) {
             if (partySeatTotal !== summedDistrictSeats + summedGroupSeats) return undefined;
             if (summedDistrictSeats + summedGroupSeats > raw.totalSeats) return undefined;
-        } else if (partySeatTotal !== raw.totalSeats) {
+        } else if (partySeatTotal + Math.max(0, Math.floor(config.parallelMixed?.vacantDistrictSeats ?? 0)) !== raw.totalSeats) {
             return undefined;
         }
     } else if (partySeatTotal > raw.totalSeats) return undefined;
@@ -612,6 +763,22 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
     const constituencySeatsByParty = raw.constituencySeatsByParty === undefined ? undefined : numericRecord(raw.constituencySeatsByParty);
     if ((raw.listSeatsByParty !== undefined && !listSeatsByParty)
         || (raw.constituencySeatsByParty !== undefined && !constituencySeatsByParty)) return undefined;
+    if (raw.mode === 'district-pr' && config.listTier) {
+        const hasList = raw.listSeatsByParty !== undefined;
+        const hasConstituency = raw.constituencySeatsByParty !== undefined;
+        if (hasList !== hasConstituency) return undefined;
+        if (hasList) {
+            if (!listSeatsByParty || !constituencySeatsByParty) return undefined;
+            if (Object.values(listSeatsByParty).some(count => !Number.isInteger(count))
+                || Object.values(constituencySeatsByParty).some(count => !Number.isInteger(count))) return undefined;
+            const listTotal = Object.values(listSeatsByParty).reduce((sum, count) => sum + count, 0);
+            const constituencyTotal = Object.values(constituencySeatsByParty).reduce((sum, count) => sum + count, 0);
+            if (listTotal !== config.listTier.seats) return undefined;
+            if (constituencyTotal !== config.groups.reduce((sum, group) => sum + group.seats, 0) - config.listTier.seats) {
+                return undefined;
+            }
+        }
+    }
     if (levelingSeatsByParty) {
         if (raw.mode !== 'district-pr' || !config.leveling || !constituencySeatsByParty) return undefined;
         if (Object.values(constituencySeatsByParty).some(count => !Number.isInteger(count))) return undefined;
@@ -645,6 +812,7 @@ function normalizeDistrictResults(raw: unknown, country: string): GameState['dis
         ...(listSeatsByParty ? { listSeatsByParty } : {}),
         ...(constituencySeatsByParty ? { constituencySeatsByParty } : {}),
         ...(levelingSeatsByParty ? { levelingSeatsByParty } : {}),
+        ...(compensationSeatsByParty ? { compensationSeatsByParty } : {}),
         ...(nationalListSeatsByParty ? { nationalListSeatsByParty } : {}),
         totalSeats: raw.totalSeats as number,
     };
@@ -661,7 +829,7 @@ function normalizeDistrictHolders(raw: unknown): Record<string, string> | undefi
     return Object.keys(holders).length ? holders : undefined;
 }
 
-function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
+function normalizePreviousElection(raw: unknown, country: string): PreviousElection | undefined {
     if (!isRecord(raw) || !isDistrictResultMode(raw.mode) || !isRecord(raw.seatsByParty)) {
         return undefined;
     }
@@ -679,16 +847,17 @@ function normalizePreviousElection(raw: unknown): PreviousElection | undefined {
         if (!(party in seatsByParty)) seatsByParty[party] = 0;
     }
     const districtHolders = normalizeDistrictHolders(raw.districtHolders);
+    const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
     return {
         seatsByParty,
         parties: [...partySet].sort((a, b) => a.localeCompare(b)),
-        mode: raw.mode,
+        mode: migrateUsaElectionMode(raw.mode, raw, totalSeats, country),
         term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
         ...(districtHolders ? { districtHolders } : {}),
     };
 }
 
-function normalizeSittingParliament(raw: unknown): SittingParliament | undefined {
+function normalizeSittingParliament(raw: unknown, country: string): SittingParliament | undefined {
     if (!isRecord(raw) || !isRecord(raw.seatsByParty)) return undefined;
     if (raw.mode !== 'national-pr' && !isDistrictResultMode(raw.mode)) return undefined;
     const seatsByParty: Record<string, number> = {};
@@ -705,15 +874,23 @@ function normalizeSittingParliament(raw: unknown): SittingParliament | undefined
     const parties = Array.isArray(raw.parties)
         ? raw.parties.filter((party): party is string => typeof party === 'string' && party.length > 0)
         : Object.keys(seatsByParty);
-    const totalSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
-    if (totalSeats <= 0) return undefined;
+    const awardedSeats = Object.values(seatsByParty).reduce((sum, seats) => sum + seats, 0);
+    if (awardedSeats <= 0) return undefined;
+    const parallelConfig = raw.mode === 'parallel-mixed' && country
+        ? getCountryDistrictsForMode(country, 'parallel-mixed')
+        : undefined;
+    const vacantDistrictSeats = Math.max(0, Math.floor(parallelConfig?.parallelMixed?.vacantDistrictSeats ?? 0));
+    const totalSeats = awardedSeats + vacantDistrictSeats;
     const districtHolders = normalizeDistrictHolders(raw.districtHolders);
+    const mode = raw.mode === 'national-pr'
+        ? 'national-pr'
+        : migrateUsaElectionMode(raw.mode, raw, totalSeats, country);
     return {
         seatsByParty,
         sharesByParty: sharesByParty && Object.keys(sharesByParty).length ? sharesByParty : undefined,
         parties: [...new Set([...parties, ...Object.keys(seatsByParty)])].sort((a, b) => a.localeCompare(b)),
         totalSeats,
-        mode: raw.mode,
+        mode,
         term: typeof raw.term === 'number' && Number.isSafeInteger(raw.term) && raw.term > 0 ? raw.term : undefined,
         openingBaseline: raw.openingBaseline === true ? true : undefined,
         ...(districtHolders ? { districtHolders } : {}),
@@ -1017,7 +1194,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
             && candidates.some(candidate => candidate.party === name)))] : undefined;
     const electoralSystem = campaignType === 'presidential'
         ? { mode: 'national-pr' as const }
-        : normalizeElectoralSystem(base.electoralSystem, raw.country);
+        : normalizeElectoralSystem(base.electoralSystem, raw.country, isLegacyUsaSenateSave(base, raw.country));
     const presidential = campaignType === 'presidential' ? normalizePresidentialState(base.presidential, raw.country) : undefined;
     const presidentialWithdrawals = campaignType === 'presidential'
         ? normalizePresidentialWithdrawals(base.presidentialWithdrawals) : undefined;
@@ -1060,8 +1237,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         presidential,
         ...(presidentialWithdrawals ? { presidentialWithdrawals } : {}),
         districtResults,
-        previousElection: campaignType === 'presidential' ? undefined : normalizePreviousElection(base.previousElection),
-        sittingParliament: campaignType === 'presidential' ? undefined : normalizeSittingParliament(base.sittingParliament),
+        previousElection: campaignType === 'presidential' ? undefined : normalizePreviousElection(base.previousElection, raw.country),
+        sittingParliament: campaignType === 'presidential' ? undefined : normalizeSittingParliament(base.sittingParliament, raw.country),
         plannedLeaderRetirement: isRecord(base.plannedLeaderRetirement)
           && typeof base.plannedLeaderRetirement.partyId === 'number'
           && Number.isSafeInteger(base.plannedLeaderRetirement.partyId)
@@ -1166,9 +1343,13 @@ export function normalizeGameState(raw: unknown): GameState | null {
     };
 }
 
-function normalizeElectoralSystem(raw: unknown, country: string): GameState['electoralSystem'] {
+function normalizeElectoralSystem(raw: unknown, country: string, legacyUsaSenate = false): GameState['electoralSystem'] {
     if (!isRecord(raw)) return { mode: 'national-pr' };
-    const mode = raw.mode;
+    let mode = raw.mode;
+    if (country === 'USA') {
+        if (mode === 'district-pr') mode = 'district-fptp';
+        else if (mode === 'district-fptp' && legacyUsaSenate) mode = 'district-block';
+    }
     const valid: ElectionMode[] = availableElectionModes(country);
     return { mode: valid.includes(mode as ElectionMode) ? mode as ElectionMode : 'national-pr' };
 }

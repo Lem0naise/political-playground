@@ -63,6 +63,7 @@ for (const group of config.groups) {
   assert(EXPECTED_GROUPS[group.id] === group.seats,
     \`\${group.id}: expected \${EXPECTED_GROUPS[group.id]} seats, found \${group.seats}\`);
   assert(group.allocation === 'hare-largest-remainder', \`\${group.id} should use Hare largest remainder\`);
+  assert(group.integerQuota === true, \`\${group.id} should use the law's integer Hare quotient\`);
   totalSeats += group.seats;
 }
 assert(totalSeats === 400, \`expected 400 Chamber seats, found \${totalSeats}\`);
@@ -78,6 +79,13 @@ assert(ordinary.majorityBonus.capGroupIds?.length === 3
   && !ordinary.majorityBonus.capGroupIds.includes('estero-europa')
   && !ordinary.majorityBonus.capGroupIds.includes('estero-resto'),
   '220 cap includes special regions but excludes overseas seats');
+const taa = config.groups.find(group => group.id === 'trentino-alto-adige');
+assert(taa.threshold === 3, 'Trentino-Alto Adige should apply the national 3% threshold');
+assert(taa.thresholdVoteGroupIds?.length === 5, 'TAA threshold must be measured across all national groups');
+assert(taa.thresholdException?.regionalGroupId === 'trentino-alto-adige'
+  && taa.thresholdException?.thresholdPercent === 20
+  && taa.thresholdException?.regionalOnly !== false,
+  'TAA should exempt regional-only lists reaching 20% in the region');
 
 assert(availableElectionModes('ITALY').includes('district-pr'), 'Chamber proportional mode is not offered');
 assert(availableElectionModes('ITALY').includes('national-pr'), 'national vote mode is not offered');
@@ -146,47 +154,61 @@ assert(labels.get('piedmont')[1] < labels.get('campania')[1], 'Italy map is upsi
 assert(labels.get('aosta-valley')[1] < labels.get('sardinia')[1], 'Italy map is upside down: Aosta Valley should be above Sardinia');
 assert(labels.get('overseas-europe')[1] < labels.get('overseas-rest-of-world')[1], 'overseas inset tiles should be stacked');
 
-// Independent reference for Hare quota / largest remainder.
-function referenceHare(votes, ids, seats) {
+// Independent reference for Italy's integer-quotient Hare largest remainder.
+function referenceHare(votes, ids, seats, integerQuota = true) {
   const eligible = ids.filter(id => (votes[String(id)] ?? 0) > 0);
-  const out = Object.fromEntries(ids.map(id => [String(id), 0]));
-  if (seats <= 0 || eligible.length === 0) return out;
+  if (seats <= 0 || eligible.length === 0) return Object.fromEntries(ids.map(id => [String(id), 0]));
   const total = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
-  if (total <= 0) return out;
-  const quota = total / seats;
-  const rows = eligible.map(id => {
-    const value = votes[String(id)] ?? 0;
-    const exact = value / quota;
-    const base = Math.min(seats, Math.floor(exact + 1e-9));
-    out[String(id)] = base;
-    return { id, base, remainder: exact - base, votes: value };
-  });
-  let remaining = seats - rows.reduce((sum, row) => sum + row.base, 0);
+  if (total <= 0) return Object.fromEntries(ids.map(id => [String(id), 0]));
+  const exactQuota = total / seats;
+  const floorQuota = Math.floor(exactQuota + 1e-9);
+  const build = (quota) => {
+    const allocation = Object.fromEntries(ids.map(id => [String(id), 0]));
+    const rows = eligible.map(id => {
+      const value = votes[String(id)] ?? 0;
+      const exact = value / quota;
+      const base = Math.min(seats, Math.floor(exact + 1e-9));
+      allocation[String(id)] = base;
+      return { id, base, remainder: exact - base, votes: value };
+    });
+    return { allocation, rows, assigned: rows.reduce((sum, row) => sum + row.base, 0) };
+  };
+  let quota = integerQuota && floorQuota > 0 ? floorQuota : exactQuota;
+  let built = build(quota);
+  if (built.assigned > seats && quota !== exactQuota) {
+    quota = exactQuota;
+    built = build(quota);
+  }
+  const allocation = built.allocation;
+  const rows = built.rows;
+  let remaining = seats - built.assigned;
   rows.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.id - b.id);
   let index = 0;
   while (remaining > 0) {
     const row = rows[index % rows.length];
-    out[String(row.id)] += 1;
+    allocation[String(row.id)] += 1;
     remaining -= 1;
     index += 1;
   }
-  return out;
+  return allocation;
 }
 
 // Build district tallies from one share vector per group. Shares sum to 100.
-function makeTallies(groupShares) {
+// Scale to 100_000 votes per district so the law's integer quota behaves as in
+// a real election (quotient > seat count) rather than hitting the tiny-tally guard.
+function makeTallies(groupShares, ids = IDS) {
   return config.groups.flatMap(group => group.districtIds.map(districtId => ({
     districtId,
-    votes: Object.fromEntries(IDS.map((id, index) => [String(id), groupShares[group.id][index] * 10])),
+    votes: Object.fromEntries(ids.map((id, index) => [String(id), (groupShares[group.id][index] ?? 0) * 10_000])),
   })));
 }
 
-function sumGroupVotes(tallies, group) {
+function sumGroupVotes(tallies, group, ids = IDS) {
   const districtIds = new Set(group.districtIds);
-  const votes = Object.fromEntries(IDS.map(id => [String(id), 0]));
+  const votes = Object.fromEntries(ids.map(id => [String(id), 0]));
   for (const tally of tallies) {
     if (!districtIds.has(tally.districtId)) continue;
-    for (const id of IDS) votes[String(id)] += tally.votes[String(id)] ?? 0;
+    for (const id of ids) votes[String(id)] += tally.votes[String(id)] ?? 0;
   }
   return votes;
 }
@@ -227,9 +249,12 @@ for (const id of IDS) {
 }
 assert((splitGroupResult(noBonus, 'italia').seats['6'] ?? 0) === 0, 'party below 3% must win no ordinary seats');
 assert(noBonus.seatsByParty['6'] === undefined || noBonus.seatsByParty['6'] === 0, 'party below 3% must win no seats at all');
+assert((splitGroupResult(noBonus, 'trentino-alto-adige').seats['6'] ?? 0) === 0,
+  'a list below 3% nationally should win no Trentino-Alto Adige seats without the 20% exception');
 for (const group of config.groups.filter(entry => entry.id !== 'italia')) {
+  const groupIds = group.id === 'trentino-alto-adige' ? qualified : IDS;
   const votes = sumGroupVotes(noBonusTallies, group);
-  const expected = referenceHare(votes, IDS, group.seats);
+  const expected = referenceHare(votes, groupIds, group.seats);
   const actual = splitGroupResult(noBonus, group.id).seats;
   for (const id of IDS) {
     assert((actual[String(id)] ?? 0) === (expected[String(id)] ?? 0),
@@ -347,9 +372,13 @@ const capOthersOrdinary = IDS.slice(1).reduce(
   (sum, id) => sum + (splitGroupResult(capResult, 'italia').seats[String(id)] ?? 0), 0);
 assert(capOthersOrdinary === 384 - capOrdinary,
   \`cap fixture other ordinary seats should total \${384 - capOrdinary}, got \${capOthersOrdinary}\`);
+const capOrdinaryVotes = sumGroupVotes(capTallies, ordinary);
+const capExpectedOthers = referenceHare(capOrdinaryVotes, IDS.slice(1), 384 - capOrdinary);
 for (const id of IDS.slice(1)) {
   const seats = splitGroupResult(capResult, 'italia').seats[String(id)] ?? 0;
   assert(Number.isInteger(seats) && seats >= 0, \`invalid cap redistributed seat count \${seats}\`);
+  assert(seats === (capExpectedOthers[String(id)] ?? 0),
+    \`cap fixture other party \${id}: expected \${capExpectedOthers[String(id)] ?? 0}, found \${seats}\`);
 }
 
 // 6. Empty ballot guard: zero tallies allocate no seats while reporting 400 total.
@@ -360,7 +389,83 @@ assert(empty.totalSeats === 400, 'zero-vote allocation should still report the 4
 assert(Object.values(empty.seatsByParty).reduce((sum, seats) => sum + seats, 0) === 0,
   'zero-vote allocation must award no seats');
 
-// 7. Mandate helpers and Parliament baseline use seat shares.
+// 7. Trentino-Alto Adige threshold and 20% regional-only exception.
+// Party 6 runs only in TAA with 25% there (~1.1% nationally) and is admitted by
+// the 20% exception; party 7 is also TAA-only but has only 10%, so misses both
+// the 3% national threshold and the 20% exception.
+const IDS7 = [1, 2, 3, 4, 5, 6, 7];
+const regionalShares = {
+  italia: [40, 25, 15, 10, 10, 0, 0],
+  'valle-d-aosta': [40, 25, 15, 10, 10, 0, 0],
+  'trentino-alto-adige': [25, 15, 10, 5, 10, 25, 10],
+  'estero-europa': [40, 25, 15, 10, 10, 0, 0],
+  'estero-resto': [40, 25, 15, 10, 10, 0, 0],
+};
+const regionalTallies = makeTallies(regionalShares, IDS7);
+const regionalResult = allocateDistrictSeats('district-pr', config, regionalTallies, IDS7);
+const regionalNational = Object.fromEntries(IDS7.map(id => [String(id), 0]));
+let regionalNationalTotal = 0;
+for (const group of config.groups) {
+  const votes = sumGroupVotes(regionalTallies, group, IDS7);
+  for (const id of IDS7) {
+    regionalNational[String(id)] += votes[String(id)];
+    regionalNationalTotal += votes[String(id)];
+  }
+}
+assert(regionalNational['6'] / regionalNationalTotal * 100 < 3
+  && regionalNational['7'] / regionalNationalTotal * 100 < 3,
+  'TAA-only minority fixtures should be below the 3% national threshold');
+const regionalTaaVotes = sumGroupVotes(regionalTallies, taa, IDS7);
+const regionalExpected = referenceHare(regionalTaaVotes, [1, 2, 3, 4, 5, 6], 7);
+const regionalTaa = splitGroupResult(regionalResult, 'trentino-alto-adige');
+assert((regionalTaa.seats['6'] ?? 0) > 0,
+  'TAA-only list at 25% should qualify through the 20% regional exception');
+assert((regionalTaa.seats['7'] ?? 0) === 0,
+  'TAA-only list at 10% should miss both the national and regional thresholds');
+for (const id of [1, 2, 3, 4, 5, 6]) {
+  assert((regionalTaa.seats[String(id)] ?? 0) === (regionalExpected[String(id)] ?? 0),
+    \`TAA exception fixture party \${id}: expected \${regionalExpected[String(id)] ?? 0}, found \${regionalTaa.seats[String(id)] ?? 0}\`);
+}
+assert(Object.values(regionalResult.seatsByParty).reduce((sum, seats) => sum + seats, 0) === 400,
+  'TAA exception fixture must still fill all 400 seats');
+
+// Outside any vote makes the list no longer regional-only (unless configured otherwise).
+const outsideTallies = structuredClone(regionalTallies);
+for (const tally of outsideTallies) {
+  if (tally.districtId === 'piedmont') tally.votes['6'] = 1;
+}
+assert((allocateDistrictSeats('district-pr', config, outsideTallies, IDS7)
+  .groups.find(group => group.groupId === 'trentino-alto-adige').seats['6'] ?? 0) === 0,
+  'a list with a vote outside TAA should not use the regional-only exception');
+const nonRegionalOnlyConfig = structuredClone(config);
+const nonRegionalOnlyTaa = nonRegionalOnlyConfig.groups.find(group => group.id === 'trentino-alto-adige');
+nonRegionalOnlyTaa.thresholdException = { ...nonRegionalOnlyTaa.thresholdException, regionalOnly: false };
+assert((allocateDistrictSeats('district-pr', nonRegionalOnlyConfig, outsideTallies, IDS7)
+  .groups.find(group => group.groupId === 'trentino-alto-adige').seats['6'] ?? 0) > 0,
+  'regionalOnly: false should permit the exception despite outside votes');
+
+// 8. Integer Hare quotient changes allocation where exact quota would not.
+// Votes 276/172/286 for 7 seats: floor(734/7) = 104 gives [3,1,3];
+// exact quota 104.857 gives [2,2,3].
+const miniConfig = {
+  mapKind: 'admin',
+  modes: ['district-pr'],
+  districts: [{
+    id: 'd', name: 'District', weight: 1, blocs: { a: 1 },
+    path: 'M0 0L10 0L10 10Z', label: [5, 5],
+  }],
+  groups: [{ id: 'g', name: 'Group', districtIds: ['d'], seats: 7, allocation: 'hare-largest-remainder', integerQuota: true }],
+};
+const miniTallies = [{ districtId: 'd', votes: { '1': 276, '2': 172, '3': 286 } }];
+const integerResult = allocateDistrictSeats('district-pr', miniConfig, miniTallies, [1, 2, 3]);
+assert(JSON.stringify(integerResult.groups[0].seats) === JSON.stringify({ 1: 3, 2: 1, 3: 3 }),
+  \`integer quota fixture expected {1:3,2:1,3:3}, got \${JSON.stringify(integerResult.groups[0].seats)}\`);
+const exactConfig = { ...miniConfig, groups: [{ ...miniConfig.groups[0], integerQuota: false }] };
+const exactResult = allocateDistrictSeats('district-pr', exactConfig, miniTallies, [1, 2, 3]);
+assert(JSON.stringify(exactResult.groups[0].seats) === JSON.stringify({ 1: 2, 2: 2, 3: 3 }),
+  \`exact quota control expected {1:2,2:2,3:3}, got \${JSON.stringify(exactResult.groups[0].seats)}\`);
+
+// 9. Mandate helpers and Parliament baseline use seat shares.
 const pollResults = IDS
   .filter(id => (bonusResult.seatsByParty[String(id)] ?? 0) > 0)
   .map(id => ({
@@ -380,7 +485,7 @@ const sitting = buildSittingParliament('district-pr', pollResults, bonusResult);
 assert(sitting?.totalSeats === 400, 'sitting parliament should record all 400 Chamber seats');
 assert(sitting?.mode === 'district-pr', 'sitting parliament mode should survive for Italy');
 
-// 8. Save normalization accepts the Italy result shape (5 groups, 22 districts, 400 seats).
+// 10. Save normalization accepts the Italy result shape (5 groups, 22 districts, 400 seats).
 const candidate = (id, party, extra = {}) => ({
   id, party, name: party + ' leader', colour: '#112233', vals: [0, 0, 0, 0, 0, 0, 0], ...extra,
 });
@@ -427,8 +532,8 @@ assert(normalizeGameState(badGroup)?.districtResults === undefined,
 
 console.log('Italy district verification');
 console.log(\`  \${config.districts.length} districts (20 regions + 2 overseas tiles) · \${config.groups.length} groups · \${totalSeats} seats\`);
-console.log('  Law 180/2026: 3% threshold · Hare largest remainder · 42% / 70-seat bonus · 220 cap');
-console.log('  Fixtures: no-bonus threshold, cross-group threshold, 43% bonus, 41.9% no-bonus, 55% cap, zero ballots');
+console.log('  Law 180/2026: 3% threshold · integer Hare quotient · 42% / 70-seat bonus · 220 cap · TAA 20% minority exception');
+console.log('  Fixtures: no-bonus threshold, cross-group threshold, 43% bonus, 41.9% no-bonus, 55% cap, TAA exception, integer quota, zero ballots');
 console.log('  Save normalization and mandate helpers passed.');
 `;
 

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // Deterministic verification for Ukraine's presidential projection map and
-// standalone two-round presidential campaign: 27 administrative regions
-// (24 oblasts + Crimea + Kyiv + Sevastopol), pre-war population weights,
-// 2019-derived five-bloc profiles, geometry/orientation, system/copy,
-// projection anchoring/variation, reveal units, withdrawals, continuation and
-// presidential save normalization/round-trip.
+// standalone two-round presidential campaign (27 administrative regions) and
+// the Verkhovna Rada 25-region open-list PR map (450 seats, 5% threshold,
+// 9 guaranteed seats per qualifying party, Hare largest remainder), including
+// geometry/orientation, weights/blocs, allocation, polls and saves.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,7 +36,17 @@ import {
   resetEngineState,
   setEngineState,
 } from ${JSON.stringify(path.join(root, 'src/lib/gameEngine.ts'))};
-import { availableElectionModes, getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  availableElectionModes,
+  districtSeatCount,
+  electionModeDescription,
+  electionModeLabel,
+  getCountryDistricts,
+  getCountryDistrictsForMode,
+  isNationalListMode,
+  modeSummary,
+} from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import { allocateDistrictSeats } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import {
   checkForPresidentialWithdrawals,
@@ -76,7 +85,8 @@ import {
   buildPresidentialRevealPlan,
   presidentialRevealKey,
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
-import { displayCountryName } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
+import { buildAtlasModel, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
+import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -119,10 +129,10 @@ const config = getCountryDistricts('UKRAINE');
 assert(config, 'UKRAINE is missing from src/data/districts.json');
 assert(config.mapKind === 'admin',
   'Ukraine should use an admin mapKind (administrative regions, not electoral boundaries)');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'Ukraine should only offer national-pr for parliamentary mode, found ' + JSON.stringify(config.modes));
-assert(JSON.stringify(availableElectionModes('UKRAINE')) === JSON.stringify(['national-pr']),
-  'availableElectionModes for Ukraine should be national-pr only');
+assert(JSON.stringify(config.modes) === JSON.stringify(['district-pr', 'national-pr']),
+  'Ukraine should offer district-pr (Verkhovna Rada PR) and national-pr, found ' + JSON.stringify(config.modes));
+assert(JSON.stringify(availableElectionModes('UKRAINE')) === JSON.stringify(['district-pr', 'national-pr']),
+  'availableElectionModes for Ukraine should be district-pr and national-pr');
 assert(config.presidentialUnit === 'district', 'Ukraine presidentialUnit must be district');
 assert(config.presidentialUnitLabels?.one === 'region' && config.presidentialUnitLabels?.many === 'regions',
   'Ukraine presidentialUnitLabels should be region/regions');
@@ -143,8 +153,11 @@ assert(typeof config.source?.source === 'string'
 assert(/Open Database License \\(ODbL\\) 1\\.0/.test(config.source?.license ?? ''),
   'source licence should record ODbL 1.0');
 assert(/Crimea/.test(config.source?.note ?? '') && /Sevastopol/.test(config.source?.note ?? '')
-  && /martial law/i.test(config.source?.note ?? '') && /43,941,483/.test(config.source?.note ?? ''),
-  'source note should document Crimea/Sevastopol, weights and martial-law caveat');
+  && /martial law/i.test(config.source?.note ?? '') && /43,941,483/.test(config.source?.note ?? '')
+  && /25 electoral regions/.test(config.source?.note ?? '')
+  && /225\\+225 parallel mixed/.test(config.source?.note ?? '')
+  && /not current law/.test(config.source?.note ?? ''),
+  'source note should document Crimea/Sevastopol, weights, 25 electoral regions, 225/225 not current law and martial-law caveat');
 assert(/Crimea/.test(config.source?.mapNote ?? '') && /Sevastopol/.test(config.source?.mapNote ?? '')
   && /not omitted/i.test(config.source?.mapNote ?? ''),
   'mapNote should document full internationally recognised territory coverage');
@@ -258,6 +271,227 @@ assert(populationWeightedBlocs.victory_at_all_costs > 0.30
   && populationWeightedBlocs.exhausted_realists > 0.28
   && populationWeightedBlocs.euro_atlantic_liberals > 0.14,
   'population-weighted bloc mix should approximate the country weights');
+
+// 1b. Verkhovna Rada parliamentary layer: current law is 25-region open-list
+// PR (not the abolished 225 FPTP + 225 list parallel-mixed system).
+assert(reference.parliamentary?.checkedDate === '2026-12-29',
+  'parliamentary reference metadata should be checked on 2026-12-29');
+const parliamentaryRef = reference.parliamentary;
+assert(parliamentaryRef.system?.seats === 450 && parliamentaryRef.system?.majoritySeats === 226
+  && parliamentaryRef.system?.thresholdPercent === 5
+  && parliamentaryRef.system?.guaranteedNationalListSeatsPerParty === 9
+  && parliamentaryRef.system?.electoralRegions === 25,
+  'parliamentary reference should record 450 seats, 226 majority, 5% threshold, 9 guaranteed seats and 25 regions');
+assert(/225 single-member/i.test(parliamentaryRef.law?.note ?? '')
+  && /225\\+225/.test(parliamentaryRef.law?.note ?? '')
+  && /not current law/i.test(parliamentaryRef.law?.note ?? ''),
+  'parliamentary reference should state the 225/225 system is not current law');
+assert(Array.isArray(parliamentaryRef.electoralRegions) && parliamentaryRef.electoralRegions.length === 25,
+  'reference must contain the 25 legal electoral regions');
+const regionSpecById = new Map();
+const coveredMembers = new Set();
+for (const [index, spec] of parliamentaryRef.electoralRegions.entries()) {
+  assert(spec.number === index + 1, 'electoral region numbers should run 1..25');
+  assert(typeof spec.id === 'string' && /^[a-z0-9-]+$/.test(spec.id) && !regionSpecById.has(spec.id),
+    'electoral region ids should be unique slugs');
+  assert(typeof spec.name === 'string' && spec.name.trim().length > 0, 'electoral region needs a name');
+  assert(typeof spec.ukrainianName === 'string' && spec.ukrainianName.trim().length > 0,
+    spec.id + ' needs the legal Ukrainian name');
+  assert(Array.isArray(spec.members) && spec.members.length > 0, spec.id + ' needs member ADM1 units');
+  for (const member of spec.members) {
+    assert(member in reference.populations, spec.id + ' references unknown ADM1 unit ' + member);
+    assert(!coveredMembers.has(member), 'ADM1 unit assigned to two electoral regions: ' + member);
+    coveredMembers.add(member);
+  }
+  regionSpecById.set(spec.id, spec);
+}
+assert(coveredMembers.size === 27, 'electoral regions must partition all 27 ADM1 units');
+assert(JSON.stringify(regionSpecById.get('southern')?.members) === JSON.stringify(['kherson', 'crimea', 'sevastopol']),
+  'Southern electoral region must merge Kherson, Crimea and Sevastopol');
+assert(regionSpecById.get('kyiv-city') && regionSpecById.get('kyiv-oblast')
+  && regionSpecById.get('dnipropetrovsk') && regionSpecById.get('kirovohrad'),
+  'Kyiv city, Kyiv Oblast, Dnipropetrovsk and Kirovohrad electoral regions must remain distinct');
+
+const layerConfig = getCountryDistrictsForMode('UKRAINE', 'district-pr');
+assert(layerConfig, 'UKRAINE district-pr layer should resolve');
+assert(layerConfig.districts.length === 25, 'expected 25 electoral regions in the Rada layer, found ' + layerConfig.districts.length);
+assert(layerConfig.groups.length === 1, 'expected one nationwide Rada seat group');
+const parliamentaryGroup = layerConfig.groups[0];
+assert(parliamentaryGroup.id === 'ukraine-national-list' && parliamentaryGroup.seats === 450,
+  'Rada group should be a 450-seat national list');
+assert(parliamentaryGroup.allocation === 'hare-largest-remainder', 'Rada group should use Hare largest remainder');
+assert(parliamentaryGroup.threshold === 5, 'Rada group should apply a 5% threshold');
+assert(parliamentaryGroup.guaranteedSeats === 9, 'Rada group should guarantee 9 seats per qualifying party');
+assert(parliamentaryGroup.districtIds.length === 25
+  && layerConfig.districts.every(district => parliamentaryGroup.districtIds.includes(district.id)),
+  'Rada national list should span all 25 electoral regions');
+assert(JSON.stringify(layerConfig.groups?.[0]?.districtIds) !== JSON.stringify(config.groups[0].districtIds),
+  'Rada layer must not reuse the 27-region presidential metadata group');
+assert(config.thresholds?.party === 5 && config.thresholds?.coalition === undefined,
+  'Ukraine national threshold should be 5% for parties only');
+assert(config.nationalList === true, 'Ukraine should flag its nationwide district-pr list');
+assert(isNationalListMode('UKRAINE', 'district-pr') === true,
+  'Ukraine district-pr should be recognised as a national-list mode');
+assert(isNationalListMode('UKRAINE', 'national-pr') === false,
+  'Ukraine national-pr should not be a district national list');
+assert(districtSeatCount('UKRAINE', 'district-pr') === 450, 'Rada district seat count should be 450');
+assert(electionModeLabel('UKRAINE', 'district-pr') === 'Verkhovna Rada (open-list PR)',
+  'Rada mode label mismatch');
+const radaDescription = electionModeDescription('UKRAINE', 'district-pr');
+assert(/450/.test(radaDescription) && /25/.test(radaDescription) && /5%/.test(radaDescription)
+  && /9/.test(radaDescription) && /Hare/.test(radaDescription) && /226/.test(radaDescription)
+  && /open-list/i.test(radaDescription) && /martial law/i.test(radaDescription),
+  'Rada mode description should cover 450 seats, 25 regions, 5%, 9 guaranteed seats, Hare quota, 226 majority and martial-law suspension');
+const radaSummary = modeSummary('UKRAINE', 'district-pr');
+assert(/450 seats/.test(radaSummary) && /25 electoral regions/.test(radaSummary)
+  && /5% threshold/.test(radaSummary) && /9 guaranteed seats/.test(radaSummary)
+  && /Hare quota/.test(radaSummary),
+  'Rada mode summary mismatch: ' + radaSummary);
+assert(unitWordsForCountry('UKRAINE', 'district-pr').district.one === 'electoral region'
+  && unitWordsForCountry('UKRAINE', 'district-pr').district.many === 'electoral regions',
+  'Rada layer should label its units electoral regions');
+assert(unitWordsForCountry('UKRAINE', 'national-pr').district.one === 'region',
+  'Ukraine base layer should keep region labels for presidential mode');
+
+const layerById = new Map();
+let layerWeightTotal = 0;
+for (const district of layerConfig.districts) {
+  assert(!layerById.has(district.id), 'duplicate Rada district id ' + district.id);
+  layerById.set(district.id, district);
+  assert(regionSpecById.has(district.id), 'unexpected Rada district id ' + district.id);
+  assert(district.nation === 'Ukraine', district.id + ' Rada district should be in Ukraine');
+  assert(district.name === regionSpecById.get(district.id).name, district.id + ' name should match reference');
+  assert(Array.isArray(district.label) && district.label.length === 2
+    && district.label.every(value => Number.isFinite(value))
+    && district.label[0] >= 0 && district.label[0] <= 1000
+    && district.label[1] >= 0 && district.label[1] <= 700,
+    district.id + ' Rada label is outside the 1000x700 canvas');
+  assert(typeof district.path === 'string' && district.path.startsWith('M')
+    && district.path.endsWith('Z') && district.path.length > 1000,
+    district.id + ' Rada path is invalid');
+  assert(!/NaN|undefined/.test(district.path), district.id + ' Rada path contains invalid coordinates');
+  const spec = regionSpecById.get(district.id);
+  const expectedWeight = spec.members.reduce((sum, member) => sum + reference.populations[member].population, 0);
+  assert(district.weight === expectedWeight,
+    district.id + ' weight should equal the sum of member populations');
+  layerWeightTotal += district.weight;
+  const blocKeys = Object.keys(district.blocs ?? {});
+  assert(JSON.stringify([...blocKeys].sort()) === JSON.stringify([...BLOC_IDS].sort()),
+    district.id + ' Rada district must have exactly the five Ukraine blocs');
+  for (const bloc of BLOC_IDS) {
+    const expected = spec.members.reduce((sum, member) =>
+      sum + districtById.get(member).blocs[bloc] * districtById.get(member).weight, 0) / expectedWeight;
+    assert(Math.abs(district.blocs[bloc] - expected) < 2e-4,
+      district.id + ' ' + bloc + ' should be the population-weighted average of member regions');
+  }
+  const blocSum = BLOC_IDS.reduce((sum, bloc) => sum + district.blocs[bloc], 0);
+  assert(Math.abs(blocSum - 1) < 1e-9, district.id + ' Rada bloc shares should sum to 1');
+  if (spec.members.length === 1) {
+    assert(district.path === districtById.get(spec.members[0]).path
+      && JSON.stringify(district.label) === JSON.stringify(districtById.get(spec.members[0]).label),
+      district.id + ' should reuse its single ADM1 geometry unchanged');
+  }
+}
+assert(layerWeightTotal === 43941483, 'Rada electoral-region weights should total 43,941,483, got ' + layerWeightTotal);
+assert(layerById.size === 25, 'Rada layer should contain 25 unique electoral regions');
+for (const removed of ['kherson', 'crimea', 'sevastopol']) {
+  assert(!layerById.has(removed), removed + ' should be merged into the Southern electoral region, not separate');
+}
+const southern = layerById.get('southern');
+assert(southern.weight === 3369836, 'Southern electoral region weight should be 3,369,836');
+assert(southern.blocs.exhausted_realists > 0.50 && southern.blocs.euro_atlantic_liberals < 0.10,
+  'Southern electoral region should inherit the merged Kherson/Crimea/Sevastopol profile');
+assert(new Set(layerConfig.districts.map(district => district.path)).size === 25,
+  'all 25 Rada electoral-region paths should be unique');
+assert(layerById.get('lviv').label[0] < layerById.get('kyiv-city').label[0]
+  && layerById.get('kyiv-city').label[0] < layerById.get('luhansk').label[0],
+  'Rada map should run west-to-east (Lviv, Kyiv, Luhansk)');
+assert(layerById.get('chernihiv').label[1] < layerById.get('kyiv-city').label[1]
+  && layerById.get('kyiv-city').label[1] < southern.label[1]
+  && layerById.get('zaporizhzhia').label[1] < southern.label[1],
+  'Rada map should run north-to-south (Chernihiv, Kyiv, Southern)');
+assert(layerById.get('zakarpattia').label[0] < layerById.get('odesa').label[0],
+  'Rada Zakarpattia should sit west of Odesa');
+
+function pathBounds(pathData) {
+  const numbers = [];
+  const re = /(-?\\d+(?:\\.\\d+)?) (-?\\d+(?:\\.\\d+)?)/g;
+  let match;
+  while ((match = re.exec(pathData)) !== null) numbers.push([Number(match[1]), Number(match[2])]);
+  return {
+    minX: Math.min(...numbers.map(point => point[0])),
+    maxX: Math.max(...numbers.map(point => point[0])),
+    minY: Math.min(...numbers.map(point => point[1])),
+    maxY: Math.max(...numbers.map(point => point[1])),
+  };
+}
+const southernBounds = pathBounds(southern.path);
+const membersBounds = ['kherson', 'crimea', 'sevastopol'].map(member => pathBounds(districtById.get(member).path));
+for (const bounds of membersBounds) {
+  assert(Math.abs(southernBounds.minX - Math.min(...membersBounds.map(item => item.minX))) <= 1.5
+    && Math.abs(southernBounds.maxX - Math.max(...membersBounds.map(item => item.maxX))) <= 1.5
+    && Math.abs(southernBounds.minY - Math.min(...membersBounds.map(item => item.minY))) <= 1.5
+    && Math.abs(southernBounds.maxY - Math.max(...membersBounds.map(item => item.maxY))) <= 1.5,
+    'Southern path bounds should cover the union of Kherson, Crimea and Sevastopol');
+  break;
+}
+assert(southern.path !== districtById.get('crimea').path
+  && southern.path !== districtById.get('kherson').path
+  && southern.path !== districtById.get('sevastopol').path
+  && southern.path.length > 1000,
+  'Southern electoral region should be a dissolved union polygon, not a single member path');
+
+// Allocation fixture: party 5 at 4% is excluded; 4 qualifying parties get 9
+// guaranteed seats each and the other 414 seats by Hare largest remainder.
+const radaIds = [1, 2, 3, 4, 5];
+const radaVotes = { 1: 50, 2: 25, 3: 10, 4: 10, 5: 4 };
+const radaTallies = layerConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index === 0 ? radaVotes : {},
+}));
+const radaAllocation = allocateDistrictSeats('district-pr', layerConfig, radaTallies, radaIds);
+assert(radaAllocation.mode === 'district-pr' && radaAllocation.totalSeats === 450,
+  'Rada fixture should allocate a 450-seat chamber');
+assert(radaAllocation.groups.length === 1 && radaAllocation.groups[0].groupId === 'ukraine-national-list',
+  'Rada fixture should produce one national-list group');
+const radaSeatTotal = Object.values(radaAllocation.seatsByParty).reduce((sum, count) => sum + count, 0);
+assert(radaSeatTotal === 450, 'Rada fixture seats should sum to 450, got ' + radaSeatTotal);
+assert((radaAllocation.seatsByParty['5'] ?? 0) === 0,
+  'party below the 5% threshold must win no Rada seats');
+for (const id of [1, 2, 3, 4]) {
+  assert((radaAllocation.seatsByParty[String(id)] ?? 0) >= 9,
+    'qualifying party ' + id + ' should receive at least 9 guaranteed seats');
+}
+assert(radaAllocation.seatsByParty['1'] > radaAllocation.seatsByParty['2']
+  && radaAllocation.seatsByParty['2'] > radaAllocation.seatsByParty['4'],
+  'Rada seats should preserve vote ordering after the guaranteed seats');
+
+// Exact 5% qualifies (threshold is inclusive); 4% does not.
+const boundaryVotes = { 1: 50, 2: 45, 3: 5 };
+const boundaryTallies = layerConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index === 0 ? boundaryVotes : {},
+}));
+const boundaryAllocation = allocateDistrictSeats('district-pr', layerConfig, boundaryTallies, [1, 2, 3]);
+assert((boundaryAllocation.seatsByParty['3'] ?? 0) >= 9,
+  'party at exactly 5% should qualify and receive guaranteed Rada seats');
+assert(Object.values(boundaryAllocation.seatsByParty).reduce((sum, count) => sum + count, 0) === 450,
+  'boundary Rada allocation should total 450 seats');
+const belowVotes = { 1: 50, 2: 46, 3: 4 };
+const belowTallies = layerConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index === 0 ? belowVotes : {},
+}));
+const belowAllocation = allocateDistrictSeats('district-pr', layerConfig, belowTallies, [1, 2, 3]);
+assert((belowAllocation.seatsByParty['3'] ?? 0) === 0
+  && Object.values(belowAllocation.seatsByParty).reduce((sum, count) => sum + count, 0) === 450,
+  'party below 5% should be excluded while the chamber still fills 450 seats');
+assert((radaAllocation.seatsByParty['1'] ?? 0) === 227
+  && (radaAllocation.seatsByParty['2'] ?? 0) === 118
+  && (radaAllocation.seatsByParty['3'] ?? 0) === 53
+  && (radaAllocation.seatsByParty['4'] ?? 0) === 52,
+  'Rada fixture should guarantee 9 seats each then allocate 414 by Hare largest remainder, got '
+  + JSON.stringify(radaAllocation.seatsByParty));
 
 // 2. Executive system and setup/methodology copy.
 assert(supportsPresidentialCampaign('UKRAINE'), 'UKRAINE should support the presidential campaign type');
@@ -740,13 +974,114 @@ assert(winnerParty && continued.incumbentGovernment?.includes(winnerParty),
 assert(continued.playerCandidate?.id === continuationFixture.playerCandidate.id,
   'the player candidate should remain selected for the next UKRAINE presidential term');
 
+// 6. Parliamentary layer poll, allocation and save round-trip.
+resetEngineState();
+seedRandom(20261229);
+const radaVotingData = generateVotingData(ukraineCountry);
+assignVoterDistricts('UKRAINE', ukraineCountry, layerConfig);
+const radaPoll = conductPoll(
+  radaVotingData,
+  ukraineCandidates,
+  1,
+  ukraineCountry,
+  false,
+  undefined,
+  undefined,
+  undefined,
+  layerConfig,
+  { recordChoices: true },
+);
+assert(Array.isArray(radaPoll.districtVotes) && radaPoll.districtVotes.length === 25,
+  'UKRAINE Rada poll should produce 25 district tallies');
+const polledDistrictIds = new Set(radaPoll.districtVotes.map(tally => tally.districtId));
+assert(polledDistrictIds.size === 25 && layerConfig.districts.every(district => polledDistrictIds.has(district.id)),
+  'UKRAINE Rada poll tallies should cover all 25 electoral regions');
+assert(radaPoll.districtVotes.every(tally => Object.keys(tally.votes ?? {}).length > 0
+  && Object.values(tally.votes).some(value => value > 0)),
+  'every UKRAINE Rada electoral region should report positive votes');
+const radaPollAllocation = allocateDistrictSeats(
+  'district-pr',
+  layerConfig,
+  radaPoll.districtVotes,
+  ukraineCandidates.map(candidate => candidate.id),
+);
+assert(radaPollAllocation.totalSeats === 450,
+  'UKRAINE Rada poll allocation should be a 450-seat chamber');
+assert(Object.values(radaPollAllocation.seatsByParty).reduce((sum, count) => sum + count, 0) === 450,
+  'UKRAINE Rada poll seat totals should sum to 450');
+assert(radaPollAllocation.groups.length === 1 && radaPollAllocation.districts.length === 25,
+  'UKRAINE Rada poll allocation should carry 25 districts and 1 national group');
+
+const radaSave = {
+  country: 'UKRAINE',
+  phase: 'results',
+  totalPolls: 12,
+  currentPoll: 12,
+  countryData: ukraineCountry,
+  candidates: ukraineCandidates.map((candidate, index) => ({ ...candidate, is_player: index === 0 })),
+  playerCandidate: { ...ukraineCandidates[0], is_player: true },
+  votingData: [],
+  campaignType: 'parliamentary',
+  electoralSystem: { mode: 'district-pr' },
+  districtResults: JSON.parse(JSON.stringify(radaPollAllocation)),
+};
+const normalizedRada = normalizeGameState(JSON.parse(JSON.stringify(radaSave)));
+assert(normalizedRada, 'valid UKRAINE Rada save should normalize');
+assert(normalizedRada.campaignType === 'parliamentary'
+  && normalizedRada.electoralSystem?.mode === 'district-pr',
+  'UKRAINE Rada save should keep parliamentary district-pr mode');
+assert(normalizedRada.districtResults?.mode === 'district-pr'
+  && normalizedRada.districtResults.totalSeats === 450
+  && normalizedRada.districtResults.districts.length === 25
+  && normalizedRada.districtResults.groups.length === 1,
+  'UKRAINE Rada save should round-trip 25 districts, 1 group and 450 seats');
+assert(JSON.stringify(normalizedRada.districtResults.seatsByParty)
+  === JSON.stringify(radaPollAllocation.seatsByParty),
+  'UKRAINE Rada save seat totals should round-trip unchanged');
+normalizedRada.pollResults = radaPoll.results.map(row => ({
+  ...row,
+  seats: radaPollAllocation.seatsByParty[String(row.candidate.id)] ?? 0,
+}));
+normalizedRada.initialPollResults = Object.fromEntries(normalizedRada.pollResults.map(row => [row.candidate.party, row.percentage]));
+normalizedRada.previousPollResults = { ...normalizedRada.initialPollResults };
+const radaModel = buildAtlasModel(normalizedRada);
+assert(radaModel, 'Atlas model should build for Ukraine Rada district-pr results');
+assert(radaModel.nationalList && !radaModel.isFptp && !radaModel.isParallelMixed,
+  'Atlas flags should identify Ukraine as a national-list PR contest');
+assert(radaModel.totalSeats === 450 && radaModel.majoritySeats === 226,
+  'Atlas majority should be 226 of 450, got ' + radaModel.majoritySeats + ' of ' + radaModel.totalSeats);
+assert(radaModel.districts.length === 25 && radaModel.nationalListThreshold === 5,
+  'Atlas should show 25 electoral regions and a 5% national-list threshold');
+assert(radaModel.unitWords.district.one === 'electoral region',
+  'Atlas should label Ukraine Rada units as electoral regions');
+assert(radaModel.levels.length === 1 && radaModel.levels[0] === 'district',
+  'Rada layer should expose only the 25 electoral-region level (no 27-region base rollup)');
+assert(radaModel.districts.every(district => district.hasResult && district.winnerId),
+  'every Rada map region should show its local vote leader');
+const radaReveal = buildAtlasRevealPlan(radaModel);
+assert(radaReveal && radaReveal.steps.length === 25 && radaReveal.districtOrder.length === 25,
+  'Rada Declaration Night should reveal 25 electoral regions');
+assert(radaReveal.steps[radaReveal.steps.length - 1].seatsCount
+  === Object.values(radaPollAllocation.seatsByParty).reduce((sum, count) => sum + count, 0),
+  'Rada reveal final step should award all 450 national-list seats');
+
+const legacy27RadaSave = JSON.parse(JSON.stringify(radaSave));
+legacy27RadaSave.districtResults.districts = legacy27RadaSave.districtResults.districts.slice(0, 27);
+legacy27RadaSave.districtResults.districts = config.districts.map(district => ({
+  districtId: district.id, votes: {}, squeezed: [], race: [], winners: [], seats: {},
+}));
+const normalizedLegacyRada = normalizeGameState(JSON.parse(JSON.stringify(legacy27RadaSave)));
+assert(normalizedLegacyRada && normalizedLegacyRada.districtResults === undefined,
+  'a 27-district Rada result must not load against the 25-region layer');
+
 console.log('Ukraine presidential map and campaign verification');
 console.log('  27 regions: 24 oblasts + Autonomous Republic of Crimea + Kyiv + Sevastopol (all included)');
 console.log('  Weights: 43,941,483 pre-war population (2021 mainland, 2014 Crimea/Sevastopol)');
 console.log('  Blocs: 2019 first-round regional heuristic for five country blocs; Crimea/Sevastopol curated placeholders');
 console.log('  Map: admin geometry, ODbL 1.0, north-up/west-left, 27 distinct paths and labels');
 console.log('  Presidential: two-round, >50% votes cast, third-Sunday repeat vote, 27-region projection/reveal/highlights');
-console.log('  Saves: 27-region breakdowns, runoff transfers, withdrawals, continuation and legacy defaults verified');
+console.log('  Rada: district-pr layer 25 electoral regions, 450 seats, 5% threshold, 9 guaranteed seats, Hare quota');
+console.log('  Saves: 27-region presidential breakdowns, 25-region Rada results, runoff transfers, withdrawals, continuation and legacy defaults verified');
 console.log('Assertions passed.');
 `;
 

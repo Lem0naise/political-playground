@@ -224,18 +224,26 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
   if (mode === 'district-pr' && districts.leveling) return districts.leveling.totalSeats;
+  if (mode === 'district-pr' && districts.estonian) return districts.estonian.totalSeats;
   if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
   if (mode === 'semi-linked-mixed') return districts.semiLinked?.totalSeats ?? 0;
   if (mode === 'compensatory-pr') return districts.compensatoryPr?.totalSeats ?? 0;
   const districtSeats = districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   const prSeats = districts.groups.reduce((total, group) => total + group.seats, 0);
-  return mode === 'parallel-mixed' ? districtSeats + prSeats : prSeats;
+  const vacantSeats = Math.max(0, Math.floor(districts.parallelMixed?.vacantDistrictSeats ?? 0));
+  return mode === 'parallel-mixed' ? districtSeats + prSeats + vacantSeats : prSeats;
 }
 
 /** Human-readable label for a district-group vote threshold percentage (3 -> "3%"). */
 export function thresholdPercentLabel(threshold: number): string {
   const percent = Math.round(threshold * 100) / 100;
   return `${percent}%`;
+}
+
+/** Human-readable label for a share of the rounded electoral quotient (80 -> "80% of QE"). */
+export function quotientThresholdLabel(percent: number): string {
+  const rounded = Math.round(percent * 100) / 100;
+  return `${rounded}% of QE`;
 }
 
 export function modeSummary(country: string, mode: ElectionMode): string {
@@ -275,17 +283,22 @@ export function modeSummary(country: string, mode: ElectionMode): string {
     const fixed = config.groups.reduce((total, entry) => total + entry.seats, 0);
     return `${config.leveling.totalSeats} seats · ${fixed} district seats + ${config.leveling.levelingSeats} leveling seats`;
   }
+  if (mode === 'district-pr' && config?.estonian) {
+    const districts = config.groups.reduce((total, entry) => total + entry.seats, 0);
+    return `${config.estonian.totalSeats} seats · ${config.groups.length} electoral districts (${districts} apportioned) · ${config.estonian.thresholdPercent}% threshold · quota districts + modified D’Hondt compensation`;
+  }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {
     const districtSeats = config?.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0) ?? 0;
     const sntvDistricts = config?.districts.filter(isSntvDistrict).length ?? 0;
     const prSeats = config?.groups.reduce((total, group) => total + group.seats, 0) ?? 0;
+    const vacantSeats = Math.max(0, Math.floor(config?.parallelMixed?.vacantDistrictSeats ?? 0));
     if (sntvDistricts > 0) {
       const sntvSeats = config!.districts.filter(isSntvDistrict)
         .reduce((total, district) => total + districtSeatsAtStake(district), 0);
-      return `${districtSeats + prSeats} seats · ${districtSeats - sntvSeats} district FPTP + ${sntvSeats} SNTV (${sntvDistricts} multi-seat ${sntvDistricts === 1 ? 'district' : 'districts'}) + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'list' : 'lists'})`;
+      return `${districtSeats + prSeats + vacantSeats} seats · ${districtSeats - sntvSeats} district FPTP + ${sntvSeats} SNTV (${sntvDistricts} multi-seat ${sntvDistricts === 1 ? 'district' : 'districts'}) + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'list' : 'lists'})${vacantSeats ? ` + ${vacantSeats} excluded district ${vacantSeats === 1 ? 'seat' : 'seats'}` : ''}`;
     }
-    return `${districtSeats + prSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})`;
+    return `${districtSeats + prSeats + vacantSeats} seats · ${districtSeats} district FPTP + ${prSeats} PR (${groupCount} ${groupCount === 1 ? 'block' : 'blocks'})${vacantSeats ? ` + ${vacantSeats} excluded district ${vacantSeats === 1 ? 'seat' : 'seats'}` : ''}`;
   }
   if (isNationalListMode(country, mode)) {
     return `${districtSeatCount(country, mode)} seats · national list across ${config?.districts.length ?? 0} districts`;

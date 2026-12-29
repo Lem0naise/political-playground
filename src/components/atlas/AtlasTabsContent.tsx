@@ -3,7 +3,7 @@ import type { GameState } from '@/types/game';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { thresholdPercentLabel } from '@/lib/districts';
+import { quotientThresholdLabel, thresholdPercentLabel } from '@/lib/districts';
 import { formatVotes } from '@/lib/gameEngine';
 import {
   clamp,
@@ -523,6 +523,9 @@ function AtlasTabsContent({
               : ''}
           </p>
         )}
+        {model.estonianSummary && (
+          <p className="atlas-fine atlas-threshold-note">{model.estonianSummary}</p>
+        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
 
         <div className="atlas-table-scroll">
@@ -708,7 +711,9 @@ function AtlasTabsContent({
                         ? 'National PR list seat allocation (semi-linked)'
                         : model.isLeveling
                           ? 'District and leveling seat allocation'
-                          : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
+                          : model.isEstonian
+                            ? 'District and compensation seat allocation'
+                            : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
             <div className="atlas-table-scroll">
               {model.mixedMember ? (
@@ -758,6 +763,54 @@ function AtlasTabsContent({
                         </tr>
                       );
                     })}
+                  </tbody>
+                </table>
+              ) : model.isEstonian ? (
+                <table className="atlas-res-table atlas-res-table-detail">
+                  <caption className="atlas-sr-only">
+                    District mandates and national compensation mandates by party
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{model.unitWords[model.seatAllocationLevel].label}</th>
+                      <th scope="col" className="num">Apportioned</th>
+                      <th scope="col" className="num">{model.tierLabels?.first ?? 'District'}</th>
+                      <th scope="col">Seats by party</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {model.result.groups.map(group => {
+                      const definition = model.config.groups.find(entry => entry.id === group.groupId);
+                      const total = Object.values(group.seats).reduce((sum, seats) => sum + seats, 0);
+                      const breakdown = Object.entries(group.seats)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr key={group.groupId}>
+                          <th scope="row">{definition?.name ?? group.groupId}</th>
+                          <td className="num">{definition?.seats ?? 0}</td>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ') || '—'}</td>
+                        </tr>
+                      );
+                    })}
+                    {(() => {
+                      const compensation = model.result.compensationSeatsByParty ?? {};
+                      const total = Object.values(compensation).reduce((sum, seats) => sum + seats, 0);
+                      const breakdown = Object.entries(compensation)
+                        .filter(([, seats]) => seats > 0)
+                        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+                        .map(([id, seats]) => `${model.partyMap.get(id)?.party ?? id} (${seats})`);
+                      return (
+                        <tr>
+                          <th scope="row">National {model.tierLabels?.second ?? 'compensation'}</th>
+                          <td className="num">—</td>
+                          <td className="num">{total}</td>
+                          <td>{breakdown.join(', ') || '—'}</td>
+                        </tr>
+                      );
+                    })()}
                   </tbody>
                 </table>
               ) : model.isLeveling ? (
@@ -811,7 +864,8 @@ function AtlasTabsContent({
                     <tr>
                       <th scope="col">{model.nationalList || model.isParallelMixed || model.isSemiLinked ? 'List' : model.unitWords[model.seatAllocationLevel].label}</th>
                       <th scope="col" className="num">{model.isCompensatoryPr ? 'Regional seats' : 'Seats'}</th>
-                      {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                      {model.config.groups.some(entry => entry.threshold !== undefined
+                        || entry.quotientThreshold !== undefined) && (
                         <th scope="col" className="num">Threshold</th>
                       )}
                       <th scope="col">Winners</th>
@@ -828,9 +882,14 @@ function AtlasTabsContent({
                         <tr key={group.groupId}>
                           <th scope="row">{definition?.name ?? group.groupId}</th>
                           <td className="num">{definition?.seats ?? 0}</td>
-                          {model.config.groups.some(entry => entry.threshold !== undefined) && (
+                          {model.config.groups.some(entry => entry.threshold !== undefined
+                            || entry.quotientThreshold !== undefined) && (
                             <td className="num">
-                              {definition?.threshold !== undefined ? thresholdPercentLabel(definition.threshold) : '—'}
+                              {definition?.threshold !== undefined
+                                ? thresholdPercentLabel(definition.threshold)
+                                : definition?.quotientThreshold !== undefined
+                                  ? quotientThresholdLabel(definition.quotientThreshold.percent)
+                                  : '—'}
                             </td>
                           )}
                           <td>{winners.join(', ')}</td>
@@ -849,6 +908,9 @@ function AtlasTabsContent({
               )}
               {model.isLeveling && model.levelingSummary && (
                 <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
+              )}
+              {model.isEstonian && model.estonianSummary && (
+                <p className="atlas-fine atlas-threshold-note">{model.estonianSummary}</p>
               )}
             </div>
             {model.isCompensatoryPr && (

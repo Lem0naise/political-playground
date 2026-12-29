@@ -915,5 +915,325 @@
       "poroshenko_pct": 24.23,
       "turnout_pct": 61.16
     }
+  },
+  "parliamentary": {
+    "checkedDate": "2026-12-29",
+    "status": "in force; national parliamentary elections suspended while martial law remains in force",
+    "law": {
+      "name": "Electoral Code of Ukraine (Law No. 396-IX of 19 December 2019, as amended; current text revised 1 July 2026)",
+      "articles": "Arts. 133 (proportional system, 5% threshold), 138(5) (25 electoral regions, as amended by Law No. 805-IX of 16 July 2020), 183-186 (Hare quota, regional and national lists, 9 guaranteed national-list seats per qualifying party)",
+      "url": "https://zakon.rada.gov.ua/laws/show/396-20",
+      "englishUrl": "https://zakon.rada.gov.ua/laws/show/en/396-20",
+      "note": "Current law does not retain the 225 single-member FPTP constituencies or the 225+225 parallel mixed system used at the 2012, 2014 and 2019 elections. All 450 deputies are elected by open-list proportional representation in one nationwide multi-member constituency with 25 regional lists and a 5% national threshold. Law No. 805-IX (16 July 2020) removed the original 2019 Code's split of Kyiv city and Dnipropetrovsk oblast into two electoral regions each, leaving 25 electoral regions; Kherson oblast forms the Southern region with the Autonomous Republic of Crimea and Sevastopol. No parallel-mixed mode is implemented for Ukraine because that is not current law."
+    },
+    "system": {
+      "seats": 450,
+      "majoritySeats": 226,
+      "thresholdPercent": 5,
+      "guaranteedNationalListSeatsPerParty": 9,
+      "quotaMethod": "Hare quota with largest remainders (statutory integer quota under Art. 183(4); remaining seats after guaranteed seats)",
+      "ballot": "party list with one optional preference vote for a candidate on that party's regional list",
+      "electoralRegions": 25,
+      "preferenceThresholdPercentOfQuota": 25,
+      "gameModel": "district-pr with one 450-seat nationwide group over the 25 electoral-region map units: 5% national threshold, 9 guaranteed seats per qualifying party and Hare largest-remainder allocation of the remaining seats. The game does not model individual candidates, the optional preference vote and its 25%-of-quota reordering rule, regional-list seat allocation before the national residual list, or the statutory integer-floor quota; those details are documented approximations."
+    },
+    "martialLaw": {
+      "inForceSince": "2022-02-24",
+      "currentExtension": "21st extension from 31 October 2026 to 29 January 2027 (Law based on Presidential Decree No. 1060/2026)",
+      "effect": "Article 19 of the Law of Ukraine No. 389-VIII 'On the Legal Regime of Martial Law' prohibits presidential, parliamentary and local elections and referendums; Article 20 of the Electoral Code terminates national and local electoral processes when martial law takes effect. The regular parliamentary election due in October 2023 was not held; under Constitution Article 83 the Verkhovna Rada continues until the first sitting after martial law ends. No parliamentary election date had been scheduled as of 29 December 2026.",
+      "url": "https://zakon.rada.gov.ua/laws/show/389-19"
+    },
+    "electoralRegions": [
+      {
+        "number": 1,
+        "id": "kyiv-city",
+        "name": "Kyiv",
+        "ukrainianName": "Київський",
+        "members": [
+          "kyiv-city"
+        ],
+        "area": "city of Kyiv"
+      },
+      {
+        "number": 2,
+        "id": "vinnytsia",
+        "name": "Vinnytsia",
+        "ukrainianName": "Вінницький",
+        "members": [
+          "vinnytsia"
+        ],
+        "area": "Vinnytsia Oblast"
+      },
+      {
+        "number": 3,
+        "id": "volyn",
+        "name": "Volyn",
+        "ukrainianName": "Волинський",
+        "members": [
+          "volyn"
+        ],
+        "area": "Volyn Oblast"
+      },
+      {
+        "number": 4,
+        "id": "dnipropetrovsk",
+        "name": "Dnipro",
+        "ukrainianName": "Дніпровський",
+        "members": [
+          "dnipropetrovsk"
+        ],
+        "area": "Dnipropetrovsk Oblast"
+      },
+      {
+        "number": 5,
+        "id": "donetsk",
+        "name": "Donetsk",
+        "ukrainianName": "Донецький",
+        "members": [
+          "donetsk"
+        ],
+        "area": "Donetsk Oblast"
+      },
+      {
+        "number": 6,
+        "id": "zhytomyr",
+        "name": "Zhytomyr",
+        "ukrainianName": "Житомирський",
+        "members": [
+          "zhytomyr"
+        ],
+        "area": "Zhytomyr Oblast"
+      },
+      {
+        "number": 7,
+        "id": "zakarpattia",
+        "name": "Zakarpattia",
+        "ukrainianName": "Закарпатський",
+        "members": [
+          "zakarpattia"
+        ],
+        "area": "Zakarpattia Oblast"
+      },
+      {
+        "number": 8,
+        "id": "zaporizhzhia",
+        "name": "Zaporizhzhia",
+        "ukrainianName": "Запорізький",
+        "members": [
+          "zaporizhzhia"
+        ],
+        "area": "Zaporizhzhia Oblast"
+      },
+      {
+        "number": 9,
+        "id": "ivano-frankivsk",
+        "name": "Ivano-Frankivsk",
+        "ukrainianName": "Івано-Франківський",
+        "members": [
+          "ivano-frankivsk"
+        ],
+        "area": "Ivano-Frankivsk Oblast"
+      },
+      {
+        "number": 10,
+        "id": "kyiv-oblast",
+        "name": "Kyiv Oblast",
+        "ukrainianName": "Київський обласний",
+        "members": [
+          "kyiv-oblast"
+        ],
+        "area": "Kyiv Oblast"
+      },
+      {
+        "number": 11,
+        "id": "kirovohrad",
+        "name": "Kropyvnytskyi",
+        "ukrainianName": "Кропивницький",
+        "members": [
+          "kirovohrad"
+        ],
+        "area": "Kirovohrad Oblast"
+      },
+      {
+        "number": 12,
+        "id": "luhansk",
+        "name": "Luhansk",
+        "ukrainianName": "Луганський",
+        "members": [
+          "luhansk"
+        ],
+        "area": "Luhansk Oblast"
+      },
+      {
+        "number": 13,
+        "id": "lviv",
+        "name": "Lviv",
+        "ukrainianName": "Львівський",
+        "members": [
+          "lviv"
+        ],
+        "area": "Lviv Oblast"
+      },
+      {
+        "number": 14,
+        "id": "mykolaiv",
+        "name": "Mykolaiv",
+        "ukrainianName": "Миколаївський",
+        "members": [
+          "mykolaiv"
+        ],
+        "area": "Mykolaiv Oblast"
+      },
+      {
+        "number": 15,
+        "id": "odesa",
+        "name": "Odesa",
+        "ukrainianName": "Одеський",
+        "members": [
+          "odesa"
+        ],
+        "area": "Odesa Oblast"
+      },
+      {
+        "number": 16,
+        "id": "southern",
+        "name": "Southern",
+        "ukrainianName": "Південний",
+        "members": [
+          "kherson",
+          "crimea",
+          "sevastopol"
+        ],
+        "area": "Kherson Oblast, Autonomous Republic of Crimea and Sevastopol"
+      },
+      {
+        "number": 17,
+        "id": "poltava",
+        "name": "Poltava",
+        "ukrainianName": "Полтавський",
+        "members": [
+          "poltava"
+        ],
+        "area": "Poltava Oblast"
+      },
+      {
+        "number": 18,
+        "id": "rivne",
+        "name": "Rivne",
+        "ukrainianName": "Рівненський",
+        "members": [
+          "rivne"
+        ],
+        "area": "Rivne Oblast"
+      },
+      {
+        "number": 19,
+        "id": "sumy",
+        "name": "Sumy",
+        "ukrainianName": "Сумський",
+        "members": [
+          "sumy"
+        ],
+        "area": "Sumy Oblast"
+      },
+      {
+        "number": 20,
+        "id": "ternopil",
+        "name": "Ternopil",
+        "ukrainianName": "Тернопільський",
+        "members": [
+          "ternopil"
+        ],
+        "area": "Ternopil Oblast"
+      },
+      {
+        "number": 21,
+        "id": "kharkiv",
+        "name": "Kharkiv",
+        "ukrainianName": "Харківський",
+        "members": [
+          "kharkiv"
+        ],
+        "area": "Kharkiv Oblast"
+      },
+      {
+        "number": 22,
+        "id": "khmelnytskyi",
+        "name": "Khmelnytskyi",
+        "ukrainianName": "Хмельницький",
+        "members": [
+          "khmelnytskyi"
+        ],
+        "area": "Khmelnytskyi Oblast"
+      },
+      {
+        "number": 23,
+        "id": "cherkasy",
+        "name": "Cherkasy",
+        "ukrainianName": "Черкаський",
+        "members": [
+          "cherkasy"
+        ],
+        "area": "Cherkasy Oblast"
+      },
+      {
+        "number": 24,
+        "id": "chernivtsi",
+        "name": "Chernivtsi",
+        "ukrainianName": "Чернівецький",
+        "members": [
+          "chernivtsi"
+        ],
+        "area": "Chernivtsi Oblast"
+      },
+      {
+        "number": 25,
+        "id": "chernihiv",
+        "name": "Chernihiv",
+        "ukrainianName": "Чернігівський",
+        "members": [
+          "chernihiv"
+        ],
+        "area": "Chernihiv Oblast"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Verkhovna Rada of Ukraine",
+        "publication": "Electoral Code of Ukraine (current text revised 1 July 2026), Arts. 20, 133, 138, 183-186",
+        "url": "https://zakon.rada.gov.ua/laws/show/396-20",
+        "englishUrl": "https://zakon.rada.gov.ua/laws/show/en/396-20"
+      },
+      {
+        "publisher": "Verkhovna Rada of Ukraine",
+        "publication": "Law No. 805-IX of 16 July 2020 amending the Electoral Code (25 electoral regions; removal of Kyiv city and Dnipropetrovsk oblast splits)",
+        "url": "https://zakon.rada.gov.ua/laws/show/805-20"
+      },
+      {
+        "publisher": "Civil Network OPORA",
+        "publication": "New Election Code - which system will be used in future Ukrainian elections? (open regional lists, 5% threshold, regional/national seat allocation)",
+        "url": "https://oporaua.org/en/vybory/electoral_system_2019-19546"
+      },
+      {
+        "publisher": "International Foundation for Electoral Systems (IFES)",
+        "publication": "IFES Ukraine expanded overview of elections in Ukraine (2020); July 2020 amendments removed the Kyiv city and Dnipropetrovsk oblast splits",
+        "url": "https://ifesukraine.org/wp-content/uploads/2021/09/ifes-ukraine-expanded-overview-of-elections-in-ukraine-v1-2020-09-01-final.pdf"
+      },
+      {
+        "publisher": "Ukrainska Pravda / Ukrinform",
+        "publication": "Rada extends martial law for another 90 days (21st extension, 31 Oct 2026 - 29 Jan 2027)",
+        "url": "https://www.pravda.com.ua/eng/news/2026/10/26/8059735/"
+      },
+      {
+        "publisher": "Wikipedia",
+        "publication": "Next Ukrainian parliamentary election (electoral system summary, checked 29 December 2026)",
+        "url": "https://en.wikipedia.org/wiki/Next_Ukrainian_parliamentary_election"
+      },
+      {
+        "publisher": "Electos",
+        "publication": "Ukraine: elections and Verkhovna Rada system (reviewed 16 November 2026)",
+        "url": "https://electos.net/countries/ukraine"
+      }
+    ]
   }
 }

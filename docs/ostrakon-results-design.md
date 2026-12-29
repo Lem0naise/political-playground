@@ -535,7 +535,7 @@ Target: WCAG 2.2 AA for the results screen. The prototype is a design reference;
 **Motion, zoom, reflow**
 
 - `prefers-reduced-motion: reduce`: zoom/reset jumps instantly (no tween), no transitions; the prototype already does this and CSS sets transition durations to ~0.
-- Map can be zoomed to 14× fit (mouse, buttons, keyboard); labels stay constant pixel size because they are HTML overlays, so users can zoom without text shrinking or giant labels.
+- Map can be zoomed to 30× fit (mouse, buttons, keyboard); labels stay constant pixel size because they are HTML overlays, so users can zoom without text shrinking or giant labels.
 - Text/zoom at 200%: the rail scrolls; the seat bar segments shrink (numbers drop out), tabs scroll horizontally; overlays (search, controls, legend) remain within the stage. Check at 320 CSS px width equivalent; the mobile layout is designed for 390 px and should be tested at 320 px.
 - Screen orientation changes: ResizeObserver refits/keeps view; no fixed heights hard-coded in JS.
 
@@ -549,7 +549,7 @@ The prototype nests everything inside `<aside class="rail">` and uses CSS `displ
 
 Measured facts about the bundled data (Node, no browser timing claimed):
 
-- UK: 650 districts, 171,234 characters of path data, 744 subpaths (`M` commands), ~1.1 subpaths per district, only `M`/`L`/`Z` commands, average ~23 commands per district. Bounding box x 319–682, y 13–687 in a 1000×700 user space.
+- UK: 650 districts, 938,710 characters of path data, 1,153 subpaths (`M` commands), ~1.8 subpaths per district, only `M`/`L`/`Z` commands, median 58 vertices per district, total 68,061 vertices (BGC source, 0.12-unit tolerance).
 - Belgium: 11 districts, ~79k chars (~600 commands per district). Israel: 15 districts, ~32k chars. Singapore: 55 districts, ~19k chars. `districts.json` is bundled, never fetched at runtime.
 - All shapes participate in every view; there is no tiled loading. The dataset is trivially small for modern browsers if we avoid obvious traps.
 

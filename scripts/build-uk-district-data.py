@@ -4,8 +4,8 @@
 Pipeline
 --------
 1. Load (or download) the ONS "Westminster Parliamentary Constituencies July
-   2024 Boundaries UK BUC" GeoJSON. The default cache path is
-   /tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC.geojson;
+   2024 Boundaries UK BGC" (Generalised Clipped) GeoJSON. The default cache path
+   is /tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC.geojson;
    if it is absent the script fetches it from the ONS ArcGIS FeatureServer.
 2. Read the committed 2024 results reference at scripts/data/uk-2024-results.json.
 3. Obtain calibrated district bloc profiles either from --calibration or by
@@ -45,7 +45,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CALIBRATE_SCRIPT = REPO_ROOT / "scripts/calibrate-uk-districts.py"
 DEFAULT_RESULTS = REPO_ROOT / "scripts/data/uk-2024-results.json"
 DEFAULT_GEOJSON = Path(
-    "/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC.geojson"
+    "/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC.geojson"
 )
 DEFAULT_MATRIX = REPO_ROOT / "scripts/data/uk-2024-matrix.json"
 DEFAULT_MODEL = REPO_ROOT / "public/data/countries.json"
@@ -55,7 +55,7 @@ DEFAULT_OUTPUT = DEFAULT_EXISTING
 
 SOURCE_URL = (
     "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/"
-    "Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC/FeatureServer/0"
+    "Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC/FeatureServer/0"
 )
 DOWNLOAD_URL = (
     SOURCE_URL
@@ -65,14 +65,15 @@ SOURCE_META = {
     "source": "ONS Open Geography Portal",
     "url": SOURCE_URL,
     "license": "Open Government Licence v3.0",
-    "note": "2024 parliamentary constituencies; results reference House of Commons Library/Wikipedia 2024 general election data.",
+    "note": "2024 parliamentary constituencies from the ONS Generalised Clipped (BGC) boundaries, projected and simplified for display; results reference House of Commons Library/Wikipedia 2024 general election data.",
 }
 
 MAP_WIDTH = 1000
 MAP_HEIGHT = 700
 MAP_PADDING = 12.0
-SIMPLIFY_TOLERANCE = 0.6
-MIN_RING_AREA = 0.8
+SIMPLIFY_TOLERANCE = 0.12
+MIN_RING_AREA = 0.04
+COORD_PRECISION = 2
 PR_GROUP_SEATS_TOTAL = 100
 
 ENGLAND_REGIONS = {
@@ -251,7 +252,8 @@ def iter_rings(coordinates: Any, geometry_type: str):
 
 
 def make_projection(
-    features: list[dict[str, Any]], width: int, height: int, padding: float
+    features: list[dict[str, Any]], width: int, height: int, padding: float,
+    coord_precision: int = COORD_PRECISION,
 ):
     xs: list[float] = []
     ys: list[float] = []
@@ -281,7 +283,7 @@ def make_projection(
     def transform(lon: float, lat: float) -> tuple[float, float]:
         x = (float(lon) * cos_lat - min_x) * scale + offset_x
         y = (-float(lat) - min_y) * scale + offset_y
-        return (round(x, 1), round(y, 1))
+        return (round(x, coord_precision), round(y, coord_precision))
 
     return transform
 
@@ -400,7 +402,9 @@ def build_uk_config(
     prepared.sort(key=lambda item: (item[0], item[1]))
     sorted_features = [feature for _, _, feature in prepared]
 
-    transform = make_projection(sorted_features, args.width, args.height, args.padding)
+    transform = make_projection(
+        sorted_features, args.width, args.height, args.padding, args.coord_precision
+    )
     districts: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     matched_ref_keys: set[str] = set()
@@ -557,6 +561,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--padding", type=float, default=MAP_PADDING, help="map padding in SVG units (default: %(default)s)")
     parser.add_argument("--simplify-tolerance", type=float, default=SIMPLIFY_TOLERANCE, help="Douglas-Peucker tolerance in SVG units (default: %(default)s)")
     parser.add_argument("--min-ring-area", type=float, default=MIN_RING_AREA, help="drop polygon rings smaller than this projected area (default: %(default)s)")
+    parser.add_argument("--coord-precision", type=int, default=COORD_PRECISION, help="decimal places for projected SVG coordinates (default: %(default)s)")
     parser.add_argument("--pretty", action="store_true", help="indent output JSON (default: compact like the bundled file)")
     return parser
 
@@ -568,6 +573,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--padding must leave positive map width and height")
     if args.simplify_tolerance < 0 or args.min_ring_area < 0:
         parser.error("--simplify-tolerance and --min-ring-area must be non-negative")
+    if args.coord_precision < 0 or args.coord_precision > 4:
+        parser.error("--coord-precision must be between 0 and 4")
     if args.lam < 0:
         parser.error("--lambda must be non-negative")
     try:

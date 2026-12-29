@@ -25,9 +25,14 @@ Game approximation and map:
     the rescue of the strongest sub-3% coalition partner and the linked
     Chamber/Senate 42% condition are documented in docs/maps/italy.md.
   - Trentino-Alto Adige's 7 seats are allocated proportionally within the
-    region (the 4 FPTP + 3 PR structure is collapsed to one region-level pool)
-    and its votes are excluded from the ordinary national pool, as the law
-    requires. Aosta Valley's single seat is equivalent to FPTP.
+    region (the 4 FPTP + 3 PR structure is collapsed to one region-level pool);
+    its votes are excluded from the ordinary national pool, as the law
+    requires. The 3% national list threshold applies to the regional pool,
+    with a 20% exception for a list presented only in the region (a proxy for
+    a recognised linguistic-minority list). Aosta Valley's single seat is
+    equivalent to FPTP.
+  - Each Hare group uses the law's integer electoral quotient (fractional
+    part ignored), including the cap reallocation minority quotient.
   - Overseas votes are included in the national threshold/42% tally but its
     seats are allocated separately (3 and 5 seats by Hare largest remainder),
     as the real law requires; overseas seats do not count toward the 220 cap.
@@ -111,6 +116,7 @@ BONUS_SEATS = 70
 BONUS_THRESHOLD = 42
 BONUS_CAP = 220
 THRESHOLD_PCT = 3
+MINORITY_THRESHOLD_PCT = 20
 
 # Local voter-bloc mix for the five blocs in public/data/countries.json:
 # [conservative sovereigntists, urban progressivists, southern populists,
@@ -279,6 +285,7 @@ def build_entry() -> dict:
             'districtIds': ordinary_ids,
             'seats': ORDINARY_SEATS,
             'allocation': 'hare-largest-remainder',
+            'integerQuota': True,
             'threshold': THRESHOLD_PCT,
             'thresholdVoteGroupIds': all_group_ids,
             'majorityBonus': {
@@ -296,6 +303,7 @@ def build_entry() -> dict:
             'districtIds': ['aosta-valley'],
             'seats': 1,
             'allocation': 'hare-largest-remainder',
+            'integerQuota': True,
         },
         {
             'id': 'trentino-alto-adige',
@@ -303,6 +311,13 @@ def build_entry() -> dict:
             'districtIds': ['trentino-alto-adige'],
             'seats': 7,
             'allocation': 'hare-largest-remainder',
+            'integerQuota': True,
+            'threshold': THRESHOLD_PCT,
+            'thresholdVoteGroupIds': all_group_ids,
+            'thresholdException': {
+                'regionalGroupId': 'trentino-alto-adige',
+                'thresholdPercent': MINORITY_THRESHOLD_PCT,
+            },
         },
         {
             'id': 'estero-europa',
@@ -310,6 +325,7 @@ def build_entry() -> dict:
             'districtIds': ['overseas-europe'],
             'seats': 3,
             'allocation': 'hare-largest-remainder',
+            'integerQuota': True,
         },
         {
             'id': 'estero-resto',
@@ -317,6 +333,7 @@ def build_entry() -> dict:
             'districtIds': ['overseas-rest-of-world'],
             'seats': 5,
             'allocation': 'hare-largest-remainder',
+            'integerQuota': True,
         },
     ]
 
@@ -331,9 +348,11 @@ def build_entry() -> dict:
             'note': (
                 'Administrative regions, not the 49 Chamber multi-member constituencies. '
                 'Law no. 180 of 9 October 2026 (in force 24 October 2026): 400 seats, '
-                '3% list threshold, Hare largest remainder, 70-seat bonus for a leading '
-                'list at 42% capped at 220; Aosta Valley 1 and Trentino-Alto Adige 7 '
-                'modelled separately; overseas Europe 3 and Rest of World 5.'
+                '3% list threshold (20% regional exception for regional-only minority lists '
+                'in Trentino-Alto Adige), Hare largest remainder with integer quota, '
+                '70-seat bonus for a leading list at 42% capped at 220; Aosta Valley 1 '
+                'and Trentino-Alto Adige 7 modelled separately; overseas Europe 3 and '
+                'Rest of World 5.'
             ),
         },
         'modeInfo': {
@@ -341,10 +360,12 @@ def build_entry() -> dict:
                 'label': 'Chamber proportional (Law 180/2026)',
                 'description': (
                     'One nationwide 400-seat Chamber election under Law 180/2026: party-list '
-                    'Hare quota with largest remainders, a 3% threshold, and a 70-seat '
-                    'governability bonus for a leading list at 42% or more, capped at 220 '
-                    'domestic seats. Aosta Valley elects one member, Trentino-Alto Adige '
-                    'seven and Italians abroad eight in two overseas constituencies.'
+                    'Hare quota (integer national quotient) with largest remainders, a 3% '
+                    'threshold, and a 70-seat governability bonus for a leading list at 42% '
+                    'or more, capped at 220 domestic seats. Aosta Valley elects one member, '
+                    'Trentino-Alto Adige seven (3% threshold, with a 20% exception for a '
+                    'regional-only minority list) and Italians abroad eight in two overseas '
+                    'constituencies.'
                 ),
                 'summary': '400 Chamber seats · 3% threshold · 42% bonus (70 seats, cap 220)',
             },

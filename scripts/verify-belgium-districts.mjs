@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Deterministic verification for the BELGIUM 11-province district map and
-// 150-seat district-PR allocation (Sainte-Laguë approximation documented in
-// docs/maps/belgium.md). Also guards against the modes falling back to all
-// three generic modes and accidentally re-offering First Past the Post.
+// 150-seat district-PR allocation (D’Hondt with a 5% district threshold,
+// documented in docs/maps/belgium.md). Also guards against the modes falling
+// back to all three generic modes and accidentally re-offering First Past the Post.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -129,8 +129,9 @@ for (const group of config.groups) {
     \`\${group.id} should contain exactly its own district\`);
   assert(!covered.has(group.districtIds[0]), \`district \${group.districtIds[0]} belongs to multiple groups\`);
   covered.add(group.districtIds[0]);
-  assert(group.allocation === undefined, \`\${group.id} should use the default Sainte-Laguë allocation\`);
-  assert(group.threshold === undefined, \`\${group.id} should not configure a threshold in the game approximation\`);
+  assert(group.allocation === 'd-hondt', \`\${group.id} should use D’Hondt allocation, found \${group.allocation}\`);
+  assert(group.threshold === 5, \`\${group.id} should use a 5% district threshold, found \${group.threshold}\`);
+  assert(group.firstDivisor === undefined, \`\${group.id} should not override D’Hondt with a first divisor\`);
 }
 assert(covered.size === 11 && [...covered].every(id => districtById.has(id)),
   'groups should cover all 11 districts exactly once');
@@ -154,30 +155,41 @@ assert(/district PR/i.test(electionModeLabel('BELGIUM', 'district-pr')),
   'mode label should describe district PR');
 const description = electionModeDescription('BELGIUM', 'district-pr');
 assert(/150/.test(description) && /11/.test(description), 'mode description should mention 150 seats and 11 districts');
-assert(/Sainte-Lagu/.test(description), 'mode description should state the Sainte-Laguë game rule');
-assert(/D.Hondt/.test(description), 'mode description should mention the real D’Hondt rule');
-assert(/5%/.test(description), 'mode description should mention the real 5% threshold');
+assert(/D.Hondt/.test(electionModeLabel('BELGIUM', 'district-pr')),
+  'mode label should mention the D’Hondt allocation');
+assert(!/Sainte-Lagu/.test(description), 'mode description should no longer describe the legacy Sainte-Laguë approximation');
+assert(/D.Hondt/.test(description), 'mode description should state the D’Hondt allocation rule');
+assert(/5%/.test(description), 'mode description should state the 5% district threshold');
 assert(/76 seats/.test(description), 'mode description should mention the 76-seat majority');
 assert(/not|approximation/i.test(description), 'mode description should mark the game approximation honestly');
 const summary = modeSummary('BELGIUM', 'district-pr');
 assert(/150 seats/.test(summary) && /11 districts/.test(summary) && /76/.test(summary),
   \`mode summary incomplete: \${summary}\`);
+assert(/D.Hondt/.test(summary), 'mode summary should mention D’Hondt');
+assert(/5% threshold/.test(summary), 'mode summary should mention the 5% threshold');
+assert(!/Sainte-Lagu/.test(summary), 'mode summary should not mention the legacy Sainte-Laguë rule');
 assert(/geoBoundaries/.test(config.source?.source ?? ''), 'source attribution should credit geoBoundaries');
 assert(/BEL\\/ADM2/.test(config.source?.url ?? ''), 'source URL should point to geoBoundaries BEL ADM2');
 assert(/administrative|approximate|curated/i.test(config.source?.license ?? '') || config.mapKind === 'admin',
   'provenance should identify the administrative/curated map');
 
-// --- Independent reference Sainte-Laguë allocation (odd divisors 1, 3, 5, …). ---
-function referenceSainteLague(votes, ids, seats) {
+// --- Independent reference D’Hondt allocation (divisors 1, 2, 3, …) with an
+// optional district threshold percentage (0–100, inclusive). ---
+function referenceDHondt(votes, ids, seats, threshold = 0) {
   const allocation = Object.fromEntries(ids.map(id => [String(id), 0]));
+  const total = ids.reduce((sum, id) => sum + (votes[id] ?? 0), 0);
+  const positive = ids.filter(id => (votes[id] ?? 0) > 0);
+  const eligible = threshold > 0 && total > 0
+    ? positive.filter(id => ((votes[id] ?? 0) / total) * 100 >= threshold - 1e-12)
+    : positive;
+  const candidates = eligible.length ? eligible : positive;
   for (let seat = 0; seat < seats; seat++) {
     let best;
     let bestQ = -1;
-    for (const id of ids) {
+    for (const id of candidates) {
       const v = votes[id] ?? 0;
-      if (v <= 0) continue;
       const won = allocation[String(id)];
-      const q = v / (2 * won + 1);
+      const q = v / (won + 1);
       if (q > bestQ || (q === bestQ && best !== undefined
         && ((votes[id] ?? 0) > (votes[best] ?? 0)
           || ((votes[id] ?? 0) === (votes[best] ?? 0) && id < best)))) {
@@ -206,7 +218,7 @@ let groupSeatSum = 0;
 for (const group of config.groups) {
   const groupResult = result.groups.find(entry => entry.groupId === group.id);
   assert(groupResult, \`missing result group \${group.id}\`);
-  const ref = referenceSainteLague(uniformVotes, IDS, group.seats);
+  const ref = referenceDHondt(uniformVotes, IDS, group.seats, 5);
   for (const id of IDS) {
     assert((groupResult.seats[String(id)] ?? 0) === ref[String(id)],
       \`\${group.id}: party \${id} expected \${ref[String(id)]} seats, found \${groupResult.seats[String(id)] ?? 0}\`);
@@ -223,6 +235,44 @@ for (const id of IDS) {
 }
 assert((result.seatsByParty['1'] ?? 0) + (result.seatsByParty['2'] ?? 0) + (result.seatsByParty['3'] ?? 0) === 150,
   'party seat totals should sum to 150');
+
+// D'Hondt must differ from the legacy Sainte-Laguë allocation on the same fixture.
+const sainteLagueConfig = {
+  ...config,
+  groups: config.groups.map(group => ({ ...group, allocation: 'sainte-lague' })),
+};
+const sainteLagueResult = allocateDistrictSeats('district-pr', sainteLagueConfig, uniformTallies(uniformVotes), IDS);
+assert(JSON.stringify(result.seatsByParty) !== JSON.stringify(sainteLagueResult.seatsByParty),
+  'Belgium D’Hondt should differ from legacy Sainte-Laguë on the uniform fixture');
+assert((result.seatsByParty['1'] ?? 0) > (sainteLagueResult.seatsByParty['1'] ?? 0),
+  'D’Hondt should reward the largest party more than Sainte-Laguë');
+
+// --- 5% district threshold boundary: exactly 5.0% is included, 4.9% is excluded. ---
+const BOUNDARY_IDS = [1, 2, 3, 4, 5];
+const boundaryVotes = { 1: 450, 2: 300, 3: 151, 4: 50, 5: 49 }; // total 1000: party 4 = 5.0%, party 5 = 4.9%
+const boundaryTallies = uniformTallies(boundaryVotes);
+const boundaryResult = allocateDistrictSeats('district-pr', config, boundaryTallies, BOUNDARY_IDS);
+assert((boundaryResult.seatsByParty['4'] ?? 0) > 0,
+  'party at exactly 5.0% of district votes should remain eligible for seats');
+assert((boundaryResult.seatsByParty['5'] ?? 0) === 0,
+  'party below 5% of district votes must win no seats');
+for (const group of config.groups) {
+  const groupResult = boundaryResult.groups.find(entry => entry.groupId === group.id);
+  assert(groupResult, \`missing boundary result group \${group.id}\`);
+  const ref = referenceDHondt(boundaryVotes, BOUNDARY_IDS, group.seats, 5);
+  for (const id of BOUNDARY_IDS) {
+    assert((groupResult.seats[String(id)] ?? 0) === ref[String(id)],
+      \`\${group.id}: boundary party \${id} expected \${ref[String(id)]} seats, found \${groupResult.seats[String(id)] ?? 0}\`);
+  }
+}
+// Without the threshold the 4.9% party would win seats (proving the filter is active).
+const thresholdlessConfig = {
+  ...config,
+  groups: config.groups.map(group => ({ ...group, threshold: undefined })),
+};
+const thresholdlessResult = allocateDistrictSeats('district-pr', thresholdlessConfig, boundaryTallies, BOUNDARY_IDS);
+assert((thresholdlessResult.seatsByParty['5'] ?? 0) > 0,
+  'without the 5% threshold the 4.9% party should win seats');
 
 // Local variation: a party that only stands strongly in one district wins only that district's seats.
 const brusselsOnly = uniformTallies({ 1: 50, 2: 30, 3: 20 }).map(tally =>
@@ -316,12 +366,15 @@ assert(atlas.totalSeats === 150 && atlas.majoritySeats === 76, 'Atlas should sho
 assert(atlas.districts.length === 11, 'Atlas should show 11 districts');
 for (const district of atlas.districts) {
   assert(district.hasResult, \`Atlas district \${district.id} should have a result\`);
+  assert(district.groupThreshold === 5, \`Atlas district \${district.id} should expose the 5% district threshold\`);
 }
+assert(atlas.config.groups.every(group => group.allocation === 'd-hondt' && group.threshold === 5),
+  'Atlas config should keep D’Hondt allocation and the 5% threshold');
 
 console.log('Belgium district verification');
 console.log(\`  \${config.districts.length} districts · \${config.groups.length} groups · \${totalSeats} seats · district-pr + national-pr\`);
 console.log(\`  Modes: \${modes.join(', ')} · label: \${electionModeLabel('BELGIUM', 'district-pr')}\`);
-console.log('  Fixtures: uniform 150-seat Sainte-Laguë split, Brussels-only party, zero votes, single-party sweep');
+console.log('  Fixtures: uniform 150-seat D’Hondt split, 5% threshold boundary (4.9% excluded / 5.0% included), D’Hondt vs Sainte-Laguë, Brussels-only party, zero votes, single-party sweep');
 console.log('  Save round-trip, corruption rejection, retired FPTP fallback and Atlas totals passed.');
 `;
 

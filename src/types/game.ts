@@ -169,6 +169,8 @@ export interface PollResult {
   change?: number;
   /** Seats won under a district electoral system. Absent for national vote-share elections. */
   seats?: number;
+  /** Total statutory chamber seats used for majority calculations when vacant seats exist. */
+  seatTotal?: number;
 }
 
 export interface ElectoralSystemState {

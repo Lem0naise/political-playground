@@ -154,7 +154,7 @@ const ELECTION_MODES = [
   'national-pr', 'district-fptp', 'district-pr', 'district-block', 'parallel-mixed', 'mixed-member-pr',
   'semi-linked-mixed', 'compensatory-pr',
 ];
-const ALLOCATION_METHODS = ['sainte-lague', 'd-hondt', 'hare-largest-remainder', 'droop-largest-remainder'];
+const ALLOCATION_METHODS = ['sainte-lague', 'd-hondt', 'hare-largest-remainder', 'droop-largest-remainder', 'block'];
 
 if (districts?.countries) {
   for (const [countryName, config] of Object.entries(districts.countries)) {
@@ -341,7 +341,7 @@ if (districts?.countries) {
             errors.push(`districts.json: ${countryName} modeInfo.${mode} must be an object`);
             continue;
           }
-          for (const field of ['label', 'description', 'summary']) {
+          for (const field of ['label', 'shortLabel', 'description', 'summary']) {
             if (info[field] !== undefined && (typeof info[field] !== 'string' || !info[field].trim())) {
               errors.push(`districts.json: ${countryName} modeInfo.${mode}.${field} must be a non-empty string`);
             }
@@ -404,9 +404,20 @@ if (districts?.countries) {
         errors.push(`districts.json: ${countryName} parallelMixed must be an object`);
       } else {
         for (const key of Object.keys(parallel)) {
-          if (!['nationalPr', 'thresholdPercent', 'maxTotalSeats', 'maxOverrepresentationPoints'].includes(key)) {
+          if (!['nationalPr', 'thresholdPercent', 'maxTotalSeats', 'maxOverrepresentationPoints', 'tierLabels', 'prRegionNoun', 'vacantDistrictSeats'].includes(key)) {
             errors.push(`districts.json: ${countryName} parallelMixed has unknown key ${key}`);
           }
+        }
+        if (parallel.tierLabels !== undefined) {
+          if (!parallel.tierLabels || typeof parallel.tierLabels !== 'object' || Array.isArray(parallel.tierLabels)
+            || typeof parallel.tierLabels.first !== 'string' || !parallel.tierLabels.first.trim()
+            || typeof parallel.tierLabels.second !== 'string' || !parallel.tierLabels.second.trim()) {
+            errors.push(`districts.json: ${countryName} parallelMixed.tierLabels must have non-empty first and second labels`);
+          }
+        }
+        if (parallel.prRegionNoun !== undefined
+          && (typeof parallel.prRegionNoun !== 'string' || !parallel.prRegionNoun.trim())) {
+          errors.push(`districts.json: ${countryName} parallelMixed.prRegionNoun must be a non-empty string`);
         }
         if (parallel.nationalPr !== undefined && typeof parallel.nationalPr !== 'boolean') {
           errors.push(`districts.json: ${countryName} parallelMixed.nationalPr must be a boolean`);
@@ -426,6 +437,10 @@ if (districts?.countries) {
             || parallel.maxOverrepresentationPoints < 0
             || parallel.maxOverrepresentationPoints > 100)) {
           errors.push(`districts.json: ${countryName} parallelMixed.maxOverrepresentationPoints must be between 0 and 100`);
+        }
+        if (parallel.vacantDistrictSeats !== undefined
+          && (!Number.isInteger(parallel.vacantDistrictSeats) || parallel.vacantDistrictSeats < 0)) {
+          errors.push(`districts.json: ${countryName} parallelMixed.vacantDistrictSeats must be a non-negative integer`);
         }
       }
     }
@@ -524,6 +539,57 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.listTier !== undefined) {
+      const tier = config.listTier;
+      if (!tier || typeof tier !== 'object' || Array.isArray(tier)) {
+        errors.push(`districts.json: ${countryName} listTier must be an object`);
+      } else {
+        for (const key of Object.keys(tier)) {
+          if (key !== 'seats' && key !== 'labels') {
+            errors.push(`districts.json: ${countryName} listTier has unknown key ${key}`);
+          }
+        }
+        if (!Number.isInteger(tier.seats) || tier.seats <= 0) {
+          errors.push(`districts.json: ${countryName} listTier.seats must be a positive integer`);
+        }
+        if (tier.labels !== undefined) {
+          if (!tier.labels || typeof tier.labels !== 'object' || Array.isArray(tier.labels)) {
+            errors.push(`districts.json: ${countryName} listTier.labels must be an object`);
+          } else {
+            for (const field of ['first', 'second']) {
+              if (typeof tier.labels[field] !== 'string' || !tier.labels[field].trim()) {
+                errors.push(`districts.json: ${countryName} listTier.labels.${field} must be a non-empty string`);
+              }
+            }
+            for (const key of Object.keys(tier.labels)) {
+              if (key !== 'first' && key !== 'second') {
+                errors.push(`districts.json: ${countryName} listTier.labels has unknown key ${key}`);
+              }
+            }
+          }
+        }
+        const modes = Array.isArray(config.modes) ? config.modes : [];
+        if (!modes.includes('district-pr')) {
+          errors.push(`districts.json: ${countryName} listTier requires the district-pr mode`);
+        }
+        if (config.nationalList !== true) {
+          errors.push(`districts.json: ${countryName} listTier requires nationalList: true`);
+        }
+        if (!Array.isArray(config.groups) || config.groups.length !== 1) {
+          errors.push(`districts.json: ${countryName} listTier requires one national seat group`);
+        } else {
+          const group = config.groups[0];
+          if (Number.isInteger(tier.seats) && Number.isInteger(group?.seats) && tier.seats >= group.seats) {
+            errors.push(`districts.json: ${countryName} listTier.seats must be less than the group seat total`);
+          }
+          if (Array.isArray(config.districts) && group && Array.isArray(group.districtIds)
+            && (group.districtIds.length !== config.districts.length
+              || config.districts.some(district => !group.districtIds.includes(district.id)))) {
+            errors.push(`districts.json: ${countryName} listTier national group must cover every district`);
+          }
+        }
+      }
+    }
     const districtIds = new Set();
     const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
     for (const district of Array.isArray(config.districts) ? config.districts : []) {
@@ -587,15 +653,69 @@ if (districts?.countries) {
         errors.push(`districts.json: invalid group in ${countryName}`);
         continue;
       }
+      if (group.guaranteedSeats !== undefined && (!Number.isInteger(group.guaranteedSeats)
+        || group.guaranteedSeats < 0 || group.guaranteedSeats > group.seats)) {
+        errors.push(`districts.json: ${countryName}/${group.id} guaranteedSeats must be a non-negative integer no greater than seats`);
+      }
       if (group.firstDivisor !== undefined && (typeof group.firstDivisor !== 'number'
         || !Number.isFinite(group.firstDivisor) || group.firstDivisor <= 0)) {
         errors.push(`districts.json: ${countryName}/${group.id} firstDivisor must be a positive number`);
+      }
+      if (group.integerQuota !== undefined && typeof group.integerQuota !== 'boolean') {
+        errors.push(`districts.json: ${countryName}/${group.id} integerQuota must be a boolean`);
+      }
+      if (group.integerQuota === true && group.allocation !== 'hare-largest-remainder') {
+        errors.push(`districts.json: ${countryName}/${group.id} integerQuota requires hare-largest-remainder`);
       }
       if (group.threshold !== undefined && (typeof group.threshold !== 'number'
         || !Number.isFinite(group.threshold) || group.threshold < 0 || group.threshold > 100)) {
         errors.push(`districts.json: ${countryName}/${group.id} threshold must be a percentage between 0 and 100`);
       }
+      if (group.quotientThreshold !== undefined) {
+        if (group.threshold !== undefined) {
+          errors.push(`districts.json: ${countryName}/${group.id} cannot combine threshold and quotientThreshold`);
+        }
+        const quotientThreshold = group.quotientThreshold;
+        if (!quotientThreshold || typeof quotientThreshold !== 'object' || Array.isArray(quotientThreshold)) {
+          errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold must be an object`);
+        } else {
+          for (const key of Object.keys(quotientThreshold)) {
+            if (!['percent', 'rounding'].includes(key)) {
+              errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold has unknown key ${key}`);
+            }
+          }
+          if (typeof quotientThreshold.percent !== 'number' || !Number.isFinite(quotientThreshold.percent)
+            || quotientThreshold.percent <= 0 || quotientThreshold.percent > 100) {
+            errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold.percent must be a percentage in (0, 100]`);
+          }
+          if (quotientThreshold.rounding !== 'half-down') {
+            errors.push(`districts.json: ${countryName}/${group.id} quotientThreshold.rounding must be "half-down"`);
+          }
+        }
+      }
       validGroupRefs(group.thresholdVoteGroupIds, 'thresholdVoteGroupIds', group.id);
+      if (group.thresholdException !== undefined) {
+        const exception = group.thresholdException;
+        if (!exception || typeof exception !== 'object' || Array.isArray(exception)) {
+          errors.push(`districts.json: ${countryName}/${group.id} thresholdException must be an object`);
+        } else {
+          for (const key of Object.keys(exception)) {
+            if (!['regionalGroupId', 'thresholdPercent', 'regionalOnly'].includes(key)) {
+              errors.push(`districts.json: ${countryName}/${group.id} thresholdException has unknown key ${key}`);
+            }
+          }
+          if (typeof exception.regionalGroupId !== 'string' || !groupIds.has(exception.regionalGroupId)) {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.regionalGroupId must reference a group`);
+          }
+          if (typeof exception.thresholdPercent !== 'number' || !Number.isFinite(exception.thresholdPercent)
+            || exception.thresholdPercent <= 0 || exception.thresholdPercent > 100) {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.thresholdPercent must be a percentage in (0, 100]`);
+          }
+          if (exception.regionalOnly !== undefined && typeof exception.regionalOnly !== 'boolean') {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.regionalOnly must be a boolean`);
+          }
+        }
+      }
       if (group.majorityBonus !== undefined) {
         const bonus = group.majorityBonus;
         if (!bonus || typeof bonus !== 'object' || Array.isArray(bonus)
@@ -825,6 +945,12 @@ if (districts?.countries) {
                 errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid ${field}`);
               }
             }
+            if (district.seats !== undefined && (!Number.isInteger(district.seats) || district.seats < 1)) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid seats`);
+            }
+            if (district.method !== undefined && !['fptp', 'sntv', 'pr'].includes(district.method)) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}/${district.id} has invalid method ${JSON.stringify(district.method)}`);
+            }
             const blocs = district.blocs ?? {};
             const blocSum = Object.values(blocs).reduce((sum, value) => sum + (typeof value === 'number' ? value : 0), 0);
             if (Object.keys(blocs).length === 0 || Math.abs(blocSum - 1) > 0.01) {
@@ -847,6 +973,10 @@ if (districts?.countries) {
               continue;
             }
             layerGroupIds.add(group.id);
+            if (group.guaranteedSeats !== undefined && (!Number.isInteger(group.guaranteedSeats)
+              || group.guaranteedSeats < 0 || group.guaranteedSeats > group.seats)) {
+              errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} guaranteedSeats must be a non-negative integer no greater than seats`);
+            }
             if (!Array.isArray(group.districtIds) || !group.districtIds.length) {
               errors.push(`districts.json: ${countryName} modeLayers.${mode}.${group.id} has no districts`);
               continue;

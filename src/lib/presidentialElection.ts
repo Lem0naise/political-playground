@@ -1461,8 +1461,9 @@ function finalizePluralitySpreadElection(
  * in at least 24 of its 47 counties. Brazil uses its 27 states, Turkey its 81
  * provinces, Argentina its 24 provincial districts, Kenya its 47 counties,
  * Poland its 16 voivodeships, Portugal its 22 Assembly constituencies, Finland
- * its 13 vaalipiirit and Czechia its 14 regions as map layers. Chile has no
- * district map, so its breakdown is national-only.
+ * its 13 vaalipiirit and Czechia its 14 regions as map layers. Chile's
+ * presidential breakdown uses the 16-region base layer; its 28 Chamber
+ * districts live in a separate district-pr mode layer.
  *
  * The USA uses the Electoral College projected onto the 50-state map: each
  * state's top candidate wins its electoral votes (2020 House seats + two

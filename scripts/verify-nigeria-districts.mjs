@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Deterministic verification for Nigeria's presidential map and election:
+// Deterministic verification for Nigeria's presidential and parliamentary maps:
 // section 134 qualified-plurality rule, 37 state/FCT units, 2023 weights and
 // curated bloc profiles from state results, projection anchoring/variation,
 // Declaration Night reveal, second-election selection and third-election
-// fallback boundaries, withdrawals wiring and presidential save round-trips.
+// fallback boundaries, plus the 360-seat House of Representatives FPTP layer,
+// 109-seat Senate FPTP layer, constituency weights/profiles, district-state
+// scopes, majority boundaries and save round-trips.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +16,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const districtsFile = path.join(root, 'src/data/districts.json');
 const countriesFile = path.join(root, 'public/data/countries.json');
 const referenceFile = path.join(root, 'scripts/data/nigeria-2023.json');
+const constituenciesFile = path.join(root, 'scripts/data/nigeria-constituencies-2023.json');
 const esbuild = path.join(root, 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
 
 function fail(message) {
@@ -21,7 +24,7 @@ function fail(message) {
   process.exit(1);
 }
 
-for (const file of [districtsFile, countriesFile, referenceFile]) {
+for (const file of [districtsFile, countriesFile, referenceFile, constituenciesFile]) {
   if (!fs.existsSync(file)) fail(`${path.relative(root, file)} is missing`);
 }
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
@@ -57,14 +60,27 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/presidentialElection.ts'))};
 import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from ${JSON.stringify(path.join(root, 'src/lib/presidentialWithdrawals.ts'))};
 import { buildPresidentialRevealPlan, presidentialRevealKey } from ${JSON.stringify(path.join(root, 'src/lib/presidentialReveal.ts'))};
-import { availableElectionModes, getCountryDistricts } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import {
+  availableElectionModes,
+  districtAllowsParty,
+  districtSeatCount,
+  electionModeDescription,
+  electionModeLabel,
+  getAllDistrictIds,
+  getCountryDistricts,
+  getCountryDistrictsForMode,
+  modeSummary,
+  sanitizePartyScope,
+} from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
+import { allocateDistrictSeats } from ${JSON.stringify(path.join(root, 'src/lib/electoralSystems.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
 import { canContinuePresidentialElection, continuePresidentialElection } from ${JSON.stringify(path.join(root, 'src/lib/presidentialContinuation.ts'))};
-import { displayCountryName } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
+import { buildAtlasModel, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 
 const root = process.env.NIGERIA_VERIFY_ROOT;
 const countries = JSON.parse(fs.readFileSync(${JSON.stringify(countriesFile)}, 'utf8'));
 const reference = JSON.parse(fs.readFileSync(${JSON.stringify(referenceFile)}, 'utf8'));
+const constituencies = JSON.parse(fs.readFileSync(${JSON.stringify(constituenciesFile)}, 'utf8'));
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -109,10 +125,10 @@ assert(/party’s leader/i.test(candidateExplainer) && /25%/.test(candidateExpla
 // 2. Map geometry, units, weights, blocs and source metadata.
 assert(config, 'NIGERIA is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', 'NIGERIA mapKind should be admin');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']), 'NIGERIA should offer only national-pr among parliamentary modes');
-assert(Array.isArray(config.groups) && config.groups.length === 0, 'NIGERIA map-only config should have no seat groups');
-assert(JSON.stringify(availableElectionModes('NIGERIA')) === JSON.stringify(['national-pr']),
-  'NIGERIA available modes should be national-pr only');
+assert(JSON.stringify(config.modes) === JSON.stringify(['district-fptp', 'district-block', 'national-pr']),
+  'NIGERIA modes should be House FPTP, Senate FPTP and national-pr');
+assert(JSON.stringify(availableElectionModes('NIGERIA')) === JSON.stringify(['district-fptp', 'district-block', 'national-pr']),
+  'NIGERIA available modes should offer House, Senate and national-pr');
 assert(config.presidentialUnit === 'district', 'NIGERIA presidentialUnit should be district');
 assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
   'NIGERIA unit labels should be state/states');
@@ -132,12 +148,17 @@ assert(/highest number of votes/i.test(spreadInfo.conditionText) && /25%/.test(s
 assert(presidentialSpreadInfoForCountry('NIGERIA')?.conditionText === spreadInfo.conditionText,
   'spread info by country should match config info');
 assert(/GRID3/.test(config.source?.source ?? '') && /INEC 2023/.test(config.source?.source ?? '')
-  && /geoBoundaries NGA ADM1/.test(config.source?.source ?? ''),
-  'NIGERIA source attribution should cite GRID3 geoBoundaries and INEC 2023 data');
-assert(/Creative Commons Attribution 4\.0/.test(config.source?.license ?? ''), 'NIGERIA licence should be CC BY 4.0');
+  && /geoBoundaries NGA ADM1/.test(config.source?.source ?? '') && /EzyMaps/.test(config.source?.source ?? '')
+  && /DICE/.test(config.source?.source ?? ''),
+  'NIGERIA source attribution should cite GRID3 geoBoundaries, EzyMaps and DICE/INEC data');
+assert(/Creative Commons Attribution 4\.0/.test(config.source?.license ?? '')
+  && /Creative Commons Attribution-ShareAlike 4\.0/.test(config.source?.license ?? ''),
+  'NIGERIA licence should cite CC BY 4.0 and CC BY-SA 4.0');
 assert(/Supreme Court/.test(config.source?.note ?? '') && /25 of 37/.test(config.source?.note ?? '')
-  && /curated game constants/.test(config.source?.note ?? '') && /not survey data/i.test(config.source?.note ?? ''),
-  'NIGERIA source note should document FCT counting and curated heuristic');
+  && /curated game constants/.test(config.source?.note ?? '') && /not survey data/i.test(config.source?.note ?? '')
+  && /360/.test(config.source?.note ?? '') && /109/.test(config.source?.note ?? '')
+  && /16 January 2027/.test(config.source?.note ?? ''),
+  'NIGERIA source note should document FCT counting, curated heuristic and parliamentary layers');
 assert(Array.isArray(config.districts) && config.districts.length === 37, 'NIGERIA should have 37 state/FCT districts');
 assert(config.districts.some(d => d.id === 'federal-capital-territory' && d.name === 'Federal Capital Territory'),
   'NIGERIA should include the Federal Capital Territory unit');
@@ -147,7 +168,7 @@ for (const district of config.districts) {
   assert(!districtById.has(district.id), 'duplicate NIGERIA district id ' + district.id);
   districtById.set(district.id, district);
   assert(district.nation === 'Nigeria', district.id + ' nation should be Nigeria');
-  assert(typeof district.region === 'string' && district.region.trim(), district.id + ' should have a geopolitical zone region');
+  assert(typeof district.region === 'string' && district.region.trim(), district.id + ' should have a state region');
   assert(Number.isFinite(district.weight) && district.weight > 0, district.id + ' weight invalid');
   registeredTotal += district.weight;
   assert(typeof district.path === 'string' && district.path.startsWith('M') && district.path.endsWith('Z')
@@ -167,6 +188,12 @@ for (const district of config.districts) {
     district.id + ' invalid bloc share');
   assert(Math.abs(Object.values(blocs).reduce((sum, value) => sum + value, 0) - 1) < 1e-6,
     district.id + ' bloc shares should sum to 1');
+}
+assert(Array.isArray(config.groups) && config.groups.length === 37
+  && config.groups.reduce((sum, group) => sum + group.seats, 0) === 360,
+  'NIGERIA base groups should be 37 state metadata groups summing to 360 House seats');
+for (const state of reference.states) {
+  assert(districtById.get(state.id)?.region === state.name, state.id + ' base region should be the state name for scopes');
 }
 assert(registeredTotal === 93469008 && registeredTotal === reference.national.registeredVoters,
   'NIGERIA weights should sum to INEC 2023 registered voters 93,469,008, got ' + registeredTotal);
@@ -211,6 +238,309 @@ assert(labelOf('kano')[1] < labelOf('enugu')[1], 'map is upside down: Kano shoul
 assert(labelOf('borno')[1] < labelOf('rivers')[1], 'map is upside down: Borno should be above Rivers');
 assert(labelOf('lagos')[0] < labelOf('federal-capital-territory')[0], 'map is mirrored: Lagos should be west of the FCT');
 assert(labelOf('federal-capital-territory')[0] < labelOf('borno')[0], 'map is mirrored: FCT should be west of Borno');
+
+// 2b. Parliamentary modes: 360-seat House FPTP + 109-seat Senate FPTP.
+const houseConfig = getCountryDistrictsForMode('NIGERIA', 'district-fptp');
+const senateConfig = getCountryDistrictsForMode('NIGERIA', 'district-block');
+assert(houseConfig && houseConfig !== config && senateConfig && senateConfig !== config,
+  'NIGERIA should expose distinct House and Senate mode layers');
+assert(getCountryDistricts('NIGERIA').districts.length === 37 && getCountryDistricts('NIGERIA').groups.length === 37,
+  'mode layers must not replace the base 37-state presidential layer');
+assert(houseConfig.districts.length === 360 && houseConfig.groups.length === 37,
+  'House layer should have 360 districts in 37 state groups');
+assert(senateConfig.districts.length === 109 && senateConfig.groups.length === 37,
+  'Senate layer should have 109 districts in 37 state groups');
+assert(houseConfig.groups.reduce((sum, group) => sum + group.seats, 0) === 360,
+  'House groups should sum to 360 seats');
+assert(senateConfig.groups.reduce((sum, group) => sum + group.seats, 0) === 109,
+  'Senate groups should sum to 109 seats');
+assert(districtSeatCount('NIGERIA', 'district-fptp') === 360, 'House seat count should be 360');
+assert(districtSeatCount('NIGERIA', 'district-block') === 109, 'Senate seat count should be 109');
+assert(electionModeLabel('NIGERIA', 'district-fptp').includes('House of Representatives')
+  && /First Past the Post/i.test(electionModeLabel('NIGERIA', 'district-fptp')),
+  'House mode label should name the House and FPTP');
+assert(electionModeLabel('NIGERIA', 'district-block').includes('Senate')
+  && /First Past the Post/i.test(electionModeLabel('NIGERIA', 'district-block')),
+  'Senate mode label should name the Senate and FPTP');
+const houseDescription = electionModeDescription('NIGERIA', 'district-fptp');
+assert(/360/.test(houseDescription) && /181/.test(houseDescription) && /first past the post/i.test(houseDescription)
+  && /single-member/i.test(houseDescription) && /16 January 2027/.test(houseDescription),
+  'House description should cover 360 single-member seats, 181 majority and 2027 election');
+const senateDescription = electionModeDescription('NIGERIA', 'district-block');
+assert(/109/.test(senateDescription) && /55/.test(senateDescription) && /first past the post/i.test(senateDescription)
+  && /three/.test(senateDescription) && /Federal Capital Territory/.test(senateDescription),
+  'Senate description should cover 109 seats, 55 majority, three per state and FCT');
+assert(modeSummary('NIGERIA', 'district-fptp') === '360 federal constituencies · 360 seats · 181 for a majority',
+  'House summary mismatch: ' + modeSummary('NIGERIA', 'district-fptp'));
+assert(modeSummary('NIGERIA', 'district-block') === '109 senatorial districts · 109 seats · 55 for a majority',
+  'Senate summary mismatch: ' + modeSummary('NIGERIA', 'district-block'));
+assert(unitWordsForCountry('NIGERIA', 'district-fptp').district.one === 'federal constituency'
+  && unitWordsForCountry('NIGERIA', 'district-fptp').district.many === 'federal constituencies',
+  'House unit words should be federal constituency/constituencies');
+assert(unitWordsForCountry('NIGERIA', 'district-block').district.one === 'senatorial district'
+  && unitWordsForCountry('NIGERIA', 'district-block').district.many === 'senatorial districts',
+  'Senate unit words should be senatorial district/districts');
+assert(/EzyMaps/.test(houseConfig.source?.source ?? '')
+  && /Creative Commons Attribution-ShareAlike 4\.0/.test(houseConfig.source?.license ?? '')
+  && /mapKind admin/.test(houseConfig.source?.note ?? '') && /split LGAs/.test(houseConfig.source?.note ?? '')
+  && /DICE/.test(houseConfig.source?.source ?? ''),
+  'House source should document EzyMaps/CC BY-SA, DICE and split-LGA limitations');
+assert(/EzyMaps/.test(senateConfig.source?.source ?? '')
+  && /Creative Commons Attribution-ShareAlike 4\.0/.test(senateConfig.source?.license ?? '')
+  && /mapKind admin/.test(senateConfig.source?.note ?? '') && /55/.test(senateConfig.source?.note ?? ''),
+  'Senate source should document EzyMaps/CC BY-SA, admin geometry and 55 majority');
+assert(getAllDistrictIds('NIGERIA')?.size === 37 + 360 + 109,
+  'NIGERIA all district IDs across layers should be unique (506)');
+
+// State-level scopes work on the base and both parliamentary layers.
+for (const state of reference.states) {
+  assert(JSON.stringify(sanitizePartyScope([state.name], 'NIGERIA', 'parliamentary')) === JSON.stringify([state.name]),
+    'state scope should survive for ' + state.name);
+}
+assert(sanitizePartyScope(['Atlantis'], 'NIGERIA', 'parliamentary') === undefined,
+  'foreign scope should be ignored for NIGERIA');
+const abiaHouse = houseConfig.districts.find(district => district.region === 'Abia');
+const lagosHouse = houseConfig.districts.find(district => district.region === 'Lagos');
+assert(abiaHouse && lagosHouse, 'House layer should have Abia and Lagos constituencies');
+assert(districtAllowsParty(abiaHouse, { scope: ['Abia'] }, houseConfig), 'Abia scope should contest Abia House seats');
+assert(!districtAllowsParty(lagosHouse, { scope: ['Abia'] }, houseConfig), 'Abia scope must not contest Lagos House seats');
+assert(districtAllowsParty(lagosHouse, { scope: ['Atlantis'] }, houseConfig),
+  'foreign scope should be ignored on House districts');
+const fctSenate = senateConfig.districts.find(district => district.region === 'Federal Capital Territory');
+assert(fctSenate && districtAllowsParty(fctSenate, { scope: ['Federal Capital Territory'] }, senateConfig),
+  'FCT scope should contest the FCT Senate seat');
+
+// Validate both mode layers against the reference tables and geometry rules.
+const stateNames = new Set(reference.states.map(state => state.name));
+const allLabels = new Set();
+for (const layer of ['base', 'house', 'senate']) {
+  for (const district of layer === 'base' ? config.districts
+    : layer === 'house' ? houseConfig.districts : senateConfig.districts) {
+    assert(allLabels.add(district.label.join(',')), 'duplicate NIGERIA map label: ' + district.id);
+  }
+}
+function checkLayerDistrict(district, layerLabel) {
+  assert(/^[a-z0-9-]+$/.test(district.id), layerLabel + ' district id invalid: ' + district.id);
+  assert(typeof district.name === 'string' && district.name.trim() === district.name && district.name.length > 0,
+    layerLabel + ' district name invalid: ' + district.id);
+  assert(district.nation === 'Nigeria', layerLabel + ' district nation should be Nigeria: ' + district.id);
+  assert(stateNames.has(district.region), layerLabel + ' district region should be a state name: ' + district.id);
+  assert(Number.isFinite(district.weight) && district.weight > 0, layerLabel + ' invalid weight: ' + district.id);
+  assert(typeof district.path === 'string' && district.path.startsWith('M') && district.path.endsWith('Z')
+    && /^[MLZ0-9.\\- ]+$/.test(district.path), layerLabel + ' invalid path: ' + district.id);
+  const numbers = district.path.match(/-?\\d+(?:\\.\\d+)?/g).map(Number);
+  assert(numbers.length >= 8 && numbers.length % 2 === 0, layerLabel + ' path point count invalid: ' + district.id);
+  for (let i = 0; i < numbers.length; i += 2) {
+    assert(numbers[i] >= 0 && numbers[i] <= 1000 && numbers[i + 1] >= 0 && numbers[i + 1] <= 700,
+      layerLabel + ' path leaves canvas: ' + district.id);
+  }
+  assert(Array.isArray(district.label) && district.label[0] >= 0 && district.label[0] <= 1000
+    && district.label[1] >= 0 && district.label[1] <= 700, layerLabel + ' label invalid: ' + district.id);
+  const blocs = district.blocs ?? {};
+  assert(Object.keys(blocs).length === 5 && BLOC_IDS.every(id => id in blocs),
+    layerLabel + ' bloc keys mismatch: ' + district.id);
+  assert(Object.values(blocs).every(value => Number.isFinite(value) && value > 0 && value <= 1),
+    layerLabel + ' invalid bloc share: ' + district.id);
+  assert(Math.abs(Object.values(blocs).reduce((sum, value) => sum + value, 0) - 1) < 1e-6,
+    layerLabel + ' bloc shares should sum to 1: ' + district.id);
+}
+const houseRefById = new Map(constituencies.federalConstituencies.map(row => [row.id, row]));
+const senateRefById = new Map(constituencies.senatorialDistricts.map(row => [row.id, row]));
+assert(constituencies.federalConstituencies.length === 360 && constituencies.senatorialDistricts.length === 109,
+  'constituency reference should list 360 House and 109 Senate rows');
+assert(constituencies.senatorialDistricts.filter(row => row.stateId === 'federal-capital-territory').length === 1,
+  'FCT should have one Senate district');
+assert(constituencies.federalConstituencies.filter(row => row.partOfLga).length === 10,
+  'five split LGAs should produce ten marked split-LGA federal constituencies');
+assert(constituencies.federalConstituencies.find(row => row.code === 'FC074BO')?.name === 'Jere'
+  && constituencies.federalConstituencies.find(row => row.code === 'FC075BO')?.name === 'Maiduguri (Metropolitan)',
+  'Borno FC074/FC075 reference names should follow DICE/INEC codes');
+assert(/EzyMaps/.test(constituencies.sources?.boundaries?.source ?? '')
+  && /CC BY-SA 4\.0/.test(constituencies.sources?.boundaries?.license ?? '')
+  && /DICE/.test(constituencies.sources?.registeredVoters?.source ?? '')
+  && /DICE/.test(constituencies.sources?.votes2023?.source ?? ''),
+  'constituency reference should cite EzyMaps CC BY-SA and DICE/INEC sources');
+
+function checkReferenceLayer(configLayer, refById, layerLabel, expectedCount) {
+  assert(configLayer.districts.length === expectedCount, layerLabel + ' district count mismatch');
+  assert(configLayer.groups.length === 37, layerLabel + ' should have 37 state groups');
+  const groupByDistrict = new Map();
+  const groupIds = new Set();
+  for (const group of configLayer.groups) {
+    assert(!groupIds.has(group.id), layerLabel + ' duplicate group id ' + group.id);
+    groupIds.add(group.id);
+    assert(Array.isArray(group.districtIds) && group.districtIds.length === group.seats,
+      layerLabel + ' group seats should equal its district count: ' + group.id);
+    for (const districtId of group.districtIds) {
+      assert(!groupByDistrict.has(districtId), layerLabel + ' district in multiple groups: ' + districtId);
+      groupByDistrict.set(districtId, group.id);
+    }
+  }
+  const seenIds = new Set();
+  const perStateWeight = new Map();
+  const perStateVotes = new Map();
+  const seenNames = new Set();
+  const paths = new Map();
+  const profileGroups = new Map();
+  for (const district of configLayer.districts) {
+    assert(!seenIds.has(district.id), layerLabel + ' duplicate district id ' + district.id);
+    seenIds.add(district.id);
+    assert(!seenNames.has(district.name), layerLabel + ' duplicate district name ' + district.name);
+    seenNames.add(district.name);
+    checkLayerDistrict(district, layerLabel);
+    const row = refById.get(district.id);
+    assert(row, layerLabel + ' district missing from reference: ' + district.id);
+    assert(district.name === row.name && district.region === row.state
+      && district.weight === row.registeredVoters,
+      layerLabel + ' reference mismatch for ' + district.id);
+    const expected = Object.fromEntries(BLOC_IDS.map(id => [id, 0]));
+    const totalVotes = Object.values(row.votes2023).reduce((sum, value) => sum + value, 0);
+    assert(totalVotes > 0, layerLabel + ' reference votes should be positive for ' + district.id);
+    for (const party of ['APC', 'PDP', 'LP', 'NNPP']) {
+      for (const bloc of BLOC_IDS) expected[bloc] += row.votes2023[party] / totalVotes * reference.partyToBlocs[party][bloc];
+    }
+    const grand = Object.values(expected).reduce((sum, value) => sum + value, 0);
+    for (const bloc of BLOC_IDS) {
+      assert(Math.abs(district.blocs[bloc] - expected[bloc] / grand) < 0.001,
+        layerLabel + ' bloc ' + bloc + ' does not match 2023 heuristic for ' + district.id);
+    }
+    perStateWeight.set(row.stateId, (perStateWeight.get(row.stateId) ?? 0) + district.weight);
+    const votes = perStateVotes.get(row.stateId) ?? Object.fromEntries(['APC', 'PDP', 'LP', 'NNPP'].map(party => [party, 0]));
+    for (const party of ['APC', 'PDP', 'LP', 'NNPP']) votes[party] += row.votes2023[party];
+    perStateVotes.set(row.stateId, votes);
+    assert(groupByDistrict.get(district.id) === row.stateId,
+      layerLabel + ' district should belong to its state group: ' + district.id);
+    const owners = paths.get(district.path) ?? [];
+    owners.push(district.id);
+    paths.set(district.path, owners);
+    const profileKey = JSON.stringify(district.blocs);
+    const profileOwners = profileGroups.get(profileKey) ?? [];
+    profileOwners.push(district.id);
+    profileGroups.set(profileKey, profileOwners);
+  }
+  assert(seenIds.size === refById.size, layerLabel + ' should cover every reference row');
+  let weightTotal = 0;
+  for (const state of reference.states) {
+    const stateWeight = perStateWeight.get(state.id) ?? 0;
+    assert(stateWeight === state.registeredVoters, layerLabel + ' weights should match ' + state.id);
+    weightTotal += stateWeight;
+    const votes = perStateVotes.get(state.id);
+    assert(votes, layerLabel + ' missing votes for ' + state.id);
+    for (const party of ['APC', 'PDP', 'LP', 'NNPP']) {
+      assert(votes[party] === state.votes2023[party], layerLabel + ' ' + state.id + ' ' + party + ' votes mismatch');
+    }
+  }
+  assert(weightTotal === 93469008, layerLabel + ' weights should sum to 93,469,008');
+  return { paths, profileGroups };
+}
+const houseStats = checkReferenceLayer(houseConfig, houseRefById, 'House', 360);
+const senateStats = checkReferenceLayer(senateConfig, senateRefById, 'Senate', 109);
+const duplicatePaths = [...houseStats.paths.values()].filter(owners => owners.length > 1);
+assert(duplicatePaths.length === 5 && duplicatePaths.every(owners => owners.length === 2),
+  'House layer should have exactly five coextensive split-LGA path pairs');
+const splitIds = new Set(constituencies.federalConstituencies.filter(row => row.partOfLga).map(row => row.id));
+assert(duplicatePaths.every(owners => owners.every(id => splitIds.has(id))),
+  'only split-LGA constituencies may share coextensive geometry');
+assert(duplicatePaths.flat().sort().join(',') === [...splitIds].sort().join(','),
+  'all ten split-LGA constituencies should be in the five coextensive pairs');
+const duplicateProfiles = [...houseStats.profileGroups.values()].filter(owners => owners.length > 1);
+assert(duplicateProfiles.length === 5 && duplicateProfiles.every(owners => owners.length === 2)
+  && duplicateProfiles.flat().sort().join(',') === [...splitIds].sort().join(','),
+  'House duplicates should be limited to the five split-LGA pairs');
+assert([...senateStats.paths.values()].every(owners => owners.length === 1),
+  'Senate districts should have unique paths');
+assert([...senateStats.profileGroups.values()].every(owners => owners.length === 1),
+  'Senate districts should have distinct local profiles');
+const avgLabel = (configLayer, stateName, axis) => {
+  const list = configLayer.districts.filter(district => district.region === stateName);
+  assert(list.length > 0, 'missing layer districts for ' + stateName);
+  return list.reduce((sum, district) => sum + district.label[axis], 0) / list.length;
+};
+for (const layer of [houseConfig, senateConfig]) {
+  assert(avgLabel(layer, 'Sokoto', 1) < avgLabel(layer, 'Lagos', 1), 'parliamentary layer is upside down');
+  assert(avgLabel(layer, 'Kano', 1) < avgLabel(layer, 'Enugu', 1), 'parliamentary layer is upside down');
+  assert(avgLabel(layer, 'Borno', 1) < avgLabel(layer, 'Rivers', 1), 'parliamentary layer is upside down');
+  assert(avgLabel(layer, 'Lagos', 0) < avgLabel(layer, 'Federal Capital Territory', 0),
+    'parliamentary layer is mirrored');
+  assert(avgLabel(layer, 'Federal Capital Territory', 0) < avgLabel(layer, 'Borno', 0),
+    'parliamentary layer is mirrored');
+}
+
+// Winner-take-all allocation: 360-seat House and 109-seat Senate majorities.
+const houseTallies = houseConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index < 181 ? { 1: 100, 2: 20 } : { 1: 20, 2: 100 },
+}));
+const houseResult = allocateDistrictSeats('district-fptp', houseConfig, houseTallies, [1, 2]);
+assert(houseResult.mode === 'district-fptp' && houseResult.totalSeats === 360
+  && houseResult.districts.length === 360 && houseResult.groups.length === 0,
+  'House allocation should produce 360 FPTP seats with no PR groups');
+assert(houseResult.seatsByParty['1'] === 181 && houseResult.seatsByParty['2'] === 179,
+  'House fixture should give the 181-seat majority: ' + JSON.stringify(houseResult.seatsByParty));
+assert(houseResult.districts.every(district => district.winners.length === 1
+  && Object.values(district.seats).reduce((sum, value) => sum + value, 0) === 1),
+  'each House constituency should award one seat');
+const senateTallies = senateConfig.districts.map((district, index) => ({
+  districtId: district.id,
+  votes: index < 55 ? { 1: 100, 2: 20 } : { 1: 20, 2: 100 },
+}));
+const senateResult = allocateDistrictSeats('district-block', senateConfig, senateTallies, [1, 2]);
+assert(senateResult.mode === 'district-block' && senateResult.totalSeats === 109
+  && senateResult.districts.length === 109 && senateResult.groups.length === 0,
+  'Senate allocation should produce 109 single-member seats with no PR groups');
+assert(senateResult.seatsByParty['1'] === 55 && senateResult.seatsByParty['2'] === 54,
+  'Senate fixture should give the 55-seat majority: ' + JSON.stringify(senateResult.seatsByParty));
+assert(senateResult.districts.every(district => district.winners.length === 1
+  && Object.values(district.seats).reduce((sum, value) => sum + value, 0) === 1),
+  'each Senate district should award one seat');
+// Save round-trips for both parliamentary modes.
+const ngSaveCandidates = [
+  { id: 1, party: 'APC', name: 'Alpha', colour: '#16a34a', vals: [0, 0, 0, 0, 0, 0, 0], is_player: true },
+  { id: 2, party: 'PDP', name: 'Beta', colour: '#dc2626', vals: [0, 0, 0, 0, 0, 0, 0], is_player: false },
+];
+const ngPollResults = ngSaveCandidates.map((candidate, index) => ({
+  candidate, votes: index === 0 ? 600 : 400, percentage: index === 0 ? 60 : 40,
+}));
+function parliamentarySave(mode, result) {
+  return {
+    country: 'NIGERIA',
+    phase: 'results',
+    totalPolls: 10,
+    currentPoll: 10,
+    completedCampaignWeeks: 0,
+    countryData: country,
+    candidates: ngSaveCandidates,
+    playerCandidate: ngSaveCandidates[0],
+    pollResults: ngPollResults,
+    campaignType: 'parliamentary',
+    electoralSystem: { mode },
+    districtResults: result,
+  };
+}
+const houseSave = normalizeGameState(parliamentarySave('district-fptp', houseResult));
+assert(houseSave?.campaignType === 'parliamentary' && houseSave.electoralSystem?.mode === 'district-fptp',
+  'House parliamentary save should preserve mode');
+assert(houseSave.districtResults?.totalSeats === 360 && houseSave.districtResults.districts.length === 360
+  && houseSave.districtResults.groups.length === 0
+  && JSON.stringify(houseSave.districtResults.seatsByParty) === JSON.stringify(houseResult.seatsByParty),
+  'House result should round-trip through saves');
+const senateSave = normalizeGameState(parliamentarySave('district-block', senateResult));
+assert(senateSave?.campaignType === 'parliamentary' && senateSave.electoralSystem?.mode === 'district-block',
+  'Senate parliamentary save should preserve mode');
+assert(senateSave.districtResults?.totalSeats === 109 && senateSave.districtResults.districts.length === 109
+  && JSON.stringify(senateSave.districtResults.seatsByParty) === JSON.stringify(senateResult.seatsByParty),
+  'Senate result should round-trip through saves');
+const wrongHouseTotal = parliamentarySave('district-fptp', { ...houseResult, totalSeats: 359 });
+assert(normalizeGameState(wrongHouseTotal)?.districtResults === undefined,
+  'wrong House total should be rejected by save normalization');
+const houseAtlas = buildAtlasModel(houseSave);
+assert(houseAtlas && houseAtlas.totalSeats === 360 && houseAtlas.majoritySeats === 181
+  && houseAtlas.districts.length === 360 && houseAtlas.districts.every(district => district.hasResult),
+  'House Atlas should show 360 districts, 360 seats and 181 majority');
+const senateAtlas = buildAtlasModel(senateSave);
+assert(senateAtlas && senateAtlas.totalSeats === 109 && senateAtlas.majoritySeats === 55
+  && senateAtlas.districts.length === 109 && senateAtlas.districts.every(district => district.hasResult),
+  'Senate Atlas should show 109 districts, 109 seats and 55 majority');
 
 // 3. Real map projection: 37 states/FCT, anchored, local variation and reveal.
 const presPartyNames = ['All Progressives Congress', "People's Democratic Party", 'Labour Party'];
@@ -720,11 +1050,14 @@ console.log('Nigeria presidential & map verification');
 console.log('  Registration: NIGERIA qualifies and uses qualified plurality · 25% spread');
 console.log('  Copy: summary/card/explainer/candidate explainer cover section 134, 25 of 37 units and second/third elections');
 console.log('  Map: 37 state/FCT polygons, bounding canvas, north-up/west-left, 2023 INEC weights and five-bloc heuristic');
+console.log('  Parliamentary modes: House 360-seat FPTP layer + Senate 109-seat FPTP layer, 37 state groups, 181/55 majorities');
+console.log('  Constituencies: 360/109 reference rows, INEC 2023 weights (93,469,008), 2023 local bloc heuristic, split-LGA pairs');
+console.log('  Scopes: state names work on base, House and Senate layers; foreign scopes ignored');
 console.log('  Projection: 37 units, weighted anchoring to national shares, geographic variation, highlights and 37-step reveal');
 console.log('  Boundaries: 25 of 37 vs 24 of 37 spread, inclusive 25% state threshold, two-candidate majority and 50% tie');
 console.log('  Second/third elections: candidate selection, state majorities (strict >50%), pass fixture and third-election fallback');
 console.log('  Withdrawals: qualified plurality uses single-round 10% withdrawal framework');
-console.log('  Saves: 37-state first/second/third rounds, FCT, withdrawals, legacy defaults and continuation round-trip');
+console.log('  Saves: 37-state first/second/third rounds plus House/Senate results, FCT, withdrawals, legacy defaults and continuation');
 console.log('Assertions passed.');
 `;
 

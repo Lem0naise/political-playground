@@ -1,6 +1,6 @@
 {
-  "description": "Ireland 34th Dáil general election (29 November 2024) constituency results and 2022 Census county populations, used to derive curated local bloc profiles for the Irish county map.",
-  "checkedDate": "2026-12-27",
+  "description": "Ireland 34th Dáil general election (29 November 2024) constituency results, 2022 Census county populations and 2023 Dáil constituency boundary metadata, used to derive the 26-county presidential map and 43-constituency Dáil map/local bloc profiles.",
+  "checkedDate": "2026-12-29",
   "sources": {
     "generalElection2024": {
       "title": "34th Dáil General Election Results 29 November 2024",
@@ -8,8 +8,8 @@
       "url": "https://opendata.housing.gov.ie/en_GB/dataset/34th-dail-general-election-29-november-2024-election-results",
       "downloadUrl": "https://opendata.housing.gov.ie/dataset/7ca52e7b-dd4d-4edd-b159-6ae111bbe538/resource/fb8a1f97-2683-4515-bac4-e2617222b20d/download/2024-dail-general-election-results.xlsx",
       "license": "Creative Commons Attribution Share-Alike 4.0",
-      "checkedDate": "2026-12-27",
-      "note": "First-preference percentages, valid ballots, electorates and seats by constituency; national totals and party percentages are from the consolidated constituency table at https://en.wikipedia.org/wiki/2024_Irish_general_election (accessed 27 Dec 2026) and cross-checked with the official DHLGH dataset."
+      "checkedDate": "2026-12-29",
+      "note": "First-preference percentages, valid ballots, electorates and seats by constituency; official totals reconciled to the DHLGH 34th Dáil workbook (2024-dail-general-election-results.xlsx): 174 seats, 43 constituencies, electorate 3,715,285, votes cast 2,218,302, invalid 15,849, valid poll 2,202,453 (59.71% turnout). The constituency table is cross-checked against the Houses of the Oireachtas 34th Dáil General Election Results (2 April 2025) and the consolidated count at https://en.wikipedia.org/wiki/2024_Irish_general_election (accessed 29 Dec 2026); two constituency electorates (Cork North-Central 103,250; Limerick City 77,735) were corrected from the official workbook."
     },
     "population2022": {
       "title": "Census of Population 2022, table F1004A / F1001 (population by county, both sexes)",
@@ -29,7 +29,16 @@
       "title": "Electoral (Amendment) Act 2023, Schedule (Dáil constituencies)",
       "publisher": "Irish Statute Book",
       "url": "https://www.irishstatutebook.ie/eli/2023/act/40/schedule/enacted/en/html",
-      "checkedDate": "2026-12-27"
+      "checkedDate": "2026-12-29"
+    },
+    "constituencyMap2023": {
+      "title": "Constituency Boundaries Ungeneralised - National Electoral Boundaries - 2023 (Dáil Constituencies under the Electoral (Amendment) Act 2023)",
+      "publisher": "Tailte Éireann / Surveying Open Data Portal (data.gov.ie)",
+      "url": "https://data-osi.opendata.arcgis.com/datasets/osi::constituency-boundaries-ungeneralised-national-electoral-boundaries-2023",
+      "downloadUrl": "https://data-osi.opendata.arcgis.com/api/download/v1/items/a37ad6a3a6ff47e4a5a0ff313b418448/geojson?layers=0",
+      "license": "Creative Commons Attribution 4.0",
+      "checkedDate": "2026-12-29",
+      "note": "Official 2023 Dáil constituency polygons (EPSG:2157 Irish Transverse Mercator), 43 constituencies, 1,061 polygon parts; dissolved by constituency name in scripts/build-ireland-district-data.py."
     }
   },
   "parties": [
@@ -90,9 +99,9 @@
   "countyAllocationNote": "Constituency results are allocated to counties by the listed fractions. Single-county constituencies use 1. Cross-county fractions are prorated from 2022 county populations, except the report-based population splits for Sligo–Leitrim (Electoral Commission 2023: Sligo 70,198, Leitrim 35,199, south Donegal 9,384), Roscommon–Galway (Roscommon 70,259, east Galway 14,468) and Wicklow–Wexford (Wicklow 35,708, Wexford 49,743). Tiny boundary transfers (e.g. part of Kilkenny in Tipperary North, one Meath ED in Louth) are assigned to the constituency named county.",
   "national": {
     "seats": 174,
-    "validBallots": 2202454,
-    "electorate": 3689896,
-    "turnout": 59.7,
+    "validBallots": 2202453,
+    "electorate": 3715285,
+    "turnout": 59.71,
     "partyShares": {
       "FF": 21.86,
       "SF": 19.01,
@@ -370,7 +379,7 @@
       "name": "Cork North-Central",
       "seats": 5,
       "validBallots": 59071,
-      "electorate": 102250,
+      "electorate": 103250,
       "partyShares": {
         "FF": 23.5,
         "SF": 17.4,
@@ -899,7 +908,7 @@
       "name": "Limerick City",
       "seats": 4,
       "validBallots": 42174,
-      "electorate": 77753,
+      "electorate": 77735,
       "partyShares": {
         "FF": 26.2,
         "SF": 17.3,
@@ -1267,5 +1276,6 @@
         "wexford": 0.5821
       }
     }
-  ]
+  ],
+  "localProfileNote": "The five-bloc heuristic in blocHeuristic is applied directly to each of the 43 constituency partyShares entries for the Dáil mode layer (no county proration), and to the county-prorated shares for the 26-county presidential layer. It is a curated party-vote-to-bloc mapping, not survey data, census demographics or official bloc membership."
 }

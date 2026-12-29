@@ -80,12 +80,47 @@ export interface MajorityBonusRule {
   sliding?: MajorityBonusSlidingRule;
 }
 
+/**
+ * Optional regional exception to a group's threshold (for example Italy's
+ * 20% linguistic-minority qualification in a special-statute region). A list
+ * presented only in `regionalGroupId` and winning at least `thresholdPercent`
+ * of valid votes there qualifies for this group's seats even below `threshold`.
+ */
+export interface GroupThresholdException {
+  /** Group whose votes determine the regional share and regional-only test. */
+  regionalGroupId: string;
+  /** Minimum share of valid votes (percentage, inclusive) in that group. */
+  thresholdPercent: number;
+  /**
+   * Require the list to have no votes in any other group (default true).
+   * Set false to exempt any list reaching the regional share regardless of votes elsewhere.
+   */
+  regionalOnly?: boolean;
+}
+
+/**
+ * Optional threshold measured against a rounded electoral quotient rather than
+ * a share of valid votes (for example Brazil's sobras gate: lists need at
+ * least 80% of the state electoral quotient, where the quotient is valid votes
+ * divided by seats rounded to the nearest integer with exactly .5 rounded down).
+ */
+export interface QuotientThreshold {
+  /** Minimum share (%) of the rounded electoral quotient (e.g. 80). */
+  percent: number;
+  /** How valid votes / seats is rounded before applying `percent`. */
+  rounding: 'half-down';
+}
+
 export interface DistrictGroup {
   id: string;
   name: string;
   districtIds: string[];
   seats: number;
-  /** Seat allocation method. Defaults to sainte-lague. */
+  /**
+   * Seat allocation method. Defaults to sainte-lague. `block` gives every
+   * seat in the group to the highest-polling eligible list (winner-take-all
+   * closed-list constituency, e.g. Egypt's House of Representatives).
+   */
   allocation?: SeatAllocationMethod;
   /**
    * Optional first divisor for modified Sainte-Laguë (e.g. 1.2 in Sweden or
@@ -95,22 +130,47 @@ export interface DistrictGroup {
    */
   firstDivisor?: number;
   /**
+   * Hare quota rounding for `hare-largest-remainder`. Defaults to an exact
+   * quota (`total / seats`). Set true to ignore the fractional part of the
+   * quota (integer floor quotient) before dividing each list's votes, as in
+   * Italian electoral law; remaining seats still go by largest remainder.
+   */
+  integerQuota?: boolean;
+  /**
    * Minimum share of valid votes (percentage, 0–100) a list needs to win
    * seats in this group. Omitted means no threshold. Applied before seat
    * allocation; parties below it keep their votes in the valid-vote total but
    * win no seats.
    */
   threshold?: number;
+  /**
+   * Optional threshold measured against the group's rounded electoral
+   * quotient instead of a percentage of valid votes. Mutually exclusive with
+   * `threshold`. If no list clears the gate, positive-vote lists still fill
+   * the seats (for example Brazil's second sobras phase).
+   */
+  quotientThreshold?: QuotientThreshold;
   /** Groups summed to measure the threshold vote. Defaults to this group. */
   thresholdVoteGroupIds?: string[];
+  /** Optional regional-only list exception to `threshold`. */
+  thresholdException?: GroupThresholdException;
   /** Optional majority bonus applied when allocating this group's seats. */
   majorityBonus?: MajorityBonusRule;
+  /**
+   * Minimum seats each admitted list receives before the remaining group
+   * seats are allocated proportionally (for example Ukraine's 9 guaranteed
+   * national-list seats for each party clearing the 5% threshold). Omitted or
+   * 0 means no guarantee. Only applies to groups without a majority bonus.
+   */
+  guaranteedSeats?: number;
 }
 
-export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder';
+export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-remainder' | 'droop-largest-remainder' | 'block';
 
 export interface ElectionModeInfo {
   label?: string;
+  /** Compact label for country cards and tags. */
+  shortLabel?: string;
   description?: string;
   summary?: string;
 }
@@ -213,6 +273,17 @@ export interface ParallelMixedConfig {
   maxTotalSeats?: number;
   /** Maximum overrepresentation in chamber percentage points above national vote share. */
   maxOverrepresentationPoints?: number;
+  /** Optional display labels for the two tiers (defaults District / PR). */
+  tierLabels?: { first: string; second: string };
+  /** Optional noun for the second-tier groups in results copy (defaults PR block). */
+  prRegionNoun?: string;
+  /**
+   * Statutory district seats that are not represented on the map and elect no
+   * members in the model (for example Russia's 11 constituencies in occupied
+   * Ukrainian territory excluded from the 83-subject scope). They still count
+   * toward the chamber total and the majority threshold.
+   */
+  vacantDistrictSeats?: number;
 }
 
 /**
@@ -258,6 +329,34 @@ export interface LevelingRegion {
   districtIds: string[];
   /** Fixed number of leveling seats this region receives (Denmark's landsdele). */
   levelingSeats: number;
+}
+
+/**
+ * Estonian Riigikogu two-tier allocation (Riigikogu Election Act § 62):
+ * 1. Within each electoral district, qualifying parties (at least
+ *    `thresholdPercent` of all valid votes nationwide) win one district seat
+ *    for each full simple quota (valid district votes / district seats) and
+ *    one more when the remaining votes are at least
+ *    `districtQuotaRemainderPercent` of the quota. Personal mandates won by
+ *    candidates are included in their party's district total at party level.
+ * 2. Seats not distributed in districts are shared nationally among the same
+ *    qualifying parties by modified D'Hondt divisors
+ *    1, 2^divisorExponent, 3^divisorExponent, ..., skipping one leading
+ *    divisor for every district seat the party already won.
+ * Candidate-level open-list personal voting and national-list placement are
+ * not modelled.
+ */
+export interface EstonianConfig {
+  /** Fixed chamber size (101 for the Riigikogu). */
+  totalSeats: number;
+  /** Nationwide threshold percentage on all valid votes (inclusive). */
+  thresholdPercent: number;
+  /** Remainder percentage of the simple quota that earns one extra district seat (75). */
+  districtQuotaRemainderPercent: number;
+  /** Exponent applied to divisors 2, 3, 4, … in the compensation D'Hondt series (0.9). */
+  divisorExponent: number;
+  /** Optional Atlas tier labels (district vs compensation seats). */
+  tierLabels?: { first: string; second: string };
 }
 
 /**
@@ -336,6 +435,21 @@ export interface DistrictUnitWordsConfig {
 }
 
 /**
+ * Optional nationwide list tier split out of a single-group `district-pr`
+ * national allocation (Greece's 15 State-list seats under Article 100(1)-(3)
+ * of PD 26/2012). The tier is apportioned from national votes among the
+ * qualifying parties with the integer electoral measure `floor(total / seats)`
+ * and largest unused remainders; the rest of each party's national seats are
+ * reported as the first (constituency) tier. No local seats are invented.
+ */
+export interface NationalListTierRule {
+  /** Nationwide list seats carved out of the group's seats (e.g. 15 State seats). */
+  seats: number;
+  /** Optional Atlas tier column labels. Defaults Constituency / List. */
+  labels?: { first: string; second: string };
+}
+
+/**
  * Optional alternate geometry/seat layer for one election mode. The top-level
  * `districts`/`groups` stay the default layer (for example the USA's 50-state
  * Senate and presidential Electoral College map); a mode layer can swap in a
@@ -369,8 +483,16 @@ export interface CountryDistricts {
    * Norway). Requires one single-district group per district.
    */
   leveling?: LevelingConfig;
+  /**
+   * Estonian Riigikogu quota districts plus national modified-D'Hondt
+   * compensation seats for `district-pr`. Requires one single-district group
+   * per district; `groups[].seats` is the district's apportioned seat count.
+   */
+  estonian?: EstonianConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
+  /** Optional nationwide list tier split within a single national district-pr group (Greece State list). */
+  listTier?: NationalListTierRule;
   /**
    * Field used to aggregate districts into presidential map/projection units.
    * Defaults to 'region' (France regions, Poland voivodeships, Indonesian
@@ -462,13 +584,15 @@ export interface DistrictElectionResult {
   districts: DistrictResult[];
   groups: DistrictGroupResult[];
   seatsByParty: Record<string, number>;
-  /** Mixed-member mode: seats won on party lists by candidate ID. */
+  /** Mixed-member mode or configured `listTier`: party-list seats (Greece: State-list seats) by candidate ID. */
   listSeatsByParty?: Record<string, number>;
-  /** Mixed-member mode: constituency seats seated; leveling-seat mode: fixed district seats by candidate ID. */
+  /** Mixed-member mode or configured `listTier`: constituency seats by candidate ID (Greece: party-level remainder, not assigned to individual constituencies). */
   constituencySeatsByParty?: Record<string, number>;
   /** Compensatory-pr mode: national list (compensatory) seats by candidate ID. */
   nationalListSeatsByParty?: Record<string, number>;
   /** Leveling-seat mode: national leveling adjustments won by candidate ID. */
   levelingSeatsByParty?: Record<string, number>;
+  /** Estonian mode: national compensation mandates won by candidate ID. */
+  compensationSeatsByParty?: Record<string, number>;
   totalSeats: number;
 }

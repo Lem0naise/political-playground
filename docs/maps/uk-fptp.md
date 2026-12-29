@@ -8,7 +8,7 @@ The UK map combines two external datasets with the game's own voter-bloc simulat
 
 | Artifact | Kind | Source / generator | Licence | Notes |
 | --- | --- | --- | --- | --- |
-| ONS boundary GeoJSON (cached at `/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC.geojson`) | External | [ONS Open Geography Portal](https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC/FeatureServer/0) — *Westminster Parliamentary Constituencies July 2024 Boundaries UK BUC* | Open Government Licence v3.0 | Downloaded via ArcGIS FeatureServer query (`outSR=4326`, `f=geojson`, `resultRecordCount=650`). Cached outside the repo; 1,608,182 bytes, 650 features (`Polygon`/`MultiPolygon`). |
+| ONS boundary GeoJSON (cached at `/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC.geojson`) | External | [ONS Open Geography Portal](https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC/FeatureServer/0) — *Westminster Parliamentary Constituencies July 2024 Boundaries UK BGC* (Generalised Clipped; served feature layer `PCON_MAY_2024_UK_BGC`) | Open Government Licence v3.0 | Downloaded via ArcGIS FeatureServer query (`outSR=4326`, `f=geojson`, `resultRecordCount=650`). Cached outside the repo; 21,092,840 bytes, 650 features (`Polygon`/`MultiPolygon`). |
 | [scripts/data/uk-2024-results.json](../../scripts/data/uk-2024-results.json) | External reference | [Wikipedia: Results of the 2024 United Kingdom general election](https://en.wikipedia.org/wiki/Results_of_the_2024_United_Kingdom_general_election) (accessed `2026-12-25`) | CC BY-SA 4.0 | 650 constituency records (nation, region code, winner code, turnout, total votes cast, party vote shares). |
 | House of Commons Library briefing CBP-10009 | External cross-reference | [General election 2024: results and analysis (CBP-10009)](https://commonslibrary.parliament.uk/research-briefings/cbp-10009/) | Open Parliament Licence v3.0 | Cited in `uk-2024-results.json` metadata as cross-reference for constituency results, vote shares, and seat totals. No `accessed` date is recorded in metadata. |
 | [scripts/data/uk-2024-matrix.json](../../scripts/data/uk-2024-matrix.json) | Internal model output | Engine support-matrix probe (not committed; scratch example in `/tmp/opencode/uk_matrix_probe.ts`) | Repo internal | Per-nation bloc-by-party support matrix `M[nation][bloc][party]` produced by running `conductPoll(..., isMock=true)` against the game's UK voter-bloc model and party roster. Not an external election source. |
@@ -20,7 +20,7 @@ The UK map combines two external datasets with the game's own voter-bloc simulat
 
 ```mermaid
 flowchart LR
-  ONS["ONS BUC GeoJSON\n(650 features, WGS84)"] --> B["build-uk-district-data.py"]
+  ONS["ONS BGC GeoJSON\n(650 features, WGS84)"] --> B["build-uk-district-data.py"]
   RES["uk-2024-results.json\n(650 results)"] --> C["calibrate-uk-districts.py"]
   RES --> B
   MAT["uk-2024-matrix.json\n(engine bloc matrix)"] --> C
@@ -34,10 +34,10 @@ flowchart LR
 
 ### 1. Load or download ONS boundaries
 
-[scripts/build-uk-district-data.py](../../scripts/build-uk-district-data.py) loads `--geojson` (default `/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC.geojson`). If missing or `--refresh` is passed, it fetches the FeatureServer query URL:
+[scripts/build-uk-district-data.py](../../scripts/build-uk-district-data.py) loads `--geojson` (default `/tmp/opencode/Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC.geojson`). If missing or `--refresh` is passed, it fetches the FeatureServer query URL:
 
 ```text
-.../Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BUC/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson&resultRecordCount=650
+.../Westminster_Parliamentary_Constituencies_July_2024_Boundaries_UK_BGC/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson&resultRecordCount=650
 ```
 
 It validates a non-empty GeoJSON `FeatureCollection` and warns if the feature count is not 650.
@@ -95,9 +95,9 @@ where `total` is votes cast and `turnout` is turnout percentage.
 
 [scripts/build-uk-district-data.py](../../scripts/build-uk-district-data.py) transforms WGS84 coordinates into SVG map units:
 
-- **Equirectangular projection:** `x = lon * cos(mid_lat)`, `y = -lat`, where `mid_lat = (min_lat + max_lat) / 2`. Fitted uniformly to `1000 × 700` with `12.0` SVG-unit padding, centred, and rounded to 1 decimal place.
-- **Ring filtering:** Polygon/MultiPolygon rings with fewer than 4 points or projected shoelace area `< 0.8` (`--min-ring-area`) are dropped. If every ring of a feature would be dropped, its first ring is kept as a fallback.
-- **Simplification:** Iterative Douglas-Peucker in projected SVG units with tolerance `0.6` (`--simplify-tolerance`).
+- **Equirectangular projection:** `x = lon * cos(mid_lat)`, `y = -lat`, where `mid_lat = (min_lat + max_lat) / 2`. Fitted uniformly to `1000 × 700` with `12.0` SVG-unit padding, centred, and rounded to 2 decimal places (`--coord-precision 2`, 0.01 SVG units) so 30× zoom does not expose coordinate stair-stepping.
+- **Ring filtering:** Polygon/MultiPolygon rings with fewer than 4 points or projected shoelace area `< 0.04` (`--min-ring-area`) are dropped. If every ring of a feature would be dropped, its first ring is kept as a fallback.
+- **Simplification:** Iterative Douglas-Peucker in projected SVG units with tolerance `0.12` (`--simplify-tolerance`). The 29 Dec 2026 rebuild switched from the ultra-generalised ONS BUC layer to ONS BGC and lowered tolerance from 0.6 to 0.12; median constituency vertices rose from 13 to 58, and London from ~6 to ~23.
 - **Path encoding:** Each retained ring is concatenated as `M<x1> <y1>L<x2> <y2>...Z` (no spaces around `M`, `L`, `Z`).
 - **Label anchor:** Arithmetic mean `[x, y]` of the vertices of the largest retained ring, rounded to 1 decimal place.
 
@@ -109,13 +109,13 @@ Finally, `merge_countries` reads `--existing` (default [src/data/districts.json]
 
 ## Current data summary
 
-Figures measured directly from [src/data/districts.json](../../src/data/districts.json) (`569,420` bytes) and [public/data/countries.json](../../public/data/countries.json):
+Figures measured directly from [src/data/districts.json](../../src/data/districts.json) (`10,930,187` bytes total including all countries) and [public/data/countries.json](../../public/data/countries.json):
 
 - **Districts:** 650 single-member constituencies (`England` 543, `Scotland` 57, `Wales` 32, `Northern Ireland` 18), `mapKind: "official"`, `modes: ["national-pr", "district-fptp"]`.
 - **Groups:** 12 regional groups covering all 650 districts; `group.seats` sum to 100 (metadata only).
 - **Blocs:** 17 distinct bloc keys across UK districts, all matching `public/data/countries.json` `UK.blocs` (weights sum to `1.0000`). Every district's `blocs` sum to `1.0`.
 - **Electorate weights:** sum `48,241,562` (min `21,237`, max `85,247`). Separate from the simulated electorate size `UK.pop = 70,029` (`scale = 1000`).
-- **SVG paths:** `171,234` path bytes across `744` rings (`19` multi-ring districts). Smallest: `Chelsea and Fulham` (`49` bytes); largest: `Orkney and Shetland` (`5,928` bytes).
+- **SVG paths:** `938,710` path bytes across `1,153` rings (`80` multi-ring districts), `68,061` vertices total, median `58` vertices per constituency (`8` minimum, `2,792` maximum) and London mean `23.2` vertices. Smallest: `Bethnal Green and Stepney` (`112` bytes, `8` vertices); largest: `Argyll, Bute and South Lochaber` (`38,611` bytes).
 
 | Region group | Districts | Metadata PR seats |
 | --- | ---: | ---: |
@@ -170,8 +170,8 @@ python3 scripts/build-uk-district-data.py
 
 #    Optional flags: --refresh (re-download ONS GeoJSON), --geojson PATH,
 #    --calibration-out PATH, --matrix PATH, --model PATH, --lambda FLOAT,
-#    --width 1000, --height 700, --padding 12, --simplify-tolerance 0.6,
-#    --min-ring-area 0.8, --pretty
+#    --width 1000, --height 700, --padding 12, --simplify-tolerance 0.12,
+#    --min-ring-area 0.04, --coord-precision 2, --pretty
 
 # 4. Validate schemas, bloc references, scopes, and group coverage
 npm run validate:data
@@ -187,7 +187,7 @@ node scripts/verify-uk-districts.mjs --runs 5
 - **Do not hand-edit generated entries:** Change the model, support matrix, or results reference, rerun the scripts, and re-verify.
 - **Upstream GeoJSON drift:** Passing `--refresh` re-queries the live ONS FeatureServer; upstream revisions could alter ring counts, coordinates, or field values relative to the cached copy.
 - **Matrix generator not committed:** Rebuilding `scripts/data/uk-2024-matrix.json` after changing party platforms or bloc definitions currently relies on an uncommitted probe script (see `/tmp/opencode/uk_matrix_probe.ts` for reference).
-- **Simplified game geometry:** Paths are projected, Douglas-Peucker-simplified SVG outlines for display, not legal GIS boundary data.
+- **Simplified game geometry:** Paths are projected and Douglas-Peucker-simplified outlines of the ONS Generalised Clipped (BGC) boundaries for display, not legal GIS boundary data; `verify-uk-districts.mjs` guards minimum vertex/median/London detail and path bytes so the map cannot silently collapse back to ultra-generalised boxes.
 - **Observed doc/code discrepancies:**
   - `docs/uk-districts.md` states the calibrator pulls toward the country model's prior, whereas `calibrate-uk-districts.py` uses an explicit hardcoded `CONFIG["prior_weights"]` dictionary (which differs from the checked-in `public/data/countries.json` `UK.blocs` weights—e.g. `middle_britons` prior `0.20` vs `0.0973` in `countries.json`, `labour_heartlands` prior `0.184` vs `0.2553`). `countries.json` (`--model`) is only consulted as a fallback when a bloc is missing from `prior_weights`.
   - `merge_countries` serialises with `ensure_ascii=False`, so regenerating directly over `src/data/districts.json` unescapes non-ASCII characters in unrelated countries (e.g. Belgium's `Li\u00e8ge` → `Liège`). That accounts for the 15-byte raw-file difference between `/tmp/opencode/uk-districts-fixed.json` and the current `src/data/districts.json`.

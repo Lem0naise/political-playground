@@ -7,15 +7,21 @@ apportioned delegation (8 to 70 seats; 513 total, kept for 2026 by the STF's
 ADO 38 decision) by open-list proportional representation. Seats are allocated
 per state in two phases: party/federation electoral-quotient seats (floor of
 party votes / electoral quotient) and remaining "sobras" by D'Hondt highest
-averages (votes / (seats + 1)). In the first sobras phase only lists with at
-least 80% of the electoral quotient may compete; if seats remain, a second
-sobras phase opens to every list.
+averages (votes / (seats + 1)). The electoral quotient (QE) is valid votes
+divided by state seats, rounded to the nearest integer with exactly .5 rounded
+down. In the first sobras phase only lists with at least 80% of the rounded QE
+may compete; if no list clears that gate, a second sobras phase opens to every
+list.
 
-At party level this is equivalent to D'Hondt per state with a threshold of
-80% of the electoral quotient = (80 / seats)% of valid votes. Candidate-level
-rules (10% of the quotient for quotient seats, 20% for first-phase sobras) and
-open-list candidate ranking depend on individual candidates and are documented
-as not modelled. The game also does not model pre-election federations or the
+At party level this is equivalent to D'Hondt per state among lists meeting 80%
+of the rounded QE (with the all-positive-lists fallback when none qualifies).
+The game represents that statutory gate directly with
+`quotientThreshold: {"percent": 80, "rounding": "half-down"}` on each state
+group, so the engine computes the rounded QE from actual votes rather than
+approximating it with a fixed percentage. Candidate-level rules (10% of the
+quotient for quotient seats, 20% for first-phase sobras) and open-list
+candidate ranking depend on individual candidates and are documented as not
+modelled. The game also does not model pre-election federations or the
 performance clause, which gates party-fund/radio access rather than seats.
 
 The bundled map uses the 27 state polygons from geoBoundaries BRA ADM1
@@ -314,8 +320,9 @@ def build_entry() -> dict:
             'districtIds': [info['id']],
             'seats': info['seats'],
             'allocation': 'd-hondt',
-            # 80% of the electoral quotient = 80 / seats as a share of valid votes.
-            'threshold': round(80 / info['seats'], 4),
+            # Statutory sobras gate: 80% of the state electoral quotient,
+            # where QE = valid votes / seats rounded half down.
+            'quotientThreshold': {'percent': 80, 'rounding': 'half-down'},
         })
 
     return {
@@ -329,12 +336,12 @@ def build_entry() -> dict:
             'source': 'Brazilian states from geoBoundaries BRA ADM1 (Wikimedia Commons); 2026 Chamber apportionment (LC 78/1993, maintained by STF ADO 38) and TSE 2026 state seat composition; 2026 IBGE population estimates',
             'url': 'https://www.geoboundaries.org/api/current/gbOpen/BRA/ADM1/',
             'license': 'GeoBoundaries BRA ADM1: Creative Commons Attribution 2.5 Generic',
-            'note': 'Administrative state boundaries, not electoral districts: each state and the Federal District is one multi-member constituency. Local bloc profiles are curated game constants derived from 2026 state seat composition by party, not official vote shares. Party-level district-PR with an 80%-of-quotient per-state threshold; open-list candidate ranking and candidate-level 10%/20% rules are not modelled.',
+            'note': 'Administrative state boundaries, not electoral districts: each state and the Federal District is one multi-member constituency. Local bloc profiles are curated game constants derived from 2026 state seat composition by party, not official vote shares. Party-level district-PR with an 80%-of-rounded-electoral-quotient (QE, half-down) per-state gate; open-list candidate ranking and candidate-level 10%/20% rules are not modelled.',
         },
         'modeInfo': {
             'district-pr': {
                 'label': 'Chamber of Deputies',
-                'description': 'Each of Brazil’s 27 federative units (26 states and the Federal District) elects its apportioned federal deputies by open-list proportional representation, using D’Hondt highest averages over party and federation totals. Lists below 80% of the state electoral quotient cannot win seats; 257 of the 513 seats form a majority. The game models party-level totals only: open-list candidate ranking and candidate-level 10%/20% quotient rules are not simulated.',
+                'description': 'Each of Brazil’s 27 federative units (26 states and the Federal District) elects its apportioned federal deputies by open-list proportional representation. Party and federation totals win electoral-quotient seats and D’Hondt sobras; the electoral quotient is valid votes divided by state seats, rounded to the nearest integer with .5 rounded down, and lists below 80% of that quotient cannot win seats (if none clears the gate, all positive lists compete). 257 of the 513 seats form a majority. The game models party-level totals only: open-list candidate ranking and candidate-level 10%/20% quotient rules are not simulated.',
                 'summary': '513 seats · 27 states · D’Hondt · 80% QE sobras gate',
             },
         },
@@ -359,7 +366,9 @@ def main() -> None:
     assert entry['presidentialUnitLabels'] == {'one': 'state', 'many': 'states'}
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert all(group['allocation'] == 'd-hondt' for group in entry['groups'])
-    assert all(0 < group['threshold'] <= 10.0001 for group in entry['groups'])
+    assert all(group.get('quotientThreshold') == {'percent': 80, 'rounding': 'half-down'}
+               for group in entry['groups'])
+    assert all('threshold' not in group for group in entry['groups'])
     assert sorted(len(group['districtIds']) for group in entry['groups']) == [1] * 27
 
 
