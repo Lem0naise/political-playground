@@ -8,6 +8,11 @@
     "ElectionData.MY, GE-15 (Malaysia), https://electiondata.my/elections/mys/GE-15/",
     "Federal Constitution of Malaysia (reprint as at 30 November 2025), Article 46 (222 elected members) and Article 116 (one member per constituency)"
   ],
+  "sourceCsv": {
+    "url": "https://github.com/TindakMalaysia/HISTORICAL-ELECTION-RESULTS/blob/main/2022-ELECTION-RESULTS/MALAYSIA_2022_PARLIAMENT_RESULTS.csv",
+    "sha256": "735c5c64dbb2e42dc272a24eef9bbae583b35b5d5cdb69059f1006641c20be15",
+    "rows": 222
+  },
   "national": {
     "seats": 222,
     "majoritySeats": 112,
@@ -26,10 +31,11 @@
     }
   },
   "notes": [
-    "The PH figure includes 74,392 votes cast under the PH banner by MUDA candidates in six seats.",
+    "The 222 federal parliamentary constituencies are the single-member seats used at GE15; each state/federal territory summary sums its constituencies.",
+    "PH includes 74,392 votes cast under the PH banner by MUDA candidates in six seats (P.041 Kepala Batas, P.095 Tanjong Karang, P.134 Masjid Tanah, P.146 Muar, P.165 Tanjung Piai, P.168 Kota Marudu); these are stored under ph.",
     "GRS includes 94,413 votes for direct GRS members plus its component parties; other includes GTA, KDM, PSB, PBM, PRM, PBDS, PBK, SEDAR, PSM, PPRS, PUR and independents.",
-    "Electorates are the official GE15 registered-voter totals by state/federal territory (21,173,638 nationally).",
-    "Seats are the 222 federal parliamentary constituencies allocated to each state/federal territory and used here only as fixed group sizes; the game map is an interim state-level proportional model, not official constituency boundaries."
+    "Electorates are the official GE15 registered-voter totals by constituency (21,173,638 nationally) and valid votes total 15,613,980.",
+    "winningParty is the winning-party label in the Tindak Malaysia CSV; seatsWon maps each winner to the seven grouping buckets, with MUDA counted with PH for seat totals."
   ],
   "states": [
     {
@@ -48,7 +54,16 @@
         "warisan": 661,
         "other": 2647
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 3,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "kedah",
@@ -66,7 +81,16 @@
         "warisan": 1918,
         "other": 26025
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 1,
+        "pn": 14,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "kelantan",
@@ -84,7 +108,16 @@
         "warisan": 245,
         "other": 7161
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 14,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "terengganu",
@@ -102,7 +135,16 @@
         "warisan": 0,
         "other": 3270
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 8,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "penang",
@@ -120,7 +162,16 @@
         "warisan": 1511,
         "other": 6644
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 10,
+        "pn": 3,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "perak",
@@ -138,7 +189,16 @@
         "warisan": 1846,
         "other": 11567
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 3,
+        "ph": 11,
+        "pn": 10,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "pahang",
@@ -156,7 +216,16 @@
         "warisan": 0,
         "other": 7001
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 5,
+        "ph": 2,
+        "pn": 7,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "selangor",
@@ -174,7 +243,16 @@
         "warisan": 6521,
         "other": 59613
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 16,
+        "pn": 6,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "kuala-lumpur",
@@ -192,7 +270,16 @@
         "warisan": 1679,
         "other": 15212
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 1,
+        "ph": 10,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "putrajaya",
@@ -210,7 +297,16 @@
         "warisan": 0,
         "other": 961
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 1,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "negeri-sembilan",
@@ -228,7 +324,16 @@
         "warisan": 333,
         "other": 6300
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 5,
+        "ph": 3,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "melaka",
@@ -246,7 +351,16 @@
         "warisan": 0,
         "other": 3923
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 3,
+        "pn": 3,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "johor",
@@ -264,7 +378,16 @@
         "warisan": 339,
         "other": 9032
       },
-      "region": "Peninsular Malaysia"
+      "region": "Peninsular Malaysia",
+      "seatsWon": {
+        "bn": 9,
+        "ph": 15,
+        "pn": 2,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "labuan",
@@ -282,7 +405,16 @@
         "warisan": 7310,
         "other": 292
       },
-      "region": "Labuan"
+      "region": "Labuan",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 1,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
     },
     {
       "id": "sabah",
@@ -300,7 +432,16 @@
         "warisan": 259248,
         "other": 99682
       },
-      "region": "Sabah"
+      "region": "Sabah",
+      "seatsWon": {
+        "bn": 7,
+        "ph": 5,
+        "pn": 1,
+        "gps": 0,
+        "grs": 6,
+        "warisan": 3,
+        "other": 3
+      }
     },
     {
       "id": "sarawak",
@@ -318,7 +459,4236 @@
         "warisan": 0,
         "other": 104277
       },
-      "region": "Sarawak"
+      "region": "Sarawak",
+      "seatsWon": {
+        "bn": 0,
+        "ph": 6,
+        "pn": 1,
+        "gps": 23,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1
+      }
+    }
+  ],
+  "constituencies": [
+    {
+      "code": "P.001",
+      "name": "Padang Besar",
+      "state": "Perlis",
+      "electorate": 60192,
+      "validVotes": 45288,
+      "ballotsIssued": 46059,
+      "turnoutPercent": 76.52,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 11753,
+        "ph": 7085,
+        "pn": 24267,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 244,
+        "other": 1939
+      }
+    },
+    {
+      "code": "P.002",
+      "name": "Kangar",
+      "state": "Perlis",
+      "electorate": 74859,
+      "validVotes": 56200,
+      "ballotsIssued": 56989,
+      "turnoutPercent": 76.13,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 15370,
+        "ph": 15143,
+        "pn": 24562,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 417,
+        "other": 708
+      }
+    },
+    {
+      "code": "P.003",
+      "name": "Arau",
+      "state": "Perlis",
+      "electorate": 60876,
+      "validVotes": 46789,
+      "ballotsIssued": 47605,
+      "turnoutPercent": 78.2,
+      "winningParty": "PN - DIRECT",
+      "votes": {
+        "bn": 8242,
+        "ph": 7089,
+        "pn": 31458,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.004",
+      "name": "Langkawi",
+      "state": "Kedah",
+      "electorate": 66777,
+      "validVotes": 47480,
+      "ballotsIssued": 48123,
+      "turnoutPercent": 72.07,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 11945,
+        "ph": 5417,
+        "pn": 25463,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 4655
+      }
+    },
+    {
+      "code": "P.005",
+      "name": "Jerlun",
+      "state": "Kedah",
+      "electorate": 67601,
+      "validVotes": 52207,
+      "ballotsIssued": 52909,
+      "turnoutPercent": 78.27,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 11229,
+        "ph": 6149,
+        "pn": 31685,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3144
+      }
+    },
+    {
+      "code": "P.006",
+      "name": "Kubang Pasu",
+      "state": "Kedah",
+      "electorate": 108217,
+      "validVotes": 83402,
+      "ballotsIssued": 84486,
+      "turnoutPercent": 78.07,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 14489,
+        "ph": 16000,
+        "pn": 47584,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5329
+      }
+    },
+    {
+      "code": "P.007",
+      "name": "Padang Terap",
+      "state": "Kedah",
+      "electorate": 59806,
+      "validVotes": 48629,
+      "ballotsIssued": 49341,
+      "turnoutPercent": 82.5,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 17258,
+        "ph": 2702,
+        "pn": 28217,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 452
+      }
+    },
+    {
+      "code": "P.008",
+      "name": "Pokok Sena",
+      "state": "Kedah",
+      "electorate": 114838,
+      "validVotes": 87944,
+      "ballotsIssued": 88976,
+      "turnoutPercent": 77.48,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 14523,
+        "ph": 20524,
+        "pn": 52275,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 622,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.009",
+      "name": "Alor Setar",
+      "state": "Kedah",
+      "electorate": 105994,
+      "validVotes": 76986,
+      "ballotsIssued": 77969,
+      "turnoutPercent": 73.56,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 8930,
+        "ph": 27555,
+        "pn": 37486,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 366,
+        "other": 2649
+      }
+    },
+    {
+      "code": "P.010",
+      "name": "Kuala Kedah",
+      "state": "Kedah",
+      "electorate": 132500,
+      "validVotes": 100475,
+      "ballotsIssued": 101510,
+      "turnoutPercent": 76.61,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 13879,
+        "ph": 28237,
+        "pn": 56298,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 256,
+        "other": 1805
+      }
+    },
+    {
+      "code": "P.011",
+      "name": "Pendang",
+      "state": "Kedah",
+      "electorate": 94547,
+      "validVotes": 75594,
+      "ballotsIssued": 76381,
+      "turnoutPercent": 80.79,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 17719,
+        "ph": 8058,
+        "pn": 49008,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 809
+      }
+    },
+    {
+      "code": "P.012",
+      "name": "Jerai",
+      "state": "Kedah",
+      "electorate": 105001,
+      "validVotes": 82293,
+      "ballotsIssued": 83294,
+      "turnoutPercent": 79.33,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 16269,
+        "ph": 15590,
+        "pn": 49461,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 973
+      }
+    },
+    {
+      "code": "P.013",
+      "name": "Sik",
+      "state": "Kedah",
+      "electorate": 63126,
+      "validVotes": 51161,
+      "ballotsIssued": 51659,
+      "turnoutPercent": 81.83,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 12819,
+        "ph": 3736,
+        "pn": 34606,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.014",
+      "name": "Merbok",
+      "state": "Kedah",
+      "electorate": 132444,
+      "validVotes": 102544,
+      "ballotsIssued": 103779,
+      "turnoutPercent": 78.36,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 16691,
+        "ph": 31554,
+        "pn": 52573,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 525,
+        "other": 1201
+      }
+    },
+    {
+      "code": "P.015",
+      "name": "Sungai Petani",
+      "state": "Kedah",
+      "electorate": 168847,
+      "validVotes": 130004,
+      "ballotsIssued": 131447,
+      "turnoutPercent": 77.85,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 27391,
+        "ph": 50580,
+        "pn": 49465,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2568
+      }
+    },
+    {
+      "code": "P.016",
+      "name": "Baling",
+      "state": "Kedah",
+      "electorate": 132099,
+      "validVotes": 109064,
+      "ballotsIssued": 110353,
+      "turnoutPercent": 83.54,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 35356,
+        "ph": 8636,
+        "pn": 64493,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 579
+      }
+    },
+    {
+      "code": "P.017",
+      "name": "Padang Serai",
+      "state": "Kedah",
+      "electorate": 133867,
+      "validVotes": 91416,
+      "ballotsIssued": 92302,
+      "turnoutPercent": 68.95,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 2983,
+        "ph": 35377,
+        "pn": 51637,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 149,
+        "other": 1270
+      }
+    },
+    {
+      "code": "P.018",
+      "name": "Kulim-Bandar Baharu",
+      "state": "Kedah",
+      "electorate": 90141,
+      "validVotes": 70340,
+      "ballotsIssued": 71440,
+      "turnoutPercent": 79.25,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 13872,
+        "ph": 21408,
+        "pn": 34469,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 591
+      }
+    },
+    {
+      "code": "P.019",
+      "name": "Tumpat",
+      "state": "Kelantan",
+      "electorate": 149371,
+      "validVotes": 104659,
+      "ballotsIssued": 106173,
+      "turnoutPercent": 71.08,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 30633,
+        "ph": 7762,
+        "pn": 65426,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 245,
+        "other": 593
+      }
+    },
+    {
+      "code": "P.020",
+      "name": "Pengkalan Chepa",
+      "state": "Kelantan",
+      "electorate": 106982,
+      "validVotes": 77761,
+      "ballotsIssued": 78659,
+      "turnoutPercent": 73.53,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 15663,
+        "ph": 7356,
+        "pn": 53933,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 809
+      }
+    },
+    {
+      "code": "P.021",
+      "name": "Kota Bharu",
+      "state": "Kelantan",
+      "electorate": 115450,
+      "validVotes": 78019,
+      "ballotsIssued": 79028,
+      "turnoutPercent": 68.45,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 16168,
+        "ph": 19256,
+        "pn": 41869,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 726
+      }
+    },
+    {
+      "code": "P.022",
+      "name": "Pasir Mas",
+      "state": "Kelantan",
+      "electorate": 94544,
+      "validVotes": 65153,
+      "ballotsIssued": 66145,
+      "turnoutPercent": 69.96,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 13727,
+        "ph": 6439,
+        "pn": 44444,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 543
+      }
+    },
+    {
+      "code": "P.023",
+      "name": "Rantau Panjang",
+      "state": "Kelantan",
+      "electorate": 93248,
+      "validVotes": 60527,
+      "ballotsIssued": 61406,
+      "turnoutPercent": 65.85,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 17123,
+        "ph": 4256,
+        "pn": 37759,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1389
+      }
+    },
+    {
+      "code": "P.024",
+      "name": "Kubang Kerian",
+      "state": "Kelantan",
+      "electorate": 113640,
+      "validVotes": 81384,
+      "ballotsIssued": 82502,
+      "turnoutPercent": 72.6,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 14807,
+        "ph": 10236,
+        "pn": 55654,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 687
+      }
+    },
+    {
+      "code": "P.025",
+      "name": "Bachok",
+      "state": "Kelantan",
+      "electorate": 123183,
+      "validVotes": 89913,
+      "ballotsIssued": 91192,
+      "turnoutPercent": 74.03,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 27333,
+        "ph": 4385,
+        "pn": 57496,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 699
+      }
+    },
+    {
+      "code": "P.026",
+      "name": "Ketereh",
+      "state": "Kelantan",
+      "electorate": 85281,
+      "validVotes": 62862,
+      "ballotsIssued": 64060,
+      "turnoutPercent": 75.12,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 17435,
+        "ph": 4662,
+        "pn": 40542,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 223
+      }
+    },
+    {
+      "code": "P.027",
+      "name": "Tanah Merah",
+      "state": "Kelantan",
+      "electorate": 98782,
+      "validVotes": 69686,
+      "ballotsIssued": 70471,
+      "turnoutPercent": 71.34,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 9781,
+        "ph": 5357,
+        "pn": 54279,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 269
+      }
+    },
+    {
+      "code": "P.028",
+      "name": "Pasir Puteh",
+      "state": "Kelantan",
+      "electorate": 113070,
+      "validVotes": 81319,
+      "ballotsIssued": 82576,
+      "turnoutPercent": 73.03,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 23988,
+        "ph": 3873,
+        "pn": 53108,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 350
+      }
+    },
+    {
+      "code": "P.029",
+      "name": "Machang",
+      "state": "Kelantan",
+      "electorate": 88825,
+      "validVotes": 65114,
+      "ballotsIssued": 66024,
+      "turnoutPercent": 74.33,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 25449,
+        "ph": 3934,
+        "pn": 35603,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 128
+      }
+    },
+    {
+      "code": "P.030",
+      "name": "Jeli",
+      "state": "Kelantan",
+      "electorate": 59798,
+      "validVotes": 42953,
+      "ballotsIssued": 43732,
+      "turnoutPercent": 73.13,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 14608,
+        "ph": 1140,
+        "pn": 27072,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 133
+      }
+    },
+    {
+      "code": "P.031",
+      "name": "Kuala Krai",
+      "state": "Kelantan",
+      "electorate": 92335,
+      "validVotes": 64681,
+      "ballotsIssued": 65684,
+      "turnoutPercent": 71.14,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 17552,
+        "ph": 4148,
+        "pn": 42740,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 241
+      }
+    },
+    {
+      "code": "P.032",
+      "name": "Gua Musang",
+      "state": "Kelantan",
+      "electorate": 70254,
+      "validVotes": 48377,
+      "ballotsIssued": 49306,
+      "turnoutPercent": 70.18,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 21663,
+        "ph": 4517,
+        "pn": 21826,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 371
+      }
+    },
+    {
+      "code": "P.033",
+      "name": "Besut",
+      "state": "Terengganu",
+      "electorate": 111650,
+      "validVotes": 85364,
+      "ballotsIssued": 86487,
+      "turnoutPercent": 77.46,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 30903,
+        "ph": 4339,
+        "pn": 49569,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 553
+      }
+    },
+    {
+      "code": "P.034",
+      "name": "Setiu",
+      "state": "Terengganu",
+      "electorate": 107294,
+      "validVotes": 84832,
+      "ballotsIssued": 86029,
+      "turnoutPercent": 80.18,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 31736,
+        "ph": 2125,
+        "pn": 50768,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 203
+      }
+    },
+    {
+      "code": "P.035",
+      "name": "Kuala Nerus",
+      "state": "Terengganu",
+      "electorate": 105952,
+      "validVotes": 87628,
+      "ballotsIssued": 88536,
+      "turnoutPercent": 83.56,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 26932,
+        "ph": 3708,
+        "pn": 56697,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 291
+      }
+    },
+    {
+      "code": "P.036",
+      "name": "Kuala Terengganu",
+      "state": "Terengganu",
+      "electorate": 123305,
+      "validVotes": 96552,
+      "ballotsIssued": 97605,
+      "turnoutPercent": 79.16,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 22109,
+        "ph": 10946,
+        "pn": 63016,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 481
+      }
+    },
+    {
+      "code": "P.037",
+      "name": "Marang",
+      "state": "Terengganu",
+      "electorate": 131756,
+      "validVotes": 109068,
+      "ballotsIssued": 110250,
+      "turnoutPercent": 83.68,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 31386,
+        "ph": 4140,
+        "pn": 73115,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 427
+      }
+    },
+    {
+      "code": "P.038",
+      "name": "Hulu Terengganu",
+      "state": "Terengganu",
+      "electorate": 87917,
+      "validVotes": 72008,
+      "ballotsIssued": 72905,
+      "turnoutPercent": 82.92,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 27176,
+        "ph": 1740,
+        "pn": 42910,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 182
+      }
+    },
+    {
+      "code": "P.039",
+      "name": "Dungun",
+      "state": "Terengganu",
+      "electorate": 115559,
+      "validVotes": 91269,
+      "ballotsIssued": 92128,
+      "turnoutPercent": 79.72,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 25615,
+        "ph": 5307,
+        "pn": 59720,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 627
+      }
+    },
+    {
+      "code": "P.040",
+      "name": "Kemaman",
+      "state": "Terengganu",
+      "electorate": 139423,
+      "validVotes": 113095,
+      "ballotsIssued": 114533,
+      "turnoutPercent": 82.15,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 38535,
+        "ph": 8340,
+        "pn": 65714,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 506
+      }
+    },
+    {
+      "code": "P.041",
+      "name": "Kepala Batas",
+      "state": "Penang",
+      "electorate": 83081,
+      "validVotes": 69302,
+      "ballotsIssued": 70150,
+      "turnoutPercent": 84.44,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 25737,
+        "ph": 14214,
+        "pn": 28604,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 747
+      }
+    },
+    {
+      "code": "P.042",
+      "name": "Tasek Gelugor",
+      "state": "Penang",
+      "electorate": 80868,
+      "validVotes": 67112,
+      "ballotsIssued": 67790,
+      "turnoutPercent": 83.83,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 18864,
+        "ph": 16547,
+        "pn": 31116,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 179,
+        "other": 406
+      }
+    },
+    {
+      "code": "P.043",
+      "name": "Bagan",
+      "state": "Penang",
+      "electorate": 89447,
+      "validVotes": 68654,
+      "ballotsIssued": 69516,
+      "turnoutPercent": 77.72,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 5385,
+        "ph": 55797,
+        "pn": 6149,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1323
+      }
+    },
+    {
+      "code": "P.044",
+      "name": "Permatang Pauh",
+      "state": "Penang",
+      "electorate": 107186,
+      "validVotes": 87448,
+      "ballotsIssued": 88254,
+      "turnoutPercent": 82.34,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 16971,
+        "ph": 32366,
+        "pn": 37638,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 473
+      }
+    },
+    {
+      "code": "P.045",
+      "name": "Bukit Mertajam",
+      "state": "Penang",
+      "electorate": 120819,
+      "validVotes": 92745,
+      "ballotsIssued": 93695,
+      "turnoutPercent": 77.55,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 6986,
+        "ph": 71722,
+        "pn": 14037,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.046",
+      "name": "Batu Kawan",
+      "state": "Penang",
+      "electorate": 88812,
+      "validVotes": 68831,
+      "ballotsIssued": 69759,
+      "turnoutPercent": 78.55,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 7145,
+        "ph": 50744,
+        "pn": 10344,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 450,
+        "other": 148
+      }
+    },
+    {
+      "code": "P.047",
+      "name": "Nibong Tebal",
+      "state": "Penang",
+      "electorate": 100062,
+      "validVotes": 79308,
+      "ballotsIssued": 80477,
+      "turnoutPercent": 80.43,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 10660,
+        "ph": 42188,
+        "pn": 25895,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 565
+      }
+    },
+    {
+      "code": "P.048",
+      "name": "Bukit Bendera",
+      "state": "Penang",
+      "electorate": 92521,
+      "validVotes": 62489,
+      "ballotsIssued": 63404,
+      "turnoutPercent": 68.53,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 5417,
+        "ph": 49353,
+        "pn": 6743,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 976
+      }
+    },
+    {
+      "code": "P.049",
+      "name": "Tanjong",
+      "state": "Penang",
+      "electorate": 52803,
+      "validVotes": 37683,
+      "ballotsIssued": 38141,
+      "turnoutPercent": 72.23,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 3214,
+        "ph": 31968,
+        "pn": 2501,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.050",
+      "name": "Jelutong",
+      "state": "Penang",
+      "electorate": 93989,
+      "validVotes": 70707,
+      "ballotsIssued": 71753,
+      "turnoutPercent": 76.34,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 7387,
+        "ph": 50369,
+        "pn": 11765,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 442,
+        "other": 744
+      }
+    },
+    {
+      "code": "P.051",
+      "name": "Bukit Gelugor",
+      "state": "Penang",
+      "electorate": 117134,
+      "validVotes": 86073,
+      "ballotsIssued": 86996,
+      "turnoutPercent": 74.27,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 6777,
+        "ph": 71204,
+        "pn": 8092,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.052",
+      "name": "Bayan Baru",
+      "state": "Penang",
+      "electorate": 119640,
+      "validVotes": 89708,
+      "ballotsIssued": 91217,
+      "turnoutPercent": 76.24,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 13377,
+        "ph": 55209,
+        "pn": 20307,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 440,
+        "other": 375
+      }
+    },
+    {
+      "code": "P.053",
+      "name": "Balik Pulau",
+      "state": "Penang",
+      "electorate": 80264,
+      "validVotes": 63911,
+      "ballotsIssued": 64937,
+      "turnoutPercent": 80.9,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 15478,
+        "ph": 24564,
+        "pn": 22982,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 887
+      }
+    },
+    {
+      "code": "P.054",
+      "name": "Gerik",
+      "state": "Perak",
+      "electorate": 47565,
+      "validVotes": 34612,
+      "ballotsIssued": 35360,
+      "turnoutPercent": 74.34,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 13728,
+        "ph": 5779,
+        "pn": 15105,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.055",
+      "name": "Lenggong",
+      "state": "Perak",
+      "electorate": 36950,
+      "validVotes": 27679,
+      "ballotsIssued": 28190,
+      "turnoutPercent": 76.29,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 12588,
+        "ph": 3382,
+        "pn": 11709,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.056",
+      "name": "Larut",
+      "state": "Perak",
+      "electorate": 65719,
+      "validVotes": 51875,
+      "ballotsIssued": 52764,
+      "turnoutPercent": 80.29,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 16752,
+        "ph": 6207,
+        "pn": 28350,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 566
+      }
+    },
+    {
+      "code": "P.057",
+      "name": "Parit Buntar",
+      "state": "Perak",
+      "electorate": 68502,
+      "validVotes": 52903,
+      "ballotsIssued": 53596,
+      "turnoutPercent": 78.24,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 11593,
+        "ph": 17828,
+        "pn": 23223,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 259
+      }
+    },
+    {
+      "code": "P.058",
+      "name": "Bagan Serai",
+      "state": "Perak",
+      "electorate": 80293,
+      "validVotes": 62533,
+      "ballotsIssued": 63519,
+      "turnoutPercent": 79.11,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 15202,
+        "ph": 13195,
+        "pn": 33753,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 383
+      }
+    },
+    {
+      "code": "P.059",
+      "name": "Bukit Gantang",
+      "state": "Perak",
+      "electorate": 94253,
+      "validVotes": 71567,
+      "ballotsIssued": 72738,
+      "turnoutPercent": 77.17,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 19869,
+        "ph": 18565,
+        "pn": 32625,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 508
+      }
+    },
+    {
+      "code": "P.060",
+      "name": "Taiping",
+      "state": "Perak",
+      "electorate": 121566,
+      "validVotes": 84769,
+      "ballotsIssued": 86159,
+      "turnoutPercent": 70.87,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 14599,
+        "ph": 47098,
+        "pn": 21569,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1503
+      }
+    },
+    {
+      "code": "P.061",
+      "name": "Padang Rengas",
+      "state": "Perak",
+      "electorate": 38686,
+      "validVotes": 29878,
+      "ballotsIssued": 30316,
+      "turnoutPercent": 78.36,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 9885,
+        "ph": 7062,
+        "pn": 12931,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.062",
+      "name": "Sungai Siput",
+      "state": "Perak",
+      "electorate": 72395,
+      "validVotes": 51649,
+      "ballotsIssued": 52725,
+      "turnoutPercent": 72.83,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 19791,
+        "ph": 21637,
+        "pn": 8190,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2031
+      }
+    },
+    {
+      "code": "P.063",
+      "name": "Tambun",
+      "state": "Perak",
+      "electorate": 160558,
+      "validVotes": 124819,
+      "ballotsIssued": 126502,
+      "turnoutPercent": 78.79,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 28111,
+        "ph": 49655,
+        "pn": 45939,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1114
+      }
+    },
+    {
+      "code": "P.064",
+      "name": "Ipoh Timor",
+      "state": "Perak",
+      "electorate": 118178,
+      "validVotes": 79780,
+      "ballotsIssued": 80845,
+      "turnoutPercent": 68.41,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 8570,
+        "ph": 57549,
+        "pn": 13661,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.065",
+      "name": "Ipoh Barat",
+      "state": "Perak",
+      "electorate": 114654,
+      "validVotes": 78356,
+      "ballotsIssued": 79315,
+      "turnoutPercent": 69.18,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 7248,
+        "ph": 63915,
+        "pn": 6815,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 378
+      }
+    },
+    {
+      "code": "P.066",
+      "name": "Batu Gajah",
+      "state": "Perak",
+      "electorate": 111896,
+      "validVotes": 74955,
+      "ballotsIssued": 75938,
+      "turnoutPercent": 67.86,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 6793,
+        "ph": 60999,
+        "pn": 7163,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.067",
+      "name": "Kuala Kangsar",
+      "state": "Perak",
+      "electorate": 46985,
+      "validVotes": 35754,
+      "ballotsIssued": 36232,
+      "turnoutPercent": 77.11,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 10814,
+        "ph": 10356,
+        "pn": 14380,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 204
+      }
+    },
+    {
+      "code": "P.068",
+      "name": "Beruas",
+      "state": "Perak",
+      "electorate": 108249,
+      "validVotes": 72173,
+      "ballotsIssued": 73484,
+      "turnoutPercent": 67.88,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 12724,
+        "ph": 46710,
+        "pn": 12739,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.069",
+      "name": "Parit",
+      "state": "Perak",
+      "electorate": 47915,
+      "validVotes": 37545,
+      "ballotsIssued": 38173,
+      "turnoutPercent": 79.67,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 15026,
+        "ph": 5063,
+        "pn": 17181,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 275
+      }
+    },
+    {
+      "code": "P.070",
+      "name": "Kampar",
+      "state": "Perak",
+      "electorate": 89894,
+      "validVotes": 59386,
+      "ballotsIssued": 60399,
+      "turnoutPercent": 67.19,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 16137,
+        "ph": 30467,
+        "pn": 12127,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 655,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.071",
+      "name": "Gopeng",
+      "state": "Perak",
+      "electorate": 143657,
+      "validVotes": 103638,
+      "ballotsIssued": 105000,
+      "turnoutPercent": 73.09,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 18393,
+        "ph": 55880,
+        "pn": 28732,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 633,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.072",
+      "name": "Tapah",
+      "state": "Perak",
+      "electorate": 61946,
+      "validVotes": 44481,
+      "ballotsIssued": 45537,
+      "turnoutPercent": 73.51,
+      "winningParty": "BN - MIC",
+      "votes": {
+        "bn": 18398,
+        "ph": 13334,
+        "pn": 12115,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 200,
+        "other": 434
+      }
+    },
+    {
+      "code": "P.073",
+      "name": "Pasir Salak",
+      "state": "Perak",
+      "electorate": 74761,
+      "validVotes": 57023,
+      "ballotsIssued": 58218,
+      "turnoutPercent": 77.87,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 19894,
+        "ph": 11693,
+        "pn": 24897,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 539
+      }
+    },
+    {
+      "code": "P.074",
+      "name": "Lumut",
+      "state": "Perak",
+      "electorate": 92972,
+      "validVotes": 71162,
+      "ballotsIssued": 72673,
+      "turnoutPercent": 78.17,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 24849,
+        "ph": 20358,
+        "pn": 25212,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 358,
+        "other": 385
+      }
+    },
+    {
+      "code": "P.075",
+      "name": "Bagan Datuk",
+      "state": "Perak",
+      "electorate": 58183,
+      "validVotes": 41856,
+      "ballotsIssued": 42694,
+      "turnoutPercent": 73.38,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 16578,
+        "ph": 16230,
+        "pn": 8822,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 226
+      }
+    },
+    {
+      "code": "P.076",
+      "name": "Teluk Intan",
+      "state": "Perak",
+      "electorate": 87222,
+      "validVotes": 64194,
+      "ballotsIssued": 65137,
+      "turnoutPercent": 74.68,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 12304,
+        "ph": 33133,
+        "pn": 17964,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 793
+      }
+    },
+    {
+      "code": "P.077",
+      "name": "Tanjong Malim",
+      "state": "Perak",
+      "electorate": 93873,
+      "validVotes": 69671,
+      "ballotsIssued": 70928,
+      "turnoutPercent": 75.56,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 20963,
+        "ph": 25140,
+        "pn": 21599,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1969
+      }
+    },
+    {
+      "code": "P.078",
+      "name": "Cameron Highlands",
+      "state": "Pahang",
+      "electorate": 46020,
+      "validVotes": 33265,
+      "ballotsIssued": 34189,
+      "turnoutPercent": 74.29,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 16120,
+        "ph": 11576,
+        "pn": 5569,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.079",
+      "name": "Lipis",
+      "state": "Pahang",
+      "electorate": 47124,
+      "validVotes": 35855,
+      "ballotsIssued": 36343,
+      "turnoutPercent": 77.12,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 17672,
+        "ph": 6366,
+        "pn": 11554,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 263
+      }
+    },
+    {
+      "code": "P.080",
+      "name": "Raub",
+      "state": "Pahang",
+      "electorate": 75064,
+      "validVotes": 56235,
+      "ballotsIssued": 57097,
+      "turnoutPercent": 76.06,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 16939,
+        "ph": 21613,
+        "pn": 17256,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 427
+      }
+    },
+    {
+      "code": "P.081",
+      "name": "Jerantut",
+      "state": "Pahang",
+      "electorate": 87051,
+      "validVotes": 66754,
+      "ballotsIssued": 67774,
+      "turnoutPercent": 77.86,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 23609,
+        "ph": 11444,
+        "pn": 31701,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.082",
+      "name": "Indera Mahkota",
+      "state": "Pahang",
+      "electorate": 120549,
+      "validVotes": 93327,
+      "ballotsIssued": 94392,
+      "turnoutPercent": 78.3,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 16544,
+        "ph": 33234,
+        "pn": 41684,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1865
+      }
+    },
+    {
+      "code": "P.083",
+      "name": "Kuantan",
+      "state": "Pahang",
+      "electorate": 87597,
+      "validVotes": 67762,
+      "ballotsIssued": 68515,
+      "turnoutPercent": 78.22,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 19114,
+        "ph": 22648,
+        "pn": 25514,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 486
+      }
+    },
+    {
+      "code": "P.084",
+      "name": "Paya Besar",
+      "state": "Pahang",
+      "electorate": 79744,
+      "validVotes": 61983,
+      "ballotsIssued": 62769,
+      "turnoutPercent": 78.71,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 26899,
+        "ph": 9192,
+        "pn": 25582,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 310
+      }
+    },
+    {
+      "code": "P.085",
+      "name": "Pekan",
+      "state": "Pahang",
+      "electorate": 119443,
+      "validVotes": 93041,
+      "ballotsIssued": 94618,
+      "turnoutPercent": 79.22,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 47418,
+        "ph": 6316,
+        "pn": 38469,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 838
+      }
+    },
+    {
+      "code": "P.086",
+      "name": "Maran",
+      "state": "Pahang",
+      "electorate": 53128,
+      "validVotes": 41092,
+      "ballotsIssued": 41665,
+      "turnoutPercent": 78.42,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 17779,
+        "ph": 3547,
+        "pn": 19600,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 166
+      }
+    },
+    {
+      "code": "P.087",
+      "name": "Kuala Krau",
+      "state": "Pahang",
+      "electorate": 60537,
+      "validVotes": 47743,
+      "ballotsIssued": 48440,
+      "turnoutPercent": 80.02,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 21481,
+        "ph": 3593,
+        "pn": 22505,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 164
+      }
+    },
+    {
+      "code": "P.088",
+      "name": "Temerloh",
+      "state": "Pahang",
+      "electorate": 106829,
+      "validVotes": 82637,
+      "ballotsIssued": 83612,
+      "turnoutPercent": 78.27,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 25191,
+        "ph": 25409,
+        "pn": 30929,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1108
+      }
+    },
+    {
+      "code": "P.089",
+      "name": "Bentong",
+      "state": "Pahang",
+      "electorate": 87058,
+      "validVotes": 66657,
+      "ballotsIssued": 67454,
+      "turnoutPercent": 77.48,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 24383,
+        "ph": 25075,
+        "pn": 16233,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 966
+      }
+    },
+    {
+      "code": "P.090",
+      "name": "Bera",
+      "state": "Pahang",
+      "electorate": 77669,
+      "validVotes": 59548,
+      "ballotsIssued": 60507,
+      "turnoutPercent": 77.9,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 31762,
+        "ph": 15067,
+        "pn": 12719,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.091",
+      "name": "Rompin",
+      "state": "Pahang",
+      "electorate": 89131,
+      "validVotes": 66927,
+      "ballotsIssued": 68233,
+      "turnoutPercent": 76.55,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 30151,
+        "ph": 4779,
+        "pn": 31589,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 408
+      }
+    },
+    {
+      "code": "P.092",
+      "name": "Sabak Bernam",
+      "state": "Selangor",
+      "electorate": 51609,
+      "validVotes": 40977,
+      "ballotsIssued": 41485,
+      "turnoutPercent": 80.38,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 12917,
+        "ph": 9627,
+        "pn": 17973,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 460
+      }
+    },
+    {
+      "code": "P.093",
+      "name": "Sungai Besar",
+      "state": "Selangor",
+      "electorate": 64382,
+      "validVotes": 51070,
+      "ballotsIssued": 51594,
+      "turnoutPercent": 80.14,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 13984,
+        "ph": 17070,
+        "pn": 19791,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 225
+      }
+    },
+    {
+      "code": "P.094",
+      "name": "Hulu Selangor",
+      "state": "Selangor",
+      "electorate": 154317,
+      "validVotes": 122442,
+      "ballotsIssued": 124084,
+      "turnoutPercent": 80.41,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 27050,
+        "ph": 45261,
+        "pn": 46823,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3308
+      }
+    },
+    {
+      "code": "P.095",
+      "name": "Tanjong Karang",
+      "state": "Selangor",
+      "electorate": 62194,
+      "validVotes": 51205,
+      "ballotsIssued": 51872,
+      "turnoutPercent": 83.4,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 15874,
+        "ph": 12314,
+        "pn": 18054,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 4963
+      }
+    },
+    {
+      "code": "P.096",
+      "name": "Kuala Selangor",
+      "state": "Selangor",
+      "electorate": 102951,
+      "validVotes": 86481,
+      "ballotsIssued": 87685,
+      "turnoutPercent": 85.17,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 30031,
+        "ph": 31033,
+        "pn": 23639,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1778
+      }
+    },
+    {
+      "code": "P.097",
+      "name": "Selayang",
+      "state": "Selangor",
+      "electorate": 181539,
+      "validVotes": 144881,
+      "ballotsIssued": 146369,
+      "turnoutPercent": 80.63,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 19425,
+        "ph": 72773,
+        "pn": 49154,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3529
+      }
+    },
+    {
+      "code": "P.098",
+      "name": "Gombak",
+      "state": "Selangor",
+      "electorate": 206744,
+      "validVotes": 165426,
+      "ballotsIssued": 167047,
+      "turnoutPercent": 80.8,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 30723,
+        "ph": 72267,
+        "pn": 59538,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2898
+      }
+    },
+    {
+      "code": "P.099",
+      "name": "Ampang",
+      "state": "Selangor",
+      "electorate": 133494,
+      "validVotes": 104430,
+      "ballotsIssued": 105547,
+      "turnoutPercent": 79.06,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 11509,
+        "ph": 56754,
+        "pn": 27073,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1423,
+        "other": 7671
+      }
+    },
+    {
+      "code": "P.100",
+      "name": "Pandan",
+      "state": "Selangor",
+      "electorate": 148730,
+      "validVotes": 115656,
+      "ballotsIssued": 116476,
+      "turnoutPercent": 78.31,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 11664,
+        "ph": 74002,
+        "pn": 25706,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 3323,
+        "other": 961
+      }
+    },
+    {
+      "code": "P.101",
+      "name": "Hulu Langat",
+      "state": "Selangor",
+      "electorate": 166902,
+      "validVotes": 136787,
+      "ballotsIssued": 138341,
+      "turnoutPercent": 82.89,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 32564,
+        "ph": 58380,
+        "pn": 43492,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 370,
+        "other": 1981
+      }
+    },
+    {
+      "code": "P.102",
+      "name": "Bangi",
+      "state": "Selangor",
+      "electorate": 303430,
+      "validVotes": 244291,
+      "ballotsIssued": 246795,
+      "turnoutPercent": 81.34,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 25685,
+        "ph": 141568,
+        "pn": 71867,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5171
+      }
+    },
+    {
+      "code": "P.103",
+      "name": "Puchong",
+      "state": "Selangor",
+      "electorate": 152861,
+      "validVotes": 120949,
+      "ballotsIssued": 122437,
+      "turnoutPercent": 80.1,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 21468,
+        "ph": 79425,
+        "pn": 18263,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1793
+      }
+    },
+    {
+      "code": "P.104",
+      "name": "Subang",
+      "state": "Selangor",
+      "electorate": 230940,
+      "validVotes": 177983,
+      "ballotsIssued": 179578,
+      "turnoutPercent": 77.76,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 16539,
+        "ph": 138259,
+        "pn": 23185,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.105",
+      "name": "Petaling Jaya",
+      "state": "Selangor",
+      "electorate": 195148,
+      "validVotes": 145862,
+      "ballotsIssued": 148021,
+      "turnoutPercent": 75.85,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 23253,
+        "ph": 83311,
+        "pn": 32736,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 6562
+      }
+    },
+    {
+      "code": "P.106",
+      "name": "Damansara",
+      "state": "Selangor",
+      "electorate": 239103,
+      "validVotes": 174937,
+      "ballotsIssued": 176625,
+      "turnoutPercent": 73.87,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 13806,
+        "ph": 142875,
+        "pn": 18256,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.107",
+      "name": "Sungai Buloh",
+      "state": "Selangor",
+      "electorate": 158090,
+      "validVotes": 129639,
+      "ballotsIssued": 130846,
+      "turnoutPercent": 82.77,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 48250,
+        "ph": 50943,
+        "pn": 29060,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1386
+      }
+    },
+    {
+      "code": "P.108",
+      "name": "Shah Alam",
+      "state": "Selangor",
+      "electorate": 165744,
+      "validVotes": 135770,
+      "ballotsIssued": 137082,
+      "turnoutPercent": 82.71,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 28266,
+        "ph": 61409,
+        "pn": 43314,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2781
+      }
+    },
+    {
+      "code": "P.109",
+      "name": "Kapar",
+      "state": "Selangor",
+      "electorate": 189369,
+      "validVotes": 158030,
+      "ballotsIssued": 159700,
+      "turnoutPercent": 84.33,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 35079,
+        "ph": 53969,
+        "pn": 65751,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 265,
+        "other": 2966
+      }
+    },
+    {
+      "code": "P.110",
+      "name": "Klang",
+      "state": "Selangor",
+      "electorate": 208913,
+      "validVotes": 163905,
+      "ballotsIssued": 165554,
+      "turnoutPercent": 79.25,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 19762,
+        "ph": 115539,
+        "pn": 23738,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1140,
+        "other": 3726
+      }
+    },
+    {
+      "code": "P.111",
+      "name": "Kota Raja",
+      "state": "Selangor",
+      "electorate": 244712,
+      "validVotes": 197740,
+      "ballotsIssued": 199878,
+      "turnoutPercent": 81.68,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 22225,
+        "ph": 123306,
+        "pn": 49308,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2901
+      }
+    },
+    {
+      "code": "P.112",
+      "name": "Kuala Langat",
+      "state": "Selangor",
+      "electorate": 148637,
+      "validVotes": 123860,
+      "ballotsIssued": 125449,
+      "turnoutPercent": 84.4,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 18685,
+        "ph": 51034,
+        "pn": 52867,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1274
+      }
+    },
+    {
+      "code": "P.113",
+      "name": "Sepang",
+      "state": "Selangor",
+      "electorate": 168039,
+      "validVotes": 137955,
+      "ballotsIssued": 139667,
+      "turnoutPercent": 83.12,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 31097,
+        "ph": 56264,
+        "pn": 47315,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3279
+      }
+    },
+    {
+      "code": "P.114",
+      "name": "Kepong",
+      "state": "Kuala Lumpur",
+      "electorate": 94285,
+      "validVotes": 72319,
+      "ballotsIssued": 72657,
+      "turnoutPercent": 77.06,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 3227,
+        "ph": 64308,
+        "pn": 2795,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 528,
+        "other": 1461
+      }
+    },
+    {
+      "code": "P.115",
+      "name": "Batu",
+      "state": "Kuala Lumpur",
+      "electorate": 113863,
+      "validVotes": 87146,
+      "ballotsIssued": 87841,
+      "turnoutPercent": 77.15,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 10398,
+        "ph": 45716,
+        "pn": 23475,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 575,
+        "other": 6982
+      }
+    },
+    {
+      "code": "P.116",
+      "name": "Wangsa Maju",
+      "state": "Kuala Lumpur",
+      "electorate": 120323,
+      "validVotes": 92740,
+      "ballotsIssued": 93493,
+      "turnoutPercent": 77.7,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 19595,
+        "ph": 46031,
+        "pn": 25335,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 576,
+        "other": 1203
+      }
+    },
+    {
+      "code": "P.117",
+      "name": "Segambut",
+      "state": "Kuala Lumpur",
+      "electorate": 119652,
+      "validVotes": 85496,
+      "ballotsIssued": 86274,
+      "turnoutPercent": 72.1,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 8304,
+        "ph": 68438,
+        "pn": 8754,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.118",
+      "name": "Setiawangsa",
+      "state": "Kuala Lumpur",
+      "electorate": 95753,
+      "validVotes": 74764,
+      "ballotsIssued": 75725,
+      "turnoutPercent": 79.08,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 16333,
+        "ph": 34434,
+        "pn": 22270,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1727
+      }
+    },
+    {
+      "code": "P.119",
+      "name": "Titiwangsa",
+      "state": "Kuala Lumpur",
+      "electorate": 80747,
+      "validVotes": 60858,
+      "ballotsIssued": 61450,
+      "turnoutPercent": 76.1,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 25042,
+        "ph": 20410,
+        "pn": 14518,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 888
+      }
+    },
+    {
+      "code": "P.120",
+      "name": "Bukit Bintang",
+      "state": "Kuala Lumpur",
+      "electorate": 79782,
+      "validVotes": 52936,
+      "ballotsIssued": 53247,
+      "turnoutPercent": 66.74,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 4850,
+        "ph": 43827,
+        "pn": 4259,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.121",
+      "name": "Lembah Pantai",
+      "state": "Kuala Lumpur",
+      "electorate": 101828,
+      "validVotes": 76714,
+      "ballotsIssued": 77469,
+      "turnoutPercent": 76.08,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 21447,
+        "ph": 35359,
+        "pn": 19098,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 810
+      }
+    },
+    {
+      "code": "P.122",
+      "name": "Seputeh",
+      "state": "Kuala Lumpur",
+      "electorate": 124805,
+      "validVotes": 87454,
+      "ballotsIssued": 88107,
+      "turnoutPercent": 70.6,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 6032,
+        "ph": 73234,
+        "pn": 6047,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2141
+      }
+    },
+    {
+      "code": "P.123",
+      "name": "Cheras",
+      "state": "Kuala Lumpur",
+      "electorate": 101184,
+      "validVotes": 71746,
+      "ballotsIssued": 72207,
+      "turnoutPercent": 71.36,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 5606,
+        "ph": 60294,
+        "pn": 5846,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.124",
+      "name": "Bandar Tun Razak",
+      "state": "Kuala Lumpur",
+      "electorate": 119185,
+      "validVotes": 93021,
+      "ballotsIssued": 93845,
+      "turnoutPercent": 78.74,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 15886,
+        "ph": 43476,
+        "pn": 33659,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.125",
+      "name": "Putrajaya",
+      "state": "Putrajaya",
+      "electorate": 42881,
+      "validVotes": 36643,
+      "ballotsIssued": 36969,
+      "turnoutPercent": 86.21,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 13692,
+        "ph": 5988,
+        "pn": 16002,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 961
+      }
+    },
+    {
+      "code": "P.126",
+      "name": "Jelebu",
+      "state": "Negeri Sembilan",
+      "electorate": 59561,
+      "validVotes": 45334,
+      "ballotsIssued": 46008,
+      "turnoutPercent": 77.25,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 21805,
+        "ph": 13680,
+        "pn": 9596,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 253
+      }
+    },
+    {
+      "code": "P.127",
+      "name": "Jempol",
+      "state": "Negeri Sembilan",
+      "electorate": 95813,
+      "validVotes": 71795,
+      "ballotsIssued": 72808,
+      "turnoutPercent": 75.99,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 30138,
+        "ph": 24281,
+        "pn": 16722,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 654
+      }
+    },
+    {
+      "code": "P.128",
+      "name": "Seremban",
+      "state": "Negeri Sembilan",
+      "electorate": 157244,
+      "validVotes": 123289,
+      "ballotsIssued": 124729,
+      "turnoutPercent": 79.32,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 24584,
+        "ph": 63920,
+        "pn": 33076,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1709
+      }
+    },
+    {
+      "code": "P.129",
+      "name": "Kuala Pilah",
+      "state": "Negeri Sembilan",
+      "electorate": 63247,
+      "validVotes": 48662,
+      "ballotsIssued": 49280,
+      "turnoutPercent": 77.92,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 21423,
+        "ph": 14940,
+        "pn": 11560,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 333,
+        "other": 406
+      }
+    },
+    {
+      "code": "P.130",
+      "name": "Rasah",
+      "state": "Negeri Sembilan",
+      "electorate": 155896,
+      "validVotes": 119691,
+      "ballotsIssued": 120928,
+      "turnoutPercent": 77.57,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 19447,
+        "ph": 81434,
+        "pn": 18810,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.131",
+      "name": "Rembau",
+      "state": "Negeri Sembilan",
+      "electorate": 133555,
+      "validVotes": 109436,
+      "ballotsIssued": 110586,
+      "turnoutPercent": 82.8,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 53075,
+        "ph": 33178,
+        "pn": 21875,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1308
+      }
+    },
+    {
+      "code": "P.132",
+      "name": "Port Dickson",
+      "state": "Negeri Sembilan",
+      "electorate": 104450,
+      "validVotes": 80185,
+      "ballotsIssued": 81436,
+      "turnoutPercent": 77.97,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 18412,
+        "ph": 42349,
+        "pn": 18235,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1189
+      }
+    },
+    {
+      "code": "P.133",
+      "name": "Tampin",
+      "state": "Negeri Sembilan",
+      "electorate": 81099,
+      "validVotes": 61033,
+      "ballotsIssued": 61960,
+      "turnoutPercent": 76.4,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 23283,
+        "ph": 22007,
+        "pn": 14962,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 781
+      }
+    },
+    {
+      "code": "P.134",
+      "name": "Masjid Tanah",
+      "state": "Melaka",
+      "electorate": 69174,
+      "validVotes": 54749,
+      "ballotsIssued": 55270,
+      "turnoutPercent": 79.9,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 21193,
+        "ph": 7445,
+        "pn": 25604,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 507
+      }
+    },
+    {
+      "code": "P.135",
+      "name": "Alor Gajah",
+      "state": "Melaka",
+      "electorate": 93311,
+      "validVotes": 73000,
+      "ballotsIssued": 73900,
+      "turnoutPercent": 79.2,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 27288,
+        "ph": 28178,
+        "pn": 17211,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 323
+      }
+    },
+    {
+      "code": "P.136",
+      "name": "Tangga Batu",
+      "state": "Melaka",
+      "electorate": 115998,
+      "validVotes": 92027,
+      "ballotsIssued": 93016,
+      "turnoutPercent": 80.19,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 25095,
+        "ph": 28557,
+        "pn": 37406,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 969
+      }
+    },
+    {
+      "code": "P.137",
+      "name": "Hang Tuah Jaya",
+      "state": "Melaka",
+      "electorate": 118493,
+      "validVotes": 94486,
+      "ballotsIssued": 95592,
+      "turnoutPercent": 80.67,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 30780,
+        "ph": 39418,
+        "pn": 23549,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 739
+      }
+    },
+    {
+      "code": "P.138",
+      "name": "Kota Melaka",
+      "state": "Melaka",
+      "electorate": 164140,
+      "validVotes": 123181,
+      "ballotsIssued": 124816,
+      "turnoutPercent": 76.04,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 20686,
+        "ph": 73995,
+        "pn": 27575,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 925
+      }
+    },
+    {
+      "code": "P.139",
+      "name": "Jasin",
+      "state": "Melaka",
+      "electorate": 96208,
+      "validVotes": 77598,
+      "ballotsIssued": 78329,
+      "turnoutPercent": 81.42,
+      "winningParty": "PN - PAS",
+      "votes": {
+        "bn": 27571,
+        "ph": 21674,
+        "pn": 27893,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 460
+      }
+    },
+    {
+      "code": "P.140",
+      "name": "Segamat",
+      "state": "Johor",
+      "electorate": 69360,
+      "validVotes": 50652,
+      "ballotsIssued": 51395,
+      "turnoutPercent": 74.1,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 17768,
+        "ph": 23437,
+        "pn": 8385,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1062
+      }
+    },
+    {
+      "code": "P.141",
+      "name": "Sekijang",
+      "state": "Johor",
+      "electorate": 63981,
+      "validVotes": 48237,
+      "ballotsIssued": 48854,
+      "turnoutPercent": 76.36,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 17207,
+        "ph": 18941,
+        "pn": 11612,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 339,
+        "other": 138
+      }
+    },
+    {
+      "code": "P.142",
+      "name": "Labis",
+      "state": "Johor",
+      "electorate": 49846,
+      "validVotes": 34745,
+      "ballotsIssued": 35271,
+      "turnoutPercent": 70.76,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 13300,
+        "ph": 16133,
+        "pn": 5312,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.143",
+      "name": "Pagoh",
+      "state": "Johor",
+      "electorate": 69939,
+      "validVotes": 54391,
+      "ballotsIssued": 54933,
+      "turnoutPercent": 78.54,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 14426,
+        "ph": 14979,
+        "pn": 24986,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.144",
+      "name": "Ledang",
+      "state": "Johor",
+      "electorate": 104577,
+      "validVotes": 80307,
+      "ballotsIssued": 81326,
+      "turnoutPercent": 77.77,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 23881,
+        "ph": 33650,
+        "pn": 22292,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 484
+      }
+    },
+    {
+      "code": "P.145",
+      "name": "Bakri",
+      "state": "Johor",
+      "electorate": 97335,
+      "validVotes": 73140,
+      "ballotsIssued": 74121,
+      "turnoutPercent": 76.15,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 17382,
+        "ph": 36636,
+        "pn": 17222,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1900
+      }
+    },
+    {
+      "code": "P.146",
+      "name": "Muar",
+      "state": "Johor",
+      "electorate": 68925,
+      "validVotes": 53158,
+      "ballotsIssued": 53695,
+      "turnoutPercent": 77.9,
+      "winningParty": "MUDA",
+      "votes": {
+        "bn": 14581,
+        "ph": 19961,
+        "pn": 18616,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.147",
+      "name": "Parit Sulong",
+      "state": "Johor",
+      "electorate": 79484,
+      "validVotes": 62954,
+      "ballotsIssued": 63697,
+      "turnoutPercent": 80.14,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 25740,
+        "ph": 13495,
+        "pn": 23719,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.148",
+      "name": "Ayer Hitam",
+      "state": "Johor",
+      "electorate": 61041,
+      "validVotes": 46692,
+      "ballotsIssued": 47172,
+      "turnoutPercent": 77.28,
+      "winningParty": "BN - MCA",
+      "votes": {
+        "bn": 18911,
+        "ph": 15948,
+        "pn": 11833,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.149",
+      "name": "Sri Gading",
+      "state": "Johor",
+      "electorate": 78602,
+      "validVotes": 61264,
+      "ballotsIssued": 62098,
+      "turnoutPercent": 79.0,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 19242,
+        "ph": 23242,
+        "pn": 18475,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 305
+      }
+    },
+    {
+      "code": "P.150",
+      "name": "Batu Pahat",
+      "state": "Johor",
+      "electorate": 133910,
+      "validVotes": 99494,
+      "ballotsIssued": 100679,
+      "turnoutPercent": 75.18,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 24309,
+        "ph": 45242,
+        "pn": 29270,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 673
+      }
+    },
+    {
+      "code": "P.151",
+      "name": "Simpang Renggam",
+      "state": "Johor",
+      "electorate": 59033,
+      "validVotes": 44131,
+      "ballotsIssued": 44801,
+      "turnoutPercent": 75.89,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 18312,
+        "ph": 16491,
+        "pn": 9077,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 251
+      }
+    },
+    {
+      "code": "P.152",
+      "name": "Kluang",
+      "state": "Johor",
+      "electorate": 132342,
+      "validVotes": 95621,
+      "ballotsIssued": 97162,
+      "turnoutPercent": 73.42,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 23395,
+        "ph": 49801,
+        "pn": 22021,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 404
+      }
+    },
+    {
+      "code": "P.153",
+      "name": "Sembrong",
+      "state": "Johor",
+      "electorate": 54982,
+      "validVotes": 40930,
+      "ballotsIssued": 41449,
+      "turnoutPercent": 75.39,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 22572,
+        "ph": 11692,
+        "pn": 6666,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.154",
+      "name": "Mersing",
+      "state": "Johor",
+      "electorate": 66275,
+      "validVotes": 46906,
+      "ballotsIssued": 47469,
+      "turnoutPercent": 71.62,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 18729,
+        "ph": 6813,
+        "pn": 21066,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 298
+      }
+    },
+    {
+      "code": "P.155",
+      "name": "Tenggara",
+      "state": "Johor",
+      "electorate": 67294,
+      "validVotes": 51350,
+      "ballotsIssued": 51997,
+      "turnoutPercent": 77.27,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 21185,
+        "ph": 11618,
+        "pn": 18194,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 353
+      }
+    },
+    {
+      "code": "P.156",
+      "name": "Kota Tinggi",
+      "state": "Johor",
+      "electorate": 61291,
+      "validVotes": 47333,
+      "ballotsIssued": 47753,
+      "turnoutPercent": 77.91,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 25410,
+        "ph": 4903,
+        "pn": 17020,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.157",
+      "name": "Pengerang",
+      "state": "Johor",
+      "electorate": 55316,
+      "validVotes": 41840,
+      "ballotsIssued": 42288,
+      "turnoutPercent": 76.45,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 21738,
+        "ph": 3374,
+        "pn": 16728,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.158",
+      "name": "Tebrau",
+      "state": "Johor",
+      "electorate": 223301,
+      "validVotes": 167965,
+      "ballotsIssued": 169414,
+      "turnoutPercent": 75.87,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 30767,
+        "ph": 83959,
+        "pn": 53239,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.159",
+      "name": "Pasir Gudang",
+      "state": "Johor",
+      "electorate": 198485,
+      "validVotes": 149280,
+      "ballotsIssued": 150876,
+      "turnoutPercent": 76.01,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 37369,
+        "ph": 71233,
+        "pn": 39675,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1003
+      }
+    },
+    {
+      "code": "P.160",
+      "name": "Johor Bahru",
+      "state": "Johor",
+      "electorate": 136368,
+      "validVotes": 94393,
+      "ballotsIssued": 95521,
+      "turnoutPercent": 70.05,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 27211,
+        "ph": 43252,
+        "pn": 22075,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1855
+      }
+    },
+    {
+      "code": "P.161",
+      "name": "Pulai",
+      "state": "Johor",
+      "electorate": 165313,
+      "validVotes": 117303,
+      "ballotsIssued": 118414,
+      "turnoutPercent": 71.63,
+      "winningParty": "PH - AMANAH",
+      "votes": {
+        "bn": 31726,
+        "ph": 64900,
+        "pn": 20677,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.162",
+      "name": "Iskandar Puteri",
+      "state": "Johor",
+      "electorate": 222437,
+      "validVotes": 163680,
+      "ballotsIssued": 165527,
+      "turnoutPercent": 74.42,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 36783,
+        "ph": 96819,
+        "pn": 30078,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.163",
+      "name": "Kulai",
+      "state": "Johor",
+      "electorate": 151247,
+      "validVotes": 115253,
+      "ballotsIssued": 116339,
+      "turnoutPercent": 76.92,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 29506,
+        "ph": 65529,
+        "pn": 20218,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.164",
+      "name": "Pontian",
+      "state": "Johor",
+      "electorate": 75212,
+      "validVotes": 56851,
+      "ballotsIssued": 57647,
+      "turnoutPercent": 76.65,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 23201,
+        "ph": 15901,
+        "pn": 17443,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 306
+      }
+    },
+    {
+      "code": "P.165",
+      "name": "Tanjung Piai",
+      "state": "Johor",
+      "electorate": 70679,
+      "validVotes": 54588,
+      "ballotsIssued": 55106,
+      "turnoutPercent": 77.97,
+      "winningParty": "BN - MCA",
+      "votes": {
+        "bn": 23593,
+        "ph": 17233,
+        "pn": 13762,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.166",
+      "name": "Labuan",
+      "state": "Labuan",
+      "electorate": 44484,
+      "validVotes": 28449,
+      "ballotsIssued": 28762,
+      "turnoutPercent": 64.66,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 7416,
+        "ph": 5307,
+        "pn": 8124,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 7310,
+        "other": 292
+      }
+    },
+    {
+      "code": "P.167",
+      "name": "Kudat",
+      "state": "Sabah",
+      "electorate": 75724,
+      "validVotes": 45108,
+      "ballotsIssued": 46056,
+      "turnoutPercent": 60.82,
+      "winningParty": "INDEPENDENT",
+      "votes": {
+        "bn": 0,
+        "ph": 4726,
+        "pn": 0,
+        "gps": 0,
+        "grs": 14356,
+        "warisan": 9421,
+        "other": 16605
+      }
+    },
+    {
+      "code": "P.168",
+      "name": "Kota Marudu",
+      "state": "Sabah",
+      "electorate": 80735,
+      "validVotes": 49946,
+      "ballotsIssued": 50828,
+      "turnoutPercent": 62.96,
+      "winningParty": "KDM",
+      "votes": {
+        "bn": 0,
+        "ph": 3225,
+        "pn": 0,
+        "gps": 0,
+        "grs": 16144,
+        "warisan": 5320,
+        "other": 25257
+      }
+    },
+    {
+      "code": "P.169",
+      "name": "Kota Belud",
+      "state": "Sabah",
+      "electorate": 79885,
+      "validVotes": 54037,
+      "ballotsIssued": 55272,
+      "turnoutPercent": 69.19,
+      "winningParty": "WARISAN",
+      "votes": {
+        "bn": 20566,
+        "ph": 8323,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 25148,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.170",
+      "name": "Tuaran",
+      "state": "Sabah",
+      "electorate": 83419,
+      "validVotes": 58227,
+      "ballotsIssued": 59122,
+      "turnoutPercent": 70.87,
+      "winningParty": "PH - UPKO",
+      "votes": {
+        "bn": 0,
+        "ph": 24943,
+        "pn": 0,
+        "gps": 0,
+        "grs": 24710,
+        "warisan": 5728,
+        "other": 2846
+      }
+    },
+    {
+      "code": "P.171",
+      "name": "Sepanggar",
+      "state": "Sabah",
+      "electorate": 108370,
+      "validVotes": 70304,
+      "ballotsIssued": 71663,
+      "turnoutPercent": 66.13,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 19980,
+        "ph": 27022,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 18594,
+        "other": 4708
+      }
+    },
+    {
+      "code": "P.172",
+      "name": "Kota Kinabalu",
+      "state": "Sabah",
+      "electorate": 74059,
+      "validVotes": 44120,
+      "ballotsIssued": 44663,
+      "turnoutPercent": 60.31,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 31359,
+        "pn": 0,
+        "gps": 0,
+        "grs": 4592,
+        "warisan": 7576,
+        "other": 593
+      }
+    },
+    {
+      "code": "P.173",
+      "name": "Putatan",
+      "state": "Sabah",
+      "electorate": 63173,
+      "validVotes": 41249,
+      "ballotsIssued": 42221,
+      "turnoutPercent": 66.83,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 16234,
+        "ph": 16110,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 8511,
+        "other": 394
+      }
+    },
+    {
+      "code": "P.174",
+      "name": "Penampang",
+      "state": "Sabah",
+      "electorate": 77214,
+      "validVotes": 50730,
+      "ballotsIssued": 51301,
+      "turnoutPercent": 66.44,
+      "winningParty": "PH - UPKO",
+      "votes": {
+        "bn": 0,
+        "ph": 29066,
+        "pn": 0,
+        "gps": 0,
+        "grs": 6719,
+        "warisan": 14656,
+        "other": 289
+      }
+    },
+    {
+      "code": "P.175",
+      "name": "Papar",
+      "state": "Sabah",
+      "electorate": 59942,
+      "validVotes": 43509,
+      "ballotsIssued": 44295,
+      "turnoutPercent": 73.9,
+      "winningParty": "GRS - PPBM",
+      "votes": {
+        "bn": 0,
+        "ph": 9144,
+        "pn": 0,
+        "gps": 0,
+        "grs": 22948,
+        "warisan": 10126,
+        "other": 1291
+      }
+    },
+    {
+      "code": "P.176",
+      "name": "Kimanis",
+      "state": "Sabah",
+      "electorate": 40763,
+      "validVotes": 31068,
+      "ballotsIssued": 31491,
+      "turnoutPercent": 77.25,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 13004,
+        "ph": 3931,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 9967,
+        "other": 4166
+      }
+    },
+    {
+      "code": "P.177",
+      "name": "Beaufort",
+      "state": "Sabah",
+      "electorate": 43248,
+      "validVotes": 29298,
+      "ballotsIssued": 29924,
+      "turnoutPercent": 69.19,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 10570,
+        "ph": 7835,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 2152,
+        "other": 8741
+      }
+    },
+    {
+      "code": "P.178",
+      "name": "Sipitang",
+      "state": "Sabah",
+      "electorate": 45871,
+      "validVotes": 29061,
+      "ballotsIssued": 29816,
+      "turnoutPercent": 65.0,
+      "winningParty": "GRS - PPBM",
+      "votes": {
+        "bn": 0,
+        "ph": 4834,
+        "pn": 0,
+        "gps": 0,
+        "grs": 14459,
+        "warisan": 9768,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.179",
+      "name": "Ranau",
+      "state": "Sabah",
+      "electorate": 66517,
+      "validVotes": 42298,
+      "ballotsIssued": 42811,
+      "turnoutPercent": 64.36,
+      "winningParty": "GRS - PPBM",
+      "votes": {
+        "bn": 4254,
+        "ph": 11514,
+        "pn": 0,
+        "gps": 0,
+        "grs": 22606,
+        "warisan": 2657,
+        "other": 1267
+      }
+    },
+    {
+      "code": "P.180",
+      "name": "Keningau",
+      "state": "Sabah",
+      "electorate": 87588,
+      "validVotes": 54872,
+      "ballotsIssued": 55542,
+      "turnoutPercent": 63.41,
+      "winningParty": "GRS - STAR",
+      "votes": {
+        "bn": 0,
+        "ph": 15099,
+        "pn": 0,
+        "gps": 0,
+        "grs": 23155,
+        "warisan": 7020,
+        "other": 9598
+      }
+    },
+    {
+      "code": "P.181",
+      "name": "Tenom",
+      "state": "Sabah",
+      "electorate": 42045,
+      "validVotes": 28649,
+      "ballotsIssued": 29078,
+      "turnoutPercent": 69.16,
+      "winningParty": "INDEPENDENT",
+      "votes": {
+        "bn": 8625,
+        "ph": 8919,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 992,
+        "other": 10113
+      }
+    },
+    {
+      "code": "P.182",
+      "name": "Pensiangan",
+      "state": "Sabah",
+      "electorate": 55672,
+      "validVotes": 37110,
+      "ballotsIssued": 37584,
+      "turnoutPercent": 67.51,
+      "winningParty": "BN - PBRS",
+      "votes": {
+        "bn": 19623,
+        "ph": 14211,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 1512,
+        "other": 1764
+      }
+    },
+    {
+      "code": "P.183",
+      "name": "Beluran",
+      "state": "Sabah",
+      "electorate": 44727,
+      "validVotes": 29334,
+      "ballotsIssued": 29951,
+      "turnoutPercent": 66.96,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 9709,
+        "ph": 4460,
+        "pn": 11303,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 3707,
+        "other": 155
+      }
+    },
+    {
+      "code": "P.184",
+      "name": "Libaran",
+      "state": "Sabah",
+      "electorate": 72332,
+      "validVotes": 44531,
+      "ballotsIssued": 45632,
+      "turnoutPercent": 63.09,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 22969,
+        "ph": 10351,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 9185,
+        "other": 2026
+      }
+    },
+    {
+      "code": "P.185",
+      "name": "Batu Sapi",
+      "state": "Sabah",
+      "electorate": 43916,
+      "validVotes": 27037,
+      "ballotsIssued": 27608,
+      "turnoutPercent": 62.87,
+      "winningParty": "GRS - PPBM",
+      "votes": {
+        "bn": 0,
+        "ph": 7331,
+        "pn": 0,
+        "gps": 0,
+        "grs": 12152,
+        "warisan": 7218,
+        "other": 336
+      }
+    },
+    {
+      "code": "P.186",
+      "name": "Sandakan",
+      "state": "Sabah",
+      "electorate": 55542,
+      "validVotes": 30919,
+      "ballotsIssued": 31533,
+      "turnoutPercent": 56.77,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 16673,
+        "pn": 0,
+        "gps": 0,
+        "grs": 5054,
+        "warisan": 5642,
+        "other": 3550
+      }
+    },
+    {
+      "code": "P.187",
+      "name": "Kinabatangan",
+      "state": "Sabah",
+      "electorate": 44773,
+      "validVotes": 29354,
+      "ballotsIssued": 29882,
+      "turnoutPercent": 66.74,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 16842,
+        "ph": 0,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 12512,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.188",
+      "name": "Lahad Datu",
+      "state": "Sabah",
+      "electorate": 100256,
+      "validVotes": 58145,
+      "ballotsIssued": 59167,
+      "turnoutPercent": 59.02,
+      "winningParty": "WARISAN",
+      "votes": {
+        "bn": 22740,
+        "ph": 8289,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 27116,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.189",
+      "name": "Semporna",
+      "state": "Sabah",
+      "electorate": 72169,
+      "validVotes": 38909,
+      "ballotsIssued": 39978,
+      "turnoutPercent": 55.39,
+      "winningParty": "WARISAN",
+      "votes": {
+        "bn": 0,
+        "ph": 1848,
+        "pn": 0,
+        "gps": 0,
+        "grs": 7892,
+        "warisan": 28702,
+        "other": 467
+      }
+    },
+    {
+      "code": "P.190",
+      "name": "Tawau",
+      "state": "Sabah",
+      "electorate": 87477,
+      "validVotes": 50687,
+      "ballotsIssued": 51616,
+      "turnoutPercent": 59.01,
+      "winningParty": "GRS - PBS",
+      "votes": {
+        "bn": 0,
+        "ph": 16065,
+        "pn": 0,
+        "gps": 0,
+        "grs": 19865,
+        "warisan": 11263,
+        "other": 3494
+      }
+    },
+    {
+      "code": "P.191",
+      "name": "Kalabakan",
+      "state": "Sabah",
+      "electorate": 83970,
+      "validVotes": 50030,
+      "ballotsIssued": 50791,
+      "turnoutPercent": 60.49,
+      "winningParty": "BN - UMNO",
+      "votes": {
+        "bn": 23855,
+        "ph": 9398,
+        "pn": 0,
+        "gps": 0,
+        "grs": 0,
+        "warisan": 14755,
+        "other": 2022
+      }
+    },
+    {
+      "code": "P.192",
+      "name": "Mas Gading",
+      "state": "Sarawak",
+      "electorate": 47171,
+      "validVotes": 31379,
+      "ballotsIssued": 31892,
+      "turnoutPercent": 67.61,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 17274,
+        "pn": 0,
+        "gps": 11794,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2311
+      }
+    },
+    {
+      "code": "P.193",
+      "name": "Santubong",
+      "state": "Sarawak",
+      "electorate": 79540,
+      "validVotes": 51809,
+      "ballotsIssued": 52713,
+      "turnoutPercent": 66.27,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 5058,
+        "pn": 0,
+        "gps": 43739,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3012
+      }
+    },
+    {
+      "code": "P.194",
+      "name": "Petra Jaya",
+      "state": "Sarawak",
+      "electorate": 109809,
+      "validVotes": 69163,
+      "ballotsIssued": 70074,
+      "turnoutPercent": 63.81,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 13382,
+        "pn": 0,
+        "gps": 54745,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1036
+      }
+    },
+    {
+      "code": "P.195",
+      "name": "Bandar Kuching",
+      "state": "Sarawak",
+      "electorate": 109710,
+      "validVotes": 63575,
+      "ballotsIssued": 64068,
+      "turnoutPercent": 58.4,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 45353,
+        "pn": 0,
+        "gps": 16462,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1760
+      }
+    },
+    {
+      "code": "P.196",
+      "name": "Stampin",
+      "state": "Sarawak",
+      "electorate": 121009,
+      "validVotes": 73753,
+      "ballotsIssued": 74547,
+      "turnoutPercent": 61.6,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 39310,
+        "pn": 0,
+        "gps": 32152,
+        "grs": 0,
+        "warisan": 0,
+        "other": 2291
+      }
+    },
+    {
+      "code": "P.197",
+      "name": "Kota Samarahan",
+      "state": "Sarawak",
+      "electorate": 82229,
+      "validVotes": 55111,
+      "ballotsIssued": 56238,
+      "turnoutPercent": 68.39,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 12833,
+        "pn": 0,
+        "gps": 42278,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.198",
+      "name": "Puncak Borneo",
+      "state": "Sarawak",
+      "electorate": 79969,
+      "validVotes": 51154,
+      "ballotsIssued": 52049,
+      "turnoutPercent": 65.09,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 16119,
+        "pn": 0,
+        "gps": 29457,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5578
+      }
+    },
+    {
+      "code": "P.199",
+      "name": "Serian",
+      "state": "Sarawak",
+      "electorate": 65273,
+      "validVotes": 39974,
+      "ballotsIssued": 40620,
+      "turnoutPercent": 62.23,
+      "winningParty": "GPS - SUPP",
+      "votes": {
+        "bn": 0,
+        "ph": 5289,
+        "pn": 0,
+        "gps": 22876,
+        "grs": 0,
+        "warisan": 0,
+        "other": 11809
+      }
+    },
+    {
+      "code": "P.200",
+      "name": "Batang Sadong",
+      "state": "Sarawak",
+      "electorate": 32640,
+      "validVotes": 22443,
+      "ballotsIssued": 22924,
+      "turnoutPercent": 70.23,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 3775,
+        "pn": 0,
+        "gps": 18668,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.201",
+      "name": "Batang Lupar",
+      "state": "Sarawak",
+      "electorate": 43072,
+      "validVotes": 27559,
+      "ballotsIssued": 28118,
+      "turnoutPercent": 65.28,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 2768,
+        "pn": 5164,
+        "gps": 19627,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.202",
+      "name": "Sri Aman",
+      "state": "Sarawak",
+      "electorate": 50164,
+      "validVotes": 31917,
+      "ballotsIssued": 32449,
+      "turnoutPercent": 64.69,
+      "winningParty": "GPS - PRS",
+      "votes": {
+        "bn": 0,
+        "ph": 2021,
+        "pn": 0,
+        "gps": 14131,
+        "grs": 0,
+        "warisan": 0,
+        "other": 15765
+      }
+    },
+    {
+      "code": "P.203",
+      "name": "Lubok Antu",
+      "state": "Sarawak",
+      "electorate": 28995,
+      "validVotes": 19294,
+      "ballotsIssued": 19537,
+      "turnoutPercent": 67.38,
+      "winningParty": "GPS - PRS",
+      "votes": {
+        "bn": 0,
+        "ph": 746,
+        "pn": 5360,
+        "gps": 6644,
+        "grs": 0,
+        "warisan": 0,
+        "other": 6544
+      }
+    },
+    {
+      "code": "P.204",
+      "name": "Betong",
+      "state": "Sarawak",
+      "electorate": 41743,
+      "validVotes": 26713,
+      "ballotsIssued": 27239,
+      "turnoutPercent": 65.25,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 5177,
+        "pn": 0,
+        "gps": 16479,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5057
+      }
+    },
+    {
+      "code": "P.205",
+      "name": "Saratok",
+      "state": "Sarawak",
+      "electorate": 44531,
+      "validVotes": 30841,
+      "ballotsIssued": 31293,
+      "turnoutPercent": 70.27,
+      "winningParty": "PN - PPBM",
+      "votes": {
+        "bn": 0,
+        "ph": 1221,
+        "pn": 19223,
+        "gps": 10397,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.206",
+      "name": "Tanjong Manis",
+      "state": "Sarawak",
+      "electorate": 32948,
+      "validVotes": 19040,
+      "ballotsIssued": 19395,
+      "turnoutPercent": 58.87,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 2566,
+        "pn": 0,
+        "gps": 16474,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.207",
+      "name": "Igan",
+      "state": "Sarawak",
+      "electorate": 28290,
+      "validVotes": 16986,
+      "ballotsIssued": 17286,
+      "turnoutPercent": 61.1,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 1162,
+        "pn": 0,
+        "gps": 15824,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.208",
+      "name": "Sarikei",
+      "state": "Sarawak",
+      "electorate": 55018,
+      "validVotes": 36463,
+      "ballotsIssued": 37025,
+      "turnoutPercent": 67.3,
+      "winningParty": "GPS - SUPP",
+      "votes": {
+        "bn": 0,
+        "ph": 16383,
+        "pn": 0,
+        "gps": 20080,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.209",
+      "name": "Julau",
+      "state": "Sarawak",
+      "electorate": 34850,
+      "validVotes": 22537,
+      "ballotsIssued": 22927,
+      "turnoutPercent": 65.79,
+      "winningParty": "PBM",
+      "votes": {
+        "bn": 0,
+        "ph": 0,
+        "pn": 0,
+        "gps": 7819,
+        "grs": 0,
+        "warisan": 0,
+        "other": 14718
+      }
+    },
+    {
+      "code": "P.210",
+      "name": "Kanowit",
+      "state": "Sarawak",
+      "electorate": 30988,
+      "validVotes": 18043,
+      "ballotsIssued": 18410,
+      "turnoutPercent": 59.41,
+      "winningParty": "GPS - PRS",
+      "votes": {
+        "bn": 0,
+        "ph": 7175,
+        "pn": 0,
+        "gps": 7411,
+        "grs": 0,
+        "warisan": 0,
+        "other": 3457
+      }
+    },
+    {
+      "code": "P.211",
+      "name": "Lanang",
+      "state": "Sarawak",
+      "electorate": 87356,
+      "validVotes": 52946,
+      "ballotsIssued": 53972,
+      "turnoutPercent": 61.78,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 30120,
+        "pn": 0,
+        "gps": 18576,
+        "grs": 0,
+        "warisan": 0,
+        "other": 4250
+      }
+    },
+    {
+      "code": "P.212",
+      "name": "Sibu",
+      "state": "Sarawak",
+      "electorate": 105875,
+      "validVotes": 65942,
+      "ballotsIssued": 67409,
+      "turnoutPercent": 63.67,
+      "winningParty": "PH - DAP",
+      "votes": {
+        "bn": 0,
+        "ph": 31287,
+        "pn": 0,
+        "gps": 23527,
+        "grs": 0,
+        "warisan": 0,
+        "other": 11128
+      }
+    },
+    {
+      "code": "P.213",
+      "name": "Mukah",
+      "state": "Sarawak",
+      "electorate": 46964,
+      "validVotes": 27780,
+      "ballotsIssued": 28167,
+      "turnoutPercent": 59.98,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 6047,
+        "pn": 0,
+        "gps": 21733,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.214",
+      "name": "Selangau",
+      "state": "Sarawak",
+      "electorate": 45743,
+      "validVotes": 28796,
+      "ballotsIssued": 29280,
+      "turnoutPercent": 64.01,
+      "winningParty": "GPS - PRS",
+      "votes": {
+        "bn": 0,
+        "ph": 11092,
+        "pn": 0,
+        "gps": 16078,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1626
+      }
+    },
+    {
+      "code": "P.215",
+      "name": "Kapit",
+      "state": "Sarawak",
+      "electorate": 45210,
+      "validVotes": 21999,
+      "ballotsIssued": 22545,
+      "turnoutPercent": 49.87,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 4120,
+        "pn": 0,
+        "gps": 16522,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1357
+      }
+    },
+    {
+      "code": "P.216",
+      "name": "Hulu Rajang",
+      "state": "Sarawak",
+      "electorate": 43438,
+      "validVotes": 23407,
+      "ballotsIssued": 23807,
+      "turnoutPercent": 54.81,
+      "winningParty": "GPS - PRS",
+      "votes": {
+        "bn": 0,
+        "ph": 7951,
+        "pn": 0,
+        "gps": 15456,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.217",
+      "name": "Bintulu",
+      "state": "Sarawak",
+      "electorate": 113599,
+      "validVotes": 70392,
+      "ballotsIssued": 71256,
+      "turnoutPercent": 62.73,
+      "winningParty": "GPS - PDP",
+      "votes": {
+        "bn": 0,
+        "ph": 21287,
+        "pn": 5650,
+        "gps": 43455,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.218",
+      "name": "Sibuti",
+      "state": "Sarawak",
+      "electorate": 58522,
+      "validVotes": 33916,
+      "ballotsIssued": 34371,
+      "turnoutPercent": 58.73,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 10405,
+        "pn": 0,
+        "gps": 22150,
+        "grs": 0,
+        "warisan": 0,
+        "other": 1361
+      }
+    },
+    {
+      "code": "P.219",
+      "name": "Miri",
+      "state": "Sarawak",
+      "electorate": 143229,
+      "validVotes": 78148,
+      "ballotsIssued": 78996,
+      "turnoutPercent": 55.15,
+      "winningParty": "PH - PKR",
+      "votes": {
+        "bn": 0,
+        "ph": 39549,
+        "pn": 0,
+        "gps": 33390,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5209
+      }
+    },
+    {
+      "code": "P.220",
+      "name": "Baram",
+      "state": "Sarawak",
+      "electorate": 59535,
+      "validVotes": 29783,
+      "ballotsIssued": 30218,
+      "turnoutPercent": 50.76,
+      "winningParty": "GPS - PDP",
+      "votes": {
+        "bn": 0,
+        "ph": 11060,
+        "pn": 0,
+        "gps": 18399,
+        "grs": 0,
+        "warisan": 0,
+        "other": 324
+      }
+    },
+    {
+      "code": "P.221",
+      "name": "Limbang",
+      "state": "Sarawak",
+      "electorate": 41999,
+      "validVotes": 19796,
+      "ballotsIssued": 20130,
+      "turnoutPercent": 47.93,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 4899,
+        "pn": 0,
+        "gps": 14897,
+        "grs": 0,
+        "warisan": 0,
+        "other": 0
+      }
+    },
+    {
+      "code": "P.222",
+      "name": "Lawas",
+      "state": "Sarawak",
+      "electorate": 33655,
+      "validVotes": 18208,
+      "ballotsIssued": 18495,
+      "turnoutPercent": 54.95,
+      "winningParty": "GPS - PBB",
+      "votes": {
+        "bn": 0,
+        "ph": 1163,
+        "pn": 0,
+        "gps": 11361,
+        "grs": 0,
+        "warisan": 0,
+        "other": 5684
+      }
     }
   ]
 }
