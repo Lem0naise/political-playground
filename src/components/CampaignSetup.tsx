@@ -18,6 +18,7 @@ import type { LoadedSave } from '@/lib/saveManager';
 import { PLATFORM_PRESETS, collectSetupParties, prepareCountry, setupPartyFromCandidate, type PartyCatalog, type RosterMode, type SetupParty } from '@/lib/setupParties';
 import type { CampaignType, Country, GameState } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
+import '../app/setup.css';
 
 type Tool = 'mix' | 'editor' | 'mergers';
 type Step = 'country' | 'party';
@@ -301,7 +302,7 @@ export default function CampaignSetup() {
     if (country !== state.country && (draft.edited || editor)) {
       setConfirmation({
         title: `Change country to ${country}?`,
-        description: 'This replaces your current roster, including any parties you created, edited, removed, or merged.',
+        description: 'Your current roster, including edits and new parties, will be replaced.',
         label: 'Change country',
         onConfirm: changeCountry,
       });
@@ -333,7 +334,7 @@ export default function CampaignSetup() {
     if (draft.edited || editor) {
       setConfirmation({
         title: 'Replace the current roster?',
-        description: 'The new roster replaces any parties you created, edited, removed, or merged.',
+        description: 'Your current edits and new parties will be lost.',
         label: 'Replace roster',
         onConfirm: replace,
       });
@@ -370,8 +371,8 @@ export default function CampaignSetup() {
 
     if (editor) {
       setConfirmation({
-        title: 'Discard the unfinished party?',
-        description: 'The changes in the open party editor will be lost.',
+        title: 'Discard this party?',
+        description: 'Unsaved changes will be lost.',
         label: 'Discard changes',
         onConfirm: open,
       });
@@ -399,7 +400,7 @@ export default function CampaignSetup() {
     if (busyRef.current || draft.parties.length <= 1) return;
     setConfirmation({
       title: `Remove ${party.party}?`,
-      description: 'This party will no longer compete in the election.',
+      description: 'It will not run in this election.',
       label: 'Remove party',
       onConfirm: () => {
         applyRoster(draft.parties.filter(entry => entry.draftId !== party.draftId), draft.lists, draft.mode, true, draft.selectedId, () => {
@@ -503,13 +504,13 @@ export default function CampaignSetup() {
       />
     ) : (
       <div className="site-card-muted flex flex-wrap items-center gap-3 p-4 text-sm">
-        <p role={catalog.error ? 'alert' : 'status'}>{catalog.error ?? 'Loading party rosters…'}</p>
+        <p role={catalog.error ? 'alert' : 'status'}>{catalog.error ?? 'Loading rosters…'}</p>
         {catalog.error && <button type="button" className="site-btn-secondary" onClick={catalog.retry}>Retry party rosters</button>}
-        <button type="button" className="site-btn-secondary" onClick={() => closeTool()}>Close picker</button>
+        <button type="button" className="site-btn-secondary" onClick={() => closeTool()}>Close</button>
       </div>
     )
   ) : tool === 'editor' && editor ? (
-    <div className="site-ink-plate p-1">
+    <div className="site-ink-plate p-4 sm:p-5">
       <PartyEditor
         party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
         onChange={setEditor}
@@ -519,7 +520,7 @@ export default function CampaignSetup() {
       />
     </div>
   ) : tool === 'mergers' ? (
-    <div className="site-ink-plate p-1">
+    <div className="site-ink-plate p-4 sm:p-5">
       <PartyMerging parties={draft.parties} onMerge={merge} onClose={() => closeTool()} />
     </div>
   ) : null;
@@ -571,14 +572,14 @@ export default function CampaignSetup() {
 function SetupConfirmation({ confirmation, onClose }: { confirmation: Confirmation; onClose: () => void }) {
   const dialog = useDialogBehavior(onClose);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--site-overlay-bg)] p-4 backdrop-blur-[2px]">
       <div
         ref={dialog} role="dialog" aria-modal="true" aria-labelledby="confirm-setup-title" aria-describedby="confirm-setup-description"
-        className="site-card w-full max-w-md p-5"
+        className="site-card w-full max-w-md p-5 sm:p-6"
       >
         <h2 id="confirm-setup-title" className="site-display text-xl">{confirmation.title}</h2>
         <p id="confirm-setup-description" className="site-ink-secondary mt-2 text-sm leading-relaxed">{confirmation.description}</p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="setup-confirm-actions">
           <button type="button" className="site-btn-secondary" onClick={onClose}>Cancel</button>
           <button type="button" className="site-btn-primary" onClick={() => { onClose(); void confirmation.onConfirm(); }}>{confirmation.label}</button>
         </div>

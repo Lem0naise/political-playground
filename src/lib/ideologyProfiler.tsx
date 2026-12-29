@@ -1,3 +1,4 @@
+import { useTheme } from './theme';
 import { VALUES, PoliticalValues, Candidate } from '@/types/game';
 
 /**
@@ -58,78 +59,78 @@ const COMPARATIVE_DESCRIPTORS: Record<string, { negative: string, positive: stri
 
 // Color mapping for descriptors (customized for dark mode)
 const COLOR_MAP: Record<string, string> = {
-  'radical progressive': 'text-blue-300 drop-shadow-[0_0_8px_rgba(147,197,253,0.5)]',
-  progressive: 'text-blue-400',
-  conservative: 'text-red-400',
-  'ultra-conservative': 'text-red-300 drop-shadow-[0_0_8px_rgba(252,165,165,0.5)]',
+  'radical progressive': 'text-blue-300',
+  progressive: 'text-blue-300',
+  conservative: 'text-red-300',
+  'ultra-conservative': 'text-red-300',
 
-  ultranationalist: 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]',
-  nationalist: 'text-red-400',
-  globalist: 'text-blue-400',
-  internationalist: 'text-blue-300 drop-shadow-[0_0_8px_rgba(147,197,253,0.5)]',
+  ultranationalist: 'text-red-300',
+  nationalist: 'text-red-300',
+  globalist: 'text-blue-300',
+  internationalist: 'text-blue-300',
 
-  environmentalist: 'text-green-400',
-  'pro-growth': 'text-yellow-400',
-  'anti-environmentalist': 'text-amber-500',
+  environmentalist: 'text-green-300',
+  'pro-growth': 'text-yellow-300',
+  'anti-environmentalist': 'text-amber-300',
 
-  'far-left': 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]',
-  'left-wing': 'text-red-400',
-  'centre-left': 'text-orange-400',
-  'centre-right': 'text-sky-400',
-  'pro-market': 'text-blue-400',
-  'laissez-faire capitalistic': 'text-purple-400 drop-shadow-[0_0_8px_rgba(192,132,252,0.5)]',
+  'far-left': 'text-red-300',
+  'left-wing': 'text-red-300',
+  'centre-left': 'text-orange-300',
+  'centre-right': 'text-sky-300',
+  'pro-market': 'text-blue-300',
+  'laissez-faire capitalistic': 'text-purple-300',
 
-  pacifist: 'text-teal-400',
-  hawkish: 'text-red-400',
-  'ultra-militarist': 'text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]',
+  pacifist: 'text-teal-300',
+  hawkish: 'text-red-300',
+  'ultra-militarist': 'text-red-300',
 
-  totalitarian: 'text-red-600 drop-shadow-[0_0_8px_rgba(220,38,38,0.5)]',
-  authoritarian: 'text-red-400',
-  libertarian: 'text-yellow-400',
-  anarchist: 'text-green-400 drop-shadow-[0_0_8px_rgba(74,222,128,0.5)]',
+  totalitarian: 'text-red-300',
+  authoritarian: 'text-red-300',
+  libertarian: 'text-yellow-300',
+  anarchist: 'text-green-300',
 
-  theocratic: 'text-yellow-500 drop-shadow-[0_0_8px_rgba(234,179,8,0.5)]',
-  religious: 'text-yellow-400',
-  secular: 'text-blue-400',
-  'state atheism': 'text-purple-400 drop-shadow-[0_0_8px_rgba(192,132,252,0.5)]',
+  theocratic: 'text-yellow-300',
+  religious: 'text-yellow-300',
+  secular: 'text-blue-300',
+  'state atheism': 'text-purple-300',
 };
 
 // Darker ink palette for light paper surfaces (party selection cards in light mode).
 const PAPER_COLOR_MAP: Record<string, string> = {
-  'radical progressive': 'text-blue-700',
-  progressive: 'text-blue-700',
-  conservative: 'text-red-700',
+  'radical progressive': 'text-blue-800',
+  progressive: 'text-blue-800',
+  conservative: 'text-red-800',
   'ultra-conservative': 'text-red-800',
 
-  ultranationalist: 'text-red-700',
-  nationalist: 'text-red-700',
-  globalist: 'text-blue-700',
+  ultranationalist: 'text-red-800',
+  nationalist: 'text-red-800',
+  globalist: 'text-blue-800',
   internationalist: 'text-blue-800',
 
-  environmentalist: 'text-green-700',
-  'pro-growth': 'text-yellow-700',
-  'anti-environmentalist': 'text-amber-700',
+  environmentalist: 'text-green-800',
+  'pro-growth': 'text-yellow-800',
+  'anti-environmentalist': 'text-amber-800',
 
-  'far-left': 'text-red-700',
-  'left-wing': 'text-red-700',
-  'centre-left': 'text-orange-700',
-  'centre-right': 'text-sky-700',
-  'pro-market': 'text-blue-700',
-  'laissez-faire capitalistic': 'text-purple-700',
+  'far-left': 'text-red-800',
+  'left-wing': 'text-red-800',
+  'centre-left': 'text-orange-800',
+  'centre-right': 'text-sky-800',
+  'pro-market': 'text-blue-800',
+  'laissez-faire capitalistic': 'text-purple-800',
 
-  pacifist: 'text-teal-700',
-  hawkish: 'text-red-700',
+  pacifist: 'text-teal-800',
+  hawkish: 'text-red-800',
   'ultra-militarist': 'text-red-800',
 
   totalitarian: 'text-red-800',
-  authoritarian: 'text-red-700',
-  libertarian: 'text-yellow-700',
-  anarchist: 'text-green-700',
+  authoritarian: 'text-red-800',
+  libertarian: 'text-yellow-800',
+  anarchist: 'text-green-800',
 
-  theocratic: 'text-yellow-700',
-  religious: 'text-yellow-700',
-  secular: 'text-blue-700',
-  'state atheism': 'text-purple-700',
+  theocratic: 'text-yellow-800',
+  religious: 'text-yellow-800',
+  secular: 'text-blue-800',
+  'state atheism': 'text-purple-800',
 };
 
 export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 'dark'): Array<{ key: string, desc: string, color: string }> {
@@ -177,7 +178,16 @@ export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 
   return sortedDescriptors;
 }
 
-export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 'card', tone: 'dark' | 'paper' = 'dark') {
+export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 'card', tone?: 'dark' | 'paper') {
+  return tone ? renderProfile(vals, variant, tone) : <ThemedProfile vals={vals} variant={variant} />;
+}
+
+function ThemedProfile({ vals, variant }: { vals: number[]; variant: 'card' | 'inline' }) {
+  const { theme } = useTheme();
+  return renderProfile(vals, variant, theme === 'dark' ? 'dark' : 'paper');
+}
+
+function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' | 'paper') {
   const descriptors = getIdeologyDescriptors(vals, tone);
   // Remove duplicates and nulls, keep order
   const seen = new Set<string>();
@@ -192,13 +202,13 @@ export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 
 
   if (variant === 'inline') {
     return (
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono">
+      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono">
         {shown.map(d => (
           <span key={d.key} className={`inline-block font-black uppercase tracking-wider ${d.color} text-xs`}>
             {d.desc}
           </span>
         ))}
-      </div>
+      </span>
     );
   }
 
@@ -211,10 +221,10 @@ export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 
   ];
 
   return (
-    <div className="font-mono bg-slate-800 border border-slate-700 rounded-lg p-3 sm:p-4 mb-2 shadow-sm">
-      <div className="flex items-center gap-2 border-b border-slate-600 pb-2 mb-3">
-        <div className="w-1.5 h-4 bg-yellow-400 rounded-full"></div>
-        <div className="font-bold text-slate-300 text-xs sm:text-sm tracking-widest uppercase">
+    <div className="font-mono bg-[var(--site-surface)] border border-[var(--site-border)] rounded-lg p-3 sm:p-4 mb-2 shadow-sm">
+      <div className="flex items-center gap-2 border-b border-[var(--site-border)] pb-2 mb-3">
+        <div className="w-1.5 h-4 bg-[var(--site-accent)] rounded-full"></div>
+        <div className="font-bold site-ink-secondary text-xs sm:text-sm tracking-widest uppercase">
           Political Profile
         </div>
       </div>

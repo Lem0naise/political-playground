@@ -260,29 +260,10 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const displayedParliament = view === 'Parliament' && parliamentView === 'today' && !electionSettled
     ? projectedParliament : existingParliament;
   const displayedPlayerResult = displayedParliament.find(result => result.candidate.is_player);
-  const parliamentHasSeats = displayedParliament.some(result => result.seats !== undefined);
-  const parliamentDescription = electionSettled
-    ? ''
-    : view !== 'Parliament' ? ''
-      : parliamentView === 'today'
-        ? parliamentHasSeats
-          ? 'Each dot represents one seat in the chamber. This projection shows the parliament if an election were held today, based on the latest poll.'
-          : 'Each dot represents roughly 1% of the vote in the latest poll. This projection shows the parliament if an election were held today. Dots are grouped left to right by party ideology.'
-        : existingSource === 'opening'
-          ? parliamentHasSeats
-            ? districtMode
-              ? "Each dot represents one seat in the chamber. Term 1 has no earlier election, so the opening-poll baseline uses the opening poll's district seat allocation."
-              : "Each dot represents roughly 1% of the vote in a 100-dot vote-share diagram. Term 1 has no earlier election, so the opening-poll baseline allocates the opening poll's vote shares across 100 dots."
-            : 'Each dot represents roughly 1% of the vote in the opening poll. Dots are grouped left to right by party ideology.'
-          : existingSource === 'previous'
-            ? 'Each dot represents one seat in the chamber. This is the parliament elected at the previous election.'
-            : 'Showing the latest poll projection; no earlier parliament baseline is recorded for this save.';
-  const governmentDescription = districtMode
-    ? 'Public approval and government seats if an election were held today. Seat projections break when the governing parties change; approval breaks when a new government takes office.'
-    : 'Public approval and the governing parties’ polling vote share. Vote share breaks when the governing parties change; approval breaks when a new government takes office.';
-  const governmentVoteLabel = districtMode
-    ? 'Government seats if an election were held today'
-    : 'Governing-party polling vote share';
+  const parliamentDescription = !electionSettled && parliamentView === 'existing' && existingSource === 'projection'
+    ? 'No earlier parliament saved. Showing the latest projection.' : '';
+  const governmentDescription = 'Gaps mark changes in government or coalition membership.';
+  const governmentVoteLabel = districtMode ? 'Projected government seats' : 'Government vote share';
   const governmentSeatTotal = districtMode
     ? state.districtResults?.totalSeats
       ?? state.sittingParliament?.totalSeats
@@ -458,8 +439,8 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       <p className="graph-text graph-intro">
         {government ? governmentDescription
           : view === 'Party polling' ? 'Share of votes cast'
-            : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
-              : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}
+            : blocMetric === 'electorate' ? 'Bloc share of the electorate'
+              : blocMetric === 'turnout' ? 'Bloc turnout' : 'Support among all bloc members'}
       </p>
       {values.length ? (
         <div className="graph-canvas">

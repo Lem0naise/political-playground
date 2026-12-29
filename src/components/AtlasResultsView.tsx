@@ -105,6 +105,7 @@ export default function AtlasResultsView() {
   const zoomTokenRef = useRef(0);
   const collapseBtnRef = useRef<HTMLButtonElement>(null);
   const expandBtnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<AtlasTab, HTMLButtonElement | null>>>({});
 
   // If Skip disappeared under keyboard focus as the reveal settled, land focus
@@ -321,6 +322,16 @@ export default function AtlasResultsView() {
     if (revealActiveRef.current) finishReveal();
     setTab(nextTab);
     setSelectedId(null);
+    requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      panel.scrollTop = 0;
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        // On phones the map fills most of the first screen above the tabs.
+        const target = nextTab === 'map' ? panel.closest('.atlas')?.querySelector('.atlas-stage') : panel;
+        target?.scrollIntoView({ block: 'start' });
+      }
+    });
   }, [finishReveal]);
 
   const handleTabKeyDown = useCallback(
@@ -333,13 +344,11 @@ export default function AtlasResultsView() {
       else if (event.key === 'End') nextIdx = TABS.length - 1;
       if (nextIdx === -1) return;
       event.preventDefault();
-      if (revealActiveRef.current) finishReveal();
       const next = TABS[nextIdx].id;
-      setTab(next);
-      setSelectedId(null);
-      requestAnimationFrame(() => tabRefs.current[next]?.focus());
+      handleTabChange(next);
+      tabRefs.current[next]?.focus();
     },
-    [tab, finishReveal],
+    [tab, handleTabChange],
   );
 
   const handleToggleLabels = useCallback(() => {
@@ -356,10 +365,11 @@ export default function AtlasResultsView() {
   if (!model || !state.pollResults.length) {
     return (
       <div className="atlas atlas-empty">
-        <div style={{ maxWidth: 420, textAlign: 'center' }}>
+        <div className="atlas-empty-inner">
+          <p className="atlas-kicker">Election result</p>
           <h1 className="atlas-title">No results available</h1>
           <p className="atlas-hint">Results data is missing for this save.</p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16 }}>
+          <div className="atlas-empty-actions">
             <button type="button" className="atlas-chip" onClick={actions.resetGame}>
               Start a new campaign
             </button>
@@ -464,7 +474,8 @@ export default function AtlasResultsView() {
           </div>
           <ThemeToggle compact />
         </div>
-        <h1 className="atlas-title">{model.countryTitle}</h1>
+        <p className="atlas-kicker" id="atlas-result-kicker">Election result</p>
+        <h1 className="atlas-title" aria-describedby="atlas-result-kicker">{model.countryTitle}</h1>
         <p className="atlas-meta">
           <span>{modeLabel}</span>
           <span className="atlas-meta-dot" aria-hidden="true" />
@@ -479,7 +490,7 @@ export default function AtlasResultsView() {
             <span className="atlas-reveal-hint" aria-hidden="true">
               {revealSpeed > 1 ? `×${revealSpeed} speed` : 'Tap to speed up'}
             </span>
-            <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
+            <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal} aria-label="Skip declaration reveal">
               Skip
             </button>
           </div>
@@ -543,7 +554,7 @@ export default function AtlasResultsView() {
 
       {/* 4. Scrollable tab panel + detail card overlay (rail desktop / bottom sheet mobile) */}
       <div className="atlas-panel-wrap">
-        <div className="atlas-scroll">
+        <div className="atlas-scroll" ref={panelRef}>
           <AtlasTabsContent
             state={state}
             model={model}
@@ -609,6 +620,13 @@ export default function AtlasResultsView() {
       </footer>
 
       <div className="atlas-sr-only" aria-live="polite" aria-atomic="true">{revealAnnouncement}</div>
+      {!revealActive && <div className="atlas-sr-only">
+        {coalition
+          ? `Coalition formed with ${coalitionSeats} of ${model.totalSeats} seats.`
+          : hasMajority && topSeatParty
+            ? `${topSeatParty.party} has a majority with ${topSeatParty.seats} of ${model.totalSeats} seats.`
+            : `No party has a majority; coalition talks are needed. ${model.majoritySeats} of ${model.totalSeats} seats are needed for a majority.`}
+      </div>}
 
       <PollingGraphModal
         open={!!graphView}

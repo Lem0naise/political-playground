@@ -1006,16 +1006,6 @@ html[data-theme='dark'] .desk-stage {
   font-variant-numeric: tabular-nums;
 }
 
-.desk-us-state-pending {
-  margin: 0;
-  padding: 10px;
-  border: 1px dashed var(--hair-strong);
-  border-radius: 8px;
-  background: var(--paper-2);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink-3);
-}
 
 /* ---------- Inline unit preview/detail inside stage ---------- */
 .desk-stage-detail {
@@ -1103,10 +1093,9 @@ html[data-theme='dark'] .desk-stage {
   margin-top: 0;
   padding: 12px 12px 10px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #0f172a 0%, #162032 100%);
-  border: 1px solid rgba(15, 23, 42, 0.25);
-  color: #f1f5f9;
-  color-scheme: dark;
+  background: var(--site-plate-bg);
+  border: 1px solid var(--site-plate-border);
+  color: var(--site-ink);
 }
 
 .desk-stage-pr-bar-wrap {

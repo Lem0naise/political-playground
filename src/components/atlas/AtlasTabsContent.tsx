@@ -256,6 +256,18 @@ function AtlasTabsContent({
     return list;
   }, [model.parties, standingsSort]);
 
+  const resultsNotes = [
+    model.isSemiLinked && semiLinked
+      ? `${model.config.districts.length} constituencies + ${semiLinked.prSeats} national PR list seats`
+      : '',
+    model.totalSeats > 0
+      ? `Gallagher index ${gallagher.toFixed(1)} · Unrepresented votes ${unrepresentedVotes.toFixed(1)}%`
+      : '',
+    model.nationalList && model.nationalListThreshold !== undefined
+      ? `${model.nationalListThreshold}% national list threshold`
+      : '',
+  ].filter(Boolean);
+
   const renderDistrictPlace = (unit: AtlasDistrictUnit, changedHands = false) => {
     const isSelected = selectedId === unit.id;
     const winner = unit.winnerId ? model.partyMap.get(unit.winnerId) : undefined;
@@ -472,60 +484,65 @@ function AtlasTabsContent({
           </label>
         </div>
 
-        <p className="atlas-results-summary">
-          {model.turnoutPct.toFixed(1)}% turnout · {formatVotes(model.totalVotes, state.countryData.scale)} votes cast
-          {' · '}Majority {model.majoritySeats} of {model.totalSeats}
-          {model.isSemiLinked && semiLinked
-            ? ` · ${model.config.districts.length} constituencies + ${semiLinked.prSeats} national PR list seats`
-            : ''}
-          {model.totalSeats > 0 ? ` · Gallagher index ${gallagher.toFixed(1)} · votes for parties winning no seats: ${unrepresentedVotes.toFixed(1)}%` : ''}
-          {model.nationalList && model.nationalListThreshold !== undefined
-            ? ` · ${model.nationalListThreshold}% national list threshold`
-            : ''}
-        </p>
-        {model.thresholdSummary && (
-          <p className="atlas-fine atlas-threshold-note">
-            {model.thresholdSummary} — lists below the threshold win no seats.
-          </p>
-        )}
-        {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
-          <p className="atlas-fine atlas-threshold-note">
-            National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
-              ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
-              : 'no threshold'}
-            {model.config.parallelMixed.maxTotalSeats !== undefined
-              ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
-              : ''}
-            {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
-              ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
-              : ''}
-            . Below-threshold parties keep any district seats they win.
-          </p>
-        )}
-        {model.isSemiLinked && semiLinked && (
-          <p className="atlas-fine atlas-threshold-note">
-            Semi-linked PR list: {semiLinked.prSeats} seats are allocated nationwide with {semiLinked.linkagePercent ?? 50}% linkage to each qualifying party&rsquo;s seat deficit
-            (formula based on the {semiLinked.totalSeats}-seat chamber). No statutory PR vote threshold or constituency-win alternative is in force after the Constitutional Court&rsquo;s
-            29 January 2026 ruling; parties with no PR votes win no list seats. Constituency winners keep their seats.
-          </p>
-        )}
-        {model.compensatorySummary && (
-          <p className="atlas-fine atlas-threshold-note">
-            {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
-          </p>
-        )}
-        {model.levelingSummary && (
-          <p className="atlas-fine atlas-threshold-note">
-            {model.levelingSummary} {model.result.mode === 'district-pr' && model.config.leveling
-              ? model.config.leveling.overhang === 'return-surplus'
-                ? 'Fixed seats above a party’s national entitlement are returned and reassigned within the same district; adjustment seats then fill each party’s remaining national entitlement.'
-                : 'Parties keep district seats won below the national threshold or above their national share; the remaining national seats are recalculated among the other qualifying parties before leveling seats are placed, one per district.'
-              : ''}
-          </p>
+        <dl className="atlas-results-facts" aria-label="Election summary">
+          <div>
+            <dt>Turnout</dt>
+            <dd>{model.turnoutPct.toFixed(1)}%</dd>
+          </div>
+          <div>
+            <dt>Votes cast</dt>
+            <dd>{formatVotes(model.totalVotes, state.countryData.scale)}</dd>
+          </div>
+          <div>
+            <dt>Majority</dt>
+            <dd>{model.majoritySeats} <span>of {model.totalSeats}</span></dd>
+          </div>
+        </dl>
+        {(resultsNotes.length > 0 || model.thresholdSummary || model.compensatorySummary || model.levelingSummary) && (
+          <div className="atlas-results-notes">
+            {resultsNotes.length > 0 && <p className="atlas-results-summary">{resultsNotes.join(' · ')}</p>}
+            {model.thresholdSummary && (
+              <p className="atlas-fine atlas-threshold-note">{model.thresholdSummary}</p>
+            )}
+            {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
+              <p className="atlas-fine atlas-threshold-note">
+                National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
+                  ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
+                  : 'no threshold'}
+                {model.config.parallelMixed.maxTotalSeats !== undefined
+                  ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
+                  : ''}
+                {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
+                  ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
+                  : ''}
+                .
+              </p>
+            )}
+            {model.isSemiLinked && semiLinked && (
+              <p className="atlas-fine atlas-threshold-note">
+                Semi-linked PR list: {semiLinked.prSeats} seats are allocated nationwide with {semiLinked.linkagePercent ?? 50}% linkage to each qualifying party&rsquo;s seat deficit.
+                Parties with no PR votes win no list seats; constituency winners keep their seats.
+              </p>
+            )}
+            {model.compensatorySummary && (
+              <p className="atlas-fine atlas-threshold-note">
+                {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
+              </p>
+            )}
+            {model.levelingSummary && (
+              <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
+            )}
+          </div>
         )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
+        <p className="atlas-table-hint">Scroll sideways for every column.</p>
 
-        <div className="atlas-table-scroll">
+        <div
+          className="atlas-table-scroll"
+          role="region"
+          aria-label="Final standings table, scroll horizontally for all columns"
+          tabIndex={0}
+        >
           <table className="atlas-res-table">
             <caption className="atlas-sr-only">
               {model.previousElection
@@ -710,7 +727,7 @@ function AtlasTabsContent({
                           ? 'District and leveling seat allocation'
                           : `Seat allocation by ${model.unitWords[model.seatAllocationLevel].one}`}
             </summary>
-            <div className="atlas-table-scroll">
+            <div className="atlas-table-scroll" role="region" aria-label="Seat allocation table, scroll horizontally for all columns" tabIndex={0}>
               {model.mixedMember ? (
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">
@@ -840,19 +857,12 @@ function AtlasTabsContent({
                   </tbody>
                 </table>
               )}
-              {model.isSemiLinked && semiLinked && (
-                <p className="atlas-fine atlas-threshold-note">
-                  Linked seats = round((({semiLinked.totalSeats} &minus; constituency winners from non-qualifying parties) &times; qualifying PR vote share &minus; party constituency seats) &times; {(semiLinked.linkagePercent ?? 50) / 100}).
-                  If linked seats exceed {semiLinked.prSeats}, they are scaled down to {semiLinked.prSeats} in proportion to linked seats; if below, the balance is allocated by PR vote share.
-                  The map and list show {model.config.districts.length} FPTP constituency seats plus {semiLinked.prSeats} national PR list seats = {semiLinked.totalSeats}.
-                </p>
-              )}
               {model.isLeveling && model.levelingSummary && (
                 <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
               )}
             </div>
             {model.isCompensatoryPr && (
-              <div className="atlas-table-scroll">
+              <div className="atlas-table-scroll" role="region" aria-label="National compensatory list table" tabIndex={0}>
                 <table className="atlas-res-table atlas-res-table-detail">
                   <caption className="atlas-sr-only">National compensatory list seats</caption>
                   <thead>
@@ -968,9 +978,7 @@ function AtlasTabsContent({
                 </button>
               )}
             </div>
-            <p className="atlas-fine" style={{ marginTop: 0, marginBottom: 10 }}>
-              Party support is measured among all bloc members, including non-voters.
-            </p>
+
 
             {blocView === 'bloc'
               ? blocs.map((bloc, i) => {
@@ -1072,9 +1080,6 @@ function AtlasTabsContent({
             {!!stats?.partyBlocSupport?.length && (
               <>
                 <h3 className="atlas-section-label" style={{ marginTop: 14 }}>Party strongholds by bloc</h3>
-                <p className="atlas-fine" style={{ marginTop: 0, marginBottom: 8 }}>
-                  Each party’s strongest and weakest bloc support among all bloc members, including non-voters.
-                </p>
                 <ul className="atlas-change-list">
                   {stats.partyBlocSupport.map(item => (
                     <li key={item.party}>
@@ -1093,7 +1098,7 @@ function AtlasTabsContent({
             <hr className="atlas-rule" />
             <h2 className="atlas-section-label">Voter transfer flows</h2>
             <p className="atlas-fine atlas-transfer-note">
-              How people voted at the start and on election day. Flows below 1% of their original group are omitted.
+              Flows below 1% of their original group are omitted.
             </p>
             <div className="atlas-ink-plate">
               <VoterFlowSankey
@@ -1124,8 +1129,9 @@ function AtlasTabsContent({
         <div className="atlas-places-controls">
           <div className="atlas-places-filter">
             <input
-              type="text"
+              type="search"
               value={placesQuery}
+              autoComplete="off"
               onChange={event => setPlacesQuery(event.target.value)}
               placeholder={`Filter ${unitWords.many}`}
               aria-label={`Filter ${unitWords.many}`}

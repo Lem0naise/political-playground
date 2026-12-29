@@ -195,7 +195,6 @@ export default function UsPresidentialStage({
           svgClassName="desk-us-map-svg"
           unitClassName="desk-us-map-state"
           ariaLabel={`Projected state electoral-vote map for ${units.length} states. Use the state selector to inspect a state.`}
-          caption="Click a state to inspect its projected shares."
         />
       </div>
 
@@ -232,7 +231,7 @@ export default function UsPresidentialStage({
             <h3 className="desk-us-state-title">{selectedUnit.name}</h3>
             <p className="desk-us-state-meta">
               {projection.electoralVotes[selectedKey] ?? 0} electoral votes
-              {selectedLeader ? ` · ${selectedLeader.leader} leads on this poll` : ''}
+              {selectedLeader ? ` · ${selectedLeader.leader} leads` : ''}
             </p>
             <ul className="desk-us-state-list">
               {selectedShares.map(({ row, share }) => (
@@ -249,9 +248,7 @@ export default function UsPresidentialStage({
               ))}
             </ul>
           </>
-        ) : (
-          <p className="desk-us-state-pending">Choose a state on the map or in the list to see its projected vote shares.</p>
-        )}
+        ) : null}
       </div>
     </section>
   );

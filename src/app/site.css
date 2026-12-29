@@ -60,9 +60,9 @@
   --site-community-ink: #1e3252;
   --site-discord-bg: #3f46a8;
   --site-discord-hover: #33398c;
-  --site-plate-bg: #141d2e;
-  --site-plate-border: #2c3a52;
-  --site-plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 8px rgba(15, 23, 42, 0.12);
+  --site-plate-bg: var(--site-surface);
+  --site-plate-border: var(--site-border);
+  --site-plate-shadow: none;
   --site-font-editorial: Georgia, 'Times New Roman', serif;
   --site-overlay-bg: rgba(28, 32, 37, 0.46);
   color-scheme: light;
@@ -134,8 +134,11 @@
 }
 
 @layer components {
-  .site-page {
+  .site-page, .paper-results, .paper-modal {
     font-variant-numeric: tabular-nums;
+  }
+
+  .site-page {
     background: var(--site-page-gradient);
     color: var(--site-ink);
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
@@ -443,7 +446,7 @@
   }
 
   /* Buttons */
-  .site-btn-primary, .site-btn-secondary, .site-btn-action {
+  :is(.site-btn-primary, .paper-btn-primary), :is(.site-btn-secondary, .paper-btn-secondary), .site-btn-action {
     display: inline-flex;
     min-height: var(--site-control-height);
     align-items: center;
@@ -452,6 +455,7 @@
     border-radius: var(--site-control-radius);
     font-weight: 600;
     text-align: center;
+    overflow-wrap: anywhere;
     cursor: pointer;
   }
 
@@ -459,7 +463,7 @@
     .site-btn-action { min-height: 2.35rem; }
   }
 
-  .site-btn-primary {
+  :is(.site-btn-primary, .paper-btn-primary) {
     border: 1px solid transparent;
     background-color: var(--site-accent);
     padding: 0.6rem 1.05rem;
@@ -469,23 +473,23 @@
     transition: background-color 140ms ease, opacity 140ms ease, transform 120ms ease;
   }
 
-  .site-btn-primary:hover:not(:disabled) {
+  :is(.site-btn-primary, .paper-btn-primary):hover:not(:disabled) {
     background-color: var(--site-accent-hover);
   }
 
-  .site-btn-primary:focus-visible {
+  :is(.site-btn-primary, .paper-btn-primary):focus-visible {
     outline: 2px solid var(--site-focus);
     outline-offset: 2px;
   }
 
-  .site-btn-primary:disabled {
+  :is(.site-btn-primary, .paper-btn-primary):disabled {
     cursor: not-allowed;
     background-color: var(--site-surface-strong);
     color: var(--site-muted);
     box-shadow: none;
   }
 
-  .site-btn-secondary {
+  :is(.site-btn-secondary, .paper-btn-secondary) {
     border: 1px solid var(--site-border-strong);
     background-color: var(--site-surface);
     padding: 0.55rem 0.95rem;
@@ -494,29 +498,29 @@
     transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   }
 
-  .site-btn-secondary:hover:not(:disabled) {
+  :is(.site-btn-secondary, .paper-btn-secondary):hover:not(:disabled) {
     background-color: var(--site-surface-muted);
     border-color: var(--site-ink-secondary);
   }
 
-  .site-btn-secondary[aria-pressed="true"] {
+  :is(.site-btn-secondary, .paper-btn-secondary)[aria-pressed="true"] {
     background-color: var(--site-selected-bg);
     border-color: var(--site-selected-border);
     color: var(--site-ink);
     box-shadow: inset 0 0 0 1px var(--site-selected-border);
   }
 
-  [data-theme="dark"] .site-btn-secondary[aria-pressed="true"] {
+  [data-theme="dark"] :is(.site-btn-secondary, .paper-btn-secondary)[aria-pressed="true"] {
     color: #fef9c3;
   }
 
-  .site-btn-secondary:focus-visible {
+  :is(.site-btn-secondary, .paper-btn-secondary):focus-visible {
     outline: 2px solid var(--site-focus);
     outline-offset: 2px;
   }
 
-  .site-btn-secondary:disabled,
-  .site-btn-secondary[aria-disabled="true"] {
+  :is(.site-btn-secondary, .paper-btn-secondary):disabled,
+  :is(.site-btn-secondary, .paper-btn-secondary)[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.52;
   }
@@ -724,19 +728,12 @@
     color: var(--site-badge-ink);
   }
 
-  /*
-   * Ink plate: intentional dark inset surface for legacy dark-only components
-   * (PartyEditor, PartySelection, PartyMerging, ideology badges, DistrictMap
-   * preview, CabinetView and the graph components) so they retain >=4.5:1
-   * contrast when mounted inside the light editorial shell.
-   */
   .site-ink-plate {
     background-color: var(--site-plate-bg);
     border: 1px solid var(--site-plate-border);
     border-radius: 0.7rem;
-    color: #f1f5f9;
+    color: var(--site-ink);
     box-shadow: var(--site-plate-shadow);
-    color-scheme: dark;
   }
 
   /* Progress strip in CampaignView */
@@ -791,39 +788,6 @@
   border-color: var(--site-plate-border);
   color: #f1f5f9;
 }
-
-/* Theme-aware roster picker option (Parties from other countries). */
-.party-roster-option {
-  display: flex;
-  width: 100%;
-  cursor: pointer;
-  align-items: flex-start;
-  gap: 0.5rem;
-  border-radius: 0.55rem;
-  border: 1px solid var(--site-border-strong);
-  background-color: var(--site-surface);
-  padding: 0.7rem 0.75rem;
-  text-align: left;
-  color: var(--site-ink);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-
-.party-roster-option:hover {
-  background-color: var(--site-surface-muted);
-  border-color: var(--site-ink-secondary);
-}
-
-.party-roster-option[aria-pressed="true"] {
-  background-color: var(--site-selected-bg);
-  border-color: var(--site-selected-border);
-  box-shadow: inset 3px 0 0 var(--site-selected-accent);
-}
-
-.party-roster-option:focus-visible {
-  outline: 2px solid var(--site-focus);
-  outline-offset: 2px;
-}
-
 
 /* --------------------------------------------------------------------------
    Home page, country picker and setup busy overlay
@@ -1011,31 +975,6 @@
   .site-recent-btn {
     flex: 0 1 auto;
     padding-inline: 0.7rem;
-  }
-}
-
-/* Country picker grid and cards */
-.country-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.65rem;
-}
-
-@media (min-width: 480px) {
-  .country-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 960px) {
-  .country-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1320px) {
-  .country-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

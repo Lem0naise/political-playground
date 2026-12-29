@@ -140,7 +140,8 @@ function dotAllocation(results: ResultRow[]) {
 }
 
 export default function ParliamentChart({ results, playerResult, incumbentGovernment = [], showLegend = false }: Props) {
-  const [activeId, setActiveId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [hoverId, setHoverId] = useState<number | null>(null);
   const [governmentActive, setGovernmentActive] = useState(false);
 
   // Same left/right ordering as the original ideological chart: 70% economic
@@ -169,6 +170,12 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
 
   const hasSeats = allocation.hasSeats;
   const majority = Math.floor(allocation.total / 2) + 1;
+  const activeId = hoverId ?? (parties.some(party => party.id === selectedId) ? selectedId : null);
+  const toggleParty = (id: number) => {
+    setGovernmentActive(false);
+    setHoverId(null);
+    setSelectedId(previous => previous === id ? null : id);
+  };
   const activeParty = activeId === null ? undefined : paths.find(party => party.id === activeId);
 
   // Parties currently in government stay highlighted together when the
@@ -235,24 +242,21 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
               stroke="transparent"
               strokeWidth={1.5}
               className={`cursor-pointer transition-opacity duration-150 ${highlightedIds !== null && !highlightedIds.has(party.id) ? 'opacity-20' : 'opacity-100'}`}
-              onPointerEnter={() => setActiveId(party.id)}
-              onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
-              onClick={() => {
-                setGovernmentActive(false);
-                setActiveId(previous => previous === party.id ? null : party.id);
-              }}
+              onPointerEnter={event => { if (event.pointerType === 'mouse') setHoverId(party.id); }}
+              onPointerLeave={() => setHoverId(null)}
+              onClick={() => toggleParty(party.id)}
             />
           ))}
           <path className="stroke-slate-500" d={`M${CX} 0V8`} strokeWidth={1.2} fill="none" aria-hidden="true" />
-          <text x={CX} y={121} textAnchor="middle" className="pointer-events-none fill-slate-100"
+          <text x={CX} y={121} textAnchor="middle" className="pointer-events-none fill-[var(--site-ink)]"
             style={{ fontSize: hasSeats ? 22 : 18, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
             {firstLine}
           </text>
-          <text x={CX} y={136} textAnchor="middle" className="pointer-events-none fill-slate-300"
+          <text x={CX} y={136} textAnchor="middle" className="pointer-events-none fill-[var(--site-ink-secondary)]"
             style={{ fontSize: 11, fontWeight: 600 }}>
             {secondLine}
           </text>
-          <text x={CX} y={150} textAnchor="middle" className="pointer-events-none fill-slate-500"
+          <text x={CX} y={150} textAnchor="middle" className="pointer-events-none fill-[var(--site-muted)]"
             style={{ fontSize: 10 }}>
             {thirdLine}
           </text>
@@ -266,7 +270,8 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
             aria-pressed={governmentShown}
             title={governmentShown ? 'Stop highlighting government parties' : 'Highlight parties in government'}
             onClick={() => {
-              setActiveId(null);
+              setHoverId(null);
+              setSelectedId(null);
               setGovernmentActive(previous => !previous);
             }}
           >
@@ -282,25 +287,20 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
         </div>
       )}
       {showLegend && (
-        <ul className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-slate-300" aria-label="Parties in ideological order">
+        <ul className="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-x-3 gap-y-1 text-xs site-ink-secondary" aria-label="Parties in ideological order">
           {parties.map(party => (
             <li key={party.id}>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded px-1 py-0.5 text-inherit hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-yellow-300"
-                onPointerEnter={() => setActiveId(party.id)}
-                onPointerLeave={() => setActiveId(previous => previous === party.id ? null : previous)}
-                onFocus={() => setActiveId(party.id)}
-                onBlur={() => setActiveId(previous => previous === party.id ? null : previous)}
-                onClick={() => {
-                  setGovernmentActive(false);
-                  setActiveId(previous => previous === party.id ? null : party.id);
-                }}
-                aria-pressed={activeId === party.id}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded px-1.5 py-1 text-inherit hover:bg-[var(--site-surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--site-focus)]"
+                onPointerEnter={event => { if (event.pointerType === 'mouse') setHoverId(party.id); }}
+                onPointerLeave={() => setHoverId(null)}
+                onClick={() => toggleParty(party.id)}
+                aria-pressed={selectedId === party.id}
               >
                 <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ backgroundColor: party.colour }} />
                 {party.party}
-                <span className="font-mono text-slate-400">
+                <span className="font-mono site-muted">
                   {hasSeats ? `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}` : `${party.percentage.toFixed(1)}%`}
                 </span>
               </button>

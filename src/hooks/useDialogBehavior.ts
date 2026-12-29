@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
+  'summary',
   'button:not([disabled])',
   'textarea:not([disabled])',
   'input:not([disabled])',
@@ -11,7 +12,7 @@ const FOCUSABLE_SELECTOR = [
 
 function getFocusable(dialog: HTMLElement): HTMLElement[] {
   return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (element) => !element.hasAttribute('hidden') && element.getClientRects().length > 0
+    (element) => element.tabIndex >= 0 && !element.closest('[hidden], [inert]') && element.getClientRects().length > 0
   );
 }
 

@@ -260,7 +260,7 @@ export function DistrictDetailBody({
             })}
           </p>
           {!isProjected && (
-            <div className="atlas-dc-stats">
+            <div className="atlas-dc-stats three">
               <div className="atlas-dc-stat">
                 <b>{winnerShare.toFixed(1)}%</b>
                 <span>{isProjected ? 'projected top vote share' : 'top vote share'}</span>
@@ -295,7 +295,7 @@ export function DistrictDetailBody({
               : ': no seats awarded.'}
           </p>
           {!isProjected && (
-            <div className="atlas-dc-stats">
+            <div className="atlas-dc-stats three">
               <div className="atlas-dc-stat">
                 <b>{winnerShare.toFixed(1)}%</b>
                 <span>top vote share</span>
@@ -459,7 +459,7 @@ export function DistrictDetailBody({
       )}
 
       {hasAdvancedStats && !isSntv && (
-        <details className="atlas-advanced-stats atlas-disclosure" open>
+        <details className="atlas-advanced-stats atlas-disclosure">
           <summary>First-choice vs final shares</summary>
           <div className="atlas-advanced-stats-body">
             {(squeezedNames.length > 0 || raceNames.length > 0) && (
@@ -633,7 +633,7 @@ export default function AtlasDetailPanel({
   }, []);
 
   useEffect(() => {
-    if (focusHeadingToken > 0 || compact) titleRef.current?.focus({ preventScroll: true });
+    titleRef.current?.focus({ preventScroll: true });
   }, [focusHeadingToken, unit.id, compact]);
 
   // Lock page scroll on mobile while the bottom sheet is open.

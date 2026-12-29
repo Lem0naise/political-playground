@@ -382,6 +382,7 @@ export default function PresidentialResultsView() {
   }, [activeRound, isElectoralCollege, marks.declared, presidential, revealActive, state.country, unitWord.many, unitWord.one]);
   const replayBtnRef = useRef<HTMLButtonElement>(null);
   const skipBtnRef = useRef<HTMLButtonElement>(null);
+  const roundTabRefs = useRef<Partial<Record<RoundNumber, HTMLButtonElement | null>>>({});
   const focusSkipOnRunRef = useRef(false);
   const restoreFocusOnSettleRef = useRef(false);
   const prevRevealActiveRef = useRef(revealActive);
@@ -644,6 +645,9 @@ export default function PresidentialResultsView() {
     : isPlurality
       ? 'Presidential election'
       : roundName(activeRound);
+  const resultKicker = isFinalStage && (hasRunoff || hasThirdElection)
+    ? `Final result · ${roundLabel}`
+    : roundLabel;
   const heroContrast = contrastWithPaperText(heroRow.colour);
   const declaredCount = Math.min(marks.declared.size, plan?.steps.length ?? 0);
   const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
@@ -685,7 +689,7 @@ export default function PresidentialResultsView() {
     const evLabel = isElectoralCollege && activeRound === 1
       ? `${row.electoralVotes ?? 0} EV${row.statesWon !== undefined ? ` · ${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'}` : ''}`
       : undefined;
-    return { row, isAdvancing, isWinner, firstRow, previousRow, swing, votesLabel, comparison, evLabel };
+    return { row, status, isAdvancing, isWinner, firstRow, previousRow, swing, votesLabel, comparison, evLabel };
   });
   const nationalShareLabel = isContingent ? 'State delegation share by candidate' : 'National vote share by candidate';
   const nationalShareSummary = rows
@@ -703,7 +707,22 @@ export default function PresidentialResultsView() {
     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
     : breakdown ? `Results by ${unitWord.one}` : 'National result';
   const mustViewRunoff = nextStageRound !== undefined;
-  const runoffActionLabel = nextStageRound ? roundName(nextStageRound) : 'Continue';
+  const runoffActionLabel = nextStageRound ? roundName(nextStageRound) : 'Continue Playing';
+  const stageOptions: RoundNumber[] = [1, ...(hasRunoff ? [2] : []), ...(hasThirdElection ? [3] : [])] as RoundNumber[];
+  const handleRoundTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (isPlurality) return;
+    const idx = stageOptions.indexOf(activeRound);
+    let nextIdx = -1;
+    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % stageOptions.length;
+    else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + stageOptions.length) % stageOptions.length;
+    else if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = stageOptions.length - 1;
+    if (nextIdx === -1) return;
+    event.preventDefault();
+    const next = stageOptions[nextIdx];
+    handleRoundChange(next);
+    requestAnimationFrame(() => roundTabRefs.current[next]?.focus({ preventScroll: true }));
+  };
   return (
     <div className="presidential" onClick={handleRevealClick}>
       <div className="presidential-shell">
@@ -723,13 +742,17 @@ export default function PresidentialResultsView() {
             <ThemeToggle compact className="presidential-header-toggle" />
           </div>
           {!isPlurality && (
-            <div className="presidential-round-tabs" role="tablist" aria-label="Election round">
-              {([1, ...(hasRunoff ? [2] : []), ...(hasThirdElection ? [3] : [])] as RoundNumber[]).map(stage => (
+            <div className="presidential-round-tabs" role="tablist" aria-label="Election round" onKeyDown={handleRoundTabKeyDown}>
+              {stageOptions.map(stage => (
                 <button
                   key={stage}
+                  ref={el => { roundTabRefs.current[stage] = el; }}
+                  id={`presidential-round-tab-${stage}`}
                   type="button"
                   role="tab"
                   aria-selected={activeRound === stage}
+                  aria-controls="presidential-round-panel"
+                  tabIndex={activeRound === stage ? 0 : -1}
                   className="presidential-round-tab"
                   onClick={() => handleRoundChange(stage)}
                 >
@@ -756,6 +779,12 @@ export default function PresidentialResultsView() {
           </p>
         )}
 
+        <div
+          id="presidential-round-panel"
+          className="presidential-round-panel"
+          role={!isPlurality ? 'tabpanel' : undefined}
+          aria-labelledby={!isPlurality ? `presidential-round-tab-${activeRound}` : undefined}
+        >
         <div className="presidential-grid">
           <section className="presidential-card presidential-results-card" aria-labelledby="presidential-results-heading">
             {revealActive ? (
@@ -827,6 +856,7 @@ export default function PresidentialResultsView() {
                     {initials(heroRow.leader)}
                   </span>
                   <div className="presidential-hero-text">
+                    <p className="presidential-hero-kicker">{resultKicker}</p>
                     <h2 id="presidential-results-heading">{statusHeadline}</h2>
                   </div>
                 </div>
@@ -847,19 +877,30 @@ export default function PresidentialResultsView() {
                     />
                   ))}
                 </div>
-                <div className="presidential-summary-stats">
-                  <span><strong>{turnout !== null ? `${turnout.toFixed(1)}%` : '—'}</strong> turnout</span>
-                  <span><strong>{formatVotes(totalVotes, scale)}</strong> votes cast</span>
+                <dl className="presidential-summary-stats" aria-label="Result summary">
+                  <div>
+                    <dt>Turnout</dt>
+                    <dd>{turnout !== null ? `${turnout.toFixed(1)}%` : '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>Votes cast</dt>
+                    <dd>{formatVotes(totalVotes, scale)}</dd>
+                  </div>
                   {isElectoralCollege && stateBreakdown && (
-                    <span>
-                      <strong>{stateBreakdown.totalUnits}</strong>{' '}
-                      {stateBreakdown.unit === 'state-delegations' ? 'state delegations' : 'electoral votes'}
-                    </span>
+                    <div>
+                      <dt>{stateBreakdown.unit === 'state-delegations' ? 'State delegations' : 'Electoral votes'}</dt>
+                      <dd>{stateBreakdown.totalUnits}</dd>
+                    </div>
                   )}
-                </div>
+                </dl>
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {
-                    const { row, isAdvancing, isWinner, swing, votesLabel, comparison, evLabel } = view;
+                    const { row, status, isAdvancing, isWinner, swing, votesLabel, comparison, evLabel } = view;
+                    const statusTone = status === 'Elected'
+                      ? ' is-elected'
+                      : status === 'Runner-up'
+                        ? ' is-runner-up'
+                        : isAdvancing ? ' is-advancing' : ' is-eliminated';
                     return (
                       <li
                         key={row.candidateId}
@@ -895,8 +936,9 @@ export default function PresidentialResultsView() {
                             }}
                           />
                         </div>
-                        {(comparison || evLabel || showSwing) && (
+                        {(status || comparison || evLabel || showSwing) && (
                           <div className="presidential-standing-meta">
+                            {status && <span className={`presidential-status-badge${statusTone}`}>{status}</span>}
                             {comparison && <span>{comparison}</span>}
                             {evLabel && <span>{evLabel}</span>}
                             {showSwing && (
@@ -956,8 +998,13 @@ export default function PresidentialResultsView() {
                     </thead>
                     <tbody>
                       {rowViews.map(view => {
-                        const { row, isAdvancing, isWinner, firstRow, previousRow, swing } = view;
+                        const { row, status, isAdvancing, isWinner, firstRow, previousRow, swing } = view;
                         const shareWidth = `${Math.max(0, Math.min(100, row.percentage))}%`;
+                        const statusTone = status === 'Elected'
+                          ? ' is-elected'
+                          : status === 'Runner-up'
+                            ? ' is-runner-up'
+                            : isAdvancing ? ' is-advancing' : ' is-eliminated';
                         return (
                           <tr key={row.candidateId} className={`${row.isPlayer ? 'is-player' : ''}${isWinner ? ' is-winner' : ''}${isAdvancing ? ' is-advancing' : ''}`}>
                             <th scope="row">
@@ -976,6 +1023,7 @@ export default function PresidentialResultsView() {
                                     {row.party}
                                     {row.isPlayer ? ' · Your candidate' : ''}
                                   </small>
+                                  {status && <span className={`presidential-status-badge${statusTone}`}>{status}</span>}
                                 </span>
                               </span>
                             </th>
@@ -1119,6 +1167,7 @@ export default function PresidentialResultsView() {
                     type="button"
                     className="presidential-reveal-skip"
                     onClick={handleSkipReveal}
+                    aria-label="Skip declaration reveal"
                   >
                     Skip
                   </button>
@@ -1168,8 +1217,8 @@ export default function PresidentialResultsView() {
           <CollapsibleCard
             title="Highlights"
             subtitle={isContingent
-              ? 'General-election state highlights by candidate; the results above show contingent state-delegation results.'
-              : `Each candidate’s strongest ${unitWord.one}, ${unitWord.many} won and closest contest.`}
+              ? 'General-election state highlights; the results above show state delegations.'
+              : `Strongest ${unitWord.one}, ${unitWord.many} won and closest contest.`}
             className="presidential-highlights-card"
           >
             <div className="presidential-highlight-summary">
@@ -1245,7 +1294,6 @@ export default function PresidentialResultsView() {
         {!revealActive && withdrawals.length > 0 && (
           <CollapsibleCard
             title="Withdrawn candidates"
-            subtitle="Candidates who stood down before election day, with any endorsement."
           >
             <ul className="presidential-change-list">
               {withdrawals.map((withdrawal, index) => (
@@ -1262,10 +1310,7 @@ export default function PresidentialResultsView() {
         )}
 
         {!revealActive && blocs.length > 0 && (
-          <CollapsibleCard
-            title="Voter blocs"
-            subtitle="Party support is measured among all bloc members, including non-voters."
-          >
+          <CollapsibleCard title="Voter blocs">
             <div className="presidential-bloc-grid">
               {blocs.map(bloc => {
                 const startingTurnout = state.initialBlocStats?.find(initial => initial.blocId === bloc.blocId)?.turnout;
@@ -1320,7 +1365,6 @@ export default function PresidentialResultsView() {
             {!!stats?.partyBlocSupport?.length && (
               <div className="presidential-analytics-block">
                 <h3>Party strongholds by bloc</h3>
-                <p className="presidential-card-sub">Each party’s strongest and weakest bloc support among all bloc members, including non-voters.</p>
                 <ul className="presidential-change-list">
                   {stats.partyBlocSupport.map(item => (
                     <li key={item.party}>
@@ -1337,7 +1381,7 @@ export default function PresidentialResultsView() {
         {!revealActive && !!stats?.voterTransfers?.length && (
           <CollapsibleCard
             title="Voter transfer flows"
-            subtitle="How people voted at the start and on election day. Flows below 1% of their original group are omitted."
+            subtitle="Flows below 1% of their original group are omitted."
           >
             <div className="site-ink-plate presidential-flow-plate">
               <VoterFlowSankey
@@ -1380,8 +1424,20 @@ export default function PresidentialResultsView() {
             </div>
           </CollapsibleCard>
         )}
+        </div>
 
         <footer className="presidential-foot">
+          <p className="presidential-foot-summary">
+            {isElectoralCollege && activeRound === 2
+              ? 'State delegations decide the contingent election.'
+              : isElectoralCollege && activeRound === 1 && presidential.runoff
+                ? 'No electoral-vote majority; the House chooses among the top two.'
+                : isPluralitySpread && activeRound === 1 && presidential.runoff
+                  ? 'No candidate met both first-election conditions.'
+                  : isFinalStage
+                    ? `${winner.leader} (${winner.party})${isElectoralCollege && winner.electoralVotes !== undefined ? ` · ${winner.electoralVotes} electoral votes` : ''}`
+                    : `${roundLabel} result`}
+          </p>
           <div className="presidential-foot-actions">
             {mustViewRunoff && nextStageRound ? (
               <button
@@ -1399,7 +1455,7 @@ export default function PresidentialResultsView() {
                 title="Run the next presidential election with the same candidates; the elected president runs as incumbent"
                 onClick={actions.continueCampaign}
               >
-                Continue
+                Continue Playing
               </button>
             )}
             <button type="button" className="presidential-btn presidential-btn-secondary" onClick={actions.resetGame}>

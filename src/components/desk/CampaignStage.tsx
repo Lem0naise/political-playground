@@ -4,7 +4,6 @@ import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
   contrastWithPaperText,
-  displayCountryName,
   unitById,
   winnerModeNoun,
   type AtlasColorMode,
@@ -520,22 +519,20 @@ function PresidentialStage({
         </div>
         <p className="atlas-majority">
           {plural ? (
-            <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+            <><strong>Most votes</strong> · One round</>
           ) : spreadPlurality ? (
-            <><strong>Highest votes</strong> nationally and <strong>at least {spreadInfo?.thresholdPercent ?? 25}% in {spreadInfo?.minRegions ?? 25} of {spreadInfo?.totalRegions ?? 37} state/FCT units</strong> wins the first election; otherwise a second election is held</>
+            <><strong>Most votes</strong> nationally and <strong>at least {spreadInfo?.thresholdPercent ?? 25}% in {spreadInfo?.minRegions ?? 25} of {spreadInfo?.totalRegions ?? 37} states/FCT</strong> to win outright</>
           ) : spreadInfo ? (
-            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
+            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> to avoid a runoff</>
           ) : firstRoundInfo.minimumPercent !== undefined && firstRoundInfo.leadPercent !== undefined ? (
-            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> of valid affirmative votes wins in round one, or <strong>at least {firstRoundInfo.minimumPercent}%</strong> with a lead of <strong>more than {firstRoundInfo.leadPercent} percentage points</strong> over the runner-up; otherwise the top two advance to a runoff</>
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> of affirmative votes or <strong>at least {firstRoundInfo.minimumPercent}%</strong> with a lead of <strong>more than {firstRoundInfo.leadPercent} pp</strong> to avoid a runoff</>
           ) : (
-            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> wins in round one, otherwise the top two advance to a runoff</>
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> to avoid a runoff</>
           )}
         </p>
         {state.country === 'IRELAND' && (
           <p className="desk-stage-national-note">
-            Approximation: Ireland elects its President by single-seat PR-STV (instant-runoff
-            voting), not a two-round runoff. This campaign uses two-round mechanics only as an
-            inaccurate stand-in.
+            Ireland uses a simulated runoff in place of ranked voting.
           </p>
         )}
       </div>
@@ -581,11 +578,6 @@ function PresidentialStage({
           breakdown={regionalProjection.breakdown}
           rows={regionalProjection.rows}
         />
-      ) : !config ? (
-        <p className="desk-stage-national-note">
-          National-only projection: presidential elections in {displayCountryName(state.country)} are decided by
-          the national popular vote, and no regional map is available for this country.
-        </p>
       ) : null}
     </section>
   );

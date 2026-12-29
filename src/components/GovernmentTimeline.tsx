@@ -174,7 +174,7 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
                     <ul>{cabinet.parties.map(party => <li key={party} className="flex items-center gap-2">
                       {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
                     </li>)}</ul>
-                    {cabinet.ideology && getIdeologyProfile(cabinet.ideology, 'inline', 'paper')}
+                    {cabinet.ideology && getIdeologyProfile(cabinet.ideology, 'inline')}
                   </details>
                 </li>;
               })}

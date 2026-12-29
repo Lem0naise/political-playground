@@ -16,7 +16,7 @@ interface Props {
 export default function DistrictMap({ districts, colours = {}, details = {}, title, compact = false, showNote = true, selectedId, onSelect }: Props) {
   return (
     <figure className="min-w-0">
-      <ZoomableMapSvg key={title} label={title} className={`w-full rounded-lg border border-slate-700 bg-slate-950/60 ${compact ? 'max-h-72' : 'max-h-[460px]'}`}
+      <ZoomableMapSvg key={title} label={title} className={`w-full rounded-lg border border-[var(--site-border)] bg-[var(--site-canvas-tint)] ${compact ? 'max-h-72' : 'max-h-[460px]'}`}
       >
         <title>{title}</title>
         {districts.districts.map(district => {
@@ -39,8 +39,8 @@ export default function DistrictMap({ districts, colours = {}, details = {}, tit
         })}
       </ZoomableMapSvg>
       {showNote && districts.mapKind !== 'official' && (
-        <figcaption className="mt-1 text-xs text-slate-400">
-          Administrative geometry simplified for the game; boundaries are approximate — see docs for boundary provenance and constituency status.
+        <figcaption className="mt-1 text-xs site-muted">
+          Approximate boundaries. <a href="/credits" className="underline">Map sources</a>
         </figcaption>
       )}
     </figure>

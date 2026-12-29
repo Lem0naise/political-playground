@@ -52,7 +52,9 @@ export default function Methodology() {
           <p className="site-muted mt-2">
             Voters are simulated across seven ideological axes and grouped into national blocs.
             Weekly polls turn their preferences, turnout, approval and campaign events into party
-            vote shares. Each party&rsquo;s leader stands in for the party or presidential candidate.
+            vote shares. National vote shares exclude abstentions. Bloc support includes
+            everyone in the bloc, even those who abstain. Membership can change, so weekly
+            bloc movements do not add up to the national swing.
           </p>
         </div>
         <div className="site-card p-4 text-sm leading-relaxed">
@@ -80,6 +82,23 @@ export default function Methodology() {
           </p>
         </div>
       </section>
+
+      <details className="site-card mt-3 p-4 text-sm leading-relaxed">
+        <summary className="cursor-pointer font-semibold">Reading the results</summary>
+        <p className="site-muted mt-2">
+          Seat bonus is a party&rsquo;s seat share minus its vote share. The Gallagher index
+          measures the overall gap between votes and seats. Higher values indicate a less
+          proportional result. Unrepresented votes went to parties that won no seats.
+        </p>
+        <p className="site-muted mt-2">
+          In semi-linked systems, the game subtracts constituency seats won by ineligible
+          parties from the chamber total. Each qualifying party&rsquo;s share of the remaining
+          seats is based on its share of qualifying votes. The game subtracts its constituency
+          wins, applies the linkage rate to any shortfall and rounds to whole seats. If the
+          linked awards exceed the list seats available, they are scaled down proportionally.
+          Otherwise, remaining seats are allocated by list vote share.
+        </p>
+      </details>
 
       <section className="mt-8" aria-labelledby="systems-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

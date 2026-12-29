@@ -22,7 +22,11 @@ try {
     }
   };
   await page.goto(process.env.GAME_URL || 'http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+  await page.setViewportSize({ width: 768, height: 900 });
   await text('UK').click();
+  await page.locator('.setup-config-jump').click();
+  assert.ok(await page.locator('#campaign-config').evaluate(panel => panel === document.activeElement));
+  await page.setViewportSize({ width: 1440, height: 900 });
   await text('First Past the Post').click();
   await page.locator('summary').filter({ hasText: 'Campaign options' }).click();
   await page.locator('#campaign-length').press('Home');
@@ -60,7 +64,15 @@ try {
   await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.locator('.desk-seats-link').click();
   assert.equal(await text('Parliament if election held today').getAttribute('aria-pressed'), 'true');
+  const chamber = page.locator('[role="dialog"] .paper-plate');
+  assert.equal(await chamber.evaluate(node => getComputedStyle(node).colorScheme), 'light');
+  const partyKey = chamber.getByRole('list', { name: 'Parties in ideological order' }).getByRole('button').first();
+  await partyKey.press('Enter');
+  assert.equal(await partyKey.getAttribute('aria-pressed'), 'true');
+  await partyKey.press('Enter');
+  assert.equal(await partyKey.getAttribute('aria-pressed'), 'false');
   await page.keyboard.press('Escape');
+  assert.ok(await page.locator('.desk-seats-link').evaluate(node => node === document.activeElement));
   await page.locator('.desk-history-link').click();
   await visible('.tenure-entry');
   await capture('history');
