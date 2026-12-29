@@ -1,0 +1,7794 @@
+{
+  "schemaVersion": 1,
+  "checkedDate": "2026-12-29",
+  "blocs": [
+    "hustler_nation_loyalists",
+    "gen_z_tribeless_activists",
+    "mount_kenya_pragmatists",
+    "broad_based_coalitionists",
+    "marginalized_pastoralists"
+  ],
+  "profileHeuristic": {
+    "partyAdjustment": 0.75,
+    "youthAdjustment": 0.5,
+    "floor": 0.01,
+    "partyBlocWeights": {
+      "UDA": [
+        0.5,
+        0.08,
+        0.18,
+        0.18,
+        0.06
+      ],
+      "ODM": [
+        0.06,
+        0.22,
+        0.05,
+        0.59,
+        0.08
+      ],
+      "JP": [
+        0.2,
+        0.16,
+        0.28,
+        0.28,
+        0.08
+      ],
+      "WDM": [
+        0.06,
+        0.2,
+        0.06,
+        0.61,
+        0.07
+      ],
+      "DAP-K": [
+        0.08,
+        0.2,
+        0.06,
+        0.58,
+        0.08
+      ],
+      "ANC": [
+        0.22,
+        0.16,
+        0.08,
+        0.46,
+        0.08
+      ],
+      "FORD-KENYA": [
+        0.24,
+        0.14,
+        0.06,
+        0.48,
+        0.08
+      ],
+      "KANU": [
+        0.3,
+        0.12,
+        0.1,
+        0.3,
+        0.18
+      ],
+      "UDM": [
+        0.24,
+        0.1,
+        0.06,
+        0.2,
+        0.4
+      ],
+      "MCCP": [
+        0.22,
+        0.18,
+        0.1,
+        0.4,
+        0.1
+      ],
+      "TSP": [
+        0.35,
+        0.1,
+        0.25,
+        0.22,
+        0.08
+      ],
+      "PAA": [
+        0.28,
+        0.1,
+        0.05,
+        0.22,
+        0.35
+      ],
+      "KUP": [
+        0.2,
+        0.12,
+        0.08,
+        0.35,
+        0.25
+      ],
+      "UPIA": [
+        0.25,
+        0.1,
+        0.05,
+        0.25,
+        0.35
+      ],
+      "NAPK": [
+        0.1,
+        0.2,
+        0.05,
+        0.55,
+        0.1
+      ],
+      "IND": [
+        0.22,
+        0.22,
+        0.12,
+        0.3,
+        0.14
+      ]
+    },
+    "defaultPartyBlocWeights": [
+      0.22,
+      0.18,
+      0.1,
+      0.36,
+      0.14
+    ],
+    "note": "Curated party-family heuristic, not survey or official bloc data. Each constituency starts from its county profile in scripts/data/kenya-counties-2022.json (official 2022 presidential votes plus the documented Mount Kenya, ASAL and urban coefficients), adds 0.75 times the difference between the constituency and county 2022 National Assembly party-vote signals (party votes folded through partyBlocWeights; unlisted parties and independents use defaultPartyBlocWeights), then adds 0.5 times the constituency minus county youth (18-35) share of the 8 December 2026 registered-voter counts to gen_z_tribeless_activists (offset proportionally from the other four blocs), floors each bloc at 0.01, normalises, and rounds to four decimals with the residual on marginalized_pastoralists."
+  },
+  "national": {
+    "constituencies": 290,
+    "counties": 47,
+    "nationalAssemblyVotingMembers": 349,
+    "constituencySeats": 290,
+    "countyWomanSeats": 47,
+    "nominatedSeats": 12,
+    "senateVotingMembers": 67,
+    "senateElectedSeats": 47,
+    "senateNominatedSeats": 20,
+    "registeredVoters2022": 22102532,
+    "registeredVoters2026": 25425975,
+    "registeredVoters2026OfficialTotal": 25442749,
+    "youthRegistered2026": 9857997,
+    "mp2022CandidateVotes": 14171640,
+    "mp2022WinnerPartyMatches": 290,
+    "mp2022WinnerVoteDifferences": 13
+  },
+  "counties": [
+    {
+      "code": 1,
+      "name": "Mombasa"
+    },
+    {
+      "code": 2,
+      "name": "Kwale"
+    },
+    {
+      "code": 3,
+      "name": "Kilifi"
+    },
+    {
+      "code": 4,
+      "name": "Tana River"
+    },
+    {
+      "code": 5,
+      "name": "Lamu"
+    },
+    {
+      "code": 6,
+      "name": "Taita Taveta"
+    },
+    {
+      "code": 7,
+      "name": "Garissa"
+    },
+    {
+      "code": 8,
+      "name": "Wajir"
+    },
+    {
+      "code": 9,
+      "name": "Mandera"
+    },
+    {
+      "code": 10,
+      "name": "Marsabit"
+    },
+    {
+      "code": 11,
+      "name": "Isiolo"
+    },
+    {
+      "code": 12,
+      "name": "Meru"
+    },
+    {
+      "code": 13,
+      "name": "Tharaka-Nithi"
+    },
+    {
+      "code": 14,
+      "name": "Embu"
+    },
+    {
+      "code": 15,
+      "name": "Kitui"
+    },
+    {
+      "code": 16,
+      "name": "Machakos"
+    },
+    {
+      "code": 17,
+      "name": "Makueni"
+    },
+    {
+      "code": 18,
+      "name": "Nyandarua"
+    },
+    {
+      "code": 19,
+      "name": "Nyeri"
+    },
+    {
+      "code": 20,
+      "name": "Kirinyaga"
+    },
+    {
+      "code": 21,
+      "name": "Murang'a"
+    },
+    {
+      "code": 22,
+      "name": "Kiambu"
+    },
+    {
+      "code": 23,
+      "name": "Turkana"
+    },
+    {
+      "code": 24,
+      "name": "West Pokot"
+    },
+    {
+      "code": 25,
+      "name": "Samburu"
+    },
+    {
+      "code": 26,
+      "name": "Trans Nzoia"
+    },
+    {
+      "code": 27,
+      "name": "Uasin Gishu"
+    },
+    {
+      "code": 28,
+      "name": "Elgeyo-Marakwet"
+    },
+    {
+      "code": 29,
+      "name": "Nandi"
+    },
+    {
+      "code": 30,
+      "name": "Baringo"
+    },
+    {
+      "code": 31,
+      "name": "Laikipia"
+    },
+    {
+      "code": 32,
+      "name": "Nakuru"
+    },
+    {
+      "code": 33,
+      "name": "Narok"
+    },
+    {
+      "code": 34,
+      "name": "Kajiado"
+    },
+    {
+      "code": 35,
+      "name": "Kericho"
+    },
+    {
+      "code": 36,
+      "name": "Bomet"
+    },
+    {
+      "code": 37,
+      "name": "Kakamega"
+    },
+    {
+      "code": 38,
+      "name": "Vihiga"
+    },
+    {
+      "code": 39,
+      "name": "Bungoma"
+    },
+    {
+      "code": 40,
+      "name": "Busia"
+    },
+    {
+      "code": 41,
+      "name": "Siaya"
+    },
+    {
+      "code": 42,
+      "name": "Kisumu"
+    },
+    {
+      "code": 43,
+      "name": "Homa Bay"
+    },
+    {
+      "code": 44,
+      "name": "Migori"
+    },
+    {
+      "code": 45,
+      "name": "Kisii"
+    },
+    {
+      "code": 46,
+      "name": "Nyamira"
+    },
+    {
+      "code": 47,
+      "name": "Nairobi"
+    }
+  ],
+  "source": {
+    "constitution": {
+      "title": "Constitution of Kenya, 2010, Articles 90, 97, 98 and 101 (checked 29 December 2026)",
+      "url": "https://new.kenyalaw.org/akn/ke/act/2010/constitution/eng@2022-12-31",
+      "note": "National Assembly: 290 constituency members, 47 county women members (each county a single-member constituency), 12 nominated by parliamentary parties under Article 90, plus the Speaker ex officio; voting members 349. Senate: 47 elected county members, 16 nominated women, 2 youth and 2 persons with disabilities (20 nominated), plus the Speaker ex officio; voting members 67. Article 90(3) allocates party-list seats in proportion to seats won; Article 101(1) sets general elections on the second Tuesday of August every fifth year."
+    },
+    "constituencies": {
+      "title": "IEBC 290 constituencies and 47 counties (constituency_code, name, county_code)",
+      "url": "https://www.iebc.or.ke/docs/rov_per_constituency.pdf",
+      "note": "Official 2022 constituency register table (total 22,102,532; excludes the separate prison and Diaspora entries) with IEBC codes and 2022 Gazette Notice 7290 names, as transcribed in the munyingi/kenya-elections-data archive (checked 29 December 2026)."
+    },
+    "register2022": {
+      "title": "Registered voters per constituency for the 2022 General Election",
+      "url": "https://www.iebc.or.ke/docs/rov_per_constituency.pdf",
+      "note": "22,102,532 registered voters across the 290 constituencies (Gazette Notice 7290, 21 June 2022). The 47-county presidential layer uses the separate 15 August 2022 declaration county weights (22,110,015 including prison polling stations allocated to counties)."
+    },
+    "mpResults2022": {
+      "title": "2022 General Election Member of National Assembly candidate results by constituency",
+      "url": "https://kura254.com/open-data",
+      "note": "Full candidate vote breakdown (2,134 candidates, 71 party labels plus independents) from Kura254 historical-results snapshot 2026-09-11, which credits the final IEBC 2022 GE RESULTS workbook. Every winning party agrees with Kenya Gazette Notice 9950 in all 290 constituencies; the archive winning-candidate vote differs from the Gazette printed vote in 13 constituencies, listed in mp2022WinnerVoteDifferences. The official Gazette winner name/party/vote are stored separately; local bloc profiles use the archive party-vote shares."
+    },
+    "gazetteWinners2022": {
+      "title": "Kenya Gazette Notice 9950 (23 August 2022) and corrigenda, Members of the National Assembly elected",
+      "url": "https://www.iebc.or.ke/uploads/resources/p3sivVm8LM.pdf",
+      "note": "Official declared constituency MP winners, parties and votes. Four postponed constituency elections (Kitui Rural, Kacheliba, Pokot South, Rongai) were held on 29 August 2022 under Gazette Notice 9948."
+    },
+    "register2026": {
+      "title": "IEBC press release PR050/151226, 15 December 2026: voter registration statistics as at 8 December 2026",
+      "url": "https://www.iebc.or.ke/uploads/resources/5b068272ae82138e.pdf",
+      "note": "Interim (not yet certified) registered voters by constituency and age band. The 290 constituencies sum to 25,425,975 (official headline total 25,442,749 including entries outside the constituency table). Counts are not the final certified 2027 register: an independent audit was planned for 15 February-16 March 2027 and the final register will be published in the Kenya Gazette."
+    },
+    "geometry": {
+      "title": "OCHA COD-AB Kenya Admin 2 / geoBoundaries KEN ADM2 simplified (290 units, source IEBC/OCHA ROSEA)",
+      "url": "https://www.geoboundaries.org/api/current/gbOpen/KEN/ADM2/",
+      "note": "290 IEBC-created constituency/sub-county boundaries (boundary canonical name \"Sub-Counties\", boundary year 2020, last edit 3 July 2018, simplified layer), obtained from geoBoundaries; 12 feature names use older spellings and are mapped to the official IEBC names. The layer is simplified administrative/electoral COD geometry (mapKind admin), not a certified IEBC GIS shapefile."
+    },
+    "boundaryReview2027": {
+      "title": "IEBC press release PR019/270126 (27 January 2026), phased approach to boundary review; Critical Timelines for the 2027GE",
+      "url": "https://www.iebc.or.ke/uploads/resources/jmFjJrsim3.pdf",
+      "note": "No constituency or ward boundaries will be reviewed before the 2027 General Election (polling day Tuesday 10 August 2027); the election uses the existing 290 constituencies (Article 89(1) cap) and 1,450 wards. Substantive delimitation is deferred until after 2027."
+    }
+  },
+  "mp2022WinnerVoteDifferences": [
+    {
+      "code": 18,
+      "name": "Garsen",
+      "winnerParty": "ODM",
+      "gazetteVotes": 13664,
+      "archiveWinnerVotes": 13685
+    },
+    {
+      "code": 33,
+      "name": "Wajir North",
+      "winnerParty": "UDA",
+      "gazetteVotes": 6483,
+      "archiveWinnerVotes": 6502
+    },
+    {
+      "code": 37,
+      "name": "Eldas",
+      "winnerParty": "JP",
+      "gazetteVotes": 7515,
+      "archiveWinnerVotes": 7517
+    },
+    {
+      "code": 100,
+      "name": "Mwea",
+      "winnerParty": "UDA",
+      "gazetteVotes": 50667,
+      "archiveWinnerVotes": 50830
+    },
+    {
+      "code": 147,
+      "name": "Marakwet East",
+      "winnerParty": "UDA",
+      "gazetteVotes": 15848,
+      "archiveWinnerVotes": 16185
+    },
+    {
+      "code": 171,
+      "name": "Kuresoi North",
+      "winnerParty": "UDA",
+      "gazetteVotes": 25509,
+      "archiveWinnerVotes": 25365
+    },
+    {
+      "code": 218,
+      "name": "Kabuchai",
+      "winnerParty": "FORD-KENYA",
+      "gazetteVotes": 37627,
+      "archiveWinnerVotes": 37707
+    },
+    {
+      "code": 221,
+      "name": "Webuye East",
+      "winnerParty": "FORD-KENYA",
+      "gazetteVotes": 12998,
+      "archiveWinnerVotes": 13089
+    },
+    {
+      "code": 238,
+      "name": "Kisumu East",
+      "winnerParty": "IND",
+      "gazetteVotes": 35704,
+      "archiveWinnerVotes": 35985
+    },
+    {
+      "code": 242,
+      "name": "Nyando",
+      "winnerParty": "ODM",
+      "gazetteVotes": 43299,
+      "archiveWinnerVotes": 43657
+    },
+    {
+      "code": 248,
+      "name": "Rangwe",
+      "winnerParty": "ODM",
+      "gazetteVotes": 22266,
+      "archiveWinnerVotes": 22274
+    },
+    {
+      "code": 285,
+      "name": "Embakasi East",
+      "winnerParty": "ODM",
+      "gazetteVotes": 57410,
+      "archiveWinnerVotes": 51325
+    },
+    {
+      "code": 290,
+      "name": "Mathare",
+      "winnerParty": "ODM",
+      "gazetteVotes": 28260,
+      "archiveWinnerVotes": 29890
+    }
+  ],
+  "constituencies": [
+    {
+      "code": 1,
+      "id": "changamwe",
+      "name": "Changamwe",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Changamwe",
+      "registeredVoters2022": 93561,
+      "registeredVoters2026": 108677,
+      "youthRegistered2026": 44405,
+      "mp2022": {
+        "winner": "Shimbwa Omar Mwinyi",
+        "winnerParty": "ODM",
+        "winnerVotes": 25077,
+        "totalVotes": 43477,
+        "parties": {
+          "ANC": 393,
+          "FORD-KENYA": 209,
+          "FPK": 302,
+          "GDDP": 264,
+          "IND": 2856,
+          "JP": 5789,
+          "KSC": 50,
+          "MCCP": 141,
+          "ODM": 25077,
+          "PDP": 237,
+          "UDA": 4119,
+          "WDM": 4040
+        }
+      }
+    },
+    {
+      "code": 2,
+      "id": "jomvu",
+      "name": "Jomvu",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Jomvu",
+      "registeredVoters2022": 75085,
+      "registeredVoters2026": 86808,
+      "youthRegistered2026": 34586,
+      "mp2022": {
+        "winner": "Bady Bady Twalib",
+        "winnerParty": "ODM",
+        "winnerVotes": 13850,
+        "totalVotes": 34849,
+        "parties": {
+          "ANC": 196,
+          "IND": 3092,
+          "JP": 9407,
+          "NARC": 2032,
+          "ODM": 13850,
+          "UDA": 5439,
+          "USAWA": 119,
+          "WDM": 714
+        }
+      }
+    },
+    {
+      "code": 3,
+      "id": "kisauni",
+      "name": "Kisauni",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Kisauni",
+      "registeredVoters2022": 135276,
+      "registeredVoters2026": 152600,
+      "youthRegistered2026": 60713,
+      "mp2022": {
+        "winner": "Bedzimba Rashid Juma",
+        "winnerParty": "ODM",
+        "winnerVotes": 34747,
+        "totalVotes": 57138,
+        "parties": {
+          "IND": 7991,
+          "JIBEBE": 382,
+          "ODM": 34747,
+          "UDA": 12336,
+          "WDM": 1682
+        }
+      }
+    },
+    {
+      "code": 4,
+      "id": "nyali",
+      "name": "Nyali",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Nyali",
+      "registeredVoters2022": 124253,
+      "registeredVoters2026": 135776,
+      "youthRegistered2026": 54216,
+      "mp2022": {
+        "winner": "Mohamed Mohamed Ali",
+        "winnerParty": "UDA",
+        "winnerVotes": 32988,
+        "totalVotes": 55713,
+        "parties": {
+          "IND": 1902,
+          "JP": 889,
+          "KADU-ASILI": 264,
+          "ODM": 18642,
+          "PAA": 124,
+          "UDA": 32988,
+          "WDM": 904
+        }
+      }
+    },
+    {
+      "code": 5,
+      "id": "likoni",
+      "name": "Likoni",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Likoni",
+      "registeredVoters2022": 94764,
+      "registeredVoters2026": 109923,
+      "youthRegistered2026": 44059,
+      "mp2022": {
+        "winner": "Mboko Mishi Juma Khamisi",
+        "winnerParty": "ODM",
+        "winnerVotes": 15997,
+        "totalVotes": 37321,
+        "parties": {
+          "ANC": 347,
+          "DAP-K": 265,
+          "IND": 3845,
+          "JP": 782,
+          "ODM": 15997,
+          "PAA": 1469,
+          "UDA": 10238,
+          "UDM": 1428,
+          "VDP": 1741,
+          "WDM": 1209
+        }
+      }
+    },
+    {
+      "code": 6,
+      "id": "mvita",
+      "name": "Mvita",
+      "countyCode": 1,
+      "countyName": "Mombasa",
+      "geometryName": "Mvita",
+      "registeredVoters2022": 118974,
+      "registeredVoters2026": 131577,
+      "youthRegistered2026": 45295,
+      "mp2022": {
+        "winner": "Machele Mohamed Soud",
+        "winnerParty": "ODM",
+        "winnerVotes": 22611,
+        "totalVotes": 47368,
+        "parties": {
+          "ANC": 455,
+          "IND": 1153,
+          "JP": 365,
+          "KADU-ASILI": 515,
+          "KANU": 1596,
+          "NARC-KENYA": 163,
+          "ODM": 22611,
+          "PAA": 6738,
+          "UDA": 11125,
+          "UGM": 1421,
+          "UPIA": 307,
+          "USAWA": 141,
+          "USP": 230,
+          "WDM": 548
+        }
+      }
+    },
+    {
+      "code": 7,
+      "id": "msambweni",
+      "name": "Msambweni",
+      "countyCode": 2,
+      "countyName": "Kwale",
+      "geometryName": "Msambweni",
+      "registeredVoters2022": 82261,
+      "registeredVoters2026": 93739,
+      "youthRegistered2026": 35208,
+      "mp2022": {
+        "winner": "Bader Salim Feisal",
+        "winnerParty": "UDA",
+        "winnerVotes": 22559,
+        "totalVotes": 46154,
+        "parties": {
+          "ANC": 1417,
+          "IND": 3616,
+          "JP": 214,
+          "NVP": 3991,
+          "ODM": 13185,
+          "TND": 796,
+          "UDA": 22559,
+          "WDM": 376
+        }
+      }
+    },
+    {
+      "code": 8,
+      "id": "lungalunga",
+      "name": "Lungalunga",
+      "countyCode": 2,
+      "countyName": "Kwale",
+      "geometryName": "Lunga Lunga",
+      "registeredVoters2022": 64854,
+      "registeredVoters2026": 74511,
+      "youthRegistered2026": 24850,
+      "mp2022": {
+        "winner": "Chiforomodo Mangale Munga",
+        "winnerParty": "UDM",
+        "winnerVotes": 15267,
+        "totalVotes": 33459,
+        "parties": {
+          "DAP-K": 1238,
+          "FORD-KENYA": 48,
+          "JP": 1974,
+          "ODM": 702,
+          "PAA": 1487,
+          "SAFINA": 491,
+          "UDA": 9585,
+          "UDM": 15267,
+          "UGM": 60,
+          "WDM": 2607
+        }
+      }
+    },
+    {
+      "code": 9,
+      "id": "matuga",
+      "name": "Matuga",
+      "countyCode": 2,
+      "countyName": "Kwale",
+      "geometryName": "Matuga",
+      "registeredVoters2022": 83015,
+      "registeredVoters2026": 92764,
+      "youthRegistered2026": 32832,
+      "mp2022": {
+        "winner": "Tandaza Kassim Sawa",
+        "winnerParty": "ANC",
+        "winnerVotes": 17841,
+        "totalVotes": 45172,
+        "parties": {
+          "ANC": 17841,
+          "IND": 815,
+          "JP": 1491,
+          "KANU": 1028,
+          "ODM": 7842,
+          "PAA": 1096,
+          "SAFINA": 611,
+          "UDA": 4102,
+          "UDM": 9136,
+          "USAWA": 214,
+          "WDM": 996
+        }
+      }
+    },
+    {
+      "code": 10,
+      "id": "kinango",
+      "name": "Kinango",
+      "countyCode": 2,
+      "countyName": "Kwale",
+      "geometryName": "Kinango",
+      "registeredVoters2022": 98123,
+      "registeredVoters2026": 113816,
+      "youthRegistered2026": 40400,
+      "mp2022": {
+        "winner": "Rai Samuel Gonzi",
+        "winnerParty": "PAA",
+        "winnerVotes": 16331,
+        "totalVotes": 53803,
+        "parties": {
+          "DAP-K": 1514,
+          "IND": 7316,
+          "KANU": 846,
+          "ODM": 8964,
+          "PAA": 16331,
+          "PDU": 533,
+          "UDA": 13025,
+          "UDM": 4935,
+          "WDM": 339
+        }
+      }
+    },
+    {
+      "code": 11,
+      "id": "kilifi-north",
+      "name": "Kilifi North",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Kilifi North",
+      "registeredVoters2022": 116742,
+      "registeredVoters2026": 137626,
+      "youthRegistered2026": 56580,
+      "mp2022": {
+        "winner": "Baya Owen Yaa",
+        "winnerParty": "UDA",
+        "winnerVotes": 27558,
+        "totalVotes": 53056,
+        "parties": {
+          "ODM": 19699,
+          "PAA": 4502,
+          "SAFINA": 574,
+          "UDA": 27558,
+          "USP": 723
+        }
+      }
+    },
+    {
+      "code": 12,
+      "id": "kilifi-south",
+      "name": "Kilifi South",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Kilifi South",
+      "registeredVoters2022": 97696,
+      "registeredVoters2026": 109953,
+      "youthRegistered2026": 43570,
+      "mp2022": {
+        "winner": "Kiti Richard Ken Chonga",
+        "winnerParty": "ODM",
+        "winnerVotes": 24300,
+        "totalVotes": 43847,
+        "parties": {
+          "ANC": 255,
+          "FORD-KENYA": 846,
+          "IND": 4379,
+          "KADU-ASILI": 292,
+          "ODM": 24300,
+          "PAA": 7383,
+          "UDA": 6239,
+          "USAWA": 153
+        }
+      }
+    },
+    {
+      "code": 13,
+      "id": "kaloleni",
+      "name": "Kaloleni",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Kaloleni",
+      "registeredVoters2022": 73009,
+      "registeredVoters2026": 86591,
+      "youthRegistered2026": 32706,
+      "mp2022": {
+        "winner": "Katana Paul Kahindi",
+        "winnerParty": "ODM",
+        "winnerVotes": 16968,
+        "totalVotes": 37239,
+        "parties": {
+          "ANC": 790,
+          "IND": 6387,
+          "JP": 413,
+          "KANU": 723,
+          "ODM": 16968,
+          "PAA": 4491,
+          "TND": 2506,
+          "UDA": 4510,
+          "USP": 451
+        }
+      }
+    },
+    {
+      "code": 14,
+      "id": "rabai",
+      "name": "Rabai",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Rabai",
+      "registeredVoters2022": 59165,
+      "registeredVoters2026": 69867,
+      "youthRegistered2026": 27812,
+      "mp2022": {
+        "winner": "Mupe Anthony Kenga",
+        "winnerParty": "PAA",
+        "winnerVotes": 10737,
+        "totalVotes": 28761,
+        "parties": {
+          "IND": 956,
+          "JFP": 491,
+          "JP": 5884,
+          "ODM": 7682,
+          "PAA": 10737,
+          "SAFINA": 142,
+          "UDA": 2869
+        }
+      }
+    },
+    {
+      "code": 15,
+      "id": "ganze",
+      "name": "Ganze",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Ganze",
+      "registeredVoters2022": 67257,
+      "registeredVoters2026": 76366,
+      "youthRegistered2026": 27897,
+      "mp2022": {
+        "winner": "Tungule Charo Kenneth Kazungu",
+        "winnerParty": "PAA",
+        "winnerVotes": 24497,
+        "totalVotes": 38084,
+        "parties": {
+          "ODM": 11482,
+          "PAA": 24497,
+          "SAFINA": 350,
+          "UDA": 1220,
+          "USAWA": 535
+        }
+      }
+    },
+    {
+      "code": 16,
+      "id": "malindi",
+      "name": "Malindi",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Malindi",
+      "registeredVoters2022": 94605,
+      "registeredVoters2026": 108325,
+      "youthRegistered2026": 41351,
+      "mp2022": {
+        "winner": "Mnyazi Amina Laura",
+        "winnerParty": "ODM",
+        "winnerVotes": 21634,
+        "totalVotes": 41791,
+        "parties": {
+          "ANC": 505,
+          "IND": 900,
+          "ODM": 21634,
+          "PAA": 9437,
+          "SAFINA": 1782,
+          "UDA": 7221,
+          "UDP": 312
+        }
+      }
+    },
+    {
+      "code": 17,
+      "id": "magarini",
+      "name": "Magarini",
+      "countyCode": 3,
+      "countyName": "Kilifi",
+      "geometryName": "Magarini",
+      "registeredVoters2022": 80128,
+      "registeredVoters2026": 91536,
+      "youthRegistered2026": 35895,
+      "mp2022": {
+        "winner": "Kombe Harrison Garama",
+        "winnerParty": "ODM",
+        "winnerVotes": 11946,
+        "totalVotes": 42089,
+        "parties": {
+          "FPK": 274,
+          "IND": 2494,
+          "KADU-ASILI": 147,
+          "NARC": 7455,
+          "ODM": 11946,
+          "PAA": 7848,
+          "UDA": 11925
+        }
+      }
+    },
+    {
+      "code": 18,
+      "id": "garsen",
+      "name": "Garsen",
+      "countyCode": 4,
+      "countyName": "Tana River",
+      "geometryName": "Garsen",
+      "registeredVoters2022": 55453,
+      "registeredVoters2026": 63378,
+      "youthRegistered2026": 26488,
+      "mp2022": {
+        "winner": "Guyo Ali Wario",
+        "winnerParty": "ODM",
+        "winnerVotes": 13664,
+        "totalVotes": 35366,
+        "parties": {
+          "DAP-K": 332,
+          "FORD-KENYA": 1687,
+          "ODM": 13685,
+          "PAA": 1946,
+          "UDA": 1265,
+          "UPIA": 6471,
+          "USAWA": 967,
+          "WDM": 9013
+        }
+      }
+    },
+    {
+      "code": 19,
+      "id": "galole",
+      "name": "Galole",
+      "countyCode": 4,
+      "countyName": "Tana River",
+      "geometryName": "Galole",
+      "registeredVoters2022": 39965,
+      "registeredVoters2026": 47536,
+      "youthRegistered2026": 22608,
+      "mp2022": {
+        "winner": "Hiribae Said Buya",
+        "winnerParty": "ODM",
+        "winnerVotes": 15107,
+        "totalVotes": 28655,
+        "parties": {
+          "ANC": 7902,
+          "KANU": 4425,
+          "ODM": 15107,
+          "UDA": 1091,
+          "UPIA": 130
+        }
+      }
+    },
+    {
+      "code": 20,
+      "id": "bura",
+      "name": "Bura",
+      "countyCode": 4,
+      "countyName": "Tana River",
+      "geometryName": "Bura",
+      "registeredVoters2022": 45678,
+      "registeredVoters2026": 50907,
+      "youthRegistered2026": 21342,
+      "mp2022": {
+        "winner": "Kuno Yakub Dubow",
+        "winnerParty": "UPIA",
+        "winnerVotes": 12468,
+        "totalVotes": 29728,
+        "parties": {
+          "FORD-KENYA": 355,
+          "IND": 129,
+          "JP": 5391,
+          "KANU": 1873,
+          "ODM": 4424,
+          "TND": 130,
+          "UDA": 3791,
+          "UDM": 1167,
+          "UPIA": 12468
+        }
+      }
+    },
+    {
+      "code": 21,
+      "id": "lamu-east",
+      "name": "Lamu East",
+      "countyCode": 5,
+      "countyName": "Lamu",
+      "geometryName": "Lamu East",
+      "registeredVoters2022": 22047,
+      "registeredVoters2026": 25172,
+      "youthRegistered2026": 10710,
+      "mp2022": {
+        "winner": "Obo Ruweida Mohamed",
+        "winnerParty": "JP",
+        "winnerVotes": 5498,
+        "totalVotes": 14943,
+        "parties": {
+          "JP": 5498,
+          "KANU": 3180,
+          "UDA": 4633,
+          "WDM": 1632
+        }
+      }
+    },
+    {
+      "code": 22,
+      "id": "lamu-west",
+      "name": "Lamu West",
+      "countyCode": 5,
+      "countyName": "Lamu",
+      "geometryName": "Lamu West",
+      "registeredVoters2022": 59406,
+      "registeredVoters2026": 69915,
+      "youthRegistered2026": 28137,
+      "mp2022": {
+        "winner": "Muiruri Muthama Stanley",
+        "winnerParty": "JP",
+        "winnerVotes": 14515,
+        "totalVotes": 35265,
+        "parties": {
+          "ANC": 4699,
+          "JP": 14515,
+          "NAPK": 1522,
+          "NARC-KENYA": 310,
+          "PAA": 3807,
+          "PNU": 683,
+          "SAFINA": 156,
+          "UDA": 4165,
+          "UGM": 165,
+          "USAWA": 4947,
+          "WDM": 296
+        }
+      }
+    },
+    {
+      "code": 23,
+      "id": "taveta",
+      "name": "Taveta",
+      "countyCode": 6,
+      "countyName": "Taita Taveta",
+      "geometryName": "Taveta",
+      "registeredVoters2022": 41031,
+      "registeredVoters2026": 48804,
+      "youthRegistered2026": 18682,
+      "mp2022": {
+        "winner": "Bwire John Okano",
+        "winnerParty": "WDM",
+        "winnerVotes": 18742,
+        "totalVotes": 27863,
+        "parties": {
+          "IND": 81,
+          "JP": 7772,
+          "ODM": 1037,
+          "UDA": 231,
+          "WDM": 18742
+        }
+      }
+    },
+    {
+      "code": 24,
+      "id": "wundanyi",
+      "name": "Wundanyi",
+      "countyCode": 6,
+      "countyName": "Taita Taveta",
+      "geometryName": "Wundanyi",
+      "registeredVoters2022": 35008,
+      "registeredVoters2026": 40049,
+      "youthRegistered2026": 13419,
+      "mp2022": {
+        "winner": "Mwakuwona Danson Mwashako",
+        "winnerParty": "WDM",
+        "winnerVotes": 16210,
+        "totalVotes": 21483,
+        "parties": {
+          "IND": 176,
+          "JP": 4911,
+          "ODM": 186,
+          "WDM": 16210
+        }
+      }
+    },
+    {
+      "code": 25,
+      "id": "mwatate",
+      "name": "Mwatate",
+      "countyCode": 6,
+      "countyName": "Taita Taveta",
+      "geometryName": "Mwatate",
+      "registeredVoters2022": 44411,
+      "registeredVoters2026": 51987,
+      "youthRegistered2026": 17510,
+      "mp2022": {
+        "winner": "Shake Peter Mbogho",
+        "winnerParty": "JP",
+        "winnerVotes": 11317,
+        "totalVotes": 26620,
+        "parties": {
+          "ANC": 256,
+          "CPK": 1367,
+          "IND": 538,
+          "JP": 11317,
+          "ODM": 5953,
+          "PAA": 1366,
+          "PEP": 1781,
+          "UDA": 2257,
+          "USAWA": 95,
+          "WDM": 1690
+        }
+      }
+    },
+    {
+      "code": 26,
+      "id": "voi",
+      "name": "Voi",
+      "countyCode": 6,
+      "countyName": "Taita Taveta",
+      "geometryName": "Voi",
+      "registeredVoters2022": 61377,
+      "registeredVoters2026": 70939,
+      "youthRegistered2026": 26068,
+      "mp2022": {
+        "winner": "Abdi Khamis Chome",
+        "winnerParty": "WDM",
+        "winnerVotes": 9418,
+        "totalVotes": 35382,
+        "parties": {
+          "ANC": 1163,
+          "IND": 623,
+          "JIBEBE": 637,
+          "JP": 8426,
+          "KADU-ASILI": 1465,
+          "ODM": 1682,
+          "PAA": 3332,
+          "TSP": 5859,
+          "UDA": 2683,
+          "USAWA": 94,
+          "WDM": 9418
+        }
+      }
+    },
+    {
+      "code": 27,
+      "id": "garissa-township",
+      "name": "Garissa Township",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Dujis",
+      "registeredVoters2022": 53253,
+      "registeredVoters2026": 61997,
+      "youthRegistered2026": 25667,
+      "mp2022": {
+        "winner": "Duale Aden Bare",
+        "winnerParty": "UDA",
+        "winnerVotes": 9905,
+        "totalVotes": 24964,
+        "parties": {
+          "DC": 110,
+          "JP": 952,
+          "KANU": 2496,
+          "ODM": 5972,
+          "UDA": 9905,
+          "UPA": 5529
+        }
+      }
+    },
+    {
+      "code": 28,
+      "id": "balambala",
+      "name": "Balambala",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Balambala",
+      "registeredVoters2022": 26085,
+      "registeredVoters2026": 37070,
+      "youthRegistered2026": 21109,
+      "mp2022": {
+        "winner": "Shurie Abdi Omar",
+        "winnerParty": "JP",
+        "winnerVotes": 3239,
+        "totalVotes": 13691,
+        "parties": {
+          "ANC": 2665,
+          "FORD-KENYA": 2942,
+          "JP": 3239,
+          "KANU": 1073,
+          "ODM": 1086,
+          "UDA": 2686
+        }
+      }
+    },
+    {
+      "code": 29,
+      "id": "lagdera",
+      "name": "Lagdera",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Lagdera",
+      "registeredVoters2022": 26949,
+      "registeredVoters2026": 30864,
+      "youthRegistered2026": 14269,
+      "mp2022": {
+        "winner": "Mohamed Abdikadir Hussein",
+        "winnerParty": "ODM",
+        "winnerVotes": 5929,
+        "totalVotes": 15018,
+        "parties": {
+          "JP": 584,
+          "KANU": 3482,
+          "ODM": 5929,
+          "UDA": 4880,
+          "UDM": 136,
+          "USAWA": 7
+        }
+      }
+    },
+    {
+      "code": 30,
+      "id": "dadaab",
+      "name": "Dadaab",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Dadaab",
+      "registeredVoters2022": 38185,
+      "registeredVoters2026": 43110,
+      "youthRegistered2026": 20794,
+      "mp2022": {
+        "winner": "Maalim Farah",
+        "winnerParty": "WDM",
+        "winnerVotes": 12864,
+        "totalVotes": 22638,
+        "parties": {
+          "KANU": 34,
+          "ODM": 9740,
+          "WDM": 12864
+        }
+      }
+    },
+    {
+      "code": 31,
+      "id": "fafi",
+      "name": "Fafi",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Fafi",
+      "registeredVoters2022": 27335,
+      "registeredVoters2026": 34139,
+      "youthRegistered2026": 16651,
+      "mp2022": {
+        "winner": "Yakub Farah Salah",
+        "winnerParty": "UDA",
+        "winnerVotes": 5702,
+        "totalVotes": 13836,
+        "parties": {
+          "ANC": 3888,
+          "JP": 3135,
+          "KANU": 1111,
+          "UDA": 5702
+        }
+      }
+    },
+    {
+      "code": 32,
+      "id": "ijara",
+      "name": "Ijara",
+      "countyCode": 7,
+      "countyName": "Garissa",
+      "geometryName": "Ijara",
+      "registeredVoters2022": 29666,
+      "registeredVoters2026": 32960,
+      "youthRegistered2026": 15483,
+      "mp2022": {
+        "winner": "Abdi Abdi Ali",
+        "winnerParty": "NAPK",
+        "winnerVotes": 7619,
+        "totalVotes": 19679,
+        "parties": {
+          "IND": 1381,
+          "JP": 3897,
+          "NAPK": 7619,
+          "ODM": 6782
+        }
+      }
+    },
+    {
+      "code": 33,
+      "id": "wajir-north",
+      "name": "Wajir North",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Wajir North",
+      "registeredVoters2022": 33927,
+      "registeredVoters2026": 41082,
+      "youthRegistered2026": 22657,
+      "mp2022": {
+        "winner": "Saney Ibrahim Abdi",
+        "winnerParty": "UDA",
+        "winnerVotes": 6483,
+        "totalVotes": 22608,
+        "parties": {
+          "DAP-K": 1686,
+          "JP": 481,
+          "KANU": 4743,
+          "ODM": 6237,
+          "UDA": 6502,
+          "UDM": 1188,
+          "UDP": 1186,
+          "UPIA": 585
+        }
+      }
+    },
+    {
+      "code": 34,
+      "id": "wajir-east",
+      "name": "Wajir East",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Wajir East",
+      "registeredVoters2022": 35794,
+      "registeredVoters2026": 38948,
+      "youthRegistered2026": 16487,
+      "mp2022": {
+        "winner": "Mohamed Aden Daudi",
+        "winnerParty": "JP",
+        "winnerVotes": 8915,
+        "totalVotes": 21996,
+        "parties": {
+          "DAP-K": 82,
+          "JP": 8915,
+          "KANU": 941,
+          "NOPEU": 25,
+          "ODM": 7016,
+          "SAFINA": 90,
+          "WDM": 4927
+        }
+      }
+    },
+    {
+      "code": 35,
+      "id": "tarbaj",
+      "name": "Tarbaj",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Tarbaj",
+      "registeredVoters2022": 25267,
+      "registeredVoters2026": 28827,
+      "youthRegistered2026": 13170,
+      "mp2022": {
+        "winner": "Barre Hussein Abdi",
+        "winnerParty": "UDA",
+        "winnerVotes": 8524,
+        "totalVotes": 18840,
+        "parties": {
+          "JP": 2864,
+          "ODM": 3912,
+          "PNU": 3540,
+          "UDA": 8524
+        }
+      }
+    },
+    {
+      "code": 36,
+      "id": "wajir-west",
+      "name": "Wajir West",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Wajir West",
+      "registeredVoters2022": 31334,
+      "registeredVoters2026": 36028,
+      "youthRegistered2026": 15290,
+      "mp2022": {
+        "winner": "Farah Yussuf Mohamed",
+        "winnerParty": "ODM",
+        "winnerVotes": 11074,
+        "totalVotes": 21480,
+        "parties": {
+          "KANU": 1091,
+          "ODM": 11074,
+          "UDA": 9197,
+          "UDM": 52,
+          "USAWA": 66
+        }
+      }
+    },
+    {
+      "code": 37,
+      "id": "eldas",
+      "name": "Eldas",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Eldas",
+      "registeredVoters2022": 23359,
+      "registeredVoters2026": 25529,
+      "youthRegistered2026": 11451,
+      "mp2022": {
+        "winner": "Wehliye Adan Keynan",
+        "winnerParty": "JP",
+        "winnerVotes": 7515,
+        "totalVotes": 14421,
+        "parties": {
+          "JP": 7517,
+          "ODM": 6838,
+          "UDA": 66
+        }
+      }
+    },
+    {
+      "code": 38,
+      "id": "wajir-south",
+      "name": "Wajir South",
+      "countyCode": 8,
+      "countyName": "Wajir",
+      "geometryName": "Wajir South",
+      "registeredVoters2022": 58077,
+      "registeredVoters2026": 65338,
+      "youthRegistered2026": 29888,
+      "mp2022": {
+        "winner": "Adow Mohamed Aden",
+        "winnerParty": "ODM",
+        "winnerVotes": 13990,
+        "totalVotes": 35220,
+        "parties": {
+          "ANC": 1274,
+          "JP": 4293,
+          "KANU": 7545,
+          "ODM": 13990,
+          "UDA": 7317,
+          "UDM": 654,
+          "UDP": 67,
+          "UPIA": 53,
+          "WDM": 27
+        }
+      }
+    },
+    {
+      "code": 39,
+      "id": "mandera-west",
+      "name": "Mandera West",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Mandera West",
+      "registeredVoters2022": 37637,
+      "registeredVoters2026": 39782,
+      "youthRegistered2026": 20081,
+      "mp2022": {
+        "winner": "Yussuf Adan Haji",
+        "winnerParty": "UDM",
+        "winnerVotes": 8530,
+        "totalVotes": 25966,
+        "parties": {
+          "IND": 6953,
+          "JP": 2762,
+          "NARC-KENYA": 339,
+          "ODM": 7307,
+          "UDA": 75,
+          "UDM": 8530
+        }
+      }
+    },
+    {
+      "code": 40,
+      "id": "banissa",
+      "name": "Banissa",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Banissa",
+      "registeredVoters2022": 32703,
+      "registeredVoters2026": 35526,
+      "youthRegistered2026": 20524,
+      "mp2022": {
+        "winner": "Hassan Kulow Maalim",
+        "winnerParty": "UDM",
+        "winnerVotes": 13778,
+        "totalVotes": 23431,
+        "parties": {
+          "JP": 1498,
+          "ODM": 7801,
+          "UDA": 354,
+          "UDM": 13778
+        }
+      }
+    },
+    {
+      "code": 41,
+      "id": "mandera-north",
+      "name": "Mandera North",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Mandera North",
+      "registeredVoters2022": 45216,
+      "registeredVoters2026": 47391,
+      "youthRegistered2026": 21919,
+      "mp2022": {
+        "winner": "Abdullahi Bashir Sheikh",
+        "winnerParty": "UDM",
+        "winnerVotes": 9214,
+        "totalVotes": 23595,
+        "parties": {
+          "JP": 6999,
+          "ODM": 2618,
+          "PNU": 4425,
+          "UDM": 9214,
+          "WDM": 339
+        }
+      }
+    },
+    {
+      "code": 42,
+      "id": "mandera-south",
+      "name": "Mandera South",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Mandera South",
+      "registeredVoters2022": 34691,
+      "registeredVoters2026": 39211,
+      "youthRegistered2026": 19205,
+      "mp2022": {
+        "winner": "Haro Abdul Ebrahim",
+        "winnerParty": "UDM",
+        "winnerVotes": 7832,
+        "totalVotes": 24694,
+        "parties": {
+          "IND": 2556,
+          "JP": 5159,
+          "KANU": 1426,
+          "ODM": 4682,
+          "UDA": 2932,
+          "UDM": 7832,
+          "USP": 107
+        }
+      }
+    },
+    {
+      "code": 43,
+      "id": "mandera-east",
+      "name": "Mandera East",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Mandera East",
+      "registeredVoters2022": 48219,
+      "registeredVoters2026": 57939,
+      "youthRegistered2026": 27035,
+      "mp2022": {
+        "winner": "Abdirahman Husseinweytan Mohamed",
+        "winnerParty": "ODM",
+        "winnerVotes": 11645,
+        "totalVotes": 25957,
+        "parties": {
+          "JP": 4032,
+          "KANU": 703,
+          "KRP": 126,
+          "ODM": 11645,
+          "UDM": 9451
+        }
+      }
+    },
+    {
+      "code": 44,
+      "id": "lafey",
+      "name": "Lafey",
+      "countyCode": 9,
+      "countyName": "Mandera",
+      "geometryName": "Lafey",
+      "registeredVoters2022": 18564,
+      "registeredVoters2026": 20452,
+      "youthRegistered2026": 9537,
+      "mp2022": {
+        "winner": "Abdirahman Mohamed Abdi",
+        "winnerParty": "JP",
+        "winnerVotes": 8061,
+        "totalVotes": 12345,
+        "parties": {
+          "JP": 8061,
+          "ODM": 33,
+          "UDA": 54,
+          "UDM": 4152,
+          "WDM": 45
+        }
+      }
+    },
+    {
+      "code": 45,
+      "id": "moyale",
+      "name": "Moyale",
+      "countyCode": 10,
+      "countyName": "Marsabit",
+      "geometryName": "Moyale",
+      "registeredVoters2022": 66402,
+      "registeredVoters2026": 74800,
+      "youthRegistered2026": 32488,
+      "mp2022": {
+        "winner": "Jaldesa Guyo Waqo",
+        "winnerParty": "UPIA",
+        "winnerVotes": 15993,
+        "totalVotes": 44799,
+        "parties": {
+          "DAP-K": 472,
+          "DEP": 511,
+          "FORD-KENYA": 528,
+          "JP": 5534,
+          "KANU": 238,
+          "ODM": 3520,
+          "UDA": 4798,
+          "UDM": 6724,
+          "UPIA": 15993,
+          "WDM": 6481
+        }
+      }
+    },
+    {
+      "code": 46,
+      "id": "north-horr",
+      "name": "North Horr",
+      "countyCode": 10,
+      "countyName": "Marsabit",
+      "geometryName": "North Horr",
+      "registeredVoters2022": 36855,
+      "registeredVoters2026": 45488,
+      "youthRegistered2026": 19757,
+      "mp2022": {
+        "winner": "Guyo Adhe Wario",
+        "winnerParty": "KANU",
+        "winnerVotes": 14750,
+        "totalVotes": 26337,
+        "parties": {
+          "JP": 2697,
+          "KANU": 14750,
+          "WDM": 8890
+        }
+      }
+    },
+    {
+      "code": 47,
+      "id": "saku",
+      "name": "Saku",
+      "countyCode": 10,
+      "countyName": "Marsabit",
+      "geometryName": "Saku",
+      "registeredVoters2022": 30209,
+      "registeredVoters2026": 34209,
+      "youthRegistered2026": 13584,
+      "mp2022": {
+        "winner": "Raso Dido Ali",
+        "winnerParty": "UDA",
+        "winnerVotes": 7192,
+        "totalVotes": 21263,
+        "parties": {
+          "ANC": 793,
+          "CPK": 70,
+          "IND": 2674,
+          "JP": 6555,
+          "UDA": 7192,
+          "UDM": 3248,
+          "WDM": 731
+        }
+      }
+    },
+    {
+      "code": 48,
+      "id": "laisamis",
+      "name": "Laisamis",
+      "countyCode": 10,
+      "countyName": "Marsabit",
+      "geometryName": "Laisamis",
+      "registeredVoters2022": 33446,
+      "registeredVoters2026": 39321,
+      "youthRegistered2026": 15436,
+      "mp2022": {
+        "winner": "Lekuton Joseph",
+        "winnerParty": "UDM",
+        "winnerVotes": 6127,
+        "totalVotes": 23070,
+        "parties": {
+          "ANC": 1553,
+          "KANU": 793,
+          "ODM": 2097,
+          "PNU": 1792,
+          "UDA": 511,
+          "UDM": 6127,
+          "UPIA": 5856,
+          "WDM": 4341
+        }
+      }
+    },
+    {
+      "code": 49,
+      "id": "isiolo-north",
+      "name": "Isiolo North",
+      "countyCode": 11,
+      "countyName": "Isiolo",
+      "geometryName": "Isiolo North",
+      "registeredVoters2022": 67323,
+      "registeredVoters2026": 76925,
+      "youthRegistered2026": 29347,
+      "mp2022": {
+        "winner": "Lomwa Joseph Samal",
+        "winnerParty": "JP",
+        "winnerVotes": 10326,
+        "totalVotes": 42896,
+        "parties": {
+          "DEP": 438,
+          "FORD-KENYA": 143,
+          "IND": 9827,
+          "JP": 10326,
+          "KANU": 4296,
+          "KAZI": 1337,
+          "ODM": 677,
+          "PNU": 8793,
+          "SAFINA": 77,
+          "UDA": 3042,
+          "UDM": 2765,
+          "UPIA": 1115,
+          "USAWA": 60
+        }
+      }
+    },
+    {
+      "code": 50,
+      "id": "isiolo-south",
+      "name": "Isiolo South",
+      "countyCode": 11,
+      "countyName": "Isiolo",
+      "geometryName": "Isiolo South",
+      "registeredVoters2022": 22181,
+      "registeredVoters2026": 25742,
+      "youthRegistered2026": 10730,
+      "mp2022": {
+        "winner": "Tubi Bidu Mohamed",
+        "winnerParty": "JP",
+        "winnerVotes": 8243,
+        "totalVotes": 16345,
+        "parties": {
+          "JP": 8243,
+          "KANU": 6375,
+          "ODM": 1533,
+          "UDA": 194
+        }
+      }
+    },
+    {
+      "code": 51,
+      "id": "igembe-south",
+      "name": "Igembe South",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Igembe South",
+      "registeredVoters2022": 77126,
+      "registeredVoters2026": 84524,
+      "youthRegistered2026": 32141,
+      "mp2022": {
+        "winner": "Mwirigi John Paul",
+        "winnerParty": "UDA",
+        "winnerVotes": 34561,
+        "totalVotes": 50532,
+        "parties": {
+          "ANC": 491,
+          "IND": 4738,
+          "JP": 10393,
+          "NOPEU": 137,
+          "ODM": 169,
+          "SAFINA": 43,
+          "UDA": 34561
+        }
+      }
+    },
+    {
+      "code": 52,
+      "id": "igembe-central",
+      "name": "Igembe Central",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Igembe Central",
+      "registeredVoters2022": 93434,
+      "registeredVoters2026": 104195,
+      "youthRegistered2026": 36222,
+      "mp2022": {
+        "winner": "Karitho Kiili Daniel",
+        "winnerParty": "JP",
+        "winnerVotes": 29788,
+        "totalVotes": 59294,
+        "parties": {
+          "DEP": 5234,
+          "DP": 219,
+          "IND": 1482,
+          "JP": 29788,
+          "NOPEU": 42,
+          "TSP": 696,
+          "UDA": 21595,
+          "USAWA": 238
+        }
+      }
+    },
+    {
+      "code": 53,
+      "id": "igembe-north",
+      "name": "Igembe North",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Igembe North",
+      "registeredVoters2022": 77050,
+      "registeredVoters2026": 85347,
+      "youthRegistered2026": 32036,
+      "mp2022": {
+        "winner": "M’Anaiba Julius Taitumu",
+        "winnerParty": "UDA",
+        "winnerVotes": 18115,
+        "totalVotes": 49711,
+        "parties": {
+          "IND": 1853,
+          "JP": 16446,
+          "PNU": 2065,
+          "TSP": 11115,
+          "UDA": 18115,
+          "USAWA": 117
+        }
+      }
+    },
+    {
+      "code": 54,
+      "id": "tigania-west",
+      "name": "Tigania West",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Tigania West",
+      "registeredVoters2022": 70283,
+      "registeredVoters2026": 77769,
+      "youthRegistered2026": 24490,
+      "mp2022": {
+        "winner": "Mutunga John Kanyuithia",
+        "winnerParty": "UDA",
+        "winnerVotes": 26918,
+        "totalVotes": 45854,
+        "parties": {
+          "DEP": 14069,
+          "DP": 132,
+          "IND": 2295,
+          "JP": 2281,
+          "NOPEU": 71,
+          "ODM": 88,
+          "UDA": 26918
+        }
+      }
+    },
+    {
+      "code": 55,
+      "id": "tigania-east",
+      "name": "Tigania East",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Tigania East",
+      "registeredVoters2022": 83527,
+      "registeredVoters2026": 93043,
+      "youthRegistered2026": 33532,
+      "mp2022": {
+        "winner": "Aburi Lawrence Mpuru",
+        "winnerParty": "NOPEU",
+        "winnerVotes": 32172,
+        "totalVotes": 54351,
+        "parties": {
+          "IND": 2975,
+          "JP": 3217,
+          "NOPEU": 32172,
+          "SAFINA": 4032,
+          "UDA": 11058,
+          "USAWA": 174,
+          "WDM": 723
+        }
+      }
+    },
+    {
+      "code": 56,
+      "id": "north-imenti",
+      "name": "North Imenti",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "North Imenti",
+      "registeredVoters2022": 96241,
+      "registeredVoters2026": 108011,
+      "youthRegistered2026": 34503,
+      "mp2022": {
+        "winner": "Abdul Rahim Dawood",
+        "winnerParty": "IND",
+        "winnerVotes": 26218,
+        "totalVotes": 61577,
+        "parties": {
+          "ANC": 77,
+          "DEP": 14528,
+          "IND": 30107,
+          "JP": 1223,
+          "MDP": 64,
+          "ODM": 477,
+          "TSP": 4610,
+          "UDA": 10491
+        }
+      }
+    },
+    {
+      "code": 57,
+      "id": "buuri",
+      "name": "Buuri",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Buuri",
+      "registeredVoters2022": 82341,
+      "registeredVoters2026": 91276,
+      "youthRegistered2026": 27526,
+      "mp2022": {
+        "winner": "Murwithania Rindikiri Mugambi",
+        "winnerParty": "UDA",
+        "winnerVotes": 27240,
+        "totalVotes": 54027,
+        "parties": {
+          "DEP": 8389,
+          "IND": 1334,
+          "JP": 16306,
+          "KRP": 485,
+          "SAFINA": 173,
+          "TSP": 100,
+          "UDA": 27240
+        }
+      }
+    },
+    {
+      "code": 58,
+      "id": "central-imenti",
+      "name": "Central Imenti",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "Cental Imenti",
+      "registeredVoters2022": 76495,
+      "registeredVoters2026": 83180,
+      "youthRegistered2026": 23975,
+      "mp2022": {
+        "winner": "Kirima Moses Nguchine",
+        "winnerParty": "UDA",
+        "winnerVotes": 27491,
+        "totalVotes": 53568,
+        "parties": {
+          "IND": 8408,
+          "JP": 4398,
+          "PDU": 757,
+          "SAFINA": 236,
+          "TSP": 12278,
+          "UDA": 27491
+        }
+      }
+    },
+    {
+      "code": 59,
+      "id": "south-imenti",
+      "name": "South Imenti",
+      "countyCode": 12,
+      "countyName": "Meru",
+      "geometryName": "South Imenti",
+      "registeredVoters2022": 115642,
+      "registeredVoters2026": 125386,
+      "youthRegistered2026": 36273,
+      "mp2022": {
+        "winner": "Ithinji Dr Shadrack Mwiti",
+        "winnerParty": "JP",
+        "winnerVotes": 38171,
+        "totalVotes": 79291,
+        "parties": {
+          "DEP": 10950,
+          "DP": 541,
+          "IND": 3581,
+          "JP": 38171,
+          "NOPEU": 205,
+          "SAFINA": 203,
+          "UDA": 25322,
+          "UPA": 172,
+          "USAWA": 146
+        }
+      }
+    },
+    {
+      "code": 60,
+      "id": "maara",
+      "name": "Maara",
+      "countyCode": 13,
+      "countyName": "Tharaka-Nithi",
+      "geometryName": "Maara",
+      "registeredVoters2022": 73248,
+      "registeredVoters2026": 80213,
+      "youthRegistered2026": 23662,
+      "mp2022": {
+        "winner": "Mbiuki Japhet Miriti Kareke",
+        "winnerParty": "UDA",
+        "winnerVotes": 26985,
+        "totalVotes": 50480,
+        "parties": {
+          "IND": 1452,
+          "JP": 21706,
+          "NOPEU": 152,
+          "UDA": 26985,
+          "USAWA": 185
+        }
+      }
+    },
+    {
+      "code": 61,
+      "id": "chuka-igambangombe",
+      "name": "Chuka/Igambang'ombe",
+      "countyCode": 13,
+      "countyName": "Tharaka-Nithi",
+      "geometryName": "Nithi",
+      "registeredVoters2022": 84674,
+      "registeredVoters2026": 91594,
+      "youthRegistered2026": 28812,
+      "mp2022": {
+        "winner": "Ntwiga Patrick Munene",
+        "winnerParty": "UDA",
+        "winnerVotes": 26732,
+        "totalVotes": 58945,
+        "parties": {
+          "IND": 22599,
+          "JP": 2553,
+          "TSP": 6808,
+          "UDA": 26732,
+          "WDM": 253
+        }
+      }
+    },
+    {
+      "code": 62,
+      "id": "tharaka",
+      "name": "Tharaka",
+      "countyCode": 13,
+      "countyName": "Tharaka-Nithi",
+      "geometryName": "Tharaka",
+      "registeredVoters2022": 74010,
+      "registeredVoters2026": 84437,
+      "youthRegistered2026": 31668,
+      "mp2022": {
+        "winner": "Murugara George Gitonga",
+        "winnerParty": "UDA",
+        "winnerVotes": 24011,
+        "totalVotes": 52796,
+        "parties": {
+          "IND": 12761,
+          "JP": 10459,
+          "KAZI": 3432,
+          "MCCP": 452,
+          "TSP": 1681,
+          "UDA": 24011
+        }
+      }
+    },
+    {
+      "code": 63,
+      "id": "manyatta",
+      "name": "Manyatta",
+      "countyCode": 14,
+      "countyName": "Embu",
+      "geometryName": "Manyatta",
+      "registeredVoters2022": 106588,
+      "registeredVoters2026": 116455,
+      "youthRegistered2026": 36614,
+      "mp2022": {
+        "winner": "Mukunji John Gitonga Mwaniki",
+        "winnerParty": "UDA",
+        "winnerVotes": 58408,
+        "totalVotes": 68403,
+        "parties": {
+          "ANC": 1224,
+          "DEP": 721,
+          "JP": 6625,
+          "KAZI": 1425,
+          "UDA": 58408
+        }
+      }
+    },
+    {
+      "code": 64,
+      "id": "runyenjes",
+      "name": "Runyenjes",
+      "countyCode": 14,
+      "countyName": "Embu",
+      "geometryName": "Runyenjes",
+      "registeredVoters2022": 95326,
+      "registeredVoters2026": 105070,
+      "youthRegistered2026": 32082,
+      "mp2022": {
+        "winner": "Karemba Eric Muchangi Njiru",
+        "winnerParty": "UDA",
+        "winnerVotes": 50519,
+        "totalVotes": 63548,
+        "parties": {
+          "IND": 373,
+          "JP": 958,
+          "ODM": 290,
+          "TSP": 11408,
+          "UDA": 50519
+        }
+      }
+    },
+    {
+      "code": 65,
+      "id": "mbeere-south",
+      "name": "Mbeere South",
+      "countyCode": 14,
+      "countyName": "Embu",
+      "geometryName": "Gachoka",
+      "registeredVoters2022": 77264,
+      "registeredVoters2026": 85654,
+      "youthRegistered2026": 25921,
+      "mp2022": {
+        "winner": "Nebart Bernard Muriuki",
+        "winnerParty": "IND",
+        "winnerVotes": 17329,
+        "totalVotes": 50851,
+        "parties": {
+          "DP": 3018,
+          "IND": 19455,
+          "JP": 12307,
+          "UDA": 15747,
+          "USAWA": 324
+        }
+      }
+    },
+    {
+      "code": 66,
+      "id": "mbeere-north",
+      "name": "Mbeere North",
+      "countyCode": 14,
+      "countyName": "Embu",
+      "geometryName": "Siakago",
+      "registeredVoters2022": 55124,
+      "registeredVoters2026": 62704,
+      "youthRegistered2026": 21010,
+      "mp2022": {
+        "winner": "Ruku Geoffrey Kariuki Kiringa",
+        "winnerParty": "DP",
+        "winnerVotes": 17069,
+        "totalVotes": 37754,
+        "parties": {
+          "DEP": 1873,
+          "DP": 17069,
+          "JP": 2390,
+          "UDA": 16422
+        }
+      }
+    },
+    {
+      "code": 67,
+      "id": "mwingi-north",
+      "name": "Mwingi North",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Mwingi North",
+      "registeredVoters2022": 68829,
+      "registeredVoters2026": 78679,
+      "youthRegistered2026": 27475,
+      "mp2022": {
+        "winner": "Nzengu Paul Musyimi",
+        "winnerParty": "WDM",
+        "winnerVotes": 23560,
+        "totalVotes": 43867,
+        "parties": {
+          "JP": 17989,
+          "ODM": 1100,
+          "UDA": 1218,
+          "WDM": 23560
+        }
+      }
+    },
+    {
+      "code": 68,
+      "id": "mwingi-west",
+      "name": "Mwingi West",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Mwingi West",
+      "registeredVoters2022": 57138,
+      "registeredVoters2026": 64275,
+      "youthRegistered2026": 21713,
+      "mp2022": {
+        "winner": "Nguna Charles Ngusya",
+        "winnerParty": "WDM",
+        "winnerVotes": 19432,
+        "totalVotes": 35862,
+        "parties": {
+          "CCU": 2289,
+          "IND": 2368,
+          "JP": 618,
+          "MUUNGANO": 840,
+          "NARC": 7211,
+          "UDA": 2987,
+          "USAWA": 117,
+          "WDM": 19432
+        }
+      }
+    },
+    {
+      "code": 69,
+      "id": "mwingi-central",
+      "name": "Mwingi Central",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Mwingi East",
+      "registeredVoters2022": 74231,
+      "registeredVoters2026": 84425,
+      "youthRegistered2026": 30185,
+      "mp2022": {
+        "winner": "Mulyungi Gideon Mutemi",
+        "winnerParty": "WDM",
+        "winnerVotes": 35846,
+        "totalVotes": 44552,
+        "parties": {
+          "IND": 334,
+          "JP": 7622,
+          "UDA": 750,
+          "WDM": 35846
+        }
+      }
+    },
+    {
+      "code": 70,
+      "id": "kitui-west",
+      "name": "Kitui West",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Kitui West",
+      "registeredVoters2022": 59047,
+      "registeredVoters2026": 67568,
+      "youthRegistered2026": 22075,
+      "mp2022": {
+        "winner": "Nyenze Edith Vethi",
+        "winnerParty": "WDM",
+        "winnerVotes": 18050,
+        "totalVotes": 36702,
+        "parties": {
+          "IND": 1007,
+          "JP": 6467,
+          "MCCP": 3211,
+          "UDA": 7967,
+          "WDM": 18050
+        }
+      }
+    },
+    {
+      "code": 71,
+      "id": "kitui-rural",
+      "name": "Kitui Rural",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Kitui Rural",
+      "registeredVoters2022": 55000,
+      "registeredVoters2026": 67106,
+      "youthRegistered2026": 22366,
+      "mp2022": {
+        "winner": "Mboni Mwalika",
+        "winnerParty": "WDM",
+        "winnerVotes": 19745,
+        "totalVotes": 29923,
+        "parties": {
+          "UDA": 10178,
+          "WDM": 19745
+        }
+      }
+    },
+    {
+      "code": 72,
+      "id": "kitui-central",
+      "name": "Kitui Central",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Kitui Central",
+      "registeredVoters2022": 77764,
+      "registeredVoters2026": 89604,
+      "youthRegistered2026": 30440,
+      "mp2022": {
+        "winner": "Mulu Makali Benson",
+        "winnerParty": "WDM",
+        "winnerVotes": 30954,
+        "totalVotes": 46476,
+        "parties": {
+          "GTAP": 3831,
+          "IND": 104,
+          "JP": 1069,
+          "ODM": 440,
+          "UDA": 9866,
+          "USAWA": 212,
+          "WDM": 30954
+        }
+      }
+    },
+    {
+      "code": 73,
+      "id": "kitui-east",
+      "name": "Kitui East",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Kitui East",
+      "registeredVoters2022": 65377,
+      "registeredVoters2026": 75545,
+      "youthRegistered2026": 26598,
+      "mp2022": {
+        "winner": "Mbai Nimrod Mbithuka",
+        "winnerParty": "UDA",
+        "winnerVotes": 22273,
+        "totalVotes": 42871,
+        "parties": {
+          "GTAP": 522,
+          "IND": 5223,
+          "JP": 607,
+          "MCCP": 518,
+          "UDA": 22273,
+          "USAWA": 159,
+          "WDM": 13569
+        }
+      }
+    },
+    {
+      "code": 74,
+      "id": "kitui-south",
+      "name": "Kitui South",
+      "countyCode": 15,
+      "countyName": "Kitui",
+      "geometryName": "Kitui South",
+      "registeredVoters2022": 75372,
+      "registeredVoters2026": 86309,
+      "youthRegistered2026": 28897,
+      "mp2022": {
+        "winner": "Nyamai Rachael Kaki",
+        "winnerParty": "JP",
+        "winnerVotes": 24989,
+        "totalVotes": 46955,
+        "parties": {
+          "JP": 24989,
+          "MAPK": 310,
+          "ODM": 11916,
+          "UDA": 733,
+          "UDP": 624,
+          "UP": 114,
+          "WDM": 8269
+        }
+      }
+    },
+    {
+      "code": 75,
+      "id": "masinga",
+      "name": "Masinga",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Masinga",
+      "registeredVoters2022": 68879,
+      "registeredVoters2026": 77831,
+      "youthRegistered2026": 24801,
+      "mp2022": {
+        "winner": "Mwalyo Joshua Mbithi Mutua",
+        "winnerParty": "IND",
+        "winnerVotes": 11354,
+        "totalVotes": 43362,
+        "parties": {
+          "IND": 22788,
+          "JP": 380,
+          "MCCP": 7578,
+          "UDA": 1011,
+          "USAWA": 361,
+          "WDM": 11244
+        }
+      }
+    },
+    {
+      "code": 76,
+      "id": "yatta",
+      "name": "Yatta",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Yatta",
+      "registeredVoters2022": 82397,
+      "registeredVoters2026": 93662,
+      "youthRegistered2026": 30690,
+      "mp2022": {
+        "winner": "Basil Robert Ngui",
+        "winnerParty": "WDM",
+        "winnerVotes": 26731,
+        "totalVotes": 49042,
+        "parties": {
+          "IND": 2837,
+          "MCCP": 2486,
+          "NARC": 13973,
+          "UDA": 3015,
+          "WDM": 26731
+        }
+      }
+    },
+    {
+      "code": 77,
+      "id": "kangundo",
+      "name": "Kangundo",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Kangundo",
+      "registeredVoters2022": 60796,
+      "registeredVoters2026": 67397,
+      "youthRegistered2026": 20335,
+      "mp2022": {
+        "winner": "Muli Fabian Kyule",
+        "winnerParty": "GDDP",
+        "winnerVotes": 15520,
+        "totalVotes": 38722,
+        "parties": {
+          "ELP": 1147,
+          "GDDP": 15520,
+          "IND": 228,
+          "KANU": 752,
+          "MCCP": 815,
+          "ODM": 4054,
+          "PDP": 996,
+          "TND": 3776,
+          "UDA": 975,
+          "WDM": 10459
+        }
+      }
+    },
+    {
+      "code": 78,
+      "id": "matungulu",
+      "name": "Matungulu",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Matungulu",
+      "registeredVoters2022": 75841,
+      "registeredVoters2026": 86404,
+      "youthRegistered2026": 26621,
+      "mp2022": {
+        "winner": "Mule Stephen Mutinda",
+        "winnerParty": "WDM",
+        "winnerVotes": 17959,
+        "totalVotes": 45736,
+        "parties": {
+          "IND": 16510,
+          "JP": 256,
+          "MCCP": 675,
+          "NARC": 6853,
+          "UDA": 3483,
+          "WDM": 17959
+        }
+      }
+    },
+    {
+      "code": 79,
+      "id": "kathiani",
+      "name": "Kathiani",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Kathiani",
+      "registeredVoters2022": 60224,
+      "registeredVoters2026": 67168,
+      "youthRegistered2026": 20989,
+      "mp2022": {
+        "winner": "Mbui Robert",
+        "winnerParty": "WDM",
+        "winnerVotes": 30605,
+        "totalVotes": 38021,
+        "parties": {
+          "CCU": 307,
+          "IND": 165,
+          "MCCP": 365,
+          "UDA": 6579,
+          "WDM": 30605
+        }
+      }
+    },
+    {
+      "code": 80,
+      "id": "mavoko",
+      "name": "Mavoko",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Mavoko",
+      "registeredVoters2022": 132163,
+      "registeredVoters2026": 153491,
+      "youthRegistered2026": 58975,
+      "mp2022": {
+        "winner": "King’ola Patrick Makau",
+        "winnerParty": "WDM",
+        "winnerVotes": 40123,
+        "totalVotes": 69888,
+        "parties": {
+          "CCU": 817,
+          "IND": 5263,
+          "JP": 1062,
+          "KANU": 651,
+          "ODM": 10369,
+          "UDA": 10283,
+          "UPA": 1103,
+          "USAWA": 217,
+          "WDM": 40123
+        }
+      }
+    },
+    {
+      "code": 81,
+      "id": "machakos-town",
+      "name": "Machakos Town",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Machakos Town",
+      "registeredVoters2022": 117367,
+      "registeredVoters2026": 134497,
+      "youthRegistered2026": 42321,
+      "mp2022": {
+        "winner": "Mule Caleb Mutiso",
+        "winnerParty": "MCCP",
+        "winnerVotes": 47596,
+        "totalVotes": 70798,
+        "parties": {
+          "CCU": 331,
+          "IND": 206,
+          "MCCP": 47596,
+          "NOPEU": 132,
+          "UDA": 20000,
+          "WDM": 2533
+        }
+      }
+    },
+    {
+      "code": 82,
+      "id": "mwala",
+      "name": "Mwala",
+      "countyCode": 16,
+      "countyName": "Machakos",
+      "geometryName": "Mwala",
+      "registeredVoters2022": 89898,
+      "registeredVoters2026": 100806,
+      "youthRegistered2026": 28959,
+      "mp2022": {
+        "winner": "Musau Vincent Musyoka",
+        "winnerParty": "UDA",
+        "winnerVotes": 35578,
+        "totalVotes": 55422,
+        "parties": {
+          "CCU": 492,
+          "IND": 765,
+          "ODM": 974,
+          "PTP": 448,
+          "UDA": 35578,
+          "WDM": 17165
+        }
+      }
+    },
+    {
+      "code": 83,
+      "id": "mbooni",
+      "name": "Mbooni",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Mbooni",
+      "registeredVoters2022": 96029,
+      "registeredVoters2026": 106279,
+      "youthRegistered2026": 31474,
+      "mp2022": {
+        "winner": "Nzioka Erastus Kivasu",
+        "winnerParty": "WDM",
+        "winnerVotes": 29363,
+        "totalVotes": 60869,
+        "parties": {
+          "DP": 1161,
+          "IND": 3007,
+          "MUUNGANO": 23448,
+          "NARC": 814,
+          "UDA": 3076,
+          "WDM": 29363
+        }
+      }
+    },
+    {
+      "code": 84,
+      "id": "kilome",
+      "name": "Kilome",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Kilome",
+      "registeredVoters2022": 59178,
+      "registeredVoters2026": 66818,
+      "youthRegistered2026": 22362,
+      "mp2022": {
+        "winner": "Nzambia Thuddeus Kithua",
+        "winnerParty": "WDM",
+        "winnerVotes": 16058,
+        "totalVotes": 35525,
+        "parties": {
+          "IND": 8049,
+          "MCCP": 398,
+          "PICK": 9774,
+          "UDA": 1246,
+          "WDM": 16058
+        }
+      }
+    },
+    {
+      "code": 85,
+      "id": "kaiti",
+      "name": "Kaiti",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Kaiti",
+      "registeredVoters2022": 65188,
+      "registeredVoters2026": 73046,
+      "youthRegistered2026": 22886,
+      "mp2022": {
+        "winner": "Kimilu Joshua Kivinda",
+        "winnerParty": "WDM",
+        "winnerVotes": 21175,
+        "totalVotes": 41735,
+        "parties": {
+          "CCU": 740,
+          "IND": 1834,
+          "MCCP": 1783,
+          "MUUNGANO": 2908,
+          "NARC-KENYA": 62,
+          "ODM": 1697,
+          "TND": 2479,
+          "UDA": 9057,
+          "WDM": 21175
+        }
+      }
+    },
+    {
+      "code": 86,
+      "id": "makueni",
+      "name": "Makueni",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Makueni",
+      "registeredVoters2022": 102712,
+      "registeredVoters2026": 115156,
+      "youthRegistered2026": 37604,
+      "mp2022": {
+        "winner": "Kiamba Suzanne Ndunge",
+        "winnerParty": "WDM",
+        "winnerVotes": 26909,
+        "totalVotes": 61780,
+        "parties": {
+          "IND": 22188,
+          "MUUNGANO": 473,
+          "NARC": 524,
+          "ODM": 230,
+          "UDA": 11456,
+          "WDM": 26909
+        }
+      }
+    },
+    {
+      "code": 87,
+      "id": "kibwezi-west",
+      "name": "Kibwezi West",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Kibwezi West",
+      "registeredVoters2022": 91554,
+      "registeredVoters2026": 104954,
+      "youthRegistered2026": 35166,
+      "mp2022": {
+        "winner": "Mutuse Eckomas Mwengi",
+        "winnerParty": "MCCP",
+        "winnerVotes": 30821,
+        "totalVotes": 53923,
+        "parties": {
+          "DP": 776,
+          "MCCP": 30821,
+          "NOPEU": 249,
+          "ODM": 600,
+          "UDA": 20744,
+          "WDM": 733
+        }
+      }
+    },
+    {
+      "code": 88,
+      "id": "kibwezi-east",
+      "name": "Kibwezi East",
+      "countyCode": 17,
+      "countyName": "Makueni",
+      "geometryName": "Kibwezi East",
+      "registeredVoters2022": 64740,
+      "registeredVoters2026": 73780,
+      "youthRegistered2026": 23108,
+      "mp2022": {
+        "winner": "Mbalu Jessica Nduku Kiko",
+        "winnerParty": "WDM",
+        "winnerVotes": 11395,
+        "totalVotes": 37262,
+        "parties": {
+          "IND": 9169,
+          "MCCP": 5139,
+          "MUUNGANO": 6051,
+          "UDA": 5508,
+          "WDM": 11395
+        }
+      }
+    },
+    {
+      "code": 89,
+      "id": "kinangop",
+      "name": "Kinangop",
+      "countyCode": 18,
+      "countyName": "Nyandarua",
+      "geometryName": "Kinangop",
+      "registeredVoters2022": 115547,
+      "registeredVoters2026": 125768,
+      "youthRegistered2026": 42400,
+      "mp2022": {
+        "winner": "Kwenya Thuku Zachary",
+        "winnerParty": "JP",
+        "winnerVotes": 39331,
+        "totalVotes": 77746,
+        "parties": {
+          "DP": 561,
+          "IND": 507,
+          "JP": 39331,
+          "KAZI": 286,
+          "NARC-KENYA": 1730,
+          "UDA": 34842,
+          "UPF": 489
+        }
+      }
+    },
+    {
+      "code": 90,
+      "id": "kipipiri",
+      "name": "Kipipiri",
+      "countyCode": 18,
+      "countyName": "Nyandarua",
+      "geometryName": "Kipipiri",
+      "registeredVoters2022": 54628,
+      "registeredVoters2026": 60795,
+      "youthRegistered2026": 20792,
+      "mp2022": {
+        "winner": "Muhia Wanjiku",
+        "winnerParty": "UDA",
+        "winnerVotes": 15196,
+        "totalVotes": 37075,
+        "parties": {
+          "IND": 9900,
+          "JIBEBE": 136,
+          "JP": 7295,
+          "KAZI": 4311,
+          "SAFINA": 28,
+          "TSP": 209,
+          "UDA": 15196
+        }
+      }
+    },
+    {
+      "code": 91,
+      "id": "ol-kalou",
+      "name": "Ol Kalou",
+      "countyCode": 18,
+      "countyName": "Nyandarua",
+      "geometryName": "Ol Kalou",
+      "registeredVoters2022": 72997,
+      "registeredVoters2026": 82014,
+      "youthRegistered2026": 28215,
+      "mp2022": {
+        "winner": "Kiaraho David Njuguna",
+        "winnerParty": "JP",
+        "winnerVotes": 24058,
+        "totalVotes": 47406,
+        "parties": {
+          "IND": 682,
+          "JP": 24058,
+          "SAFINA": 359,
+          "TSP": 2927,
+          "UDA": 19380
+        }
+      }
+    },
+    {
+      "code": 92,
+      "id": "ol-jorok",
+      "name": "Ol Jorok",
+      "countyCode": 18,
+      "countyName": "Nyandarua",
+      "geometryName": "Ol Jorok",
+      "registeredVoters2022": 60147,
+      "registeredVoters2026": 65614,
+      "youthRegistered2026": 22243,
+      "mp2022": {
+        "winner": "Muchira Michael Mwangi",
+        "winnerParty": "UDA",
+        "winnerVotes": 26980,
+        "totalVotes": 39539,
+        "parties": {
+          "IND": 501,
+          "JP": 11683,
+          "TSP": 375,
+          "UDA": 26980
+        }
+      }
+    },
+    {
+      "code": 93,
+      "id": "ndaragwa",
+      "name": "Ndaragwa",
+      "countyCode": 18,
+      "countyName": "Nyandarua",
+      "geometryName": "Ndaragwa",
+      "registeredVoters2022": 57846,
+      "registeredVoters2026": 63408,
+      "youthRegistered2026": 19344,
+      "mp2022": {
+        "winner": "Gachagua George N",
+        "winnerParty": "UDA",
+        "winnerVotes": 30183,
+        "totalVotes": 38459,
+        "parties": {
+          "IND": 782,
+          "JP": 7227,
+          "UDA": 30183,
+          "USAWA": 267
+        }
+      }
+    },
+    {
+      "code": 94,
+      "id": "tetu",
+      "name": "Tetu",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Tetu",
+      "registeredVoters2022": 54986,
+      "registeredVoters2026": 59093,
+      "youthRegistered2026": 16980,
+      "mp2022": {
+        "winner": "Mwangi Geoffrey Wandeto",
+        "winnerParty": "UDA",
+        "winnerVotes": 19887,
+        "totalVotes": 38066,
+        "parties": {
+          "IND": 702,
+          "JP": 2546,
+          "KAZI": 3401,
+          "MUUNGANO": 177,
+          "TND": 237,
+          "TSP": 11039,
+          "UDA": 19887,
+          "USAWA": 77
+        }
+      }
+    },
+    {
+      "code": 95,
+      "id": "kieni",
+      "name": "Kieni",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Kieni",
+      "registeredVoters2022": 114573,
+      "registeredVoters2026": 122587,
+      "youthRegistered2026": 35472,
+      "mp2022": {
+        "winner": "Wainaina Antony Njoroge",
+        "winnerParty": "UDA",
+        "winnerVotes": 45371,
+        "totalVotes": 74764,
+        "parties": {
+          "DP": 651,
+          "IND": 865,
+          "JP": 25002,
+          "KAZI": 2398,
+          "UDA": 45371,
+          "USAWA": 477
+        }
+      }
+    },
+    {
+      "code": 96,
+      "id": "mathira",
+      "name": "Mathira",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Mathira",
+      "registeredVoters2022": 104492,
+      "registeredVoters2026": 113814,
+      "youthRegistered2026": 32245,
+      "mp2022": {
+        "winner": "Kahugu Eric Mwangi",
+        "winnerParty": "UDA",
+        "winnerVotes": 49277,
+        "totalVotes": 73267,
+        "parties": {
+          "FP": 410,
+          "JFP": 8148,
+          "JP": 4344,
+          "NARC-KENYA": 9056,
+          "UDA": 49277,
+          "USAWA": 2032
+        }
+      }
+    },
+    {
+      "code": 97,
+      "id": "othaya",
+      "name": "Othaya",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Othaya",
+      "registeredVoters2022": 61879,
+      "registeredVoters2026": 67198,
+      "youthRegistered2026": 19813,
+      "mp2022": {
+        "winner": "Wainaina Micheal Wambugu",
+        "winnerParty": "UDA",
+        "winnerVotes": 26976,
+        "totalVotes": 44632,
+        "parties": {
+          "IND": 1006,
+          "JP": 9019,
+          "KAZI": 7152,
+          "SAFINA": 310,
+          "UDA": 26976,
+          "USAWA": 169
+        }
+      }
+    },
+    {
+      "code": 98,
+      "id": "mukurweini",
+      "name": "Mukurweini",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Mukurweni",
+      "registeredVoters2022": 58534,
+      "registeredVoters2026": 64093,
+      "youthRegistered2026": 17687,
+      "mp2022": {
+        "winner": "Gichohi Kaguchia John Philip",
+        "winnerParty": "UDA",
+        "winnerVotes": 25804,
+        "totalVotes": 40167,
+        "parties": {
+          "FORD-KENYA": 59,
+          "IND": 222,
+          "JP": 3391,
+          "RLP": 107,
+          "TND": 292,
+          "TSP": 10292,
+          "UDA": 25804
+        }
+      }
+    },
+    {
+      "code": 99,
+      "id": "nyeri-town",
+      "name": "Nyeri Town",
+      "countyCode": 19,
+      "countyName": "Nyeri",
+      "geometryName": "Nyeri Town",
+      "registeredVoters2022": 87168,
+      "registeredVoters2026": 97905,
+      "youthRegistered2026": 33633,
+      "mp2022": {
+        "winner": "Mathenge Duncan Maina",
+        "winnerParty": "UDA",
+        "winnerVotes": 41007,
+        "totalVotes": 56039,
+        "parties": {
+          "ALPK": 43,
+          "IND": 2036,
+          "JP": 11808,
+          "NARC-KENYA": 170,
+          "SAFINA": 219,
+          "TND": 220,
+          "TSP": 207,
+          "UDA": 41007,
+          "WDM": 329
+        }
+      }
+    },
+    {
+      "code": 100,
+      "id": "mwea",
+      "name": "Mwea",
+      "countyCode": 20,
+      "countyName": "Kirinyaga",
+      "geometryName": "Mwea",
+      "registeredVoters2022": 131714,
+      "registeredVoters2026": 149671,
+      "youthRegistered2026": 47076,
+      "mp2022": {
+        "winner": "Maingi Mary",
+        "winnerParty": "UDA",
+        "winnerVotes": 50667,
+        "totalVotes": 88113,
+        "parties": {
+          "IND": 1698,
+          "JP": 31857,
+          "NARC-KENYA": 2738,
+          "SAFINA": 405,
+          "UDA": 50830,
+          "USAWA": 585
+        }
+      }
+    },
+    {
+      "code": 101,
+      "id": "gichugu",
+      "name": "Gichugu",
+      "countyCode": 20,
+      "countyName": "Kirinyaga",
+      "geometryName": "Gichugu",
+      "registeredVoters2022": 92495,
+      "registeredVoters2026": 100165,
+      "youthRegistered2026": 27970,
+      "mp2022": {
+        "winner": "Githinji Robert Gichimu",
+        "winnerParty": "UDA",
+        "winnerVotes": 33889,
+        "totalVotes": 65594,
+        "parties": {
+          "DEP": 268,
+          "IND": 26661,
+          "JP": 3258,
+          "NARC-KENYA": 1289,
+          "UDA": 33889,
+          "USAWA": 229
+        }
+      }
+    },
+    {
+      "code": 102,
+      "id": "ndia",
+      "name": "Ndia",
+      "countyCode": 20,
+      "countyName": "Kirinyaga",
+      "geometryName": "Ndia",
+      "registeredVoters2022": 69743,
+      "registeredVoters2026": 76396,
+      "youthRegistered2026": 21299,
+      "mp2022": {
+        "winner": "GK George Macharia Kariuki",
+        "winnerParty": "UDA",
+        "winnerVotes": 25031,
+        "totalVotes": 48370,
+        "parties": {
+          "IND": 3641,
+          "JP": 5419,
+          "KAZI": 13083,
+          "TSP": 160,
+          "UDA": 25031,
+          "UGM": 1036
+        }
+      }
+    },
+    {
+      "code": 103,
+      "id": "kirinyaga-central",
+      "name": "Kirinyaga Central",
+      "countyCode": 20,
+      "countyName": "Kirinyaga",
+      "geometryName": "Kirinyaga Central",
+      "registeredVoters2022": 82049,
+      "registeredVoters2026": 91127,
+      "youthRegistered2026": 27149,
+      "mp2022": {
+        "winner": "Gitari Joseph Gachoki",
+        "winnerParty": "UDA",
+        "winnerVotes": 34074,
+        "totalVotes": 58011,
+        "parties": {
+          "DP": 552,
+          "IND": 794,
+          "JP": 22591,
+          "UDA": 34074
+        }
+      }
+    },
+    {
+      "code": 104,
+      "id": "kangema",
+      "name": "Kangema",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Kangema",
+      "registeredVoters2022": 52002,
+      "registeredVoters2026": 57173,
+      "youthRegistered2026": 15990,
+      "mp2022": {
+        "winner": "Kihungi Peter Irungu",
+        "winnerParty": "UDA",
+        "winnerVotes": 20343,
+        "totalVotes": 34951,
+        "parties": {
+          "DP": 451,
+          "IND": 341,
+          "JP": 8341,
+          "MCCP": 63,
+          "TSP": 4842,
+          "UDA": 20343,
+          "USAWA": 570
+        }
+      }
+    },
+    {
+      "code": 105,
+      "id": "mathioya",
+      "name": "Mathioya",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Mathioya",
+      "registeredVoters2022": 58102,
+      "registeredVoters2026": 66553,
+      "youthRegistered2026": 19175,
+      "mp2022": {
+        "winner": "Gichuki Edwin Mugo",
+        "winnerParty": "UDA",
+        "winnerVotes": 21503,
+        "totalVotes": 38944,
+        "parties": {
+          "ANC": 182,
+          "IND": 7434,
+          "JIBEBE": 868,
+          "JP": 8760,
+          "KAZI": 197,
+          "UDA": 21503
+        }
+      }
+    },
+    {
+      "code": 106,
+      "id": "kiharu",
+      "name": "Kiharu",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Kiharu",
+      "registeredVoters2022": 119389,
+      "registeredVoters2026": 130324,
+      "youthRegistered2026": 37202,
+      "mp2022": {
+        "winner": "Nyoro Samson Ndindi",
+        "winnerParty": "UDA",
+        "winnerVotes": 68256,
+        "totalVotes": 80621,
+        "parties": {
+          "JP": 9455,
+          "NARC-KENYA": 430,
+          "ODM": 402,
+          "TSP": 687,
+          "UDA": 68256,
+          "USAWA": 1391
+        }
+      }
+    },
+    {
+      "code": 107,
+      "id": "kigumo",
+      "name": "Kigumo",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Kigumo",
+      "registeredVoters2022": 82609,
+      "registeredVoters2026": 90646,
+      "youthRegistered2026": 26526,
+      "mp2022": {
+        "winner": "Munyoro Joseph Kamau",
+        "winnerParty": "UDA",
+        "winnerVotes": 27213,
+        "totalVotes": 57459,
+        "parties": {
+          "FP": 110,
+          "IND": 2629,
+          "JP": 8810,
+          "PNU": 10543,
+          "SAFINA": 7658,
+          "TND": 496,
+          "UDA": 27213
+        }
+      }
+    },
+    {
+      "code": 108,
+      "id": "maragwa",
+      "name": "Maragwa",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Maragwa",
+      "registeredVoters2022": 102383,
+      "registeredVoters2026": 113931,
+      "youthRegistered2026": 36274,
+      "mp2022": {
+        "winner": "Njoroge Mary Wamaua Waithira",
+        "winnerParty": "UDA",
+        "winnerVotes": 49281,
+        "totalVotes": 67785,
+        "parties": {
+          "ANC": 513,
+          "DP": 250,
+          "IND": 2460,
+          "JP": 12633,
+          "KAZI": 2156,
+          "TND": 358,
+          "UDA": 49281,
+          "USAWA": 134
+        }
+      }
+    },
+    {
+      "code": 109,
+      "id": "kandara",
+      "name": "Kandara",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Kandara",
+      "registeredVoters2022": 105148,
+      "registeredVoters2026": 115302,
+      "youthRegistered2026": 35160,
+      "mp2022": {
+        "winner": "Wahome Alice Muthoni",
+        "winnerParty": "UDA",
+        "winnerVotes": 37126,
+        "totalVotes": 70589,
+        "parties": {
+          "DP": 329,
+          "IND": 11068,
+          "JP": 2521,
+          "KAZI": 18906,
+          "NARC-KENYA": 456,
+          "SAFINA": 183,
+          "UDA": 37126
+        }
+      }
+    },
+    {
+      "code": 110,
+      "id": "gatanga",
+      "name": "Gatanga",
+      "countyCode": 21,
+      "countyName": "Murang'a",
+      "geometryName": "Gatanga",
+      "registeredVoters2022": 101296,
+      "registeredVoters2026": 116232,
+      "youthRegistered2026": 36150,
+      "mp2022": {
+        "winner": "Muriu Wakili Edward",
+        "winnerParty": "UDA",
+        "winnerVotes": 33938,
+        "totalVotes": 68965,
+        "parties": {
+          "IND": 21292,
+          "JP": 11361,
+          "TSP": 2374,
+          "UDA": 33938
+        }
+      }
+    },
+    {
+      "code": 111,
+      "id": "gatundu-south",
+      "name": "Gatundu South",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Gatundu South",
+      "registeredVoters2022": 79860,
+      "registeredVoters2026": 87235,
+      "youthRegistered2026": 27934,
+      "mp2022": {
+        "winner": "Kagombe Gabriel Gathuka",
+        "winnerParty": "UDA",
+        "winnerVotes": 17815,
+        "totalVotes": 54620,
+        "parties": {
+          "IND": 30303,
+          "JIBEBE": 393,
+          "JP": 5806,
+          "TND": 303,
+          "UDA": 17815
+        }
+      }
+    },
+    {
+      "code": 112,
+      "id": "gatundu-north",
+      "name": "Gatundu North",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Gatundu North",
+      "registeredVoters2022": 71810,
+      "registeredVoters2026": 77910,
+      "youthRegistered2026": 24443,
+      "mp2022": {
+        "winner": "Kururia Elijah Njore Njoroge",
+        "winnerParty": "IND",
+        "winnerVotes": 15224,
+        "totalVotes": 49961,
+        "parties": {
+          "ANC": 1969,
+          "DP": 648,
+          "FP": 130,
+          "IND": 22143,
+          "JIBEBE": 263,
+          "JP": 12282,
+          "KAZI": 424,
+          "NARC-KENYA": 177,
+          "SAFINA": 78,
+          "UDA": 11716,
+          "USAWA": 131
+        }
+      }
+    },
+    {
+      "code": 113,
+      "id": "juja",
+      "name": "Juja",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Juja",
+      "registeredVoters2022": 134638,
+      "registeredVoters2026": 157568,
+      "youthRegistered2026": 63993,
+      "mp2022": {
+        "winner": "Ndung’u George Koimburi",
+        "winnerParty": "UDA",
+        "winnerVotes": 39413,
+        "totalVotes": 83361,
+        "parties": {
+          "IND": 10763,
+          "JIBEBE": 1861,
+          "JP": 30799,
+          "UDA": 39413,
+          "USAWA": 525
+        }
+      }
+    },
+    {
+      "code": 114,
+      "id": "thika-town",
+      "name": "Thika Town",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Thika Town",
+      "registeredVoters2022": 156018,
+      "registeredVoters2026": 169798,
+      "youthRegistered2026": 62097,
+      "mp2022": {
+        "winner": "Ng'ang'a Alice Wambui",
+        "winnerParty": "UDA",
+        "winnerVotes": 59575,
+        "totalVotes": 91247,
+        "parties": {
+          "ELP": 217,
+          "IND": 1820,
+          "JP": 24637,
+          "KAZI": 854,
+          "ODM": 2123,
+          "SAFINA": 779,
+          "TND": 869,
+          "UDA": 59575,
+          "USAWA": 373
+        }
+      }
+    },
+    {
+      "code": 115,
+      "id": "ruiru",
+      "name": "Ruiru",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Ruiru",
+      "registeredVoters2022": 172088,
+      "registeredVoters2026": 197096,
+      "youthRegistered2026": 79447,
+      "mp2022": {
+        "winner": "Kingara Simon Ng’ang’a",
+        "winnerParty": "UDA",
+        "winnerVotes": 68045,
+        "totalVotes": 102435,
+        "parties": {
+          "CPK": 779,
+          "IND": 1505,
+          "JP": 27644,
+          "NAPK": 213,
+          "ODM": 3062,
+          "UDA": 68045,
+          "USAWA": 1187
+        }
+      }
+    },
+    {
+      "code": 116,
+      "id": "githunguri",
+      "name": "Githunguri",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Githunguri",
+      "registeredVoters2022": 104592,
+      "registeredVoters2026": 114551,
+      "youthRegistered2026": 36221,
+      "mp2022": {
+        "winner": "Wamuchomba Gathoni",
+        "winnerParty": "UDA",
+        "winnerVotes": 34646,
+        "totalVotes": 72222,
+        "parties": {
+          "DP": 575,
+          "IND": 2959,
+          "JIBEBE": 1202,
+          "JP": 31127,
+          "KAZI": 240,
+          "MGPK": 802,
+          "PNU": 268,
+          "UDA": 34646,
+          "USAWA": 403
+        }
+      }
+    },
+    {
+      "code": 117,
+      "id": "kiambu",
+      "name": "Kiambu",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Kiambu",
+      "registeredVoters2022": 86986,
+      "registeredVoters2026": 98647,
+      "youthRegistered2026": 36334,
+      "mp2022": {
+        "winner": "Waithaka John Machua",
+        "winnerParty": "UDA",
+        "winnerVotes": 26399,
+        "totalVotes": 56359,
+        "parties": {
+          "IND": 3184,
+          "JIBEBE": 1481,
+          "JP": 23240,
+          "KAZI": 802,
+          "NARC-KENYA": 179,
+          "ODM": 588,
+          "PPK": 391,
+          "TND": 95,
+          "UDA": 26399
+        }
+      }
+    },
+    {
+      "code": 118,
+      "id": "kiambaa",
+      "name": "Kiambaa",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Kiambaa",
+      "registeredVoters2022": 104268,
+      "registeredVoters2026": 115358,
+      "youthRegistered2026": 41317,
+      "mp2022": {
+        "winner": "Wanjiku John Njuguna",
+        "winnerParty": "UDA",
+        "winnerVotes": 41239,
+        "totalVotes": 67856,
+        "parties": {
+          "IND": 15097,
+          "JIBEBE": 2795,
+          "JP": 8424,
+          "TND": 301,
+          "UDA": 41239
+        }
+      }
+    },
+    {
+      "code": 119,
+      "id": "kabete",
+      "name": "Kabete",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Kabete",
+      "registeredVoters2022": 91775,
+      "registeredVoters2026": 105336,
+      "youthRegistered2026": 38725,
+      "mp2022": {
+        "winner": "Wamacukuru James Githua Kamau",
+        "winnerParty": "UDA",
+        "winnerVotes": 49424,
+        "totalVotes": 60336,
+        "parties": {
+          "IND": 3874,
+          "JP": 6057,
+          "SAFINA": 468,
+          "TSP": 513,
+          "UDA": 49424
+        }
+      }
+    },
+    {
+      "code": 120,
+      "id": "kikuyu",
+      "name": "Kikuyu",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Kikuyu",
+      "registeredVoters2022": 98758,
+      "registeredVoters2026": 115839,
+      "youthRegistered2026": 43043,
+      "mp2022": {
+        "winner": "Ichung’wah Anthony Kimani",
+        "winnerParty": "UDA",
+        "winnerVotes": 48018,
+        "totalVotes": 64722,
+        "parties": {
+          "IND": 1812,
+          "JP": 10275,
+          "KANU": 3443,
+          "KAZI": 613,
+          "NARC-KENYA": 225,
+          "SAFINA": 336,
+          "UDA": 48018
+        }
+      }
+    },
+    {
+      "code": 121,
+      "id": "limuru",
+      "name": "Limuru",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Limuru",
+      "registeredVoters2022": 93019,
+      "registeredVoters2026": 101381,
+      "youthRegistered2026": 34937,
+      "mp2022": {
+        "winner": "Chege John Kiragu",
+        "winnerParty": "UDA",
+        "winnerVotes": 33906,
+        "totalVotes": 61094,
+        "parties": {
+          "IND": 936,
+          "JIBEBE": 562,
+          "JP": 17845,
+          "KAZI": 6627,
+          "NARC-KENYA": 1121,
+          "NOPEU": 97,
+          "UDA": 33906
+        }
+      }
+    },
+    {
+      "code": 122,
+      "id": "lari",
+      "name": "Lari",
+      "countyCode": 22,
+      "countyName": "Kiambu",
+      "geometryName": "Lari",
+      "registeredVoters2022": 81196,
+      "registeredVoters2026": 87401,
+      "youthRegistered2026": 29616,
+      "mp2022": {
+        "winner": "Kahangara Joseph Mburu",
+        "winnerParty": "UDA",
+        "winnerVotes": 26702,
+        "totalVotes": 56887,
+        "parties": {
+          "DP": 1208,
+          "IND": 10871,
+          "JP": 16931,
+          "KAZI": 779,
+          "ODM": 396,
+          "UDA": 26702
+        }
+      }
+    },
+    {
+      "code": 123,
+      "id": "turkana-north",
+      "name": "Turkana North",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Turkana North",
+      "registeredVoters2022": 42937,
+      "registeredVoters2026": 53531,
+      "youthRegistered2026": 22352,
+      "mp2022": {
+        "winner": "Nabuin Paul Ekwom",
+        "winnerParty": "ODM",
+        "winnerVotes": 12201,
+        "totalVotes": 26140,
+        "parties": {
+          "JP": 2225,
+          "ODM": 12201,
+          "UDA": 11714
+        }
+      }
+    },
+    {
+      "code": 124,
+      "id": "turkana-west",
+      "name": "Turkana West",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Turkana West",
+      "registeredVoters2022": 42673,
+      "registeredVoters2026": 58301,
+      "youthRegistered2026": 23625,
+      "mp2022": {
+        "winner": "Nanok Daniel Epuyo",
+        "winnerParty": "UDA",
+        "winnerVotes": 9568,
+        "totalVotes": 26701,
+        "parties": {
+          "ANC": 63,
+          "IND": 2694,
+          "JP": 5133,
+          "KANU": 104,
+          "ODM": 9139,
+          "UDA": 9568
+        }
+      }
+    },
+    {
+      "code": 125,
+      "id": "turkana-central",
+      "name": "Turkana Central",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Turkana Central",
+      "registeredVoters2022": 55971,
+      "registeredVoters2026": 71578,
+      "youthRegistered2026": 31041,
+      "mp2022": {
+        "winner": "Emathe Joseph Namuar",
+        "winnerParty": "UDA",
+        "winnerVotes": 15624,
+        "totalVotes": 33249,
+        "parties": {
+          "DC": 1313,
+          "IND": 1063,
+          "JP": 8686,
+          "ODM": 6563,
+          "UDA": 15624
+        }
+      }
+    },
+    {
+      "code": 126,
+      "id": "loima",
+      "name": "Loima",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Loima",
+      "registeredVoters2022": 36515,
+      "registeredVoters2026": 45950,
+      "youthRegistered2026": 18493,
+      "mp2022": {
+        "winner": "Akuja Protus Ewesit",
+        "winnerParty": "UDA",
+        "winnerVotes": 11974,
+        "totalVotes": 21430,
+        "parties": {
+          "JP": 384,
+          "KANU": 726,
+          "ODM": 8346,
+          "UDA": 11974
+        }
+      }
+    },
+    {
+      "code": 127,
+      "id": "turkana-south",
+      "name": "Turkana South",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Turkana South",
+      "registeredVoters2022": 40432,
+      "registeredVoters2026": 49011,
+      "youthRegistered2026": 19862,
+      "mp2022": {
+        "winner": "Namoit John Ariko",
+        "winnerParty": "ODM",
+        "winnerVotes": 12893,
+        "totalVotes": 23812,
+        "parties": {
+          "DAP-K": 214,
+          "IND": 116,
+          "JP": 6972,
+          "ODM": 12893,
+          "UDA": 3617
+        }
+      }
+    },
+    {
+      "code": 128,
+      "id": "turkana-east",
+      "name": "Turkana East",
+      "countyCode": 23,
+      "countyName": "Turkana",
+      "geometryName": "Turkana East",
+      "registeredVoters2022": 20000,
+      "registeredVoters2026": 26717,
+      "youthRegistered2026": 13084,
+      "mp2022": {
+        "winner": "Ngikolong Nicholas Ngikor Nixon",
+        "winnerParty": "JP",
+        "winnerVotes": 4868,
+        "totalVotes": 12491,
+        "parties": {
+          "IND": 4062,
+          "JP": 4868,
+          "ODM": 2917,
+          "TAK": 158,
+          "UDA": 486
+        }
+      }
+    },
+    {
+      "code": 129,
+      "id": "kapenguria",
+      "name": "Kapenguria",
+      "countyCode": 24,
+      "countyName": "West Pokot",
+      "geometryName": "Kapenguria",
+      "registeredVoters2022": 66540,
+      "registeredVoters2026": 81634,
+      "youthRegistered2026": 36520,
+      "mp2022": {
+        "winner": "Chumel Samwel Moroto",
+        "winnerParty": "UDA",
+        "winnerVotes": 19448,
+        "totalVotes": 50573,
+        "parties": {
+          "ANC": 474,
+          "JP": 13741,
+          "KANU": 7624,
+          "KUP": 8138,
+          "SAFINA": 1148,
+          "UDA": 19448
+        }
+      }
+    },
+    {
+      "code": 130,
+      "id": "sigor",
+      "name": "Sigor",
+      "countyCode": 24,
+      "countyName": "West Pokot",
+      "geometryName": "Sigor",
+      "registeredVoters2022": 43934,
+      "registeredVoters2026": 54106,
+      "youthRegistered2026": 25838,
+      "mp2022": {
+        "winner": "Lochakapong Peter",
+        "winnerParty": "UDA",
+        "winnerVotes": 20338,
+        "totalVotes": 35490,
+        "parties": {
+          "KANU": 6452,
+          "KUP": 8700,
+          "UDA": 20338
+        }
+      }
+    },
+    {
+      "code": 131,
+      "id": "kacheliba",
+      "name": "Kacheliba",
+      "countyCode": 24,
+      "countyName": "West Pokot",
+      "geometryName": "Kacheliba",
+      "registeredVoters2022": 51146,
+      "registeredVoters2026": 65035,
+      "youthRegistered2026": 31379,
+      "mp2022": {
+        "winner": "Titus Lotee David",
+        "winnerParty": "KUP",
+        "winnerVotes": 20073,
+        "totalVotes": 39382,
+        "parties": {
+          "KANU": 1346,
+          "KUP": 20073,
+          "UDA": 17963
+        }
+      }
+    },
+    {
+      "code": 132,
+      "id": "pokot-south",
+      "name": "Pokot South",
+      "countyCode": 24,
+      "countyName": "West Pokot",
+      "geometryName": "Pokot South",
+      "registeredVoters2022": 58406,
+      "registeredVoters2026": 75549,
+      "youthRegistered2026": 36635,
+      "mp2022": {
+        "winner": "Pkosing Losiakou",
+        "winnerParty": "KUP",
+        "winnerVotes": 28225,
+        "totalVotes": 46200,
+        "parties": {
+          "IND": 2677,
+          "KUP": 28225,
+          "UDA": 15298
+        }
+      }
+    },
+    {
+      "code": 133,
+      "id": "samburu-west",
+      "name": "Samburu West",
+      "countyCode": 25,
+      "countyName": "Samburu",
+      "geometryName": "Samburu West",
+      "registeredVoters2022": 43390,
+      "registeredVoters2026": 53637,
+      "youthRegistered2026": 23587,
+      "mp2022": {
+        "winner": "Lesuuda Josephine Naisula",
+        "winnerParty": "KANU",
+        "winnerVotes": 15855,
+        "totalVotes": 31476,
+        "parties": {
+          "IND": 8311,
+          "KANU": 15855,
+          "TSP": 3638,
+          "UDA": 3672
+        }
+      }
+    },
+    {
+      "code": 134,
+      "id": "samburu-north",
+      "name": "Samburu North",
+      "countyCode": 25,
+      "countyName": "Samburu",
+      "geometryName": "Samburu North",
+      "registeredVoters2022": 29830,
+      "registeredVoters2026": 37535,
+      "youthRegistered2026": 18045,
+      "mp2022": {
+        "winner": "Letipila Dominic Eli",
+        "winnerParty": "UDA",
+        "winnerVotes": 13768,
+        "totalVotes": 21734,
+        "parties": {
+          "IND": 537,
+          "JP": 7429,
+          "UDA": 13768
+        }
+      }
+    },
+    {
+      "code": 135,
+      "id": "samburu-east",
+      "name": "Samburu East",
+      "countyCode": 25,
+      "countyName": "Samburu",
+      "geometryName": "Samburu East",
+      "registeredVoters2022": 26794,
+      "registeredVoters2026": 34704,
+      "youthRegistered2026": 16216,
+      "mp2022": {
+        "winner": "Lentoijoni Jackson Lekumontare",
+        "winnerParty": "KANU",
+        "winnerVotes": 7271,
+        "totalVotes": 17421,
+        "parties": {
+          "ANC": 498,
+          "KANU": 7271,
+          "LPK": 514,
+          "ODM": 989,
+          "TSP": 5454,
+          "UDA": 2695
+        }
+      }
+    },
+    {
+      "code": 136,
+      "id": "kwanza",
+      "name": "Kwanza",
+      "countyCode": 26,
+      "countyName": "Trans Nzoia",
+      "geometryName": "Kwanza",
+      "registeredVoters2022": 75839,
+      "registeredVoters2026": 85907,
+      "youthRegistered2026": 32250,
+      "mp2022": {
+        "winner": "Wanyonyi Ferdinand Kevin",
+        "winnerParty": "FORD-KENYA",
+        "winnerVotes": 20907,
+        "totalVotes": 45181,
+        "parties": {
+          "DAP-K": 15212,
+          "FORD-KENYA": 20907,
+          "IND": 5729,
+          "JP": 451,
+          "MDG": 308,
+          "ODM": 2574
+        }
+      }
+    },
+    {
+      "code": 137,
+      "id": "endebess",
+      "name": "Endebess",
+      "countyCode": 26,
+      "countyName": "Trans Nzoia",
+      "geometryName": "Endebess",
+      "registeredVoters2022": 50688,
+      "registeredVoters2026": 65666,
+      "youthRegistered2026": 28800,
+      "mp2022": {
+        "winner": "Pukose Robert Dr",
+        "winnerParty": "UDA",
+        "winnerVotes": 15374,
+        "totalVotes": 32372,
+        "parties": {
+          "DAP-K": 4576,
+          "DP": 193,
+          "FORD-KENYA": 155,
+          "IND": 10953,
+          "JP": 463,
+          "LPK": 163,
+          "ODM": 414,
+          "UDA": 15374,
+          "USAWA": 81
+        }
+      }
+    },
+    {
+      "code": 138,
+      "id": "saboti",
+      "name": "Saboti",
+      "countyCode": 26,
+      "countyName": "Trans Nzoia",
+      "geometryName": "Saboti",
+      "registeredVoters2022": 87384,
+      "registeredVoters2026": 103452,
+      "youthRegistered2026": 40822,
+      "mp2022": {
+        "winner": "Luyai Caleb Amisi",
+        "winnerParty": "ODM",
+        "winnerVotes": 25469,
+        "totalVotes": 53514,
+        "parties": {
+          "DAP-K": 5452,
+          "FORD-KENYA": 2151,
+          "JP": 8050,
+          "ODM": 25469,
+          "UDA": 12392
+        }
+      }
+    },
+    {
+      "code": 139,
+      "id": "kiminini",
+      "name": "Kiminini",
+      "countyCode": 26,
+      "countyName": "Trans Nzoia",
+      "geometryName": "Kiminini",
+      "registeredVoters2022": 93240,
+      "registeredVoters2026": 106358,
+      "youthRegistered2026": 39820,
+      "mp2022": {
+        "winner": "Bisau Maurice Kakai",
+        "winnerParty": "DAP-K",
+        "winnerVotes": 29532,
+        "totalVotes": 56211,
+        "parties": {
+          "DAP-K": 29532,
+          "EPP": 551,
+          "FORD-KENYA": 15412,
+          "IND": 5743,
+          "ODM": 1164,
+          "UDA": 3809
+        }
+      }
+    },
+    {
+      "code": 140,
+      "id": "cherangany",
+      "name": "Cherangany",
+      "countyCode": 26,
+      "countyName": "Trans Nzoia",
+      "geometryName": "Cherangany",
+      "registeredVoters2022": 91830,
+      "registeredVoters2026": 109738,
+      "youthRegistered2026": 42985,
+      "mp2022": {
+        "winner": "Barasa Patrick Simiyu",
+        "winnerParty": "DAP-K",
+        "winnerVotes": 26743,
+        "totalVotes": 62404,
+        "parties": {
+          "DAP-K": 26743,
+          "FORD-KENYA": 1458,
+          "IND": 2467,
+          "JP": 5312,
+          "PTP": 224,
+          "UDA": 26078,
+          "USAWA": 122
+        }
+      }
+    },
+    {
+      "code": 141,
+      "id": "soy",
+      "name": "Soy",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Soy",
+      "registeredVoters2022": 92702,
+      "registeredVoters2026": 115852,
+      "youthRegistered2026": 51234,
+      "mp2022": {
+        "winner": "Kiplagat David",
+        "winnerParty": "UDA",
+        "winnerVotes": 50540,
+        "totalVotes": 66660,
+        "parties": {
+          "CCM": 800,
+          "IND": 14623,
+          "NVP": 697,
+          "UDA": 50540
+        }
+      }
+    },
+    {
+      "code": 142,
+      "id": "turbo",
+      "name": "Turbo",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Turbo",
+      "registeredVoters2022": 120202,
+      "registeredVoters2026": 141541,
+      "youthRegistered2026": 57213,
+      "mp2022": {
+        "winner": "Sitienei Janet Jepkemboi",
+        "winnerParty": "UDA",
+        "winnerVotes": 50633,
+        "totalVotes": 77152,
+        "parties": {
+          "FORD-KENYA": 843,
+          "ODM": 24101,
+          "UDA": 50633,
+          "UDP": 1055,
+          "USAWA": 520
+        }
+      }
+    },
+    {
+      "code": 143,
+      "id": "moiben",
+      "name": "Moiben",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Moiben",
+      "registeredVoters2022": 77877,
+      "registeredVoters2026": 94476,
+      "youthRegistered2026": 41497,
+      "mp2022": {
+        "winner": "Bartoo Phylis Jepkemoi",
+        "winnerParty": "UDA",
+        "winnerVotes": 40892,
+        "totalVotes": 56466,
+        "parties": {
+          "IND": 15574,
+          "UDA": 40892
+        }
+      }
+    },
+    {
+      "code": 144,
+      "id": "ainabkoi",
+      "name": "Ainabkoi",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Ainabkoi",
+      "registeredVoters2022": 62606,
+      "registeredVoters2026": 74319,
+      "youthRegistered2026": 32574,
+      "mp2022": {
+        "winner": "Chepkonga Kiprono Samwel",
+        "winnerParty": "UDA",
+        "winnerVotes": 26479,
+        "totalVotes": 44147,
+        "parties": {
+          "CCM": 274,
+          "IND": 16211,
+          "NVP": 448,
+          "ODM": 735,
+          "UDA": 26479
+        }
+      }
+    },
+    {
+      "code": 145,
+      "id": "kapseret",
+      "name": "Kapseret",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Kapseret",
+      "registeredVoters2022": 74809,
+      "registeredVoters2026": 91724,
+      "youthRegistered2026": 40192,
+      "mp2022": {
+        "winner": "Sudi Oscar Kipchumba",
+        "winnerParty": "UDA",
+        "winnerVotes": 31534,
+        "totalVotes": 50080,
+        "parties": {
+          "IND": 18339,
+          "KAZI": 207,
+          "UDA": 31534
+        }
+      }
+    },
+    {
+      "code": 146,
+      "id": "kesses",
+      "name": "Kesses",
+      "countyCode": 27,
+      "countyName": "Uasin Gishu",
+      "geometryName": "Kesses",
+      "registeredVoters2022": 77942,
+      "registeredVoters2026": 91618,
+      "youthRegistered2026": 38696,
+      "mp2022": {
+        "winner": "Rutto Julius Kipletting",
+        "winnerParty": "UDA",
+        "winnerVotes": 32839,
+        "totalVotes": 54824,
+        "parties": {
+          "IND": 21985,
+          "UDA": 32839
+        }
+      }
+    },
+    {
+      "code": 147,
+      "id": "marakwet-east",
+      "name": "Marakwet East",
+      "countyCode": 28,
+      "countyName": "Elgeyo-Marakwet",
+      "geometryName": "Marakwet East",
+      "registeredVoters2022": 43672,
+      "registeredVoters2026": 56507,
+      "youthRegistered2026": 28599,
+      "mp2022": {
+        "winner": "Bowen David Kongogo",
+        "winnerParty": "UDA",
+        "winnerVotes": 15848,
+        "totalVotes": 33187,
+        "parties": {
+          "ANC": 68,
+          "IND": 16531,
+          "KANU": 403,
+          "UDA": 16185
+        }
+      }
+    },
+    {
+      "code": 148,
+      "id": "marakwet-west",
+      "name": "Marakwet West",
+      "countyCode": 28,
+      "countyName": "Elgeyo-Marakwet",
+      "geometryName": "Marakwet West",
+      "registeredVoters2022": 58568,
+      "registeredVoters2026": 73981,
+      "youthRegistered2026": 36826,
+      "mp2022": {
+        "winner": "Toroitich Timothy Kipchumba",
+        "winnerParty": "IND",
+        "winnerVotes": 27803,
+        "totalVotes": 45822,
+        "parties": {
+          "IND": 27803,
+          "TND": 270,
+          "UDA": 17749
+        }
+      }
+    },
+    {
+      "code": 149,
+      "id": "keiyo-north",
+      "name": "Keiyo North",
+      "countyCode": 28,
+      "countyName": "Elgeyo-Marakwet",
+      "geometryName": "Keiyo North",
+      "registeredVoters2022": 49247,
+      "registeredVoters2026": 59770,
+      "youthRegistered2026": 28087,
+      "mp2022": {
+        "winner": "Korir Adams Kipsanai",
+        "winnerParty": "UDA",
+        "winnerVotes": 26560,
+        "totalVotes": 38626,
+        "parties": {
+          "IND": 11519,
+          "KANU": 310,
+          "ODM": 237,
+          "UDA": 26560
+        }
+      }
+    },
+    {
+      "code": 150,
+      "id": "keiyo-south",
+      "name": "Keiyo South",
+      "countyCode": 28,
+      "countyName": "Elgeyo-Marakwet",
+      "geometryName": "Keiyo South",
+      "registeredVoters2022": 62397,
+      "registeredVoters2026": 76841,
+      "youthRegistered2026": 35389,
+      "mp2022": {
+        "winner": "Kipkoech Gideon Kimaiyo",
+        "winnerParty": "UDA",
+        "winnerVotes": 35881,
+        "totalVotes": 48310,
+        "parties": {
+          "JP": 361,
+          "KANU": 12068,
+          "UDA": 35881
+        }
+      }
+    },
+    {
+      "code": 151,
+      "id": "tinderet",
+      "name": "Tinderet",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Tinderet",
+      "registeredVoters2022": 51446,
+      "registeredVoters2026": 66284,
+      "youthRegistered2026": 32505,
+      "mp2022": {
+        "winner": "Kipbiwot Julius Meli",
+        "winnerParty": "UDA",
+        "winnerVotes": 38715,
+        "totalVotes": 40990,
+        "parties": {
+          "PDU": 2275,
+          "UDA": 38715
+        }
+      }
+    },
+    {
+      "code": 152,
+      "id": "aldai",
+      "name": "Aldai",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Aldai",
+      "registeredVoters2022": 78005,
+      "registeredVoters2026": 98232,
+      "youthRegistered2026": 44100,
+      "mp2022": {
+        "winner": "Kitany Marianne Jebet",
+        "winnerParty": "UDA",
+        "winnerVotes": 42015,
+        "totalVotes": 58469,
+        "parties": {
+          "IND": 14110,
+          "KANU": 668,
+          "UDA": 42015,
+          "UDP": 1676
+        }
+      }
+    },
+    {
+      "code": 153,
+      "id": "nandi-hills",
+      "name": "Nandi Hills",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Nandi Hills",
+      "registeredVoters2022": 57910,
+      "registeredVoters2026": 69329,
+      "youthRegistered2026": 30267,
+      "mp2022": {
+        "winner": "Kitur Bernard Kibor",
+        "winnerParty": "UDA",
+        "winnerVotes": 23503,
+        "totalVotes": 41979,
+        "parties": {
+          "ANC": 130,
+          "IND": 18131,
+          "ODM": 215,
+          "UDA": 23503
+        }
+      }
+    },
+    {
+      "code": 154,
+      "id": "chesumei",
+      "name": "Chesumei",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Chesumei",
+      "registeredVoters2022": 74201,
+      "registeredVoters2026": 90008,
+      "youthRegistered2026": 38895,
+      "mp2022": {
+        "winner": "Biego Paul Kibichy",
+        "winnerParty": "UDA",
+        "winnerVotes": 52912,
+        "totalVotes": 55567,
+        "parties": {
+          "NVP": 1000,
+          "SAFINA": 1655,
+          "UDA": 52912
+        }
+      }
+    },
+    {
+      "code": 155,
+      "id": "emgwen",
+      "name": "Emgwen",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Emgwen",
+      "registeredVoters2022": 66940,
+      "registeredVoters2026": 81831,
+      "youthRegistered2026": 34747,
+      "mp2022": {
+        "winner": "Lelmengit Josses Kiptoo Kosgey",
+        "winnerParty": "UDA",
+        "winnerVotes": 34803,
+        "totalVotes": 48818,
+        "parties": {
+          "IND": 14015,
+          "UDA": 34803
+        }
+      }
+    },
+    {
+      "code": 156,
+      "id": "mosop",
+      "name": "Mosop",
+      "countyCode": 29,
+      "countyName": "Nandi",
+      "geometryName": "Mosop",
+      "registeredVoters2022": 77786,
+      "registeredVoters2026": 98732,
+      "youthRegistered2026": 45126,
+      "mp2022": {
+        "winner": "Kirwa Abraham Kipsang",
+        "winnerParty": "UDA",
+        "winnerVotes": 46209,
+        "totalVotes": 61544,
+        "parties": {
+          "IND": 15335,
+          "UDA": 46209
+        }
+      }
+    },
+    {
+      "code": 157,
+      "id": "tiaty",
+      "name": "Tiaty",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Tiaty",
+      "registeredVoters2022": 39059,
+      "registeredVoters2026": 50059,
+      "youthRegistered2026": 27590,
+      "mp2022": {
+        "winner": "Kassait William Kamket",
+        "winnerParty": "KANU",
+        "winnerVotes": 17933,
+        "totalVotes": 31106,
+        "parties": {
+          "ANC": 26,
+          "KANU": 17933,
+          "KUP": 13037,
+          "UDA": 110
+        }
+      }
+    },
+    {
+      "code": 158,
+      "id": "baringo-north",
+      "name": "Baringo North",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Baringo North",
+      "registeredVoters2022": 50287,
+      "registeredVoters2026": 60247,
+      "youthRegistered2026": 26350,
+      "mp2022": {
+        "winner": "Kipkoros Joseph Makilap",
+        "winnerParty": "UDA",
+        "winnerVotes": 21182,
+        "totalVotes": 38642,
+        "parties": {
+          "IND": 15272,
+          "KANU": 2126,
+          "PDU": 62,
+          "UDA": 21182
+        }
+      }
+    },
+    {
+      "code": 159,
+      "id": "baringo-central",
+      "name": "Baringo Central",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Baringo Central",
+      "registeredVoters2022": 45920,
+      "registeredVoters2026": 55169,
+      "youthRegistered2026": 25711,
+      "mp2022": {
+        "winner": "Kandie Joshua Chepyegon",
+        "winnerParty": "UDA",
+        "winnerVotes": 25044,
+        "totalVotes": 34868,
+        "parties": {
+          "IND": 9519,
+          "KANU": 305,
+          "UDA": 25044
+        }
+      }
+    },
+    {
+      "code": 160,
+      "id": "baringo-south",
+      "name": "Baringo South",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Baringo South",
+      "registeredVoters2022": 42791,
+      "registeredVoters2026": 51943,
+      "youthRegistered2026": 25441,
+      "mp2022": {
+        "winner": "Kamuren Charles",
+        "winnerParty": "UDA",
+        "winnerVotes": 15340,
+        "totalVotes": 33073,
+        "parties": {
+          "IND": 7241,
+          "JP": 9899,
+          "KANU": 265,
+          "PDU": 328,
+          "UDA": 15340
+        }
+      }
+    },
+    {
+      "code": 161,
+      "id": "mogotio",
+      "name": "Mogotio",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Mogotio",
+      "registeredVoters2022": 38922,
+      "registeredVoters2026": 51016,
+      "youthRegistered2026": 25630,
+      "mp2022": {
+        "winner": "Kipngor Reuben Kiborek",
+        "winnerParty": "UDA",
+        "winnerVotes": 17364,
+        "totalVotes": 31849,
+        "parties": {
+          "ANC": 66,
+          "CCM": 176,
+          "IND": 13142,
+          "KANU": 1101,
+          "UDA": 17364
+        }
+      }
+    },
+    {
+      "code": 162,
+      "id": "eldama-ravine",
+      "name": "Eldama Ravine",
+      "countyCode": 30,
+      "countyName": "Baringo",
+      "geometryName": "Eldama Ravine",
+      "registeredVoters2022": 64074,
+      "registeredVoters2026": 75253,
+      "youthRegistered2026": 33184,
+      "mp2022": {
+        "winner": "Sirma Musa Cherutich",
+        "winnerParty": "UDA",
+        "winnerVotes": 32492,
+        "totalVotes": 47485,
+        "parties": {
+          "IND": 11514,
+          "KANU": 3479,
+          "UDA": 32492
+        }
+      }
+    },
+    {
+      "code": 163,
+      "id": "laikipia-west",
+      "name": "Laikipia West",
+      "countyCode": 31,
+      "countyName": "Laikipia",
+      "geometryName": "Laikipia West",
+      "registeredVoters2022": 118865,
+      "registeredVoters2026": 130868,
+      "youthRegistered2026": 42874,
+      "mp2022": {
+        "winner": "Karani Stephen Wachira",
+        "winnerParty": "UDA",
+        "winnerVotes": 42172,
+        "totalVotes": 78491,
+        "parties": {
+          "GDDP": 729,
+          "IND": 13132,
+          "JP": 12075,
+          "NARC-KENYA": 1580,
+          "PNU": 967,
+          "TSP": 7659,
+          "UDA": 42172,
+          "USAWA": 177
+        }
+      }
+    },
+    {
+      "code": 164,
+      "id": "laikipia-east",
+      "name": "Laikipia East",
+      "countyCode": 31,
+      "countyName": "Laikipia",
+      "geometryName": "Laikipia East",
+      "registeredVoters2022": 96395,
+      "registeredVoters2026": 109500,
+      "youthRegistered2026": 36034,
+      "mp2022": {
+        "winner": "Kiunjuri Festus Mwangi",
+        "winnerParty": "TSP",
+        "winnerVotes": 30057,
+        "totalVotes": 62762,
+        "parties": {
+          "IND": 1703,
+          "JP": 1925,
+          "ODM": 988,
+          "TND": 68,
+          "TSP": 30057,
+          "UDA": 28021
+        }
+      }
+    },
+    {
+      "code": 165,
+      "id": "laikipia-north",
+      "name": "Laikipia North",
+      "countyCode": 31,
+      "countyName": "Laikipia",
+      "geometryName": "Laikipia North",
+      "registeredVoters2022": 47752,
+      "registeredVoters2026": 54103,
+      "youthRegistered2026": 19990,
+      "mp2022": {
+        "winner": "Korere Sarah Paulata",
+        "winnerParty": "JP",
+        "winnerVotes": 14148,
+        "totalVotes": 27944,
+        "parties": {
+          "IND": 1533,
+          "JP": 14148,
+          "NOPEU": 294,
+          "ODM": 5434,
+          "UDA": 6405,
+          "UPIA": 130
+        }
+      }
+    },
+    {
+      "code": 166,
+      "id": "molo",
+      "name": "Molo",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Molo",
+      "registeredVoters2022": 77027,
+      "registeredVoters2026": 84881,
+      "youthRegistered2026": 31513,
+      "mp2022": {
+        "winner": "Kimani Francis Kuria",
+        "winnerParty": "UDA",
+        "winnerVotes": 34005,
+        "totalVotes": 48433,
+        "parties": {
+          "DP": 570,
+          "IND": 3970,
+          "JP": 9888,
+          "UDA": 34005
+        }
+      }
+    },
+    {
+      "code": 167,
+      "id": "njoro",
+      "name": "Njoro",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Njoro",
+      "registeredVoters2022": 113274,
+      "registeredVoters2026": 125582,
+      "youthRegistered2026": 46251,
+      "mp2022": {
+        "winner": "Chepkwony Charity Kathambi",
+        "winnerParty": "UDA",
+        "winnerVotes": 47652,
+        "totalVotes": 74222,
+        "parties": {
+          "ANC": 194,
+          "CCM": 301,
+          "IND": 1070,
+          "JP": 24646,
+          "NARC-KENYA": 359,
+          "UDA": 47652
+        }
+      }
+    },
+    {
+      "code": 168,
+      "id": "naivasha",
+      "name": "Naivasha",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Naivasha",
+      "registeredVoters2022": 157128,
+      "registeredVoters2026": 170580,
+      "youthRegistered2026": 61256,
+      "mp2022": {
+        "winner": "Kihara Jayne Wanjiru Njeri",
+        "winnerParty": "UDA",
+        "winnerVotes": 44882,
+        "totalVotes": 98633,
+        "parties": {
+          "IND": 25796,
+          "JIBEBE": 824,
+          "JP": 18321,
+          "NARC-KENYA": 257,
+          "NVP": 258,
+          "ODM": 8295,
+          "UDA": 44882
+        }
+      }
+    },
+    {
+      "code": 169,
+      "id": "gilgil",
+      "name": "Gilgil",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Gilgil",
+      "registeredVoters2022": 95654,
+      "registeredVoters2026": 103890,
+      "youthRegistered2026": 34994,
+      "mp2022": {
+        "winner": "Wanjira Martha Wangari",
+        "winnerParty": "UDA",
+        "winnerVotes": 35363,
+        "totalVotes": 60912,
+        "parties": {
+          "IND": 5785,
+          "JP": 19764,
+          "UDA": 35363
+        }
+      }
+    },
+    {
+      "code": 170,
+      "id": "kuresoi-south",
+      "name": "Kuresoi South",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Kuresoi South",
+      "registeredVoters2022": 66168,
+      "registeredVoters2026": 80314,
+      "youthRegistered2026": 37087,
+      "mp2022": {
+        "winner": "Tonui Joseph Kipkosgei",
+        "winnerParty": "UDA",
+        "winnerVotes": 45797,
+        "totalVotes": 49777,
+        "parties": {
+          "JP": 1640,
+          "KANU": 2340,
+          "UDA": 45797
+        }
+      }
+    },
+    {
+      "code": 171,
+      "id": "kuresoi-north",
+      "name": "Kuresoi North",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Kuresoi North",
+      "registeredVoters2022": 70663,
+      "registeredVoters2026": 82837,
+      "youthRegistered2026": 33953,
+      "mp2022": {
+        "winner": "Kiprono Mutai Alfred",
+        "winnerParty": "UDA",
+        "winnerVotes": 25509,
+        "totalVotes": 48762,
+        "parties": {
+          "ANC": 567,
+          "IND": 20395,
+          "JP": 2435,
+          "UDA": 25365
+        }
+      }
+    },
+    {
+      "code": 172,
+      "id": "subukia",
+      "name": "Subukia",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Subukia",
+      "registeredVoters2022": 55599,
+      "registeredVoters2026": 62782,
+      "youthRegistered2026": 21600,
+      "mp2022": {
+        "winner": "Gachobe Samuel Kinuthia",
+        "winnerParty": "UDA",
+        "winnerVotes": 27843,
+        "totalVotes": 38449,
+        "parties": {
+          "DP": 30,
+          "IND": 223,
+          "JP": 9612,
+          "KAZI": 624,
+          "TSP": 117,
+          "UDA": 27843
+        }
+      }
+    },
+    {
+      "code": 173,
+      "id": "rongai",
+      "name": "Rongai",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Rongai",
+      "registeredVoters2022": 84625,
+      "registeredVoters2026": 97077,
+      "youthRegistered2026": 39288,
+      "mp2022": {
+        "winner": "Chebor Paul Kibet",
+        "winnerParty": "UDA",
+        "winnerVotes": 27021,
+        "totalVotes": 42329,
+        "parties": {
+          "CCM": 593,
+          "KANU": 14715,
+          "UDA": 27021
+        }
+      }
+    },
+    {
+      "code": 174,
+      "id": "bahati",
+      "name": "Bahati",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Bahati",
+      "registeredVoters2022": 97040,
+      "registeredVoters2026": 109490,
+      "youthRegistered2026": 41216,
+      "mp2022": {
+        "winner": "Mrembo Irene Njoki",
+        "winnerParty": "JP",
+        "winnerVotes": 34308,
+        "totalVotes": 64033,
+        "parties": {
+          "IND": 2391,
+          "JP": 34308,
+          "NARC-KENYA": 254,
+          "UDA": 26809,
+          "USAWA": 271
+        }
+      }
+    },
+    {
+      "code": 175,
+      "id": "nakuru-town-west",
+      "name": "Nakuru Town West",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Nakuru Town West",
+      "registeredVoters2022": 112127,
+      "registeredVoters2026": 120632,
+      "youthRegistered2026": 47739,
+      "mp2022": {
+        "winner": "Arama Samwel",
+        "winnerParty": "JP",
+        "winnerVotes": 34904,
+        "totalVotes": 69908,
+        "parties": {
+          "ANC": 136,
+          "IND": 724,
+          "JP": 34904,
+          "KANU": 732,
+          "ODM": 4029,
+          "SAFINA": 331,
+          "UDA": 29052
+        }
+      }
+    },
+    {
+      "code": 176,
+      "id": "nakuru-town-east",
+      "name": "Nakuru Town East",
+      "countyCode": 32,
+      "countyName": "Nakuru",
+      "geometryName": "Nakuru Town East",
+      "registeredVoters2022": 125551,
+      "registeredVoters2026": 139916,
+      "youthRegistered2026": 52199,
+      "mp2022": {
+        "winner": "Gikaria David",
+        "winnerParty": "UDA",
+        "winnerVotes": 30810,
+        "totalVotes": 75755,
+        "parties": {
+          "IND": 12008,
+          "JP": 25965,
+          "KANU": 858,
+          "ODM": 3535,
+          "UDA": 30810,
+          "UDM": 2230,
+          "UPF": 299,
+          "USAWA": 50
+        }
+      }
+    },
+    {
+      "code": 177,
+      "id": "kilgoris",
+      "name": "Kilgoris",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Kilgoris",
+      "registeredVoters2022": 76883,
+      "registeredVoters2026": 91554,
+      "youthRegistered2026": 40479,
+      "mp2022": {
+        "winner": "Sunkuli Julius Lekakeny ole",
+        "winnerParty": "KANU",
+        "winnerVotes": 20293,
+        "totalVotes": 57201,
+        "parties": {
+          "DAP-K": 262,
+          "IND": 4222,
+          "JP": 12957,
+          "KANU": 20293,
+          "ODM": 872,
+          "UDA": 16713,
+          "UPF": 1882
+        }
+      }
+    },
+    {
+      "code": 178,
+      "id": "emurua-dikirr",
+      "name": "Emurua Dikirr",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Emurua Dikirr",
+      "registeredVoters2022": 44040,
+      "registeredVoters2026": 57790,
+      "youthRegistered2026": 28058,
+      "mp2022": {
+        "winner": "Kipyegon Johana Ng’eno",
+        "winnerParty": "UDA",
+        "winnerVotes": 19958,
+        "totalVotes": 35827,
+        "parties": {
+          "ANC": 780,
+          "CCM": 351,
+          "GCK": 110,
+          "IND": 14596,
+          "ODM": 32,
+          "UDA": 19958
+        }
+      }
+    },
+    {
+      "code": 179,
+      "id": "narok-north",
+      "name": "Narok North",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Narok North",
+      "registeredVoters2022": 88665,
+      "registeredVoters2026": 104075,
+      "youthRegistered2026": 42266,
+      "mp2022": {
+        "winner": "Pareyio Agnes Mantaine",
+        "winnerParty": "JP",
+        "winnerVotes": 20028,
+        "totalVotes": 67350,
+        "parties": {
+          "IND": 27401,
+          "JP": 20028,
+          "KANU": 308,
+          "ODM": 8828,
+          "TSP": 1537,
+          "UDA": 9248
+        }
+      }
+    },
+    {
+      "code": 180,
+      "id": "narok-east",
+      "name": "Narok East",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Narok East",
+      "registeredVoters2022": 46535,
+      "registeredVoters2026": 53524,
+      "youthRegistered2026": 23081,
+      "mp2022": {
+        "winner": "Aramat Lemanken",
+        "winnerParty": "UDA",
+        "winnerVotes": 13588,
+        "totalVotes": 36094,
+        "parties": {
+          "ANC": 4087,
+          "IND": 242,
+          "JP": 8530,
+          "KANU": 46,
+          "MCCP": 53,
+          "ODM": 8702,
+          "UDA": 13588,
+          "UPF": 846
+        }
+      }
+    },
+    {
+      "code": 181,
+      "id": "narok-south",
+      "name": "Narok South",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Narok South",
+      "registeredVoters2022": 76065,
+      "registeredVoters2026": 89674,
+      "youthRegistered2026": 36509,
+      "mp2022": {
+        "winner": "Kitilai Ole Ntutu",
+        "winnerParty": "IND",
+        "winnerVotes": 17238,
+        "totalVotes": 57380,
+        "parties": {
+          "CCM": 361,
+          "IND": 32498,
+          "ODM": 8923,
+          "TND": 327,
+          "UDA": 15080,
+          "USAWA": 191
+        }
+      }
+    },
+    {
+      "code": 182,
+      "id": "narok-west",
+      "name": "Narok West",
+      "countyCode": 33,
+      "countyName": "Narok",
+      "geometryName": "Narok West",
+      "registeredVoters2022": 66596,
+      "registeredVoters2026": 78196,
+      "youthRegistered2026": 33831,
+      "mp2022": {
+        "winner": "Tongoyo Gabriel Koshal",
+        "winnerParty": "UDA",
+        "winnerVotes": 18065,
+        "totalVotes": 54029,
+        "parties": {
+          "ANC": 4064,
+          "CCM": 382,
+          "IND": 12402,
+          "JP": 15004,
+          "KANU": 323,
+          "ODM": 3579,
+          "UDA": 18065,
+          "USAWA": 210
+        }
+      }
+    },
+    {
+      "code": 183,
+      "id": "kajiado-north",
+      "name": "Kajiado North",
+      "countyCode": 34,
+      "countyName": "Kajiado",
+      "geometryName": "Kajiado North",
+      "registeredVoters2022": 134880,
+      "registeredVoters2026": 151225,
+      "youthRegistered2026": 55029,
+      "mp2022": {
+        "winner": "Nguro Onesmus Ngogoyo",
+        "winnerParty": "UDA",
+        "winnerVotes": 26718,
+        "totalVotes": 77736,
+        "parties": {
+          "DAP-K": 311,
+          "GTAP": 1500,
+          "IND": 1622,
+          "JP": 9209,
+          "KANU": 9678,
+          "KAZI": 245,
+          "NARC-KENYA": 740,
+          "ODM": 11657,
+          "PDU": 291,
+          "PNU": 3908,
+          "PPK": 10556,
+          "TSP": 321,
+          "UDA": 26718,
+          "USAWA": 980
+        }
+      }
+    },
+    {
+      "code": 184,
+      "id": "kajiado-central",
+      "name": "Kajiado Central",
+      "countyCode": 34,
+      "countyName": "Kajiado",
+      "geometryName": "Kajiado Central",
+      "registeredVoters2022": 65823,
+      "registeredVoters2026": 75303,
+      "youthRegistered2026": 31775,
+      "mp2022": {
+        "winner": "Kanchory Elijah Memusi",
+        "winnerParty": "ODM",
+        "winnerVotes": 23357,
+        "totalVotes": 51189,
+        "parties": {
+          "ANC": 136,
+          "ODM": 23357,
+          "TND": 257,
+          "UDA": 4562,
+          "WDM": 22877
+        }
+      }
+    },
+    {
+      "code": 185,
+      "id": "kajiado-east",
+      "name": "Kajiado East",
+      "countyCode": 34,
+      "countyName": "Kajiado",
+      "geometryName": "Kajiado East",
+      "registeredVoters2022": 116336,
+      "registeredVoters2026": 128036,
+      "youthRegistered2026": 49463,
+      "mp2022": {
+        "winner": "Hamisi Kakuta Maimai",
+        "winnerParty": "ODM",
+        "winnerVotes": 28730,
+        "totalVotes": 69207,
+        "parties": {
+          "CPK": 231,
+          "IND": 1595,
+          "JP": 5326,
+          "KAZI": 2321,
+          "ODM": 28730,
+          "TSP": 8551,
+          "UDA": 20547,
+          "WDM": 1906
+        }
+      }
+    },
+    {
+      "code": 186,
+      "id": "kajiado-west",
+      "name": "Kajiado West",
+      "countyCode": 34,
+      "countyName": "Kajiado",
+      "geometryName": "Kajiado West",
+      "registeredVoters2022": 75173,
+      "registeredVoters2026": 84986,
+      "youthRegistered2026": 33406,
+      "mp2022": {
+        "winner": "Risa Sunkuyia George",
+        "winnerParty": "UDA",
+        "winnerVotes": 19176,
+        "totalVotes": 58202,
+        "parties": {
+          "DP": 349,
+          "JP": 7239,
+          "ODM": 19065,
+          "PPK": 12274,
+          "SAFINA": 99,
+          "UDA": 19176
+        }
+      }
+    },
+    {
+      "code": 187,
+      "id": "kajiado-south",
+      "name": "Kajiado South",
+      "countyCode": 34,
+      "countyName": "Kajiado",
+      "geometryName": "Kajiado South",
+      "registeredVoters2022": 71061,
+      "registeredVoters2026": 81123,
+      "youthRegistered2026": 29838,
+      "mp2022": {
+        "winner": "Sakimba Parashina Samuel",
+        "winnerParty": "ODM",
+        "winnerVotes": 18592,
+        "totalVotes": 51234,
+        "parties": {
+          "IND": 1829,
+          "JP": 988,
+          "KAZI": 11295,
+          "ODM": 18592,
+          "PNU": 4076,
+          "TSP": 822,
+          "UDA": 13632
+        }
+      }
+    },
+    {
+      "code": 188,
+      "id": "kipkelion-east",
+      "name": "Kipkelion East",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Kipkelion East",
+      "registeredVoters2022": 63679,
+      "registeredVoters2026": 77775,
+      "youthRegistered2026": 34563,
+      "mp2022": {
+        "winner": "Cherorot Joseph Kimutai",
+        "winnerParty": "UDA",
+        "winnerVotes": 36066,
+        "totalVotes": 47334,
+        "parties": {
+          "IND": 11268,
+          "UDA": 36066
+        }
+      }
+    },
+    {
+      "code": 189,
+      "id": "kipkelion-west",
+      "name": "Kipkelion West",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Kipkelion West",
+      "registeredVoters2022": 52960,
+      "registeredVoters2026": 68046,
+      "youthRegistered2026": 32996,
+      "mp2022": {
+        "winner": "Kosgei Hilary Kiplangat",
+        "winnerParty": "UDA",
+        "winnerVotes": 26222,
+        "totalVotes": 41968,
+        "parties": {
+          "IND": 15746,
+          "UDA": 26222
+        }
+      }
+    },
+    {
+      "code": 190,
+      "id": "ainamoi",
+      "name": "Ainamoi",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Ainamoi",
+      "registeredVoters2022": 85024,
+      "registeredVoters2026": 104080,
+      "youthRegistered2026": 46674,
+      "mp2022": {
+        "winner": "Langat Benjamin Kipkirui",
+        "winnerParty": "UDA",
+        "winnerVotes": 59254,
+        "totalVotes": 62744,
+        "parties": {
+          "IND": 3490,
+          "UDA": 59254
+        }
+      }
+    },
+    {
+      "code": 191,
+      "id": "bureti",
+      "name": "Bureti",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Buret",
+      "registeredVoters2022": 95320,
+      "registeredVoters2026": 118848,
+      "youthRegistered2026": 56437,
+      "mp2022": {
+        "winner": "Komingoi Kibet Kirui",
+        "winnerParty": "UDA",
+        "winnerVotes": 64856,
+        "totalVotes": 77827,
+        "parties": {
+          "IND": 12971,
+          "UDA": 64856
+        }
+      }
+    },
+    {
+      "code": 192,
+      "id": "belgut",
+      "name": "Belgut",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Belgut",
+      "registeredVoters2022": 75175,
+      "registeredVoters2026": 87802,
+      "youthRegistered2026": 37216,
+      "mp2022": {
+        "winner": "Koech Nelson",
+        "winnerParty": "UDA",
+        "winnerVotes": 45861,
+        "totalVotes": 57994,
+        "parties": {
+          "IND": 11690,
+          "KANU": 443,
+          "UDA": 45861
+        }
+      }
+    },
+    {
+      "code": 193,
+      "id": "sigowet-soin",
+      "name": "Sigowet/Soin",
+      "countyCode": 35,
+      "countyName": "Kericho",
+      "geometryName": "Sigowet/Soin",
+      "registeredVoters2022": 55909,
+      "registeredVoters2026": 69549,
+      "youthRegistered2026": 31739,
+      "mp2022": {
+        "winner": "Kemei Justice Kipsang",
+        "winnerParty": "UDA",
+        "winnerVotes": 28398,
+        "totalVotes": 46740,
+        "parties": {
+          "IND": 18342,
+          "UDA": 28398
+        }
+      }
+    },
+    {
+      "code": 194,
+      "id": "sotik",
+      "name": "Sotik",
+      "countyCode": 36,
+      "countyName": "Bomet",
+      "geometryName": "Sotik",
+      "registeredVoters2022": 86681,
+      "registeredVoters2026": 110519,
+      "youthRegistered2026": 51555,
+      "mp2022": {
+        "winner": "Sigei Francis Kipyegon arap",
+        "winnerParty": "UDA",
+        "winnerVotes": 41393,
+        "totalVotes": 69434,
+        "parties": {
+          "CCM": 900,
+          "DEP": 592,
+          "IND": 26549,
+          "UDA": 41393
+        }
+      }
+    },
+    {
+      "code": 195,
+      "id": "chepalungu",
+      "name": "Chepalungu",
+      "countyCode": 36,
+      "countyName": "Bomet",
+      "geometryName": "Chepalungu",
+      "registeredVoters2022": 80140,
+      "registeredVoters2026": 105301,
+      "youthRegistered2026": 50373,
+      "mp2022": {
+        "winner": "Koech Victor Kipngetich",
+        "winnerParty": "CCM",
+        "winnerVotes": 45966,
+        "totalVotes": 64261,
+        "parties": {
+          "ANC": 1261,
+          "CCM": 45966,
+          "DC": 620,
+          "KANU": 182,
+          "NVP": 213,
+          "ODM": 200,
+          "UDA": 15819
+        }
+      }
+    },
+    {
+      "code": 196,
+      "id": "bomet-east",
+      "name": "Bomet East",
+      "countyCode": 36,
+      "countyName": "Bomet",
+      "geometryName": "Bomet East",
+      "registeredVoters2022": 63640,
+      "registeredVoters2026": 83414,
+      "youthRegistered2026": 39354,
+      "mp2022": {
+        "winner": "Yegon Richard Kipkemoi",
+        "winnerParty": "UDA",
+        "winnerVotes": 35431,
+        "totalVotes": 49888,
+        "parties": {
+          "CCM": 982,
+          "KANU": 13475,
+          "UDA": 35431
+        }
+      }
+    },
+    {
+      "code": 197,
+      "id": "bomet-central",
+      "name": "Bomet Central",
+      "countyCode": 36,
+      "countyName": "Bomet",
+      "geometryName": "Bomet Central",
+      "registeredVoters2022": 71409,
+      "registeredVoters2026": 92154,
+      "youthRegistered2026": 44542,
+      "mp2022": {
+        "winner": "Kilel Richard Cheruiyot",
+        "winnerParty": "UDA",
+        "winnerVotes": 43609,
+        "totalVotes": 57746,
+        "parties": {
+          "CCM": 12463,
+          "IND": 1263,
+          "ODM": 411,
+          "UDA": 43609
+        }
+      }
+    },
+    {
+      "code": 198,
+      "id": "konoin",
+      "name": "Konoin",
+      "countyCode": 36,
+      "countyName": "Bomet",
+      "geometryName": "Konoin",
+      "registeredVoters2022": 75115,
+      "registeredVoters2026": 95595,
+      "youthRegistered2026": 46071,
+      "mp2022": {
+        "winner": "Yegon Brighton Leonard",
+        "winnerParty": "UDA",
+        "winnerVotes": 43137,
+        "totalVotes": 58531,
+        "parties": {
+          "IND": 14654,
+          "ODM": 740,
+          "UDA": 43137
+        }
+      }
+    },
+    {
+      "code": 199,
+      "id": "lugari",
+      "name": "Lugari",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Lugari",
+      "registeredVoters2022": 86908,
+      "registeredVoters2026": 97377,
+      "youthRegistered2026": 35609,
+      "mp2022": {
+        "winner": "Nabii Nabwera Daraja",
+        "winnerParty": "ODM",
+        "winnerVotes": 23159,
+        "totalVotes": 51730,
+        "parties": {
+          "ANC": 6008,
+          "DAP-K": 11086,
+          "IND": 3584,
+          "ODM": 23159,
+          "PDU": 1434,
+          "SAFINA": 255,
+          "UDA": 1042,
+          "UDP": 5162
+        }
+      }
+    },
+    {
+      "code": 200,
+      "id": "likuyani",
+      "name": "Likuyani",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Likuyani",
+      "registeredVoters2022": 72449,
+      "registeredVoters2026": 85550,
+      "youthRegistered2026": 32433,
+      "mp2022": {
+        "winner": "Mugabe Innocent Maino",
+        "winnerParty": "ODM",
+        "winnerVotes": 17543,
+        "totalVotes": 41964,
+        "parties": {
+          "ANC": 476,
+          "DAP-K": 1049,
+          "FORD-KENYA": 13382,
+          "IND": 192,
+          "MCCP": 280,
+          "ODM": 17543,
+          "UDA": 8385,
+          "UDP": 657
+        }
+      }
+    },
+    {
+      "code": 201,
+      "id": "malava",
+      "name": "Malava",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Malava",
+      "registeredVoters2022": 94417,
+      "registeredVoters2026": 112001,
+      "youthRegistered2026": 40517,
+      "mp2022": {
+        "winner": "Injendi Moses Malulu",
+        "winnerParty": "ANC",
+        "winnerVotes": 22891,
+        "totalVotes": 57380,
+        "parties": {
+          "ANC": 22891,
+          "DAP-K": 876,
+          "FORD-KENYA": 275,
+          "MDP": 776,
+          "ODM": 11983,
+          "UDA": 20133,
+          "UDP": 446
+        }
+      }
+    },
+    {
+      "code": 202,
+      "id": "lurambi",
+      "name": "Lurambi",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Lurambi",
+      "registeredVoters2022": 89627,
+      "registeredVoters2026": 100857,
+      "youthRegistered2026": 39063,
+      "mp2022": {
+        "winner": "Mukhwana Titus Khamala",
+        "winnerParty": "ODM",
+        "winnerVotes": 32309,
+        "totalVotes": 50523,
+        "parties": {
+          "ANC": 6163,
+          "IND": 265,
+          "MDP": 657,
+          "NRA": 9342,
+          "ODM": 32309,
+          "UDA": 1787
+        }
+      }
+    },
+    {
+      "code": 203,
+      "id": "navakholo",
+      "name": "Navakholo",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Navakholo",
+      "registeredVoters2022": 64743,
+      "registeredVoters2026": 77301,
+      "youthRegistered2026": 32438,
+      "mp2022": {
+        "winner": "Wangwe Emmanuel",
+        "winnerParty": "ODM",
+        "winnerVotes": 23753,
+        "totalVotes": 39647,
+        "parties": {
+          "ANC": 5656,
+          "FORD-KENYA": 227,
+          "IND": 359,
+          "KANU": 320,
+          "MDP": 1408,
+          "ODM": 23753,
+          "SAFINA": 204,
+          "UDA": 7720
+        }
+      }
+    },
+    {
+      "code": 204,
+      "id": "mumias-west",
+      "name": "Mumias West",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Mumias West",
+      "registeredVoters2022": 53317,
+      "registeredVoters2026": 62504,
+      "youthRegistered2026": 23644,
+      "mp2022": {
+        "winner": "Naicca Johnson Manya",
+        "winnerParty": "ODM",
+        "winnerVotes": 15868,
+        "totalVotes": 31281,
+        "parties": {
+          "ANC": 1084,
+          "DAP-K": 2014,
+          "NRA": 151,
+          "ODM": 15868,
+          "UDA": 11056,
+          "UDP": 1108
+        }
+      }
+    },
+    {
+      "code": 205,
+      "id": "mumias-east",
+      "name": "Mumias East",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Mumias East",
+      "registeredVoters2022": 50568,
+      "registeredVoters2026": 59585,
+      "youthRegistered2026": 23353,
+      "mp2022": {
+        "winner": "Salasya Peter Kalerwa",
+        "winnerParty": "DAP-K",
+        "winnerVotes": 12140,
+        "totalVotes": 30922,
+        "parties": {
+          "ANC": 9043,
+          "DAP-K": 12140,
+          "DP": 262,
+          "FORD": 133,
+          "IND": 546,
+          "JIBEBE": 116,
+          "MDP": 301,
+          "ODM": 3263,
+          "UDA": 5118
+        }
+      }
+    },
+    {
+      "code": 206,
+      "id": "matungu",
+      "name": "Matungu",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Matungu",
+      "registeredVoters2022": 73930,
+      "registeredVoters2026": 85540,
+      "youthRegistered2026": 34384,
+      "mp2022": {
+        "winner": "Nabulindo Peter Oscar",
+        "winnerParty": "ODM",
+        "winnerVotes": 22528,
+        "totalVotes": 47815,
+        "parties": {
+          "ANC": 9395,
+          "DAP-K": 662,
+          "IND": 3721,
+          "JP": 5828,
+          "MDG": 4004,
+          "ODM": 22528,
+          "UDA": 1677
+        }
+      }
+    },
+    {
+      "code": 207,
+      "id": "butere",
+      "name": "Butere",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Butere",
+      "registeredVoters2022": 70224,
+      "registeredVoters2026": 77937,
+      "youthRegistered2026": 26708,
+      "mp2022": {
+        "winner": "Mwale Nicholas S Tindi",
+        "winnerParty": "ODM",
+        "winnerVotes": 23898,
+        "totalVotes": 40579,
+        "parties": {
+          "ANC": 12597,
+          "DAP-K": 285,
+          "IND": 228,
+          "JP": 684,
+          "KANU": 228,
+          "ODM": 23898,
+          "UDA": 930,
+          "UDP": 1729
+        }
+      }
+    },
+    {
+      "code": 208,
+      "id": "khwisero",
+      "name": "Khwisero",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Khwisero",
+      "registeredVoters2022": 55091,
+      "registeredVoters2026": 63930,
+      "youthRegistered2026": 20883,
+      "mp2022": {
+        "winner": "Wangaya Christopher Aseka",
+        "winnerParty": "ODM",
+        "winnerVotes": 28856,
+        "totalVotes": 33529,
+        "parties": {
+          "ANC": 4673,
+          "ODM": 28856
+        }
+      }
+    },
+    {
+      "code": 209,
+      "id": "shinyalu",
+      "name": "Shinyalu",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Shinyalu",
+      "registeredVoters2022": 76978,
+      "registeredVoters2026": 86479,
+      "youthRegistered2026": 28819,
+      "mp2022": {
+        "winner": "Ikana Fredrick Lusuli",
+        "winnerParty": "ANC",
+        "winnerVotes": 17696,
+        "totalVotes": 43420,
+        "parties": {
+          "ANC": 17696,
+          "DAP-K": 5374,
+          "FPK": 902,
+          "IND": 162,
+          "KANU": 793,
+          "NRA": 392,
+          "ODM": 11236,
+          "UDA": 585,
+          "UDP": 6280
+        }
+      }
+    },
+    {
+      "code": 210,
+      "id": "ikolomani",
+      "name": "Ikolomani",
+      "countyCode": 37,
+      "countyName": "Kakamega",
+      "geometryName": "Ikolomani",
+      "registeredVoters2022": 56299,
+      "registeredVoters2026": 61880,
+      "youthRegistered2026": 20908,
+      "mp2022": {
+        "winner": "Shinali Bernard Masaka",
+        "winnerParty": "ODM",
+        "winnerVotes": 24738,
+        "totalVotes": 33317,
+        "parties": {
+          "ANC": 3266,
+          "DAP-K": 315,
+          "IND": 136,
+          "ODM": 24738,
+          "UDA": 4862
+        }
+      }
+    },
+    {
+      "code": 211,
+      "id": "vihiga",
+      "name": "Vihiga",
+      "countyCode": 38,
+      "countyName": "Vihiga",
+      "geometryName": "Vihiga",
+      "registeredVoters2022": 52289,
+      "registeredVoters2026": 58646,
+      "youthRegistered2026": 20711,
+      "mp2022": {
+        "winner": "Kagesi Kivai Ernest Ogesi",
+        "winnerParty": "ANC",
+        "winnerVotes": 13890,
+        "totalVotes": 29869,
+        "parties": {
+          "ANC": 13890,
+          "CCM": 310,
+          "ODM": 10680,
+          "PPOK": 266,
+          "UDA": 4723
+        }
+      }
+    },
+    {
+      "code": 212,
+      "id": "sabatia",
+      "name": "Sabatia",
+      "countyCode": 38,
+      "countyName": "Vihiga",
+      "geometryName": "Sabatia",
+      "registeredVoters2022": 70875,
+      "registeredVoters2026": 80150,
+      "youthRegistered2026": 28093,
+      "mp2022": {
+        "winner": "Logova Sloya Clement",
+        "winnerParty": "UDA",
+        "winnerVotes": 23835,
+        "totalVotes": 42134,
+        "parties": {
+          "ANC": 10539,
+          "DAP-K": 1825,
+          "FORD-KENYA": 268,
+          "IND": 3151,
+          "KANU": 460,
+          "ODM": 1496,
+          "PPOK": 560,
+          "UDA": 23835
+        }
+      }
+    },
+    {
+      "code": 213,
+      "id": "hamisi",
+      "name": "Hamisi",
+      "countyCode": 38,
+      "countyName": "Vihiga",
+      "geometryName": "Hamisi",
+      "registeredVoters2022": 80384,
+      "registeredVoters2026": 90922,
+      "youthRegistered2026": 30628,
+      "mp2022": {
+        "winner": "Gimose Charles Gumini",
+        "winnerParty": "ANC",
+        "winnerVotes": 22716,
+        "totalVotes": 46270,
+        "parties": {
+          "ANC": 22716,
+          "DAP-K": 3549,
+          "IND": 5588,
+          "JP": 346,
+          "KANU": 261,
+          "NVP": 377,
+          "ODM": 8257,
+          "PPOK": 648,
+          "UDA": 633,
+          "UDP": 3895
+        }
+      }
+    },
+    {
+      "code": 214,
+      "id": "luanda",
+      "name": "Luanda",
+      "countyCode": 38,
+      "countyName": "Vihiga",
+      "geometryName": "Luanda",
+      "registeredVoters2022": 56310,
+      "registeredVoters2026": 62713,
+      "youthRegistered2026": 20807,
+      "mp2022": {
+        "winner": "Oyugi Dick Maungu",
+        "winnerParty": "DAP-K",
+        "winnerVotes": 15298,
+        "totalVotes": 34643,
+        "parties": {
+          "DAP-K": 15298,
+          "IND": 297,
+          "JP": 3424,
+          "ODM": 12271,
+          "PPOK": 296,
+          "UDA": 3057
+        }
+      }
+    },
+    {
+      "code": 215,
+      "id": "emuhaya",
+      "name": "Emuhaya",
+      "countyCode": 38,
+      "countyName": "Vihiga",
+      "geometryName": "Emuhaya",
+      "registeredVoters2022": 50185,
+      "registeredVoters2026": 58099,
+      "youthRegistered2026": 19842,
+      "mp2022": {
+        "winner": "Omboko Milemba Jeremiah",
+        "winnerParty": "ANC",
+        "winnerVotes": 27717,
+        "totalVotes": 31559,
+        "parties": {
+          "ANC": 27717,
+          "DAP-K": 657,
+          "ODM": 3185
+        }
+      }
+    },
+    {
+      "code": 216,
+      "id": "mt-elgon",
+      "name": "Mt. Elgon",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Mt. Elgon",
+      "registeredVoters2022": 76159,
+      "registeredVoters2026": 102160,
+      "youthRegistered2026": 48517,
+      "mp2022": {
+        "winner": "Chesebe Fred Kapondi",
+        "winnerParty": "UDA",
+        "winnerVotes": 25466,
+        "totalVotes": 54891,
+        "parties": {
+          "ANC": 94,
+          "FORD-KENYA": 3284,
+          "FPK": 90,
+          "IND": 25452,
+          "KANU": 215,
+          "ODM": 130,
+          "TSP": 160,
+          "UDA": 25466
+        }
+      }
+    },
+    {
+      "code": 217,
+      "id": "sirisia",
+      "name": "Sirisia",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Sirisia",
+      "registeredVoters2022": 48717,
+      "registeredVoters2026": 56511,
+      "youthRegistered2026": 22652,
+      "mp2022": {
+        "winner": "Koyi John Waluke",
+        "winnerParty": "JP",
+        "winnerVotes": 16461,
+        "totalVotes": 29747,
+        "parties": {
+          "ANC": 55,
+          "DAP-K": 401,
+          "FORD-KENYA": 8811,
+          "IND": 173,
+          "JP": 16461,
+          "KANU": 206,
+          "ODM": 3521,
+          "SAFINA": 119
+        }
+      }
+    },
+    {
+      "code": 218,
+      "id": "kabuchai",
+      "name": "Kabuchai",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Kabuchai",
+      "registeredVoters2022": 67221,
+      "registeredVoters2026": 77150,
+      "youthRegistered2026": 30170,
+      "mp2022": {
+        "winner": "Kalasinga Joseph Simiyu Wekesa Majimbo",
+        "winnerParty": "FORD-KENYA",
+        "winnerVotes": 37627,
+        "totalVotes": 43669,
+        "parties": {
+          "DAP-K": 2014,
+          "FORD-KENYA": 37707,
+          "JP": 2647,
+          "ODM": 340,
+          "UDA": 492,
+          "UGM": 469
+        }
+      }
+    },
+    {
+      "code": 219,
+      "id": "bumula",
+      "name": "Bumula",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Bumula",
+      "registeredVoters2022": 82047,
+      "registeredVoters2026": 97822,
+      "youthRegistered2026": 40647,
+      "mp2022": {
+        "winner": "Wamboka Nelson Jack Wamboka",
+        "winnerParty": "DAP-K",
+        "winnerVotes": 20181,
+        "totalVotes": 51862,
+        "parties": {
+          "DAP-K": 20181,
+          "FORD-KENYA": 7678,
+          "IND": 4681,
+          "JP": 349,
+          "KANU": 335,
+          "UDA": 18638
+        }
+      }
+    },
+    {
+      "code": 220,
+      "id": "kanduyi",
+      "name": "Kanduyi",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Kanduyi",
+      "registeredVoters2022": 118333,
+      "registeredVoters2026": 132402,
+      "youthRegistered2026": 53217,
+      "mp2022": {
+        "winner": "Makali John Okwisia",
+        "winnerParty": "FORD-KENYA",
+        "winnerVotes": 32099,
+        "totalVotes": 70173,
+        "parties": {
+          "ANC": 506,
+          "DAP-K": 20207,
+          "FORD-KENYA": 32099,
+          "FPK": 621,
+          "IND": 420,
+          "JP": 340,
+          "KANU": 101,
+          "NLP": 155,
+          "NOPEU": 210,
+          "ODM": 12970,
+          "UDA": 2339,
+          "UDP": 205
+        }
+      }
+    },
+    {
+      "code": 221,
+      "id": "webuye-east",
+      "name": "Webuye East",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Webuye East",
+      "registeredVoters2022": 48950,
+      "registeredVoters2026": 56605,
+      "youthRegistered2026": 21595,
+      "mp2022": {
+        "winner": "Wanyonyi Martin Pepela",
+        "winnerParty": "FORD-KENYA",
+        "winnerVotes": 12998,
+        "totalVotes": 31116,
+        "parties": {
+          "DAP-K": 5465,
+          "FORD-KENYA": 13089,
+          "IND": 912,
+          "JP": 4757,
+          "ODM": 4612,
+          "UDA": 458,
+          "UDP": 1823
+        }
+      }
+    },
+    {
+      "code": 222,
+      "id": "webuye-west",
+      "name": "Webuye West",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Webuye West",
+      "registeredVoters2022": 58632,
+      "registeredVoters2026": 66500,
+      "youthRegistered2026": 26245,
+      "mp2022": {
+        "winner": "Sitati Daniel Wanyama",
+        "winnerParty": "UDA",
+        "winnerVotes": 14576,
+        "totalVotes": 36246,
+        "parties": {
+          "DAP-K": 3806,
+          "FORD-KENYA": 1357,
+          "IND": 778,
+          "JP": 981,
+          "ODM": 2126,
+          "PEP": 144,
+          "SAFINA": 207,
+          "UDA": 14576,
+          "UDP": 12271
+        }
+      }
+    },
+    {
+      "code": 223,
+      "id": "kimilili",
+      "name": "Kimilili",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Kimilili",
+      "registeredVoters2022": 61587,
+      "registeredVoters2026": 72934,
+      "youthRegistered2026": 29032,
+      "mp2022": {
+        "winner": "Mutua Didmus Wekesa Barasa",
+        "winnerParty": "UDA",
+        "winnerVotes": 26861,
+        "totalVotes": 37601,
+        "parties": {
+          "DAP-K": 9497,
+          "IND": 479,
+          "JP": 278,
+          "ODM": 486,
+          "UDA": 26861
+        }
+      }
+    },
+    {
+      "code": 224,
+      "id": "tongaren",
+      "name": "Tongaren",
+      "countyCode": 39,
+      "countyName": "Bungoma",
+      "geometryName": "Tongaren",
+      "registeredVoters2022": 84952,
+      "registeredVoters2026": 94492,
+      "youthRegistered2026": 34501,
+      "mp2022": {
+        "winner": "Murumba John Chikati",
+        "winnerParty": "FORD-KENYA",
+        "winnerVotes": 28278,
+        "totalVotes": 50692,
+        "parties": {
+          "ANC": 496,
+          "DAP-K": 13511,
+          "FORD-KENYA": 28278,
+          "FPK": 296,
+          "IND": 2765,
+          "JP": 618,
+          "NVP": 371,
+          "ODM": 1849,
+          "UDA": 2060,
+          "UDP": 290,
+          "USAWA": 158
+        }
+      }
+    },
+    {
+      "code": 225,
+      "id": "teso-north",
+      "name": "Teso North",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Teso North",
+      "registeredVoters2022": 59795,
+      "registeredVoters2026": 67620,
+      "youthRegistered2026": 28186,
+      "mp2022": {
+        "winner": "Oku Edward Kaunya",
+        "winnerParty": "ODM",
+        "winnerVotes": 23403,
+        "totalVotes": 39454,
+        "parties": {
+          "DAP-K": 11534,
+          "IND": 617,
+          "MDG": 511,
+          "ODM": 23403,
+          "UDA": 1271,
+          "WDM": 2118
+        }
+      }
+    },
+    {
+      "code": 226,
+      "id": "teso-south",
+      "name": "Teso South",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Teso South",
+      "registeredVoters2022": 71268,
+      "registeredVoters2026": 81507,
+      "youthRegistered2026": 33836,
+      "mp2022": {
+        "winner": "Otucho Mary Emaase",
+        "winnerParty": "UDA",
+        "winnerVotes": 18051,
+        "totalVotes": 47041,
+        "parties": {
+          "IND": 16600,
+          "KANU": 797,
+          "MCCP": 428,
+          "ODM": 11165,
+          "UDA": 18051
+        }
+      }
+    },
+    {
+      "code": 227,
+      "id": "nambale",
+      "name": "Nambale",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Nambale",
+      "registeredVoters2022": 50545,
+      "registeredVoters2026": 58634,
+      "youthRegistered2026": 24267,
+      "mp2022": {
+        "winner": "Mulanya Geoffrey Ekesa",
+        "winnerParty": "IND",
+        "winnerVotes": 19018,
+        "totalVotes": 33642,
+        "parties": {
+          "ANC": 1400,
+          "DAP-K": 2048,
+          "FORD-KENYA": 134,
+          "IND": 19110,
+          "LPK": 163,
+          "NARC-KENYA": 191,
+          "ODM": 9669,
+          "PEP": 75,
+          "UDA": 852
+        }
+      }
+    },
+    {
+      "code": 228,
+      "id": "matayos",
+      "name": "Matayos",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Matayos",
+      "registeredVoters2022": 67708,
+      "registeredVoters2026": 75422,
+      "youthRegistered2026": 29668,
+      "mp2022": {
+        "winner": "Odanga Geoffrey Makokha",
+        "winnerParty": "ODM",
+        "winnerVotes": 19186,
+        "totalVotes": 43800,
+        "parties": {
+          "ANC": 982,
+          "DAP-K": 608,
+          "FORD-KENYA": 6973,
+          "IND": 4448,
+          "JP": 1610,
+          "KANU": 92,
+          "LPK": 1281,
+          "MCCP": 946,
+          "NAPK": 2378,
+          "NRA": 1803,
+          "ODM": 19186,
+          "UDA": 3493
+        }
+      }
+    },
+    {
+      "code": 229,
+      "id": "butula",
+      "name": "Butula",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Butula",
+      "registeredVoters2022": 67377,
+      "registeredVoters2026": 76635,
+      "youthRegistered2026": 30561,
+      "mp2022": {
+        "winner": "Oyula Joseph H Maero",
+        "winnerParty": "ODM",
+        "winnerVotes": 28961,
+        "totalVotes": 44170,
+        "parties": {
+          "ANC": 6844,
+          "DAP-K": 2178,
+          "FORD-KENYA": 195,
+          "IND": 543,
+          "KANU": 369,
+          "ODM": 28961,
+          "UDA": 679,
+          "UDP": 4401
+        }
+      }
+    },
+    {
+      "code": 230,
+      "id": "funyula",
+      "name": "Funyula",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Funyula",
+      "registeredVoters2022": 54031,
+      "registeredVoters2026": 61504,
+      "youthRegistered2026": 24206,
+      "mp2022": {
+        "winner": "Oundo Wilberforce Ojiambo",
+        "winnerParty": "ODM",
+        "winnerVotes": 26551,
+        "totalVotes": 37329,
+        "parties": {
+          "ODM": 26551,
+          "PDU": 244,
+          "UDA": 10534
+        }
+      }
+    },
+    {
+      "code": 231,
+      "id": "budalangi",
+      "name": "Budalangi",
+      "countyCode": 40,
+      "countyName": "Busia",
+      "geometryName": "Budalangi",
+      "registeredVoters2022": 46032,
+      "registeredVoters2026": 53022,
+      "youthRegistered2026": 21202,
+      "mp2022": {
+        "winner": "Wanjala Raphael Sauti Bitta",
+        "winnerParty": "ODM",
+        "winnerVotes": 15572,
+        "totalVotes": 31752,
+        "parties": {
+          "ANC": 120,
+          "IND": 1914,
+          "ODM": 15572,
+          "UDA": 14146
+        }
+      }
+    },
+    {
+      "code": 232,
+      "id": "ugenya",
+      "name": "Ugenya",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Ugenya",
+      "registeredVoters2022": 69027,
+      "registeredVoters2026": 79846,
+      "youthRegistered2026": 31366,
+      "mp2022": {
+        "winner": "Ochieng David Ouma and",
+        "winnerParty": "MDG",
+        "winnerVotes": 25520,
+        "totalVotes": 48348,
+        "parties": {
+          "MDG": 25520,
+          "ODM": 22828
+        }
+      }
+    },
+    {
+      "code": 233,
+      "id": "ugunja",
+      "name": "Ugunja",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Ugunja",
+      "registeredVoters2022": 60114,
+      "registeredVoters2026": 68741,
+      "youthRegistered2026": 27382,
+      "mp2022": {
+        "winner": "Wandayi James Opiyo",
+        "winnerParty": "ODM",
+        "winnerVotes": 32359,
+        "totalVotes": 41166,
+        "parties": {
+          "MDG": 3691,
+          "ODM": 32359,
+          "UDM": 5116
+        }
+      }
+    },
+    {
+      "code": 234,
+      "id": "alego-usonga",
+      "name": "Alego Usonga",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Alego Usonga",
+      "registeredVoters2022": 122002,
+      "registeredVoters2026": 143646,
+      "youthRegistered2026": 58871,
+      "mp2022": {
+        "winner": "Atandi Samuel Onunga",
+        "winnerParty": "ODM",
+        "winnerVotes": 69129,
+        "totalVotes": 86413,
+        "parties": {
+          "DAP-K": 14624,
+          "IND": 2660,
+          "ODM": 69129
+        }
+      }
+    },
+    {
+      "code": 235,
+      "id": "gem",
+      "name": "Gem",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Gem",
+      "registeredVoters2022": 93568,
+      "registeredVoters2026": 107836,
+      "youthRegistered2026": 42256,
+      "mp2022": {
+        "winner": "Odhiambo Elisha Ochieng",
+        "winnerParty": "ODM",
+        "winnerVotes": 48456,
+        "totalVotes": 64169,
+        "parties": {
+          "DAP-K": 11098,
+          "NARC": 4615,
+          "ODM": 48456
+        }
+      }
+    },
+    {
+      "code": 236,
+      "id": "bondo",
+      "name": "Bondo",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Bondo",
+      "registeredVoters2022": 104035,
+      "registeredVoters2026": 114314,
+      "youthRegistered2026": 49356,
+      "mp2022": {
+        "winner": "Ogolla Gideon Ochanda",
+        "winnerParty": "ODM",
+        "winnerVotes": 69574,
+        "totalVotes": 74386,
+        "parties": {
+          "IND": 3280,
+          "ODM": 69574,
+          "TSP": 976,
+          "UDA": 556
+        }
+      }
+    },
+    {
+      "code": 237,
+      "id": "rarieda",
+      "name": "Rarieda",
+      "countyCode": 41,
+      "countyName": "Siaya",
+      "geometryName": "Rarieda",
+      "registeredVoters2022": 84849,
+      "registeredVoters2026": 96598,
+      "youthRegistered2026": 40319,
+      "mp2022": {
+        "winner": "Amollo Paul Otiende",
+        "winnerParty": "ODM",
+        "winnerVotes": 37676,
+        "totalVotes": 61945,
+        "parties": {
+          "DAP-K": 310,
+          "IND": 84,
+          "KANU": 455,
+          "ODM": 37676,
+          "UDA": 154,
+          "UDM": 23266
+        }
+      }
+    },
+    {
+      "code": 238,
+      "id": "kisumu-east",
+      "name": "Kisumu East",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Kisumu East",
+      "registeredVoters2022": 93177,
+      "registeredVoters2026": 108591,
+      "youthRegistered2026": 54481,
+      "mp2022": {
+        "winner": "Ahmed Shakeel Ahmed Shabbir",
+        "winnerParty": "IND",
+        "winnerVotes": 35704,
+        "totalVotes": 65089,
+        "parties": {
+          "IND": 35985,
+          "MDG": 403,
+          "ODM": 28701
+        }
+      }
+    },
+    {
+      "code": 239,
+      "id": "kisumu-west",
+      "name": "Kisumu West",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Kisumu West",
+      "registeredVoters2022": 82927,
+      "registeredVoters2026": 98935,
+      "youthRegistered2026": 44800,
+      "mp2022": {
+        "winner": "Buyu Rozaah Akinyi",
+        "winnerParty": "ODM",
+        "winnerVotes": 39658,
+        "totalVotes": 59047,
+        "parties": {
+          "DC": 108,
+          "IND": 236,
+          "MDG": 19045,
+          "ODM": 39658
+        }
+      }
+    },
+    {
+      "code": 240,
+      "id": "kisumu-central",
+      "name": "Kisumu Central",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Kisumu Central",
+      "registeredVoters2022": 130149,
+      "registeredVoters2026": 148621,
+      "youthRegistered2026": 66103,
+      "mp2022": {
+        "winner": "Oron Joshua Odongo",
+        "winnerParty": "ODM",
+        "winnerVotes": 55645,
+        "totalVotes": 84651,
+        "parties": {
+          "DAP-K": 533,
+          "IND": 28473,
+          "ODM": 55645
+        }
+      }
+    },
+    {
+      "code": 241,
+      "id": "seme",
+      "name": "Seme",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Seme",
+      "registeredVoters2022": 62045,
+      "registeredVoters2026": 72090,
+      "youthRegistered2026": 30947,
+      "mp2022": {
+        "winner": "Nyikal James Wambura",
+        "winnerParty": "ODM",
+        "winnerVotes": 30728,
+        "totalVotes": 46453,
+        "parties": {
+          "FORD-KENYA": 199,
+          "IND": 15526,
+          "ODM": 30728
+        }
+      }
+    },
+    {
+      "code": 242,
+      "id": "nyando",
+      "name": "Nyando",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Nyando",
+      "registeredVoters2022": 80757,
+      "registeredVoters2026": 95621,
+      "youthRegistered2026": 41792,
+      "mp2022": {
+        "winner": "Odoyo Okello Jared",
+        "winnerParty": "ODM",
+        "winnerVotes": 43299,
+        "totalVotes": 60465,
+        "parties": {
+          "DAP-K": 447,
+          "IND": 7603,
+          "JP": 847,
+          "LDP": 497,
+          "MDG": 6864,
+          "ODM": 43657,
+          "UDA": 550
+        }
+      }
+    },
+    {
+      "code": 243,
+      "id": "muhoroni",
+      "name": "Muhoroni",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Muhoroni",
+      "registeredVoters2022": 79765,
+      "registeredVoters2026": 93946,
+      "youthRegistered2026": 39547,
+      "mp2022": {
+        "winner": "Oyoo James Onyango",
+        "winnerParty": "ODM",
+        "winnerVotes": 54883,
+        "totalVotes": 58496,
+        "parties": {
+          "IND": 1725,
+          "JP": 1206,
+          "ODM": 54883,
+          "UDA": 682
+        }
+      }
+    },
+    {
+      "code": 244,
+      "id": "nyakach",
+      "name": "Nyakach",
+      "countyCode": 42,
+      "countyName": "Kisumu",
+      "geometryName": "Nyakach",
+      "registeredVoters2022": 77934,
+      "registeredVoters2026": 90058,
+      "youthRegistered2026": 37639,
+      "mp2022": {
+        "winner": "Owuor Joshua Aduma",
+        "winnerParty": "ODM",
+        "winnerVotes": 31444,
+        "totalVotes": 56402,
+        "parties": {
+          "DAP-K": 286,
+          "IND": 24397,
+          "JP": 173,
+          "ODM": 31444,
+          "VDP": 102
+        }
+      }
+    },
+    {
+      "code": 245,
+      "id": "kasipul",
+      "name": "Kasipul",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Kasipul",
+      "registeredVoters2022": 67513,
+      "registeredVoters2026": 80428,
+      "youthRegistered2026": 37480,
+      "mp2022": {
+        "winner": "Were Charles Ong’ondo",
+        "winnerParty": "ODM",
+        "winnerVotes": 40921,
+        "totalVotes": 48455,
+        "parties": {
+          "DAP-K": 3222,
+          "FPK": 144,
+          "GCK": 174,
+          "IND": 3559,
+          "ODM": 40921,
+          "UDA": 157,
+          "UPIA": 198,
+          "WDM": 80
+        }
+      }
+    },
+    {
+      "code": 246,
+      "id": "kabondo-kasipul",
+      "name": "Kabondo Kasipul",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Kabondo Kasipul",
+      "registeredVoters2022": 59910,
+      "registeredVoters2026": 72673,
+      "youthRegistered2026": 33065,
+      "mp2022": {
+        "winner": "Obara Eve Akinyi",
+        "winnerParty": "ODM",
+        "winnerVotes": 31104,
+        "totalVotes": 42209,
+        "parties": {
+          "IND": 10954,
+          "ODM": 31104,
+          "UDA": 151
+        }
+      }
+    },
+    {
+      "code": 247,
+      "id": "karachuonyo",
+      "name": "Karachuonyo",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Karachuonyo",
+      "registeredVoters2022": 94181,
+      "registeredVoters2026": 112541,
+      "youthRegistered2026": 50204,
+      "mp2022": {
+        "winner": "Okuome Andrew Adipo",
+        "winnerParty": "ODM",
+        "winnerVotes": 45846,
+        "totalVotes": 68850,
+        "parties": {
+          "DAP-K": 386,
+          "IND": 21278,
+          "KANU": 334,
+          "NARC-KENYA": 765,
+          "ODM": 45846,
+          "PDU": 108,
+          "UDA": 133
+        }
+      }
+    },
+    {
+      "code": 248,
+      "id": "rangwe",
+      "name": "Rangwe",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Rangwe",
+      "registeredVoters2022": 58886,
+      "registeredVoters2026": 69147,
+      "youthRegistered2026": 30799,
+      "mp2022": {
+        "winner": "Gogo Lilian Achieng",
+        "winnerParty": "ODM",
+        "winnerVotes": 22266,
+        "totalVotes": 42727,
+        "parties": {
+          "DAP-K": 106,
+          "IND": 20347,
+          "ODM": 22274
+        }
+      }
+    },
+    {
+      "code": 249,
+      "id": "homa-bay-town",
+      "name": "Homa Bay Town",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Homa Bay",
+      "registeredVoters2022": 58335,
+      "registeredVoters2026": 68992,
+      "youthRegistered2026": 33490,
+      "mp2022": {
+        "winner": "Kaluma George Peter Opondo",
+        "winnerParty": "ODM",
+        "winnerVotes": 24885,
+        "totalVotes": 43827,
+        "parties": {
+          "GCK": 942,
+          "IND": 17841,
+          "ODM": 24885,
+          "UDA": 159
+        }
+      }
+    },
+    {
+      "code": 250,
+      "id": "ndhiwa",
+      "name": "Ndhiwa",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Ndhiwa",
+      "registeredVoters2022": 96734,
+      "registeredVoters2026": 123632,
+      "youthRegistered2026": 61034,
+      "mp2022": {
+        "winner": "Owino Martins Peters",
+        "winnerParty": "ODM",
+        "winnerVotes": 31834,
+        "totalVotes": 71027,
+        "parties": {
+          "IND": 17756,
+          "JP": 172,
+          "KNC": 408,
+          "ODM": 31834,
+          "UGM": 20857
+        }
+      }
+    },
+    {
+      "code": 251,
+      "id": "suba-north",
+      "name": "Suba North",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Suba North",
+      "registeredVoters2022": 60674,
+      "registeredVoters2026": 71018,
+      "youthRegistered2026": 32352,
+      "mp2022": {
+        "winner": "Odhiambo Millie Grace Akoth",
+        "winnerParty": "ODM",
+        "winnerVotes": 27149,
+        "totalVotes": 45299,
+        "parties": {
+          "FPK": 18150,
+          "ODM": 27149
+        }
+      }
+    },
+    {
+      "code": 252,
+      "id": "suba-south",
+      "name": "Suba South",
+      "countyCode": 43,
+      "countyName": "Homa Bay",
+      "geometryName": "Suba South",
+      "registeredVoters2022": 54838,
+      "registeredVoters2026": 64915,
+      "youthRegistered2026": 29387,
+      "mp2022": {
+        "winner": "Omondi Caroli",
+        "winnerParty": "ODM",
+        "winnerVotes": 25805,
+        "totalVotes": 41069,
+        "parties": {
+          "IND": 15117,
+          "ODM": 25805,
+          "UDA": 147
+        }
+      }
+    },
+    {
+      "code": 253,
+      "id": "rongo",
+      "name": "Rongo",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Rongo",
+      "registeredVoters2022": 59181,
+      "registeredVoters2026": 70095,
+      "youthRegistered2026": 33425,
+      "mp2022": {
+        "winner": "Paul Abuor",
+        "winnerParty": "ODM",
+        "winnerVotes": 36612,
+        "totalVotes": 45392,
+        "parties": {
+          "IND": 568,
+          "JP": 8212,
+          "ODM": 36612
+        }
+      }
+    },
+    {
+      "code": 254,
+      "id": "awendo",
+      "name": "Awendo",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Awendo",
+      "registeredVoters2022": 55972,
+      "registeredVoters2026": 66284,
+      "youthRegistered2026": 30918,
+      "mp2022": {
+        "winner": "Owino John Walter",
+        "winnerParty": "ODM",
+        "winnerVotes": 29603,
+        "totalVotes": 42646,
+        "parties": {
+          "IND": 12610,
+          "JP": 229,
+          "MDG": 148,
+          "ODM": 29603,
+          "USAWA": 56
+        }
+      }
+    },
+    {
+      "code": 255,
+      "id": "suna-east",
+      "name": "Suna East",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Suna East",
+      "registeredVoters2022": 54465,
+      "registeredVoters2026": 67102,
+      "youthRegistered2026": 31587,
+      "mp2022": {
+        "winner": "Mohamed Junet Sheikh Nuh",
+        "winnerParty": "ODM",
+        "winnerVotes": 26534,
+        "totalVotes": 40582,
+        "parties": {
+          "DAP-K": 5017,
+          "IND": 4225,
+          "MDG": 4806,
+          "ODM": 26534
+        }
+      }
+    },
+    {
+      "code": 256,
+      "id": "suna-west",
+      "name": "Suna West",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Suna West",
+      "registeredVoters2022": 56686,
+      "registeredVoters2026": 69962,
+      "youthRegistered2026": 35291,
+      "mp2022": {
+        "winner": "Masara Peter Francis",
+        "winnerParty": "ODM",
+        "winnerVotes": 25713,
+        "totalVotes": 42943,
+        "parties": {
+          "IND": 16997,
+          "JP": 32,
+          "NOPEU": 151,
+          "ODM": 25713,
+          "SAFINA": 50
+        }
+      }
+    },
+    {
+      "code": 257,
+      "id": "uriri",
+      "name": "Uriri",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Uriri",
+      "registeredVoters2022": 65063,
+      "registeredVoters2026": 79304,
+      "youthRegistered2026": 37699,
+      "mp2022": {
+        "winner": "Nyamita Mark Ogolla",
+        "winnerParty": "ODM",
+        "winnerVotes": 44162,
+        "totalVotes": 49889,
+        "parties": {
+          "IND": 5620,
+          "ODM": 44162,
+          "SAFINA": 107
+        }
+      }
+    },
+    {
+      "code": 258,
+      "id": "nyatike",
+      "name": "Nyatike",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Nyatike",
+      "registeredVoters2022": 73432,
+      "registeredVoters2026": 89735,
+      "youthRegistered2026": 41026,
+      "mp2022": {
+        "winner": "Odege Tom Mboya",
+        "winnerParty": "ODM",
+        "winnerVotes": 25069,
+        "totalVotes": 55278,
+        "parties": {
+          "GCK": 164,
+          "IND": 14078,
+          "ODM": 25069,
+          "UPIA": 15967
+        }
+      }
+    },
+    {
+      "code": 259,
+      "id": "kuria-west",
+      "name": "Kuria West",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Kuria West",
+      "registeredVoters2022": 62244,
+      "registeredVoters2026": 80840,
+      "youthRegistered2026": 40058,
+      "mp2022": {
+        "winner": "Robi Mathias Nyamabe",
+        "winnerParty": "UDA",
+        "winnerVotes": 14243,
+        "totalVotes": 41038,
+        "parties": {
+          "IND": 846,
+          "JP": 9343,
+          "KANU": 6715,
+          "ODM": 7696,
+          "UDA": 14243,
+          "USAWA": 393,
+          "WDM": 1802
+        }
+      }
+    },
+    {
+      "code": 260,
+      "id": "kuria-east",
+      "name": "Kuria East",
+      "countyCode": 44,
+      "countyName": "Migori",
+      "geometryName": "Kuria East",
+      "registeredVoters2022": 41976,
+      "registeredVoters2026": 53988,
+      "youthRegistered2026": 26351,
+      "mp2022": {
+        "winner": "Kemero Maisori Marwa Kitayama",
+        "winnerParty": "UDA",
+        "winnerVotes": 15362,
+        "totalVotes": 29068,
+        "parties": {
+          "IND": 1055,
+          "JP": 976,
+          "ODM": 10601,
+          "UDA": 15362,
+          "UPA": 1074
+        }
+      }
+    },
+    {
+      "code": 261,
+      "id": "bonchari",
+      "name": "Bonchari",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Bonchari",
+      "registeredVoters2022": 64630,
+      "registeredVoters2026": 75193,
+      "youthRegistered2026": 31131,
+      "mp2022": {
+        "winner": "Mamwacha Onchoke Charles",
+        "winnerParty": "UPA",
+        "winnerVotes": 13849,
+        "totalVotes": 41794,
+        "parties": {
+          "JP": 9577,
+          "KNC": 2206,
+          "MCCP": 1288,
+          "ODM": 10661,
+          "UDA": 3466,
+          "UPA": 13849,
+          "UPIA": 579,
+          "USAWA": 168
+        }
+      }
+    },
+    {
+      "code": 262,
+      "id": "south-mugirango",
+      "name": "South Mugirango",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "South Mugirango",
+      "registeredVoters2022": 79004,
+      "registeredVoters2026": 91533,
+      "youthRegistered2026": 34322,
+      "mp2022": {
+        "winner": "Onyiego Silvanus Osoro",
+        "winnerParty": "UDA",
+        "winnerVotes": 25152,
+        "totalVotes": 52078,
+        "parties": {
+          "JP": 1017,
+          "KNC": 1100,
+          "MCCP": 165,
+          "NRA": 215,
+          "ODM": 21710,
+          "PDP": 683,
+          "PPOK": 155,
+          "UDA": 25152,
+          "UGM": 668,
+          "UPA": 1213
+        }
+      }
+    },
+    {
+      "code": 263,
+      "id": "bomachoge-borabu",
+      "name": "Bomachoge Borabu",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Bomachoge Borabu",
+      "registeredVoters2022": 56991,
+      "registeredVoters2026": 66277,
+      "youthRegistered2026": 24982,
+      "mp2022": {
+        "winner": "Barongo Nolfason Obadiah",
+        "winnerParty": "ODM",
+        "winnerVotes": 15587,
+        "totalVotes": 36018,
+        "parties": {
+          "ANC": 59,
+          "DC": 25,
+          "IND": 7359,
+          "JIBEBE": 103,
+          "JP": 7956,
+          "KANU": 74,
+          "MCCP": 125,
+          "MUUNGANO": 164,
+          "NARC": 1187,
+          "ODM": 15587,
+          "PDP": 209,
+          "PEP": 26,
+          "UDA": 1664,
+          "UPA": 1480
+        }
+      }
+    },
+    {
+      "code": 264,
+      "id": "bobasi",
+      "name": "Bobasi",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Bobasi",
+      "registeredVoters2022": 106060,
+      "registeredVoters2026": 121423,
+      "youthRegistered2026": 46725,
+      "mp2022": {
+        "winner": "Momanyi Innocent Obiri",
+        "winnerParty": "WDM",
+        "winnerVotes": 20957,
+        "totalVotes": 67309,
+        "parties": {
+          "IND": 20575,
+          "JIBEBE": 447,
+          "JP": 13194,
+          "KANU": 698,
+          "NOPEU": 572,
+          "ODM": 3753,
+          "RLP": 3260,
+          "UDA": 1514,
+          "UPA": 2119,
+          "USAWA": 220,
+          "WDM": 20957
+        }
+      }
+    },
+    {
+      "code": 265,
+      "id": "bomachoge-chache",
+      "name": "Bomachoge Chache",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Bomachoge Chache",
+      "registeredVoters2022": 49301,
+      "registeredVoters2026": 58389,
+      "youthRegistered2026": 23267,
+      "mp2022": {
+        "winner": "Alfah Miruka Ondieki",
+        "winnerParty": "UDA",
+        "winnerVotes": 12558,
+        "totalVotes": 32586,
+        "parties": {
+          "IND": 2134,
+          "JP": 222,
+          "KANU": 894,
+          "KNC": 2470,
+          "KSC": 9908,
+          "ODM": 2979,
+          "PPOK": 80,
+          "RLP": 62,
+          "TND": 57,
+          "UDA": 12558,
+          "UPA": 381,
+          "USAWA": 216,
+          "WDM": 625
+        }
+      }
+    },
+    {
+      "code": 266,
+      "id": "nyaribari-masaba",
+      "name": "Nyaribari Masaba",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Nyaribari Masaba",
+      "registeredVoters2022": 68593,
+      "registeredVoters2026": 77530,
+      "youthRegistered2026": 28249,
+      "mp2022": {
+        "winner": "Manduku Daniel Ogwoka",
+        "winnerParty": "ODM",
+        "winnerVotes": 16303,
+        "totalVotes": 42914,
+        "parties": {
+          "DAP-K": 724,
+          "DP": 209,
+          "IND": 4970,
+          "JP": 2221,
+          "KANU": 4478,
+          "NARC-KENYA": 4482,
+          "NLP": 363,
+          "ODM": 16303,
+          "PNU": 215,
+          "PPOK": 5366,
+          "RLP": 99,
+          "SAFINA": 1377,
+          "UDA": 1229,
+          "UPA": 878
+        }
+      }
+    },
+    {
+      "code": 267,
+      "id": "nyaribari-chache",
+      "name": "Nyaribari Chache",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Nyaribari Chache",
+      "registeredVoters2022": 88553,
+      "registeredVoters2026": 101816,
+      "youthRegistered2026": 40910,
+      "mp2022": {
+        "winner": "Jhanda Zaheer",
+        "winnerParty": "UDA",
+        "winnerVotes": 31648,
+        "totalVotes": 53684,
+        "parties": {
+          "IND": 2156,
+          "JP": 10039,
+          "KANU": 3529,
+          "NOPEU": 128,
+          "ODM": 5086,
+          "PPOK": 157,
+          "UDA": 31648,
+          "UPA": 154,
+          "UPIA": 698,
+          "USAWA": 89
+        }
+      }
+    },
+    {
+      "code": 268,
+      "id": "kitutu-chache-north",
+      "name": "Kitutu Chache North",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Kitutu Chache North",
+      "registeredVoters2022": 56970,
+      "registeredVoters2026": 66898,
+      "youthRegistered2026": 23813,
+      "mp2022": {
+        "winner": "Mokaya Nyakundi Japheth",
+        "winnerParty": "UDA",
+        "winnerVotes": 11834,
+        "totalVotes": 34553,
+        "parties": {
+          "IND": 5783,
+          "JP": 8260,
+          "MCCP": 412,
+          "ODM": 5609,
+          "SAFINA": 87,
+          "UDA": 11834,
+          "UPA": 2226,
+          "USAWA": 36,
+          "USP": 306
+        }
+      }
+    },
+    {
+      "code": 269,
+      "id": "kitutu-chache-south",
+      "name": "Kitutu Chache South",
+      "countyCode": 45,
+      "countyName": "Kisii",
+      "geometryName": "Kitutu Chache South",
+      "registeredVoters2022": 66908,
+      "registeredVoters2026": 80565,
+      "youthRegistered2026": 31979,
+      "mp2022": {
+        "winner": "Kibagendi Antoney",
+        "winnerParty": "ODM",
+        "winnerVotes": 14478,
+        "totalVotes": 40617,
+        "parties": {
+          "DAP-K": 235,
+          "IND": 3683,
+          "JP": 2738,
+          "KANU": 409,
+          "ODM": 14478,
+          "PDP": 2694,
+          "UDA": 1871,
+          "UPA": 4131,
+          "WDM": 10378
+        }
+      }
+    },
+    {
+      "code": 270,
+      "id": "kitutu-masaba",
+      "name": "Kitutu Masaba",
+      "countyCode": 46,
+      "countyName": "Nyamira",
+      "geometryName": "Kitutu Masaba",
+      "registeredVoters2022": 106269,
+      "registeredVoters2026": 119453,
+      "youthRegistered2026": 41493,
+      "mp2022": {
+        "winner": "Gisairo Clive Ombane",
+        "winnerParty": "ODM",
+        "winnerVotes": 31815,
+        "totalVotes": 69599,
+        "parties": {
+          "DAP-K": 1110,
+          "DC": 214,
+          "IND": 456,
+          "JP": 10291,
+          "KSC": 145,
+          "ODM": 31815,
+          "PNU": 157,
+          "PPOK": 6042,
+          "UDA": 14525,
+          "UPA": 1206,
+          "WDM": 3638
+        }
+      }
+    },
+    {
+      "code": 271,
+      "id": "west-mugirango",
+      "name": "West Mugirango",
+      "countyCode": 46,
+      "countyName": "Nyamira",
+      "geometryName": "West Mugirango",
+      "registeredVoters2022": 88199,
+      "registeredVoters2026": 102161,
+      "youthRegistered2026": 37249,
+      "mp2022": {
+        "winner": "Mogaka Stephen M",
+        "winnerParty": "JP",
+        "winnerVotes": 17097,
+        "totalVotes": 56637,
+        "parties": {
+          "DAP-K": 289,
+          "FORD-KENYA": 15205,
+          "IND": 1283,
+          "JP": 17097,
+          "KNC": 651,
+          "MUUNGANO": 573,
+          "NLP": 295,
+          "ODM": 16524,
+          "PPOK": 548,
+          "UDA": 766,
+          "UPA": 2561,
+          "UPIA": 236,
+          "USAWA": 170,
+          "WDM": 439
+        }
+      }
+    },
+    {
+      "code": 272,
+      "id": "north-mugirango",
+      "name": "North Mugirango",
+      "countyCode": 46,
+      "countyName": "Nyamira",
+      "geometryName": "North Mugirango",
+      "registeredVoters2022": 64750,
+      "registeredVoters2026": 74398,
+      "youthRegistered2026": 27203,
+      "mp2022": {
+        "winner": "Nyamoko Joash Nyamache",
+        "winnerParty": "UDA",
+        "winnerVotes": 15351,
+        "totalVotes": 42401,
+        "parties": {
+          "ANC": 497,
+          "DAP-K": 252,
+          "DC": 421,
+          "FORD-KENYA": 526,
+          "IND": 355,
+          "JP": 1172,
+          "KANU": 832,
+          "KNC": 1151,
+          "NARC": 2255,
+          "NARC-KENYA": 449,
+          "ODM": 6711,
+          "PDP": 1035,
+          "PPOK": 321,
+          "UDA": 15351,
+          "UPA": 9933,
+          "UPIA": 678,
+          "WDM": 462
+        }
+      }
+    },
+    {
+      "code": 273,
+      "id": "borabu",
+      "name": "Borabu",
+      "countyCode": 46,
+      "countyName": "Nyamira",
+      "geometryName": "Borabu",
+      "registeredVoters2022": 64065,
+      "registeredVoters2026": 70659,
+      "youthRegistered2026": 25076,
+      "mp2022": {
+        "winner": "Osero Patrick Kibagendi",
+        "winnerParty": "ODM",
+        "winnerVotes": 15617,
+        "totalVotes": 39163,
+        "parties": {
+          "DP": 130,
+          "FORD-KENYA": 1112,
+          "IND": 3823,
+          "JP": 13828,
+          "ODM": 15617,
+          "SAFINA": 456,
+          "TND": 323,
+          "UDA": 1572,
+          "UGM": 413,
+          "UPIA": 379,
+          "WDM": 1510
+        }
+      }
+    },
+    {
+      "code": 274,
+      "id": "westlands",
+      "name": "Westlands",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Westlands",
+      "registeredVoters2022": 160739,
+      "registeredVoters2026": 178554,
+      "youthRegistered2026": 63640,
+      "mp2022": {
+        "winner": "Wetangula Timothy Wanyonyi",
+        "winnerParty": "ODM",
+        "winnerVotes": 58408,
+        "totalVotes": 83321,
+        "parties": {
+          "ANC": 1325,
+          "DAP-K": 280,
+          "IND": 2551,
+          "ODM": 58408,
+          "SAFINA": 392,
+          "TSP": 589,
+          "UDA": 19550,
+          "UPA": 226
+        }
+      }
+    },
+    {
+      "code": 275,
+      "id": "dagoretti-north",
+      "name": "Dagoretti North",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Kilimani",
+      "registeredVoters2022": 157659,
+      "registeredVoters2026": 176453,
+      "youthRegistered2026": 68706,
+      "mp2022": {
+        "winner": "Elachi Beatrice Kadeveresia",
+        "winnerParty": "ODM",
+        "winnerVotes": 52515,
+        "totalVotes": 82966,
+        "parties": {
+          "ANC": 994,
+          "DAP-K": 324,
+          "FPK": 555,
+          "IND": 14644,
+          "JFP": 337,
+          "KNC": 477,
+          "MUUNGANO": 66,
+          "ODM": 52515,
+          "UDA": 11658,
+          "UP": 930,
+          "UPA": 201,
+          "USAWA": 265
+        }
+      }
+    },
+    {
+      "code": 276,
+      "id": "dagoretti-south",
+      "name": "Dagoretti South",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Dagoretti",
+      "registeredVoters2022": 114930,
+      "registeredVoters2026": 131911,
+      "youthRegistered2026": 52245,
+      "mp2022": {
+        "winner": "Waweru John Kiarie",
+        "winnerParty": "UDA",
+        "winnerVotes": 26394,
+        "totalVotes": 67588,
+        "parties": {
+          "IND": 17127,
+          "JIBEBE": 194,
+          "JP": 22773,
+          "KAZI": 980,
+          "PDU": 120,
+          "UDA": 26394
+        }
+      }
+    },
+    {
+      "code": 277,
+      "id": "langata",
+      "name": "Langata",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Langata",
+      "registeredVoters2022": 145649,
+      "registeredVoters2026": 169468,
+      "youthRegistered2026": 65944,
+      "mp2022": {
+        "winner": "Khodhe Phelix Odiwuor",
+        "winnerParty": "ODM",
+        "winnerVotes": 38913,
+        "totalVotes": 79971,
+        "parties": {
+          "FORD": 208,
+          "IND": 1201,
+          "KANU": 741,
+          "NARC": 611,
+          "NVP": 356,
+          "ODM": 38913,
+          "SAFINA": 338,
+          "UDA": 37015,
+          "UPA": 219,
+          "USAWA": 369
+        }
+      }
+    },
+    {
+      "code": 278,
+      "id": "kibra",
+      "name": "Kibra",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Kibra",
+      "registeredVoters2022": 128282,
+      "registeredVoters2026": 135060,
+      "youthRegistered2026": 49590,
+      "mp2022": {
+        "winner": "Orero Peter Ochieng",
+        "winnerParty": "ODM",
+        "winnerVotes": 33127,
+        "totalVotes": 74755,
+        "parties": {
+          "ANC": 412,
+          "DAP-K": 529,
+          "IND": 19219,
+          "MUUNGANO": 948,
+          "ODM": 33127,
+          "PDU": 147,
+          "UDA": 20204,
+          "UPIA": 169
+        }
+      }
+    },
+    {
+      "code": 279,
+      "id": "roysambu",
+      "name": "Roysambu",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Roysambu",
+      "registeredVoters2022": 153772,
+      "registeredVoters2026": 174555,
+      "youthRegistered2026": 66574,
+      "mp2022": {
+        "winner": "Mwafrika Augustine Kamande",
+        "winnerParty": "UDA",
+        "winnerVotes": 45221,
+        "totalVotes": 90509,
+        "parties": {
+          "ANC": 1519,
+          "IND": 518,
+          "JP": 40381,
+          "NARC-KENYA": 1335,
+          "NOPEU": 233,
+          "PDU": 528,
+          "TSP": 660,
+          "UDA": 45221,
+          "USAWA": 114
+        }
+      }
+    },
+    {
+      "code": 280,
+      "id": "kasarani",
+      "name": "Kasarani",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Kasarani",
+      "registeredVoters2022": 155250,
+      "registeredVoters2026": 185860,
+      "youthRegistered2026": 74970,
+      "mp2022": {
+        "winner": "Karauri Ronald Kamwiko",
+        "winnerParty": "IND",
+        "winnerVotes": 32406,
+        "totalVotes": 90850,
+        "parties": {
+          "CPK": 75,
+          "IND": 33893,
+          "JIBEBE": 256,
+          "JP": 24790,
+          "SAFINA": 270,
+          "TND": 74,
+          "TSP": 193,
+          "UDA": 30444,
+          "UPA": 115,
+          "USAWA": 167,
+          "WDM": 573
+        }
+      }
+    },
+    {
+      "code": 281,
+      "id": "ruaraka",
+      "name": "Ruaraka",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Ruaraka",
+      "registeredVoters2022": 124482,
+      "registeredVoters2026": 132784,
+      "youthRegistered2026": 56866,
+      "mp2022": {
+        "winner": "Francis Kajwang Tom Joseph",
+        "winnerParty": "ODM",
+        "winnerVotes": 50260,
+        "totalVotes": 73461,
+        "parties": {
+          "ANC": 1144,
+          "DAP-K": 2332,
+          "IND": 7886,
+          "NARC": 940,
+          "ODM": 50260,
+          "UDA": 10412,
+          "USAWA": 487
+        }
+      }
+    },
+    {
+      "code": 282,
+      "id": "embakasi-south",
+      "name": "Embakasi South",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Embakasi South",
+      "registeredVoters2022": 167953,
+      "registeredVoters2026": 179503,
+      "youthRegistered2026": 71287,
+      "mp2022": {
+        "winner": "Mawathe Julius Musili",
+        "winnerParty": "WDM",
+        "winnerVotes": 38712,
+        "totalVotes": 81873,
+        "parties": {
+          "DAP-K": 253,
+          "IND": 17875,
+          "KRP": 414,
+          "ODM": 11040,
+          "UDA": 10952,
+          "UDP": 200,
+          "UPA": 2351,
+          "USAWA": 76,
+          "WDM": 38712
+        }
+      }
+    },
+    {
+      "code": 283,
+      "id": "embakasi-north",
+      "name": "Embakasi North",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Embakasi North",
+      "registeredVoters2022": 113344,
+      "registeredVoters2026": 126751,
+      "youthRegistered2026": 48439,
+      "mp2022": {
+        "winner": "Gakuya James Mwangi",
+        "winnerParty": "UDA",
+        "winnerVotes": 40729,
+        "totalVotes": 68925,
+        "parties": {
+          "CPK": 996,
+          "IND": 286,
+          "JP": 10576,
+          "KANU": 413,
+          "MDG": 325,
+          "ODM": 15417,
+          "UDA": 40729,
+          "USAWA": 183
+        }
+      }
+    },
+    {
+      "code": 284,
+      "id": "embakasi-central",
+      "name": "Embakasi Central",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Embakasi Central",
+      "registeredVoters2022": 145892,
+      "registeredVoters2026": 159669,
+      "youthRegistered2026": 61138,
+      "mp2022": {
+        "winner": "Gathiru Mejjadonk Benjamin",
+        "winnerParty": "UDA",
+        "winnerVotes": 48277,
+        "totalVotes": 82224,
+        "parties": {
+          "IND": 2139,
+          "JP": 29375,
+          "MUUNGANO": 852,
+          "PDU": 275,
+          "UDA": 48277,
+          "UP": 375,
+          "UPA": 493,
+          "USAWA": 438
+        }
+      }
+    },
+    {
+      "code": 285,
+      "id": "embakasi-east",
+      "name": "Embakasi East",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Embakasi East",
+      "registeredVoters2022": 154599,
+      "registeredVoters2026": 182758,
+      "youthRegistered2026": 77326,
+      "mp2022": {
+        "winner": "Ongili Babu Owino Paul",
+        "winnerParty": "ODM",
+        "winnerVotes": 57410,
+        "totalVotes": 85629,
+        "parties": {
+          "IND": 1645,
+          "JP": 725,
+          "ODM": 51325,
+          "UDA": 31397,
+          "WDM": 537
+        }
+      }
+    },
+    {
+      "code": 286,
+      "id": "embakasi-west",
+      "name": "Embakasi West",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Embakasi West",
+      "registeredVoters2022": 141878,
+      "registeredVoters2026": 163499,
+      "youthRegistered2026": 64446,
+      "mp2022": {
+        "winner": "Mwenje Mark Samuel Muriithi",
+        "winnerParty": "JP",
+        "winnerVotes": 46552,
+        "totalVotes": 81023,
+        "parties": {
+          "JP": 46552,
+          "UDA": 32933,
+          "UPA": 948,
+          "USAWA": 590
+        }
+      }
+    },
+    {
+      "code": 287,
+      "id": "makadara",
+      "name": "Makadara",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Makadara",
+      "registeredVoters2022": 129627,
+      "registeredVoters2026": 137730,
+      "youthRegistered2026": 47301,
+      "mp2022": {
+        "winner": "Omwera George Aladwa",
+        "winnerParty": "ODM",
+        "winnerVotes": 32332,
+        "totalVotes": 73571,
+        "parties": {
+          "CCU": 254,
+          "IND": 2972,
+          "JP": 6011,
+          "NARC-KENYA": 710,
+          "ODM": 32332,
+          "UDA": 28545,
+          "UPA": 531,
+          "WDM": 2216
+        }
+      }
+    },
+    {
+      "code": 288,
+      "id": "kamukunji",
+      "name": "Kamukunji",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Kamukunji",
+      "registeredVoters2022": 128516,
+      "registeredVoters2026": 141199,
+      "youthRegistered2026": 50088,
+      "mp2022": {
+        "winner": "Hassan Abdi Yusuf",
+        "winnerParty": "JP",
+        "winnerVotes": 34633,
+        "totalVotes": 61232,
+        "parties": {
+          "FPK": 267,
+          "IND": 716,
+          "JP": 34633,
+          "NRA": 948,
+          "SAFINA": 733,
+          "UDA": 22826,
+          "WDM": 1109
+        }
+      }
+    },
+    {
+      "code": 289,
+      "id": "starehe",
+      "name": "Starehe",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Starehe",
+      "registeredVoters2022": 169575,
+      "registeredVoters2026": 178637,
+      "youthRegistered2026": 56862,
+      "mp2022": {
+        "winner": "Maina Mwago Amos",
+        "winnerParty": "JP",
+        "winnerVotes": 50777,
+        "totalVotes": 88058,
+        "parties": {
+          "JP": 50777,
+          "UDA": 35548,
+          "USAWA": 1733
+        }
+      }
+    },
+    {
+      "code": 290,
+      "id": "mathare",
+      "name": "Mathare",
+      "countyCode": 47,
+      "countyName": "Nairobi",
+      "geometryName": "Mathare",
+      "registeredVoters2022": 123163,
+      "registeredVoters2026": 135830,
+      "youthRegistered2026": 54046,
+      "mp2022": {
+        "winner": "Oluoch Anthony Tom",
+        "winnerParty": "ODM",
+        "winnerVotes": 28260,
+        "totalVotes": 65812,
+        "parties": {
+          "ANC": 845,
+          "DAP-K": 105,
+          "IND": 1190,
+          "JP": 8580,
+          "LPK": 1630,
+          "ODM": 29890,
+          "SAFINA": 158,
+          "UDA": 17744,
+          "USAWA": 859,
+          "WDM": 4811
+        }
+      }
+    }
+  ]
+}

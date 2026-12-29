@@ -73,6 +73,7 @@ import {
 import {
   availableElectionModes,
   getCountryDistricts,
+  getCountryDistrictsForMode,
   isNationalListMode,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
 import { normalizeGameState } from ${JSON.stringify(path.join(root, 'src/lib/saveManager.ts'))};
@@ -104,10 +105,13 @@ assert(displayCountryName('KENYA') === 'Kenya', 'displayCountryName should title
 const config = getCountryDistricts('KENYA');
 assert(config, 'KENYA is missing from src/data/districts.json');
 assert(config.mapKind === 'admin', 'KENYA mapKind should be admin');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'KENYA modes should be national-pr only (no invented parliamentary district mode)');
-assert(JSON.stringify(availableElectionModes('KENYA')) === JSON.stringify(['national-pr']),
-  'availableElectionModes(KENYA) should return national-pr only');
+assert(JSON.stringify(config.modes) === JSON.stringify(['parallel-mixed', 'national-pr']),
+  'KENYA modes should offer the National Assembly parallel-mixed mode and national-pr');
+assert(JSON.stringify(availableElectionModes('KENYA')) === JSON.stringify(['parallel-mixed', 'national-pr']),
+  'availableElectionModes(KENYA) should return parallel-mixed and national-pr');
+assert(JSON.stringify(getCountryDistrictsForMode('KENYA', 'national-pr').districts.map(d => d.id))
+  === JSON.stringify(config.districts.map(d => d.id)),
+  'KENYA national-pr must preserve the 47-county base layer');
 assert(!isNationalListMode('KENYA', 'national-pr'), 'KENYA national-pr is not a district-PR national list');
 assert(config.presidentialUnit === 'region', 'KENYA presidential unit should be region');
 assert(config.presidentialUnitLabels?.one === 'county' && config.presidentialUnitLabels?.many === 'counties',
