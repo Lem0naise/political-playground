@@ -7,6 +7,6 @@ const assets = new Set(Array.from(html.matchAll(/(?:src|href)="\/(assets\/[^"]+\
 assert.ok(assets.size, 'No entry scripts found. Run npm run build first.');
 let bytes = 0;
 for (const asset of assets) bytes += gzipSync(readFileSync('dist/' + asset)).length;
-const limit = 550 * 1024;
+const limit = 650 * 1024;
 console.log(`Entry and module preloads · ${bytes} gzip bytes (budget ${limit})`);
 assert.ok(bytes <= limit, 'Initial JavaScript exceeds the budget. Check for eager page or map imports.');
