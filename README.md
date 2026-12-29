@@ -16,7 +16,7 @@ Campaigns autosave in this browser after each poll and during coalition negotiat
 
 Governments can lose confidence and bring the next election forward. Low approval can move votes to rivals and lower turnout among government supporters. The effects of government approval fade gradually when a party leaves office. Voter blocs can gain or lose members as political views change. The polling graph can show the current term alongside up to five completed terms.
 
-See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines.
+See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines, and the [8.x improvement roadmap](docs/roadmap.md) for shipped milestones and planned work.
 
 The simulator models a complex political landscape using a 7-axis ideological model. 
 
