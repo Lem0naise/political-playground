@@ -1,3 +1,4 @@
+import type { PoliticalEvent } from '@/types/legacy';
 import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
@@ -457,6 +458,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let playerCrisisEvent: Event | null = null;
   let governmentShock = partyChange?.shock ?? 0;
   let headResignation: { party: string; leader: string } | undefined;
+  // Keep the exact participants even when several roster changes happen in one poll.
+  const events: PoliticalEvent[] = [];
+  function record(kind: PoliticalEvent['kind'], title: string, before: string[], after: string[]) {
+    events.push({ kind, title, before, after, term: state.campaignTerm ?? 1,
+      week: campaignWeekAt(state.completedCampaignWeeks, nextPollNum) });
+  }
   const partyDissolutionNews: NewsItem[] = [];
   const presidentialWithdrawalNews: NewsItem[] = [];
   const presidentialWithdrawalRecords: PresidentialWithdrawal[] = [];
@@ -507,7 +514,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       );
       const survivingIds = new Set(dissolutionResult.candidates.map(candidate => candidate.id));
       for (const removed of activeCandidates) {
-        if (!survivingIds.has(removed.id)) redirectVotes(removed.id, null);
+        if (!survivingIds.has(removed.id)) {
+          redirectVotes(removed.id, null);
+          record('dissolution', `${removed.party} dissolved`, [removed.party], []);
+        }
       }
       activeCandidates = dissolutionResult.candidates;
       partyDissolutionNews.push(...dissolutionResult.notices.map(notice =>
@@ -526,6 +536,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       );
       if (formationResult.newCandidate) {
         activeCandidates.push(formationResult.newCandidate);
+        const { party, name } = formationResult.newCandidate;
+        record('foundation', `${party} founded under ${name}`, [], [party]);
       }
       partyFormationNews.push(...formationResult.news.map((text, index) => newsItem(text, {
         category: 'formation', priority: index === 0 ? 'critical' : 'high',
@@ -555,7 +567,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         if (splitOldCandidate) redirectVotes(splitOldCandidate.id, successor.id);
       }
       activeCandidates = splitResult.candidates;
-      if (split) recentPartySplit = { week: nextPollNum, parent: split.oldParty, parties: split.newParties };
+      if (split) {
+        recentPartySplit = { week: nextPollNum, parent: split.oldParty, parties: split.newParties };
+        if (split.isBreakaway) record('breakaway', `${split.newParties[0]} breaks away from ${split.oldParty}`, [split.oldParty], split.newParties);
+        else record('split', `${split.oldParty} splits into ${split.newParties.join(' and ')}`, [split.oldParty], split.newParties);
+      }
       if (split && finalIncumbentGovernment.includes(split.oldParty)) {
         governmentShock += splitShock(governmentAtPoll, split.oldParty, state.previousPollResults, split.isBreakaway);
         if (!split.isBreakaway) {
@@ -604,6 +620,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       }
       if (merger) {
         const [first, second] = merger.oldParties;
+        record('merger', `${first} and ${second} merge as ${merger.newParty}`, merger.oldParties, [merger.newParty]);
         const detail = partyMergerDetail(first, second, newPreviousResults);
         partyMergerNews.push(...mergerResult.news.map((text, index) => newsItem(text, {
           category: 'merger', priority: index === 0 ? 'high' : 'medium',
@@ -1258,6 +1275,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ? govPartiesLive.slice(1).find(party => governmentSupport - governmentPartyShare(party) <= 50)
     : undefined;
   let recentStoryPlaces = state.recentStoryPlaces ?? [];
+  // Leave one poll free of ordinary decisions. Urgent political events retain priority.
+  const newsDecisionAllowed = !state.lastDecisionWeek || nextPollNum > state.lastDecisionWeek + 1;
   const storyContext: StoryContext = {
     recentPlaces: recentStoryPlaces,
     facts: {
@@ -1275,7 +1294,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     leadTitle: leaderTitle,
     leadName: head?.name,
     approval: govPartiesLive.length ? governmentApproval : undefined,
-    allowClimax: !playerCrisisEvent && !coalitionEvent && !factionEvent && !openingFormation && !caretaker,
+    allowClimax: newsDecisionAllowed && !playerCrisisEvent && !coalitionEvent && !factionEvent && !openingFormation && !caretaker,
   };
 
   const isCampaignWeek = nextPollNum < finalPoll;
@@ -1377,7 +1396,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         return (prior.length >= 2 ? prior : coverage).slice(-4);
       })(),
     };
-  } else if (isCampaignWeek && !openingFormation && !caretaker) {
+  } else if (newsDecisionAllowed && isCampaignWeek && !openingFormation && !caretaker) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
       const chosen = pickDeckEvent(8);
@@ -1519,6 +1538,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
 
   const polledState: GameState = {
     ...state,
+    politicalEvents: events.length ? [...(state.politicalEvents ?? []), ...events] : state.politicalEvents,
     candidates: local.state.candidates,
     playerCandidate: local.state.playerCandidate,
     localElections: local.state.localElections,

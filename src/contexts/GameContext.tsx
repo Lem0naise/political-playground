@@ -1,3 +1,4 @@
+import { recordLegacy } from '@/lib/recordLegacy';
 import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { advanceAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
@@ -48,7 +49,7 @@ import {
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
-import { availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { loadCountryMap, availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
@@ -158,6 +159,7 @@ const initialState: GameState = {
   nextStoryPoll: null,
   recentStoryIds: [],
   lastEventWeek: 0,
+  lastDecisionWeek: 0,
   pendingEventContext: null,
   weeksInGovernment: 0,
   electoralSystem: { mode: 'national-pr' },
@@ -435,6 +437,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         nextStoryPoll: STORY_FIRST_WEEK,
         recentStoryIds: state.recentStoryIds ?? [],
         lastEventWeek: 0,
+        lastDecisionWeek: 0,
         pendingEventContext: null,
         // A new campaign opens with no established mood and a fresh baseline
         // for the "public mood has moved" readout.
@@ -937,6 +940,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         activeStories: [],
         nextStoryPoll: STORY_FIRST_WEEK,
         lastEventWeek: 0,
+        lastDecisionWeek: 0,
         recentPartySplit: undefined,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
@@ -971,6 +975,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialMoodValues: loaded.initialMoodValues ?? { ...loaded.countryData.vals },
         recentStoryIds: loaded.recentStoryIds ?? [],
         lastEventWeek: loaded.lastEventWeek ?? loaded.currentPoll ?? 0,
+        lastDecisionWeek: loaded.lastDecisionWeek ?? 0,
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
       });
@@ -1025,10 +1030,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
-  const next = reduceGame(state, action);
-  return next === state || action.type === 'SET_EVENT_VARIABLES' ? next
-    : recordGovernmentTenure(action.type === 'LOAD_STATE' ? next : state,
-        recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next));
+  const reduced = reduceGame(state, action);
+  const next = action.type === 'HANDLE_EVENT' && reduced !== state && !reduced.pendingPlayerEvent
+    ? { ...reduced, lastDecisionWeek: state.currentPoll }
+    : reduced;
+  if (next === state || action.type === 'SET_EVENT_VARIABLES') return next;
+  const previous = action.type === 'LOAD_STATE' ? next : state;
+  const recorded = recordGovernmentTenure(previous, recordGovernmentHistory(previous, next));
+  return recordLegacy(previous, recorded, action.type === 'LOAD_STATE');
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -1187,6 +1196,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     resumeSavedCampaign: useCallback(async (id: string) => {
       await flush();
       const record = await readCampaign(id);
+      if (record) await loadCountryMap(record.save.gameState.country);
       const save = record && decodeSave(record.save);
       if (!record || !save || !save.engineState || !isCampaignPhase(save.gameState.phase)
         || isCampaignPhase(stateRef.current.phase)) return false;

@@ -41,7 +41,7 @@ import {
   modeSummary,
   quotientThresholdLabel,
 } from ${JSON.stringify(path.join(root, 'src/lib/districts.ts'))};
-import { buildAtlasModel, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
+import { buildAtlasModel, partyHighlightDistricts, displayCountryName, unitWordsForCountry } from ${JSON.stringify(path.join(root, 'src/lib/resultsAtlas.ts'))};
 import { buildAtlasRevealPlan } from ${JSON.stringify(path.join(root, 'src/lib/atlasReveal.ts'))};
 import {
   assignVoterDistricts,
@@ -559,6 +559,12 @@ assert(atlas.levels.includes('district') && atlas.levels.includes('region') && !
 assert(atlas.seatAllocationLevel === 'district', 'Brazil seat allocation table should be labelled by state');
 assert(atlas.unitWords.district.one === 'state' && atlas.regionAnchors.length === 5,
   'Atlas should expose state units and five region anchors');
+const highlighted = atlas.seatParties.flatMap(party => {
+  const states = partyHighlightDistricts(atlas, party.key);
+  assert(states.every(state => state.winnerId === party.key), 'Legend should match each state’s mapped leader');
+  return states.map(state => state.id);
+});
+assert(highlighted.length === 27 && new Set(highlighted).size === 27, 'Legend should highlight all 27 states exactly once');
 const saoPaulo = atlas.districtMap.get('sao-paulo');
 assert(saoPaulo && saoPaulo.groupName === 'São Paulo'
   && saoPaulo.groupQuotientThreshold?.percent === 80 && saoPaulo.groupQuotientThreshold?.rounding === 'half-down'

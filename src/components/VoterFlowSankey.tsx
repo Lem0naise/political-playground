@@ -1,3 +1,4 @@
+import { useTheme } from '@/lib/theme';
 /**
  * VoterFlowSankey.tsx
  *
@@ -80,7 +81,7 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
 
     return (
         <div className="mb-4">
-            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Voter Transfer Breakdown</h4>
+            <h4 className="text-xs font-bold site-muted uppercase tracking-wide mb-2">Voter Transfer Breakdown</h4>
             <div className="space-y-3 sm:grid sm:grid-cols-2 sm:gap-4">
                 {fromParties.map(fromParty => {
                     const rows = grouped[fromParty];
@@ -100,19 +101,19 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
                     });
 
                     return (
-                        <div key={fromParty} className="bg-slate-700/40 border border-slate-600/50 rounded-lg overflow-hidden">
+                        <div key={fromParty} className="bg-[var(--site-surface-muted)] border border-[var(--site-border)] rounded-lg overflow-hidden">
                             {/* From-party header */}
-                            <div className="flex items-center gap-2 px-3 py-2 bg-slate-700/60 border-b border-slate-600/50">
+                            <div className="flex items-center gap-2 px-3 py-2 bg-[var(--site-surface-muted)] border-b border-[var(--site-border)]">
                                 <div
                                     className="w-3 h-3 rounded-sm flex-shrink-0"
                                     style={{ backgroundColor: fromColour }}
                                 />
-                                <span className="text-xs font-bold text-slate-200">{fromParty}</span>
-                                <span className="text-xs text-slate-500 ml-auto">original voters</span>
+                                <span className="text-xs font-bold text-[var(--site-ink)]">{fromParty}</span>
+                                <span className="text-xs site-muted ml-auto">original voters</span>
                             </div>
 
                             {/* Destination rows */}
-                            <div className="divide-y divide-slate-700/30">
+                            <div className="divide-y divide-[var(--site-border)]">
                                 {sorted.map((t, i) => {
                                     const toName = t.to === 'Abstain' ? 'Not Voting' : t.to;
                                     const toColour = toName === 'Not Voting'
@@ -122,13 +123,13 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
 
                                     return (
                                         <div key={i} className={`flex items-center gap-2 px-3 py-1.5 ${isSwitched ? 'bg-amber-900/5' : ''}`}>
-                                            <span className={`text-xs ${isSwitched ? 'text-amber-400' : 'text-slate-500'}`}>→</span>
+                                            <span className={`text-xs ${isSwitched ? 'text-[var(--site-amber-ink)]' : 'site-muted'}`}>→</span>
                                             <div
                                                 className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
                                                 style={{ backgroundColor: toColour }}
                                             />
-                                            <span className={`text-xs flex-1 ${isSwitched ? 'text-slate-200' : 'text-slate-400'}`}>{toName}</span>
-                                            <span className={`text-xs font-mono font-bold ${isSwitched ? 'text-amber-400' : 'text-slate-500'}`}>
+                                            <span className={`text-xs flex-1 ${isSwitched ? 'text-[var(--site-ink)]' : 'site-muted'}`}>{toName}</span>
+                                            <span className={`text-xs font-mono font-bold ${isSwitched ? 'text-[var(--site-amber-ink)]' : 'site-muted'}`}>
                                                 {t.percentage.toFixed(1)}%
                                             </span>
                                         </div>
@@ -147,6 +148,7 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
 
 export default function VoterFlowSankey({ transfers, candidates, pollResults, initialPollResults, initialParty }: Props) {
     const reducedMotion = useReducedMotion();
+    const { theme } = useTheme();
     const [selectedFilter, setSelectedFilter] = useState<string | null>(() => initialParty && transfers.some(t => t.from === initialParty || t.to === initialParty) ? initialParty : null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const chartRef = useRef<Chart | null>(null);
@@ -272,6 +274,7 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
                     nodePadding: 20,
                     priority: priorityMap,
                     labels,
+                    color: theme === 'dark' ? '#e2e8f0' : '#1c2025',
                     borderWidth: 0, // Remove traditional borders
                     borderRadius: 16, // Max roundness for pill shape
                 } as any],
@@ -311,7 +314,7 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
             chartRef.current?.destroy();
             chartRef.current = null;
         };
-    }, [displayTransfers, candidates, leftOrder, rightOrder, reducedMotion]);
+    }, [displayTransfers, candidates, leftOrder, rightOrder, reducedMotion, theme]);
 
     // All unique party names for legend
     const legendParties = useMemo(() => {
@@ -331,25 +334,19 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
         <div className="w-full space-y-5">
             {/* ── Filter Pills ── */}
             <div>
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Filter Flow by Party</h4>
+                <h4 className="text-xs font-bold site-muted uppercase tracking-wide mb-2">Voter transfers</h4>
                 <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => setSelectedFilter(null)}
-                        className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${selectedFilter === null
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-[0_0_10px_rgba(37,99,235,0.3)]'
-                            : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700'
-                            }`}
+                        aria-pressed={selectedFilter === null} className="paper-control"
                     >
-                        All Voters
+                        All voters
                     </button>
                     {allParties.map(party => (
                         <button
                             key={party}
                             onClick={() => setSelectedFilter(party === selectedFilter ? null : party)}
-                            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors ${selectedFilter === party
-                                ? 'bg-slate-700 border-yellow-500 text-white shadow-[0_0_10px_rgba(234,179,8,0.3)]'
-                                : 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700'
-                                }`}
+                            aria-pressed={selectedFilter === party} className="paper-control"
                         >
                             <div
                                 className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
@@ -359,29 +356,25 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
                         </button>
                     ))}
                 </div>
-                {selectedFilter && (
-                    <p className="text-xs text-yellow-400/80 mt-2">
-                        Showing all flows involving <span className="font-bold">{selectedFilter}</span> — as an origin <span className="text-slate-400">(left)</span> or as a destination <span className="text-slate-400">(right)</span>. Click again to clear.
-                    </p>
-                )}
+
             </div>
 
             {/* ── Voter transfer table and Sankey diagram ── */}
             {displayTransfers.length > 0 ? (
                 <>
                     <div>
-                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-3">Voter Flow Diagram</h4>
+
 
                         {/* Column headers */}
-                        <div className="flex justify-between text-xs text-slate-500 mb-1 px-1">
-                            <span className="font-semibold text-slate-400">← Original voters (Poll 1)</span>
-                            <span className="font-semibold text-slate-400">Final vote (Election day) →</span>
+                        <div className="flex justify-between text-xs site-muted mb-1 px-1">
+                            <span className="font-semibold site-muted">Opening poll</span>
+                            <span className="font-semibold site-muted">Election day</span>
                         </div>
 
                         {/* Legend */}
                         <div className="flex flex-wrap gap-x-4 gap-y-1 mb-3">
                             {legendParties.map(name => (
-                                <div key={name} className="flex items-center gap-1.5 text-xs text-slate-300">
+                                <div key={name} className="flex items-center gap-1.5 text-xs site-ink-secondary">
                                     <div
                                         className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
                                         style={{ backgroundColor: name === 'Not Voting' ? '#334155' : partyColour(candidates, name) }}
@@ -393,11 +386,11 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
 
                         {/* Canvas */}
                         <div style={{ position: 'relative', height: `${canvasHeight}px` }}>
-                            <canvas ref={canvasRef} />
+                            <canvas ref={canvasRef} role="img" aria-label="Voter transfers from the opening poll to election day" />
                         </div>
 
-                        <p className="text-xs text-slate-500 mt-2 text-center">
-                            Flow width = absolute voter count · Hover for % of original party's voters
+                        <p className="text-xs site-muted mt-2 text-center">
+                            Width represents voter count.
                         </p>
                     </div>
 
@@ -405,7 +398,7 @@ export default function VoterFlowSankey({ transfers, candidates, pollResults, in
 
                 </>
             ) : (
-                <div className="text-center p-6 bg-slate-800/50 rounded-lg border border-slate-700 text-slate-400 text-sm">
+                <div className="text-center p-6 bg-[var(--site-surface-muted)] rounded-lg border border-[var(--site-border)] site-muted text-sm">
                     No voter transfer data available for this selection.
                 </div>
             )}

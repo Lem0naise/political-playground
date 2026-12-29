@@ -384,7 +384,11 @@ html[data-theme='dark'] .desk-stage {
   padding: 0;
   list-style: none;
   flex-wrap: nowrap;
-  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.desk-stage .atlas-legend-desk-sw li {
+  flex: 0 0 auto;
 }
 
 .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
@@ -419,6 +423,7 @@ html[data-theme='dark'] .desk-stage {
   align-items: center;
   gap: 5px;
   flex: 0 0 auto;
+  margin-left: auto;
   font-size: 10px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -1006,16 +1011,6 @@ html[data-theme='dark'] .desk-stage {
   font-variant-numeric: tabular-nums;
 }
 
-.desk-us-state-pending {
-  margin: 0;
-  padding: 10px;
-  border: 1px dashed var(--hair-strong);
-  border-radius: 8px;
-  background: var(--paper-2);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink-3);
-}
 
 /* ---------- Inline unit preview/detail inside stage ---------- */
 .desk-stage-detail {
@@ -1103,10 +1098,9 @@ html[data-theme='dark'] .desk-stage {
   margin-top: 0;
   padding: 12px 12px 10px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #0f172a 0%, #162032 100%);
-  border: 1px solid rgba(15, 23, 42, 0.25);
-  color: #f1f5f9;
-  color-scheme: dark;
+  background: var(--site-plate-bg);
+  border: 1px solid var(--site-plate-border);
+  color: var(--site-ink);
 }
 
 .desk-stage-pr-bar-wrap {
@@ -1217,9 +1211,17 @@ html[data-theme='dark'] .desk-stage {
     max-height: 440px;
   }
 
-  /* The horizontally scrolling desk legend bar crowds the map on phones/tablets. */
   .desk-stage .atlas-legend-desk {
-    display: none;
+    padding: 0 0.25rem;
+  }
+
+  .desk-stage .atlas-legend-desk-sw {
+    flex: none;
+  }
+
+  .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
+    min-height: 40px;
+    font-size: 0.75rem;
   }
 }
 
@@ -1369,4 +1371,14 @@ html[data-theme='dark'] .desk-stage {
   font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1023px) {
+  .desk-stage-chip, .desk-stage-seg, .desk-stage-party-chip {
+    min-height: 44px;
+    font-size: 0.8rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .desk-stage-detail-group { max-width: 100%; }
 }

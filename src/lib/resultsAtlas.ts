@@ -493,6 +493,15 @@ export function displayCountryName(country: string): string {
   return country;
 }
 
+export function partyHighlightDistricts(model: AtlasModel, partyKey: string) {
+  // PR seats are allocated to groups. Match the map colour, including local
+  // vote leaders on national lists. Multi-winner ballots keep every seat won.
+  const byLeader = model.mode === 'district-pr' || model.mode === 'compensatory-pr';
+  return model.districts.filter(unit => unit.hasResult && (byLeader
+    ? unit.winnerId === partyKey
+    : (unit.winnerSeatCounts[partyKey] ?? 0) > 0));
+}
+
 export function winnerModeNoun(model: Pick<AtlasModel, 'country' | 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember' | 'isSemiLinked' | 'isCompensatoryPr' | 'hasSntv'>): string {
   if (model.hasSntv) return 'elected member';
   if (model.isParallelMixed) return 'district winner';

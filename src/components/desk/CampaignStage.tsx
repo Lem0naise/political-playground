@@ -4,7 +4,6 @@ import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
   contrastWithPaperText,
-  displayCountryName,
   unitById,
   winnerModeNoun,
   type AtlasColorMode,
@@ -98,7 +97,6 @@ function NationalPrFallback({
     [rankedResults],
   );
   const leader = rankedResults[0];
-  const runnerUp = rankedResults[1];
 
   const hasSeats = rankedResults.some(r => r.seats !== undefined);
   const totalSeats = hasSeats
@@ -110,8 +108,6 @@ function NationalPrFallback({
 
   const totalVotes = rankedResults.reduce((sum, r) => sum + r.votes, 0);
   const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
-  const playerDelta = formatDelta(playerResult?.change);
-  const leaderMargin = leader && runnerUp ? leader.percentage - runnerUp.percentage : null;
 
   const barAriaSummary = rankedResults
     .map(r => {
@@ -182,61 +178,10 @@ function NationalPrFallback({
         </p>
       </div>
 
-      <div className="desk-stage-stats">
-        {leader && (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Leader</span>
-            <span className="desk-stage-stat-value">
-              <i
-                className="desk-stage-swatch"
-                style={{ backgroundColor: leader.candidate.colour || '#64748b' }}
-                aria-hidden="true"
-              />
-              <span>{leader.percentage.toFixed(1)}%</span>
-            </span>
-            <span className="desk-stage-stat-sub" title={leader.candidate.party}>
-              {leader.candidate.party}
-            </span>
-          </div>
-        )}
-
-        {playerResult ? (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Your party</span>
-            <span className="desk-stage-stat-value">
-              <i
-                className="desk-stage-swatch"
-                style={{ backgroundColor: playerResult.candidate.colour || '#64748b' }}
-                aria-hidden="true"
-              />
-              <span>{playerResult.percentage.toFixed(1)}%</span>
-            </span>
-            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
-              {playerDelta ? playerDelta.text : playerResult.candidate.party}
-            </span>
-          </div>
-        ) : (
-          runnerUp && leaderMargin !== null && (
-            <div className="desk-stage-stat">
-              <span className="desk-stage-stat-label">Lead</span>
-              <span className="desk-stage-stat-value">+{leaderMargin.toFixed(1)} pp</span>
-              <span className="desk-stage-stat-sub" title={`Ahead of ${runnerUp.candidate.party}`}>
-                over {runnerUp.candidate.party}
-              </span>
-            </div>
-          )
-        )}
-
-        <div className="desk-stage-stat">
-          <span className="desk-stage-stat-label">Est. turnout</span>
-          <span className="desk-stage-stat-value">
-            {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
-          </span>
-          <span className="desk-stage-stat-sub">
-            {hasSeats && totalSeats > 0 ? `${totalSeats} seats total` : '100-dot vote-share diagram'}
-          </span>
-        </div>
-      </div>
+      <p className="text-center text-sm site-tabular">
+        {leader && <>Leading · {leader.candidate.party} · </>}
+        Estimated turnout {turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}
+      </p>
     </section>
   );
 }
@@ -575,22 +520,20 @@ function PresidentialStage({
         </div>
         <p className="atlas-majority">
           {plural ? (
-            <><strong>Most votes wins</strong> the presidency in a single nationwide round</>
+            <><strong>Most votes</strong> · One round</>
           ) : spreadPlurality ? (
-            <><strong>Highest votes</strong> nationally and <strong>at least {spreadInfo?.thresholdPercent ?? 25}% in {spreadInfo?.minRegions ?? 25} of {spreadInfo?.totalRegions ?? 37} state/FCT units</strong> wins the first election; otherwise a second election is held</>
+            <><strong>Most votes</strong> nationally and <strong>at least {spreadInfo?.thresholdPercent ?? 25}% in {spreadInfo?.minRegions ?? 25} of {spreadInfo?.totalRegions ?? 37} states/FCT</strong> to win outright</>
           ) : spreadInfo ? (
-            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> wins in round one, otherwise the top two advance to a runoff</>
+            <><strong>More than 50%</strong> nationally and <strong>at least {spreadInfo.thresholdPercent}% in {spreadInfo.minRegions}+ {spreadInfo.unitMany}</strong> to avoid a runoff</>
           ) : firstRoundInfo.minimumPercent !== undefined && firstRoundInfo.leadPercent !== undefined ? (
-            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> of valid affirmative votes wins in round one, or <strong>at least {firstRoundInfo.minimumPercent}%</strong> with a lead of <strong>more than {firstRoundInfo.leadPercent} percentage points</strong> over the runner-up; otherwise the top two advance to a runoff</>
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> of affirmative votes or <strong>at least {firstRoundInfo.minimumPercent}%</strong> with a lead of <strong>more than {firstRoundInfo.leadPercent} pp</strong> to avoid a runoff</>
           ) : (
-            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> wins in round one, otherwise the top two advance to a runoff</>
+            <><strong>More than {firstRoundInfo.outrightPercent}%</strong> to avoid a runoff</>
           )}
         </p>
         {state.country === 'IRELAND' && (
           <p className="desk-stage-national-note">
-            Approximation: Ireland elects its President by single-seat PR-STV (instant-runoff
-            voting), not a two-round runoff. This campaign uses two-round mechanics only as an
-            inaccurate stand-in.
+            Ireland uses a simulated runoff in place of ranked voting.
           </p>
         )}
       </div>
@@ -636,11 +579,6 @@ function PresidentialStage({
           breakdown={regionalProjection.breakdown}
           rows={regionalProjection.rows}
         />
-      ) : !config ? (
-        <p className="desk-stage-national-note">
-          National-only projection: presidential elections in {displayCountryName(state.country)} are decided by
-          the national popular vote, and no regional map is available for this country.
-        </p>
       ) : null}
     </section>
   );

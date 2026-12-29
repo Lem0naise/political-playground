@@ -20,22 +20,6 @@ body:has(.site-page) {
   overflow-x: clip;
 }
 
-@layer components {
-  /* Intentional dark ink-plate controls, used inside .site-ink-plate surfaces
-     (party editor, picker, merging, legacy dark graph panels). */
-  .setup-primary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-red-700 px-4 py-2.5 text-center font-semibold text-white hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
-  }
-
-  .setup-secondary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-600 bg-slate-900 px-4 py-2.5 text-center font-semibold text-slate-100 hover:border-slate-400 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 disabled:cursor-not-allowed disabled:opacity-50;
-  }
-
-  .setup-input {
-    @apply w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300;
-  }
-}
-
 /* Respect the user's reduced-motion preference for all decorative motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

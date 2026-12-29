@@ -1,12 +1,50 @@
 import { campaignWeekAt } from '@/lib/campaignCalendar';
-import type { GameState } from '@/types/game';
+import type { GameState, GovernmentTenure } from '@/types/game';
 import { calculateWeightedIdeology } from '@/lib/ideologyProfiler';
 import { getGovernmentParties } from '@/lib/roleEngine';
+import { mandateShare } from '@/lib/coalitionStability';
 import {
   governmentPollingShare as computeGovernmentPollingShare,
   governmentProjectedSeats as computeGovernmentProjectedSeats,
   recordedGovernmentVoteShare,
 } from '@/lib/governmentConfidence';
+
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+function departureReason(previous: GameState, state: GameState, ended: GovernmentTenure): string | undefined {
+  const term = state.campaignTerm ?? 1;
+  const termAdvanced = term > (previous.campaignTerm ?? 1);
+  if (ended.caretaker) return termAdvanced ? 'Election' : 'Government formed';
+  const collapse = state.governmentCollapse && !previous.governmentCollapse ? state.governmentCollapse : undefined;
+  if (collapse) return collapse.reason === 'confidence-lost' ? 'Confidence lost' : 'Government collapsed';
+  if (termAdvanced) {
+    const snap = previous.snapElection ?? state.snapElection;
+    if (!snap) return 'General election';
+    if (snap.reason === 'confidence-lost') return 'Snap election after confidence lost';
+    if (snap.reason === 'government-collapse') return 'Snap election after government collapse';
+    if (snap.reason === 'leadership-challenge') return 'Snap election after leadership challenge';
+    if (snap.reason === 'fresh-mandate') return 'Snap election for fresh mandate';
+    return 'Snap election';
+  }
+  const nextParties = getGovernmentParties(state);
+  const removed = ended.parties.filter(party => !nextParties.includes(party));
+  const added = nextParties.filter(party => !ended.parties.includes(party));
+  if (removed.length && added.length) return 'Coalition changed';
+  if (removed.length) return 'Coalition partner left';
+  if (added.length) return 'Coalition expanded';
+  if (ended.head?.name && state.incumbentGovernment?.[0] && ended.head.name !== state.candidates.find(candidate => candidate.party === state.incumbentGovernment![0])?.name) {
+    return 'Leadership change';
+  }
+  return 'Government changed';
+}
+
+function snapshotCabinet(cabinet: Record<string, string[]> | undefined): Record<string, string[]> | undefined {
+  if (!cabinet) return undefined;
+  const entries = Object.entries(cabinet)
+    .filter(([, holders]) => Array.isArray(holders) && holders.length > 0)
+    .map(([office, holders]): [string, string[]] => [office, [...holders]]);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
 
 export function recordGovernmentHistory(previous: GameState, state: GameState): GameState {
   const latest = state.pollingHistory.at(-1);
@@ -84,11 +122,35 @@ export function recordGovernmentTenure(previous: GameState, state: GameState): G
   const ideology = members.length === 1 ? [...members[0].vals]
     : members.some(member => shares[member.party] > 0) ? calculateWeightedIdeology(members, shares) : undefined;
   const termStartWeek = campaignWeekAt(state.completedCampaignWeeks, 1);
-  const tenure = { term, termStartWeek, week, parties, partyColours, ideology, caretaker, head, deputy, changed };
+  const mandate = state.governmentMandate;
+  const mandatePercent = !caretaker && state.campaignType !== 'presidential' && mandate &&
+    parties.every(party => Object.hasOwn(mandate, party)) ? mandateShare(mandate, parties) : undefined;
+  const playerParty = state.playerCandidate?.party ?? state.candidates.find(candidate => candidate.is_player)?.party;
+  const previousApproval = finite(previous.governmentApproval) ? previous.governmentApproval
+    : finite(previous.pollingHistory.at(-1)?.approval) ? previous.pollingHistory.at(-1)!.approval! : undefined;
+  let updatedHistory = history;
+  if (latest) {
+    const endApproval = latest.endApproval ?? (!latest.caretaker && previousApproval !== undefined ? previousApproval : undefined);
+    const departure = latest.departure ?? departureReason(previous, state, latest);
+    if (endApproval !== latest.endApproval || departure !== latest.departure) {
+      updatedHistory = [...history.slice(0, -1), {
+        ...latest,
+        ...(endApproval !== undefined ? { endApproval } : {}),
+        ...(departure ? { departure } : {}),
+      }];
+    }
+  }
+  const tenure: GovernmentTenure = {
+    term, termStartWeek, week, parties, partyColours, ideology, caretaker, head, deputy, changed,
+    cabinet: snapshotCabinet(recordedCabinet),
+    ...(mandatePercent !== undefined && finite(mandatePercent) ? { mandatePercent } : {}),
+    ...(!caretaker && parties.length && finite(state.governmentApproval) ? { startApproval: state.governmentApproval } : {}),
+    ...(playerParty ? { playerParty } : {}),
+  };
   const poll = state.pollingHistory.at(-1);
   return {
     ...state,
-    governmentTenures: [...history, tenure],
+    governmentTenures: [...updatedHistory, tenure],
     pollingHistory: changed && poll?.week === state.currentPoll && previous !== state
       ? [...state.pollingHistory.slice(0, -1), { ...poll, governmentChanged: true }]
       : state.pollingHistory,

@@ -1,6 +1,6 @@
 {
   "name": "political-playground",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,10 @@
     "verify:presidential": "node scripts/verify-austria-presidential.mjs && node scripts/verify-chile-presidential.mjs && node scripts/verify-kenya-presidential.mjs && node scripts/verify-presidential.mjs && node scripts/verify-sordland-presidential.mjs && node scripts/verify-uruguay-presidential.mjs",
     "verify:hygiene": "node scripts/verify-data-hygiene.mjs",
     "verify": "npm run verify:districts && npm run verify:logic && npm run verify:presidential && npm run verify:hygiene && npm run verify:ui",
-    "verify:ui": "node scripts/verify-ui-helpers.mjs"
+    "smoke:desk": "node scripts/smoke-desk.mjs",
+    "verify:bundle": "node scripts/verify-bundle.mjs",
+    "simulate:all": "node scripts/simulate-all.mjs",
+    "verify:ui": "node scripts/verify-ui-helpers.mjs && node scripts/verify-legacy.mjs && node scripts/verify-archive-election.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",
@@ -32,6 +35,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4.3.1",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^5.4.11"

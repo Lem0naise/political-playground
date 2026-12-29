@@ -1322,10 +1322,6 @@ function softmaxPick(utilities: number[], beta: number): number {
   return exps.length - 1;
 }
 
-function salienceWeightsForVoter(voterIndex: number, country?: Country): number[] {
-  const blocIndex = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
-  return normalizedSalienceWeights(country?.blocs?.[blocIndex]?.salience);
-}
 
 /** Assign each voter to a district using district population weights and local bloc shares. */
 export function assignVoterDistricts(countryKey: string, country: Country, configOverride?: CountryDistricts): void {
@@ -1334,9 +1330,12 @@ export function assignVoterDistricts(countryKey: string, country: Country, confi
   if (!config || !pop) { VOTER_DISTRICTS = null; return; }
   const districts = config.districts;
   const nationalBlocWeights = new Map((country.blocs ?? []).map(bloc => [bloc.id, Math.max(0, bloc.weight ?? 0)]));
-  const assigned: string[] = new Array(pop);
-  for (let voter = 0; voter < pop; voter++) {
-    const bloc = VOTER_BLOC_IDS?.[voter] !== undefined ? (country.blocs ?? [])[VOTER_BLOC_IDS[voter]] : undefined;
+  // Cache only within this assignment so mode layers and new electorates stay independent.
+  const distributions = new Map<number, { weights: number[]; total: number }>();
+  const distributionFor = (index: number) => {
+    const cached = distributions.get(index);
+    if (cached) return cached;
+    const bloc = country.blocs?.[index];
     const weights = districts.map(district => {
       const localShare = bloc ? Math.max(0, district.blocs[bloc.id] ?? 0) : 0;
       // Divide by the national bloc weight so conditioning on bloc preserves
@@ -1345,23 +1344,23 @@ export function assignVoterDistricts(countryKey: string, country: Country, confi
         ? district.weight * localShare / Math.max(0.01, nationalBlocWeights.get(bloc.id) ?? 1)
         : 0;
     });
-    let total = weights.reduce((sum, weight) => sum + weight, 0);
-    let selected: number;
-    if (total <= 0) {
-      total = districts.reduce((sum, district) => sum + district.weight, 0);
-      let roll = Math.random() * total;
-      selected = 0;
-      for (; selected < districts.length - 1; selected++) {
-        roll -= districts[selected].weight;
-        if (roll <= 0) break;
-      }
-    } else {
-      let roll = Math.random() * total;
-      selected = 0;
-      for (; selected < districts.length - 1; selected++) {
-        roll -= weights[selected];
-        if (roll <= 0) break;
-      }
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    const fallback = total <= 0 ? districts.map(district => district.weight) : null;
+    const distribution = fallback
+      ? { weights: fallback, total: fallback.reduce((sum, weight) => sum + weight, 0) }
+      : { weights, total };
+    distributions.set(index, distribution);
+    return distribution;
+  };
+  const assigned: string[] = new Array(pop);
+  for (let voter = 0; voter < pop; voter++) {
+    const { weights, total } = distributionFor(VOTER_BLOC_IDS?.[voter] ?? -1);
+    // Keep the original subtraction order and one random draw per voter.
+    let roll = Math.random() * total;
+    let selected = 0;
+    for (; selected < districts.length - 1; selected++) {
+      roll -= weights[selected];
+      if (roll <= 0) break;
     }
     assigned[voter] = districts[selected].id;
   }
@@ -1489,7 +1488,7 @@ function voteForCandidate(
   voterIndex: number,
   candidates: Candidate[],
   data: number[][],
-  country?: Country,
+  weights: number[],
   applyLoyalty = true,
   utilityAdjustments?: ReadonlyMap<number, number>,
   turnoutPenalties?: ReadonlyMap<number, number>,
@@ -1499,8 +1498,6 @@ function voteForCandidate(
   // Compute raw squared distances for turnout gating and utilities for choice
   const utilities: number[] = new Array(candidates.length).fill(0);
 
-  // Normalized salience weights for this voter; sum equals number of axes
-  const weights = salienceWeightsForVoter(voterIndex, country);
   const values = data.map(row => row[voterIndex]);
   const lastId = applyLoyalty ? LAST_CHOICES?.[voterIndex] : undefined;
   const inheritedLoyalty = lastId === undefined ? undefined : partyLoyalty?.get(lastId);
@@ -1829,13 +1826,17 @@ export function conductPoll(
   const blocTotalMembers = districtProjection ? new Array<number>(blocs.length).fill(0) : undefined;
   const blocTotalVotes = districtProjection ? blocs.map(() => new Array<number>(candidates.length).fill(0)) : undefined;
 
+  // Membership and salience are stable for one ballot, including its projection.
+  const blocSalienceWeights = blocs.map(bloc => normalizedSalienceWeights(bloc.salience));
+  const defaultWeights = normalizedSalienceWeights();
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
     const districtId = VOTER_DISTRICTS?.[voterIndex];
     const allowed = allowedByDistrict && districtId ? allowedByDistrict.get(districtId) : undefined;
     // A mock poll (including a presidential runoff) is a fresh ballot: do not
     // apply first-round loyalty or attachments to one finalist's supporters.
-    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, country, !isMock && pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
+    const weights = blocSalienceWeights[VOTER_BLOC_IDS?.[voterIndex] ?? -1] ?? defaultWeights;
+    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, weights, !isMock && pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
     if (openingIssues) openingIssues[voterIndex] = issue;
 
     // Track bloc membership regardless of vote
@@ -2007,7 +2008,6 @@ export function conductPoll(
     // — including when bloc weights drift during a long campaign or when a map
     // was built from a different historical electorate.
     const blocIds = blocs.map(bloc => bloc.id);
-    const blocSalienceWeights = blocs.map(bloc => normalizedSalienceWeights(bloc.salience));
     const districtWeight = (district: DistrictDefinition) => {
       const weight = Number(district.weight);
       return Number.isFinite(weight) && weight > 0 ? weight : 1;

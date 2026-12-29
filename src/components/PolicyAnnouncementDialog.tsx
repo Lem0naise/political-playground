@@ -38,7 +38,7 @@ export default function PolicyAnnouncementDialog({ state, onQueue, onClose }: Pr
       >
         <h2 id="policy-announcement-title" className="paper-modal-title">Announce a policy</h2>
         <p className="paper-modal-text mt-1">
-          Announce a public commitment on {campaignDate(publicationWeek)}.
+          Publication · {campaignDate(publicationWeek)}
         </p>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-semibold">
@@ -52,7 +52,7 @@ export default function PolicyAnnouncementDialog({ state, onQueue, onClose }: Pr
             </select>
           </label>
           <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-semibold">Choose a commitment</legend>
+            <legend className="mb-2 text-sm font-semibold">Commitment</legend>
             {options.map(policy => (
               <label
                 key={policy.id}

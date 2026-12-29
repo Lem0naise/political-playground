@@ -1,6 +1,5 @@
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
-import { useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, type ChartDataset, type ChartOptions } from 'chart.js';
@@ -9,7 +8,7 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { VALUES } from '@/types/game';
 import IdeologyScatterPlot from './IdeologyScatterPlot';
 import ParliamentChart from './ParliamentChart';
-import GovernmentTimeline from './GovernmentTimeline';
+
 import VoterFlowSankey from './VoterFlowSankey';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
@@ -19,8 +18,10 @@ import '../app/paper-ui.css';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip);
 
-export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Voter transfers' | 'Government history' | 'Ideology map';
-const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Voter transfers', 'Government history', 'Ideology map'];
+const PoliticalHistory = lazy(() => import('./legacy/PoliticalHistory'));
+
+export type GraphView = 'Party polling' | 'Parliament' | 'Government' | 'Voter blocs' | 'Voter transfers' | 'Political history' | 'Government history' | 'Ideology map';
+const VIEWS: GraphView[] = ['Party polling', 'Parliament', 'Government', 'Voter blocs', 'Voter transfers', 'Political history', 'Ideology map'];
 const control = 'paper-control';
 const format = (value: number | null) => value === null ? '—' : `${value.toFixed(1)}%`;
 
@@ -87,10 +88,10 @@ export default function PollingGraphModal({ open, ...props }: GraphProps & { ope
 function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphProps) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const [view, setView] = useState(initialView);
+  const [view, setView] = useState<GraphView>(initialView === 'Government history' ? 'Political history' : initialView);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
-  const [parliamentView, setParliamentView] = useState<'existing' | 'today'>('existing');
+  const [parliamentView, setParliamentView] = useState<'existing' | 'today'>(initialView === 'Parliament' ? 'today' : 'existing');
   const analysedBloc = (state.targetingWeeksActive ?? 0) >= 4
     ? state.blocStats?.find(bloc => bloc.blocId === state.targetedBlocId) : undefined;
   const analysedValues = analysedBloc?.memberValues;
@@ -191,7 +192,6 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const blocId = blocs.has(blocSelection) ? blocSelection : blocs.keys().next().value;
   const blocAt = (week: number) => historyBlocs.get(week)?.find(bloc => bloc.blocId === blocId);
   const government = view === 'Government';
-  const historyLabel = `${getHeadOfGovernmentTitle(state.countryData)} history`;
   const labelAt = (week: number) => {
     const absoluteWeek = calendar.get(week);
     return absoluteWeek === undefined ? '' : campaignDate(absoluteWeek);
@@ -260,29 +260,10 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const displayedParliament = view === 'Parliament' && parliamentView === 'today' && !electionSettled
     ? projectedParliament : existingParliament;
   const displayedPlayerResult = displayedParliament.find(result => result.candidate.is_player);
-  const parliamentHasSeats = displayedParliament.some(result => result.seats !== undefined);
-  const parliamentDescription = electionSettled
-    ? ''
-    : view !== 'Parliament' ? ''
-      : parliamentView === 'today'
-        ? parliamentHasSeats
-          ? 'Each dot represents one seat in the chamber. This projection shows the parliament if an election were held today, based on the latest poll.'
-          : 'Each dot represents roughly 1% of the vote in the latest poll. This projection shows the parliament if an election were held today. Dots are grouped left to right by party ideology.'
-        : existingSource === 'opening'
-          ? parliamentHasSeats
-            ? districtMode
-              ? "Each dot represents one seat in the chamber. Term 1 has no earlier election, so the opening-poll baseline uses the opening poll's district seat allocation."
-              : "Each dot represents roughly 1% of the vote in a 100-dot vote-share diagram. Term 1 has no earlier election, so the opening-poll baseline allocates the opening poll's vote shares across 100 dots."
-            : 'Each dot represents roughly 1% of the vote in the opening poll. Dots are grouped left to right by party ideology.'
-          : existingSource === 'previous'
-            ? 'Each dot represents one seat in the chamber. This is the parliament elected at the previous election.'
-            : 'Showing the latest poll projection; no earlier parliament baseline is recorded for this save.';
-  const governmentDescription = districtMode
-    ? 'Public approval and government seats if an election were held today. Seat projections break when the governing parties change; approval breaks when a new government takes office.'
-    : 'Public approval and the governing parties’ polling vote share. Vote share breaks when the governing parties change; approval breaks when a new government takes office.';
-  const governmentVoteLabel = districtMode
-    ? 'Government seats if an election were held today'
-    : 'Governing-party polling vote share';
+  const parliamentDescription = !electionSettled && parliamentView === 'existing' && existingSource === 'projection'
+    ? 'No earlier parliament saved. Showing the latest projection.' : '';
+  const governmentDescription = 'Gaps mark changes in government or coalition membership.';
+  const governmentVoteLabel = districtMode ? 'Projected government seats' : 'Government vote share';
   const governmentSeatTotal = districtMode
     ? state.districtResults?.totalSeats
       ?? state.sittingParliament?.totalSeats
@@ -395,9 +376,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         <div role="group" aria-label="Graph view" className="graph-tabs">
           {VIEWS.map(option => <button type="button" key={option} aria-pressed={view === option}
             className={control}
-            onClick={() => setView(option)}>{option === 'Government history' ? historyLabel : option}</button>)}
+            onClick={() => setView(option)}>{option}</button>)}
         </div>
-        {view !== 'Government history' && view !== 'Ideology map' && view !== 'Parliament' && view !== 'Voter transfers' && <label className="graph-label">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
+        {view !== 'Political history' && view !== 'Ideology map' && view !== 'Parliament' && view !== 'Voter transfers' && <label className="graph-label">Range <select className={control} value={range === 'recent' ? range : String(termsShown)} onChange={event => setRange(event.target.value)}>
           <option value="1">Current term</option><option value="recent">Last 12 weeks</option>
           {Array.from({ length: availableTerms - 1 }, (_, index) => index + 2).map(count =>
             <option key={count} value={count}>Last {count} terms</option>)}
@@ -417,7 +398,9 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         ) : (
           <p className="graph-empty" role="status">Voter transfer flows are recorded after election day.</p>
         )
-      ) : view === 'Government history' ? <div className="site-ink-plate paper-graph-plate"><GovernmentTimeline state={state} /></div>
+      ) : view === 'Political history' ? <Suspense fallback={<p role="status">Loading history…</p>}>
+        <PoliticalHistory state={state} initial={initialView === 'Government history' ? 'Governments' : 'Timeline'} />
+      </Suspense>
         : view === 'Ideology map' ? <div className="site-ink-plate paper-graph-plate"><IdeologyScatterPlot candidates={candidates} reference={analysedBloc && analysedValues ? {
           label: analysedBloc.blocName,
           values: VALUES.map(key => analysedValues[key]),
@@ -458,8 +441,8 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
       <p className="graph-text graph-intro">
         {government ? governmentDescription
           : view === 'Party polling' ? 'Share of votes cast'
-            : blocMetric === 'electorate' ? 'Share of all eligible voters who belong to this bloc'
-              : blocMetric === 'turnout' ? 'Share of bloc members who voted' : 'Share of all bloc members, including people who stayed home'}
+            : blocMetric === 'electorate' ? 'Bloc share of the electorate'
+              : blocMetric === 'turnout' ? 'Bloc turnout' : 'Support among all bloc members'}
       </p>
       {values.length ? (
         <div className="graph-canvas">

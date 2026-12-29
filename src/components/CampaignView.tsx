@@ -1,3 +1,9 @@
+import DeskPollingGraph from './desk/DeskPollingGraph';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import ConfirmDialog from './ConfirmDialog';
+import { useDeskPreference } from '@/hooks/useDeskPreference';
+import WeeklyBriefing from './desk/WeeklyBriefing';
+import CampaignSummary from './desk/CampaignSummary';
 import { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { EventChoice } from '@/types/game';
@@ -28,13 +34,15 @@ import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 export default function CampaignView() {
   const { state, actions } = useGame();
+  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw'>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const [showMergerDialog, setShowMergerDialog] = useState(false);
-  const [stageMode, setStageMode] = useState<AtlasColorMode>('winner');
+  const [stageMode, setStageMode] = useDeskPreference<AtlasColorMode>('map', ['winner', 'share', 'lead'], 'winner');
   const [stagePartyKey, setStagePartyKey] = useState<string | null>(null);
   const [stageHighlightPartyKey, setStageHighlightPartyKey] = useState<string | null>(null);
-  const [mobileView, setMobileView] = useState<'news' | 'map'>('news');
+  const reducedMotion = useReducedMotion();
+  const [mobileView, setMobileView] = useState<'news' | 'map' | 'manage'>('news');
 
   const leaderTitle = getHeadOfGovernmentTitle(state.countryData);
   const electionWeek = getElectionWeek(state);
@@ -95,28 +103,34 @@ export default function CampaignView() {
   const handlePrimaryAction = () => {
     if (state.currentPoll === 0) actions.startCampaign();
     else actions.nextPoll();
-    scrollToTop();
   };
 
-  // Desktop keyboard shortcut: C advances the campaign (or launches/week-end
-  // polling) whenever no decision or dialog is waiting for input.
+  // Number keys preview a response. Explicit activation prevents accidental decisions.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.key.toLowerCase() !== 'c') return;
-      if (!window.matchMedia('(min-width: 1024px)').matches) return;
-      if (currentEvent || graphView || showPolicyDialog || showMergerDialog) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
-      if (document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey
+        || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.isContentEditable
+        || target.closest('input, textarea, select, [role="textbox"], [role="slider"]')) return;
+      if (document.querySelector('[role="dialog"], [aria-modal="true"], dialog[open]')) return;
+      if (currentEvent && /^[1-9]$/.test(event.key)) {
+        const choice = document.querySelectorAll<HTMLButtonElement>('#campaign-decision .desk-choice')[Number(event.key) - 1];
+        if (!choice?.getClientRects().length) return;
+        event.preventDefault();
+        choice.focus();
+        return;
+      }
+      if (currentEvent || (event.key !== ' ' && event.key.toLowerCase() !== 'c')) return;
+      if (event.key === ' ' && target.closest('button, a, summary, [tabindex], [role="button"]')) return;
       event.preventDefault();
       handlePrimaryAction();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [actions, currentEvent, graphView, showMergerDialog, showPolicyDialog, state.currentPoll]);
+  }, [actions, currentEvent, state.currentPoll]);
 
-  const switchMobileView = (view: 'news' | 'map') => {
+  const switchMobileView = (view: typeof mobileView) => {
     setMobileView(view);
     requestAnimationFrame(() => window.scrollTo(0, 0));
   };
@@ -125,7 +139,7 @@ export default function CampaignView() {
     setMobileView('news');
     requestAnimationFrame(() => {
       const el = document.getElementById('campaign-decision');
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
       el?.focus({ preventScroll: true });
     });
   };
@@ -143,21 +157,8 @@ export default function CampaignView() {
     setStageMode('share');
     setMobileView('map');
     requestAnimationFrame(() => {
-      document.getElementById('campaign-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('campaign-stage')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
     });
-  };
-
-  const handleCallSnapElection = () => {
-    if (window.confirm(`Call an election in ${SNAP_ELECTION_DELAY} weeks? Your government stays in office until the election.`)) {
-      actions.callElection();
-    }
-  };
-
-  const handleWithdrawPresidential = () => {
-    if (window.confirm('Withdraw from the presidential race? The election will be held without you and your campaign will end.')) {
-      actions.withdrawPresidential();
-      scrollToTop();
-    }
   };
 
   return (
@@ -189,11 +190,22 @@ export default function CampaignView() {
               aria-pressed={mobileView === 'map'}
               onClick={() => switchMobileView('map')}
             >
-              Map
+              {districtMode || presidential ? 'Map' : 'Projection'}
+            </button>
+            <button
+              type="button"
+              className="desk-mobile-tab"
+              aria-pressed={mobileView === 'manage'}
+              onClick={() => switchMobileView('manage')}
+            >
+              Polls & party
             </button>
           </div>
         )}
       />
+
+      <CampaignSummary state={state} onParliament={() => setGraphView('Parliament')} />
+      <WeeklyBriefing state={state} />
 
       {notice && (
         <p role="status" className="desk-notice site-notice-amber">
@@ -234,7 +246,10 @@ export default function CampaignView() {
           />
 
           {!presidential && (
-          <div className="desk-status" role="group" aria-label="Campaign status">
+          <div className="desk-status">
+            <button type="button" className="desk-history-link"
+              aria-label={`Open ${leaderTitle} history`} title={`${leaderTitle} history`}
+              onClick={() => setGraphView('Government history')} />
             <div className="desk-status-main">
               <span
                 className={`desk-status-role${
@@ -312,8 +327,8 @@ export default function CampaignView() {
             canViewGraph={canViewPollingGraph}
             onOpenPolicyDialog={() => setShowPolicyDialog(true)}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
-            onCallSnapElection={handleCallSnapElection}
-            onWithdrawPresidential={presidential ? handleWithdrawPresidential : undefined}
+            onCallSnapElection={() => setConfirmation('snap')}
+            onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
           />
         </div>
 
@@ -322,10 +337,24 @@ export default function CampaignView() {
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}
           />
+          <DeskPollingGraph location="news" onExpand={() => setGraphView('Party polling')} />
           {import.meta.env.DEV && <CampaignDebugMenu />}
         </div>
       </div>
 
+      {confirmation && <ConfirmDialog
+        title={confirmation === 'snap' ? 'Call a snap election?' : 'Withdraw from the race?'}
+        description={confirmation === 'snap'
+          ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
+          : 'Your presidential campaign will end. The election will go ahead without you.'}
+        action={confirmation === 'snap' ? 'Call election' : 'Withdraw'}
+        onCancel={() => setConfirmation(undefined)}
+        onConfirm={() => {
+          setConfirmation(undefined);
+          if (confirmation === 'snap') actions.callElection();
+          else actions.withdrawPresidential();
+        }}
+      />}
       {showPolicyDialog && canQueueCampaignPolicy(state) && (
         <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
           onClose={() => setShowPolicyDialog(false)} />

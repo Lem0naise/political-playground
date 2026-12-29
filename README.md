@@ -16,7 +16,7 @@ Campaigns autosave in this browser after each poll and during coalition negotiat
 
 Governments can lose confidence and bring the next election forward. Low approval can move votes to rivals and lower turnout among government supporters. The effects of government approval fade gradually when a party leaves office. Voter blocs can gain or lose members as political views change. The polling graph can show the current term alongside up to five completed terms.
 
-See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines.
+See the [story research notes](docs/story-inspiration.md) for the public inquiries and events that inspired some of the game’s fictional storylines, and the [8.x improvement roadmap](docs/roadmap.md) for shipped milestones and planned work.
 
 The simulator models a complex political landscape using a 7-axis ideological model. 
 
@@ -95,6 +95,13 @@ npm run dev
 ```
 
 `npm run verify` runs standalone Node verifiers for all bundled maps and systems (43 district/map verifiers, six presidential verifiers), deterministic electoral/save/scope/USA Electoral College logic, the country-data hygiene check (`verify:hygiene`) and UI helper checks (`verify:ui`). Frontend CI runs the same checks on pull requests.
+
+### Campaign desk checks
+
+- Run `npm run build && npm run verify:bundle` to check the 550 KiB gzip budget for the entry scripts and module preloads. The decorative French map loads separately. Vite splits detailed district profiles and geometry by country. Await `loadCountryMap(country)` before using those details in a new browser entry point.
+- Install the test browser once with `npx playwright install chromium`. With `npm run dev` running, use `npm run smoke:desk` for a seeded four-week UK campaign, keyboard controls, desktop and mobile layouts, save import and election results. Set `SCREENSHOT_DIR` to capture images or `GAME_URL` to test a local production preview.
+- Run `npm run simulate:all -- --runs=2 --weeks=4` for repeatable fixed-roster polling, turnout, transfer and seat checks. Add `--country=UK,FRANCE --seed=83` to narrow the run. The harness uses the first available district mode and a UK/France test roster where no domestic roster exists. It flags swings of 10 percentage points or more for inspection. It does not simulate negotiations, decisions or party lifecycle.
+
 
 ### CLI Simulation Tool
 You can run a standalone simulation for a specific country and bloc to test parameter changes without the UI:

@@ -25,6 +25,17 @@ import AtlasMapStage from './atlas/AtlasMapStage';
 import AtlasTabsContent from './atlas/AtlasTabsContent';
 import AtlasDetailPanel from './atlas/AtlasDetailPanel';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
+import ResultsMilestones from './ResultsMilestones';
+import ReportButton from './legacy/ReportButton';
+import {
+  advanceAtlasMilestones,
+  appendMilestones,
+  atlasMilestoneContext,
+  buildAtlasFinalMilestones,
+  createAtlasMilestoneTracker,
+  type AtlasMilestoneTracker,
+  type ResultMilestone,
+} from '@/lib/resultsMilestones';
 import '../app/atlas.css';
 
 const TABS: Array<{ id: AtlasTab; label: string }> = [
@@ -83,6 +94,17 @@ export default function AtlasResultsView() {
   const revealNowTokenRef = useRef(0);
   const [revealAnnouncement, setRevealAnnouncement] = useState('');
   const majorityAnnouncedRef = useRef(false);
+  const [liveMilestones, setLiveMilestones] = useState<ResultMilestone[]>([]);
+  const milestoneTrackerRef = useRef<AtlasMilestoneTracker>(createAtlasMilestoneTracker());
+  const milestoneRunRef = useRef<{ run: number; active: boolean }>({ run: 0, active: false });
+  const milestoneContext = useMemo(
+    () => (model ? atlasMilestoneContext(model, state) : null),
+    [model, state],
+  );
+  const finalMilestones = useMemo(
+    () => (model ? buildAtlasFinalMilestones(model, state) : []),
+    [model, state],
+  );
 
   const [tab, setTab] = useState<AtlasTab>('map');
   const [mode, setMode] = useState<AtlasColorMode>('winner');
@@ -105,6 +127,7 @@ export default function AtlasResultsView() {
   const zoomTokenRef = useRef(0);
   const collapseBtnRef = useRef<HTMLButtonElement>(null);
   const expandBtnRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Partial<Record<AtlasTab, HTMLButtonElement | null>>>({});
 
   // If Skip disappeared under keyboard focus as the reveal settled, land focus
@@ -199,6 +222,31 @@ export default function AtlasResultsView() {
     majorityAnnouncedRef.current = true;
     setRevealAnnouncement(`${majorityParty.party} reaches ${model.majoritySeats} seats, securing a majority.`);
   }, [revealActive, revealProgress, model]);
+
+  useEffect(() => {
+    if (!revealActive || !milestoneContext) {
+      if (!revealActive) {
+        milestoneTrackerRef.current = createAtlasMilestoneTracker();
+        milestoneRunRef.current.active = false;
+        setLiveMilestones(previous => (previous.length ? [] : previous));
+      }
+      return;
+    }
+    if (!milestoneRunRef.current.active || milestoneRunRef.current.run !== reveal.run) {
+      milestoneRunRef.current = { run: reveal.run, active: true };
+      milestoneTrackerRef.current = createAtlasMilestoneTracker();
+      setLiveMilestones([]);
+    }
+    const { tracker, milestones } = advanceAtlasMilestones(
+      milestoneContext,
+      milestoneTrackerRef.current,
+      revealProgress,
+    );
+    milestoneTrackerRef.current = tracker;
+    if (milestones.length) {
+      setLiveMilestones(previous => appendMilestones(previous, milestones, 4));
+    }
+  }, [revealActive, reveal.run, revealProgress, milestoneContext]);
 
   // A hidden tab completes immediately rather than finishing stale timers later.
   useEffect(() => {
@@ -321,6 +369,16 @@ export default function AtlasResultsView() {
     if (revealActiveRef.current) finishReveal();
     setTab(nextTab);
     setSelectedId(null);
+    requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      panel.scrollTop = 0;
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        // On phones the map fills most of the first screen above the tabs.
+        const target = nextTab === 'map' ? panel.closest('.atlas')?.querySelector('.atlas-stage') : panel;
+        target?.scrollIntoView({ block: 'start' });
+      }
+    });
   }, [finishReveal]);
 
   const handleTabKeyDown = useCallback(
@@ -333,13 +391,11 @@ export default function AtlasResultsView() {
       else if (event.key === 'End') nextIdx = TABS.length - 1;
       if (nextIdx === -1) return;
       event.preventDefault();
-      if (revealActiveRef.current) finishReveal();
       const next = TABS[nextIdx].id;
-      setTab(next);
-      setSelectedId(null);
-      requestAnimationFrame(() => tabRefs.current[next]?.focus());
+      handleTabChange(next);
+      tabRefs.current[next]?.focus();
     },
-    [tab, finishReveal],
+    [tab, handleTabChange],
   );
 
   const handleToggleLabels = useCallback(() => {
@@ -356,10 +412,11 @@ export default function AtlasResultsView() {
   if (!model || !state.pollResults.length) {
     return (
       <div className="atlas atlas-empty">
-        <div style={{ maxWidth: 420, textAlign: 'center' }}>
+        <div className="atlas-empty-inner">
+          <p className="atlas-kicker">Election result</p>
           <h1 className="atlas-title">No results available</h1>
           <p className="atlas-hint">Results data is missing for this save.</p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 16 }}>
+          <div className="atlas-empty-actions">
             <button type="button" className="atlas-chip" onClick={actions.resetGame}>
               Start a new campaign
             </button>
@@ -461,10 +518,16 @@ export default function AtlasResultsView() {
                 <path d="M15 6l-6 6 6 6" />
               </svg>
             </button>
+            {!revealActive && (
+              <div className="result-report-slot">
+                <ReportButton />
+              </div>
+            )}
           </div>
           <ThemeToggle compact />
         </div>
-        <h1 className="atlas-title">{model.countryTitle}</h1>
+        <p className="atlas-kicker" id="atlas-result-kicker">Election result</p>
+        <h1 className="atlas-title" aria-describedby="atlas-result-kicker">{model.countryTitle}</h1>
         <p className="atlas-meta">
           <span>{modeLabel}</span>
           <span className="atlas-meta-dot" aria-hidden="true" />
@@ -479,7 +542,7 @@ export default function AtlasResultsView() {
             <span className="atlas-reveal-hint" aria-hidden="true">
               {revealSpeed > 1 ? `×${revealSpeed} speed` : 'Tap to speed up'}
             </span>
-            <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal}>
+            <button type="button" className="atlas-reveal-skip" onClick={handleSkipReveal} aria-label="Skip declaration reveal">
               Skip
             </button>
           </div>
@@ -492,6 +555,9 @@ export default function AtlasResultsView() {
             ? `Counting ${districtUnitMany}: ${declaredRevealUnits} of ${totalRevealUnits} declared. ${model.majoritySeats} of ${model.totalSeats} seats for a majority.`
             : undefined}
         />
+        {revealActive
+          ? <ResultsMilestones items={liveMilestones} live />
+          : <ResultsMilestones items={finalMilestones} title="Final records" />}
       </header>
 
       {/* 2. Map stage */}
@@ -543,7 +609,7 @@ export default function AtlasResultsView() {
 
       {/* 4. Scrollable tab panel + detail card overlay (rail desktop / bottom sheet mobile) */}
       <div className="atlas-panel-wrap">
-        <div className="atlas-scroll">
+        <div className="atlas-scroll" ref={panelRef}>
           <AtlasTabsContent
             state={state}
             model={model}
@@ -609,6 +675,13 @@ export default function AtlasResultsView() {
       </footer>
 
       <div className="atlas-sr-only" aria-live="polite" aria-atomic="true">{revealAnnouncement}</div>
+      {!revealActive && <div className="atlas-sr-only">
+        {coalition
+          ? `Coalition formed with ${coalitionSeats} of ${model.totalSeats} seats.`
+          : hasMajority && topSeatParty
+            ? `${topSeatParty.party} has a majority with ${topSeatParty.seats} of ${model.totalSeats} seats.`
+            : `No party has a majority; coalition talks are needed. ${model.majoritySeats} of ${model.totalSeats} seats are needed for a majority.`}
+      </div>}
 
       <PollingGraphModal
         open={!!graphView}

@@ -6,6 +6,25 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '8.1.0',
+    date: '2026-12-29',
+    changes: [
+      'Political history keeps election reports, party changes, cabinets and career records across terms. Compare past results and track the national mood over time.',
+      'Declaration Night marks confirmed milestones. Export election graphics as landscape or square PNGs.',
+      'Campaign setup pairs country search with election settings, editable rosters and a compact party selector.',
+      'Coalition talks show how each partner changes the majority gap. Cabinet offers keep the terms and actions together on smaller screens.',
+      'Election results, Parliament, cabinet and voter charts follow the selected theme. Parliament selections now stay highlighted until changed.',
+      'Follow vote intention in a taller graph below the news on desktop or below the standings in Polls on mobile. Expand the graph for full analysis.',
+      'Poll bars stay aligned at zero swing. Proportional map legends highlight the same district leaders shown by the map colours.',
+      'The campaign desk shows weekly swing, majority gap and changes in bloc support. Select projected seats for Parliament or the government row for the new timeline and time-in-office rankings.',
+      'Pinch to zoom election maps. District panels focus on local results. Desktop polls scroll with the page and show swing alongside vote share.',
+      'Ordinary news decisions leave a week free after an answer. Leadership, coalition and faction crises can still demand an immediate response.',
+      'Separate mobile views for news, projections and party management. Map colours and sidebar tabs are remembered for the session.',
+      'Advance with Space or C. Number keys focus decision responses for review. Choices show policy direction. Confirmation dialogs support Escape and keyboard navigation.',
+      'Maps and later screens load on demand. District setup and weekly polling reuse calculations for voters in the same bloc.',
+    ],
+  },
+  {
     version: '8.0.0',
     date: '2026-12-27',
     changes: [

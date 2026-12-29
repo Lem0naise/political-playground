@@ -1,3 +1,4 @@
+import { useMapPinch } from '@/hooks/useMapPinch';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ATLAS_REVEAL_SETTLE_MS, type AtlasRevealPlan, type AtlasRevealProgress } from '@/lib/atlasReveal';
 import {
@@ -11,6 +12,7 @@ import {
   LEAD_MAX,
   leadText,
   memberPaths,
+  partyHighlightDistricts,
   mixRgb,
   INK_RAMP_DARK,
   INK_RAMP_LIGHT,
@@ -369,9 +371,9 @@ export default function AtlasMapStage({
   const highlightParty = highlightPartyKey ? model.partyMap.get(highlightPartyKey) : undefined;
   const highlightDistricts = useMemo(
     () => (highlightPartyKey
-      ? model.districts.filter(d => d.hasResult && (d.winnerSeatCounts[highlightPartyKey] ?? 0) > 0)
+      ? partyHighlightDistricts(model, highlightPartyKey)
       : []),
-    [model.districts, highlightPartyKey],
+    [model, highlightPartyKey],
   );
   const highlightSeats = highlightDistricts.reduce((sum, district) =>
     sum + (highlightPartyKey ? district.winnerSeatCounts[highlightPartyKey] ?? 0 : 0), 0);
@@ -557,7 +559,7 @@ export default function AtlasMapStage({
     animRef.current = requestAnimationFrame(step);
   }, [applyView, cancelAnim, clampView]);
 
-  const zoomAt = useCallback((factor: number, clientX?: number, clientY?: number) => {
+  const zoomAt = useCallback((factor: number, clientX?: number, clientY?: number, dx = 0, dy = 0) => {
     const v = viewRef.current;
     const svg = svgRef.current;
     if (!v || !svg) return;
@@ -573,8 +575,8 @@ export default function AtlasMapStage({
     const nextW = clamp(v.w / factor, Math.max(12, fit.w / MAX_ZOOM), fit.w);
     const nextH = nextW * (H / W);
     const next = clampView({
-      cx: wx - (px - 0.5) * nextW,
-      cy: wy - (py - 0.5) * nextH,
+      cx: wx - (px - 0.5 + dx / Math.max(1, rect.width)) * nextW,
+      cy: wy - (py - 0.5 + dy / Math.max(1, rect.height)) * nextH,
       w: nextW,
     });
     applyView(next);
@@ -1019,6 +1021,14 @@ export default function AtlasMapStage({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [searchOpen, deskSearchExpanded, isDesk, legendOpen, selectedId, onClearSelection, onToggleLabels, isRevealing, onSkipReveal]);
 
+  const pinch = useMapPinch((_, scale, from, to) => {
+    zoomAt(scale, from.x, from.y, to.x - from.x, to.y - from.y);
+  }, () => {
+    dragRef.current = null;
+    svgRef.current?.classList.remove('dragging');
+    clearHover();
+  });
+
   // Pointer handlers (delegated on SVG — zero per-path React listeners).
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
@@ -1102,7 +1112,7 @@ export default function AtlasMapStage({
     } catch {
       // ignore if already released
     }
-    if (!drag.moved && drag.pressedId) {
+    if (event.type === 'pointerup' && !drag.moved && drag.pressedId) {
       clearHover();
       onSelectUnit(drag.pressedId, { pan: true });
     }
@@ -1259,6 +1269,7 @@ export default function AtlasMapStage({
         aria-roledescription="interactive map"
         aria-label={mapAriaLabel}
         aria-describedby="atlas-map-help"
+        {...pinch}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

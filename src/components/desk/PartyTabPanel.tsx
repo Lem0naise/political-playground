@@ -212,6 +212,7 @@ export default function PartyTabPanel({
               </p>
             ) : null}
 
+            {policyDisabled && !queuedPolicy && !state.policyCooldown && <p className="desk-sidebar-hint">{policyTitle}</p>}
             {isHead && (
               <button
                 type="button"
@@ -231,6 +232,7 @@ export default function PartyTabPanel({
               </p>
             )}
 
+            {isHead && snapWait <= 0 && snapTitle && <p className="desk-sidebar-hint">{snapTitle}</p>}
             {showMergerAction && (
               <button
                 type="button"
@@ -244,6 +246,7 @@ export default function PartyTabPanel({
                 {mergerLabel}
               </button>
             )}
+            {showMergerAction && mergerDisabled && <p className="desk-sidebar-hint">{mergerTitle}</p>}
             {merger && (
               <p role="status" className="desk-sidebar-status">
                 {merger.stage === 'agreed'
@@ -270,7 +273,7 @@ export default function PartyTabPanel({
                   Withdraw from the race
                 </button>
                 <p className="desk-sidebar-hint">
-                  End your presidential campaign and let the election go ahead without you.
+                  {deciding ? 'Resolve this week’s decision before withdrawing.' : 'End your campaign and let the election go ahead without you.'}
                 </p>
               </>
             )}

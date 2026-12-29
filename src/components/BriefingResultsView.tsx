@@ -12,6 +12,9 @@ import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import CabinetView from './CabinetView';
 import VoterFlowSankey from './VoterFlowSankey';
 import ParliamentChart from './ParliamentChart';
+import ResultsMilestones from './ResultsMilestones';
+import ReportButton from './legacy/ReportButton';
+import { buildBriefingFinalMilestones } from '@/lib/resultsMilestones';
 import '../app/paper-ui.css';
 
 const points = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(1)} pp`;
@@ -82,6 +85,7 @@ export default function BriefingResultsView() {
   const analysed = (state.targetingWeeksActive ?? 0) >= 4 && blocs.some(bloc => bloc.blocId === state.targetedBlocId);
   const canViewGraphs = state.pollingHistory.length > 0;
   const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
+  const finalMilestones = buildBriefingFinalMilestones(state);
 
   const nextAction = (
     <button
@@ -89,7 +93,7 @@ export default function BriefingResultsView() {
       className={`site-btn-primary paper-cta${needsTalks ? ' is-talks' : ''}`}
       onClick={needsTalks ? actions.startCoalitionFormation : actions.continueCampaign}
     >
-      {needsTalks ? 'Form Coalition Government' : 'Continue Playing'}
+      {needsTalks ? 'Form a government' : 'Continue playing'}
     </button>
   );
 
@@ -127,18 +131,36 @@ export default function BriefingResultsView() {
             />
           </div>
           {outgoing.length > 0 && <p className="site-muted mt-2 text-xs">GOV marks parties in the outgoing government.</p>}
-          <p className="site-ink-secondary mt-2 text-sm">
-            <strong className="site-tabular">{turnout.toFixed(1)}%</strong> turnout · {formatVotes(totalVotes, scale)} votes cast
-            {' '}· {districtMode && totalSeats > 0
-              ? `Majority ${Math.floor(totalSeats / 2) + 1} of ${totalSeats} seats`
-              : 'Majority: >50% of votes'}
-          </p>
-          {electionPolicy && <p className="site-muted mt-2 text-sm">{electionPolicy.text}</p>}
+          <dl className="mt-4 grid grid-cols-2 gap-2 text-left sm:grid-cols-3" aria-label="Election summary">
+            <div className="rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-muted)] px-3 py-2">
+              <dt className="site-muted text-[0.68rem] font-semibold uppercase tracking-wide">Turnout</dt>
+              <dd className="site-tabular mt-0.5 text-lg font-bold leading-tight">{turnout.toFixed(1)}%</dd>
+            </div>
+            <div className="rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-muted)] px-3 py-2">
+              <dt className="site-muted text-[0.68rem] font-semibold uppercase tracking-wide">Votes cast</dt>
+              <dd className="site-tabular mt-0.5 text-lg font-bold leading-tight">{formatVotes(totalVotes, scale)}</dd>
+            </div>
+            <div className="col-span-2 flex flex-wrap items-center gap-x-2 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-muted)] px-3 py-2 sm:col-span-1 sm:block">
+              <dt className="site-muted text-[0.68rem] font-semibold uppercase tracking-wide">Majority</dt>
+              <dd className="site-tabular mt-0.5 text-lg font-bold leading-tight">
+                {districtMode && totalSeats > 0
+                  ? <>{Math.floor(totalSeats / 2) + 1} <span className="text-xs font-semibold text-[var(--site-muted)]">of {totalSeats} seats</span></>
+                  : <>&gt;50% <span className="text-xs font-semibold text-[var(--site-muted)]">of votes</span></>}
+              </dd>
+            </div>
+          </dl>
+          <ResultsMilestones items={finalMilestones} title="Final records" />
+          {electionPolicy && (
+            <p className="mt-3 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface-muted)] px-3 py-2 text-left text-sm site-ink-secondary">
+              {electionPolicy.text}
+            </p>
+          )}
           <div className="paper-actions">
             {nextAction}
+            <ReportButton />
             <a href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer"
               className="site-btn-secondary text-sm" onClick={() => track('discord_click_results')}>
-              Share your result on Discord
+              Join Discord
             </a>
           </div>
         </section>
@@ -167,17 +189,17 @@ export default function BriefingResultsView() {
         <section className="site-card paper-section" aria-labelledby="standings-title">
           <div className="paper-section-head">
             <h2 id="standings-title" className="site-display paper-section-title">Final standings</h2>
-            <label className="site-ink-secondary text-sm">
+            <label className="site-ink-secondary text-sm" htmlFor="briefing-standings-sort">
               Sort by
-              <select className="site-input paper-select" value={sort}
+              <select id="briefing-standings-sort" className="site-input paper-select" value={sort}
                 onChange={event => setSort(event.target.value === 'swing' ? 'swing' : 'vote')}>
                 <option value="vote">Vote share</option>
                 <option value="swing">Swing</option>
               </select>
             </label>
           </div>
-          <div className="paper-table-wrap">
-            <table className="paper-table">
+          <div className="paper-table-wrap" role="region" aria-label="Final standings table" tabIndex={0}>
+            <table className="paper-table" aria-labelledby="standings-title">
               <thead>
                 <tr>
                   <th scope="col">#</th>
@@ -214,7 +236,7 @@ export default function BriefingResultsView() {
               </tbody>
             </table>
           </div>
-          <div className="paper-chip-row">
+          <div className="paper-chip-row" role="group" aria-label="Explore the results">
             {canViewGraphs && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Party polling')}>Polling graph</button>}
             <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Parliament')}>Parliament explorer</button>
             {blocs.length > 0 && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Voter blocs')}>Voter blocs graph</button>}
@@ -238,7 +260,6 @@ export default function BriefingResultsView() {
                 {analysed && canViewGraphs && <button type="button" className="site-btn-secondary paper-chip" onClick={() => setGraphView('Voter blocs')}>Analysed bloc graph</button>}
               </div>
             </div>
-            <p className="site-muted mb-2 text-xs">Party support is measured among all bloc members, including non-voters.</p>
             {blocView === 'bloc' ? blocs.map(bloc => {
               const startingTurnout = state.initialBlocStats?.find(initial => initial.blocId === bloc.blocId)?.turnout;
               const turnoutChange = startingTurnout === undefined ? undefined : (bloc.turnout - startingTurnout) * 100;
@@ -284,7 +305,6 @@ export default function BriefingResultsView() {
             {!!stats?.partyBlocSupport?.length && (
               <div className="mt-4">
                 <h3 className="site-muted text-sm font-semibold">Party strongholds by bloc</h3>
-                <p className="site-muted mb-2 text-xs">Each party’s strongest and weakest bloc support among all bloc members, including non-voters.</p>
                 <ul className="paper-change-list">
                   {stats.partyBlocSupport.map(item => (
                     <li key={item.party}>
@@ -301,7 +321,7 @@ export default function BriefingResultsView() {
         {!!stats?.voterTransfers?.length && (
           <section className="site-card paper-section" aria-labelledby="transfers-title">
             <h2 id="transfers-title" className="site-display paper-section-title">Voter transfer flows</h2>
-            <p className="site-muted mb-4 text-xs">How people voted at the start and on election day. Flows below 1% of their original group are omitted.</p>
+            <p className="site-muted mb-3 text-xs">Flows below 1% of their original group are omitted.</p>
             <div className="site-ink-plate paper-plate">
               <VoterFlowSankey transfers={stats.voterTransfers} candidates={state.candidates} pollResults={pollResults}
                 initialPollResults={initialPollResults} initialParty={playerCandidate?.party} />

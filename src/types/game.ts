@@ -178,6 +178,12 @@ export interface ElectoralSystemState {
 }
 
 export interface GovernmentTenure {
+  cabinet?: Record<string, string[]>;
+  mandatePercent?: number;
+  startApproval?: number;
+  endApproval?: number;
+  departure?: string;
+  playerParty?: string;
   partyColours?: Record<string, string>;
   ideology?: number[];
   changed?: boolean;
@@ -605,6 +611,9 @@ export interface SittingParliament {
 }
 
 export interface GameState {
+  olderPolls?: Pick<PollingSnapshot, 'week' | 'approval' | 'percentages'>[];
+  elections?: import('./legacy').ArchivedElection[];
+  politicalEvents?: import('./legacy').PoliticalEvent[];
   country: string;
   countryData: Country;
   blocAnchors?: BlocAnchors;
@@ -686,6 +695,8 @@ export interface GameState {
    * touch this, so the generic deck keeps its own cadence underneath the arcs.
    */
   lastEventWeek?: number;
+  /** Last answered decision, independent of the standalone event interval. */
+  lastDecisionWeek?: number;
   /** Titles of deck events used recently (decisions and quiet-week coverage). */
   recentEventTitles?: string[];
   /** Rich news items (event outcomes) to publish in the next weekly feed. */

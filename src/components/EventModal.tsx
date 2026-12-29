@@ -1,3 +1,4 @@
+import { policyDirection } from '@/lib/campaignBriefing';
 import { useId } from 'react';
 import { Event, EventChoice, PendingEventContext, PlayerRole } from '@/types/game';
 import { getPaperAssignment, getPaperStyle, NewsPaperStyle } from '@/lib/newsPaperStyles';
@@ -101,10 +102,13 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
               key={index}
               type="button"
               className="desk-choice"
+              aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
               onClick={() => onChoice(choice)}
             >
+              <kbd className="desk-key" aria-hidden="true">{index + 1}</kbd>
               <span className="desk-choice-text" style={{ fontFamily: style.bodyFont }}>
                 {displayChoiceText(choice, role)}
+                {policyDirection(choice) && <small className="desk-direction">Leans more {policyDirection(choice)}</small>}
               </span>
               <span className="desk-choice-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">

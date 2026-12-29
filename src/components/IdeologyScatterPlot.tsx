@@ -37,6 +37,9 @@ export default function IdeologyScatterPlot({
   const [xAxis, setXAxis] = useState<AxisKey>('prog_cons');
   const [yAxis, setYAxis] = useState<AxisKey>('nat_glob');
 
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectParty = (id: number) => setSelectedId(previous => previous === id ? null : id);
+
   const axisOptions = useMemo(
     () =>
       VALUES.map((k) => ({
@@ -73,6 +76,7 @@ export default function IdeologyScatterPlot({
       });
   }, [candidates, xAxis, yAxis]);
 
+  const selected = points.find(point => point.c.id === selectedId);
   const W = 520;
   const H = 360;
   const pad = 42;
@@ -109,21 +113,19 @@ export default function IdeologyScatterPlot({
 
   return (
     <div className={className}>
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
         <div>
-          <div className="campaign-status text-sm sm:text-base font-bold text-amber-300">{title}</div>
-          <div className="text-[11px] text-slate-400">
-            Pick any two axes to compare parties{reference ? `; the blue cross is ${reference.label}` : ''}.
-          </div>
+          <div className="campaign-status text-sm sm:text-base font-bold text-[var(--site-ink)]">{title}</div>
+
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2">
-          <label className="text-[11px] text-slate-300">
+        <div className="grid w-full gap-2 sm:grid-cols-2">
+          <label className="min-w-0 flex-1 text-xs site-ink-secondary">
             X axis
             <select
               value={xAxis}
               onChange={(e) => setAxisWithSwap(e.target.value as AxisKey, 'x')}
-              className="ml-2 bg-slate-900/60 border border-slate-600 rounded px-2 py-1 text-[11px] text-white"
+              className="site-input mt-1 text-sm"
             >
               {axisOptions.map((o) => (
                 <option key={o.key} value={o.key}>
@@ -133,12 +135,12 @@ export default function IdeologyScatterPlot({
             </select>
           </label>
 
-          <label className="text-[11px] text-slate-300">
+          <label className="min-w-0 flex-1 text-xs site-ink-secondary">
             Y axis
             <select
               value={yAxis}
               onChange={(e) => setAxisWithSwap(e.target.value as AxisKey, 'y')}
-              className="ml-2 bg-slate-900/60 border border-slate-600 rounded px-2 py-1 text-[11px] text-white"
+              className="site-input mt-1 text-sm"
             >
               {axisOptions.map((o) => (
                 <option key={o.key} value={o.key}>
@@ -150,7 +152,7 @@ export default function IdeologyScatterPlot({
         </div>
       </div>
 
-      <div className="bg-slate-900/40 border border-slate-700 rounded-lg p-2 sm:p-3">
+      <div className="bg-[var(--site-surface-muted)] border border-[var(--site-border)] rounded-lg p-2 sm:p-3">
         <div className="w-full overflow-hidden">
           <svg
             viewBox={`0 0 ${W} ${H}`}
@@ -158,7 +160,7 @@ export default function IdeologyScatterPlot({
             role="img"
             aria-label={`${title}: ${xMeta.label} vs ${yMeta.label}`}
           >
-            <rect x={0} y={0} width={W} height={H} fill="rgba(2,6,23,0.3)" rx={10} />
+            <rect x={0} y={0} width={W} height={H} fill="var(--site-surface)" rx={10} />
 
             {/* Grid */}
             {ticks.map((t) => (
@@ -190,7 +192,7 @@ export default function IdeologyScatterPlot({
                   y={H - 16}
                   textAnchor="middle"
                   fontSize={10}
-                  fill="rgba(226,232,240,0.75)"
+                  fill="var(--site-ink-secondary)"
                   fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
                 >
                   {t}
@@ -200,7 +202,7 @@ export default function IdeologyScatterPlot({
                   y={toSvgY(t) + 3}
                   textAnchor="start"
                   fontSize={10}
-                  fill="rgba(226,232,240,0.75)"
+                  fill="var(--site-ink-secondary)"
                   fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
                 >
                   {t}
@@ -209,18 +211,18 @@ export default function IdeologyScatterPlot({
             ))}
 
             {/* Axis titles */}
-            <text x={W / 2} y={18} textAnchor="middle" fontSize={12} fill="rgba(250,204,21,0.9)">
+            <text x={W / 2} y={18} textAnchor="middle" fontSize={12} fill="var(--site-accent-ink)">
               {yMeta.label}
             </text>
-            <text x={W / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="rgba(250,204,21,0.9)">
+            <text x={W / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="var(--site-accent-ink)">
               {xMeta.label}
             </text>
 
             {/* End labels */}
-            <text x={pad} y={H - pad + 14} textAnchor="start" fontSize={10} fill="rgba(226,232,240,0.75)">
+            <text x={pad} y={H - pad + 14} textAnchor="start" fontSize={10} fill="var(--site-ink-secondary)">
               {xMeta.left}
             </text>
-            <text x={W - pad} y={H - pad + 14} textAnchor="end" fontSize={10} fill="rgba(226,232,240,0.75)">
+            <text x={W - pad} y={H - pad + 14} textAnchor="end" fontSize={10} fill="var(--site-ink-secondary)">
               {xMeta.right}
             </text>
 
@@ -229,7 +231,7 @@ export default function IdeologyScatterPlot({
               y={pad}
               textAnchor="start"
               fontSize={10}
-              fill="rgba(226,232,240,0.75)"
+              fill="var(--site-ink-secondary)"
               transform={`rotate(-90 12 ${pad})`}
             >
               {yMeta.right}
@@ -239,7 +241,7 @@ export default function IdeologyScatterPlot({
               y={H - pad}
               textAnchor="start"
               fontSize={10}
-              fill="rgba(226,232,240,0.75)"
+              fill="var(--site-ink-secondary)"
               transform={`rotate(-90 12 ${H - pad})`}
             >
               {yMeta.left}
@@ -253,7 +255,7 @@ export default function IdeologyScatterPlot({
                   y1={toSvgY(moodPoint.y)}
                   x2={toSvgX(moodPoint.x) + 7}
                   y2={toSvgY(moodPoint.y)}
-                  stroke="rgba(56,189,248,0.95)"
+                  stroke="var(--site-secondary-accent)"
                   strokeWidth={2}
                 />
                 <line
@@ -261,7 +263,7 @@ export default function IdeologyScatterPlot({
                   y1={toSvgY(moodPoint.y) - 7}
                   x2={toSvgX(moodPoint.x)}
                   y2={toSvgY(moodPoint.y) + 7}
-                  stroke="rgba(56,189,248,0.95)"
+                  stroke="var(--site-secondary-accent)"
                   strokeWidth={2}
                 />
                 <circle cx={toSvgX(moodPoint.x)} cy={toSvgY(moodPoint.y)} r={11} fill="none" stroke="rgba(56,189,248,0.5)" strokeWidth={1.5} />
@@ -275,7 +277,8 @@ export default function IdeologyScatterPlot({
               const cy = toSvgY(y);
               const r = c.is_player ? 9 : 7;
               return (
-                <g key={c.id}>
+                <g key={c.id} className="cursor-pointer" onClick={() => selectParty(c.id)}
+                  opacity={!selected || selected.c.id === c.id ? 1 : 0.35}>
                   <circle
                     cx={cx}
                     cy={cy}
@@ -300,29 +303,32 @@ export default function IdeologyScatterPlot({
           </svg>
         </div>
 
-        <div className="mt-2 border-t border-slate-700 pt-2">
-          <div className="text-[10px] text-slate-400 mb-1">Legend</div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1.5 max-h-24 overflow-auto pr-1 custom-scrollbar">
+        <div className="mt-2 border-t border-[var(--site-border)] pt-2">
+          <p role="status" className="mb-2 text-sm site-tabular empty:hidden">
+            {selected && <><strong>{selected.c.party}</strong> · {xMeta.label} {selected.x.toFixed(0)} · {yMeta.label} {selected.y.toFixed(0)}</>}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
             {moodPoint && (
-              <div className="flex items-center gap-2 text-[11px] text-sky-200 bg-slate-800/50 px-1.5 py-0.5 rounded border border-sky-700/50">
+              <div className="flex items-center gap-2 text-xs text-[var(--site-secondary-ink)] bg-[var(--site-surface-muted)] px-1.5 py-0.5 rounded border border-sky-700/50">
                 <span className="w-3 h-3 flex-shrink-0 relative">
                   <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-sky-400" />
                   <span className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-sky-400" />
                 </span>
-                <span>{reference?.label}</span>
+                <span>{reference?.label} · {xMeta.label} {moodPoint.x.toFixed(0)} · {yMeta.label} {moodPoint.y.toFixed(0)}</span>
               </div>
             )}
             {points.map(({ c }) => (
-              <div key={`legend-${c.id}`} className="flex items-center gap-2 text-[11px] text-slate-200 bg-slate-800/50 px-1.5 py-0.5 rounded border border-slate-700/50">
+              <button type="button" key={c.id} className="paper-control"
+                aria-pressed={selectedId === c.id} onClick={() => selectParty(c.id)}>
                 <span
                   className="w-3 h-3 rounded-full border-[1.5px] flex-shrink-0"
-                  style={{ 
-                    backgroundColor: c.colour || '#94a3b8', 
+                  style={{
+                    backgroundColor: c.colour || '#94a3b8',
                     borderColor: c.is_player ? 'rgba(250,204,21,0.95)' : (randomStrokeColors.get(c.id) || 'rgba(255,255,255,0.85)')
                   }}
                 ></span>
-                <span className={c.is_player ? 'text-yellow-300 font-semibold' : ''}>{c.party}</span>
-              </div>
+                <span className={c.is_player ? 'text-[var(--site-accent-ink)] font-semibold' : ''}>{c.party}</span>
+              </button>
             ))}
           </div>
         </div>

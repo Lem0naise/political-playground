@@ -1,8 +1,10 @@
+import { lazy } from 'react';
 import CampaignSetup from '@/components/CampaignSetup';
-import CampaignView from '@/components/CampaignView';
-import ResultsView from '@/components/ResultsView';
-import CoalitionFormation from '@/components/CoalitionFormation';
 import { useGame } from '@/contexts/GameContext';
+
+const CampaignView = lazy(() => import('@/components/CampaignView'));
+const ResultsView = lazy(() => import('@/components/ResultsView'));
+const CoalitionFormation = lazy(() => import('@/components/CoalitionFormation'));
 
 export default function Home() {
   const { state } = useGame();
