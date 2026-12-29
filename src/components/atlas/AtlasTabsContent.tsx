@@ -534,9 +534,6 @@ function AtlasTabsContent({
             )}
           </div>
         )}
-        {model.estonianSummary && (
-          <p className="atlas-fine atlas-threshold-note">{model.estonianSummary}</p>
-        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
         <p className="atlas-table-hint">Scroll sideways for every column.</p>
 
