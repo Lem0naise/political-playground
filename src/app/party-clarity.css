@@ -144,8 +144,64 @@
   background-color: var(--site-amber-ink);
 }
 
+.party-meter-fill.is-neutral {
+  background-color: var(--desk-muted, var(--site-muted));
+}
+
 .party-meter-fill.is-danger {
   background-color: var(--site-danger-ink);
+}
+
+/* ---------- National conditions (3 compact glanceable bars) ---------- */
+.party-fundamentals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--desk-rule, var(--site-border));
+  border-radius: 0.55rem;
+  background-color: var(--desk-paper-soft, var(--site-surface-muted));
+}
+
+.party-fund-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.party-fund-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.party-fund-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--desk-muted, var(--site-muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.party-fund-arrow {
+  flex: 0 0 auto;
+  font-size: 0.52rem;
+  line-height: 1;
+}
+
+.party-fund-arrow.is-up {
+  color: var(--site-success-ink);
+}
+
+.party-fund-arrow.is-down {
+  color: var(--site-danger-ink);
 }
 
 .party-pill {

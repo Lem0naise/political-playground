@@ -66,6 +66,7 @@ import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
+import { createDefaultFundamentals } from '@/lib/fundamentals';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 export type CampaignDebugCommand =
@@ -343,7 +344,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const approvalEffects = advancePartyApproval(candidates, state);
       const { results, blocStats, unaffiliatedVoters, districtVotes } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout,
-        undefined, useDistricts ? districtConfig : undefined
+        undefined, useDistricts ? districtConfig : undefined,
+        {
+          government: getGovernmentParties({ ...state, candidates }),
+          regionalEffects: state.regionalEffects,
+        },
       );
       const incumbentPartiesByDistrict = state.previousElection?.districtHolders
         ?? state.sittingParliament?.districtHolders;
@@ -445,7 +450,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         // A new campaign opens with no established mood and a fresh baseline
         // for the "public mood has moved" readout.
         trendMomentum: {},
-        initialMoodValues: { ...state.countryData.vals }
+        initialMoodValues: { ...state.countryData.vals },
+        fundamentals: continuingTerm ? (state.fundamentals ?? createDefaultFundamentals()) : createDefaultFundamentals(),
+        previousFundamentals: continuingTerm ? (state.previousFundamentals ?? state.fundamentals) : undefined,
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
@@ -528,7 +535,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         action.payload.choice.effect,
         action.payload.choice.boost,
         observedBlocs(state.countryData, state.blocStats),
-        bestBoost
+        bestBoost,
+        state.currentPoll,
       );
 
       const eventNewsToPass = [...eventNews];
@@ -538,8 +546,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         updatedPlayerCandidate.name = change.newName;
         updatedPlayerCandidate.leaderCooldown = 15; // Long cooldown after change
 
-        // Reset the utility penalty slightly to give them a fighting chance (matches AI behavior)
-        updatedPlayerCandidate.base_utility_modifier = Math.max(0, (updatedPlayerCandidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
+        // Softly reset standing to give them a fighting chance (matches AI behavior)
+        updatedPlayerCandidate.base_utility_modifier = Math.max(
+          -STANDING_CLAMP,
+          Math.min(STANDING_CLAMP, (updatedPlayerCandidate.base_utility_modifier || 0) * 0.5 + LEADER_RESET_UTILITY)
+        );
 
         // Post-election baseline is the exact result; mid-campaign has a bit of a buffer
         updatedPlayerCandidate.leadershipBaseline = state.currentPoll === 0
@@ -616,10 +627,30 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // resolution delta are applied exactly once, here.
       let approvalTotalDelta = choiceApprovalDelta;
       let storiesAfterEvent = state.activeStories ?? [];
+      let regionalEffectsAfterEvent = state.regionalEffects;
       if (eventContext?.source === 'story' && eventContext.storyId) {
         const stance = stanceFromBoost(boost);
         const resolutionDelta = approvalFromResolution(actorRole, stance);
         approvalTotalDelta += resolutionDelta;
+        const resolvedStory = storiesAfterEvent.find(item => item.id === eventContext.storyId);
+        const storyRegion = resolvedStory?.variables?.region;
+        if (storyRegion && stance !== 'moderate') {
+          const currentRegion = regionalEffectsAfterEvent?.[storyRegion] ?? {};
+          const existing = currentRegion[updatedPlayerCandidate.party];
+          const delta = stance === 'strong' ? 160 : -140;
+          regionalEffectsAfterEvent = {
+            ...(regionalEffectsAfterEvent ?? {}),
+            [storyRegion]: {
+              ...currentRegion,
+              [updatedPlayerCandidate.party]: {
+                utility: Math.max(-500, Math.min(500, (existing?.utility ?? 0) + delta)),
+                ...(existing?.turnout ? { turnout: existing.turnout } : {}),
+                weeks: Math.max(existing?.weeks ?? 0, 6),
+                source: 'story',
+              },
+            },
+          };
+        }
         storiesAfterEvent = resolveStory(storiesAfterEvent, eventContext.storyId, {
           choiceIndex: action.payload.event.choices.indexOf(action.payload.choice),
           choiceText,
@@ -678,6 +709,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingPlayerEvent: null,
         pendingEventContext: null,
         activeStories: storiesAfterEvent,
+        regionalEffects: regionalEffectsAfterEvent,
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,

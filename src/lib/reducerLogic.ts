@@ -13,6 +13,7 @@ import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { instantiateEvent } from '@/lib/eventTemplates';
 import {
   applyTrendStep,
+  applyThermostaticMomentum,
   scheduleIdeologyEffects,
   advanceIdeologyEffects,
   conductPoll,
@@ -33,6 +34,13 @@ import {
   checkForPartySplit,
   checkForPartyMerger
 } from '@/lib/gameEngine';
+import {
+  advanceFundamentals,
+  advanceValenceChannels,
+  applyAxisHistoryAndUTurn,
+  normalizeFundamentals,
+  TRUST_CLAMP,
+} from '@/lib/fundamentals';
 import {
   ONGOING_SCANDAL_TEMPLATES,
   ONGOING_BOOST_TEMPLATES,
@@ -283,6 +291,29 @@ export function calculatePostElectionStats(
   };
 }
 
+function decayRegionalEffects(
+  effects: GameState['regionalEffects'],
+): GameState['regionalEffects'] {
+  if (!effects) return undefined;
+  const next: NonNullable<GameState['regionalEffects']> = {};
+  let hasAny = false;
+  for (const [region, parties] of Object.entries(effects)) {
+    const clean: NonNullable<GameState['regionalEffects']>[string] = {};
+    let hasRegion = false;
+    for (const [party, eff] of Object.entries(parties)) {
+      if (eff.weeks > 1) {
+        clean[party] = { ...eff, weeks: eff.weeks - 1 };
+        hasRegion = true;
+      }
+    }
+    if (hasRegion) {
+      next[region] = clean;
+      hasAny = true;
+    }
+  }
+  return hasAny ? next : undefined;
+}
+
 export function calculateNextPollState(state: GameState, partyOverride?: ReturnType<typeof advancePlayerPartyPolitics>): GameState {
   const nextPollNum = state.currentPoll + 1;
   const electionWeek = getElectionWeek(state);
@@ -389,10 +420,28 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     : undefined;
   if (policy && announcingParty) {
     scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
+    applyAxisHistoryAndUTurn(announcingParty, { [policy.axis]: policy.effect }, nextPollNum);
   }
 
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
+
+  // Advance persistent national fundamentals (Economy / Services / Security),
+  // update slow valence channels (Trust + Governing Record), apply Wlezien
+  // thermostatic mood pull, and collect active salience agenda axes.
+  const previousFundamentals = normalizeFundamentals(state.fundamentals);
+  const nextFundamentals = advanceFundamentals(previousFundamentals, activeTrends, state.fundamentalsModifiers);
+  advanceValenceChannels(candidates, governmentAtPoll, nextFundamentals);
+  if (governmentAtPoll.length > 0) {
+    const govCandidates = candidates.filter(c => governmentAtPoll.includes(c.party));
+    trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates);
+  }
+  const decayedRegionalEffects = decayRegionalEffects(state.regionalEffects);
+  const storyDefsForAgenda = getStoryDeck();
+  const storyAgendaAxes = (state.activeStories ?? []).flatMap(story =>
+    storyDefsForAgenda.find(def => def.id === story.definitionId)?.categories ?? []
+  );
+  const agendaAxes = [...new Set([...activeTrends.map(t => t.valueKey), ...storyAgendaAxes])];
 
   const mode = state.electoralSystem?.mode;
   const districtConfig = getCountryDistrictsForMode(state.country, mode);
@@ -414,6 +463,13 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
     usesDistricts ? districtConfig : undefined,
+    {
+      government: governmentAtPoll,
+      agenda: agendaAxes,
+      outreach: state.targetedBlocId,
+      outreachWeeks: state.targetingWeeksActive,
+      regionalEffects: decayedRegionalEffects,
+    },
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
   // old practice of printing vague "economic anxiety" flavour headlines).
@@ -740,8 +796,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     if (candidate.trend && candidate.trend.weeksRemaining > 0) {
       candidate.trend.weeksRemaining -= 1;
 
-      // Apply polling impact
-      candidate.base_utility_modifier = Math.max(-500, Math.min(500, (candidate.base_utility_modifier || 0) + candidate.trend.weeklyEffect));
+      // Apply polling impact (using STANDING_CLAMP, plus gentle trust erosion during scandals)
+      candidate.base_utility_modifier = Math.max(-STANDING_CLAMP, Math.min(STANDING_CLAMP, (candidate.base_utility_modifier || 0) + candidate.trend.weeklyEffect));
+      if (candidate.trend.type === 'scandal') {
+        candidate.trust = Math.max(-TRUST_CLAMP, (candidate.trust ?? 0) - 20);
+      }
 
       // Every week of a trend has a 40% chance of generating a follow-up news story
       if (Math.random() < 0.4) {
@@ -1122,7 +1181,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const stability = canReviewCoalition ? reviewCoalition(cabinetState, state.candidates) : undefined;
   const previousApproval = state.governmentApproval ?? APPROVAL_START;
   let weeksInGovernment = govPartiesLive.length ? (state.weeksInGovernment ?? 0) + 1 : 0;
-  const evolved = govPartiesLive.length ? evolveApproval(previousApproval, weeksInGovernment, activeTrends.length).approval : previousApproval;
+  const evolved = govPartiesLive.length
+    ? evolveApproval(previousApproval, weeksInGovernment, activeTrends.length, Math.random, nextFundamentals).approval
+    : previousApproval;
   const turmoil = applyGovernmentShock(evolved, governmentShock + (stability?.shock ?? 0));
   cabinetState = { ...cabinetState, governmentApproval: turmoil.approval, governmentShockThisWeek: turmoil.governmentShockThisWeek,
     coalitionTension: stability?.tension ?? coalitionTension };
@@ -1481,6 +1542,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const local = advanceLocalElections({
     ...state, currentPoll: nextPollNum, candidates: freshCandidates, playerCandidate: syncedPlayerCandidate,
     pollResults: resultsWithChange, blocStats: newBlocStats,
+    regionalEffects: decayedRegionalEffects,
     localElections: partyChange ? successorLocalAffiliations(state.localElections, state.candidates, freshCandidates, partyChange.names)
       : state.localElections,
   }, !openingFormation && (state.totalPolls < 8 || finalPoll - nextPollNum > 3), localPaused,
@@ -1542,6 +1604,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     candidates: local.state.candidates,
     playerCandidate: local.state.playerCandidate,
     localElections: local.state.localElections,
+    fundamentals: nextFundamentals,
+    previousFundamentals,
+    regionalEffects: local.state.regionalEffects,
     currentPoll: nextPollNum,
     votingData: votingDataRef,
     pendingPolicyId: undefined,

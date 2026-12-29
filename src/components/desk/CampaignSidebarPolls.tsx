@@ -10,6 +10,7 @@ import {
   partyRecentSeries,
   partyTrendSignal,
   standingSignal,
+  valenceSignals,
 } from '@/lib/campaignClarity';
 import { blocMovements, signedPoints } from '@/lib/campaignBriefing';
 
@@ -153,9 +154,10 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
           const moves = isExpanded ? blocMovements(state, candidate.party) : [];
           const standing = isExpanded ? standingSignal(candidate) : null;
           const approvalSignals = isExpanded ? approvalEffectSignals(candidate) : [];
+          const valence = isExpanded ? valenceSignals(candidate) : [];
           const trendSignal = isExpanded ? partyTrendSignal(candidate) : null;
           const lifecycle = isExpanded ? partyLifecycleTag(state, candidate.party) : null;
-          const hasSignals = !!standing || approvalSignals.length > 0 || !!trendSignal || !!lifecycle;
+          const hasSignals = !!standing || approvalSignals.length > 0 || valence.length > 0 || !!trendSignal || !!lifecycle;
           const hasDrawerContent = series.length >= 2 || moves.length > 0 || hasSignals;
           const drawerId = `desk-poll-drawer-${candidate.id}`;
 
@@ -258,6 +260,14 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                         </span>
                       )}
                       {approvalSignals.map(signal => (
+                        <span
+                          key={signal.label}
+                          className={`desk-poll-chip${signal.tone === 'positive' ? ' is-up' : signal.tone === 'negative' ? ' is-down' : ''}`}
+                        >
+                          {signal.label}
+                        </span>
+                      ))}
+                      {valence.map(signal => (
                         <span
                           key={signal.label}
                           className={`desk-poll-chip${signal.tone === 'positive' ? ' is-up' : signal.tone === 'negative' ? ' is-down' : ''}`}

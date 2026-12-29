@@ -9,6 +9,7 @@ import {
   type DecisionFeedback,
   type DecisionFeedbackSignal,
   type EventChoice,
+  type Fundamentals,
   type GameState,
   type PoliticalValueKey,
   type VoterBloc,
@@ -73,6 +74,57 @@ export function approvalEffectSignals(
     signals.push({ label: 'Turnout drag', tone: 'negative' });
   }
   return signals;
+}
+
+/** Qualitative Trust and Governing Record chips (omitted when near neutral). */
+export function valenceSignals(
+  candidate: Pick<Candidate, 'trust' | 'record'> | null | undefined,
+): DecisionFeedbackSignal[] {
+  if (!candidate) return [];
+  const signals: DecisionFeedbackSignal[] = [];
+  const trust = candidate.trust ?? 0;
+  const record = candidate.record ?? 0;
+  if (Number.isFinite(trust) && trust >= 120) {
+    signals.push({ label: 'High trust', tone: 'positive' });
+  } else if (Number.isFinite(trust) && trust <= -120) {
+    signals.push({ label: 'Low trust', tone: 'negative' });
+  }
+  if (Number.isFinite(record) && record >= 120) {
+    signals.push({ label: 'Strong record', tone: 'positive' });
+  } else if (Number.isFinite(record) && record <= -120) {
+    signals.push({ label: 'Weak record', tone: 'negative' });
+  }
+  return signals;
+}
+
+export interface FundamentalBar {
+  key: keyof Fundamentals;
+  label: string;
+  value: number;
+  level: 'secure' | 'neutral' | 'danger';
+  trend: 'up' | 'down' | 'flat';
+}
+
+const FUNDAMENTAL_LABELS: Record<keyof Fundamentals, string> = {
+  economy: 'Economy',
+  services: 'Services',
+  security: 'Security',
+};
+
+/** Three compact glanceable condition bars for Economy, Services, and Security. */
+export function fundamentalsIndicators(
+  current: Fundamentals | undefined,
+  previous: Fundamentals | undefined,
+): FundamentalBar[] {
+  if (!current) return [];
+  return (['economy', 'services', 'security'] as const).map(key => {
+    const value = Math.max(0, Math.min(100, current[key]));
+    const prev = previous ? previous[key] : value;
+    const delta = value - prev;
+    const level: FundamentalBar['level'] = value >= 56 ? 'secure' : value <= 42 ? 'danger' : 'neutral';
+    const trend: FundamentalBar['trend'] = delta >= 0.35 ? 'up' : delta <= -0.35 ? 'down' : 'flat';
+    return { key, label: FUNDAMENTAL_LABELS[key], value, level, trend };
+  });
 }
 
 export interface PartyTrendChip {
@@ -340,6 +392,10 @@ export function buildDecisionFeedback(
     const standingDelta = (nextPlayer.base_utility_modifier ?? 0) - (prevPlayer.base_utility_modifier ?? 0);
     if (standingDelta >= 80) signals.push({ label: 'Standing ▲', tone: 'positive' });
     else if (standingDelta <= -80) signals.push({ label: 'Standing ▼', tone: 'negative' });
+
+    const trustDelta = (nextPlayer.trust ?? 0) - (prevPlayer.trust ?? 0);
+    if (trustDelta <= -50) signals.push({ label: 'Trust ▼ · U-turn', tone: 'negative' });
+    else if (trustDelta >= 50) signals.push({ label: 'Trust ▲', tone: 'positive' });
 
     if (prevPlayer.name !== nextPlayer.name) {
       signals.push({ label: `New leader: ${nextPlayer.name}`, tone: 'neutral' });

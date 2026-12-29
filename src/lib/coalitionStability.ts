@@ -30,18 +30,30 @@ export function reviewCoalition(state: GameState, before: Candidate[], random = 
   const government = getGovernmentParties(state);
   const cabinet = state.candidates.filter(party => government.includes(party.party));
   const previous = new Map(before.map(party => [party.id, party.vals]));
+  const approval = state.governmentApproval ?? APPROVAL_START;
+  // Unpopular governments place steady strain on junior partners fearing voter backlash.
+  const approvalStress = Math.min(0.85, Math.max(0, (48 - approval) / 40));
   let largestWidening = 0;
   const tension = Object.fromEntries(government.slice(1).map(name => {
-    const party = cabinet.find(party => party.party === name)!;
+    const party = cabinet.find(party => party.party === name);
+    if (!party) return [name, state.coalitionTension?.[name] ?? 0];
     const prior = previous.get(party.id);
     const counterparts = cabinet.filter(other => other.id !== party.id && previous.has(other.id));
+    const liveCounterparts = cabinet.filter(other => other.id !== party.id);
     const change = prior && counterparts.length ? counterparts.reduce((sum, other) => {
       const old = previous.get(other.id)!;
       return sum + party.vals.reduce((delta, value, axis) =>
         delta + Math.abs(value - other.vals[axis]) - Math.abs(prior[axis] - old[axis]), 0);
     }, 0) / counterparts.length : 0;
+    const avgCompatibility = liveCounterparts.length
+      ? liveCounterparts.reduce((sum, other) => sum + coalitionPolicyGap(party, other).compatibility, 0) / liveCounterparts.length
+      : 100;
+    // Chronic friction from sitting in government with ideologically distant partners.
+    const incompatibilityPressure = Math.max(0, 62 - avgCompatibility) * 0.025;
     largestWidening = Math.max(largestWidening, change);
-    return [name, Math.max(0, Math.min(COALITION_TENSION_LIMIT, (state.coalitionTension?.[name] ?? 0) - 0.75 + change * 0.6))];
+    const nextTension = (state.coalitionTension?.[name] ?? 0)
+      - 0.75 + incompatibilityPressure + approvalStress + change * 0.6;
+    return [name, Math.max(0, Math.min(COALITION_TENSION_LIMIT, nextTension))];
   }));
   const strained = Object.entries(tension).sort((a, b) => b[1] - a[1])[0];
   const brink = strained && strained[1] >= WALKOUT_TENSION && random() < Math.min(0.35, (strained[1] - 10) / 110)

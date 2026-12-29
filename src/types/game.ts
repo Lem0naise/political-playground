@@ -62,6 +62,35 @@ export interface IdeologyDrift {
   totalWeeks: number;
 }
 
+export interface AxisShiftRecord {
+  delta: number;
+  week: number;
+}
+
+export interface Fundamentals {
+  economy: number;
+  services: number;
+  security: number;
+}
+
+/** Optional per-week modifiers to fundamentals (groundwork for future economic/budget sliders). */
+export interface FundamentalsModifiers {
+  economy?: number;
+  services?: number;
+  security?: number;
+}
+
+export interface RegionalEffect {
+  /** Signed utility offset for voters living in this region. */
+  utility: number;
+  /** Optional signed turnout probability modifier for voters living in this region. */
+  turnout?: number;
+  /** Remaining campaign weeks before expiring. */
+  weeks: number;
+  /** Optional origin tag ('mayor' | 'story' | 'campaign'). */
+  source?: string;
+}
+
 export interface Candidate {
   id: number;
   /** Optional place scope (nation or region names). Omitted means contests everywhere. */
@@ -71,6 +100,12 @@ export interface Candidate {
   name: string;
   party: string;
   base_utility_modifier?: number;
+  /** Slow-moving credibility/integrity valence channel (-450..+450), hit by scandals and U-turns. */
+  trust?: number;
+  /** Slow-moving governing competence/record valence channel (-500..+500), driven by fundamentals. */
+  record?: number;
+  /** Recent significant axis shifts for U-turn credibility detection. */
+  recentAxisHistory?: Partial<Record<PoliticalValueKey, AxisShiftRecord>>;
   poll_percentage?: number;
   vals: number[];
   colour: string;
@@ -682,6 +717,13 @@ export interface GameState {
   trendMomentum?: Partial<Record<PoliticalValueKey, number>>;
   /** National axis values at campaign launch, for the "public mood has moved" readout. */
   initialMoodValues?: PoliticalValues;
+  /** Real-world conditions (0–100) anchoring governing approval and record. */
+  fundamentals?: Fundamentals;
+  previousFundamentals?: Fundamentals;
+  /** Optional weekly modifiers to fundamentals (groundwork for future economic sliders). */
+  fundamentalsModifiers?: FundamentalsModifiers;
+  /** Active localized utility/turnout effects keyed by region/nation name -> party name. */
+  regionalEffects?: Record<string, Record<string, RegionalEffect>>;
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   previousBlocStats?: BlocStatistics[];

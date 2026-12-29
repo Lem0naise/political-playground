@@ -5,9 +5,11 @@ import {
   approvalEffectSignals,
   approvalRecentSeries,
   coalitionCohesion,
+  fundamentalsIndicators,
   ideologyShiftSignals,
   leadershipSecurity,
   standingSignal,
+  valenceSignals,
 } from '@/lib/campaignClarity';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { isDistrictMode } from '@/lib/districts';
@@ -124,8 +126,12 @@ export default function PartyTabPanel({
   const cohesion = role === 'government' ? coalitionCohesion(state) : [];
   const standing = standingSignal(player);
   const approvalSignals = approvalEffectSignals(player);
+  const valence = valenceSignals(player);
   const ideologyShifts = ideologyShiftSignals(player, state.pendingPolicyId);
-  const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || ideologyShifts.length > 0;
+  const fundamentals = state.currentPoll > 0
+    ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals)
+    : [];
+  const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || valence.length > 0 || ideologyShifts.length > 0;
   const sparkGeometry = approvalSeries.length >= 2 ? sparklineGeometry(approvalSeries) : null;
   const sparkline = sparkGeometry && (
     <svg viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`} aria-hidden="true" focusable="false">
@@ -235,6 +241,32 @@ export default function PartyTabPanel({
         </dl>
       )}
 
+      {fundamentals.length > 0 && (
+        <div className="party-fundamentals" role="group" aria-label="National conditions">
+          {fundamentals.map(bar => (
+            <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
+              <div className="party-fund-head">
+                <span className="party-fund-label">{bar.label}</span>
+                {bar.trend !== 'flat' && (
+                  <span
+                    className={`party-fund-arrow is-${bar.trend}`}
+                    aria-hidden="true"
+                  >
+                    {bar.trend === 'up' ? '▲' : '▼'}
+                  </span>
+                )}
+              </div>
+              <span className="party-health-meter" aria-hidden="true">
+                <span
+                  className={`party-meter-fill is-${bar.level}`}
+                  style={{ width: `${Math.round(bar.value)}%` }}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {hasHealth && (
         <div className="party-health" role="group" aria-label="Party health">
           {leadership && (
@@ -268,7 +300,7 @@ export default function PartyTabPanel({
             </div>
           )}
 
-          {(standing || approvalSignals.length > 0 || ideologyShifts.length > 0) && (
+          {(standing || approvalSignals.length > 0 || valence.length > 0 || ideologyShifts.length > 0) && (
             <div className="party-chips">
               {standing && (
                 <span className={`party-chip is-${standing.direction === 'up' ? 'positive' : 'negative'}`}>
@@ -279,6 +311,14 @@ export default function PartyTabPanel({
               {approvalSignals.map((signal, index) => (
                 <span
                   key={`${signal.label}-${index}`}
+                  className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
+                >
+                  {signal.label}
+                </span>
+              ))}
+              {valence.map((signal, index) => (
+                <span
+                  key={`valence-${signal.label}-${index}`}
                   className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
                 >
                   {signal.label}

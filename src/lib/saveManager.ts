@@ -6,6 +6,7 @@ import { getEngineState, setEngineState, resetEngineState, EngineState } from '@
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
+import { normalizeFundamentals, normalizeFundamentalsModifiers, RECORD_CLAMP, TRUST_CLAMP } from '@/lib/fundamentals';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
@@ -1152,13 +1153,31 @@ export function normalizeGameState(raw: unknown): GameState | null {
             const remaining = Math.min(8, launchPollsRemaining);
             candidate.nascent_penalty = Math.max(candidate.nascent_penalty ?? 0, Math.round(NEW_PARTY_NASCENT_PENALTY * remaining / 8));
         }
-      const scope = sanitizePartyScope(candidate.scope, countryKey, campaignType);
+        const scope = sanitizePartyScope(candidate.scope, countryKey, campaignType);
         const coalition = candidate.coalition === true;
-        const { scope: _scope, coalition: _coalition, ...rest } = candidate;
+        const trust = typeof candidate.trust === 'number' && Number.isFinite(candidate.trust)
+            ? Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, candidate.trust)) : undefined;
+        const record = typeof candidate.record === 'number' && Number.isFinite(candidate.record)
+            ? Math.max(-RECORD_CLAMP, Math.min(RECORD_CLAMP, candidate.record)) : undefined;
+        const rawHistory = isRecord(candidate.recentAxisHistory) ? candidate.recentAxisHistory : undefined;
+        const recentAxisHistory = rawHistory
+            ? Object.fromEntries(
+                Object.entries(rawHistory).filter(([axis, entry]) =>
+                    (VALUES as readonly string[]).includes(axis)
+                    && isRecord(entry)
+                    && typeof entry.week === 'number' && Number.isFinite(entry.week)
+                    && typeof entry.delta === 'number' && Number.isFinite(entry.delta)
+                ).map(([axis, entry]) => [axis, { week: (entry as { week: number }).week, delta: (entry as { delta: number }).delta }])
+            )
+            : undefined;
+        const { scope: _scope, coalition: _coalition, trust: _trust, record: _record, recentAxisHistory: _history, ...rest } = candidate;
         return {
             ...rest,
             ...(scope ? { scope } : {}),
             ...(coalition ? { coalition: true } : {}),
+            ...(trust !== undefined ? { trust } : {}),
+            ...(record !== undefined ? { record } : {}),
+            ...(recentAxisHistory && Object.keys(recentAxisHistory).length > 0 ? { recentAxisHistory } : {}),
         };
     });
 
@@ -1398,7 +1417,32 @@ export function normalizeGameState(raw: unknown): GameState | null {
         governmentShockThisWeek: typeof recordedShock === 'number' && Number.isFinite(recordedShock)
             ? Math.max(0, Math.min(MAX_GOVERNMENT_SHOCK_PER_WEEK, recordedShock))
             : 0,
-        weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0
+        weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0,
+        fundamentals: base.fundamentals ? normalizeFundamentals(base.fundamentals) : undefined,
+        previousFundamentals: base.previousFundamentals ? normalizeFundamentals(base.previousFundamentals) : undefined,
+        fundamentalsModifiers: normalizeFundamentalsModifiers(base.fundamentalsModifiers),
+        regionalEffects: (() => {
+            if (!isRecord(base.regionalEffects)) return undefined;
+            const out: NonNullable<GameState['regionalEffects']> = {};
+            for (const [region, parties] of Object.entries(base.regionalEffects)) {
+                if (!region.trim() || !isRecord(parties)) continue;
+                const cleanParties: Record<string, { utility: number; turnout?: number; weeks: number; source?: string }> = {};
+                for (const [party, eff] of Object.entries(parties)) {
+                    if (!party.trim() || !isRecord(eff)) continue;
+                    if (typeof eff.utility !== 'number' || !Number.isFinite(eff.utility)) continue;
+                    if (typeof eff.weeks !== 'number' || !Number.isSafeInteger(eff.weeks) || eff.weeks <= 0) continue;
+                    cleanParties[party] = {
+                        utility: Math.max(-600, Math.min(600, eff.utility)),
+                        ...(typeof eff.turnout === 'number' && Number.isFinite(eff.turnout)
+                            ? { turnout: Math.max(-0.12, Math.min(0.12, eff.turnout)) } : {}),
+                        weeks: Math.min(52, eff.weeks),
+                        ...(typeof eff.source === 'string' ? { source: eff.source } : {}),
+                    };
+                }
+                if (Object.keys(cleanParties).length > 0) out[region] = cleanParties;
+            }
+            return Object.keys(out).length > 0 ? out : undefined;
+        })(),
     };
 }
 

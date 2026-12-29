@@ -37,7 +37,11 @@ import type { BlocAnchors, BlocReferences, BlocStatistics, VoterGroupStatistics 
 import { generateLeaderName } from '@/lib/leaderNames';
 import { districtAllowsParty, getCountryDistricts, sanitizeScopeForDistricts } from '@/lib/districts';
 import { calibrateDistrictBlocShares } from '@/lib/districtProjection';
+import { ballotContexts, buildDistrictLocalTables, participationRank, type BallotContext, type DistrictLocalTables, type PollOptions } from '@/lib/ballotContext';
+import { applyAxisHistoryAndUTurn } from '@/lib/fundamentals';
 import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally } from '@/types/districts';
+
+export type { PollOptions } from '@/lib/ballotContext';
 
 // Generate random normal distribution using Box-Muller transform
 function randomNormal(mean: number = 0, std: number = 1): number {
@@ -90,7 +94,12 @@ export function cloneCandidate(candidate: Candidate): Candidate {
     vals: [...candidate.vals],
     trend: candidate.trend ? { ...candidate.trend } : undefined,
     ideologyDrift: candidate.ideologyDrift ? { ...candidate.ideologyDrift } : undefined,
-    eventDrifts: candidate.eventDrifts?.map(drift => ({ ...drift }))
+    eventDrifts: candidate.eventDrifts?.map(drift => ({ ...drift })),
+    recentAxisHistory: candidate.recentAxisHistory
+      ? Object.fromEntries(
+        Object.entries(candidate.recentAxisHistory).map(([k, v]) => [k, v ? { ...v } : v])
+      )
+      : undefined,
   };
 }
 
@@ -161,8 +170,11 @@ export function checkForLeadershipChanges(
         if (newName === oldName) return candidate;
 
 
-        // Slightly reset base utility modifier to give the new leader a chance
-        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
+        // Softly reset standing to give the new leader a fresh start without wiping deep scandals to 0
+        const baseModifierReset = Math.max(
+          -STANDING_CLAMP,
+          Math.min(STANDING_CLAMP, (candidate.base_utility_modifier || 0) * 0.5 + LEADER_RESET_UTILITY)
+        );
 
         const isGovLeader = incumbentGovernment && incumbentGovernment.length > 0 && incumbentGovernment[0] === candidate.party;
 
@@ -380,7 +392,10 @@ export function checkPostElectionLeadershipChanges(
         };
         return candidate; // Don't change name right now, player must choose
       } else {
-        const baseModifierReset = Math.max(0, (candidate.base_utility_modifier || 0) + LEADER_RESET_UTILITY);
+        const baseModifierReset = Math.max(
+          -STANDING_CLAMP,
+          Math.min(STANDING_CLAMP, (candidate.base_utility_modifier || 0) * 0.5 + LEADER_RESET_UTILITY)
+        );
         news.push(`${oldName} steps down as leader of ${candidate.party} ${setback}.${officeContext}`);
         news.push(...pickDistinctTemplates([
           `${newName} succeeds ${oldName} as leader of ${candidate.party}`,
@@ -988,6 +1003,29 @@ export function bumpTrendMomentum(
   return next;
 }
 
+/**
+ * Wlezien thermostatic public-mood pull: over time, the electorate builds gentle
+ * counter-pressure against a sitting government's strongest ideological stances.
+ */
+export function applyThermostaticMomentum(
+  momentum: Partial<Record<PoliticalValueKey, number>> | undefined,
+  government: readonly Candidate[],
+): Partial<Record<PoliticalValueKey, number>> {
+  const next: Partial<Record<PoliticalValueKey, number>> = { ...(momentum ?? {}) };
+  if (government.length === 0) return next;
+  for (let i = 0; i < VALUES.length; i++) {
+    const axis = VALUES[i];
+    const avg = government.reduce((sum, party) => sum + (party.vals[i] ?? 0), 0) / government.length;
+    if (Math.abs(avg) < 20) continue;
+    const pull = -Math.sign(avg) * Math.min(0.06, (Math.abs(avg) - 20) / 1000);
+    const updated = (next[axis] ?? 0) + pull;
+    if (Math.abs(updated) >= 0.05) {
+      next[axis] = Math.max(-TREND_MOMENTUM_MAX, Math.min(TREND_MOMENTUM_MAX, updated));
+    }
+  }
+  return next;
+}
+
 export function createTrend(
   currentWeek: number,
   excludeValueKeys?: PoliticalValueKey[],
@@ -1323,50 +1361,92 @@ function softmaxPick(utilities: number[], beta: number): number {
 }
 
 
-/** Assign each voter to a district using district population weights and local bloc shares. */
+/**
+ * Assign each voter to a district using stratified largest-remainder (Hamilton)
+ * allocation per `(district, bloc)` cell, with within-bloc shuffling so voter
+ * coordinates and district identity stay uncorrelated while hitting exact local
+ * demographic targets.
+ */
 export function assignVoterDistricts(countryKey: string, country: Country, configOverride?: CountryDistricts): void {
   const config = configOverride ?? getCountryDistricts(countryKey);
   const pop = Math.max(Math.max(0, country.pop | 0), VOTER_BLOC_IDS?.length ?? 0);
   if (!config || !pop) { VOTER_DISTRICTS = null; return; }
   const districts = config.districts;
-  const nationalBlocWeights = new Map((country.blocs ?? []).map(bloc => [bloc.id, Math.max(0, bloc.weight ?? 0)]));
-  // Cache only within this assignment so mode layers and new electorates stay independent.
-  const distributions = new Map<number, { weights: number[]; total: number }>();
-  const distributionFor = (index: number) => {
-    const cached = distributions.get(index);
-    if (cached) return cached;
-    const bloc = country.blocs?.[index];
-    const weights = districts.map(district => {
-      const localShare = bloc ? Math.max(0, district.blocs[bloc.id] ?? 0) : 0;
-      // Divide by the national bloc weight so conditioning on bloc preserves
-      // each district's intended local mix in aggregate.
-      return bloc && localShare > 0
-        ? district.weight * localShare / Math.max(0.01, nationalBlocWeights.get(bloc.id) ?? 1)
-        : 0;
-    });
-    const total = weights.reduce((sum, weight) => sum + weight, 0);
-    const fallback = total <= 0 ? districts.map(district => district.weight) : null;
-    const distribution = fallback
-      ? { weights: fallback, total: fallback.reduce((sum, weight) => sum + weight, 0) }
-      : { weights, total };
-    distributions.set(index, distribution);
-    return distribution;
-  };
-  const assigned: string[] = new Array(pop);
+  const dCount = districts.length;
+  if (dCount === 0) { VOTER_DISTRICTS = null; return; }
+
+  // Group voters by their bloc index (-1 for unaffiliated)
+  const blocGroups = new Map<number, number[]>();
   for (let voter = 0; voter < pop; voter++) {
-    const { weights, total } = distributionFor(VOTER_BLOC_IDS?.[voter] ?? -1);
-    // Keep the original subtraction order and one random draw per voter.
-    let roll = Math.random() * total;
-    let selected = 0;
-    for (; selected < districts.length - 1; selected++) {
-      roll -= weights[selected];
-      if (roll <= 0) break;
+    const blocIndex = VOTER_BLOC_IDS?.[voter] ?? -1;
+    let group = blocGroups.get(blocIndex);
+    if (!group) {
+      group = [];
+      blocGroups.set(blocIndex, group);
     }
-    assigned[voter] = districts[selected].id;
+    group.push(voter);
   }
-  // Tiny districts can randomly draw no voters; move one voter from an
-  // over-subscribed district so every district can return a result.
-  if (pop >= districts.length) {
+
+  const assigned: string[] = new Array(pop);
+  const districtWeights = districts.map(d => (Number.isFinite(d.weight) && d.weight > 0 ? d.weight : 1));
+  const totalDistrictWeight = districtWeights.reduce((sum, w) => sum + w, 0) || 1;
+  const remainders: Array<{ d: number; rem: number }> = new Array(dCount);
+
+  for (const [blocIndex, voters] of blocGroups) {
+    // Fisher-Yates shuffle within the bloc so individual voter traits are well-mixed across districts
+    for (let i = voters.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = voters[i];
+      voters[i] = voters[j];
+      voters[j] = tmp;
+    }
+
+    const bloc = blocIndex >= 0 ? country.blocs?.[blocIndex] : undefined;
+    const weights = new Float64Array(dCount);
+    let weightSum = 0;
+    if (bloc) {
+      for (let d = 0; d < dCount; d++) {
+        const localShare = Math.max(0, districts[d].blocs?.[bloc.id] ?? 0);
+        const w = districtWeights[d] * localShare;
+        weights[d] = w;
+        weightSum += w;
+      }
+    }
+    if (weightSum <= 0) {
+      for (let d = 0; d < dCount; d++) weights[d] = districtWeights[d];
+      weightSum = totalDistrictWeight;
+    }
+
+    // Hamilton / largest-remainder integer allocation for this bloc
+    let allocated = 0;
+    const counts = new Int32Array(dCount);
+    for (let d = 0; d < dCount; d++) {
+      const exact = (voters.length * weights[d]) / weightSum;
+      const whole = Math.floor(exact);
+      counts[d] = whole;
+      allocated += whole;
+      remainders[d] = { d, rem: (exact - whole) + Math.random() * 1e-6 };
+    }
+    const leftover = voters.length - allocated;
+    if (leftover > 0) {
+      remainders.sort((a, b) => b.rem - a.rem);
+      for (let k = 0; k < leftover; k++) {
+        counts[remainders[k].d]++;
+      }
+    }
+
+    let cursor = 0;
+    for (let d = 0; d < dCount; d++) {
+      const count = counts[d];
+      const id = districts[d].id;
+      for (let k = 0; k < count; k++) {
+        assigned[voters[cursor++]] = id;
+      }
+    }
+  }
+
+  // Safeguard: guarantee every district has at least 1 voter when pop >= dCount
+  if (pop >= dCount) {
     const counts = new Map<string, number>();
     for (const id of assigned) counts.set(id, (counts.get(id) ?? 0) + 1);
     for (const district of districts) {
@@ -1463,14 +1543,23 @@ export function generateVotingData(country: Country): number[][] {
     return null;
   }
 
-  // Sample full vectors per voter from one bloc
+  // Sample full vectors per voter from one bloc, with a modest shared ideological
+  // factor (r = 0.28) that preserves marginal mean/std while giving voters realistic
+  // cross-axis ideological coherence.
+  const sharedCorr = 0.28;
+  const indepCorr = Math.sqrt(1 - sharedCorr * sharedCorr);
   for (let i = 0; i < pop; i++) {
     const bi = pickBloc();
     const means = bi !== null ? blocMeans[bi] : countryMeans;
     const stds = bi !== null ? blocStds[bi] : null;
     if (bi !== null) VOTER_BLOC_IDS[i] = bi;
+    const zShared = bi !== null ? randomNormal(0, 1) : 0;
     for (let a = 0; a < axisCount; a++) {
-      const v = randomNormal(means[a], stds ? stds[a] : stdDefault);
+      const std = stds ? stds[a] : stdDefault;
+      const z = bi !== null
+        ? sharedCorr * zShared * (means[a] >= 0 ? 1 : -1) + indepCorr * randomNormal(0, 1)
+        : randomNormal(0, 1);
+      const v = means[a] + z * std;
       data[a][i] = Math.max(-100, Math.min(100, v));
     }
   }
@@ -1484,19 +1573,29 @@ export function carryVoterAttachments(loyalty: PartyLoyalty): void {
   if (voterAttachments) voterAttachments = transferAttachments(voterAttachments, loyalty);
 }
 
+const DIRECTIONAL_WEIGHT = 0.015;
+const DIRECTIONAL_CLAMP = 180;
+
 function voteForCandidate(
   voterIndex: number,
   candidates: Candidate[],
   data: number[][],
-  weights: number[],
+  context: BallotContext,
   applyLoyalty = true,
   utilityAdjustments?: ReadonlyMap<number, number>,
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
   allowed?: readonly boolean[],
+  localUtility?: Float64Array,
+  localTurnout?: Float64Array,
+  localBase = -1,
+  utilitiesBuffer?: Float64Array,
+  probsBuffer?: Float64Array,
 ) {
-  // Compute raw squared distances for turnout gating and utilities for choice
-  const utilities: number[] = new Array(candidates.length).fill(0);
+  const cCount = candidates.length;
+  const utilities = utilitiesBuffer ?? new Float64Array(cCount);
+  const probs = probsBuffer ?? new Float64Array(cCount);
+  const weights = context.weights;
 
   const values = data.map(row => row[voterIndex]);
   const lastId = applyLoyalty ? LAST_CHOICES?.[voterIndex] : undefined;
@@ -1507,11 +1606,12 @@ function voteForCandidate(
 
   let minIdeologyLoss = Infinity;
   let nearest: Candidate | undefined;
+  let worstLoss = 0;
   let minWeightedSq = Infinity; // salience-weighted best distance, for turnout gating
   let maxUtility = -Infinity;
   let maxIndex = 0;
 
-  for (let i = 0; i < candidates.length; i++) {
+  for (let i = 0; i < cCount; i++) {
     const cand = candidates[i];
     if (allowed && !allowed[i]) {
       utilities[i] = -Infinity;
@@ -1526,10 +1626,24 @@ function voteForCandidate(
     // Add nascent_penalty to the weighted loss so new parties are considered "far away"
     // preventing them from instantly dropping apathy to 0 and gaining 100% turnout
     const effectiveLoss = weightedLoss + (cand.nascent_penalty || 0);
+    if (effectiveLoss > worstLoss) worstLoss = effectiveLoss;
     if (effectiveLoss < minWeightedSq) minWeightedSq = effectiveLoss;
 
-    // Utility: proximity (negative weighted loss) + gentle popularity + optional swing + loyalty + nascent penalty
-    let u = -weightedLoss + (cand.base_utility_modifier || 0) - (cand.nascent_penalty || 0);
+    // Hybrid directional bonus (Rabinowitz-Macdonald), bounded so proximity remains primary
+    let dot = 0;
+    for (let axis = 0; axis < VALUES.length; axis++) {
+      dot += weights[axis] * values[axis] * cand.vals[axis];
+    }
+    const directional = Math.max(-DIRECTIONAL_CLAMP, Math.min(DIRECTIONAL_CLAMP, dot * DIRECTIONAL_WEIGHT));
+
+    // Utility: proximity + directional + standing + slow valence (trust/record) + local + loyalty
+    let u = -weightedLoss + directional + (cand.base_utility_modifier || 0) - (cand.nascent_penalty || 0);
+    const perception = context.parties[i];
+    const partisan = cand.id === attachmentId ? strength : 0;
+    u += perception.utility + perception.credibility * (perception.credibility < 0 ? 1 - 0.3 * partisan : 1);
+    // Bounded negative partisanship: loyalists resist ideologically distant rivals
+    if (!partisan) u -= strength * Math.min(150, weightedLoss / 100);
+    if (localUtility && localBase >= 0) u += localUtility[localBase + i];
     u += utilityAdjustments?.get(cand.id) ?? 0;
     if (cand.swing) {
       u += (cand.swing * 5) * Math.abs(cand.swing * 5);
@@ -1545,7 +1659,6 @@ function voteForCandidate(
   }
 
   // Turnout gating: use salience-weighted distance so voters only abstain based on axes they care about.
-  // e.g. a bloc with low env_eco salience won't stay home just because a party drifted on climate.
   const poorFit = minIdeologyLoss >= POOR_FIT_DISTANCE ** 2;
   let issue = 0;
   const bloc = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
@@ -1561,32 +1674,85 @@ function voteForCandidate(
       }
     }
   }
-  const abstention = { choice: null, poorFit, issue };
+  const abstention = { choice: null, poorFit, issue, turnoutProb: 0 };
+  if (cCount === 0 || maxUtility === -Infinity) {
+    probs.fill(0);
+    return abstention;
+  }
+
+  // Compute choice probability distribution (used for both discrete draw and Rao-Blackwellized district tallies)
+  let choice = maxIndex;
+  if (PROBABILISTIC_VOTING) {
+    let sum = 0;
+    for (let i = 0; i < cCount; i++) {
+      const val = utilities[i] === -Infinity ? 0 : Math.exp(SOFTMAX_BETA * (utilities[i] - maxUtility));
+      probs[i] = val;
+      sum += val;
+    }
+    if (sum > 0) {
+      let r = Math.random();
+      let picked = false;
+      for (let i = 0; i < cCount; i++) {
+        const p = probs[i] / sum;
+        probs[i] = p;
+        if (!picked && p > 0) {
+          r -= p;
+          if (r <= 0) {
+            choice = i;
+            picked = true;
+          }
+        }
+      }
+      if (!picked) choice = maxIndex;
+    } else {
+      probs.fill(0);
+      probs[maxIndex] = 1;
+    }
+  } else {
+    probs.fill(0);
+    probs[maxIndex] = 1;
+  }
+
+  const chosenParty = candidates[choice];
+  const localMob = localTurnout && localBase >= 0 ? localTurnout[localBase + choice] : 0;
+  const mobilization = context.parties[choice].mobilization + localMob;
+  const pRank = participationRank(voterIndex);
+
+  let turnoutProb = 1;
   if (!VOTE_MANDATE) {
+    // A large contrast between finalists can mobilize voters alienated by both.
+    if (context.runoff) {
+      minWeightedSq = Math.max(0, minWeightedSq - Math.min(22000, (worstLoss - minWeightedSq) * 0.65));
+    }
     if (minWeightedSq > Math.pow(TOO_FAR_DISTANCE, 2)) {
       return abstention;
     }
-    // Gradient apathy: if the best candidate is still fairly far away, chance to stay home increases
+    // Gradient apathy with stable per-voter participation barrier + mobilization boost
     const apathyStartDistance = TOO_FAR_DISTANCE * 0.5;
     const apathyStartSq = Math.pow(apathyStartDistance, 2);
+    let apathyChance = 0;
     if (minWeightedSq > apathyStartSq) {
       const apathyRangeSq = Math.pow(TOO_FAR_DISTANCE, 2) - apathyStartSq;
-      const apathyChance = ((minWeightedSq - apathyStartSq) / apathyRangeSq) * 0.6; // Max 60% chance to abstain
-      if (Math.random() < apathyChance) {
-        return abstention; // Voter stays home out of apathy
-      }
+      apathyChance = ((minWeightedSq - apathyStartSq) / apathyRangeSq) * 0.6;
+    }
+    const effectiveApathy = Math.max(0, Math.min(0.95, apathyChance - mobilization));
+    turnoutProb *= (1 - effectiveApathy);
+
+    let risk = 0;
+    if (turnoutPenalties) {
+      const rawRisk = turnoutPenalties.get(chosenParty.id) ?? 0;
+      const loyaltyFactor = applyLoyalty && LAST_CHOICES?.[voterIndex] === chosenParty.id ? 0.8 : 1;
+      risk = Math.max(0, Math.min(0.95, rawRisk * loyaltyFactor));
+      turnoutProb *= (1 - risk);
+    }
+
+    const totalAbstain = 1 - turnoutProb;
+    if (totalAbstain > 0 && pRank < totalAbstain) {
+      return { choice: null, poorFit, issue, turnoutProb };
     }
   }
 
-  if (candidates.length === 0) return abstention;
-  const choice = PROBABILISTIC_VOTING ? softmaxPick(utilities, SOFTMAX_BETA) : maxIndex;
-  if (!VOTE_MANDATE && turnoutPenalties) {
-    const candidateId = candidates[choice].id;
-    const risk = turnoutPenalties.get(candidateId) ?? 0;
-    const loyaltyFactor = applyLoyalty && LAST_CHOICES?.[voterIndex] === candidateId ? 0.8 : 1;
-    if (risk > 0 && Math.random() < risk * loyaltyFactor) return abstention;
-  }
-  return { choice, poorFit, issue };
+  return { choice, poorFit, issue, turnoutProb };
 }
 
 /**
@@ -1595,15 +1761,22 @@ function voteForCandidate(
  * resonates with voters") asserted movement without a number and was dropped in
  * 4.3 — the newsroom now derives polling coverage from the actual results.
  */
-export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: number): void {
+export function applyPoliticalDynamics(
+  candidates: Candidate[],
+  pollIteration: number,
+  governmentParties?: readonly string[],
+): void {
   for (const candidate of candidates) {
     if (candidate.nascent_penalty) candidate.nascent_penalty = Math.max(0, candidate.nascent_penalty - 667);
   }
   if (pollIteration === 1) {
-    // First poll - minimal variation to establish baseline
+    // First poll - modest scaled variation to establish baseline
     for (const candidate of candidates) {
-      const baselineVariation = (Math.random() - 0.5) * 0.4; // -0.2 to 0.2
-      candidate.base_utility_modifier = (candidate.base_utility_modifier || 0) + baselineVariation;
+      const baselineVariation = (Math.random() - 0.5) * 0.4 * POLITICAL_DYNAMICS_UTILITY_SCALE;
+      candidate.base_utility_modifier = Math.max(
+        -STANDING_CLAMP,
+        Math.min(STANDING_CLAMP, (candidate.base_utility_modifier || 0) + baselineVariation)
+      );
 
       // Initialize momentum tracking
       if (!candidate.momentum) candidate.momentum = 0;
@@ -1615,6 +1788,7 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
   // Calculate current standings for bandwagon effects
   const currentStandings = [...candidates].sort((a, b) => (b.poll_percentage || 0) - (a.poll_percentage || 0));
   const leader = currentStandings[0];
+  const govSet = governmentParties && governmentParties.length > 0 ? new Set(governmentParties) : null;
 
   // Market volatility - occasional larger political shifts
   const isVolatileMarket = Math.random() < 0.15;
@@ -1627,8 +1801,6 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
     const oldPop = candidate.previous_popularity || 0;
 
     // Standing decays geometrically: an action fades over roughly a quarter
-    // rather than being erased in a week (the old flat -1/week decay in utility
-    // units was calibrated for a ±10 scale, not a ±1200 one).
     if (candidate.base_utility_modifier) {
       candidate.base_utility_modifier *= STANDING_DECAY;
       if (Math.abs(candidate.base_utility_modifier) < STANDING_FLOOR) {
@@ -1642,15 +1814,16 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
     const momentumChange = pop - oldPop;
     candidate.momentum = (candidate.momentum || 0) * 0.7 + momentumChange * 0.3;
 
-    // Incumbency effects - voter fatigue scales non-linearly with poll percentage
+    // Incumbency fatigue only applies to actual governing parties (or largest party if no government list)
     let incumbencyEffect = 0;
-    if (pop > 10) {
-      incumbencyEffect = -0.1 * Math.pow(pop / 20, 2);
+    const isIncumbent = govSet ? govSet.has(candidate.party) : pop > 10;
+    if (isIncumbent && pop > 10) {
+      incumbencyEffect = -0.08 * Math.pow(pop / 20, 2);
     } else if (pop < 2) {
       incumbencyEffect = 0.05 + Math.abs(pop - 2) * 0.01;
     }
 
-    // Bandwagon effect - dominant leaders get a boost
+    // Bandwagon effect - dominant leaders get a modest boost
     let bandwagonEffect = 0;
     if (candidate === leader && pop > 15) {
       bandwagonEffect = 0.1 + (pop / 100) * 0.3;
@@ -1660,7 +1833,7 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
     const momentumEffect = (candidate.momentum || 0) * 0.3; // 30% of momentum carries forward
     if (candidate.momentum) candidate.momentum *= 0.85; // Momentum decays over time
 
-    // Natural political variation (smaller than old random changes)
+    // Natural political variation
     const naturalVariation = (Math.random() - 0.5) * 0.6; // -0.3 to 0.3
 
     // Apply market volatility per party independently if the market is volatile
@@ -1669,9 +1842,6 @@ export function applyPoliticalDynamics(candidates: Candidate[], pollIteration: n
       marketVolatility = (Math.random() - 0.5) * 3; // -1.5 to 1.5
     }
 
-    // Combine all effects, then lift them into the same utility units as
-    // standing. Kept proportional so the shape of the dynamics is unchanged —
-    // only its weight relative to a decision.
     const totalChange = (incumbencyEffect + bandwagonEffect + momentumEffect + naturalVariation + marketVolatility)
       * POLITICAL_DYNAMICS_UTILITY_SCALE;
 
@@ -1741,7 +1911,7 @@ export function conductPoll(
   turnoutPenalties?: ReadonlyMap<number, number>,
   partyLoyalty?: PartyLoyalty,
   districtConfig?: CountryDistricts,
-  options?: { recordChoices?: boolean },
+  options?: PollOptions,
 ): {
   results: Array<{ candidate: Candidate; votes: number; percentage: number }>;
   blocStats?: BlocStatistics[];
@@ -1751,8 +1921,9 @@ export function conductPoll(
   /** Per-voter candidate id (-1 for abstention) when options.recordChoices is true. */
   voterChoices?: number[];
 } {
+  const cCount = candidates.length;
   // Reset results for this poll
-  const pollResults: number[] = new Array(candidates.length).fill(0);
+  const pollResults: number[] = new Array(cCount).fill(0);
   let notVoted = 0;
   const voterCount = data[0]?.length || 0;
   const recordedChoices = options?.recordChoices ? new Array<number>(voterCount).fill(-1) : undefined;
@@ -1766,15 +1937,12 @@ export function conductPoll(
   const nextChoices = isMock ? undefined : new Array<number>(voterCount);
 
   // Apply political dynamics to parties
-  if (!isMock) applyPoliticalDynamics(candidates, pollIteration);
+  if (!isMock) applyPoliticalDynamics(candidates, pollIteration, options?.government);
 
   // Apply voter opinion evolution
   const voterDynamics = isMock
     ? { signals: { economicAnxiety: 1, polarization: false } }
     : applyVoterDynamics(data, pollIteration);
-
-  // Apply minimal polling noise to simulate margin of error
-  const pollingNoise = 0.995 + Math.random() * 0.01; // 0.995 to 1.005
 
   // Bloc-level tallies (always calculate if blocs exist)
   const blocTallies: Record<string, number[]> = {};
@@ -1787,7 +1955,7 @@ export function conductPoll(
   const blocIds = hasBlocs ? blocs.map(b => b.id) : [];
   if (hasBlocs) {
     blocs.forEach(b => {
-      blocTallies[b.id] = new Array(candidates.length).fill(0);
+      blocTallies[b.id] = new Array(cCount).fill(0);
       blocSizes[b.id] = 0;
       blocPoorFit[b.id] = 0;
       blocTotalVoters[b.id] = 0;
@@ -1796,6 +1964,12 @@ export function conductPoll(
 
   const districtById = districtConfig && VOTER_DISTRICTS && VOTER_DISTRICTS.length === voterCount
     ? new Map(districtConfig.districts.map(district => [district.id, district])) : undefined;
+  const districtIndexById = districtConfig && districtById
+    ? new Map(districtConfig.districts.map((district, idx) => [district.id, idx])) : undefined;
+  const localTables: DistrictLocalTables | undefined = districtConfig && districtById
+    ? buildDistrictLocalTables(districtConfig, candidates, options?.regionalEffects, isMock)
+    : undefined;
+
   // Parties may be scoped to a nation or region (e.g. SNP, Plaid Cymru,
   // Northern Ireland parties). Build the allowed-candidate list per district,
   // ignoring scopes that name no place in this country's district config.
@@ -1809,35 +1983,67 @@ export function conductPoll(
       return [district.id, allowed.some(Boolean) ? allowed : candidates.map(() => true)];
     }))
     : undefined;
-  // Group voters by the set of parties they can vote for, so per-bloc support
-  // (and therefore projection) respects regional party scopes.
   const districtGroupKeys = districtById
     ? new Map([...districtById.values()].map(district => {
       const allowed = allowedByDistrict?.get(district.id);
       return [district.id, allowed ? allowed.map(flag => flag ? '1' : '0').join('') : 'all'];
     }))
     : undefined;
-  // District votes are projected from each district's bloc composition and the
-  // current per-bloc vote intentions. This avoids tiny simulated samples per
-  // district while keeping local geography and national mood linked.
+
   const districtProjection = districtById && districtGroupKeys && hasBlocs;
   const groupMembers = districtProjection ? new Map<string, number[]>() : undefined;
   const groupVotes = districtProjection ? new Map<string, number[][]>() : undefined;
   const blocTotalMembers = districtProjection ? new Array<number>(blocs.length).fill(0) : undefined;
-  const blocTotalVotes = districtProjection ? blocs.map(() => new Array<number>(candidates.length).fill(0)) : undefined;
+  const blocTotalVotes = districtProjection ? blocs.map(() => new Array<number>(cCount).fill(0)) : undefined;
 
-  // Membership and salience are stable for one ballot, including its projection.
-  const blocSalienceWeights = blocs.map(bloc => normalizedSalienceWeights(bloc.salience));
-  const defaultWeights = normalizedSalienceWeights();
+  // Rao-Blackwellized per-district expected vote accumulators (individual voters!)
+  const dCount = districtConfig && districtIndexById ? districtConfig.districts.length : 0;
+  const districtVoterCounts = dCount > 0 ? new Int32Array(dCount) : undefined;
+  const districtExpectedVotes = dCount > 0 ? new Float64Array(dCount * cCount) : undefined;
+  const groupActualVotes = districtById ? new Map<string, Float64Array>() : undefined;
+
+  // Build per-bloc ballot contexts (dynamic salience + 3-channel valence + pre-ballot correlated noise)
+  const contexts = ballotContexts(country, candidates, options ?? {}, isMock);
+  const blocSalienceWeights = blocs.map((_, idx) => contexts[idx + 1]?.weights ?? normalizedSalienceWeights());
+  const applyLoyaltyFlag = options?.applyLoyalty ?? (!isMock && pollIteration > 0);
+  const utilitiesBuffer = new Float64Array(cCount);
+  const probsBuffer = new Float64Array(cCount);
+
   // Poll the entire electorate
   for (let voterIndex = 0; voterIndex < voterCount; voterIndex++) {
     const districtId = VOTER_DISTRICTS?.[voterIndex];
     const allowed = allowedByDistrict && districtId ? allowedByDistrict.get(districtId) : undefined;
-    // A mock poll (including a presidential runoff) is a fresh ballot: do not
-    // apply first-round loyalty or attachments to one finalist's supporters.
-    const weights = blocSalienceWeights[VOTER_BLOC_IDS?.[voterIndex] ?? -1] ?? defaultWeights;
-    const { choice, poorFit, issue } = voteForCandidate(voterIndex, candidates, data, weights, !isMock && pollIteration > 0, utilityAdjustments, turnoutPenalties, partyLoyalty, allowed);
+    const dIdx = districtIndexById && districtId ? (districtIndexById.get(districtId) ?? -1) : -1;
+    const localBase = dIdx >= 0 ? dIdx * cCount : -1;
+    const rawBloc = VOTER_BLOC_IDS?.[voterIndex] ?? -1;
+    const context = contexts[rawBloc >= 0 && rawBloc < blocs.length ? rawBloc + 1 : 0];
+    const { choice, poorFit, issue, turnoutProb } = voteForCandidate(
+      voterIndex,
+      candidates,
+      data,
+      context,
+      applyLoyaltyFlag,
+      utilityAdjustments,
+      turnoutPenalties,
+      partyLoyalty,
+      allowed,
+      localTables?.utility,
+      localTables?.turnout,
+      localBase,
+      utilitiesBuffer,
+      probsBuffer,
+    );
     if (openingIssues) openingIssues[voterIndex] = issue;
+
+    if (dIdx >= 0 && districtVoterCounts && districtExpectedVotes) {
+      districtVoterCounts[dIdx]++;
+      if (turnoutProb > 0) {
+        const base = dIdx * cCount;
+        for (let c = 0; c < cCount; c++) {
+          districtExpectedVotes[base + c] += turnoutProb * probsBuffer[c];
+        }
+      }
+    }
 
     // Track bloc membership regardless of vote
     if (hasBlocs) {
@@ -1863,7 +2069,7 @@ export function conductPoll(
         let votes = groupVotes!.get(group);
         if (!members || !votes) {
           members = new Array(blocs.length).fill(0);
-          votes = blocs.map(() => new Array<number>(candidates.length).fill(0));
+          votes = blocs.map(() => new Array<number>(cCount).fill(0));
           groupMembers!.set(group, members);
           groupVotes!.set(group, votes);
         }
@@ -1878,6 +2084,15 @@ export function conductPoll(
 
     if (choice !== null) {
       pollResults[choice]++;
+      if (groupActualVotes && districtId) {
+        const group = districtGroupKeys?.get(districtId) ?? 'all';
+        let arr = groupActualVotes.get(group);
+        if (!arr) {
+          arr = new Float64Array(cCount);
+          groupActualVotes.set(group, arr);
+        }
+        arr[choice]++;
+      }
       if (nextChoices) nextChoices[voterIndex] = candidates[choice].id;
       if (recordedChoices) recordedChoices[voterIndex] = candidates[choice].id;
     } else {
@@ -1892,15 +2107,7 @@ export function conductPoll(
     LAST_CHOICES = nextChoices;
   }
 
-  // Apply minimal polling noise to results (only if there are votes)
-  const totalRawVotes = pollResults.reduce((sum, votes) => sum + votes, 0);
-  if (totalRawVotes > 0) {
-    for (let i = 0; i < pollResults.length; i++) {
-      pollResults[i] = Math.max(0, pollResults[i] * pollingNoise);
-    }
-  }
-
-  // Calculate total votes and percentages
+  // Calculate total votes and percentages (pre-ballot correlated noise in ballotContexts replaces scalar noise)
   const totalVotes = pollResults.reduce((sum, votes) => sum + votes, 0);
 
   // Return results as array of objects with percentages
@@ -2000,13 +2207,12 @@ export function conductPoll(
 
   const unaffiliatedVoters = hasBlocs ? summarizeUnaffiliatedVoters(nextChoices, VOTER_BLOC_IDS, candidates, data) : undefined;
   let districtVotes: DistrictTally[] | undefined;
-  if (districtProjection && districtConfig) {
-    // Calibrate each allowed-candidate group's raw district bloc profiles to the
-    // group's live bloc membership, then rescale group votes so the national
-    // weighted totals equal the actual poll. This preserves relative local
-    // geography while making district and national results mutually consistent
-    // — including when bloc weights drift during a long campaign or when a map
-    // was built from a different historical electorate.
+  if (districtById && districtConfig && districtVoterCounts && districtExpectedVotes) {
+    // Combine real individual district voters (Rao-Blackwellized expected votes)
+    // with an IPF-calibrated, locally-shifted empirical-Bayes prior for tiny
+    // constituencies (alpha = n / (n + 10)). Standard seats (60-260 voters) are
+    // 86-96% pure individual voters while micro-districts stay smooth and
+    // regional effects stay strictly isolated to their region.
     const blocIds = blocs.map(bloc => bloc.id);
     const districtWeight = (district: DistrictDefinition) => {
       const weight = Number(district.weight);
@@ -2020,116 +2226,206 @@ export function conductPoll(
       districtsByGroup.set(groupKey, list);
     }
     const profilesByDistrict = new Map<string, {
-      shares: number[];
-      members: number[];
-      votesByBloc: number[][] | undefined;
+      shares?: number[];
+      members?: number[];
+      votesByBloc?: number[][];
       scale: number;
     }>();
     for (const [groupKey, groupDistricts] of districtsByGroup) {
-      const groupMemberRows = groupMembers?.get(groupKey);
-      const groupVoteRows = groupVotes?.get(groupKey);
-      const members = groupMemberRows ?? blocTotalMembers!;
-      const groupMemberTotal = members.reduce((sum, count) => sum + count, 0);
-      if (groupMemberTotal <= 0) continue;
-      const targetShares = members.map(count => count / groupMemberTotal);
-      const calibrated = calibrateDistrictBlocShares(groupDistricts, blocIds, targetShares);
       const groupWeight = groupDistricts.reduce((sum, district) => sum + districtWeight(district), 0) || 1;
-      // District weights are real-world elector counts (relative geography),
-      // while poll vote totals are in synthetic-voter units. Distribute each
-      // group's actual raw vote total across its map weights so district vote
-      // counts sum to the national poll total instead of the elector register.
-      const groupScale = groupMemberTotal / groupWeight;
-      for (const district of groupDistricts) {
-        const shares = calibrated.sharesByDistrictId.get(district.id)
-          ?? blocIds.map(blocId => district.blocs?.[blocId] ?? 0);
-        profilesByDistrict.set(district.id, {
-          shares,
-          members,
-          votesByBloc: groupVoteRows,
-          scale: groupScale,
-        });
+      if (districtProjection) {
+        const groupMemberRows = groupMembers?.get(groupKey);
+        const groupVoteRows = groupVotes?.get(groupKey);
+        const members = groupMemberRows ?? blocTotalMembers!;
+        const groupMemberTotal = members.reduce((sum, count) => sum + count, 0);
+        if (groupMemberTotal <= 0) continue;
+        const targetShares = members.map(count => count / groupMemberTotal);
+        const calibrated = calibrateDistrictBlocShares(groupDistricts, blocIds, targetShares);
+        const groupScale = groupMemberTotal / groupWeight;
+        for (const district of groupDistricts) {
+          const shares = calibrated.sharesByDistrictId.get(district.id)
+            ?? blocIds.map(blocId => district.blocs?.[blocId] ?? 0);
+          profilesByDistrict.set(district.id, {
+            shares,
+            members,
+            votesByBloc: groupVoteRows,
+            scale: groupScale,
+          });
+        }
+      } else {
+        const groupCount = groupDistricts.reduce(
+          (sum, district) => sum + districtVoterCounts[districtIndexById!.get(district.id) ?? 0],
+          0,
+        );
+        const groupScale = (groupCount > 0 ? groupCount : voterCount) / groupWeight;
+        for (const district of groupDistricts) {
+          profilesByDistrict.set(district.id, { scale: groupScale });
+        }
       }
     }
-    districtVotes = districtConfig.districts.map(district => {
+
+    const EMPIRICAL_PRIOR_K = 10;
+    const rawDistrictMatrix = new Float64Array(dCount * cCount);
+    const groupProjectedTotals = new Map<string, Float64Array>();
+    const districtBlendedRates: number[][] = new Array(dCount);
+
+    for (let dIdx = 0; dIdx < dCount; dIdx++) {
+      const district = districtConfig.districts[dIdx];
       const profile = profilesByDistrict.get(district.id);
-      const projected = new Array<number>(candidates.length).fill(0);
-      if (profile) {
-        const { shares, members, votesByBloc, scale } = profile;
-        const allowed = allowedByDistrict?.get(district.id);
+      const n = districtVoterCounts[dIdx];
+      const base = dIdx * cCount;
+      const allowed = allowedByDistrict?.get(district.id);
+      const priorRates = new Float64Array(cCount);
+      let hasPrior = false;
+
+      if (profile?.shares && profile.members) {
+        const { shares, members, votesByBloc } = profile;
+        let priorSum = 0;
+        let shiftedSum = 0;
+        const shifted = new Float64Array(cCount);
         for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
           const share = shares[blocIndex] ?? 0;
           if (share <= 0) continue;
           const memberCount = members[blocIndex] ?? 0;
           if (memberCount <= 0) continue;
           const sourceVotes = votesByBloc?.[blocIndex] ?? blocTotalVotes![blocIndex];
-          for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-            if (allowed && !allowed[candidateIndex]) continue;
-            if (!sourceVotes) continue;
-            projected[candidateIndex] += share * (sourceVotes[candidateIndex] / memberCount);
+          if (!sourceVotes) continue;
+          for (let c = 0; c < cCount; c++) {
+            if (allowed && !allowed[c]) continue;
+            priorRates[c] += share * (sourceVotes[c] / memberCount);
           }
         }
-        const effectiveWeight = districtWeight(district) * scale * pollingNoise;
-        const votes = Object.fromEntries(projected.flatMap((value, index) =>
-          value > 0 ? [[String(candidates[index].id), value * effectiveWeight]] : []));
-        const ranked = candidates
-          .map((candidate, index) => ({ candidate, index, votes: projected[index] ?? 0 }))
-          .filter(entry => entry.votes > 0)
-          .sort((a, b) => b.votes - a.votes || a.candidate.id - b.candidate.id);
-        let tacticalTransfers: DistrictTacticalTransfers | undefined;
-        if (ranked.length >= 3) {
-          const leader = ranked[0];
-          const runnerUp = ranked[1];
-          const blocPreference = new Array<number>(blocIds.length).fill(0.5);
-          for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
-            const bloc = blocs[blocIndex];
-            const average = memberValueAverages?.get(bloc.id) ?? bloc.center;
-            const averageValues = VALUES.map(axis => average[axis] ?? 0);
-            const weights = blocSalienceWeights[blocIndex];
-            const leaderUtility = -weightedIdeologyLoss(averageValues, leader.candidate.vals, weights)
-              + (leader.candidate.base_utility_modifier || 0)
-              + (utilityAdjustments?.get(leader.candidate.id) ?? 0);
-            const runnerUtility = -weightedIdeologyLoss(averageValues, runnerUp.candidate.vals, weights)
-              + (runnerUp.candidate.base_utility_modifier || 0)
-              + (utilityAdjustments?.get(runnerUp.candidate.id) ?? 0);
-            const delta = Math.max(-50, Math.min(50, SOFTMAX_BETA * (leaderUtility - runnerUtility)));
-            blocPreference[blocIndex] = 1 / (1 + Math.exp(-delta));
-          }
-          const toLeader: Record<string, number> = {};
-          for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
-            if (candidateIndex === leader.index || candidateIndex === runnerUp.index) continue;
-            if (allowed && !allowed[candidateIndex]) continue;
-            if ((projected[candidateIndex] ?? 0) <= 0) continue;
-            let totalWeight = 0;
-            let leaderWeight = 0;
-            for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
-              const share = shares[blocIndex] ?? 0;
-              if (share <= 0) continue;
-              const memberCount = members[blocIndex] ?? 0;
-              if (memberCount <= 0) continue;
-              const sourceVotes = votesByBloc?.[blocIndex] ?? blocTotalVotes?.[blocIndex];
-              const support = sourceVotes ? (sourceVotes[candidateIndex] ?? 0) / memberCount : 0;
-              if (support <= 0) continue;
-              const weight = share * support;
-              totalWeight += weight;
-              leaderWeight += weight * blocPreference[blocIndex];
-            }
-            if (totalWeight > 0) toLeader[String(candidates[candidateIndex].id)] = leaderWeight / totalWeight;
-          }
-          if (Object.keys(toLeader).length > 0) {
-            tacticalTransfers = {
-              leaderId: String(leader.candidate.id),
-              runnerUpId: String(runnerUp.candidate.id),
-              toLeader,
-            };
+        // Shift prior by local utility/turnout so even small-n prior respects regional effects
+        for (let c = 0; c < cCount; c++) {
+          priorSum += priorRates[c];
+          if (priorRates[c] > 0) {
+            const locU = localTables ? localTables.utility[base + c] : 0;
+            const locT = localTables ? localTables.turnout[base + c] : 0;
+            const factor = Math.exp(Math.max(-2, Math.min(2, SOFTMAX_BETA * locU))) * Math.max(0.5, 1 + locT);
+            shifted[c] = priorRates[c] * factor;
+            shiftedSum += shifted[c];
           }
         }
-        return {
-          districtId: district.id,
-          votes,
-          ...(tacticalTransfers ? { tacticalTransfers } : {}),
-        };
+        if (priorSum > 0 && shiftedSum > 0) {
+          const scaleBack = priorSum / shiftedSum;
+          for (let c = 0; c < cCount; c++) {
+            priorRates[c] = shifted[c] * scaleBack;
+          }
+          hasPrior = true;
+        }
       }
-      return { districtId: district.id, votes: {} };
+
+      const blended = new Array<number>(cCount).fill(0);
+      const alpha = hasPrior ? n / (n + EMPIRICAL_PRIOR_K) : 1;
+      const effectiveWeight = districtWeight(district) * (profile?.scale ?? 1);
+      const groupKey = districtGroupKeys?.get(district.id) ?? 'all';
+      let projTotals = groupProjectedTotals.get(groupKey);
+      if (!projTotals) {
+        projTotals = new Float64Array(cCount);
+        groupProjectedTotals.set(groupKey, projTotals);
+      }
+      for (let c = 0; c < cCount; c++) {
+        if (allowed && !allowed[c]) continue;
+        const emp = n > 0 ? districtExpectedVotes[base + c] / n : 0;
+        const rate = hasPrior ? alpha * emp + (1 - alpha) * priorRates[c] : emp;
+        blended[c] = rate;
+        const weighted = rate * effectiveWeight;
+        rawDistrictMatrix[base + c] = weighted;
+        projTotals[c] += weighted;
+      }
+      districtBlendedRates[dIdx] = blended;
+    }
+
+    // Reconcile each allowed-candidate group's district vote sum to the exact
+    // live poll votes cast in that group so national and district shares always agree
+    // while preserving all local/regional differences.
+    const groupScaleFactors = new Map<string, Float64Array>();
+    for (const [groupKey, projTotals] of groupProjectedTotals) {
+      const actual = groupActualVotes?.get(groupKey);
+      const factors = new Float64Array(cCount).fill(1);
+      if (actual) {
+        for (let c = 0; c < cCount; c++) {
+          if (projTotals[c] > 0 && actual[c] >= 0) {
+            factors[c] = actual[c] / projTotals[c];
+          }
+        }
+      }
+      groupScaleFactors.set(groupKey, factors);
+    }
+
+    districtVotes = districtConfig.districts.map((district, dIdx) => {
+      const profile = profilesByDistrict.get(district.id);
+      const base = dIdx * cCount;
+      const allowed = allowedByDistrict?.get(district.id);
+      const groupKey = districtGroupKeys?.get(district.id) ?? 'all';
+      const factors = groupScaleFactors.get(groupKey);
+      const blended = districtBlendedRates[dIdx];
+
+      const reconciled = new Array<number>(cCount).fill(0);
+      const votes: Record<string, number> = {};
+      for (let c = 0; c < cCount; c++) {
+        const val = rawDistrictMatrix[base + c] * (factors ? factors[c] : 1);
+        reconciled[c] = val;
+        if (val > 0) votes[String(candidates[c].id)] = val;
+      }
+      const ranked = candidates
+        .map((candidate, index) => ({ candidate, index, votes: reconciled[index] ?? 0 }))
+        .filter(entry => entry.votes > 0)
+        .sort((a, b) => b.votes - a.votes || a.candidate.id - b.candidate.id);
+      let tacticalTransfers: DistrictTacticalTransfers | undefined;
+      if (ranked.length >= 3 && profile?.shares && profile.members) {
+        const { shares, members, votesByBloc } = profile;
+        const leader = ranked[0];
+        const runnerUp = ranked[1];
+        const blocPreference = new Array<number>(blocIds.length).fill(0.5);
+        for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
+          const bloc = blocs[blocIndex];
+          const average = memberValueAverages?.get(bloc.id) ?? bloc.center;
+          const averageValues = VALUES.map(axis => average[axis] ?? 0);
+          const weights = blocSalienceWeights[blocIndex];
+          const leaderUtility = -weightedIdeologyLoss(averageValues, leader.candidate.vals, weights)
+            + (leader.candidate.base_utility_modifier || 0)
+            + (utilityAdjustments?.get(leader.candidate.id) ?? 0);
+          const runnerUtility = -weightedIdeologyLoss(averageValues, runnerUp.candidate.vals, weights)
+            + (runnerUp.candidate.base_utility_modifier || 0)
+            + (utilityAdjustments?.get(runnerUp.candidate.id) ?? 0);
+          const delta = Math.max(-50, Math.min(50, SOFTMAX_BETA * (leaderUtility - runnerUtility)));
+          blocPreference[blocIndex] = 1 / (1 + Math.exp(-delta));
+        }
+        const toLeader: Record<string, number> = {};
+        for (let candidateIndex = 0; candidateIndex < cCount; candidateIndex++) {
+          if (candidateIndex === leader.index || candidateIndex === runnerUp.index) continue;
+          if (allowed && !allowed[candidateIndex]) continue;
+          if ((blended[candidateIndex] ?? 0) <= 0) continue;
+          let totalWeight = 0;
+          let leaderWeight = 0;
+          for (let blocIndex = 0; blocIndex < blocIds.length; blocIndex++) {
+            const share = shares[blocIndex] ?? 0;
+            if (share <= 0) continue;
+            const memberCount = members[blocIndex] ?? 0;
+            if (memberCount <= 0) continue;
+            const sourceVotes = votesByBloc?.[blocIndex] ?? blocTotalVotes?.[blocIndex];
+            const support = sourceVotes ? (sourceVotes[candidateIndex] ?? 0) / memberCount : 0;
+            if (support <= 0) continue;
+            const weight = share * support;
+            totalWeight += weight;
+            leaderWeight += weight * blocPreference[blocIndex];
+          }
+          if (totalWeight > 0) toLeader[String(candidates[candidateIndex].id)] = leaderWeight / totalWeight;
+        }
+        if (Object.keys(toLeader).length > 0) {
+          tacticalTransfers = {
+            leaderId: String(leader.candidate.id),
+            runnerUpId: String(runnerUp.candidate.id),
+            toLeader,
+          };
+        }
+      }
+      return {
+        districtId: district.id,
+        votes,
+        ...(tacticalTransfers ? { tacticalTransfers } : {}),
+      };
     });
   }
   return {
@@ -2161,18 +2457,14 @@ export function applyEventEffect(
   boost: number,
   reactionBlocs: VoterBloc[],
   /** Best boost available in the same event, so a weak answer is judged against its alternatives. */
-  bestBoost?: number
-): { pollingChange: number; newsEvents: string[] } {
-  // Convert the choice's `boost` into standing. Calibration on the live model
-  // (25 polls averaged) is ~350 utility per point of vote share, so boost 18
-  // lands at ~+400 utility ≈ +1.4 pp. Before 4.4 this was `boost / 12` — about
-  // 1 utility, which moved the share by 0.1 pp, i.e. nothing.
-  //
-  // Answers are also judged against the alternatives on offer: taking the weak
-  // option in a strong field costs ground rather than earning a little, so a
-  // decision can go badly.
+  bestBoost?: number,
+  currentWeek?: number,
+): { pollingChange: number; newsEvents: string[]; trustPenalty: number } {
+  // Convert the choice's `boost` into standing. Answers are also lightly judged
+  // against the alternatives on offer (0.25 shortfall weight, down from 0.75 so
+  // moderate choices aren't punished more harshly than weak ones).
   const shortfall = typeof bestBoost === 'number' ? Math.min(0, boost - bestBoost) : 0;
-  const effectiveBoost = boost + shortfall * 0.75;
+  const effectiveBoost = boost + shortfall * 0.25;
   const baseChange = effectiveBoost * EVENT_BOOST_TO_UTILITY;
 
   // Coverage quality varies: a well-received answer can land harder or softer.
@@ -2189,6 +2481,11 @@ export function applyEventEffect(
     Math.min(STANDING_CLAMP, oldPopularity + pollingChange)
   );
 
+  // Track recent axis shifts and apply a credibility penalty on sharp U-turns
+  const trustPenalty = typeof currentWeek === 'number'
+    ? applyAxisHistoryAndUTurn(playerCandidate, effect, currentWeek)
+    : 0;
+
   const newsEvents = scheduleIdeologyEffects(playerCandidate, effect, reactionBlocs);
 
   if (DEBUG) {
@@ -2197,7 +2494,7 @@ export function applyEventEffect(
     console.log(`DEBUG: Party popularity changed from ${oldPopularity.toFixed(2)} to ${(playerCandidate.base_utility_modifier || 0).toFixed(2)}`);
   }
 
-  return { pollingChange, newsEvents };
+  return { pollingChange, newsEvents, trustPenalty };
 }
 
 /** Combine each axis's active shifts before applying the platform bounds. */
@@ -2735,7 +3032,7 @@ export function checkForPartyMerger(
       const p2Poll = currentResults[p2.party] || p2.poll_percentage || 0;
 
       // Both must have at least some presence
-      if (p1Poll < 2.0 && p2Poll < 2.0) continue;
+      if (p1Poll < 2.0 || p2Poll < 2.0) continue;
 
       const similarity = calculateIdeologySimilarity(p1 as unknown as Party, p2 as unknown as Party);
 

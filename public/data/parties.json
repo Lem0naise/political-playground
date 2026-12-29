@@ -1991,7 +1991,7 @@
             "name": "Tülay Hatimoğulları",
             "party": "DEM Party",
             "prog_cons": -70,
-            "nat_glob": -60,
+            "nat_glob": 60,
             "env_eco": -50,
             "soc_cap": -95,
             "pac_mil": -85,
@@ -2037,7 +2037,7 @@
             "nat_glob": -10,
             "env_eco": 10,
             "soc_cap": 30,
-            "pac_mil": -50,
+            "pac_mil": 40,
             "auth_ana": -10,
             "rel_sec": 70,
             "colour": "#0ea5e9"

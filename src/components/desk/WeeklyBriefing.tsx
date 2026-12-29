@@ -7,6 +7,7 @@ import {
   ideologyShiftSignals,
   partyTrendSignal,
   standingSignal,
+  valenceSignals,
 } from '@/lib/campaignClarity';
 
 interface ForceChip {
@@ -43,6 +44,14 @@ export default function WeeklyBriefing({
   approvalEffectSignals(player.candidate).forEach((signal, index) => {
     chips.push({
       key: `approval-${index}`,
+      label: signal.label,
+      tone: signal.tone === 'positive' ? 'positive' : 'negative',
+    });
+  });
+
+  valenceSignals(player.candidate).forEach((signal, index) => {
+    chips.push({
+      key: `valence-${index}`,
       label: signal.label,
       tone: signal.tone === 'positive' ? 'positive' : 'negative',
     });

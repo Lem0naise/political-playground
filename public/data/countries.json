@@ -4713,7 +4713,7 @@
     }
   },
   "ISRAEL": {
-    "pop": 955,
+    "pop": 9550,
     "vals": {
       "prog_cons": 25,
       "nat_glob": -75,
@@ -4723,7 +4723,7 @@
       "auth_ana": -20,
       "rel_sec": -50
     },
-    "scale": 10000,
+    "scale": 1000,
     "hos": "Isaac Herzog",
     "headOfGovernmentTitle": "Prime Minister",
     "blocs": [

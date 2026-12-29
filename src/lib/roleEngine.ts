@@ -1,4 +1,5 @@
-import { Candidate, GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START } from '@/types/game';
+import { Candidate, GameState, PlayerRole, EventChoice, APPROVAL_MAX, APPROVAL_MIN, APPROVAL_START, type Fundamentals } from '@/types/game';
+import { fundamentalsApprovalFeedback } from '@/lib/fundamentals';
 
 const APPROVAL_UTILITY_PER_POINT = 45;
 const LOW_APPROVAL_THRESHOLD = 40;
@@ -165,9 +166,11 @@ export function evolveApproval(
   approval: number,
   weeksInGovernment: number,
   activeTrendCount: number,
-  rand: () => number = Math.random
+  rand: () => number = Math.random,
+  fundamentals?: Fundamentals,
 ): { approval: number; delta: number } {
-  const meanReversion = 0.06 * (50 - approval);
+  const feedback = fundamentals ? fundamentalsApprovalFeedback(approval, fundamentals) : null;
+  const meanReversion = feedback ? feedback.meanReversion + feedback.thermostaticFeedback : 0.06 * (50 - approval);
   const honeymoon = weeksInGovernment < 4
     ? 0.9
     : weeksInGovernment > 8

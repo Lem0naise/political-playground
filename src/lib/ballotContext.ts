@@ -1,0 +1,190 @@
+import {
+  UNAFFILIATED_ANALYSIS_ID,
+  VALUES,
+  type Candidate,
+  type Country,
+  type PoliticalValueKey,
+  type RegionalEffect,
+} from '@/types/game';
+import type { CountryDistricts } from '@/types/districts';
+import { normalizedSalienceWeights } from '@/lib/partyPlatform';
+
+export interface AgendaFocus {
+  axis: PoliticalValueKey;
+  /** Multiplier boost above 1.0, e.g. 0.35 -> 1.35x salience weight on `axis`. */
+  strength: number;
+}
+
+export interface PollOptions {
+  recordChoices?: boolean;
+  applyLoyalty?: boolean;
+  runoff?: boolean;
+  government?: readonly string[];
+  /** Axes temporarily primed by active national trends and developing stories. */
+  agenda?: readonly PoliticalValueKey[];
+  /** Optional explicit campaign agenda push (8.5a hook). */
+  agendaFocus?: AgendaFocus | null;
+  outreach?: string | null;
+  outreachWeeks?: number;
+  /** Active regional effects keyed by region/nation name -> party name -> effect. */
+  regionalEffects?: Record<string, Record<string, RegionalEffect>>;
+}
+
+export function bounded(value: number | undefined, limit: number): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(-limit, Math.min(limit, value))
+    : 0;
+}
+
+/**
+ * Stable per-voter participation barrier across polls (0..1), independent of
+ * party and bloc. Eliminates artificial week-to-week turnout coin-flipping
+ * without adding per-voter save storage.
+ */
+export function participationRank(index: number): number {
+  let x = Math.imul(index + 1, 0x9e3779b1);
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  return ((x ^ (x >>> 13)) >>> 0) / 4294967296;
+}
+
+function hashString(input: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+/**
+ * Small deterministic local district personality offset (in [-110, +110] utility)
+ * so demographically identical neighboring constituencies behave as distinct
+ * communities without requiring extra save state.
+ */
+export function districtPersonality(districtId: string, partyName: string): number {
+  const h = hashString(`${districtId}\0${partyName}`);
+  // Triangular distribution centered at 0 for realistic modest local leans
+  const u1 = (h & 0xffff) / 65535;
+  const u2 = ((h >>> 16) & 0xffff) / 65535;
+  return (u1 + u2 - 1) * 110;
+}
+
+export interface BallotPartyContext {
+  /** Pre-ballot shared opinion/survey noise + junior-partner coalition wear. */
+  utility: number;
+  /** Slow-moving valence channels: Trust + Governing Record. */
+  credibility: number;
+  /** Mobilization / enthusiasm bonus applied to voter turnout probability. */
+  mobilization: number;
+}
+
+export interface BallotContext {
+  runoff: boolean;
+  weights: number[];
+  parties: BallotPartyContext[];
+}
+
+export function ballotContexts(
+  country: Country | undefined,
+  candidates: Candidate[],
+  options: PollOptions,
+  mock: boolean,
+): BallotContext[] {
+  const agenda = new Set(options.agenda ?? []);
+  const focus = options.agendaFocus;
+  // Shared pre-ballot survey/opinion shifts (replaces canceling post-hoc scalar noise).
+  const national = candidates.map(() => (mock ? 0 : (Math.random() + Math.random() - 1) * 75));
+  const contexts = [undefined, ...(country?.blocs ?? [])].map(bloc => {
+    const weights = normalizedSalienceWeights(bloc?.salience);
+    let sum = 0;
+    for (let i = 0; i < VALUES.length; i++) {
+      const axis = VALUES[i];
+      if (agenda.has(axis)) weights[i] *= 1.3;
+      if (focus && focus.axis === axis && focus.strength > 0) {
+        weights[i] *= 1 + Math.min(0.6, focus.strength);
+      }
+      sum += weights[i];
+    }
+    const targeted = options.outreach === (bloc?.id ?? UNAFFILIATED_ANALYSIS_ID);
+    const parties: BallotPartyContext[] = candidates.map((candidate, i) => {
+      const junior = (options.government?.indexOf(candidate.party) ?? -1) > 0;
+      const outreach = targeted && candidate.is_player
+        ? 0.025 / (1 + (options.outreachWeeks ?? 0) / 8)
+        : 0;
+      const local = mock ? 0 : (Math.random() + Math.random() - 1) * 65;
+      const credibility = bounded(candidate.trust, 450) + bounded(candidate.record, 500);
+      return {
+        utility: national[i] + local + (junior ? -65 : 0),
+        credibility,
+        mobilization: outreach + bounded(candidate.momentum, 2) * 0.004,
+      };
+    });
+    const norm = sum > 0 ? VALUES.length / sum : 1;
+    return {
+      runoff: !!options.runoff,
+      weights: weights.map(w => w * norm),
+      parties,
+    };
+  });
+  return contexts;
+}
+
+export interface DistrictLocalTables {
+  /** Indexed as [districtIndex * candidateCount + candidateIndex]. */
+  utility: Float64Array;
+  turnout: Float64Array;
+}
+
+/**
+ * Precomputes per-district utility and turnout offsets (persistent local
+ * personality + active regional effects + correlated regional polling shock)
+ * into flat typed arrays for fast inner-loop lookup in `conductPoll`.
+ */
+export function buildDistrictLocalTables(
+  config: CountryDistricts,
+  candidates: Candidate[],
+  regionalEffects: Record<string, Record<string, RegionalEffect>> | undefined,
+  mock: boolean,
+): DistrictLocalTables {
+  const dCount = config.districts.length;
+  const cCount = candidates.length;
+  const utility = new Float64Array(dCount * cCount);
+  const turnout = new Float64Array(dCount * cCount);
+
+  // Correlated regional shock per region & party (only on live polls)
+  const regionShock = new Map<string, Float64Array>();
+  const getRegionShock = (regionKey: string): Float64Array => {
+    let arr = regionShock.get(regionKey);
+    if (!arr) {
+      arr = new Float64Array(cCount);
+      if (!mock) {
+        for (let c = 0; c < cCount; c++) {
+          arr[c] = (Math.random() + Math.random() - 1) * 55;
+        }
+      }
+      regionShock.set(regionKey, arr);
+    }
+    return arr;
+  };
+
+  for (let d = 0; d < dCount; d++) {
+    const district = config.districts[d];
+    const regionKey = district.region || district.nation || '__all__';
+    const shock = getRegionShock(regionKey);
+    const regionEffectByParty = regionalEffects?.[district.region ?? '']
+      ?? (district.nation ? regionalEffects?.[district.nation] : undefined);
+    const base = d * cCount;
+
+    for (let c = 0; c < cCount; c++) {
+      const partyName = candidates[c].party;
+      const personality = districtPersonality(district.id, partyName);
+      const effect = regionEffectByParty?.[partyName];
+      const effectUtility = effect && effect.weeks > 0 ? bounded(effect.utility, 600) : 0;
+      const effectTurnout = effect && effect.weeks > 0 ? bounded(effect.turnout, 0.12) : 0;
+      utility[base + c] = personality + shock[c] + effectUtility;
+      turnout[base + c] = effectTurnout;
+    }
+  }
+
+  return { utility, turnout };
+}
