@@ -384,7 +384,11 @@ html[data-theme='dark'] .desk-stage {
   padding: 0;
   list-style: none;
   flex-wrap: nowrap;
-  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.desk-stage .atlas-legend-desk-sw li {
+  flex: 0 0 auto;
 }
 
 .desk-stage .atlas-legend-desk-sw .atlas-legend-party {
@@ -419,6 +423,7 @@ html[data-theme='dark'] .desk-stage {
   align-items: center;
   gap: 5px;
   flex: 0 0 auto;
+  margin-left: auto;
   font-size: 10px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;

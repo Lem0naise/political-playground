@@ -34,6 +34,14 @@ try {
   await text('Labour').click();
   await page.getByRole('button', { name: /Start campaign as Labour/ }).click();
   await visible('.desk-summary');
+  await visible('.atlas-legend-desk-sw li');
+  const legendGap = await page.locator('.atlas-legend-desk').evaluate(bar => {
+    const lastParty = bar.querySelector('.atlas-legend-desk-sw li:last-child');
+    const ramp = bar.querySelector('.atlas-legend-desk-ramp');
+    if (!lastParty || !ramp) return -1;
+    return ramp.getBoundingClientRect().left - lastParty.getBoundingClientRect().right;
+  });
+  assert.ok(legendGap >= 4, `Desk legend ramp should sit to the right of all parties (gap=${legendGap})`);
   await text('New campaign').click();
   await visible('[role="dialog"]');
   await page.keyboard.press('c');
