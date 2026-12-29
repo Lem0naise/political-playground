@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { allocationMethodLabel } from '@/lib/electoralSystems';
 import { formatVotes } from '@/lib/gameEngine';
-import { thresholdPercentLabel } from '@/lib/districts';
 import {
   clamp,
   leadStatText,
@@ -61,9 +59,7 @@ export function DistrictDetailBody({
     .sort((a, b) => (unit.winnerSeatCounts[b] ?? 0) - (unit.winnerSeatCounts[a] ?? 0)
       || (unit.shares[b] ?? 0) - (unit.shares[a] ?? 0) || Number(a) - Number(b));
   const blockSub = model.isBlockVote && !unit.kind
-    ? blockPr
-      ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · proportional (D’Hondt)`
-      : `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'} · winner takes all`
+    ? `${unit.seatsAtStake} ${unit.seatsAtStake === 1 ? 'seat' : 'seats'}`
     : '';
   const sub = [
     unit.kind ?? blockSub,
@@ -104,40 +100,6 @@ export function DistrictDetailBody({
         .filter(([, seats]) => seats > 0)
         .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
     : [];
-  const nationalListTotal = nationalListSorted.reduce((sum, [, seats]) => sum + seats, 0);
-  const nationalSeatLeader = model.nationalList && prSeatsSorted.length > 0
-    ? partyMap.get(prSeatsSorted[0][0])
-    : undefined;
-  const prHeadline = model.nationalList
-    ? nationalSeatLeader ?? winner
-    : model.isParallelMixed && prSeatsSorted.length > 0
-      ? partyMap.get(prSeatsSorted[0][0])
-      : winner;
-  const prGroup = unit.groupId ? model.config.groups.find(group => group.id === unit.groupId) : undefined;
-  const prMethod = allocationMethodLabel(prGroup?.allocation, prGroup?.firstDivisor);
-  const prThreshold = prGroup?.threshold;
-  const parallelRules = model.isParallelMixed ? model.config.parallelMixed : undefined;
-  const nationalPrPool = parallelRules?.nationalPr === true;
-  const prRuleNote = [
-    parallelRules?.thresholdPercent !== undefined ? `${thresholdPercentLabel(parallelRules.thresholdPercent)} national threshold` : '',
-    parallelRules?.maxOverrepresentationPoints !== undefined ? `${parallelRules.maxOverrepresentationPoints}-point overrepresentation cap` : '',
-    parallelRules?.maxTotalSeats !== undefined ? `${parallelRules.maxTotalSeats}-seat ceiling` : '',
-  ].filter(Boolean).join(' · ');
-  const parallelPrNote = model.isParallelMixed && prTotalSeats > 0 ? (
-    <p className="atlas-dc-note">
-      {nationalPrPool
-        ? `${model.prRegionNoun} (${unit.groupName ?? unit.region}): ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} from the national PR pool, distributed across the circumscriptions by party votes (${prMethod}${prRuleNote ? `; ${prRuleNote}` : ''}).${prHeadline ? ` ${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads this circumscription.` : ''}`
-        : `${model.prNationalList ? 'Nationwide party-list' : `Separate PR block (${unit.groupName ?? unit.region})`}: ${prTotalSeats} party-list ${prTotalSeats === 1 ? 'seat' : 'seats'} allocated by ${prMethod}
-      ${prThreshold !== undefined ? `, with a ${thresholdPercentLabel(prThreshold)} threshold of valid votes (below-threshold lists win no seats)` : ''}.
-      ${prHeadline ? `${prHeadline.party}${prHeadline.isPlayer ? ' (your party)' : ''} leads the party-list seats.` : ''}`}
-    </p>
-  ) : null;
-  const sntvNote = isSntv ? (
-    <p className="atlas-dc-note">
-      Single non-transferable vote: each voter casts one vote; the top {unit.seatsAtStake} candidates win one seat each.
-      {unit.kind?.includes('indigenous') ? ' Nationwide indigenous constituency; the inset uses Taiwan’s national outline as a locator, not a district boundary.' : ''}
-    </p>
-  ) : null;
   const combinedLocalPr = !isFptp && !mixedMember && !model.isParallelMixed && !model.isCompensatoryPr && !model.nationalList && !isSntv;
   const combinedPrRows = combinedLocalPr && unit.groupSeats
     ? [...new Set([...unit.order, ...Object.keys(unit.groupSeats).filter(id => (unit.groupSeats?.[id] ?? 0) > 0)])]
@@ -313,8 +275,6 @@ export function DistrictDetailBody({
               </div>
             </div>
           )}
-          {sntvNote}
-          {parallelPrNote}
           {model.isParallelMixed && prSeatList}
         </>
       ) : blockPr ? (
@@ -420,43 +380,10 @@ export function DistrictDetailBody({
               </div>
             </div>
           )}
-          {model.isSemiLinked && model.config.semiLinked && (
-            <p className="atlas-dc-note">
-              Constituency seat. The separate nationwide PR list allocates {model.config.semiLinked.prSeats} seats across all {model.config.districts.length} constituencies
-              with {model.config.semiLinked.linkagePercent ?? 50}% linkage to seat deficits; list seats are not assigned to this constituency.
-            </p>
-          )}
-          {model.isParallelMixed && parallelPrNote}
           {model.isParallelMixed && !isProjected && prSeatList}
         </>
       ) : (
         <>
-          {model.nationalList && model.nationalListThreshold !== undefined && (
-            <p className="atlas-dc-note">
-              National list threshold: {model.nationalListThreshold}% of valid votes. Seats are allocated in one nationwide pool; the {model.unitWords.district.many} shown on the map show local vote strengths.
-            </p>
-          )}
-          {!model.nationalList && !isFptp && unit.groupThreshold !== undefined && (
-            <p className="atlas-dc-note">
-              Lists below {thresholdPercentLabel(unit.groupThreshold)} of valid votes in this {model.unitWords.district.one} are excluded from seat allocation.
-            </p>
-          )}
-          {!model.nationalList && !isFptp && model.thresholdSummary && (
-            <p className="atlas-dc-note">
-              {model.thresholdSummary}. Lists below the threshold win no seats and their votes are not transferred.
-            </p>
-          )}
-          {model.isCompensatoryPr && (
-            <p className="atlas-dc-note">
-              {unit.name} elects {prTotalSeats} regional list {prTotalSeats === 1 ? 'seat' : 'seats'} by Droop quota and largest remainder. The other {nationalListTotal} national list seats are compensatory and allocated nationwide so each party’s total matches its overall {model.totalSeats}-seat entitlement.
-            </p>
-          )}
-          {model.isLeveling && model.levelingSummary && (
-            <p className="atlas-dc-note">
-              {model.levelingSummary} {unit.name} returns {prTotalSeats} {prTotalSeats === 1 ? 'seat' : 'seats'}
-              {prGroup ? ` (${prGroup.seats} fixed plus ${Math.max(0, prTotalSeats - prGroup.seats)} leveling)` : ''}.
-            </p>
-          )}
           {!isProjected && !combinedLocalPr && prSeatList}
           {combinedPrList}
           {model.isCompensatoryPr && nationalListSorted.length > 0 && (
@@ -594,7 +521,6 @@ export function AggregateDetailBody({
   const { partyMap, mixedMember } = model;
   const isProjected = tense === 'projected';
   const firstVote = model.config.mixedMember?.voteLabels?.first ?? 'first vote';
-  const nationalMixedLists = mixedMember && model.config.mixedMember?.regionalLists === false;
 
   const seatsSorted = Object.entries(unit.seats)
     .filter(([, count]) => count > 0)
@@ -607,21 +533,6 @@ export function AggregateDetailBody({
 
   return (
     <>
-      {model.isSemiLinked && model.config.semiLinked && (
-        <p className="atlas-dc-note">
-          {unit.level === 'region'
-            ? `These are constituency seats won in this region only. ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide across all ${model.config.districts.length} constituencies and are not attributed to regions.`
-            : `Constituency seats only; ${model.config.semiLinked.prSeats} national PR list seats are allocated nationwide.`}
-        </p>
-      )}
-      {nationalMixedLists && (
-        <p className="atlas-dc-note">
-          {unit.level === 'region'
-            ? `These are ${model.unitWords.district.one} seats won in this region only. The nationwide list seats are allocated across the whole country and are not attributed to regions.`
-            : `These are ${model.unitWords.district.one} seats only; nationwide list seats are allocated across the whole country.`}
-        </p>
-      )}
-
       {seatsSorted.length > 0 && (
         <>
           <h3 className="atlas-dc-list-title">{isProjected ? 'Projected seats by party' : 'Seats by party'}</h3>

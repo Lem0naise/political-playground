@@ -100,6 +100,7 @@ export function continuePresidentialElection(state: GameState): GameState {
     activeStories: [],
     nextStoryPoll: STORY_FIRST_WEEK,
     lastEventWeek: 0,
+    lastDecisionWeek: 0,
     recentEventTitles: [],
     recentPartySplit: undefined,
     nextTrendPoll: state.nextTrendPoll !== null && state.nextTrendPoll !== undefined

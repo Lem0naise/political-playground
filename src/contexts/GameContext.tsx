@@ -158,6 +158,7 @@ const initialState: GameState = {
   nextStoryPoll: null,
   recentStoryIds: [],
   lastEventWeek: 0,
+  lastDecisionWeek: 0,
   pendingEventContext: null,
   weeksInGovernment: 0,
   electoralSystem: { mode: 'national-pr' },
@@ -432,6 +433,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         nextStoryPoll: STORY_FIRST_WEEK,
         recentStoryIds: state.recentStoryIds ?? [],
         lastEventWeek: 0,
+        lastDecisionWeek: 0,
         pendingEventContext: null,
         // A new campaign opens with no established mood and a fresh baseline
         // for the "public mood has moved" readout.
@@ -934,6 +936,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         activeStories: [],
         nextStoryPoll: STORY_FIRST_WEEK,
         lastEventWeek: 0,
+        lastDecisionWeek: 0,
         recentPartySplit: undefined,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
@@ -968,6 +971,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         initialMoodValues: loaded.initialMoodValues ?? { ...loaded.countryData.vals },
         recentStoryIds: loaded.recentStoryIds ?? [],
         lastEventWeek: loaded.lastEventWeek ?? loaded.currentPoll ?? 0,
+        lastDecisionWeek: loaded.lastDecisionWeek ?? 0,
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
       });
@@ -1022,7 +1026,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
-  const next = reduceGame(state, action);
+  const reduced = reduceGame(state, action);
+  const next = action.type === 'HANDLE_EVENT' && reduced !== state && !reduced.pendingPlayerEvent
+    ? { ...reduced, lastDecisionWeek: state.currentPoll }
+    : reduced;
   return next === state || action.type === 'SET_EVENT_VARIABLES' ? next
     : recordGovernmentTenure(action.type === 'LOAD_STATE' ? next : state,
         recordGovernmentHistory(action.type === 'LOAD_STATE' ? next : state, next));

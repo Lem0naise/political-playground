@@ -1,3 +1,4 @@
+import ZoomableMapSvg from './ZoomableMapSvg';
 import type { CountryDistricts } from '@/types/districts';
 import type { PresidentialResultRow } from '@/types/game';
 import { presidentialMapUnitKey, presidentialMapUnitLabel } from '@/lib/presidentialElection';
@@ -49,10 +50,7 @@ export default function PresidentialMap({
 
   return (
     <div className="presidential-map-stage">
-      <svg
-        viewBox="0 0 1000 700"
-        role="img"
-        aria-label={ariaLabel}
+      <ZoomableMapSvg label={ariaLabel}
         className={`${svgClassName}${revealing ? ' is-revealing' : ''}`}
       >
         {config.districts.map(district => {
@@ -96,7 +94,7 @@ export default function PresidentialMap({
             </path>
           );
         })}
-      </svg>
+      </ZoomableMapSvg>
       {caption && <p className="presidential-map-caption">{caption}</p>}
     </div>
   );

@@ -33,7 +33,7 @@ export function blocMovements(state: GameState, party: string) {
       || prior.electorate === 0 || bloc.electorate === 0) return [];
     const delta = bloc.percentages[party] - prior.percentages[party];
     return Number.isFinite(delta) && Math.abs(delta) >= 0.05
-      ? [{ name: bloc.blocName, delta, share: bloc.percentages[party] }] : [];
+      ? [{ name: bloc.blocName, delta }] : [];
   });
   changes.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   return changes.slice(0, 3);

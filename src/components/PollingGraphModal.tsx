@@ -90,7 +90,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const [view, setView] = useState(initialView);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
-  const [parliamentView, setParliamentView] = useState<'existing' | 'today'>('existing');
+  const [parliamentView, setParliamentView] = useState<'existing' | 'today'>(initialView === 'Parliament' ? 'today' : 'existing');
   const analysedBloc = (state.targetingWeeksActive ?? 0) >= 4
     ? state.blocStats?.find(bloc => bloc.blocId === state.targetedBlocId) : undefined;
   const analysedValues = analysedBloc?.memberValues;
@@ -191,7 +191,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const blocId = blocs.has(blocSelection) ? blocSelection : blocs.keys().next().value;
   const blocAt = (week: number) => historyBlocs.get(week)?.find(bloc => bloc.blocId === blocId);
   const government = view === 'Government';
-  const historyLabel = `${getHeadOfGovernmentTitle(state.countryData)} history`;
+  const historyLabel = `${state.campaignType === 'presidential' ? 'President' : getHeadOfGovernmentTitle(state.countryData)} history`;
   const labelAt = (week: number) => {
     const absoluteWeek = calendar.get(week);
     return absoluteWeek === undefined ? '' : campaignDate(absoluteWeek);
@@ -417,7 +417,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
         ) : (
           <p className="graph-empty" role="status">Voter transfer flows are recorded after election day.</p>
         )
-      ) : view === 'Government history' ? <div className="site-ink-plate paper-graph-plate"><GovernmentTimeline state={state} /></div>
+      ) : view === 'Government history' ? <GovernmentTimeline state={state} />
         : view === 'Ideology map' ? <div className="site-ink-plate paper-graph-plate"><IdeologyScatterPlot candidates={candidates} reference={analysedBloc && analysedValues ? {
           label: analysedBloc.blocName,
           values: VALUES.map(key => analysedValues[key]),

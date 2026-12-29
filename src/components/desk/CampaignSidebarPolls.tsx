@@ -26,7 +26,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
       className="desk-sidebar-link"
       onClick={() => onOpenGraph('Government history')}
     >
-      {getHeadOfGovernmentTitle(state.countryData)} history
+      {presidential ? 'President' : getHeadOfGovernmentTitle(state.countryData)} history
     </button>
   ) : null;
   const graphsEnabled = canViewGraph ?? (state.pollingHistory.length > 0 || !!state.governmentTenures?.length);

@@ -1252,6 +1252,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ? govPartiesLive.slice(1).find(party => governmentSupport - governmentPartyShare(party) <= 50)
     : undefined;
   let recentStoryPlaces = state.recentStoryPlaces ?? [];
+  // Leave one poll free of ordinary decisions. Urgent political events retain priority.
+  const newsDecisionAllowed = !state.lastDecisionWeek || nextPollNum > state.lastDecisionWeek + 1;
   const storyContext: StoryContext = {
     recentPlaces: recentStoryPlaces,
     facts: {
@@ -1269,7 +1271,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     leadTitle: leaderTitle,
     leadName: head?.name,
     approval: govPartiesLive.length ? governmentApproval : undefined,
-    allowClimax: !playerCrisisEvent && !coalitionEvent && !factionEvent && !openingFormation && !caretaker,
+    allowClimax: newsDecisionAllowed && !playerCrisisEvent && !coalitionEvent && !factionEvent && !openingFormation && !caretaker,
   };
 
   const isCampaignWeek = nextPollNum < finalPoll;
@@ -1371,7 +1373,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         return (prior.length >= 2 ? prior : coverage).slice(-4);
       })(),
     };
-  } else if (isCampaignWeek && !openingFormation && !caretaker) {
+  } else if (newsDecisionAllowed && isCampaignWeek && !openingFormation && !caretaker) {
     const weeksSinceEvent = nextPollNum - (state.lastEventWeek ?? -99);
     if (weeksSinceEvent >= STANDALONE_EVENT_INTERVAL && Math.random() < STANDALONE_EVENT_CHANCE) {
       const chosen = pickDeckEvent(8);

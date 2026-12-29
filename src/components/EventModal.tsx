@@ -95,7 +95,6 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
         </details>
       )}
 
-      <p className="desk-key-hint">Press a number to focus a response, then Enter to confirm.</p>
       <div className="desk-decision-choices">
         <div className="desk-decision-options">
           {event.choices.map((choice, index) => (
@@ -103,6 +102,7 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
               key={index}
               type="button"
               className="desk-choice"
+              aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
               onClick={() => onChoice(choice)}
             >
               <kbd className="desk-key" aria-hidden="true">{index + 1}</kbd>

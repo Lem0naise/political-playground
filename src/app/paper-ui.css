@@ -933,3 +933,66 @@ button.paper-option:hover {
     width: 2.5rem;
   }
 }
+
+/* Political history */
+.tenure-history {
+  max-width: 52rem;
+  margin: 1.25rem auto 0;
+  color: var(--site-ink);
+  overflow-wrap: anywhere;
+}
+.tenure-history header, .tenure-heading, .tenure-switch, .tenure-election {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  flex-wrap: wrap;
+}
+.tenure-history header {
+  border-block: 2px solid var(--site-ink);
+  padding-block: 0.85rem;
+  justify-content: space-between;
+}
+.tenure-history h3, .tenure-heading h4 {
+  font: bold clamp(1.45rem, 3vw, 2rem)/1.15 var(--site-font-editorial);
+}
+.tenure-history p, .tenure-history small, .tenure-history summary { color: var(--site-muted); }
+.tenure-history header small {
+  display: block;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--site-accent-ink);
+}
+.tenure-switch { border-bottom: 1px solid var(--site-border); }
+.tenure-switch button {
+  padding: 0.8rem 0.3rem;
+  font-weight: 650;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.tenure-switch [aria-pressed=true] { border-color: var(--site-accent); }
+.tenure-heading h4 { font-size: 1.3rem; }
+.tenure-heading strong { margin-left: auto; }
+.tenure-entry {
+  margin-top: 1rem;
+  border-left: 4px solid var(--site-border);
+  padding-left: 1rem;
+}
+.tenure-entry details { margin-top: 0.35rem; border-top: 1px solid var(--site-border); }
+.tenure-entry summary { padding-block: 0.7rem; cursor: pointer; font-size: 0.84rem; }
+.tenure-entry ul { margin-block: 0.45rem; }
+.tenure-election, .tenure-winner {
+  margin-top: 1rem;
+  color: var(--site-accent-ink);
+  font-weight: 650;
+}
+.tenure-ranking > li {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr) minmax(4rem, 23%);
+  gap: 0.5rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--site-border);
+}
+.tenure-ranking > li > strong { text-align: right; }
+.tenure-track { margin-top: 0.5rem; background: var(--site-surface-strong); }
+.tenure-track > div { height: 0.4rem; background: var(--site-accent); }

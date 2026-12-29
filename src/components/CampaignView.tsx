@@ -34,7 +34,6 @@ import type { AtlasColorMode } from '@/lib/resultsAtlas';
 export default function CampaignView() {
   const { state, actions } = useGame();
   const [confirmation, setConfirmation] = useState<'snap' | 'withdraw'>();
-  const [response, setResponse] = useState<{ title: string; standing: number; approval?: number }>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const [showMergerDialog, setShowMergerDialog] = useState(false);
@@ -103,7 +102,6 @@ export default function CampaignView() {
   const handlePrimaryAction = () => {
     if (state.currentPoll === 0) actions.startCampaign();
     else actions.nextPoll();
-    setResponse(undefined);
   };
 
   // Number keys preview a response. Explicit activation prevents accidental decisions.
@@ -147,11 +145,6 @@ export default function CampaignView() {
 
   const handleEventChoice = (choice: EventChoice) => {
     if (!currentEvent) return;
-    setResponse({
-      title: currentEvent.title,
-      standing: state.playerCandidate?.base_utility_modifier ?? 0,
-      approval: state.governmentApproval,
-    });
     actions.handleEvent(currentEvent, choice);
     scrollToTop();
   };
@@ -166,10 +159,6 @@ export default function CampaignView() {
       document.getElementById('campaign-stage')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
     });
   };
-
-  const standingChange = (state.playerCandidate?.base_utility_modifier ?? 0) - (response?.standing ?? 0);
-  const approvalChange = response?.approval != null && state.governmentApproval != null
-    ? state.governmentApproval - response.approval : 0;
 
   return (
     <div className="desk">
@@ -214,13 +203,8 @@ export default function CampaignView() {
         )}
       />
 
-      <CampaignSummary state={state} />
-
-      {response && !currentEvent && <p className="desk-notice" role="status">
-        <strong>Response recorded · {response.title}</strong>
-        {standingChange !== 0 && (standingChange > 0 ? ' · Party standing rose' : ' · Party standing fell')}
-        {approvalChange !== 0 && ` · Government approval ${approvalChange > 0 ? '+' : ''}${approvalChange.toFixed(1)} points`}
-      </p>}
+      <CampaignSummary state={state} onParliament={() => setGraphView('Parliament')} />
+      <WeeklyBriefing state={state} />
 
       {notice && (
         <p role="status" className="desk-notice site-notice-amber">
@@ -261,7 +245,10 @@ export default function CampaignView() {
           />
 
           {!presidential && (
-          <div className="desk-status" role="group" aria-label="Campaign status">
+          <div className="desk-status">
+            <button type="button" className="desk-history-link"
+              aria-label={`Open ${leaderTitle} history`} title={`${leaderTitle} history`}
+              onClick={() => setGraphView('Government history')} />
             <div className="desk-status-main">
               <span
                 className={`desk-status-role${
@@ -345,7 +332,6 @@ export default function CampaignView() {
         </div>
 
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
-          <WeeklyBriefing state={state} />
           <NewsFeed
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}

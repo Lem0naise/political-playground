@@ -9,9 +9,11 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '8.1.0',
     date: '2026-12-29',
     changes: [
-      'The campaign desk shows your lead, weekly swing and majority gap. Weekly briefings highlight changes in voter blocs, rival polling and government approval.',
+      'The campaign desk shows weekly swing, majority gap and changes in bloc support. Select projected seats for Parliament or the government row for the new timeline and time-in-office rankings.',
+      'Pinch to zoom election maps. District panels focus on local results. Desktop polls scroll with the page and show swing alongside vote share.',
+      'Ordinary news decisions leave a week free after an answer. Leadership, coalition and faction crises can still demand an immediate response.',
       'Separate mobile views for news, projections and party management. Map colours and sidebar tabs are remembered for the session.',
-      'Advance with Space or C. Number keys focus decision responses for review. Choices show policy direction and immediate feedback. Confirmation dialogs support Escape and keyboard navigation.',
+      'Advance with Space or C. Number keys focus decision responses for review. Choices show policy direction. Confirmation dialogs support Escape and keyboard navigation.',
       'Maps and later screens load on demand. District setup and weekly polling reuse calculations for voters in the same bloc.',
     ],
   },

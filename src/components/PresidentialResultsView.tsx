@@ -3,7 +3,6 @@ import { useGame } from '@/contexts/GameContext';
 import { formatVotes } from '@/lib/gameEngine';
 import { getCountryDistricts } from '@/lib/districts';
 import { contrastWithPaperText, displayCountryName } from '@/lib/resultsAtlas';
-import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { hasSeenReveal, markRevealSeen, prefersReducedMotion } from '@/lib/atlasReveal';
 import {
@@ -1375,7 +1374,7 @@ export default function PresidentialResultsView() {
               )}
               {(canViewGraphs || !!state.governmentTenures?.length) && (
                 <button type="button" className="presidential-chip" onClick={() => setGraphView('Government history')}>
-                  {getHeadOfGovernmentTitle(state.countryData)} history
+                  President history
                 </button>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { campaignDate, campaignWeekAt, WEEKS_PER_CAMPAIGN_YEAR } from '@/lib/campaignCalendar';
 import type { GameState, GovernmentTenure } from '@/types/game';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
@@ -7,13 +8,15 @@ import { formatCabinetPosition, getHeadOfGovernmentTitle } from '@/lib/officeTit
 const duration = (weeks: number) => {
   const years = Math.floor(weeks / WEEKS_PER_CAMPAIGN_YEAR);
   const remainder = weeks % WEEKS_PER_CAMPAIGN_YEAR;
+  if (!weeks) return 'Under 1 week';
   return [years > 0 ? `${years} ${years === 1 ? 'year' : 'years'}` : '', remainder || !years
     ? `${remainder} ${remainder === 1 ? 'week' : 'weeks'}` : ''].filter(Boolean).join(' ');
 };
 
 export default function GovernmentTimeline({ state }: { state: GameState }) {
   const tenures = state.governmentTenures ?? [];
-  const headTitle = getHeadOfGovernmentTitle(state.countryData);
+  const [ranking, setRanking] = useState(false);
+  const headTitle = state.campaignType === 'presidential' ? 'President' : getHeadOfGovernmentTitle(state.countryData);
   const deputyTitle = formatCabinetPosition('Deputy Prime Minister', headTitle);
   const currentTerm = state.campaignTerm ?? 1;
   const completedWeeks = state.completedCampaignWeeks ?? 0;
@@ -69,7 +72,7 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
   const rankedHolders = [...holders.entries()].sort(([, first], [, second]) =>
     second.weeks - first.weeks || first.name.localeCompare(second.name));
 
-  if (!tenures.length && !electionDates.size) return <p className="mt-4 text-slate-300">No governments recorded yet.</p>;
+  if (!tenures.length && !electionDates.size) return <p className="mt-4 site-muted">No officeholders recorded yet.</p>;
 
   const elections = Array.from(electionDates, ([term, week]) => ({ type: 'election' as const, term, week }));
   const insideAdministration = (term: number, group: typeof administrations[number]) =>
@@ -81,23 +84,61 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
 
   function electionDivider({ term, week }: typeof elections[number]) {
     return (
-      <li key={`election:${term}`} className="flex items-center gap-3 py-2 text-xs font-semibold text-amber-200">
-        <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
-        <span>Election{week !== undefined && ` · ${campaignDate(week)}`}</span>
-        <span aria-hidden="true" className="h-px flex-1 bg-amber-400/30" />
+      <li key={`election:${term}`} className="tenure-election">
+        <span aria-hidden="true" className="h-px flex-1 bg-[var(--site-border-strong)]" />
+        <span>Election · Term {term}{week !== undefined && ` · ${campaignDate(week)}`}</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-[var(--site-border-strong)]" />
       </li>
     );
   }
 
-  function dot(colour?: string, large = false) {
+  function dot(colour?: string) {
     return <span aria-hidden="true"
-      className={`inline-block shrink-0 rounded-full ring-1 ring-inset ring-white/30 ${large ? 'size-4' : 'size-2.5'}`}
+      className="inline-block size-2.5 shrink-0 rounded-full ring-1 ring-inset ring-white/30"
       style={{ backgroundColor: colour ?? '#94a3b8' }} />;
   }
 
+  const longest = rankedHolders[0]?.[1];
+  const winner = state.presidential && state.candidates.find(candidate => candidate.id === state.presidential?.winnerId);
+
   return (
-    <section className="mt-5 max-w-3xl" aria-label="Government timeline">
-      <ol className="space-y-2">
+    <section className="tenure-history site-tabular" aria-label={`${headTitle} history`}>
+      <header>
+        <div>
+          <h3>{headTitle} history</h3>
+          <p>{holders.size} {holders.size === 1 ? 'officeholder' : 'officeholders'} · {elections.length} {elections.length === 1 ? 'election' : 'elections'}</p>
+        </div>
+        {longest && longest.weeks > 0 && <div>
+          <small>Longest serving</small>
+          <strong>{longest.name} · {duration(longest.weeks)}</strong>
+        </div>}
+      </header>
+      {winner && <p className="tenure-winner">President-elect · <strong>{winner.name}</strong> · {winner.party}</p>}
+      {!!tenures.length && <div className="tenure-switch" role="group" aria-label="History view">
+        <button type="button" aria-pressed={!ranking} onClick={() => setRanking(false)}>Timeline</button>
+        <button type="button" aria-pressed={ranking} onClick={() => setRanking(true)}>Time in office</button>
+      </div>}
+      {ranking ? (
+        <ol className="tenure-ranking">
+          {rankedHolders.map(([key, holder], index) => {
+            const parties = [...holder.parties];
+            const colour = parties.at(-1)?.[1] ?? liveColours.get(holder.first.head?.party ?? '');
+            return <li key={key}>
+              <span>{index + 1}</span>
+              <div>
+                <strong>{holder.name}</strong>
+                <p>{parties.map(([party]) => party).join(' · ')}</p>
+                <small>First served {entryDate(holder.first)} · {holder.terms.size} {holder.terms.size === 1 ? 'term' : 'terms'}</small>
+                <div className="tenure-track" aria-hidden="true">
+                  <div style={{ width: `${100 * holder.weeks / Math.max(1, longest.weeks)}%`, backgroundColor: colour }} />
+                </div>
+              </div>
+              <strong>{duration(holder.weeks)}</strong>
+            </li>;
+          })}
+          {!rankedHolders.length && <li>No officeholders recorded.</li>}
+        </ol>
+      ) : <ol className="tenure-line">
         {timeline.map(item => {
           if (item.type === 'election') return electionDivider(item);
           const { group } = item;
@@ -110,69 +151,37 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
             ...[...group].reverse().map(record => ({ type: 'cabinet' as const, term: record.entry.term, ...record })),
             ...elections.filter(election => insideAdministration(election.term, group)),
           ].sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
-          return <li key={group[0].index} className="relative ml-2 border-l border-slate-700 pb-3 pl-5">
-            <span className="absolute -left-2 top-1">{dot(lead ? entry.partyColours?.[lead] ?? liveColours.get(lead) : undefined, true)}</span>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 className="font-semibold text-slate-100">{heading}{entry.head && <span className="ml-2 text-sm font-normal text-slate-400">{lead}</span>}</h3>
-              <p className="text-xs text-slate-400">{current && <span className="mr-2 text-amber-200">Current</span>}{duration(weeks)}</p>
+          return <li key={group[0].index} className="tenure-entry"
+            style={{ borderColor: lead && (entry.partyColours?.[lead] ?? liveColours.get(lead)) }}>
+            <div className="tenure-heading">
+              <h4>{heading}</h4>
+              {current && <span className="site-badge">Current</span>}
+              <strong>{duration(weeks)}</strong>
             </div>
-            <ol className={group.length > 1 ? 'ml-1 mt-2 border-l border-slate-600 pl-3' : 'mt-2'}>
+            <p>{entry.parties.join(' · ')}</p>
+            <ol>
               {cabinetTimeline.map(item => {
                 if (item.type === 'election') return electionDivider(item);
                 const { entry: cabinet, index: cabinetIndex } = item;
+                const end = tenures[cabinetIndex + 1];
                 return <li key={cabinetIndex}>
-                  <details className="group rounded hover:bg-slate-800/50">
-                    <summary className="cursor-pointer py-2 text-sm text-slate-200">
-                      <span className="text-xs text-slate-400">From {entryDate(cabinet)} · {duration(weeksInOffice(cabinet, cabinetIndex))}</span>
-                      {cabinet.deputy && <span className="ml-4 block text-xs text-slate-400">{deputyTitle} · {cabinet.deputy.name}</span>}
+                  <details>
+                    <summary>
+                      Term {cabinet.term} · {entryDate(cabinet)} – {end ? entryDate(end) : 'present'}
+                      {group.length > 1 && ` · ${duration(weeksInOffice(cabinet, cabinetIndex))}`}
                     </summary>
-                    <div className="pb-3 pl-3 text-sm">
-                      {cabinet.parties.length ? <ul className="space-y-1.5">
-                        {cabinet.parties.map(party => <li key={party} className="flex items-center gap-2">
-                          {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
-                        </li>)}
-                      </ul> : <p>No governing parties recorded.</p>}
-                      {cabinet.ideology && <div className="mt-2">
-                        <p className="text-xs text-slate-400">{cabinet.parties.length > 1 ? 'Coalition ideology' : 'Government ideology'}</p>
-                        {getIdeologyProfile(cabinet.ideology, 'inline')}
-                      </div>}
-                    </div>
+                    {cabinet.deputy && <p>{deputyTitle} · {cabinet.deputy.name}</p>}
+                    <ul>{cabinet.parties.map(party => <li key={party} className="flex items-center gap-2">
+                      {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
+                    </li>)}</ul>
+                    {cabinet.ideology && getIdeologyProfile(cabinet.ideology, 'inline', 'paper')}
                   </details>
                 </li>;
               })}
             </ol>
           </li>;
         })}
-      </ol>
-      <details className="mt-5 border-t border-slate-700 pt-3">
-        <summary className="cursor-pointer text-sm font-medium text-slate-200">Time in office as {headTitle}</summary>
-        {rankedHolders.length ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full border-separate border-spacing-y-1 text-left text-xs sm:text-sm">
-              <thead className="text-slate-300"><tr>
-                <th scope="col" className="px-2">{headTitle}</th>
-                <th scope="col" className="px-2">Party</th>
-                <th scope="col" className="whitespace-nowrap px-2">First took office</th>
-                <th scope="col" className="whitespace-nowrap px-2 text-right">Time in office</th>
-                <th scope="col" className="whitespace-nowrap px-2 text-right" title="Distinct terms served in">Terms</th>
-              </tr></thead>
-              <tbody>
-                {rankedHolders.map(([key, holder]) => <tr key={key} className="bg-slate-700/25">
-                  <th scope="row" className="px-2 py-2">{holder.name}</th>
-                  <td className="px-2 py-2">
-                    {[...holder.parties].map(([party, colour]) => <span key={party} className="flex items-center gap-1.5">
-                      {dot(colour ?? liveColours.get(party))}{party}
-                    </span>)}
-                  </td>
-                  <td className="whitespace-nowrap px-2">{entryDate(holder.first)}</td>
-                  <td className="whitespace-nowrap px-2 text-right">{duration(holder.weeks)}</td>
-                  <td className="px-2 text-right">{holder.terms.size}</td>
-                </tr>)}
-              </tbody>
-            </table>
-          </div>
-        ) : <p className="mt-2 text-sm text-slate-400">No officeholders recorded.</p>}
-      </details>
+      </ol>}
     </section>
   );
 }

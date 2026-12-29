@@ -40,14 +40,44 @@ try {
   await page.keyboard.press('c');
   await visible('.desk-brief');
   await capture('desktop');
+  await page.locator('.desk-seats-link').click();
+  assert.equal(await text('Parliament if election held today').getAttribute('aria-pressed'), 'true');
+  await page.keyboard.press('Escape');
+  await page.locator('.desk-history-link').click();
+  await visible('.tenure-entry');
+  await capture('history');
+  await text('Time in office').click();
+  await visible('.tenure-ranking');
+  await page.keyboard.press('Escape');
   await text('Dark').click();
   await page.setViewportSize({ width: 390, height: 844 });
   await capture('mobile-news');
   await text('Map').click();
   await capture('mobile-map');
+  const map = page.locator('.atlas-map-svg');
+  await map.scrollIntoViewIfNeeded();
+  const bounds = await map.boundingBox();
+  const session = await page.context().newCDPSession(page);
+  const width = () => map.evaluate(svg => svg.viewBox.baseVal.width);
+  const before = await width();
+  const touch = (type, distance) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: distance ? [-1, 1].map((direction, id) => ({
+      x: bounds.x + bounds.width / 2 + direction * distance,
+      y: bounds.y + bounds.height / 2, id,
+    })) : [],
+  });
+  await touch('touchStart', 30);
+  await touch('touchMove', 60);
+  await touch('touchMove', 80);
+  await touch('touchEnd');
+  assert.ok(await width() < before, 'Spreading fingers should zoom the map');
+  assert.equal(await page.locator('.atlas-detail-card, .desk-stage-detail').count(), 0);
   await text('Polls & party').click();
   await visible('.desk-sidebar');
   await capture('mobile-party');
+  await page.getByRole('tab', { name: 'Polls' }).click();
+  await capture('mobile-polls');
+  await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.setViewportSize({ width: 1440, height: 900 });
   const download = page.waitForEvent('download');
   await text('Export save file').click();
@@ -60,7 +90,7 @@ try {
     await page.keyboard.press('1');
     assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
     await page.keyboard.press('Enter');
-    await visible('.desk-notice');
+    await page.locator('.desk-choice').first().waitFor({ state: 'detached' });
     assert.equal(await page.locator('.desk-choice').count(), 0);
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
@@ -74,7 +104,8 @@ try {
       await page.keyboard.press('1');
       assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
       await page.keyboard.press('Enter');
-      await visible('.desk-notice');
+      await page.locator('.desk-choice').first().waitFor({ state: 'detached' });
+      continue;
     }
     await page.locator('body').press('Space');
   }

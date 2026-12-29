@@ -1115,6 +1115,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : savedFactionContext ? null : (base.pendingEventContext as GameState['pendingEventContext']) ?? null,
         recentPartySplit: normalizeRecentPartySplit(base.recentPartySplit, currentPoll),
         playerPartyPolitics,
+        lastDecisionWeek: typeof base.lastDecisionWeek === 'number' && base.lastDecisionWeek <= currentPoll
+            ? base.lastDecisionWeek : 0,
         lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
         recentEventTitles: Array.isArray(base.recentEventTitles)
             ? (base.recentEventTitles as unknown[]).filter((t): t is string => typeof t === 'string').slice(-EVENT_TITLE_MEMORY)

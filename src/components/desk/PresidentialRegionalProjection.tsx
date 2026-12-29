@@ -1,3 +1,4 @@
+import ZoomableMapSvg from '../ZoomableMapSvg';
 import { useEffect, useMemo, useState } from 'react';
 import { getCountryDistricts } from '@/lib/districts';
 import {
@@ -77,11 +78,7 @@ export default function PresidentialRegionalProjection({
 
       <div className="desk-stage-regions-layout">
         <div className="desk-stage-regions-map">
-          <svg
-            viewBox="0 0 1000 700"
-            role="img"
-            aria-label={mapAria}
-            className="desk-stage-regions-svg"
+          <ZoomableMapSvg label={mapAria} className="desk-stage-regions-svg"
           >
             {config.districts.map(district => {
               const region = presidentialMapUnitKey(district, breakdown, config);
@@ -115,7 +112,7 @@ export default function PresidentialRegionalProjection({
                 </path>
               );
             })}
-          </svg>
+          </ZoomableMapSvg>
         </div>
 
         <details
