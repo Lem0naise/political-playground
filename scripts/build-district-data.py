@@ -46,18 +46,20 @@ BELGIUM_NAMES = {
 BELGIUM_SEATS = {"Brussels": 16, "Antwerp": 24, "East Flanders": 20, "West Flanders": 16, "Flemish Brabant": 15,
                  "Limburg": 12, "Hainaut": 18, "Liège": 14, "Namur": 7, "Luxembourg": 4, "Walloon Brabant": 4}
 BELGIUM_MODES = ["district-pr", "national-pr"]
+BELGIUM_ALLOCATION = "d-hondt"
+BELGIUM_THRESHOLD_PERCENT = 5
 BELGIUM_MODE_INFO = {
     "district-pr": {
-        "label": "Belgian Chamber proportional (district PR)",
+        "label": "Belgian Chamber proportional (district PR, D’Hondt)",
         "description": (
             "Belgium’s 150-seat Chamber of Representatives is modelled across 11 multi-member districts "
             "(the 10 provinces and Brussels-Capital). Votes are projected locally and seats are allocated "
-            "within each district by Sainte-Laguë highest averages; 76 seats form a majority. This is a "
-            "documented game approximation: the real Belgian system uses D’Hondt with a 5% district "
-            "threshold, and the map uses administrative province boundaries rather than official electoral "
-            "districts."
+            "within each district by D’Hondt highest averages, with lists below 5% of valid votes in a "
+            "district excluded; 76 seats form a majority. This is a documented game approximation: the "
+            "map uses administrative province boundaries and curated seat apportionments rather than the "
+            "official electoral constituencies."
         ),
-        "summary": "150 seats · 11 districts · Sainte-Laguë · 76 for a majority",
+        "summary": "150 seats · 11 districts · D’Hondt · 5% threshold · 76 for a majority",
     },
 }
 
@@ -291,7 +293,16 @@ def build_country(key, geojson, region_geojson=None):
             path, label = geometry_to_path_and_label(feature["geometry"], transform, min_area)
             districts.append({"id": slug(name), "name": name, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
         seats = BELGIUM_SEATS
-        groups = [{"id": d["id"], "name": d["name"], "districtIds": [d["id"]], "seats": seats[d["name"]]} for d in districts]
+        # Each province/Brussels is a single district-PR group using the
+        # Chamber’s D’Hondt highest averages and 5% district threshold.
+        groups = [{
+            "id": d["id"],
+            "name": d["name"],
+            "districtIds": [d["id"]],
+            "seats": seats[d["name"]],
+            "allocation": BELGIUM_ALLOCATION,
+            "threshold": BELGIUM_THRESHOLD_PERCENT,
+        } for d in districts]
     elif key == "ISRAEL":
         for feature in features:
             raw = feature["properties"]["shapeName"]
