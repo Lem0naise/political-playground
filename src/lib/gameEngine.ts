@@ -41,7 +41,7 @@ import { ballotContexts, buildDistrictLocalTables, districtGeographicKeys, parti
 import { applyAxisHistoryAndUTurn } from '@/lib/fundamentals';
 import { assignLeaderTrait, resolveLeaderTrait } from '@/lib/campaignStrategy';
 import { mergeOwnership, recordIssueOwnershipAction, scaleOwnership } from '@/lib/governingStrategy';
-import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally } from '@/types/districts';
+import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally, ElectionMode } from '@/types/districts';
 
 export type { PollOptions } from '@/lib/ballotContext';
 
@@ -1009,21 +1009,70 @@ export function bumpTrendMomentum(
   return next;
 }
 
+export type LifecycleRegime = 'majoritarian' | 'mixed' | 'pr';
+
+/** Electoral-system Duverger friction for AI party lifecycle events. */
+export const LIFECYCLE_REGIME_TUNING: Record<LifecycleRegime, {
+  splitMultiplier: number;
+  foundationMultiplier: number;
+  nascentDecayPerWeek: number;
+  breakawayChance: number;
+  absorptionKeepNameChance: number;
+}> = {
+  majoritarian: {
+    splitMultiplier: 0.45,
+    foundationMultiplier: 0.78,
+    nascentDecayPerWeek: 575,
+    breakawayChance: 0.90,
+    absorptionKeepNameChance: 0.85,
+  },
+  mixed: {
+    splitMultiplier: 0.70,
+    foundationMultiplier: 0.90,
+    nascentDecayPerWeek: 625,
+    breakawayChance: 0.85,
+    absorptionKeepNameChance: 0.80,
+  },
+  pr: {
+    splitMultiplier: 0.85,
+    foundationMultiplier: 1.0,
+    nascentDecayPerWeek: 667,
+    breakawayChance: 0.82,
+    absorptionKeepNameChance: 0.75,
+  },
+};
+
+export function lifecycleRegime(mode?: ElectionMode): LifecycleRegime {
+  if (mode === 'district-fptp' || mode === 'district-block') return 'majoritarian';
+  if (mode === 'parallel-mixed' || mode === 'mixed-member-pr' || mode === 'semi-linked-mixed') return 'mixed';
+  return 'pr';
+}
+
+const SPLIT_PARTY_COOLDOWN_WEEKS = 20;
+
 /**
- * Wlezien thermostatic public-mood pull: over time, the electorate builds gentle
- * counter-pressure against a sitting government's strongest ideological stances.
+ * Wlezien thermostatic public-mood pull: over time, the electorate builds counter-pressure
+ * against a sitting government's share-weighted ideological distance from the electorate.
  */
 export function applyThermostaticMomentum(
   momentum: Partial<Record<PoliticalValueKey, number>> | undefined,
   government: readonly Candidate[],
+  electorateVals?: PoliticalValues,
 ): Partial<Record<PoliticalValueKey, number>> {
   const next: Partial<Record<PoliticalValueKey, number>> = { ...(momentum ?? {}) };
   if (government.length === 0) return next;
+  let totalWeight = 0;
+  const weights = government.map(party => {
+    const w = Math.max(1, party.poll_percentage ?? 0);
+    totalWeight += w;
+    return w;
+  });
   for (let i = 0; i < VALUES.length; i++) {
     const axis = VALUES[i];
-    const avg = government.reduce((sum, party) => sum + (party.vals[i] ?? 0), 0) / government.length;
-    if (Math.abs(avg) < 20) continue;
-    const pull = -Math.sign(avg) * Math.min(0.06, (Math.abs(avg) - 20) / 1000);
+    const weightedGov = government.reduce((sum, party, idx) => sum + (party.vals[i] ?? 0) * weights[idx], 0) / totalWeight;
+    const offset = weightedGov - (electorateVals?.[axis] ?? 0);
+    if (Math.abs(offset) < 12) continue;
+    const pull = -Math.sign(offset) * Math.min(0.085, (Math.abs(offset) - 12) / 650);
     const updated = (next[axis] ?? 0) + pull;
     if (Math.abs(updated) >= 0.005) {
       next[axis] = Math.max(-TREND_MOMENTUM_MAX, Math.min(TREND_MOMENTUM_MAX, updated));
@@ -1059,10 +1108,12 @@ export function createTrend(
   const momentum = options.momentum ?? {};
   const weights = available.map(def => {
     const value = momentum[def.valueKey] ?? 0;
-    if (Math.abs(value) < 0.5) return 1;
-    return Math.sign(value) === def.direction
+    const strength = Math.min(1, Math.abs(value) / 1.6);
+    if (strength < 0.02) return 1;
+    const target = Math.sign(value) === def.direction
       ? TREND_MOMENTUM_ALIGN_WEIGHT
       : TREND_MOMENTUM_OPPOSE_WEIGHT;
+    return 1 + (target - 1) * strength;
   });
   const totalWeight = weights.reduce((sum, w) => sum + w, 0);
   let pick = Math.random() * totalWeight;
@@ -1779,9 +1830,11 @@ export function applyPoliticalDynamics(
   candidates: Candidate[],
   pollIteration: number,
   governmentParties?: readonly string[],
+  electoralMode?: ElectionMode,
 ): void {
+  const nascentDecay = LIFECYCLE_REGIME_TUNING[lifecycleRegime(electoralMode)].nascentDecayPerWeek;
   for (const candidate of candidates) {
-    if (candidate.nascent_penalty) candidate.nascent_penalty = Math.max(0, candidate.nascent_penalty - 667);
+    if (candidate.nascent_penalty) candidate.nascent_penalty = Math.max(0, candidate.nascent_penalty - nascentDecay);
   }
   if (pollIteration === 1) {
     // First poll - modest scaled variation to establish baseline
@@ -1951,7 +2004,7 @@ export function conductPoll(
   const nextChoices = isMock ? undefined : new Array<number>(voterCount);
 
   // Apply political dynamics to parties
-  if (!isMock) applyPoliticalDynamics(candidates, pollIteration, options?.government);
+  if (!isMock) applyPoliticalDynamics(candidates, pollIteration, options?.government, options?.electoralMode);
 
   // Apply voter opinion evolution
   const voterDynamics = isMock
@@ -2700,6 +2753,8 @@ export function checkForPartyDissolution(
   for (const candidate of candidates) {
     if (survivingCandidates.length <= 2) break;
     if (candidate.is_player || governingParties.includes(candidate.party)) continue;
+    // Shield newly founded parties and breakaways while their launch penalty is still expiring.
+    if ((candidate.nascent_penalty ?? 0) > 0) continue;
 
     const voteShare = currentResults[candidate.party];
     if (voteShare === undefined || voteShare >= 3) continue;
@@ -2835,6 +2890,56 @@ type PartySplitInfo = { oldParty: string; newParties: string[] } & (
   | { isBreakaway: false; successorParty: string }
 );
 
+export interface AiSplitProfile {
+  chance: number;
+  declining: boolean;
+  severeCollapse: boolean;
+}
+
+/**
+ * AI-only split probability with electoral-system friction, a smoothed 6-8 poll
+ * decline filter (so single-week noise doesn't trigger splits), and per-party cooldowns.
+ * Player faction politics continues to use `partySplitChance` independently.
+ */
+export function aiPartySplitProfile(
+  candidate: Candidate,
+  history: PollingSnapshot[],
+  share: number,
+  mode?: ElectionMode,
+  campaignWeek?: number,
+): AiSplitProfile {
+  if (share < 8) return { chance: 0, declining: false, severeCollapse: false };
+  if (campaignWeek !== undefined && (candidate.splitCooldownUntil ?? 0) > campaignWeek) {
+    return { chance: 0, declining: false, severeCollapse: false };
+  }
+  const series = history
+    .slice(-8)
+    .map(poll => poll.percentages[candidate.party])
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  series.push(share);
+  let relChange = 0;
+  let absDrop = 0;
+  if (series.length >= 6) {
+    const half = Math.min(3, Math.floor(series.length / 2));
+    const early = series.slice(0, half);
+    const recent = series.slice(-half);
+    const earlyAvg = early.reduce((s, v) => s + v, 0) / early.length;
+    const recentAvg = recent.reduce((s, v) => s + v, 0) / recent.length;
+    absDrop = earlyAvg - recentAvg;
+    relChange = earlyAvg > 0 ? (recentAvg - earlyAvg) / earlyAvg : 0;
+  }
+  const declining = relChange <= -0.08 && absDrop >= 1.2;
+  const severeCollapse = relChange <= -0.20 && absDrop >= 3.0;
+  const base = share > 30
+    ? (declining ? 0.0015 : 0.00005)
+    : share > 15
+      ? (declining ? 0.0045 : 0.0007)
+      : (declining ? 0.0075 : 0.0012);
+  const regime = LIFECYCLE_REGIME_TUNING[lifecycleRegime(mode)];
+  const chance = base * (severeCollapse ? 1.6 : 1) * SPLIT_CHANCE_MULTIPLIER * regime.splitMultiplier;
+  return { chance, declining, severeCollapse };
+}
+
 export function checkForPartySplit(
   candidates: Candidate[],
   pollingHistory: PollingSnapshot[],
@@ -2843,6 +2948,7 @@ export function checkForPartySplit(
   blocStats?: BlocStatistics[],
   countryData?: Country,
   votingData?: number[][],
+  options?: { mode?: ElectionMode; campaignWeek?: number },
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   for (let i = candidates.length - 1; i >= 0; i--) {
     const candidate = candidates[i];
@@ -2851,8 +2957,13 @@ export function checkForPartySplit(
     const currentPct = currentResults[candidate.party] || 0;
     if (currentPct < 8.0) continue;
 
-    if (Math.random() >= partySplitChance(candidate, pollingHistory, currentPct)) continue;
-    const split = executePartySplit(candidates, candidate, currentPct, country, blocStats, countryData, votingData);
+    const profile = aiPartySplitProfile(candidate, pollingHistory, currentPct, options?.mode, options?.campaignWeek);
+    if (Math.random() >= profile.chance) continue;
+    const split = executePartySplit(
+      candidates, candidate, currentPct, country, blocStats, countryData, votingData,
+      undefined,
+      { mode: options?.mode, campaignWeek: options?.campaignWeek, severeCollapse: profile.severeCollapse },
+    );
     if (split.splitInfo) return split;
   }
   return { candidates, news: [] };
@@ -2873,6 +2984,7 @@ export function executePartySplit(
   candidates: Candidate[], candidate: Candidate, currentPct: number,
   country: string, blocStats?: BlocStatistics[], countryData?: Country, votingData?: number[][],
   playerSplit?: { fracture: PartyFracture; breakaway: boolean; reservedNames: readonly string[]; debug?: boolean },
+  splitOptions?: { mode?: ElectionMode; campaignWeek?: number; severeCollapse?: boolean },
 ): { candidates: Candidate[]; news: string[]; splitInfo?: PartySplitInfo } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
@@ -2930,7 +3042,12 @@ export function executePartySplit(
     parentName: candidate.party,
   };
 
-  const isBreakaway = playerSplit?.breakaway ?? Math.random() < 0.5;
+  const regime = LIFECYCLE_REGIME_TUNING[lifecycleRegime(splitOptions?.mode)];
+  const allowFullSplit = !!splitOptions?.severeCollapse && currentPct < 25;
+  const isBreakaway = playerSplit?.breakaway ?? (!allowFullSplit || Math.random() < regime.breakawayChance);
+  const splitCooldownUntil = splitOptions?.campaignWeek !== undefined
+    ? splitOptions.campaignWeek + SPLIT_PARTY_COOLDOWN_WEEKS
+    : candidate.splitCooldownUntil;
 
   if (isBreakaway) {
     // --- BREAKAWAY FACTION ---
@@ -2949,7 +3066,8 @@ export function executePartySplit(
       issueOwnership: scaleOwnership(candidate.issueOwnership, 0.35),
       record: candidate.record ? candidate.record * 0.2 : undefined,
       base_utility_modifier: ((candidate.base_utility_modifier || 0) * factionShare * 0.3),
-      nascent_penalty: playerSplit ? 3500 : 12000
+      nascent_penalty: playerSplit ? 3500 : 12000,
+      ...(splitCooldownUntil !== undefined ? { splitCooldownUntil } : {}),
     };
 
     updatedCandidates[i] = {
@@ -2957,6 +3075,7 @@ export function executePartySplit(
       vals: playerSplit?.debug ? pivot : candidate.vals,
       poll_percentage: currentPct * (1 - factionShare),
       base_utility_modifier: (candidate.base_utility_modifier || 0) * (1 - factionShare * 0.5),
+      ...(splitCooldownUntil !== undefined ? { splitCooldownUntil } : {}),
     };
 
     updatedCandidates.push(factionCandidate);
@@ -3008,7 +3127,8 @@ export function executePartySplit(
     record: candidate.record ? candidate.record * 0.8 : undefined,
     issueOwnership: scaleOwnership(candidate.issueOwnership, 0.8),
     base_utility_modifier: ((candidate.base_utility_modifier || 0) * splitShare * 0.5),
-    nascent_penalty: playerSplit ? candidate.nascent_penalty : 1500
+    nascent_penalty: playerSplit ? candidate.nascent_penalty : 1500,
+    ...(splitCooldownUntil !== undefined ? { splitCooldownUntil } : {}),
   };
   const splinter2: Candidate = {
     id: newId2, name: newLeader, party: rebel,
@@ -3022,7 +3142,8 @@ export function executePartySplit(
     record: candidate.record ? candidate.record * 0.2 : undefined,
     issueOwnership: scaleOwnership(candidate.issueOwnership, 0.35),
     base_utility_modifier: ((candidate.base_utility_modifier || 0) * (1 - splitShare) * 0.5),
-    nascent_penalty: 1500
+    nascent_penalty: playerSplit ? 1500 : 6500,
+    ...(splitCooldownUntil !== undefined ? { splitCooldownUntil } : {}),
   };
 
   updatedCandidates.splice(i, 1);
@@ -3060,7 +3181,8 @@ export function executePartySplit(
 export function checkForPartyMerger(
   candidates: Candidate[],
   currentResults: Record<string, number>,
-  country: string
+  country: string,
+  mode?: ElectionMode,
 ): { candidates: Candidate[]; news: string[]; mergerInfo?: { oldParties: string[]; newParty: string } } {
   const updatedCandidates = [...candidates];
   const news: string[] = [];
@@ -3080,6 +3202,13 @@ export function checkForPartyMerger(
 
       // Both must have at least some presence
       if (p1Poll < 2.0 || p2Poll < 2.0) continue;
+      // Do not fuse two major national rivals into a super-majority monopoly,
+      // and do not merge a regional-scope party with an incompatible/national party.
+      if (p1Poll >= 20 && p2Poll >= 20) continue;
+      if (p1Poll + p2Poll > 42) continue;
+      const scope1 = p1.scope?.length ? [...p1.scope].sort().join('|') : '';
+      const scope2 = p2.scope?.length ? [...p2.scope].sort().join('|') : '';
+      if (scope1 !== scope2) continue;
 
       const similarity = calculateIdeologySimilarity(p1 as unknown as Party, p2 as unknown as Party);
 
@@ -3107,7 +3236,10 @@ export function checkForPartyMerger(
   const generated = generateMergedPartyNames(p1, p2, lexicon.nouns).find(name =>
     name.length <= PARTY_NAME_MAX_LENGTH && !used.has(name.toLowerCase()));
   const absorption = Math.max(p1Poll, p2Poll) >= 1.4 * Math.min(p1Poll, p2Poll);
-  const mergedName = absorption && Math.random() < MERGER_KEEP_NAME_CHANCE
+  const keepChance = mode
+    ? LIFECYCLE_REGIME_TUNING[lifecycleRegime(mode)].absorptionKeepNameChance
+    : MERGER_KEEP_NAME_CHANCE;
+  const mergedName = absorption && Math.random() < keepChance
     ? survivingLeader.party : generated ?? survivingLeader.party;
   return executePartyMerger(candidates, survivingLeader, survivingLeader === p1 ? p2 : p1,
     survivingLeader === p1 ? p1Poll : p2Poll, survivingLeader === p1 ? p2Poll : p1Poll, mergedName);
@@ -3173,6 +3305,7 @@ function blocHasOpening(bloc: BlocStatistics): boolean {
 export function checkForNewPartyFormation(
   blocStats: BlocStatistics[], candidates: Candidate[], country: string, countryData: Country,
   votingData: number[][],
+  options?: { mode?: ElectionMode; campaignWeek?: number },
 ): { newCandidate?: Candidate; news: string[]; dateline?: string; detail?: string } {
   const news: string[] = [];
   const membership = VOTER_BLOC_IDS;
@@ -3190,7 +3323,8 @@ export function checkForNewPartyFormation(
       ? [{ bloc, profile, index, voters, electorate }] : [];
   }).sort((a, b) => b.voters.length - a.voters.length);
   const leading = opportunities[0];
-  if (!leading || Math.random() >= 0.0075 + leading.bloc.weight * 0.0125) return { news };
+  const regime = LIFECYCLE_REGIME_TUNING[lifecycleRegime(options?.mode)];
+  if (!leading || Math.random() >= (0.0075 + leading.bloc.weight * 0.0125) * regime.foundationMultiplier) return { news };
   let plan;
   for (const opening of opportunities) {
     const members = opening.voters.map(voter => votingData.map(row => row[voter]));
@@ -3240,6 +3374,7 @@ export function checkForNewPartyFormation(
     id: newId,
     name: newLeaderName,
     party: newPartyName,
+    leaderTrait: assignLeaderTrait(newLeaderName, newPartyName),
     base_utility_modifier: 0,
     nascent_penalty: NEW_PARTY_NASCENT_PENALTY,
     poll_percentage: 0,
@@ -3247,6 +3382,7 @@ export function checkForNewPartyFormation(
     colour: generateDistinctColour(candidates.map(c => c.colour)),
     swing: 0,
     is_player: false,
+    ...(options?.campaignWeek !== undefined ? { splitCooldownUntil: options.campaignWeek + SPLIT_PARTY_COOLDOWN_WEEKS } : {}),
     ...(scope ? { scope } : {}),
   };
 

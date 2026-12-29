@@ -482,7 +482,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   advanceIssueOwnership(candidates, governmentAtPoll, nextFundamentals, state.agendaCampaign, countryDataAfterTrend.vals);
   if (governmentAtPoll.length > 0) {
     const govCandidates = candidates.filter(c => governmentAtPoll.includes(c.party));
-    trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates);
+    trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates, countryDataAfterTrend.vals);
   }
   // Validate regionalFocus against actual polling eligibility (clear invalid focus before applying any cost).
   const validFocusRegions = eligibleCampaignRegions({
@@ -550,6 +550,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       outreachWeeks: state.targetingWeeksActive,
       regionalEffects: pollRegionalEffects,
       regionalFocusPenalty: activeRegionalFocus ? REGIONAL_FOCUS_OPPORTUNITY_COST : 0,
+      electoralMode: mode,
     },
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
@@ -663,6 +664,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     // --- END: Check for Party Dissolution ---
 
     // --- BEGIN: Check for New Party Formation ---
+    const currentCampaignWeek = campaignWeekAt(state.completedCampaignWeeks, nextPollNum);
     if (newBlocStats && newBlocStats.length > 0) {
       const formationResult = checkForNewPartyFormation(
         newBlocStats,
@@ -670,6 +672,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         state.country,
         countryDataAfterTrend,
         votingDataRef,
+        { mode, campaignWeek: currentCampaignWeek },
       );
       if (formationResult.newCandidate) {
         activeCandidates.push(formationResult.newCandidate);
@@ -694,6 +697,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         newBlocStats,
         countryDataAfterTrend,
         votingDataRef,
+        { mode, campaignWeek: currentCampaignWeek },
       );
       const split = splitResult.splitInfo;
       const splitOldCandidate = split ? activeCandidates.find(party => party.party === split.oldParty) : undefined;
@@ -734,7 +738,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       const mergerResult = checkForPartyMerger(
         activeCandidates,
         newPreviousResults,
-        state.country
+        state.country,
+        mode,
       );
       const merger = mergerResult.mergerInfo;
       const mergedSuccessor = merger ? mergerResult.candidates.find(party => party.party === merger.newParty) : undefined;
@@ -1263,8 +1268,20 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const stability = canReviewCoalition ? reviewCoalition(cabinetState, state.candidates) : undefined;
   const previousApproval = state.governmentApproval ?? APPROVAL_START;
   let weeksInGovernment = govPartiesLive.length ? (state.weeksInGovernment ?? 0) + 1 : 0;
+  const consecutiveLeadWeeks = govPartiesLive.length
+    ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) + 1
+    : (state.consecutiveLeadWeeks ?? 0);
+  const currentReturningBounce = state.returningGovernmentBounce ?? 0;
+  const returningGovernmentBounce = govPartiesLive.length ? Math.max(0, currentReturningBounce - 1) : 0;
   const evolved = govPartiesLive.length
-    ? evolveApproval(previousApproval, weeksInGovernment, activeTrends.length, Math.random, nextFundamentals).approval
+    ? evolveApproval(
+        previousApproval,
+        weeksInGovernment,
+        activeTrends.length,
+        Math.random,
+        nextFundamentals,
+        { consecutiveLeadWeeks, returningBounce: currentReturningBounce },
+      ).approval
     : previousApproval;
   const turmoil = applyGovernmentShock(evolved, governmentShock + (stability?.shock ?? 0));
   cabinetState = { ...cabinetState, governmentApproval: turmoil.approval, governmentShockThisWeek: turmoil.governmentShockThisWeek,
@@ -1305,7 +1322,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         priority: 'medium',
         category: 'government',
         role: playerRole,
-        detail: `Approval ${Math.round(previousApproval)}% → ${Math.round(governmentApproval)}% (${signed(approvalDelta)}) · ${weeksInGovernment}w in office`,
+        detail: consecutiveLeadWeeks > weeksInGovernment
+          ? `Approval ${Math.round(previousApproval)}% → ${Math.round(governmentApproval)}% (${signed(approvalDelta)}) · ${weeksInGovernment}w this term (${consecutiveLeadWeeks}w total)`
+          : `Approval ${Math.round(previousApproval)}% → ${Math.round(governmentApproval)}% (${signed(approvalDelta)}) · ${weeksInGovernment}w in office`,
       }));
     }
   }
@@ -1746,6 +1765,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     snapElection,
     lastMandateCallWeek,
     weeksInGovernment,
+    consecutiveLeadWeeks,
+    returningGovernmentBounce,
     activeStories,
     recentPartySplit,
     playerPartyPolitics: partyPolitics?.politics ?? partyStep.politics,

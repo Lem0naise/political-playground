@@ -78,6 +78,9 @@ export function startGovernmentFormation(state: GameState): GameState {
       governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
       governmentVoteShare: mandateShareForCandidate(state.pollResults, winner.candidate.party), lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,
+      consecutiveLeadWeeks: state.incumbentGovernment?.[0] === winner.candidate.party
+        ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
+      returningGovernmentBounce: 0,
       politicalNews: [announcement, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
     };
   }

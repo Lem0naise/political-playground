@@ -200,6 +200,8 @@ const initialState: GameState = {
   lastDecisionWeek: 0,
   pendingEventContext: null,
   weeksInGovernment: 0,
+  consecutiveLeadWeeks: 0,
+  returningGovernmentBounce: 0,
   electoralSystem: { mode: 'national-pr' },
   campaignType: 'parliamentary',
 };
@@ -816,6 +818,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
+        consecutiveLeadWeeks: state.incumbentGovernment?.[0] === coalition.coalitionPartners[0]?.party
+          ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
       };
@@ -1035,6 +1040,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: undefined,
         lowConfidencePolls: 0,
         weeksInGovernment: 0,
+        consecutiveLeadWeeks: returningGovernment ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: returningGovernment && !crisisElection ? 2 : 0,
       };
     }
 
@@ -1057,6 +1064,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         lastDecisionWeek: loaded.lastDecisionWeek ?? 0,
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
+        consecutiveLeadWeeks: loaded.consecutiveLeadWeeks ?? loaded.weeksInGovernment ?? 0,
+        returningGovernmentBounce: loaded.returningGovernmentBounce ?? 0,
       });
       const recovered = recoverCaretaker(restored);
       if (recovered === restored) return restored;

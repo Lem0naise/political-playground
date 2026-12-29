@@ -22,7 +22,7 @@ export function getGovernmentParties(state: Pick<GameState, 'incumbentGovernment
   return [...new Set(listed.filter(party => live.has(party)))];
 }
 
-type ApprovalState = Pick<GameState, 'governmentApproval' | 'incumbentGovernment'>;
+type ApprovalState = Pick<GameState, 'governmentApproval' | 'incumbentGovernment' | 'consecutiveLeadWeeks'>;
 
 function approvalTargets(approval: number) {
   const shortfall = Math.max(0, LOW_APPROVAL_THRESHOLD - approval);
@@ -39,15 +39,21 @@ function previousEffect(value: number | undefined, fallback: number, min: number
 
 /** Advance party effects once, on the same candidate copies used for the ballot. */
 export function advancePartyApproval(candidates: Candidate[], state: ApprovalState) {
-  const government = new Set(state.incumbentGovernment ?? []);
+  const govList = state.incumbentGovernment ?? [];
+  const government = new Set(govList);
+  const leadParty = govList[0];
+  const multiTermWear = (state.consecutiveLeadWeeks ?? 0) > 52;
   const targets = approvalTargets(state.governmentApproval ?? 50);
   const vote = new Map<number, number>();
   const turnout = new Map<number, number>();
 
   for (const party of candidates) {
     const governing = government.has(party.party);
-    const targetVote = governing ? targets.vote : 0;
-    const targetTurnout = governing ? targets.turnout : 0;
+    // A junior coalition partner joining a multi-term PM should not absorb the
+    // full accumulated negative wear of the continuing lead party.
+    const juniorDamping = governing && multiTermWear && party.party !== leadParty && targets.vote < 0 ? 0.8 : 1;
+    const targetVote = governing ? targets.vote * juniorDamping : 0;
+    const targetTurnout = governing ? targets.turnout * juniorDamping : 0;
     const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
     const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
     const nextVote = oldVote + (targetVote - oldVote) * (governing ? 0.2 : OUT_OF_OFFICE_VOTE_RECOVERY);
@@ -157,6 +163,23 @@ export function stanceFromBoost(boost: number): 'strong' | 'moderate' | 'soft' {
   return 'soft';
 }
 
+/** Multi-term governing fatigue curve: Term 1 matches the classic -0.32/wk plateau,
+ * while 2nd- and 3rd-term lead parties accumulate gentle "time for a change" headwinds. */
+export function governingFatiguePerWeek(tenureWeeks: number): number {
+  if (tenureWeeks <= 8) return 0;
+  if (tenureWeeks <= 52) return -(0.16 + 0.008 * Math.min(tenureWeeks, 20));
+  if (tenureWeeks <= 104) return -(0.32 + 0.08 * ((tenureWeeks - 52) / 52));
+  if (tenureWeeks <= 156) return -(0.40 + 0.08 * ((tenureWeeks - 104) / 52));
+  return -0.50;
+}
+
+export interface ApprovalEvolutionOptions {
+  /** Continuous weeks the current lead party has held office across consecutive terms. */
+  consecutiveLeadWeeks?: number;
+  /** Remaining weeks (0..2) of a modest post-election bounce for a crisis-free returning government. */
+  returningBounce?: number;
+}
+
 /**
  * Weekly approval evolution. Mean-reverting, with a honeymoon window and
  * governing fatigue, and a drag while national crises (trends) are running.
@@ -168,14 +191,16 @@ export function evolveApproval(
   activeTrendCount: number,
   rand: () => number = Math.random,
   fundamentals?: Fundamentals,
+  options?: ApprovalEvolutionOptions,
 ): { approval: number; delta: number } {
   const feedback = fundamentals ? fundamentalsApprovalFeedback(approval, fundamentals) : null;
   const meanReversion = feedback ? feedback.meanReversion + feedback.thermostaticFeedback : 0.06 * (50 - approval);
-  const honeymoon = weeksInGovernment < 4
-    ? 0.9
-    : weeksInGovernment > 8
-      ? -(0.16 + 0.008 * Math.min(weeksInGovernment, 20))
-      : 0;
+  const consecutiveWeeks = Math.max(weeksInGovernment, options?.consecutiveLeadWeeks ?? weeksInGovernment);
+  const isReturningLead = consecutiveWeeks > weeksInGovernment;
+  const returningBounce = options?.returningBounce ?? 0;
+  const honeymoon = isReturningLead
+    ? (returningBounce > 0 ? 0.3 : governingFatiguePerWeek(consecutiveWeeks))
+    : (weeksInGovernment < 4 ? 0.9 : governingFatiguePerWeek(weeksInGovernment));
   // When fundamentals are tracked, only impose crisis drag when conditions are
   // actually adverse (avoiding penalising a sustained economic boom as a crisis).
   const crisisDrag = feedback

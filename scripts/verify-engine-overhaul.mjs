@@ -21,7 +21,7 @@ const bundle = await build({
       export * from './src/lib/campaignStrategy';
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
-      export { evolveApproval } from './src/lib/roleEngine';
+      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval } from './src/lib/roleEngine';
       export { reviewCoalition } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
@@ -87,9 +87,14 @@ const {
   applyEventEffect,
   applyThermostaticMomentum,
   decayTrendMomentum,
+  lifecycleRegime,
+  aiPartySplitProfile,
+  checkForPartyDissolution,
   resetEngineState,
   getEngineState,
   evolveApproval,
+  governingFatiguePerWeek,
+  advancePartyApproval,
   reviewCoalition,
   allocateDistrictSeats,
   loadCountryMap,
@@ -528,6 +533,9 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     fundamentalsModifiers: { economy: 0.5 },
     governingPriority: 'growth',
     noConfidenceCooldown: 7,
+    weeksInGovernment: 12,
+    consecutiveLeadWeeks: 64,
+    returningGovernmentBounce: 2,
     regionalEffects: {
       Scotland: { Labour: { utility: 180, turnout: 0.025, weeks: 10, source: 'mayor' } },
       Expired: { Labour: { utility: 100, weeks: 0 } },
@@ -551,6 +559,9 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(norm.contrastCooldown, 6);
   assert.equal(norm.governingPriority, 'growth');
   assert.equal(norm.noConfidenceCooldown, 7);
+  assert.equal(norm.weeksInGovernment, 12);
+  assert.equal(norm.consecutiveLeadWeeks, 64);
+  assert.equal(norm.returningGovernmentBounce, 2);
   assert.deepEqual(norm.candidates[0].issueOwnership, { soc_cap: 42, pac_mil: -30 });
   assert.equal(norm.regionalEffects.Expired, undefined);
 
@@ -576,6 +587,75 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(legacy.contrastCampaign, null);
   assert.equal(legacy.governingPriority, 'balanced');
   assert.equal(legacy.noConfidenceCooldown, 0);
+  assert.equal(legacy.consecutiveLeadWeeks, 0);
+  assert.equal(legacy.returningGovernmentBounce, 0);
 }
 
-console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, saves');
+// 14. Party lifecycle continuity, thermostat calibration, and multi-term incumbency wear
+{
+  assert.equal(lifecycleRegime('district-fptp'), 'majoritarian');
+  assert.equal(lifecycleRegime('mixed-member-pr'), 'mixed');
+  assert.equal(lifecycleRegime('district-pr'), 'pr');
+
+  const stableParty = createCandidate(10, 'L', 'Steady Party', 10, 10, 10, 10, 0, 0, 0);
+  const flatHistory = Array.from({ length: 8 }, (_, idx) => ({
+    poll: idx + 1,
+    percentages: { 'Steady Party': 20 - idx * 0.05 }, // tiny noise dip: 20 -> 19.65
+  }));
+  const noisy = aiPartySplitProfile(stableParty, flatHistory, 19.5, 'district-fptp', 20);
+  assert.equal(noisy.declining, false, 'Tiny noise dip should not count as sustained decline');
+
+  const fallingHistory = Array.from({ length: 8 }, (_, idx) => ({
+    poll: idx + 1,
+    percentages: { 'Steady Party': 22 - idx * 0.8 },
+  }));
+  const fptpFalling = aiPartySplitProfile(stableParty, fallingHistory, 15.5, 'district-fptp', 20);
+  const prFalling = aiPartySplitProfile(stableParty, fallingHistory, 15.5, 'district-pr', 20);
+  assert.equal(fptpFalling.declining, true);
+  assert.ok(fptpFalling.chance < prFalling.chance, 'FPTP split chance must be lower than PR');
+  assert.equal(
+    aiPartySplitProfile({ ...stableParty, splitCooldownUntil: 35 }, fallingHistory, 15.5, 'district-pr', 20).chance,
+    0,
+    'Per-party split cooldown must suppress back-to-back splits',
+  );
+
+  // Dissolution shield while nascent_penalty > 0
+  const entrant = { ...createCandidate(11, 'E', 'Fresh Entrant', 0, 0, 0, 0, 0, 0, 0), nascent_penalty: 5000 };
+  const rival1 = createCandidate(12, 'R1', 'Big A', -30, 0, 0, 0, 0, 0, 0);
+  const rival2 = createCandidate(13, 'R2', 'Big B', 30, 0, 0, 0, 0, 0, 0);
+  const lowHist = Array.from({ length: 20 }, (_, idx) => ({
+    poll: idx + 1,
+    percentages: { 'Fresh Entrant': 1.2, 'Big A': 49, 'Big B': 49 },
+  }));
+  for (let i = 0; i < 40; i++) {
+    const res = checkForPartyDissolution([entrant, rival1, rival2], lowHist, { 'Fresh Entrant': 1.2, 'Big A': 49, 'Big B': 49 });
+    assert.equal(res.candidates.length, 3, 'Entrant with active nascent_penalty must be shielded from dissolution');
+  }
+
+  // Electorate-relative & share-weighted thermostat
+  const alignedGov = [{ ...createCandidate(14, 'G', 'Gov', 45, 0, 0, 0, 0, 0, 0), poll_percentage: 40 }];
+  const alignedMom = applyThermostaticMomentum({}, alignedGov, { prog_cons: 45, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 });
+  assert.equal(alignedMom.prog_cons, undefined, 'Government aligned with electorate should generate zero thermostat backlash');
+  const weightedMom = applyThermostaticMomentum({}, [
+    { ...createCandidate(15, 'PM', 'Big Left', -50, 0, 0, 0, 0, 0, 0), poll_percentage: 38 },
+    { ...createCandidate(16, 'JR', 'Tiny Right', 50, 0, 0, 0, 0, 0, 0), poll_percentage: 4 },
+  ], { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 });
+  assert.ok((weightedMom.prog_cons ?? 0) > 0, 'Big Left PM must outweigh tiny Right junior partner in thermostat');
+
+  // Multi-term fatigue curve & junior-partner wear damping
+  assert.ok(governingFatiguePerWeek(104) < governingFatiguePerWeek(52));
+  assert.ok(governingFatiguePerWeek(156) < governingFatiguePerWeek(104));
+  const term1Bounce = evolveApproval(50, 1, 0, () => 0.5, undefined, { consecutiveLeadWeeks: 1, returningBounce: 0 });
+  const term2Bounce = evolveApproval(50, 1, 0, () => 0.5, undefined, { consecutiveLeadWeeks: 53, returningBounce: 2 });
+  assert.ok(term2Bounce.delta > 0 && term2Bounce.delta < term1Bounce.delta, 'Returning PM should get a smaller bounce than a brand-new honeymoon');
+  const pmCand = createCandidate(17, 'PM', 'Lead Party', 0, 0, 0, 0, 0, 0, 0);
+  const jrCand = createCandidate(18, 'JR', 'Junior Party', 0, 0, 0, 0, 0, 0, 0);
+  const appEffects = advancePartyApproval([pmCand, jrCand], {
+    incumbentGovernment: ['Lead Party', 'Junior Party'],
+    governmentApproval: 35,
+    consecutiveLeadWeeks: 100,
+  });
+  assert.ok((appEffects.vote.get(18) ?? 0) > (appEffects.vote.get(17) ?? 0), 'Junior partner should bear slightly less negative multi-term wear than lead party');
+}
+
+console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, lifecycle continuity, saves');

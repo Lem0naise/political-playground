@@ -153,6 +153,8 @@ export interface Candidate {
   leaderCooldown?: number;
   leadershipBaseline?: number;
   nascent_penalty?: number;
+  /** Campaign week until which this AI party cannot trigger another split or breakaway. */
+  splitCooldownUntil?: number;
   /** True once a presidential candidate has withdrawn from the race. */
   withdrawn?: boolean;
 }
@@ -823,8 +825,12 @@ export interface GameState {
   governmentVoteShare?: number;
   lowConfidencePolls?: number;
   governmentCollapse?: GovernmentCollapse;
-  /** Polls since the current government took office. */
+  /** Polls since the current government took office (current mandate clock; used by snap elections). */
   weeksInGovernment?: number;
+  /** Continuous polls the current lead party has held office across consecutive terms (for multi-term wear). */
+  consecutiveLeadWeeks?: number;
+  /** Remaining weeks (0..2) of a brief post-election bounce for a crisis-free returning lead party. */
+  returningGovernmentBounce?: number;
 }
 
 export interface CoalitionOffer {
@@ -946,9 +952,9 @@ export const TREND_MAGNITUDE_SCALE = 1.2;
 /** Per-poll decay of the accumulated mood direction. */
 export const TREND_MOMENTUM_DECAY = 0.94;
 /** Spawn weight for a trend that agrees with the established mood. */
-export const TREND_MOMENTUM_ALIGN_WEIGHT = 3;
+export const TREND_MOMENTUM_ALIGN_WEIGHT = 1.9;
 /** Spawn weight for a trend that pushes against it. */
-export const TREND_MOMENTUM_OPPOSE_WEIGHT = 0.35;
+export const TREND_MOMENTUM_OPPOSE_WEIGHT = 0.6;
 /** Cap on accumulated momentum per axis. */
 export const TREND_MOMENTUM_MAX = 8;
 /** Divider converting a party's distance from the public mood into drift probability. */
@@ -969,8 +975,8 @@ export const SPLIT_OTHER_AXIS_NOISE = 5;
 export const SPLIT_TREND_WINDOW = 4;
 /** Applied to each split roll after its size, decline and collapse adjustments. */
 export const SPLIT_CHANCE_MULTIPLIER = 0.65;
-/** Chance an AI merger keeps the surviving party's name instead of a generated one. */
-export const MERGER_KEEP_NAME_CHANCE = 0.4;
+/** Fallback chance an AI absorption keeps the surviving party's name instead of a generated one. */
+export const MERGER_KEEP_NAME_CHANCE = 0.75;
 /** Longest generated party name (existing names run 3–40 characters, averaging 16). */
 export const PARTY_NAME_MAX_LENGTH = 36;
 

@@ -6,7 +6,7 @@ import {
   type PoliticalValueKey,
   type RegionalEffect,
 } from '@/types/game';
-import type { CountryDistricts } from '@/types/districts';
+import type { CountryDistricts, ElectionMode } from '@/types/districts';
 import { normalizedSalienceWeights } from '@/lib/partyPlatform';
 import { resolveLeaderTrait } from '@/lib/campaignStrategy';
 import { issueOwnershipUtility } from '@/lib/governingStrategy';
@@ -32,6 +32,8 @@ export interface PollOptions {
   regionalEffects?: Record<string, Record<string, RegionalEffect>>;
   /** Temporary ballot-only national opportunity cost while player focuses a region (no durable standing injury). */
   regionalFocusPenalty?: number;
+  /** Active electoral mode, used to pace regime-dependent lifecycle dynamics (e.g. nascent penalty decay). */
+  electoralMode?: ElectionMode;
 }
 
 export function bounded(value: number | undefined, limit: number): number {

@@ -1192,7 +1192,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 ).map(([axis, val]) => [axis, Math.max(-OWNERSHIP_CLAMP, Math.min(OWNERSHIP_CLAMP, val as number))])
             )
             : undefined;
-        const { scope: _scope, coalition: _coalition, leaderTrait: _trait, trust: _trust, record: _record, recentAxisHistory: _history, issueOwnership: _ownership, ...rest } = candidate;
+        const splitCooldownUntil = typeof candidate.splitCooldownUntil === 'number'
+            && Number.isSafeInteger(candidate.splitCooldownUntil) && candidate.splitCooldownUntil > 0
+            ? candidate.splitCooldownUntil : undefined;
+        const { scope: _scope, coalition: _coalition, leaderTrait: _trait, trust: _trust, record: _record, recentAxisHistory: _history, issueOwnership: _ownership, splitCooldownUntil: _splitCooldown, ...rest } = candidate;
         return {
             ...rest,
             leaderTrait,
@@ -1202,6 +1205,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
             ...(record !== undefined ? { record } : {}),
             ...(recentAxisHistory && Object.keys(recentAxisHistory).length > 0 ? { recentAxisHistory } : {}),
             ...(issueOwnership && Object.keys(issueOwnership).length > 0 ? { issueOwnership } : {}),
+            ...(splitCooldownUntil !== undefined ? { splitCooldownUntil } : {}),
         };
     });
 
@@ -1442,6 +1446,12 @@ export function normalizeGameState(raw: unknown): GameState | null {
             ? Math.max(0, Math.min(MAX_GOVERNMENT_SHOCK_PER_WEEK, recordedShock))
             : 0,
         weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0,
+        consecutiveLeadWeeks: typeof base.consecutiveLeadWeeks === 'number' && Number.isFinite(base.consecutiveLeadWeeks) && base.consecutiveLeadWeeks >= 0
+            ? Math.floor(base.consecutiveLeadWeeks)
+            : (typeof base.weeksInGovernment === 'number' && Number.isFinite(base.weeksInGovernment) && base.weeksInGovernment >= 0
+                ? Math.floor(base.weeksInGovernment) : 0),
+        returningGovernmentBounce: typeof base.returningGovernmentBounce === 'number' && Number.isSafeInteger(base.returningGovernmentBounce)
+            ? Math.max(0, Math.min(2, base.returningGovernmentBounce)) : 0,
         fundamentals: base.fundamentals ? normalizeFundamentals(base.fundamentals) : undefined,
         previousFundamentals: base.previousFundamentals ? normalizeFundamentals(base.previousFundamentals) : undefined,
         fundamentalsModifiers: normalizeFundamentalsModifiers(base.fundamentalsModifiers),
