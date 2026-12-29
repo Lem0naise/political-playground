@@ -13,7 +13,12 @@ interface Props {
 
 export default function AgendaDialog({ state, onLaunch, onClose }: Props) {
   const options = agendaAxisOptions(state);
-  const defaultAxis = options.find(o => o.fit === 'favourable')?.axis ?? options[0]?.axis ?? 'soc_cap';
+  const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+  const ownership = player?.issueOwnership;
+  const defaultAxis = options.find(o => (ownership?.[o.axis] ?? 0) >= 24)?.axis
+    ?? options.find(o => o.fit === 'favourable')?.axis
+    ?? options[0]?.axis
+    ?? 'soc_cap';
   const [selectedAxis, setSelectedAxis] = useState<PoliticalValueKey>(defaultAxis);
   const dialog = useDialogBehavior(onClose);
 
@@ -53,7 +58,12 @@ export default function AgendaDialog({ state, onLaunch, onClose }: Props) {
                   onChange={() => setSelectedAxis(option.axis)}
                 />
                 <span>{option.label}</span>
-                <span className={`strategy-fit-tag is-${option.fit}`}>{option.tag}</span>
+                <span className="strategy-option-tags">
+                  {(ownership?.[option.axis] ?? 0) >= 24 && (
+                    <span className="strategy-fit-tag is-owned">Owned</span>
+                  )}
+                  <span className={`strategy-fit-tag is-${option.fit}`}>{option.tag}</span>
+                </span>
               </label>
             ))}
           </fieldset>

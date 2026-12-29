@@ -9,6 +9,7 @@ import {
 import type { CountryDistricts } from '@/types/districts';
 import { normalizedSalienceWeights } from '@/lib/partyPlatform';
 import { resolveLeaderTrait } from '@/lib/campaignStrategy';
+import { issueOwnershipUtility } from '@/lib/governingStrategy';
 
 export interface AgendaFocus {
   axis: PoliticalValueKey;
@@ -75,6 +76,8 @@ export interface BallotPartyContext {
   utility: number;
   /** Slow-moving valence channels: Trust + Governing Record. */
   credibility: number;
+  /** Salience-weighted durable issue-ownership utility bonus. */
+  ownership: number;
   /** Mobilization / enthusiasm bonus applied to voter turnout probability. */
   mobilization: number;
 }
@@ -106,6 +109,8 @@ export function ballotContexts(
       }
       sum += weights[i];
     }
+    const norm = sum > 0 ? VALUES.length / sum : 1;
+    const normalizedWeights = weights.map(w => w * norm);
     const targeted = options.outreach === (bloc?.id ?? UNAFFILIATED_ANALYSIS_ID);
     const parties: BallotPartyContext[] = candidates.map((candidate, i) => {
       const junior = (options.government?.indexOf(candidate.party) ?? -1) > 0;
@@ -115,16 +120,17 @@ export function ballotContexts(
         : 0;
       const local = mock ? 0 : (Math.random() + Math.random() - 1) * 65;
       const credibility = bounded(candidate.trust, 450) + bounded(candidate.record, 500);
+      const ownership = issueOwnershipUtility(candidate, normalizedWeights);
       return {
         utility: national[i] + local + (junior ? -65 : 0),
         credibility,
+        ownership,
         mobilization: outreach + bounded(candidate.momentum, 2) * 0.004,
       };
     });
-    const norm = sum > 0 ? VALUES.length / sum : 1;
     return {
       runoff: !!options.runoff,
-      weights: weights.map(w => w * norm),
+      weights: normalizedWeights,
       parties,
     };
   });

@@ -81,6 +81,12 @@ import {
   createContrastCampaign,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
+import {
+  buildGoverningPriorityFeedback,
+  isGoverningPriority,
+  resolveNoConfidenceMotion,
+} from '@/lib/governingStrategy';
+import type { GoverningPriority } from '@/types/game';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 export type CampaignDebugCommand =
@@ -114,6 +120,8 @@ interface GameContextType {
     setRegionalFocus: (region: string | null) => boolean;
     launchAgenda: (axis: typeof VALUES[number]) => boolean;
     launchContrast: (targetId: number, axis: typeof VALUES[number]) => boolean;
+    setGoverningPriority: (priority: GoverningPriority) => boolean;
+    tableNoConfidence: () => boolean;
     queuePolicy: (policyId: string) => boolean;
     dismissDecisionFeedback: () => void;
     negotiateMerger: (command: MergerCommand) => boolean;
@@ -142,6 +150,8 @@ type GameAction =
   | { type: 'SET_REGIONAL_FOCUS'; payload: { region: string | null } }
   | { type: 'LAUNCH_AGENDA'; payload: { axis: typeof VALUES[number] } }
   | { type: 'LAUNCH_CONTRAST'; payload: { targetId: number; axis: typeof VALUES[number] } }
+  | { type: 'SET_GOVERNING_PRIORITY'; payload: { priority: GoverningPriority } }
+  | { type: 'TABLE_NO_CONFIDENCE' }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
   | { type: 'DISMISS_DECISION_FEEDBACK' }
   | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
@@ -796,6 +806,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: coalition.currentCoalitionPercentage,
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
+        governingPriority: 'balanced',
+        noConfidenceCooldown: 0,
         governmentApproval: approval,
         previousApproval: approval,
         governmentShockThisWeek: 0,
@@ -1003,6 +1015,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         agendaCooldown: 0,
         contrastCampaign: null,
         contrastCooldown: 0,
+        governingPriority: 'balanced',
+        noConfidenceCooldown: 0,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
         },
@@ -1150,6 +1164,30 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         contrastCooldown: CONTRAST_COOLDOWN_WEEKS,
         lastDecisionFeedback: buildContrastFeedback(state.currentPoll, target.party, axis, highRisk),
         pendingNews: [...(state.pendingNews ?? []), item],
+      };
+    }
+
+    case 'SET_GOVERNING_PRIORITY': {
+      if (state.phase !== 'campaign' || state.currentPoll <= 0 || state.campaignType === 'presidential' || state.governmentCollapse) return state;
+      if (getPlayerRole(state) !== 'government') return state;
+      const priority = action.payload.priority;
+      if (!isGoverningPriority(priority) || priority === (state.governingPriority ?? 'balanced')) return state;
+      return {
+        ...state,
+        governingPriority: priority,
+        lastDecisionFeedback: buildGoverningPriorityFeedback(state.currentPoll, priority),
+      };
+    }
+
+    case 'TABLE_NO_CONFIDENCE': {
+      const outcome = resolveNoConfidenceMotion(state);
+      if (!outcome) return state;
+      const paper = getPaperAssignment(state.eventVariables, state.country, outcome.news.id);
+      const stamped = { ...outcome.news, paperName: paper.name, paperKey: paper.style.key };
+      return {
+        ...outcome.state,
+        politicalNews: [stamped, ...outcome.state.politicalNews].slice(0, MAX_FEED_ITEMS),
+        pendingNews: [...(outcome.state.pendingNews ?? []), stamped],
       };
     }
 
@@ -1334,6 +1372,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     launchContrast: useCallback((targetId: number, axis: typeof VALUES[number]) => {
       const before = stateRef.current;
       return apply({ type: 'LAUNCH_CONTRAST', payload: { targetId, axis } }) !== before;
+    }, [apply]),
+
+    setGoverningPriority: useCallback((priority: GoverningPriority) => {
+      const before = stateRef.current;
+      return apply({ type: 'SET_GOVERNING_PRIORITY', payload: { priority } }) !== before;
+    }, [apply]),
+
+    tableNoConfidence: useCallback(() => {
+      const before = stateRef.current;
+      return apply({ type: 'TABLE_NO_CONFIDENCE' }) !== before;
     }, [apply]),
 
     queuePolicy: useCallback((policyId: string) => {

@@ -97,6 +97,24 @@ export function valenceSignals(
   return signals;
 }
 
+/** Qualitative chips for a party's strongest earned/lost issue reputations. */
+export function issueOwnershipSignals(
+  candidate: Pick<Candidate, 'issueOwnership'> | null | undefined,
+  limit = 2,
+): DecisionFeedbackSignal[] {
+  const map = candidate?.issueOwnership;
+  if (!map) return [];
+  return VALUES
+    .map(axis => ({ axis, val: map[axis] ?? 0 }))
+    .filter(item => Number.isFinite(item.val) && Math.abs(item.val) >= 24)
+    .sort((a, b) => Math.abs(b.val) - Math.abs(a.val))
+    .slice(0, limit)
+    .map(item => ({
+      label: `${item.val > 0 ? 'Trusted' : 'Weak'} on ${SHORT_ISSUE_LABELS[item.axis]}`,
+      tone: item.val > 0 ? 'positive' : 'negative',
+    }));
+}
+
 export interface FundamentalBar {
   key: keyof Fundamentals;
   label: string;

@@ -153,15 +153,65 @@
 }
 
 /* ---------- National conditions (3 compact glanceable bars) ---------- */
-.party-fundamentals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.party-fundamentals-box {
+  display: flex;
+  flex-direction: column;
   gap: 0.45rem;
   min-width: 0;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--desk-rule, var(--site-border));
   border-radius: 0.55rem;
   background-color: var(--desk-paper-soft, var(--site-surface-muted));
+}
+
+.party-fundamentals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.party-priority-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.22rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--desk-rule, var(--site-border));
+}
+
+.party-priority-btn {
+  appearance: none;
+  padding: 0.2rem 0.25rem;
+  border: 1px solid var(--desk-rule, var(--site-border));
+  border-radius: 0.32rem;
+  background-color: var(--desk-paper, var(--site-surface));
+  color: var(--desk-muted, var(--site-muted));
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.party-priority-btn:hover {
+  color: var(--desk-ink, var(--site-ink));
+  border-color: var(--desk-rule-strong, var(--site-border-strong));
+}
+
+.party-priority-btn.is-active {
+  color: var(--desk-accent-ink, var(--site-accent-ink));
+  background-color: var(--desk-paper-strong, var(--site-surface-strong));
+  border-color: var(--desk-accent-ink, var(--site-accent-ink));
+}
+
+.party-priority-btn:focus-visible {
+  outline: 2px solid var(--desk-focus, var(--site-focus));
+  outline-offset: 1px;
 }
 
 .party-fund-item {
@@ -273,6 +323,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.strategy-option-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.strategy-fit-tag.is-owned {
+  color: var(--desk-accent-ink, var(--site-accent-ink));
+  background-color: var(--site-surface-muted);
+  border-color: var(--desk-accent-ink, var(--site-accent-ink));
 }
 
 .strategy-fit-tag {

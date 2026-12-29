@@ -27,6 +27,7 @@ import { governmentPollingShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
 import { canLaunchAgenda, canLaunchContrast } from '@/lib/campaignStrategy';
+import { assessNoConfidenceMotion } from '@/lib/governingStrategy';
 import {
   presidentialCampaignSummary,
   presidentialSystemForCountry,
@@ -37,7 +38,7 @@ import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 export default function CampaignView() {
   const { state, actions } = useGame();
-  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw'>();
+  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw' | 'no-confidence'>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const [policyAxis, setPolicyAxis] = useState<PoliticalValueKey | undefined>(undefined);
@@ -351,6 +352,7 @@ export default function CampaignView() {
             onOpenContrastDialog={() => setShowContrastDialog(true)}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
+            onTableNoConfidence={() => setConfirmation('no-confidence')}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
           />
         </div>
@@ -396,19 +398,36 @@ export default function CampaignView() {
         </div>
       </div>
 
-      {confirmation && <ConfirmDialog
-        title={confirmation === 'snap' ? 'Call a snap election?' : 'Withdraw from the race?'}
-        description={confirmation === 'snap'
-          ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
-          : 'Your presidential campaign will end. The election will go ahead without you.'}
-        action={confirmation === 'snap' ? 'Call election' : 'Withdraw'}
-        onCancel={() => setConfirmation(undefined)}
-        onConfirm={() => {
-          setConfirmation(undefined);
-          if (confirmation === 'snap') actions.callElection();
-          else actions.withdrawPresidential();
-        }}
-      />}
+      {confirmation && (() => {
+        const noConf = confirmation === 'no-confidence' ? assessNoConfidenceMotion(state) : null;
+        return (
+          <ConfirmDialog
+            title={confirmation === 'snap'
+              ? 'Call a snap election?'
+              : confirmation === 'no-confidence'
+                ? 'Table a no-confidence motion?'
+                : 'Withdraw from the race?'}
+            description={confirmation === 'snap'
+              ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
+              : confirmation === 'no-confidence'
+                ? `Parliamentary outlook: ${noConf?.oddsLabel ?? 'Close'}. Passing brings down the government and triggers an early election; defeat rallies the government.`
+                : 'Your presidential campaign will end. The election will go ahead without you.'}
+            action={confirmation === 'snap'
+              ? 'Call election'
+              : confirmation === 'no-confidence'
+                ? 'Table motion'
+                : 'Withdraw'}
+            onCancel={() => setConfirmation(undefined)}
+            onConfirm={() => {
+              const kind = confirmation;
+              setConfirmation(undefined);
+              if (kind === 'snap') actions.callElection();
+              else if (kind === 'no-confidence') actions.tableNoConfidence();
+              else actions.withdrawPresidential();
+            }}
+          />
+        );
+      })()}
       {showPolicyDialog && canQueueCampaignPolicy(state) && (
         <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
           initialAxis={policyAxis}

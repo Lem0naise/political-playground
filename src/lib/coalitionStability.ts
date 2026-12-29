@@ -1,4 +1,5 @@
 import { coalitionPolicyGap, fillCabinet } from '@/lib/coalitionEngine';
+import { priorityCoalitionDelta } from '@/lib/governingStrategy';
 import { enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { newsItem } from '@/lib/newsroom';
 import { applyGovernmentShock, getGovernmentParties } from '@/lib/roleEngine';
@@ -48,11 +49,13 @@ export function reviewCoalition(state: GameState, before: Candidate[], random = 
     const avgCompatibility = liveCounterparts.length
       ? liveCounterparts.reduce((sum, other) => sum + coalitionPolicyGap(party, other).compatibility, 0) / liveCounterparts.length
       : 100;
-    // Chronic friction from sitting in government with ideologically distant partners.
+    // Chronic friction from sitting in government with ideologically distant partners
+    // plus alignment/friction from the active governing priority.
     const incompatibilityPressure = Math.max(0, 62 - avgCompatibility) * 0.025;
+    const priorityDelta = priorityCoalitionDelta(state.governingPriority, party);
     largestWidening = Math.max(largestWidening, change);
     const nextTension = (state.coalitionTension?.[name] ?? 0)
-      - 0.75 + incompatibilityPressure + approvalStress + change * 0.6;
+      - 0.75 + incompatibilityPressure + approvalStress + priorityDelta + change * 0.6;
     return [name, Math.max(0, Math.min(COALITION_TENSION_LIMIT, nextTension))];
   }));
   const strained = Object.entries(tension).sort((a, b) => b[1] - a[1])[0];

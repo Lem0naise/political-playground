@@ -50,6 +50,13 @@ import {
   tickAgendaState,
 } from '@/lib/campaignStrategy';
 import {
+  advanceIssueOwnership,
+  chooseAiGoverningPriority,
+  effectiveFundamentalsModifiers,
+  GOVERNING_PRIORITIES,
+  recordIssueOwnershipAction,
+} from '@/lib/governingStrategy';
+import {
   ONGOING_SCANDAL_TEMPLATES,
   ONGOING_BOOST_TEMPLATES,
   GAFFE_TEMPLATES,
@@ -428,28 +435,53 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     : undefined;
   if (policy && announcingParty) {
     scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
-    applyAxisHistoryAndUTurn(
+    const policyUTurn = applyAxisHistoryAndUTurn(
       announcingParty,
       { [policy.axis]: policy.effect },
       campaignWeekAt(state.completedCampaignWeeks, nextPollNum),
       resolveLeaderTrait(announcingParty).trustResilience,
     );
+    recordIssueOwnershipAction(announcingParty, { [policy.axis]: policy.effect }, policyUTurn);
   }
 
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
   candidates.forEach(advanceIdeologyEffects);
 
-  // Advance persistent national fundamentals (Economy / Services / Security),
-  // update slow valence channels (Trust + Governing Record), apply Wlezien
-  // thermostatic mood pull, and collect active salience agenda axes.
+  // Determine governing priority (player chooses when in government; AI PM adapts when AI governs).
   const previousFundamentals = normalizeFundamentals(state.fundamentals);
-  const nextFundamentals = advanceFundamentals(previousFundamentals, activeTrends, state.fundamentalsModifiers);
+  const playerAtPoll = candidates.find(c => c.is_player);
+  const pmAtPoll = governmentAtPoll.length > 0
+    ? candidates.find(c => c.party === governmentAtPoll[0])
+    : undefined;
+  const playerInGovAtPoll = !!(playerAtPoll && governmentAtPoll.includes(playerAtPoll.party));
+  const activePriority = !governmentAtPoll.length || state.governmentCollapse
+    ? 'balanced'
+    : playerInGovAtPoll
+      ? (state.governingPriority ?? 'balanced')
+      : chooseAiGoverningPriority(state.governingPriority, pmAtPoll, previousFundamentals);
+  const aiPriorityNews = !playerInGovAtPoll && pmAtPoll && activePriority !== (state.governingPriority ?? 'balanced') && activePriority !== 'balanced'
+    ? newsItem(`${pmAtPoll.party} pivots government focus to ${GOVERNING_PRIORITIES[activePriority].label.toLowerCase()}`, {
+        id: `ai-priority:${nextPollNum}:${activePriority}`,
+        category: 'government',
+        priority: 'medium',
+        detail: `${pmAtPoll.name} sets ${GOVERNING_PRIORITIES[activePriority].label.toLowerCase()} as the cabinet's top priority.`,
+      })
+    : undefined;
+
+  // Advance persistent national fundamentals (Economy / Services / Security),
+  // update slow valence channels (Trust + Governing Record), durable issue ownership,
+  // and apply Wlezien thermostatic mood pull.
+  const nextFundamentals = advanceFundamentals(
+    previousFundamentals,
+    activeTrends,
+    effectiveFundamentalsModifiers(activePriority, state.fundamentalsModifiers),
+  );
   advanceValenceChannels(candidates, governmentAtPoll, nextFundamentals, resolveLeaderTrait);
+  advanceIssueOwnership(candidates, governmentAtPoll, nextFundamentals, state.agendaCampaign, countryDataAfterTrend.vals);
   if (governmentAtPoll.length > 0) {
     const govCandidates = candidates.filter(c => governmentAtPoll.includes(c.party));
     trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates);
   }
-  const playerAtPoll = candidates.find(c => c.is_player);
   const activeRegionalFocus = state.regionalFocus && playerAtPoll
     ? state.regionalFocus
     : null;
@@ -1211,6 +1243,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let cabinetState: GameState = {
     ...state, currentPoll: nextPollNum, candidates: freshCandidates, pollResults: resultsWithChange,
     incumbentGovernment: finalIncumbentGovernment, incumbentCabinet, governmentMandate, coalitionTension, confidenceSupport,
+    governingPriority: activePriority,
   };
   let govPartiesLive = getGovernmentParties(cabinetState);
   const canReviewCoalition = !presidentialCampaign && !state.governmentCollapse && nextPollNum < electionWeek;
@@ -1624,7 +1657,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...state.playerEventNews.map(text => newsItem(text, { priority: 'high', category: 'event' })),
     ],
     story: storyHeadlineItems,
-    role: roleItems,
+    role: [
+      ...roleItems,
+      ...(aiPriorityNews ? [aiPriorityNews] : []),
+    ],
     polling: [
       ...polling.weekly.filter(item => item.priority !== 'high'),
       ...(presidentialCampaign ? [] : overtakeItems),
@@ -1649,6 +1685,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     localElections: local.state.localElections,
     fundamentals: nextFundamentals,
     previousFundamentals,
+    governingPriority: hasGovernment ? activePriority : 'balanced',
+    noConfidenceCooldown: Math.max(0, (state.noConfidenceCooldown ?? 0) - 1),
     regionalEffects: local.state.regionalEffects,
     regionalFocus: nextRegionalFocus,
     agendaCampaign: agendaStep.agendaCampaign,

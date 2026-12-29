@@ -557,7 +557,7 @@ export default function AtlasResultsView() {
         />
         {revealActive
           ? <ResultsMilestones items={liveMilestones} live />
-          : <ResultsMilestones items={finalMilestones} title="Final records" />}
+          : <ResultsMilestones items={finalMilestones} title="Final records" logItems={liveMilestones} />}
       </header>
 
       {/* 2. Map stage */}

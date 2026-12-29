@@ -981,6 +981,7 @@ export default function PresidentialResultsView() {
                 <ResultsMilestones
                   items={settledMilestones}
                   title={isFinalStage ? 'Final records' : 'Declaration Night'}
+                  logItems={liveMilestones}
                 />
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {

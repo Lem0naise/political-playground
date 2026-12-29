@@ -6,6 +6,7 @@ import type { GraphView } from '@/components/PollingGraphModal';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
   approvalEffectSignals,
+  issueOwnershipSignals,
   partyLifecycleTag,
   partyRecentSeries,
   partyTrendSignal,
@@ -156,10 +157,11 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
           const standing = isExpanded ? standingSignal(candidate) : null;
           const approvalSignals = isExpanded ? approvalEffectSignals(candidate) : [];
           const valence = isExpanded ? valenceSignals(candidate) : [];
+          const ownership = isExpanded ? issueOwnershipSignals(candidate, 1) : [];
           const trendSignal = isExpanded ? partyTrendSignal(candidate) : null;
           const lifecycle = isExpanded ? partyLifecycleTag(state, candidate.party) : null;
           const leaderTrait = isExpanded ? resolveLeaderTrait(candidate) : null;
-          const hasSignals = !!leaderTrait || !!standing || approvalSignals.length > 0 || valence.length > 0 || !!trendSignal || !!lifecycle;
+          const hasSignals = !!leaderTrait || !!standing || approvalSignals.length > 0 || valence.length > 0 || ownership.length > 0 || !!trendSignal || !!lifecycle;
           const hasDrawerContent = series.length >= 2 || moves.length > 0 || hasSignals;
           const drawerId = `desk-poll-drawer-${candidate.id}`;
 
@@ -275,6 +277,14 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
                         </span>
                       ))}
                       {valence.map(signal => (
+                        <span
+                          key={signal.label}
+                          className={`desk-poll-chip${signal.tone === 'positive' ? ' is-up' : signal.tone === 'negative' ? ' is-down' : ''}`}
+                        >
+                          {signal.label}
+                        </span>
+                      ))}
+                      {ownership.map(signal => (
                         <span
                           key={signal.label}
                           className={`desk-poll-chip${signal.tone === 'positive' ? ' is-up' : signal.tone === 'negative' ? ' is-down' : ''}`}

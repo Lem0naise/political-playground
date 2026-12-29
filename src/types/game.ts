@@ -92,6 +92,7 @@ export interface RegionalEffect {
 }
 
 export type LeaderTrait = 'campaigner' | 'technocrat' | 'populist' | 'statesman' | 'communicator';
+export type GoverningPriority = 'balanced' | 'growth' | 'services' | 'security';
 
 export interface AgendaCampaign {
   axis: PoliticalValueKey;
@@ -131,6 +132,8 @@ export interface Candidate {
   record?: number;
   /** Recent significant axis shifts for U-turn credibility detection. */
   recentAxisHistory?: Partial<Record<PoliticalValueKey, AxisShiftRecord>>;
+  /** Durable issue-ownership reputation per axis (-100..+100), persists across terms. */
+  issueOwnership?: Partial<Record<PoliticalValueKey, number>>;
   poll_percentage?: number;
   vals: number[];
   colour: string;
@@ -749,6 +752,10 @@ export interface GameState {
   previousFundamentals?: Fundamentals;
   /** Optional weekly modifiers to fundamentals (groundwork for future economic sliders). */
   fundamentalsModifiers?: FundamentalsModifiers;
+  /** Active governing priority stance shaping fundamentals & coalition dynamics (8.5b). */
+  governingPriority?: GoverningPriority;
+  /** Polls remaining before an opposition player can table another no-confidence motion. */
+  noConfidenceCooldown?: number;
   /** Active localized utility/turnout effects keyed by region/nation name -> party name. */
   regionalEffects?: Record<string, Record<string, RegionalEffect>>;
   /** Active regional ground-game focus chosen by the player (8.5a). */

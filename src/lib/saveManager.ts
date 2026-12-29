@@ -15,6 +15,7 @@ import {
   CONTRAST_DURATION_WEEKS,
   isLeaderTrait,
 } from '@/lib/campaignStrategy';
+import { isGoverningPriority, NO_CONFIDENCE_COOLDOWN, OWNERSHIP_CLAMP } from '@/lib/governingStrategy';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
@@ -1181,7 +1182,16 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 ).map(([axis, entry]) => [axis, { week: (entry as { week: number }).week, delta: (entry as { delta: number }).delta }])
             )
             : undefined;
-        const { scope: _scope, coalition: _coalition, leaderTrait: _trait, trust: _trust, record: _record, recentAxisHistory: _history, ...rest } = candidate;
+        const rawOwnership = isRecord(candidate.issueOwnership) ? candidate.issueOwnership : undefined;
+        const issueOwnership = rawOwnership
+            ? Object.fromEntries(
+                Object.entries(rawOwnership).filter(([axis, val]) =>
+                    (VALUES as readonly string[]).includes(axis)
+                    && typeof val === 'number' && Number.isFinite(val) && Math.abs(val) >= 1.5
+                ).map(([axis, val]) => [axis, Math.max(-OWNERSHIP_CLAMP, Math.min(OWNERSHIP_CLAMP, val as number))])
+            )
+            : undefined;
+        const { scope: _scope, coalition: _coalition, leaderTrait: _trait, trust: _trust, record: _record, recentAxisHistory: _history, issueOwnership: _ownership, ...rest } = candidate;
         return {
             ...rest,
             leaderTrait,
@@ -1190,6 +1200,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
             ...(trust !== undefined ? { trust } : {}),
             ...(record !== undefined ? { record } : {}),
             ...(recentAxisHistory && Object.keys(recentAxisHistory).length > 0 ? { recentAxisHistory } : {}),
+            ...(issueOwnership && Object.keys(issueOwnership).length > 0 ? { issueOwnership } : {}),
         };
     });
 
@@ -1498,6 +1509,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
         })(),
         contrastCooldown: typeof base.contrastCooldown === 'number' && Number.isSafeInteger(base.contrastCooldown)
             ? Math.max(0, Math.min(CONTRAST_COOLDOWN_WEEKS, base.contrastCooldown)) : 0,
+        governingPriority: isGoverningPriority(base.governingPriority) ? base.governingPriority : 'balanced',
+        noConfidenceCooldown: typeof base.noConfidenceCooldown === 'number' && Number.isSafeInteger(base.noConfidenceCooldown)
+            ? Math.max(0, Math.min(NO_CONFIDENCE_COOLDOWN, base.noConfidenceCooldown)) : 0,
     };
 }
 

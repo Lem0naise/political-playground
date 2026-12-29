@@ -19,12 +19,13 @@ const bundle = await build({
       export * from './src/lib/fundamentals';
       export * from './src/lib/ballotContext';
       export * from './src/lib/campaignStrategy';
+      export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
       export { evolveApproval } from './src/lib/roleEngine';
       export { reviewCoalition } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
-      export { valenceSignals, fundamentalsIndicators, buildDecisionFeedback } from './src/lib/campaignClarity';
+      export { valenceSignals, fundamentalsIndicators, issueOwnershipSignals, buildDecisionFeedback } from './src/lib/campaignClarity';
       export { normalizeGameState } from './src/lib/saveManager';
       export { campaignWeekAt } from './src/lib/campaignCalendar';
     `,
@@ -65,6 +66,14 @@ const {
   recommendedContrastAxis,
   createContrastCampaign,
   advanceContrastCampaign,
+  effectiveFundamentalsModifiers,
+  priorityCoalitionDelta,
+  chooseAiGoverningPriority,
+  advanceIssueOwnership,
+  recordIssueOwnershipAction,
+  issueOwnershipUtility,
+  assessNoConfidenceMotion,
+  resolveNoConfidenceMotion,
   initElectorate,
   assignVoterDistricts,
   conductPoll,
@@ -81,6 +90,7 @@ const {
   getCountryDistrictsForMode,
   valenceSignals,
   fundamentalsIndicators,
+  issueOwnershipSignals,
   buildDecisionFeedback,
   normalizeGameState,
   campaignWeekAt,
@@ -335,7 +345,82 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(step.contrastCampaign.weeksRemaining, 2);
 }
 
-// 6. Save normalization round-trip (8.3 + 8.5a fields + legacy save compatibility)
+// 5b. 8.5b Governing Priorities, Issue Ownership, and Parliamentary No-Confidence Motion
+{
+  const effMod = effectiveFundamentalsModifiers('growth', { economy: 0.25 });
+  assert.equal(effMod.economy, 0.8);
+  assert.equal(effMod.services, -0.2);
+
+  const marketPartner = createCandidate(20, 'M', 'Market', 0, 0, 0, 45, 0, 0, 0);
+  const leftPartner = createCandidate(21, 'L', 'Left', 0, 0, 0, -50, 0, 0, 0);
+  assert.ok(priorityCoalitionDelta('growth', marketPartner) < 0);
+  assert.ok(priorityCoalitionDelta('growth', leftPartner) > 0);
+  assert.equal(priorityCoalitionDelta('balanced', leftPartner), 0);
+
+  const aiPrio = chooseAiGoverningPriority('balanced', marketPartner, { economy: 55, services: 52, security: 38 });
+  assert.equal(aiPrio, 'security', 'AI PM should pivot to shore up sagging security');
+
+  // Issue ownership accumulates under strong economy & agenda push, amplifies with salience, and drops on U-turn
+  const govP = createCandidate(22, 'PM', 'Gov', 0, 0, 0, 10, 0, 0, 0);
+  govP.is_player = true;
+  const mood = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 15, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
+  for (let w = 0; w < 8; w++) {
+    advanceIssueOwnership([govP], ['Gov'], { economy: 66, services: 50, security: 50 }, createAgendaCampaign('soc_cap'), mood);
+  }
+  assert.ok((govP.issueOwnership?.soc_cap ?? 0) >= 35, `Expected strong Economy ownership, got ${govP.issueOwnership?.soc_cap}`);
+  const normalWeights = [1, 1, 1, 1, 1, 1, 1];
+  const agendaWeights = [0.9, 0.9, 0.9, 1.6, 0.9, 0.9, 0.9];
+  const uNormal = issueOwnershipUtility(govP, normalWeights);
+  const uAgenda = issueOwnershipUtility(govP, agendaWeights);
+  assert.ok(uAgenda > uNormal * 1.4, `Agenda salience should amplify owned issue utility (${uNormal} -> ${uAgenda})`);
+  const ownChips = issueOwnershipSignals(govP, 2);
+  assert.ok(ownChips.some(c => c.label === 'Trusted on Economy' && c.tone === 'positive'));
+
+  const beforeUTurn = govP.issueOwnership.soc_cap;
+  recordIssueOwnershipAction(govP, { soc_cap: -12 }, -90);
+  assert.ok(govP.issueOwnership.soc_cap < beforeUTurn - 10, 'U-turn should erode issue ownership');
+
+  // Parliamentary no-confidence motion: blocked when healthy, enabled when vulnerable, collapses on pass / rallies on fail
+  const opp = createCandidate(23, 'Opp', 'Opposition', -20, 0, 0, -20, 0, 0, 0);
+  opp.is_player = true;
+  const pm = createCandidate(24, 'PM', 'Governing', 20, 0, 0, 20, 0, 0, 0);
+  const baseNcState = {
+    country: 'UK',
+    countryData: countries.UK,
+    candidates: [opp, pm],
+    playerCandidate: opp,
+    pollResults: [{ candidate: opp, votes: 40, percentage: 45 }, { candidate: pm, votes: 48, percentage: 55 }],
+    initialPollResults: { Opposition: 45, Governing: 55 },
+    previousPollResults: { Opposition: 45, Governing: 55 },
+    governmentMandate: { Opposition: 45, Governing: 55 },
+    incumbentGovernment: ['Governing'],
+    governmentApproval: 52,
+    currentPoll: 10,
+    totalPolls: 52,
+    phase: 'campaign',
+    campaignType: 'parliamentary',
+    politicalNews: [],
+    pendingNews: [],
+  };
+  assert.equal(assessNoConfidenceMotion(baseNcState).canTable, false);
+
+  const vulnState = { ...baseNcState, governmentApproval: 31 };
+  const vulnAssess = assessNoConfidenceMotion(vulnState);
+  assert.equal(vulnAssess.canTable, true);
+
+  const passed = resolveNoConfidenceMotion(vulnState, () => 0.01);
+  assert.ok(passed && passed.passed);
+  assert.equal(passed.state.incumbentGovernment.length, 0);
+  assert.ok(passed.state.governmentCollapse?.reason === 'confidence-lost');
+  assert.ok(passed.state.snapElection);
+
+  const failed = resolveNoConfidenceMotion(vulnState, () => 0.99);
+  assert.ok(failed && !failed.passed);
+  assert.equal(failed.state.governmentApproval, 35);
+  assert.equal(failed.state.noConfidenceCooldown, 12);
+}
+
+// 6. Save normalization round-trip (8.3 + 8.5a + 8.5b fields + legacy save compatibility)
 {
   const uk = countries.UK;
   const cand = createCandidate(1, 'Leader', 'Labour', -20, 10, -10, -20, 0, 10, 20, '#E4003B');
@@ -345,6 +430,7 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   cand.trust = -145;
   cand.record = 210;
   cand.recentAxisHistory = { soc_cap: { week: 4, delta: -12 } };
+  cand.issueOwnership = { soc_cap: 42, pac_mil: -30 };
   const rawSave = {
     country: 'UK',
     countryData: uk,
@@ -356,6 +442,8 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     fundamentals: { economy: 61, services: 44, security: 52 },
     previousFundamentals: { economy: 59, services: 45, security: 52 },
     fundamentalsModifiers: { economy: 0.5 },
+    governingPriority: 'growth',
+    noConfidenceCooldown: 7,
     regionalEffects: {
       Scotland: { Labour: { utility: 180, turnout: 0.025, weeks: 10, source: 'mayor' } },
       Expired: { Labour: { utility: 100, weeks: 0 } },
@@ -374,6 +462,9 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(norm.agendaCooldown, 4);
   assert.equal(norm.contrastCampaign.targetParty, 'Conservatives');
   assert.equal(norm.contrastCooldown, 6);
+  assert.equal(norm.governingPriority, 'growth');
+  assert.equal(norm.noConfidenceCooldown, 7);
+  assert.deepEqual(norm.candidates[0].issueOwnership, { soc_cap: 42, pac_mil: -30 });
   assert.equal(norm.regionalEffects.Expired, undefined);
 
   const legacy = normalizeGameState({
@@ -389,6 +480,8 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(legacy.regionalFocus, null);
   assert.equal(legacy.agendaCampaign, null);
   assert.equal(legacy.contrastCampaign, null);
+  assert.equal(legacy.governingPriority, 'balanced');
+  assert.equal(legacy.noConfidenceCooldown, 0);
 }
 
-console.log('Engine overhaul + 8.5a verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, saves');
+console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, saves');

@@ -40,6 +40,7 @@ import { calibrateDistrictBlocShares } from '@/lib/districtProjection';
 import { ballotContexts, buildDistrictLocalTables, participationRank, type BallotContext, type DistrictLocalTables, type PollOptions } from '@/lib/ballotContext';
 import { applyAxisHistoryAndUTurn } from '@/lib/fundamentals';
 import { assignLeaderTrait, resolveLeaderTrait } from '@/lib/campaignStrategy';
+import { recordIssueOwnershipAction } from '@/lib/governingStrategy';
 import type { CountryDistricts, DistrictDefinition, DistrictTacticalTransfers, DistrictTally } from '@/types/districts';
 
 export type { PollOptions } from '@/lib/ballotContext';
@@ -102,6 +103,7 @@ export function cloneCandidate(candidate: Candidate): Candidate {
         Object.entries(candidate.recentAxisHistory).map(([k, v]) => [k, v ? { ...v } : v])
       )
       : undefined,
+    issueOwnership: candidate.issueOwnership ? { ...candidate.issueOwnership } : undefined,
   };
 }
 
@@ -1647,7 +1649,7 @@ function voteForCandidate(
     let u = -weightedLoss + directional + (cand.base_utility_modifier || 0) - (cand.nascent_penalty || 0);
     const perception = context.parties[i];
     const partisan = cand.id === attachmentId ? strength : 0;
-    u += perception.utility + perception.credibility * (perception.credibility < 0 ? 1 - 0.3 * partisan : 1);
+    u += perception.utility + perception.ownership + perception.credibility * (perception.credibility < 0 ? 1 - 0.3 * partisan : 1);
     // Bounded negative partisanship: loyalists resist ideologically distant rivals
     if (!partisan) u -= strength * Math.min(150, weightedLoss / 100);
     if (localUtility && localBase >= 0) u += localUtility[localBase + i];
@@ -2518,10 +2520,11 @@ export function applyEventEffect(
     Math.min(STANDING_CLAMP, oldPopularity + pollingChange)
   );
 
-  // Track recent axis shifts and apply a credibility penalty on sharp U-turns
+  // Track recent axis shifts, apply credibility penalty on U-turns, and update durable issue ownership
   const trustPenalty = typeof currentWeek === 'number'
     ? applyAxisHistoryAndUTurn(playerCandidate, effect, currentWeek, trait.trustResilience)
     : 0;
+  recordIssueOwnershipAction(playerCandidate, effect, trustPenalty);
 
   const newsEvents = scheduleIdeologyEffects(playerCandidate, effect, reactionBlocs);
 

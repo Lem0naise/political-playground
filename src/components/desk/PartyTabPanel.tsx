@@ -7,6 +7,7 @@ import {
   coalitionCohesion,
   fundamentalsIndicators,
   ideologyShiftSignals,
+  issueOwnershipSignals,
   leadershipSecurity,
   standingSignal,
   valenceSignals,
@@ -18,6 +19,11 @@ import {
   resolveLeaderTrait,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
+import {
+  assessNoConfidenceMotion,
+  GOVERNING_PRIORITIES,
+  GOVERNING_PRIORITY_LIST,
+} from '@/lib/governingStrategy';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { isDistrictMode } from '@/lib/districts';
 import { governmentPollingShare, sittingGovernmentSeats } from '@/lib/governmentConfidence';
@@ -64,6 +70,8 @@ export interface PartyTabPanelProps {
   onOpenMergerDialog?: () => void;
   /** The parent shows its confirmation and calls actions.callElection(). */
   onCallSnapElection?: () => void;
+  /** The parent shows its confirmation and calls actions.tableNoConfidence(). */
+  onTableNoConfidence?: () => void;
   /** The parent shows its confirmation and ends the presidential campaign. */
   onWithdrawPresidential?: () => void;
   /** Opens the shared polling graph modal on a specific view. */
@@ -81,6 +89,7 @@ export default function PartyTabPanel({
   onOpenContrastDialog,
   onOpenMergerDialog,
   onCallSnapElection,
+  onTableNoConfidence,
   onWithdrawPresidential,
   onOpenGraph,
 }: PartyTabPanelProps) {
@@ -161,11 +170,15 @@ export default function PartyTabPanel({
   const standing = standingSignal(player);
   const approvalSignals = approvalEffectSignals(player);
   const valence = valenceSignals(player);
+  const ownershipChips = issueOwnershipSignals(player, 2);
   const ideologyShifts = ideologyShiftSignals(player, state.pendingPolicyId);
   const fundamentals = state.currentPoll > 0
     ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals)
     : [];
-  const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || valence.length > 0 || ideologyShifts.length > 0;
+  const canSetPriority = !presidential && role === 'government' && !state.governmentCollapse && state.currentPoll > 0;
+  const activePriority = state.governingPriority ?? 'balanced';
+  const noConfidence = assessNoConfidenceMotion(state);
+  const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || valence.length > 0 || ownershipChips.length > 0 || ideologyShifts.length > 0;
   const sparkGeometry = approvalSeries.length >= 2 ? sparklineGeometry(approvalSeries) : null;
   const sparkline = sparkGeometry && (
     <svg viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`} aria-hidden="true" focusable="false">
@@ -279,28 +292,50 @@ export default function PartyTabPanel({
       )}
 
       {fundamentals.length > 0 && (
-        <div className="party-fundamentals" role="group" aria-label="National conditions">
-          {fundamentals.map(bar => (
-            <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
-              <div className="party-fund-head">
-                <span className="party-fund-label">{bar.label}</span>
-                {bar.trend !== 'flat' && (
+        <div className="party-fundamentals-box">
+          <div className="party-fundamentals" role="group" aria-label="National conditions">
+            {fundamentals.map(bar => (
+              <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
+                <div className="party-fund-head">
+                  <span className="party-fund-label">{bar.label}</span>
+                  {bar.trend !== 'flat' && (
+                    <span
+                      className={`party-fund-arrow is-${bar.trend}`}
+                      aria-hidden="true"
+                    >
+                      {bar.trend === 'up' ? '▲' : '▼'}
+                    </span>
+                  )}
+                </div>
+                <span className="party-health-meter" aria-hidden="true">
                   <span
-                    className={`party-fund-arrow is-${bar.trend}`}
-                    aria-hidden="true"
-                  >
-                    {bar.trend === 'up' ? '▲' : '▼'}
-                  </span>
-                )}
+                    className={`party-meter-fill is-${bar.level}`}
+                    style={{ width: `${Math.round(bar.value)}%` }}
+                  />
+                </span>
               </div>
-              <span className="party-health-meter" aria-hidden="true">
-                <span
-                  className={`party-meter-fill is-${bar.level}`}
-                  style={{ width: `${Math.round(bar.value)}%` }}
-                />
-              </span>
+            ))}
+          </div>
+          {canSetPriority && (
+            <div className="party-priority-bar" role="group" aria-label="Governing priority">
+              {GOVERNING_PRIORITY_LIST.map(id => {
+                const cfg = GOVERNING_PRIORITIES[id];
+                const selected = activePriority === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`party-priority-btn${selected ? ' is-active' : ''}`}
+                    aria-pressed={selected}
+                    title={cfg.summary}
+                    onClick={() => actions.setGoverningPriority(id)}
+                  >
+                    {cfg.label}
+                  </button>
+                );
+              })}
             </div>
-          ))}
+          )}
         </div>
       )}
 
@@ -337,7 +372,7 @@ export default function PartyTabPanel({
             </div>
           )}
 
-          {(standing || approvalSignals.length > 0 || valence.length > 0 || ideologyShifts.length > 0) && (
+          {(standing || approvalSignals.length > 0 || valence.length > 0 || ownershipChips.length > 0 || ideologyShifts.length > 0) && (
             <div className="party-chips">
               {standing && (
                 <span className={`party-chip is-${standing.direction === 'up' ? 'positive' : 'negative'}`}>
@@ -356,6 +391,14 @@ export default function PartyTabPanel({
               {valence.map((signal, index) => (
                 <span
                   key={`valence-${signal.label}-${index}`}
+                  className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
+                >
+                  {signal.label}
+                </span>
+              ))}
+              {ownershipChips.map((signal, index) => (
+                <span
+                  key={`own-${signal.label}-${index}`}
                   className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
                 >
                   {signal.label}
@@ -491,6 +534,24 @@ export default function PartyTabPanel({
             )}
 
             {isHead && snapWait <= 0 && snapTitle && <p className="desk-sidebar-hint">{snapTitle}</p>}
+            {noConfidence.visible && (
+              <button
+                type="button"
+                className="desk-sidebar-action-btn"
+                disabled={!noConfidence.canTable || !onTableNoConfidence}
+                title={noConfidence.reason ?? `Odds: ${noConfidence.oddsLabel}`}
+                onClick={() => {
+                  if (noConfidence.canTable) onTableNoConfidence?.();
+                }}
+              >
+                {noConfidence.canTable
+                  ? `Table no-confidence vote (${noConfidence.oddsLabel})`
+                  : 'Table no-confidence vote'}
+              </button>
+            )}
+            {noConfidence.visible && !noConfidence.canTable && noConfidence.reason && (
+              <p className="desk-sidebar-hint">{noConfidence.reason}</p>
+            )}
             {showMergerAction && (
               <button
                 type="button"

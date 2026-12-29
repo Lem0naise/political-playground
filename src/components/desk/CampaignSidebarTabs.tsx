@@ -33,6 +33,8 @@ export interface CampaignSidebarTabsProps {
    * confirmation prompt and calling actions.callElection().
    */
   onCallSnapElection?: () => void;
+  /** Invoked by "Table no-confidence vote" in opposition. */
+  onTableNoConfidence?: () => void;
   /**
    * Invoked by "Withdraw from the race" in a presidential campaign. The parent
    * owns the confirmation prompt and calls actions.withdrawPresidential().
@@ -68,6 +70,7 @@ export default function CampaignSidebarTabs({
   onOpenContrastDialog,
   onOpenMergerDialog,
   onCallSnapElection,
+  onTableNoConfidence,
   onWithdrawPresidential,
   initialTab = 'polls',
   hideLocal = false,
@@ -204,6 +207,7 @@ export default function CampaignSidebarTabs({
           onOpenContrastDialog={onOpenContrastDialog}
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
+          onTableNoConfidence={onTableNoConfidence}
           onWithdrawPresidential={onWithdrawPresidential}
           onOpenGraph={openGraph}
         />
