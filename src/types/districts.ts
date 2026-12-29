@@ -305,6 +305,34 @@ export interface LevelingRegion {
 }
 
 /**
+ * Estonian Riigikogu two-tier allocation (Riigikogu Election Act § 62):
+ * 1. Within each electoral district, qualifying parties (at least
+ *    `thresholdPercent` of all valid votes nationwide) win one district seat
+ *    for each full simple quota (valid district votes / district seats) and
+ *    one more when the remaining votes are at least
+ *    `districtQuotaRemainderPercent` of the quota. Personal mandates won by
+ *    candidates are included in their party's district total at party level.
+ * 2. Seats not distributed in districts are shared nationally among the same
+ *    qualifying parties by modified D'Hondt divisors
+ *    1, 2^divisorExponent, 3^divisorExponent, ..., skipping one leading
+ *    divisor for every district seat the party already won.
+ * Candidate-level open-list personal voting and national-list placement are
+ * not modelled.
+ */
+export interface EstonianConfig {
+  /** Fixed chamber size (101 for the Riigikogu). */
+  totalSeats: number;
+  /** Nationwide threshold percentage on all valid votes (inclusive). */
+  thresholdPercent: number;
+  /** Remainder percentage of the simple quota that earns one extra district seat (75). */
+  districtQuotaRemainderPercent: number;
+  /** Exponent applied to divisors 2, 3, 4, … in the compensation D'Hondt series (0.9). */
+  divisorExponent: number;
+  /** Optional Atlas tier labels (district vs compensation seats). */
+  tierLabels?: { first: string; second: string };
+}
+
+/**
  * Two-tier district seats plus national leveling seats (for example Sweden's
  * Riksdag, Norway's Storting and Denmark's Folketing). `groups[]` hold the
  * fixed district seats (one group per district); `levelingSeats` are allocated
@@ -428,6 +456,12 @@ export interface CountryDistricts {
    * Norway). Requires one single-district group per district.
    */
   leveling?: LevelingConfig;
+  /**
+   * Estonian Riigikogu quota districts plus national modified-D'Hondt
+   * compensation seats for `district-pr`. Requires one single-district group
+   * per district; `groups[].seats` is the district's apportioned seat count.
+   */
+  estonian?: EstonianConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
   /** Optional nationwide list tier split within a single national district-pr group (Greece State list). */
@@ -531,5 +565,7 @@ export interface DistrictElectionResult {
   nationalListSeatsByParty?: Record<string, number>;
   /** Leveling-seat mode: national leveling adjustments won by candidate ID. */
   levelingSeatsByParty?: Record<string, number>;
+  /** Estonian mode: national compensation mandates won by candidate ID. */
+  compensationSeatsByParty?: Record<string, number>;
   totalSeats: number;
 }

@@ -224,6 +224,7 @@ export function districtSeatCount(country: string, mode: ElectionMode): number {
     return districts.districts.reduce((total, district) => total + districtSeatsAtStake(district), 0);
   }
   if (mode === 'district-pr' && districts.leveling) return districts.leveling.totalSeats;
+  if (mode === 'district-pr' && districts.estonian) return districts.estonian.totalSeats;
   if (mode === 'mixed-member-pr') return districts.mixedMember?.totalSeats ?? 0;
   if (mode === 'semi-linked-mixed') return districts.semiLinked?.totalSeats ?? 0;
   if (mode === 'compensatory-pr') return districts.compensatoryPr?.totalSeats ?? 0;
@@ -274,6 +275,10 @@ export function modeSummary(country: string, mode: ElectionMode): string {
   if (mode === 'district-pr' && config?.leveling) {
     const fixed = config.groups.reduce((total, entry) => total + entry.seats, 0);
     return `${config.leveling.totalSeats} seats · ${fixed} district seats + ${config.leveling.levelingSeats} leveling seats`;
+  }
+  if (mode === 'district-pr' && config?.estonian) {
+    const districts = config.groups.reduce((total, entry) => total + entry.seats, 0);
+    return `${config.estonian.totalSeats} seats · ${config.groups.length} electoral districts (${districts} apportioned) · ${config.estonian.thresholdPercent}% threshold · quota districts + modified D’Hondt compensation`;
   }
   const groupCount = config?.groups.length ?? 0;
   if (mode === 'parallel-mixed') {

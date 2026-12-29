@@ -470,6 +470,7 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
     const groups: NonNullable<GameState['districtResults']>['groups'] = [];
     let nationalListSeatsByParty: Record<string, number> | undefined;
     let levelingSeatsByParty: Record<string, number> | undefined;
+    let compensationSeatsByParty: Record<string, number> | undefined;
     if (isWinnerTakeAll) {
         if (raw.groups.length !== 0) return undefined;
         if (raw.totalSeats !== expectedWinnerTakeAllSeats) return undefined;
@@ -583,6 +584,57 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
         const groupSeatTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
         if (groupSeatTotal !== expectedPrSeats) return undefined;
         groups.push({ groupId: nationalGroup.id, votes, seats });
+    } else if (raw.mode === 'district-pr' && config.estonian) {
+        const rules = config.estonian;
+        if (raw.totalSeats !== rules.totalSeats) return undefined;
+        if (config.groups.length !== config.districts.length
+            || config.groups.some(group => group.districtIds.length !== 1)) return undefined;
+        const groupEntries = new Map<string, Record<string, unknown>>();
+        for (const entry of raw.groups) {
+            if (!isRecord(entry) || typeof entry.groupId !== 'string'
+                || groupEntries.has(entry.groupId)) return undefined;
+            groupEntries.set(entry.groupId, entry);
+        }
+        if (groupEntries.size !== config.groups.length) return undefined;
+        let groupSeatTotal = 0;
+        const districtSeatsAggregate: Record<string, number> = {};
+        for (const definition of config.groups) {
+            const entry = groupEntries.get(definition.id);
+            if (!entry) return undefined;
+            const votes = numericRecord(entry.votes);
+            const seats = numericRecord(entry.seats);
+            if (!votes || !seats) return undefined;
+            if (Object.values(seats).some(count => !Number.isInteger(count))) return undefined;
+            const groupTotal = Object.values(seats).reduce((sum, count) => sum + count, 0);
+            if (groupTotal > rules.totalSeats) return undefined;
+            groupSeatTotal += groupTotal;
+            for (const [key, count] of Object.entries(seats)) {
+                if (count > 0) districtSeatsAggregate[key] = (districtSeatsAggregate[key] ?? 0) + count;
+            }
+            groups.push({ groupId: definition.id, votes, seats });
+        }
+        if (groupSeatTotal > rules.totalSeats) return undefined;
+        const constituencies = numericRecord(raw.constituencySeatsByParty);
+        const compensation = numericRecord(raw.compensationSeatsByParty);
+        if (!constituencies || !compensation) return undefined;
+        if (Object.values(constituencies).some(count => !Number.isInteger(count))
+            || Object.values(compensation).some(count => !Number.isInteger(count))) return undefined;
+        const constituencyKeys = new Set([...Object.keys(constituencies), ...Object.keys(districtSeatsAggregate)]);
+        for (const key of constituencyKeys) {
+            if ((constituencies[key] ?? 0) !== (districtSeatsAggregate[key] ?? 0)) return undefined;
+        }
+        const constituencyTotal = Object.values(constituencies).reduce((sum, count) => sum + count, 0);
+        const compensationTotal = Object.values(compensation).reduce((sum, count) => sum + count, 0);
+        if (constituencyTotal !== groupSeatTotal
+            || compensationTotal !== rules.totalSeats - groupSeatTotal) return undefined;
+        for (const key of new Set([
+            ...Object.keys(seatsByParty), ...Object.keys(constituencies), ...Object.keys(compensation),
+        ])) {
+            if ((constituencies[key] ?? 0) + (compensation[key] ?? 0) !== (seatsByParty[key] ?? 0)) {
+                return undefined;
+            }
+        }
+        compensationSeatsByParty = compensation;
     } else if (raw.mode === 'district-pr' && config.leveling) {
         const leveling = config.leveling;
         if (raw.totalSeats !== leveling.totalSeats) return undefined;
@@ -757,6 +809,7 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
         ...(listSeatsByParty ? { listSeatsByParty } : {}),
         ...(constituencySeatsByParty ? { constituencySeatsByParty } : {}),
         ...(levelingSeatsByParty ? { levelingSeatsByParty } : {}),
+        ...(compensationSeatsByParty ? { compensationSeatsByParty } : {}),
         ...(nationalListSeatsByParty ? { nationalListSeatsByParty } : {}),
         totalSeats: raw.totalSeats as number,
     };

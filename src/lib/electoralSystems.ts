@@ -2124,6 +2124,159 @@ export function allocateLevelingDistrictPrSeats(
   };
 }
 
+/**
+ * Estonian Riigikogu two-tier allocation (Riigikogu Election Act § 62):
+ * 1. In each electoral district, qualifying parties (at least
+ *    `thresholdPercent` of valid votes nationwide) win one district seat per
+ *    full simple quota (valid district votes / group seats) plus one when the
+ *    remainder is at least `districtQuotaRemainderPercent` of the quota. At
+ *    party level, personal mandates are included in their party's district
+ *    seats.
+ * 2. Remaining compensation seats are distributed nationally among the same
+ *    qualifying parties by modified D'Hondt divisors 1, 2^e, 3^e, 4^e, …
+ *    skipping one leading divisor per district seat already won.
+ * Zero-vote elections award no seats.
+ */
+export function allocateEstonianDistrictPrSeats(
+  districts: CountryDistricts,
+  tallies: DistrictTally[],
+  candidateIds: number[],
+): DistrictElectionResult {
+  const rules = districts.estonian;
+  if (!rules) {
+    return {
+      mode: 'district-pr',
+      districts: districts.districts.map(district => ({
+        districtId: district.id, votes: {}, squeezed: [], race: [], winners: [], seats: {},
+      })),
+      groups: [],
+      seatsByParty: {},
+      totalSeats: 0,
+    };
+  }
+  const keys = candidateIds.map(id => String(id));
+  const keyRank = (key: string): number => {
+    const value = Number(key);
+    return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
+  };
+  const zeroVotes = (): Record<string, number> =>
+    Object.fromEntries(keys.map(key => [key, 0])) as Record<string, number>;
+  const votesByDistrict = sanitizeTallies(tallies, candidateIds, districts);
+
+  const groupVotes = new Map<string, Record<string, number>>();
+  const groupDistrictVotes = new Map<string, Map<string, Record<string, number>>>();
+  for (const group of districts.groups) {
+    const totals = zeroVotes();
+    const byDistrict = new Map<string, Record<string, number>>();
+    for (const districtId of group.districtIds) {
+      const votes = votesByDistrict.get(districtId) ?? zeroVotes();
+      byDistrict.set(districtId, votes);
+      for (const key of keys) totals[key] = (totals[key] ?? 0) + (votes[key] ?? 0);
+    }
+    groupVotes.set(group.id, totals);
+    groupDistrictVotes.set(group.id, byDistrict);
+  }
+
+  const nationalVotes = zeroVotes();
+  for (const district of districts.districts) {
+    const votes = votesByDistrict.get(district.id) ?? zeroVotes();
+    for (const key of keys) nationalVotes[key] = (nationalVotes[key] ?? 0) + (votes[key] ?? 0);
+  }
+  const nationalTotal = totalVotes(nationalVotes);
+  const positiveKeys = keys.filter(key => (nationalVotes[key] ?? 0) > 0);
+  let eligible = new Set(positiveKeys.filter(key =>
+    nationalTotal > 0 && (nationalVotes[key] ?? 0) * 100 >= rules.thresholdPercent * nationalTotal - 1e-9));
+  if (eligible.size === 0) eligible = new Set(positiveKeys);
+
+  const districtSeatsByParty = zeroVotes();
+  const groupSeatsByParty = new Map<string, Record<string, number>>();
+  if (nationalTotal > 0) {
+    const remainderShare = rules.districtQuotaRemainderPercent / 100;
+    for (const group of districts.groups) {
+      const seats = zeroVotes();
+      const byDistrict = groupDistrictVotes.get(group.id) ?? new Map();
+      // Estonian districts are configured as one group per district. If a
+      // group lists several districts, each uses that district's own quota
+      // and the group's apportioned seat count.
+      const perDistrictSeats = group.seats;
+      for (const districtId of group.districtIds) {
+        const votes = byDistrict.get(districtId) ?? zeroVotes();
+        const districtTotal = totalVotes(votes);
+        if (districtTotal <= 0 || perDistrictSeats <= 0) continue;
+        for (const key of eligible) {
+          const partyVotes = votes[key] ?? 0;
+          if (partyVotes <= 0) continue;
+          const raw = (partyVotes * perDistrictSeats) / districtTotal;
+          let count = Math.floor(raw + 1e-9);
+          const remainder = Math.max(0, raw - count);
+          if (remainder >= remainderShare - 1e-9) count += 1;
+          if (count > 0) {
+            seats[key] = (seats[key] ?? 0) + count;
+            districtSeatsByParty[key] = (districtSeatsByParty[key] ?? 0) + count;
+          }
+        }
+      }
+      groupSeatsByParty.set(group.id, seats);
+    }
+  }
+
+  const districtSeatTotal = keys.reduce((sum, key) => sum + (districtSeatsByParty[key] ?? 0), 0);
+  const compensationByParty = zeroVotes();
+  const totalsByParty = { ...districtSeatsByParty };
+  const compensationPool = Math.max(0, rules.totalSeats - districtSeatTotal);
+  if (compensationPool > 0 && eligible.size > 0 && nationalTotal > 0) {
+    const exponent = rules.divisorExponent;
+    for (let seat = 0; seat < compensationPool; seat++) {
+      let best: string | undefined;
+      let bestQuotient = -1;
+      for (const key of eligible) {
+        const votes = nationalVotes[key] ?? 0;
+        if (votes <= 0) continue;
+        const divisorIndex = (totalsByParty[key] ?? 0) + 1;
+        const divisor = divisorIndex <= 1 ? 1 : divisorIndex ** exponent;
+        const quotient = votes / divisor;
+        if (best === undefined || quotient > bestQuotient + 1e-12
+          || (Math.abs(quotient - bestQuotient) <= 1e-12
+            && (votes > (nationalVotes[best] ?? 0)
+              || (votes === (nationalVotes[best] ?? 0) && keyRank(key) < keyRank(best))))) {
+          best = key;
+          bestQuotient = quotient;
+        }
+      }
+      if (best === undefined) break;
+      totalsByParty[best] = (totalsByParty[best] ?? 0) + 1;
+      compensationByParty[best] = (compensationByParty[best] ?? 0) + 1;
+    }
+  }
+
+  const groups: DistrictGroupResult[] = districts.groups.map(group => ({
+    groupId: group.id,
+    votes: groupVotes.get(group.id) ?? zeroVotes(),
+    seats: positiveRecord(groupSeatsByParty.get(group.id) ?? {}),
+  }));
+  const districtResults: DistrictResult[] = districts.districts.map(district => {
+    const votes = votesByDistrict.get(district.id) ?? zeroVotes();
+    const ordered = rankedCandidates(votes, candidateIds);
+    return {
+      districtId: district.id,
+      votes,
+      squeezed: [],
+      race: [],
+      winners: ordered[0] === undefined ? [] : [ordered[0]],
+      seats: {},
+    };
+  });
+  return {
+    mode: 'district-pr',
+    districts: districtResults,
+    groups,
+    seatsByParty: positiveRecord(totalsByParty),
+    constituencySeatsByParty: positiveRecord(districtSeatsByParty),
+    compensationSeatsByParty: positiveRecord(compensationByParty),
+    totalSeats: rules.totalSeats,
+  };
+}
+
 export function allocateDistrictSeats(
   mode: Exclude<ElectionMode, 'national-pr'>,
   districts: CountryDistricts,
@@ -2145,6 +2298,9 @@ export function allocateDistrictSeats(
   }
   if (mode === 'compensatory-pr') {
     return allocateCompensatoryPrSeats(districts, tallies, candidateIds, secondTallies);
+  }
+  if (mode === 'district-pr' && districts.estonian) {
+    return allocateEstonianDistrictPrSeats(districts, tallies, candidateIds);
   }
   if (mode === 'district-pr' && districts.leveling) {
     return allocateLevelingDistrictPrSeats(districts, tallies, candidateIds);

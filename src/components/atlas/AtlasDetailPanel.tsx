@@ -457,6 +457,12 @@ export function DistrictDetailBody({
               {prGroup ? ` (${prGroup.seats} fixed plus ${Math.max(0, prTotalSeats - prGroup.seats)} leveling)` : ''}.
             </p>
           )}
+          {model.isEstonian && model.estonianSummary && (
+            <p className="atlas-dc-note">
+              {unit.name} elects {prTotalSeats} district {prTotalSeats === 1 ? 'mandate' : 'mandates'}
+              {prGroup ? ` from ${prGroup.seats} apportioned seats` : ''}; remaining chamber seats are national compensation mandates.
+            </p>
+          )}
           {!isProjected && !combinedLocalPr && prSeatList}
           {combinedPrList}
           {model.isCompensatoryPr && nationalListSorted.length > 0 && (
