@@ -4,7 +4,7 @@ This folder documents where the bundled district maps in [`src/data/districts.js
 
 **Forty-eight countries** have entries in `src/data/districts.json` and a country page below (v8.0.0 plus the Kresimiria map, Dec 2026). Some are presidential-only projection layers with no district election mode; see each page for details.
 
-- [UK FPTP map](uk-fptp.md) — 650 Westminster constituencies from ONS Open Geography Portal boundaries (OGL v3.0), calibrated to 2024 general election results. 12 regions / 100 PR metadata seats.
+- [UK FPTP map](uk-fptp.md) — 650 Westminster constituencies from ONS Open Geography Portal Generalised Clipped (BGC) boundaries (OGL v3.0), projected and lightly simplified for high-detail zoom, calibrated to 2024 general election results. 12 regions / 100 PR metadata seats.
 - [France FPTP map](france.md) — 577 Assemblée nationale constituencies: 559 real data.gouv.fr (`p10`) contours + 18 schematic inset tiles for small overseas collectivities and Français établis hors de France (Licence Ouverte v2.0); calibrated to 2024 legislative results. 24 regions.
 - [Netherlands national list](netherlands.md) — 20 kieskringen from Kiesraad/CBS 2022 municipality unions (CC BY 4.0) + province layer (CC0) with a schematic Bonaire inset; one 150-seat D’Hondt national list.
 - [USA House, Senate and Presidential maps](usa.md) — 50-state base layer (Census/geoBoundaries, Public Domain) for 50-seat Senate FPTP and the 50-state Presidential Electoral College (535 EVs, 268 to win, contingent election), plus a separate 435-district House layer (`modeLayers["district-pr"]`) from the Census 119th-Congress cartographic boundary file (Public Domain); 12 blocs, 8 real-party rosters, 8 curated places and updated name pools (27 Dec 2026).

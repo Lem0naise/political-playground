@@ -25,6 +25,39 @@ if (!districts?.countries?.UK) {
 }
 if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm ci --legacy-peer-deps)');
 
+// Map-detail guard: the UK is the densest bundled map, so keep its ONS BGC
+// geometry from silently regressing to ultra-generalised/blocky outlines.
+{
+  const uk = districts.countries.UK;
+  const paths = uk.districts.map(district => district.path ?? '');
+  if (!paths.every(path => path.startsWith('M') && path.endsWith('Z'))) {
+    fail('every UK constituency needs a closed SVG path');
+  }
+  const pointCounts = paths.map(path => (path.match(/[ML]/g) ?? []).length);
+  const sortedCounts = [...pointCounts].sort((a, b) => a - b);
+  const median = sortedCounts[Math.floor(sortedCounts.length / 2)];
+  const pathBytes = paths.reduce((sum, path) => sum + path.length, 0);
+  const londonCounts = uk.districts
+    .map((district, index) => district.region === 'London' ? pointCounts[index] : 0)
+    .filter(count => count > 0);
+  const londonMean = londonCounts.length
+    ? londonCounts.reduce((sum, count) => sum + count, 0) / londonCounts.length
+    : 0;
+  if (Math.min(...pointCounts) < 6) {
+    fail(`a UK constituency path collapsed to ${Math.min(...pointCounts)} vertices (minimum 6)`);
+  }
+  if (median < 35) {
+    fail(`UK constituency detail regressed: median vertex count ${median} < 35`);
+  }
+  if (londonMean < 15) {
+    fail(`London constituency detail regressed: mean vertex count ${londonMean.toFixed(1)} < 15`);
+  }
+  if (pathBytes < 600000) {
+    fail(`UK map path detail regressed: ${pathBytes} bytes < 600000`);
+  }
+  console.log(`UK map geometry: ${uk.districts.length} paths · ${pathBytes} bytes · ${pointCounts.reduce((sum, count) => sum + count, 0)} vertices · median ${median} · London mean ${londonMean.toFixed(1)}`);
+}
+
 const runs = Number(
   process.argv.includes('--runs')
     ? process.argv[process.argv.indexOf('--runs') + 1]

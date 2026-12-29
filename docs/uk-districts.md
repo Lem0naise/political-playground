@@ -8,7 +8,7 @@ For a full source-to-map README covering downloads, licences, calibration maths,
 
 The `countries.UK.source` field records the source used for the checked-in data:
 
-- **Source:** ONS Open Geography Portal, Westminster Parliamentary Constituencies July 2024 Boundaries UK BUC.
+- **Source:** ONS Open Geography Portal, Westminster Parliamentary Constituencies July 2024 Boundaries UK BGC (Generalised Clipped).
 - **URL:** the ArcGIS FeatureServer URL stored in `source.url`.
 - **Licence:** Open Government Licence v3.0.
 - **Results reference:** House of Commons Library / Wikipedia 2024 general election data, as noted in `source.note`.

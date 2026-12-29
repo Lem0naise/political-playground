@@ -34,6 +34,9 @@ interface ViewState {
   w: number;
 }
 
+/** Maximum zoom-in relative to the fitted whole-map view. */
+const MAX_ZOOM = 30;
+
 interface AtlasShapesProps {
   model: AtlasModel;
   detail: AtlasDetailLevel;
@@ -407,7 +410,7 @@ export default function AtlasMapStage({
     const fit = fitRef.current ?? computeFit();
     const b = latestRef.current.model.bounds;
     const { W, H } = stageSize();
-    const minW = Math.max(12, fit.w / 14);
+    const minW = Math.max(12, fit.w / MAX_ZOOM);
     const maxW = fit.w;
     const w = clamp(v.w, minW, maxW);
     const h = w * (H / W);
@@ -567,7 +570,7 @@ export default function AtlasMapStage({
     const wx = v.cx - v.w / 2 + px * v.w;
     const wy = v.cy - h / 2 + py * h;
     const fit = fitRef.current ?? computeFit();
-    const nextW = clamp(v.w / factor, Math.max(12, fit.w / 14), fit.w);
+    const nextW = clamp(v.w / factor, Math.max(12, fit.w / MAX_ZOOM), fit.w);
     const nextH = nextW * (H / W);
     const next = clampView({
       cx: wx - (px - 0.5) * nextW,
