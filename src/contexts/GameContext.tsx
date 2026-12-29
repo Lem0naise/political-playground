@@ -65,6 +65,7 @@ import { canContinuePresidentialElection, continuePresidentialElection } from '@
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
+import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 export type CampaignDebugCommand =
@@ -96,6 +97,7 @@ interface GameContextType {
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
     queuePolicy: (policyId: string) => boolean;
+    dismissDecisionFeedback: () => void;
     negotiateMerger: (command: MergerCommand) => boolean;
     chooseLocalAction: (raceKey: string, command: LocalCommand) => void;
     resumeCampaign: () => void;
@@ -120,6 +122,7 @@ type GameAction =
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
+  | { type: 'DISMISS_DECISION_FEEDBACK' }
   | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
   | { type: 'CHOOSE_LOCAL_ACTION'; raceKey: string; command: LocalCommand }
   | { type: 'CONTINUE_CAMPAIGN' }
@@ -1021,8 +1024,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (!canQueueCampaignPolicy(state)) return state;
       const policy = getCampaignPolicy(action.payload.policyId);
       if (!policy || !campaignPolicyOptions(state, policy.axis).some(option => option.id === policy.id)) return state;
-      return { ...state, pendingPolicyId: policy.id, policyCooldown: POLICY_COOLDOWN_POLLS };
+      return {
+        ...state,
+        pendingPolicyId: policy.id,
+        policyCooldown: POLICY_COOLDOWN_POLLS,
+        lastDecisionFeedback: buildPolicyFeedback(state, policy),
+      };
     }
+
+    case 'DISMISS_DECISION_FEEDBACK':
+      return state.lastDecisionFeedback ? { ...state, lastDecisionFeedback: undefined } : state;
 
     default:
       return state;
@@ -1032,7 +1043,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 function gameReducer(state: GameState, action: GameAction): GameState {
   const reduced = reduceGame(state, action);
   const next = action.type === 'HANDLE_EVENT' && reduced !== state && !reduced.pendingPlayerEvent
-    ? { ...reduced, lastDecisionWeek: state.currentPoll }
+    ? {
+        ...reduced,
+        lastDecisionWeek: state.currentPoll,
+        lastDecisionFeedback: buildDecisionFeedback(
+          state,
+          reduced,
+          displayChoiceText(action.payload.choice, getPlayerRole(state)),
+          action.payload.choice,
+        ),
+      }
     : reduced;
   if (next === state || action.type === 'SET_EVENT_VARIABLES') return next;
   const previous = action.type === 'LOAD_STATE' ? next : state;
@@ -1163,6 +1183,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     queuePolicy: useCallback((policyId: string) => {
       const before = stateRef.current;
       return apply({ type: 'QUEUE_POLICY', payload: { policyId } }) !== before;
+    }, [apply]),
+
+    dismissDecisionFeedback: useCallback(() => {
+      apply({ type: 'DISMISS_DECISION_FEEDBACK' });
     }, [apply]),
 
     negotiateMerger: useCallback((command: MergerCommand) => {

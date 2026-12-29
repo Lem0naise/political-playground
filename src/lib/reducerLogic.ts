@@ -1545,6 +1545,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     currentPoll: nextPollNum,
     votingData: votingDataRef,
     pendingPolicyId: undefined,
+    lastDecisionFeedback: undefined,
     pendingAiPolicies: retainAiLeadershipPolicies(pendingAiPolicies, local.state.candidates),
     policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
@@ -1703,6 +1704,7 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     presidential,
     presidentialWithdrawals: [...(state.presidentialWithdrawals ?? []), withdrawal],
     pendingPolicyId: undefined,
+    lastDecisionFeedback: undefined,
     pendingPlayerEvent: null,
     pendingEventContext: null,
   };

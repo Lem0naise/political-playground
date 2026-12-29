@@ -1339,6 +1339,18 @@ export function normalizeGameState(raw: unknown): GameState | null {
         playerPartyPolitics,
         lastDecisionWeek: typeof base.lastDecisionWeek === 'number' && base.lastDecisionWeek <= currentPoll
             ? base.lastDecisionWeek : 0,
+        lastDecisionFeedback: (() => {
+            const raw = base.lastDecisionFeedback as Record<string, unknown> | undefined;
+            if (phase !== 'campaign' || !raw || typeof raw !== 'object') return undefined;
+            if (raw.week !== currentPoll || (raw.kind !== 'decision' && raw.kind !== 'policy')) return undefined;
+            if (typeof raw.summary !== 'string' || !Array.isArray(raw.signals)) return undefined;
+            const signals = raw.signals.filter((s): s is NonNullable<GameState['lastDecisionFeedback']>['signals'][number] =>
+                !!s && typeof s === 'object'
+                && typeof (s as { label?: unknown }).label === 'string'
+                && ['positive', 'negative', 'neutral'].includes(String((s as { tone?: unknown }).tone)),
+            ).slice(0, 4);
+            return signals.length ? { week: currentPoll, kind: raw.kind, summary: raw.summary, signals } : undefined;
+        })(),
         lastEventWeek: typeof base.lastEventWeek === 'number' ? base.lastEventWeek : currentPoll,
         recentEventTitles: Array.isArray(base.recentEventTitles)
             ? (base.recentEventTitles as unknown[]).filter((t): t is string => typeof t === 'string').slice(-EVENT_TITLE_MEMORY)

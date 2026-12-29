@@ -448,6 +448,18 @@ export interface AmbientSignals {
   polarization: boolean;
 }
 
+export interface DecisionFeedbackSignal {
+  label: string;
+  tone: 'positive' | 'negative' | 'neutral';
+}
+
+export interface DecisionFeedback {
+  week: number;
+  kind: 'decision' | 'policy';
+  summary: string;
+  signals: DecisionFeedbackSignal[];
+}
+
 export interface PendingEventContext {
   source: 'story' | 'crisis' | 'formation' | 'random' | 'faction' | 'coalition';
   storyId?: string;
@@ -697,6 +709,8 @@ export interface GameState {
   lastEventWeek?: number;
   /** Last answered decision, independent of the standalone event interval. */
   lastDecisionWeek?: number;
+  /** Transient receipt shown right after answering a decision or scheduling a policy; cleared next poll. */
+  lastDecisionFeedback?: DecisionFeedback;
   /** Titles of deck events used recently (decisions and quiet-week coverage). */
   recentEventTitles?: string[];
   /** Rich news items (event outcomes) to publish in the next weekly feed. */
