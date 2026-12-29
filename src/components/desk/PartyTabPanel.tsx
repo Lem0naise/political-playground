@@ -121,7 +121,7 @@ export default function PartyTabPanel({
   const showActions = state.currentPoll > 0;
   const approvalSeries = approvalRecentSeries(state, 12);
   const leadership = leadershipSecurity(state, player);
-  const cohesion = coalitionCohesion(state);
+  const cohesion = role === 'government' ? coalitionCohesion(state) : [];
   const standing = standingSignal(player);
   const approvalSignals = approvalEffectSignals(player);
   const ideologyShifts = ideologyShiftSignals(player, state.pendingPolicyId);
