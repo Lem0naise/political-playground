@@ -143,13 +143,13 @@ const BLOC_IDS = [
 const config = getCountryDistricts('CHILE');
 assert(config, 'CHILE should have a bundled 16-region map config');
 assert(config.mapKind === 'admin', 'CHILE mapKind should be admin');
-assert(JSON.stringify(config.modes) === JSON.stringify(['national-pr']),
-  'CHILE modes should offer national-pr only (no unintended district election mode), got ' + JSON.stringify(config.modes));
-assert(JSON.stringify(availableElectionModes('CHILE')) === JSON.stringify(['national-pr']),
-  'availableElectionModes(CHILE) should be [national-pr]');
-assert(!availableElectionModes('CHILE').includes('district-pr')
+assert(JSON.stringify(config.modes) === JSON.stringify(['district-pr', 'national-pr']),
+  'CHILE modes should offer district-pr and national-pr, got ' + JSON.stringify(config.modes));
+assert(JSON.stringify(availableElectionModes('CHILE')) === JSON.stringify(['district-pr', 'national-pr']),
+  'availableElectionModes(CHILE) should be [district-pr, national-pr]');
+assert(availableElectionModes('CHILE').includes('district-pr')
   && !availableElectionModes('CHILE').includes('district-fptp'),
-  'CHILE must not offer district election modes');
+  'CHILE should offer district-pr but not FPTP');
 assert(config.presidentialUnit === 'region', 'CHILE presidentialUnit should be region');
 assert(config.presidentialUnitLabels?.one === 'region' && config.presidentialUnitLabels?.many === 'regions',
   'CHILE presidential unit labels should be region/regions');
@@ -167,12 +167,18 @@ assert(config.source?.url === 'https://www.geoboundaries.org/api/current/gbOpen/
 assert(/Creative Commons Attribution 3\.0 IGO/i.test(config.source?.license ?? ''),
   'CHILE geometry licence should record CC BY 3.0 IGO');
 assert(/not constituencies or an electoral college/i.test(config.source?.note ?? '')
-  && /no parliamentary district election mode is offered/i.test(config.source?.note ?? '')
+  && /separate 28-district district-pr mode layer/i.test(config.source?.note ?? '')
   && /Easter Island/i.test(config.source?.note ?? '')
   && /not polling/i.test(config.source?.note ?? ''),
-  'CHILE source note should record the non-electoral-college status, no district mode, island omission and curated-heuristic limit');
-assert(/no parliamentary district election mode is offered/i.test(config.modeInfo?.['national-pr']?.description ?? ''),
-  'CHILE national-pr mode copy should state that no parliamentary district election mode is offered');
+  'CHILE base source note should record the non-electoral-college status, the 28-district mode layer, island omission and curated-heuristic limit');
+assert(config.modeInfo?.['district-pr']?.label === 'Chamber of Deputies'
+  && /28 multi-member electoral districts/.test(config.modeInfo?.['district-pr']?.description ?? '')
+  && /D’Hondt/.test(config.modeInfo?.['district-pr']?.description ?? '')
+  && /no legal vote threshold/i.test(config.modeInfo?.['district-pr']?.description ?? ''),
+  'CHILE district-pr mode copy should describe the 28-district D’Hondt Chamber system');
+assert(/national vote-share/.test(config.modeInfo?.['national-pr']?.description ?? '')
+  && /28-district Chamber/.test(config.modeInfo?.['national-pr']?.description ?? ''),
+  'CHILE national-pr mode copy should point to the separate 28-district Chamber mode');
 
 const expectedPopulationTotal = EXPECTED_REGIONS.reduce((sum, entry) => sum + entry[2], 0);
 assert(expectedPopulationTotal === EXPECTED_POPULATION_TOTAL, 'expected 2024 Census regional populations must total 18,480,432');
@@ -719,7 +725,7 @@ console.log('Chile presidential verification');
 console.log('  Registration: CHILE qualifies for presidential campaigns and uses two-round');
 console.log('  Setup copy: two-round majority, valid-vote threshold, fourth-Sunday runoff, 16-region projection layer');
 console.log('  Map layer: 16 real administrative regions, admin geometry, INE 2024 populations, curated 2025 SERVEL bloc profiles');
-console.log('  Modes: national-pr only; no parliamentary district election mode is offered');
+console.log('  Modes: district-pr (28-district Chamber layer) and national-pr; base 16-region presidential layer preserved');
 console.log('  Projection: 16 regions, shares sum to 100, population-weighted averages anchored to national shares');
 console.log('  Reveal/highlights: 16-step Declaration Night order, declared-share convergence, 16-unit highlights');
 console.log('  Threshold: >50% wins round one; exactly 50% advances the top two to a runoff');
