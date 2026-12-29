@@ -1,6 +1,6 @@
 import type { PollResult } from '@/types/game';
 import type {
-  CountryDistricts, DistrictElectionResult, DistrictGroupResult, DistrictResult,
+  CountryDistricts, DistrictElectionResult, DistrictGroup, DistrictGroupResult, DistrictResult,
   DistrictTacticalTransfers, DistrictTally, ElectionMode, MajorityBonusRule, SeatAllocationMethod,
 } from '@/types/districts';
 import { districtSeatsAtStake } from '@/lib/districts';
@@ -181,6 +181,7 @@ function filterCandidatesByThreshold(
   ownVotes: Record<string, number>,
   candidateIds: number[],
   thresholdPercent?: number,
+  exemptIds?: ReadonlySet<number>,
 ): number[] {
   if (thresholdPercent === undefined || !Number.isFinite(thresholdPercent) || thresholdPercent <= 0) {
     return candidateIds;
@@ -189,7 +190,8 @@ function filterCandidatesByThreshold(
   const total = totalVotes(thresholdVotes);
   if (total <= 0) return ownPositive;
   const passing = candidateIds.filter(id =>
-    ((thresholdVotes[String(id)] ?? 0) / total) * 100 >= thresholdPercent - 1e-9);
+    ((thresholdVotes[String(id)] ?? 0) / total) * 100 >= thresholdPercent - 1e-9
+    || (exemptIds?.has(id) ?? false));
   return passing.some(id => ownPositive.includes(id)) ? passing : ownPositive;
 }
 
@@ -268,29 +270,47 @@ function allocateHighestAverages(
  * Hare quota with largest-remainder seats. Used by the Italian Chamber law
  * (Law 180/2026) and available to any group configured with allocation
  * `hare-largest-remainder`. Ties break by remainder, then votes, then ID.
+ * With `integerQuota`, the fractional part of `total / seats` is ignored
+ * (Italian integer electoral quotient); a floor quotient of zero falls back to
+ * the exact quota for degenerate tiny tallies.
  */
 function allocateLargestRemainder(
   votes: Record<string, number>,
   candidateIds: number[],
   seats: number,
+  integerQuota = false,
 ): Record<string, number> {
-  const allocation: Record<string, number> = {};
   const eligible = candidateIds.filter(id => (votes[String(id)] ?? 0) > 0);
-  if (seats <= 0 || eligible.length === 0) return allocation;
+  if (seats <= 0 || eligible.length === 0) return {};
   const total = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
-  if (total <= 0) return allocation;
-  const quota = total / seats;
-  const remainders: Array<{ id: number; remainder: number; votes: number }> = [];
-  let assigned = 0;
-  for (const id of eligible) {
-    const value = votes[String(id)] ?? 0;
-    const exact = value / quota;
-    const base = Math.min(seats, Math.floor(exact + 1e-9));
-    allocation[String(id)] = base;
-    assigned += base;
-    remainders.push({ id, remainder: exact - base, votes: value });
+  if (total <= 0) return {};
+  const exactQuota = total / seats;
+  const floorQuota = Math.floor(exactQuota + 1e-9);
+  const build = (quota: number) => {
+    const allocation: Record<string, number> = {};
+    const remainders: Array<{ id: number; remainder: number; votes: number }> = [];
+    let assigned = 0;
+    for (const id of eligible) {
+      const value = votes[String(id)] ?? 0;
+      const exact = value / quota;
+      const base = Math.min(seats, Math.floor(exact + 1e-9));
+      allocation[String(id)] = base;
+      assigned += base;
+      remainders.push({ id, remainder: exact - base, votes: value });
+    }
+    return { allocation, remainders, assigned };
+  };
+  let quota = integerQuota && floorQuota > 0 ? floorQuota : exactQuota;
+  let built = build(quota);
+  if (built.assigned > seats && quota !== exactQuota) {
+    // The law's integer quotient assumes a quotient larger than the seat
+    // count (as in real elections). For tiny synthetic tallies where the
+    // floor quotient could over-assign seats, fall back to the exact quota.
+    quota = exactQuota;
+    built = build(quota);
   }
-  let remaining = seats - assigned;
+  const { allocation, remainders } = built;
+  let remaining = seats - built.assigned;
   remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.id - b.id);
   let index = 0;
   while (remaining > 0 && remainders.length > 0) {
@@ -671,12 +691,13 @@ function allocateByMethod(
   seats: number,
   method: SeatAllocationMethod = 'sainte-lague',
   firstDivisor = 1,
+  integerQuota = false,
 ): Record<string, number> {
   if (method === 'droop-largest-remainder') {
     return allocateDroopLargestRemainder(votes, candidateIds, seats);
   }
   return method === 'hare-largest-remainder'
-    ? allocateLargestRemainder(votes, candidateIds, seats)
+    ? allocateLargestRemainder(votes, candidateIds, seats, integerQuota)
     : allocateHighestAverages(votes, candidateIds, seats, method, firstDivisor);
 }
 
@@ -1472,6 +1493,31 @@ function allocateDistrictPrGroups(
     return combined;
   };
 
+  const thresholdExemptions = (group: DistrictGroup): Set<number> | undefined => {
+    const exception = group.thresholdException;
+    if (!exception) return undefined;
+    const regionalVotes = groupVotes.get(exception.regionalGroupId);
+    if (!regionalVotes) return undefined;
+    const regionalTotal = totalVotes(regionalVotes);
+    if (regionalTotal <= 0) return undefined;
+    const exempt = new Set<number>();
+    for (const id of candidateIds) {
+      const regionalValue = regionalVotes[String(id)] ?? 0;
+      if (regionalValue <= 0) continue;
+      if (regionalValue / regionalTotal * 100 + 1e-9 < exception.thresholdPercent) continue;
+      if (exception.regionalOnly !== false) {
+        let outside = 0;
+        for (const [groupId, votes] of groupVotes) {
+          if (groupId === exception.regionalGroupId) continue;
+          outside += votes[String(id)] ?? 0;
+        }
+        if (outside > 1e-9) continue;
+      }
+      exempt.add(id);
+    }
+    return exempt;
+  };
+
   const groupResultMap = new Map<string, DistrictGroupResult>();
   // Groups without a bonus are allocated first so a bonus group can check
   // separately elected groups against its cap.
@@ -1480,13 +1526,18 @@ function allocateDistrictPrGroups(
   );
   for (const group of orderedGroups) {
     const ownVotes = groupVotes.get(group.id) ?? {};
+    const exemptIds = thresholdExemptions(group);
     let admitted = filterCandidatesByThreshold(
       votesAcrossGroups(group.thresholdVoteGroupIds, group.id),
       ownVotes,
       candidateIds,
       group.threshold,
+      exemptIds,
     );
-    if (countryEligible) admitted = admitted.filter(id => countryEligible.has(id));
+    if (countryEligible) {
+      admitted = admitted.filter(id => countryEligible.has(id) || (exemptIds?.has(id) ?? false));
+    }
+    const integerQuota = group.integerQuota === true;
 
     const bonus = group.majorityBonus;
     let seats: Record<string, number>;
@@ -1509,7 +1560,7 @@ function allocateDistrictPrGroups(
         const proportionalSeats = group.seats - bonusSeats;
         const admittedSet = new Set(admitted);
         admittedSet.add(leader);
-        seats = allocateByMethod(ownVotes, [...admittedSet], proportionalSeats, group.allocation, group.firstDivisor);
+        seats = allocateByMethod(ownVotes, [...admittedSet], proportionalSeats, group.allocation, group.firstDivisor, integerQuota);
         seats[String(leader)] = (seats[String(leader)] ?? 0) + bonusSeats;
 
         const capGroupIds = bonus.capGroupIds?.length ? bonus.capGroupIds : [group.id];
@@ -1525,15 +1576,15 @@ function allocateDistrictPrGroups(
         if (currentInGroup > maxInGroup && others.length > 0) {
           const capped = Math.min(group.seats, maxInGroup);
           const remainingSeats = group.seats - capped;
-          const reallocated = allocateByMethod(ownVotes, others, remainingSeats, group.allocation, group.firstDivisor);
+          const reallocated = allocateByMethod(ownVotes, others, remainingSeats, group.allocation, group.firstDivisor, integerQuota);
           seats = { ...reallocated };
           if (capped > 0) seats[String(leader)] = capped;
         }
       } else {
-        seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor);
+        seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor, integerQuota);
       }
     } else {
-      seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor);
+      seats = allocateByMethod(ownVotes, admitted, group.seats, group.allocation, group.firstDivisor, integerQuota);
     }
     groupResultMap.set(group.id, { groupId: group.id, votes: ownVotes, seats });
     addSeats(seats);

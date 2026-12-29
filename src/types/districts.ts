@@ -80,6 +80,24 @@ export interface MajorityBonusRule {
   sliding?: MajorityBonusSlidingRule;
 }
 
+/**
+ * Optional regional exception to a group's threshold (for example Italy's
+ * 20% linguistic-minority qualification in a special-statute region). A list
+ * presented only in `regionalGroupId` and winning at least `thresholdPercent`
+ * of valid votes there qualifies for this group's seats even below `threshold`.
+ */
+export interface GroupThresholdException {
+  /** Group whose votes determine the regional share and regional-only test. */
+  regionalGroupId: string;
+  /** Minimum share of valid votes (percentage, inclusive) in that group. */
+  thresholdPercent: number;
+  /**
+   * Require the list to have no votes in any other group (default true).
+   * Set false to exempt any list reaching the regional share regardless of votes elsewhere.
+   */
+  regionalOnly?: boolean;
+}
+
 export interface DistrictGroup {
   id: string;
   name: string;
@@ -95,6 +113,13 @@ export interface DistrictGroup {
    */
   firstDivisor?: number;
   /**
+   * Hare quota rounding for `hare-largest-remainder`. Defaults to an exact
+   * quota (`total / seats`). Set true to ignore the fractional part of the
+   * quota (integer floor quotient) before dividing each list's votes, as in
+   * Italian electoral law; remaining seats still go by largest remainder.
+   */
+  integerQuota?: boolean;
+  /**
    * Minimum share of valid votes (percentage, 0–100) a list needs to win
    * seats in this group. Omitted means no threshold. Applied before seat
    * allocation; parties below it keep their votes in the valid-vote total but
@@ -103,6 +128,8 @@ export interface DistrictGroup {
   threshold?: number;
   /** Groups summed to measure the threshold vote. Defaults to this group. */
   thresholdVoteGroupIds?: string[];
+  /** Optional regional-only list exception to `threshold`. */
+  thresholdException?: GroupThresholdException;
   /** Optional majority bonus applied when allocating this group's seats. */
   majorityBonus?: MajorityBonusRule;
 }

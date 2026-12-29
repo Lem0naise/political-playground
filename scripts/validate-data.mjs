@@ -642,11 +642,39 @@ if (districts?.countries) {
         || !Number.isFinite(group.firstDivisor) || group.firstDivisor <= 0)) {
         errors.push(`districts.json: ${countryName}/${group.id} firstDivisor must be a positive number`);
       }
+      if (group.integerQuota !== undefined && typeof group.integerQuota !== 'boolean') {
+        errors.push(`districts.json: ${countryName}/${group.id} integerQuota must be a boolean`);
+      }
+      if (group.integerQuota === true && group.allocation !== 'hare-largest-remainder') {
+        errors.push(`districts.json: ${countryName}/${group.id} integerQuota requires hare-largest-remainder`);
+      }
       if (group.threshold !== undefined && (typeof group.threshold !== 'number'
         || !Number.isFinite(group.threshold) || group.threshold < 0 || group.threshold > 100)) {
         errors.push(`districts.json: ${countryName}/${group.id} threshold must be a percentage between 0 and 100`);
       }
       validGroupRefs(group.thresholdVoteGroupIds, 'thresholdVoteGroupIds', group.id);
+      if (group.thresholdException !== undefined) {
+        const exception = group.thresholdException;
+        if (!exception || typeof exception !== 'object' || Array.isArray(exception)) {
+          errors.push(`districts.json: ${countryName}/${group.id} thresholdException must be an object`);
+        } else {
+          for (const key of Object.keys(exception)) {
+            if (!['regionalGroupId', 'thresholdPercent', 'regionalOnly'].includes(key)) {
+              errors.push(`districts.json: ${countryName}/${group.id} thresholdException has unknown key ${key}`);
+            }
+          }
+          if (typeof exception.regionalGroupId !== 'string' || !groupIds.has(exception.regionalGroupId)) {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.regionalGroupId must reference a group`);
+          }
+          if (typeof exception.thresholdPercent !== 'number' || !Number.isFinite(exception.thresholdPercent)
+            || exception.thresholdPercent <= 0 || exception.thresholdPercent > 100) {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.thresholdPercent must be a percentage in (0, 100]`);
+          }
+          if (exception.regionalOnly !== undefined && typeof exception.regionalOnly !== 'boolean') {
+            errors.push(`districts.json: ${countryName}/${group.id} thresholdException.regionalOnly must be a boolean`);
+          }
+        }
+      }
       if (group.majorityBonus !== undefined) {
         const bonus = group.majorityBonus;
         if (!bonus || typeof bonus !== 'object' || Array.isArray(bonus)
