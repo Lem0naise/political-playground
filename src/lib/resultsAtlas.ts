@@ -711,7 +711,7 @@ function buildDistrictUnit(
   const method: AtlasDistrictUnit['method'] = result.mode === 'district-pr'
     ? 'pr'
     : result.mode === 'district-block'
-      ? (def.method === 'pr' ? 'pr' : 'block')
+      ? (def.method === 'pr' ? 'pr' : districtSeatsAtStake(def) > 1 ? 'block' : 'fptp')
       : def.method === 'sntv'
         ? 'sntv'
         : 'fptp';
@@ -909,12 +909,16 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
 
   const isParallelMixed = result.mode === 'parallel-mixed';
   const prRegionNoun = state.country === 'MEXICO' ? 'PR circumscription' : 'PR block';
-  const isBlockVote = result.mode === 'district-block';
+  const isBlockMode = result.mode === 'district-block';
+  // A block-vote config whose divisions all elect one seat by plurality is
+  // functionally a First Past the Post map (for example USA's 50-state Senate).
+  const isBlockVote = isBlockMode
+    && config.districts.some(district => districtSeatsAtStake(district) > 1 || district.method === 'pr');
   const mixedMember = result.mode === 'mixed-member-pr';
   const isSemiLinked = result.mode === 'semi-linked-mixed';
   const isCompensatoryPr = result.mode === 'compensatory-pr';
   const isLeveling = result.mode === 'district-pr' && !!config.leveling;
-  const isFptp = result.mode === 'district-fptp' || isBlockVote || isParallelMixed || isSemiLinked;
+  const isFptp = result.mode === 'district-fptp' || isBlockMode || isParallelMixed || isSemiLinked;
   const hasSntv = config.districts.some(district => district.method === 'sntv');
   const prNationalList = isParallelMixed && config.groups.length === 1
     && config.groups[0].districtIds.length === config.districts.length;

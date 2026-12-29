@@ -341,7 +341,7 @@ if (districts?.countries) {
             errors.push(`districts.json: ${countryName} modeInfo.${mode} must be an object`);
             continue;
           }
-          for (const field of ['label', 'description', 'summary']) {
+          for (const field of ['label', 'shortLabel', 'description', 'summary']) {
             if (info[field] !== undefined && (typeof info[field] !== 'string' || !info[field].trim())) {
               errors.push(`districts.json: ${countryName} modeInfo.${mode}.${field} must be a non-empty string`);
             }

@@ -111,6 +111,8 @@ export type SeatAllocationMethod = 'sainte-lague' | 'd-hondt' | 'hare-largest-re
 
 export interface ElectionModeInfo {
   label?: string;
+  /** Compact label for country cards and tags. */
+  shortLabel?: string;
   description?: string;
   summary?: string;
 }

@@ -359,25 +359,28 @@ badSeatTotal.districtResults.seatsByParty = { '1': 120 };
 assert(normalizeGameState(badSeatTotal)?.districtResults === undefined,
   'district seat totals inconsistent with totalSeats must be dropped');
 
-// USA Senate FPTP district results round-trip with 50 single-member states.
+// USA Senate FPTP district results round-trip with 50 single-member states
+// on the single-seat district-block layer, separate from the 435-seat House.
 const usa = getCountryDistricts('USA');
+const usaSenate = getCountryDistrictsForMode('USA', 'district-block');
 const senateEntries = usa.districts.map(district => ({
   districtId: district.id, votes: { '1': 60, '2': 40 }, seats: { '1': 1 }, winners: [1], squeezed: [], race: [],
 }));
 const senateRaw = structuredClone(rawSave);
 senateRaw.country = 'USA';
 senateRaw.campaignType = 'parliamentary';
-senateRaw.electoralSystem = { mode: 'district-fptp' };
+senateRaw.electoralSystem = { mode: 'district-block' };
 senateRaw.districtResults = {
-  mode: 'district-fptp',
+  mode: 'district-block',
   districts: senateEntries,
   groups: [],
   seatsByParty: { '1': 50 },
   totalSeats: 50,
 };
 const senateNormalized = normalizeGameState(senateRaw);
-assert(senateNormalized?.electoralSystem?.mode === 'district-fptp', 'USA Senate FPTP mode must survive save normalization');
-assert(senateNormalized?.districtResults?.totalSeats === 50
+assert(senateNormalized?.electoralSystem?.mode === 'district-block', 'USA Senate FPTP mode must survive save normalization');
+assert(senateNormalized?.districtResults?.mode === 'district-block'
+  && senateNormalized?.districtResults?.totalSeats === 50
   && senateNormalized.districtResults.districts.length === 50
   && senateNormalized.districtResults.groups.length === 0,
   'USA Senate FPTP results should normalize to 50 districts and no PR groups');
@@ -385,18 +388,51 @@ const senateBadCount = structuredClone(senateRaw);
 senateBadCount.districtResults.seatsByParty = { '1': 51 };
 assert(normalizeGameState(senateBadCount)?.districtResults === undefined,
   'USA Senate FPTP seat totals must not exceed totalSeats');
+assert(usaSenate && usaSenate.districts.length === 50 && usaSenate.districts === usa.districts,
+  'USA Senate mode should resolve to the 50-state base layer');
 
-// USA House results round-trip on the 435-district mode layer; old 50-state
-// at-large PR results are not valid for the new 435-district House map.
-const usaHouse = getCountryDistrictsForMode('USA', 'district-pr');
+// Legacy USA Senate saves stored the mode as district-fptp with 50 state
+// districts; migration must move the campaign, results and baselines to the
+// new single-seat Senate key (district-block) instead of the House layer.
+const legacySenateRaw = structuredClone(senateRaw);
+legacySenateRaw.electoralSystem = { mode: 'district-fptp' };
+legacySenateRaw.districtResults.mode = 'district-fptp';
+const legacyStateHolders = Object.fromEntries(usa.districts.map(district => [district.id, 'Alpha']));
+legacySenateRaw.previousElection = {
+  mode: 'district-fptp',
+  seatsByParty: { Alpha: 50 },
+  parties: ['Alpha', 'Beta'],
+  districtHolders: legacyStateHolders,
+};
+legacySenateRaw.sittingParliament = {
+  mode: 'district-fptp',
+  seatsByParty: { Alpha: 50 },
+  totalSeats: 50,
+  parties: ['Alpha', 'Beta'],
+  districtHolders: legacyStateHolders,
+};
+const legacySenateNormalized = normalizeGameState(legacySenateRaw);
+assert(legacySenateNormalized?.electoralSystem?.mode === 'district-block',
+  'legacy 50-state USA Senate save must migrate from district-fptp to district-block');
+assert(legacySenateNormalized?.districtResults?.mode === 'district-block'
+  && legacySenateNormalized.districtResults.totalSeats === 50
+  && legacySenateNormalized.districtResults.districts.length === 50
+  && legacySenateNormalized.districtResults.groups.length === 0,
+  'legacy USA Senate results should migrate to district-block');
+assert(legacySenateNormalized?.previousElection?.mode === 'district-block'
+  && legacySenateNormalized?.sittingParliament?.mode === 'district-block',
+  'legacy USA Senate election baselines should migrate to district-block');
+
+// USA House results round-trip on the 435-district district-fptp mode layer.
+const usaHouse = getCountryDistrictsForMode('USA', 'district-fptp');
 assert(usaHouse && usaHouse.districts.length === 435 && usaHouse.groups.length === 435,
   'USA House mode should use 435 single-member districts');
 const houseRaw = structuredClone(rawSave);
 houseRaw.country = 'USA';
 houseRaw.campaignType = 'parliamentary';
-houseRaw.electoralSystem = { mode: 'district-pr' };
+houseRaw.electoralSystem = { mode: 'district-fptp' };
 houseRaw.districtResults = {
-  mode: 'district-pr',
+  mode: 'district-fptp',
   districts: usaHouse.districts.map(district => ({
     districtId: district.id,
     votes: { '1': 100 },
@@ -405,6 +441,29 @@ houseRaw.districtResults = {
     squeezed: [],
     race: [],
   })),
+  groups: [],
+  seatsByParty: { '1': 435 },
+  totalSeats: 435,
+};
+const houseNormalized = normalizeGameState(houseRaw);
+assert(houseNormalized?.electoralSystem?.mode === 'district-fptp', 'USA House FPTP mode must survive save normalization');
+assert(houseNormalized?.districtResults?.mode === 'district-fptp'
+  && houseNormalized?.districtResults?.totalSeats === 435
+  && houseNormalized.districtResults.districts.length === 435
+  && houseNormalized.districtResults.groups.length === 0,
+  'USA House FPTP results should normalize to 435 districts and no PR groups');
+const houseBadTotal = structuredClone(houseRaw);
+houseBadTotal.districtResults.totalSeats = 50;
+assert(normalizeGameState(houseBadTotal)?.districtResults === undefined,
+  'USA House FPTP results must match the 435-district layer');
+
+// Legacy 435-district House district-pr saves migrate to district-fptp, drop
+// their one-seat PR groups and relabel stored election baselines.
+const legacyHouseRaw = structuredClone(houseRaw);
+legacyHouseRaw.electoralSystem = { mode: 'district-pr' };
+legacyHouseRaw.districtResults = {
+  mode: 'district-pr',
+  districts: houseRaw.districtResults.districts,
   groups: usaHouse.groups.map(group => ({
     groupId: group.id,
     votes: { '1': 100 },
@@ -413,11 +472,34 @@ houseRaw.districtResults = {
   seatsByParty: { '1': 435 },
   totalSeats: 435,
 };
-const houseNormalized = normalizeGameState(houseRaw);
-assert(houseNormalized?.districtResults?.totalSeats === 435
-  && houseNormalized.districtResults.districts.length === 435
-  && houseNormalized.districtResults.groups.length === 435,
-  'USA House results should normalize to 435 districts and groups');
+const legacyHouseHolders = Object.fromEntries(usaHouse.districts.map(district => [district.id, 'Alpha']));
+legacyHouseRaw.previousElection = {
+  mode: 'district-pr',
+  seatsByParty: { Alpha: 435 },
+  parties: ['Alpha', 'Beta'],
+  districtHolders: legacyHouseHolders,
+};
+legacyHouseRaw.sittingParliament = {
+  mode: 'district-pr',
+  seatsByParty: { Alpha: 435 },
+  totalSeats: 435,
+  parties: ['Alpha', 'Beta'],
+  districtHolders: legacyHouseHolders,
+};
+const legacyHouseNormalized = normalizeGameState(legacyHouseRaw);
+assert(legacyHouseNormalized?.electoralSystem?.mode === 'district-fptp',
+  'legacy 435-district USA House save must migrate from district-pr to district-fptp');
+assert(legacyHouseNormalized?.districtResults?.mode === 'district-fptp'
+  && legacyHouseNormalized.districtResults.totalSeats === 435
+  && legacyHouseNormalized.districtResults.districts.length === 435
+  && legacyHouseNormalized.districtResults.groups.length === 0,
+  'legacy 435-district USA House results should migrate to district-fptp with no PR groups');
+assert(legacyHouseNormalized?.previousElection?.mode === 'district-fptp'
+  && legacyHouseNormalized?.sittingParliament?.mode === 'district-fptp',
+  'legacy USA House election baselines should migrate to district-fptp');
+
+// Legacy 50-state at-large State proportional House results are not valid for
+// the 435-district House layer; drop them but keep the campaign on House FPTP.
 const oldStatePrRaw = structuredClone(rawSave);
 oldStatePrRaw.country = 'USA';
 oldStatePrRaw.campaignType = 'parliamentary';
@@ -431,7 +513,10 @@ oldStatePrRaw.districtResults = {
   seatsByParty: { '1': 435 },
   totalSeats: 435,
 };
-assert(normalizeGameState(oldStatePrRaw)?.districtResults === undefined,
+const oldStatePrNormalized = normalizeGameState(oldStatePrRaw);
+assert(oldStatePrNormalized?.electoralSystem?.mode === 'district-fptp',
+  'legacy 50-state USA House mode should migrate to House FPTP');
+assert(oldStatePrNormalized?.districtResults === undefined,
   'legacy 50-state at-large USA House results should be dropped after the 435-district upgrade');
 assert(getAllDistrictIds('USA')?.has('california') && getAllDistrictIds('USA')?.has('ca-12'),
   'USA save validation should accept both state and congressional district IDs');
@@ -1037,7 +1122,7 @@ console.log('  Save normalization: presidential cleanup, duplicate rejection, pl
 console.log('  Government graph metrics: polling vote share vs projected seats vs sitting seats');
 console.log('  District projection calibration: exact national reconciliation with preserved local variation');
 console.log('  Country-picker ordering: deterministic weighted random mix with 30-day popularity');
-console.log('  USA Senate FPTP fixture: 49/1 seats and 50-state save round-trip');
+console.log('  USA modes: 435-district House FPTP, 50-state Senate FPTP/district-block, legacy save migrations');
 console.log('  Scope sanitization and presidential foreign-scope poll fixture');
 console.log('  USA presidential Electoral College: 535 EVs / 268 majority, 2020 state EVs, contingent election, reveal plan, save cleanup');
 console.log('  Presidential rematch: same candidates, winner as incumbent, term/calendar rollover, 10s+ close-sensitive reveal pacing');

@@ -4,14 +4,15 @@
 The USA uses two geography layers in src/data/districts.json:
 
 - State layer (base ``districts``/``groups``): 50 states used by the Senate
-  First Past the Post mode (``district-fptp``: 50 seats, one per state, 26 for
-  a majority) and by the standalone Presidential election Electoral College
-  (435 House seats + 100 Senate seats = 535 electoral votes, 268 to win).
-- House layer (``modeLayers['district-pr']``): 435 single-member congressional
+  First Past the Post mode (stored under the single-seat ``district-block``
+  mode key: 50 seats, one per state, 26 for a majority) and by the standalone
+  Presidential election Electoral College (435 House seats + 100 Senate seats
+  = 535 electoral votes, 268 to win).
+- House layer (``modeLayers['district-fptp']``): 435 single-member congressional
   districts from the U.S. Census Bureau 2025 Cartographic Boundary File for
-  the 119th Congress (1:500,000, public domain). Each district is its own
-  one-seat group, so Sainte-Laguë in a single-seat group awards the seat to
-  the highest-polling candidate (218 for a majority).
+  the 119th Congress (1:500,000, public domain). The House uses real
+  ``district-fptp`` semantics with tactical squeeze and local incumbency
+  (218 for a majority).
 
 Boundary sources:
 - 435 congressional districts: U.S. Census Bureau, 2025 Cartographic Boundary
@@ -605,7 +606,7 @@ def build_entry() -> dict:
 
     return {
         'mapKind': 'official',
-        'modes': ['district-pr', 'district-fptp', 'national-pr'],
+        'modes': ['district-fptp', 'district-block', 'national-pr'],
         'presidentialUnitLabels': {'one': 'state', 'many': 'states'},
         'unitWords': {
             'district': {'one': 'state', 'many': 'states', 'label': 'States'},
@@ -627,21 +628,23 @@ def build_entry() -> dict:
             ),
         },
         'modeInfo': {
-            'district-pr': {
-                'label': 'House districts',
-                'description': 'Each of the 435 single-member congressional districts elects one Representative. The highest-polling candidate in each district wins its seat (Sainte-Laguë applied in single-seat district groups). 218 seats form a majority.',
-                'summary': '435 House seats · 435 congressional districts',
-            },
             'district-fptp': {
+                'label': 'House First Past the Post',
+                'shortLabel': 'House FPTP',
+                'description': 'Each of the 435 single-member congressional districts elects one Representative by first-past-the-post. The highest-polling candidate in each district wins its seat, with tactical squeeze of third-place and lower candidates and a small local incumbency advantage for the previous district winner. 218 seats form a majority.',
+                'summary': '435 House seats · 435 congressional districts · FPTP',
+            },
+            'district-block': {
                 'label': 'Senate First Past the Post',
-                'description': 'Each state elects one Senator by first-past-the-post, with the winner taking that state\'s Senate seat. These 50 Senate seats are separate from the 435-seat House; 26 seats form a majority.',
-                'summary': '50 Senate seats · one per state',
+                'shortLabel': 'Senate FPTP',
+                'description': "Each state elects one Senator by first-past-the-post, with the winner taking that state's Senate seat. Tactical squeeze and a small local incumbency advantage apply in each state. These 50 Senate seats are separate from the 435-seat House; 26 seats form a majority.",
+                'summary': '50 Senate seats · one per state · FPTP',
             },
         },
         'districts': state_districts,
         'groups': state_groups,
         'modeLayers': {
-            'district-pr': {
+            'district-fptp': {
                 'districts': house_districts,
                 'groups': house_groups,
                 'unitWords': {
@@ -660,7 +663,7 @@ def main() -> None:
     tmp_path = DISTRICTS_PATH.with_suffix('.json.tmp')
     tmp_path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     tmp_path.replace(DISTRICTS_PATH)
-    house = entry['modeLayers']['district-pr']
+    house = entry['modeLayers']['district-fptp']
     state_chars = sum(len(district['path']) for district in entry['districts'])
     house_chars = sum(len(district['path']) for district in house['districts'])
     total_seats = sum(group['seats'] for group in entry['groups'])

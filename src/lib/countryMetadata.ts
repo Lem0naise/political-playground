@@ -173,7 +173,9 @@ const SYSTEM_SHORT_LABELS: Readonly<Record<string, string>> = {
 };
 
 export function shortElectionModeLabel(country: string, mode: ReturnType<typeof availableElectionModes>[number]): string {
-  return SYSTEM_SHORT_LABELS[mode] ?? electionModeLabel(country, mode);
+  return getCountryDistricts(country)?.modeInfo?.[mode]?.shortLabel
+    ?? SYSTEM_SHORT_LABELS[mode]
+    ?? electionModeLabel(country, mode);
 }
 
 export interface CountryCardTags {
