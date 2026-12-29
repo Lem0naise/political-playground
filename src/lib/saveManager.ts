@@ -708,6 +708,22 @@ function normalizeDistrictResults(input: unknown, country: string): GameState['d
     const constituencySeatsByParty = raw.constituencySeatsByParty === undefined ? undefined : numericRecord(raw.constituencySeatsByParty);
     if ((raw.listSeatsByParty !== undefined && !listSeatsByParty)
         || (raw.constituencySeatsByParty !== undefined && !constituencySeatsByParty)) return undefined;
+    if (raw.mode === 'district-pr' && config.listTier) {
+        const hasList = raw.listSeatsByParty !== undefined;
+        const hasConstituency = raw.constituencySeatsByParty !== undefined;
+        if (hasList !== hasConstituency) return undefined;
+        if (hasList) {
+            if (!listSeatsByParty || !constituencySeatsByParty) return undefined;
+            if (Object.values(listSeatsByParty).some(count => !Number.isInteger(count))
+                || Object.values(constituencySeatsByParty).some(count => !Number.isInteger(count))) return undefined;
+            const listTotal = Object.values(listSeatsByParty).reduce((sum, count) => sum + count, 0);
+            const constituencyTotal = Object.values(constituencySeatsByParty).reduce((sum, count) => sum + count, 0);
+            if (listTotal !== config.listTier.seats) return undefined;
+            if (constituencyTotal !== config.groups.reduce((sum, group) => sum + group.seats, 0) - config.listTier.seats) {
+                return undefined;
+            }
+        }
+    }
     if (levelingSeatsByParty) {
         if (raw.mode !== 'district-pr' || !config.leveling || !constituencySeatsByParty) return undefined;
         if (Object.values(constituencySeatsByParty).some(count => !Number.isInteger(count))) return undefined;

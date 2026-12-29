@@ -1062,7 +1062,12 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       ? { first: 'District', second: 'PR' }
       : result.mode === 'compensatory-pr'
         ? { first: 'Regional', second: 'National' }
-        : undefined;
+        : result.mode === 'district-pr' && config.listTier
+          ? {
+              first: config.listTier.labels?.first ?? 'Constituency',
+              second: config.listTier.labels?.second ?? 'List',
+            }
+          : undefined;
   const tierSeatsByParty = new Map<string, { first: number; second: number }>();
   if (tierLabels) {
     const addTier = (source: Record<string, number> | undefined, slot: 'first' | 'second') => {
@@ -1085,6 +1090,9 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
     } else if (isLeveling) {
       addTier(result.constituencySeatsByParty, 'first');
       addTier(result.levelingSeatsByParty, 'second');
+    } else if (result.mode === 'district-pr' && config.listTier) {
+      addTier(result.constituencySeatsByParty, 'first');
+      addTier(result.listSeatsByParty, 'second');
     }
   }
   // Same deterministic display-vote nudge as the old Briefing standings table,

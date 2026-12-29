@@ -1353,6 +1353,97 @@ export function majorityBonusSeats(
   return Math.min(Math.floor(maxSeats), base + steps * seatsPerStep);
 }
 
+/**
+ * Nationwide list tier allocation using the integer electoral measure and
+ * largest unused remainders of Greece's Article 100(1)-(3) (PD 26/2012 as
+ * amended by Law 4654/2020): the measure is `floor(total eligible votes /
+ * seats)`; each eligible list first receives `floor(votes / measure)` seats,
+ * then unallocated seats go one each to the largest unused remainders
+ * (`votes - seats * measure`), breaking ties by votes then candidate ID.
+ * `capacities` optionally caps each list at its national seat total so a party
+ * can never receive more list seats than the chamber gave it.
+ */
+export function allocateNationalListTierSeats(
+  votes: Record<string, number>,
+  eligibleIds: number[],
+  seats: number,
+  capacities?: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const seatCount = Math.max(0, Math.floor(seats));
+  const allocation: Record<string, number> = {};
+  if (seatCount <= 0) return allocation;
+  const capacityOf = (id: number): number => {
+    if (!capacities) return seatCount;
+    const cap = capacities[String(id)];
+    return typeof cap === 'number' && Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : 0;
+  };
+  const eligible = [...new Set(eligibleIds)].filter(id =>
+    (votes[String(id)] ?? 0) > 0 && capacityOf(id) > 0);
+  if (!eligible.length) return allocation;
+  const total = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+  if (!(total > 0)) return allocation;
+  const measure = Math.floor(total / seatCount);
+  if (measure <= 0) {
+    const fallback = allocateLargestRemainder(votes, eligible, seatCount);
+    let assignedFallback = 0;
+    for (const id of eligible) {
+      const capped = Math.min(capacityOf(id), fallback[String(id)] ?? 0);
+      if (capped > 0) allocation[String(id)] = capped;
+      assignedFallback += capped;
+    }
+    let missing = seatCount - assignedFallback;
+    const byVotes = [...eligible].sort((a, b) =>
+      (votes[String(b)] ?? 0) - (votes[String(a)] ?? 0) || a - b);
+    let cursor = 0;
+    while (missing > 0 && byVotes.length > 0) {
+      const id = byVotes[cursor % byVotes.length];
+      if ((allocation[String(id)] ?? 0) < capacityOf(id)) {
+        allocation[String(id)] = (allocation[String(id)] ?? 0) + 1;
+        missing -= 1;
+      }
+      cursor += 1;
+      if (cursor > seatCount * byVotes.length + byVotes.length) break;
+    }
+    return positiveRecord(allocation);
+  }
+  const remainders: Array<{ id: number; remainder: number; votes: number }> = [];
+  let assigned = 0;
+  for (const id of eligible) {
+    const value = votes[String(id)] ?? 0;
+    const base = Math.min(capacityOf(id), seatCount, Math.floor(value / measure + 1e-9));
+    allocation[String(id)] = base;
+    assigned += base;
+    remainders.push({ id, remainder: value - base * measure, votes: value });
+  }
+  if (assigned > seatCount) {
+    // Defensive guard for tiny synthetic totals where floor rounding can
+    // overfill the tier: remove seats from the lowest remainders first.
+    const trim = [...remainders].sort((a, b) =>
+      a.remainder - b.remainder || a.votes - b.votes || b.id - a.id);
+    for (const entry of trim) {
+      if (assigned <= seatCount) break;
+      while ((allocation[String(entry.id)] ?? 0) > 0 && assigned > seatCount) {
+        allocation[String(entry.id)] -= 1;
+        assigned -= 1;
+      }
+    }
+  }
+  let remaining = seatCount - assigned;
+  remainders.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.id - b.id);
+  let index = 0;
+  let guard = seatCount * Math.max(1, remainders.length) + remainders.length;
+  while (remaining > 0 && remainders.length > 0 && guard > 0) {
+    const entry = remainders[index % remainders.length];
+    if ((allocation[String(entry.id)] ?? 0) < capacityOf(entry.id)) {
+      allocation[String(entry.id)] = (allocation[String(entry.id)] ?? 0) + 1;
+      remaining -= 1;
+    }
+    index += 1;
+    guard -= 1;
+  }
+  return positiveRecord(allocation);
+}
+
 function allocateDistrictPrGroups(
   districts: CountryDistricts,
   votesByDistrict: Map<string, Record<string, number>>,
@@ -2067,11 +2158,42 @@ export function allocateDistrictSeats(
     };
   });
   const groups = allocateDistrictPrGroups(districts, votesByDistrict, candidateIds, coalitionIds, addSeats);
+  let listSeatsByParty: Record<string, number> | undefined;
+  let constituencySeatsByParty: Record<string, number> | undefined;
+  const listTier = districts.listTier;
+  if (listTier && districts.groups.length === 1 && groups.length === 1) {
+    const groupDefinition = districts.groups[0];
+    const nationalVotes: Record<string, number> = Object.fromEntries(
+      candidateIds.map(id => [String(id), 0]),
+    );
+    for (const districtId of groupDefinition.districtIds) {
+      const districtVotes = votesByDistrict.get(districtId) ?? {};
+      for (const id of candidateIds) nationalVotes[String(id)] += districtVotes[String(id)] ?? 0;
+    }
+    let admitted = filterCandidatesByThreshold(
+      nationalVotes, nationalVotes, candidateIds, groupDefinition.threshold,
+    );
+    const countryEligible = countryThresholdEligibleIds(districts, votesByDistrict, candidateIds, coalitionIds);
+    if (countryEligible) admitted = admitted.filter(id => countryEligible.has(id));
+    const groupSeats = groups[0].seats;
+    const listSeats = allocateNationalListTierSeats(nationalVotes, admitted, listTier.seats, groupSeats);
+    if (Object.keys(listSeats).length > 0) {
+      listSeatsByParty = listSeats;
+      const constituencySeats: Record<string, number> = {};
+      for (const [key, total] of Object.entries(groupSeats)) {
+        const remainder = total - (listSeats[key] ?? 0);
+        if (remainder > 0) constituencySeats[key] = remainder;
+      }
+      constituencySeatsByParty = constituencySeats;
+    }
+  }
   return {
     mode,
     districts: districtResults,
     groups,
     seatsByParty,
+    ...(listSeatsByParty ? { listSeatsByParty } : {}),
+    ...(constituencySeatsByParty ? { constituencySeatsByParty } : {}),
     totalSeats: districts.groups.reduce((sum, group) => sum + group.seats, 0),
   };
 }

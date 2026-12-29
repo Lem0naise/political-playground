@@ -338,6 +338,21 @@ export interface DistrictUnitWordsConfig {
 }
 
 /**
+ * Optional nationwide list tier split out of a single-group `district-pr`
+ * national allocation (Greece's 15 State-list seats under Article 100(1)-(3)
+ * of PD 26/2012). The tier is apportioned from national votes among the
+ * qualifying parties with the integer electoral measure `floor(total / seats)`
+ * and largest unused remainders; the rest of each party's national seats are
+ * reported as the first (constituency) tier. No local seats are invented.
+ */
+export interface NationalListTierRule {
+  /** Nationwide list seats carved out of the group's seats (e.g. 15 State seats). */
+  seats: number;
+  /** Optional Atlas tier column labels. Defaults Constituency / List. */
+  labels?: { first: string; second: string };
+}
+
+/**
  * Optional alternate geometry/seat layer for one election mode. The top-level
  * `districts`/`groups` stay the default layer (for example the USA's 50-state
  * Senate and presidential Electoral College map); a mode layer can swap in a
@@ -373,6 +388,8 @@ export interface CountryDistricts {
   leveling?: LevelingConfig;
   /** Set when district-pr allocates at least one group across a national list even with separate exception groups. */
   nationalList?: boolean;
+  /** Optional nationwide list tier split within a single national district-pr group (Greece State list). */
+  listTier?: NationalListTierRule;
   /**
    * Field used to aggregate districts into presidential map/projection units.
    * Defaults to 'region' (France regions, Poland voivodeships, Indonesian
@@ -464,9 +481,9 @@ export interface DistrictElectionResult {
   districts: DistrictResult[];
   groups: DistrictGroupResult[];
   seatsByParty: Record<string, number>;
-  /** Mixed-member mode: seats won on party lists by candidate ID. */
+  /** Mixed-member mode or configured `listTier`: party-list seats (Greece: State-list seats) by candidate ID. */
   listSeatsByParty?: Record<string, number>;
-  /** Mixed-member mode: constituency seats seated; leveling-seat mode: fixed district seats by candidate ID. */
+  /** Mixed-member mode or configured `listTier`: constituency seats by candidate ID (Greece: party-level remainder, not assigned to individual constituencies). */
   constituencySeatsByParty?: Record<string, number>;
   /** Compensatory-pr mode: national list (compensatory) seats by candidate ID. */
   nationalListSeatsByParty?: Record<string, number>;

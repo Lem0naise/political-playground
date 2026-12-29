@@ -39,10 +39,13 @@ Game approximation and map:
   - The game's `district-pr` mode has one national allocation group of 300
     seats over all 59 districts, using Hare largest remainder, a 3% threshold
     and the sliding majority bonus. This reproduces Article 99's national
-    party seat totals exactly. Article 100's subsequent geographic distribution
-    of the 285 constituency seats and 15 State seats (and preference crosses)
-    is not modelled; map districts show local vote strengths. The 15 State
-    seats are not a separate allocation tier in the simulation.
+    party seat totals exactly. A separate `listTier` of 15 seats then splits
+    each party's national seats into State-list seats (Article 100(1)-(3):
+    national integer electoral measure and largest unused remainders among
+    qualifying parties) and the remaining constituency seats at party level.
+    Article 100(4)-(8)'s geographic distribution of the 285 constituency seats
+    and preference crosses is not modelled; map districts show local vote
+    strengths and do not elect separate MPs.
   - Population weights are the official 2021 legal population (dhemotes) from
     PD 8/2023. Local bloc shares are derived from the 25 June 2023 constituency
     party percentages (Ministry of Interior data as compiled by VotAntonio,
@@ -108,6 +111,7 @@ BLOC_MATRIX = {
 }
 
 CONSTITUENCY_SEATS = 285
+STATE_LIST_SEATS = 15
 TOTAL_SEATS = 300
 THRESHOLD_PCT = 3
 BONUS_THRESHOLD_PCT = 25
@@ -320,6 +324,10 @@ def build_entry(reference: dict) -> dict:
         'mapKind': 'admin',
         'modes': ['district-pr', 'national-pr'],
         'nationalList': True,
+        'listTier': {
+            'seats': STATE_LIST_SEATS,
+            'labels': {'first': 'Constituency', 'second': 'State list'},
+        },
         'source': {
             'source': (
                 'geoBoundaries GRC ADM3 (2010 Kallikratis municipalities, Wikimedia Commons/geoBoundaries) '
@@ -336,8 +344,10 @@ def build_entry(reference: dict) -> dict:
                 '300-seat Hellenic Parliament — 285 MPs in 59 electoral constituencies plus 15 nationwide State-list '
                 'MPs — with a 3% national threshold, Hare quota/largest-remainder allocation and a sliding bonus for '
                 'the leading single party: 20 seats at 25%, +1 per full 0.5 point, capped at 50 at 40%. The simulation '
-                'allocates all 300 seats in one national pool (Article 99 party totals); the geographic distribution of '
-                'constituency/State seats under Article 100 and preference crosses are not modelled. The 59 polygons '
+                'allocates all 300 seats in one national pool (Article 99 party totals), then splits each party total '
+                'into 15 State-list seats (Article 100(1)-(3) national electoral measure and largest unused remainders) '
+                'and the remaining constituency seats; the geographic distribution of the 285 constituency seats under '
+                'Article 100(4)-(8) and preference crosses are not modelled. The 59 polygons '
                 'are administrative municipality unions (not official electoral boundaries), mapKind "admin"; Mount '
                 'Athos is not part of any constituency and is omitted. Weights are 2021 legal-population figures from '
                 'PD 8/2023 (total 9,715,375); local bloc shares are a documented heuristic from 25 June 2023 '
@@ -354,7 +364,9 @@ def build_entry(reference: dict) -> dict:
                     'State list. Parties need 3% of the national valid vote. The leading single party wins a sliding '
                     'bonus of 20 seats at 25%, rising by one seat for each full 0.5 percentage point to 50 seats at 40%; '
                     'the remaining 250–280 seats are shared among qualifying parties nationally by Hare quota and largest '
-                    'remainder. 151 seats form a majority. This mode models the national party allocation; map '
+                    'remainder. The 15 State-list seats are split out at party level by the Article 100(1)-(3) national '
+                    'electoral measure and largest unused remainders; the remaining seats are constituency seats, '
+                    'without electing separate constituency MPs on the map. 151 seats form a majority. Map '
                     'constituencies show local vote strengths.'
                 ),
                 'summary': '300 seats · 59 constituencies + 15 State list · 3% threshold · 20–50 seat sliding bonus (25–40%)',
@@ -379,6 +391,10 @@ def main() -> None:
     print(f'Updated GREECE: {len(entry["districts"])} districts, {total_seats} seats, {total_chars} path chars')
     assert len(entry['districts']) == 59 and len(entry['groups']) == 1 and total_seats == 300
     assert entry['modes'] == ['district-pr', 'national-pr']
+    assert entry['listTier'] == {
+        'seats': STATE_LIST_SEATS,
+        'labels': {'first': 'Constituency', 'second': 'State list'},
+    }
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-9 for district in entry['districts'])
     assert all(0 <= district['label'][0] <= 1000 and 0 <= district['label'][1] <= 700
                for district in entry['districts'])

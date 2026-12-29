@@ -524,6 +524,57 @@ if (districts?.countries) {
         }
       }
     }
+    if (config.listTier !== undefined) {
+      const tier = config.listTier;
+      if (!tier || typeof tier !== 'object' || Array.isArray(tier)) {
+        errors.push(`districts.json: ${countryName} listTier must be an object`);
+      } else {
+        for (const key of Object.keys(tier)) {
+          if (key !== 'seats' && key !== 'labels') {
+            errors.push(`districts.json: ${countryName} listTier has unknown key ${key}`);
+          }
+        }
+        if (!Number.isInteger(tier.seats) || tier.seats <= 0) {
+          errors.push(`districts.json: ${countryName} listTier.seats must be a positive integer`);
+        }
+        if (tier.labels !== undefined) {
+          if (!tier.labels || typeof tier.labels !== 'object' || Array.isArray(tier.labels)) {
+            errors.push(`districts.json: ${countryName} listTier.labels must be an object`);
+          } else {
+            for (const field of ['first', 'second']) {
+              if (typeof tier.labels[field] !== 'string' || !tier.labels[field].trim()) {
+                errors.push(`districts.json: ${countryName} listTier.labels.${field} must be a non-empty string`);
+              }
+            }
+            for (const key of Object.keys(tier.labels)) {
+              if (key !== 'first' && key !== 'second') {
+                errors.push(`districts.json: ${countryName} listTier.labels has unknown key ${key}`);
+              }
+            }
+          }
+        }
+        const modes = Array.isArray(config.modes) ? config.modes : [];
+        if (!modes.includes('district-pr')) {
+          errors.push(`districts.json: ${countryName} listTier requires the district-pr mode`);
+        }
+        if (config.nationalList !== true) {
+          errors.push(`districts.json: ${countryName} listTier requires nationalList: true`);
+        }
+        if (!Array.isArray(config.groups) || config.groups.length !== 1) {
+          errors.push(`districts.json: ${countryName} listTier requires one national seat group`);
+        } else {
+          const group = config.groups[0];
+          if (Number.isInteger(tier.seats) && Number.isInteger(group?.seats) && tier.seats >= group.seats) {
+            errors.push(`districts.json: ${countryName} listTier.seats must be less than the group seat total`);
+          }
+          if (Array.isArray(config.districts) && group && Array.isArray(group.districtIds)
+            && (group.districtIds.length !== config.districts.length
+              || config.districts.some(district => !group.districtIds.includes(district.id)))) {
+            errors.push(`districts.json: ${countryName} listTier national group must cover every district`);
+          }
+        }
+      }
+    }
     const districtIds = new Set();
     const knownBlocs = new Set((country.blocs ?? []).map(bloc => bloc.id));
     for (const district of Array.isArray(config.districts) ? config.districts : []) {

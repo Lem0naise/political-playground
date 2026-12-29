@@ -23,6 +23,7 @@ const harness = `
 import fs from 'node:fs';
 import {
   allocateDistrictSeats,
+  allocateNationalListTierSeats,
   majorityBonusSeats,
   mandateScores,
   mandateShareForParties,
@@ -78,6 +79,10 @@ assert(group.majorityBonus.sliding
   && group.majorityBonus.sliding.maxSeats === 50,
   'majority bonus should slide by +1 seat per full 0.5 point to a 50-seat maximum');
 assert(config.nationalList === true, 'Greece must declare nationalList for its nationwide allocation');
+assert(config.listTier && config.listTier.seats === 15
+  && config.listTier.labels?.first === 'Constituency'
+  && config.listTier.labels?.second === 'State list',
+  'Greece must split 15 State-list seats as a party-level listTier');
 assert(Array.isArray(config.modes) && config.modes.join(',') === 'district-pr,national-pr',
   'Greece should offer only district-pr and national-pr');
 assert(config.source?.source?.includes('geoBoundaries'), 'source attribution should credit geoBoundaries');
@@ -258,6 +263,9 @@ assert(/151/.test(electionModeDescription('GREECE', 'district-pr')), 'mode descr
 assert(/25%/.test(electionModeDescription('GREECE', 'district-pr')) && /40%/.test(electionModeDescription('GREECE', 'district-pr')),
   'mode description should mention the 25%-40% sliding bonus');
 assert(/Hare/.test(electionModeDescription('GREECE', 'district-pr')), 'mode description should mention Hare quota');
+assert(/Article 100\\(1\\)-?\\(3\\)/.test(electionModeDescription('GREECE', 'district-pr'))
+  && /State-list seats are split out/.test(electionModeDescription('GREECE', 'district-pr')),
+  'mode description should explain the separate party-level State-list tier');
 assert(!/not separate constituencies/.test(electionModeDescription('GREECE', 'district-pr')),
   'Greece has real constituencies; description must not call them non-constituencies');
 assert(/300 seats/.test(modeSummary('GREECE', 'district-pr')) && /3%/.test(modeSummary('GREECE', 'district-pr'))
@@ -298,6 +306,41 @@ function referenceBonusSeats(share, rule) {
   if (!rule.sliding) return base;
   const steps = Math.max(0, Math.floor((share - rule.thresholdPct) / rule.sliding.stepPct + 1e-9));
   return Math.min(rule.sliding.maxSeats, base + steps * rule.sliding.seatsPerStep);
+}
+function referenceStateList(votes, ids, seats = 15, threshold = 3) {
+  const total = ids.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+  const positive = ids.filter(id => (votes[String(id)] ?? 0) > 0);
+  if (total <= 0 || positive.length === 0) return {};
+  let eligible = positive.filter(id => ((votes[String(id)] ?? 0) / total) * 100 >= threshold - 1e-9);
+  if (eligible.length === 0) eligible = positive;
+  const eligibleTotal = eligible.reduce((sum, id) => sum + (votes[String(id)] ?? 0), 0);
+  const measure = Math.floor(eligibleTotal / seats);
+  const out = {};
+  const rows = eligible.map(id => {
+    const value = votes[String(id)] ?? 0;
+    const base = measure > 0 ? Math.min(seats, Math.floor(value / measure + 1e-9)) : 0;
+    out[String(id)] = base;
+    return { id, base, remainder: value - base * measure, votes: value };
+  });
+  let assigned = rows.reduce((sum, row) => sum + row.base, 0);
+  if (assigned > seats) {
+    const trim = [...rows].sort((a, b) => a.remainder - b.remainder || a.votes - b.votes || b.id - a.id);
+    for (const row of trim) {
+      while (assigned > seats && out[String(row.id)] > 0) {
+        out[String(row.id)] -= 1;
+        assigned -= 1;
+      }
+    }
+  }
+  rows.sort((a, b) => b.remainder - a.remainder || b.votes - a.votes || a.id - b.id);
+  let remaining = seats - assigned;
+  let index = 0;
+  while (remaining > 0 && rows.length > 0) {
+    out[String(rows[index % rows.length].id)] += 1;
+    remaining -= 1;
+    index += 1;
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, count]) => count > 0));
 }
 function referenceAllocation(votes, ids, threshold, bonusRule) {
   const out = Object.fromEntries(ids.map(id => [String(id), 0]));
@@ -359,8 +402,49 @@ function assertAllocation(shares, label, bonusForCheck = true) {
     assert(Object.keys(district.seats).length === 0, label + ': districts must not allocate seats');
     assert(district.winners.length === 1, label + ': district should record a local vote leader only');
   }
+  const expectedState = referenceStateList(votes, ids, 15, 3);
+  const stateSeats = result.listSeatsByParty ?? {};
+  const constituencySeats = result.constituencySeatsByParty ?? {};
+  assert(Object.values(stateSeats).reduce((sum, seats) => sum + seats, 0) === 15,
+    label + ': State-list tier should sum to 15 seats');
+  assert(Object.values(constituencySeats).reduce((sum, seats) => sum + seats, 0) === 285,
+    label + ': constituency tier should sum to 285 seats');
+  for (const id of ids) {
+    assert((stateSeats[String(id)] ?? 0) === (expectedState[String(id)] ?? 0),
+      label + ': State-list seats for party ' + id + ' expected ' + (expectedState[String(id)] ?? 0)
+        + ', got ' + (stateSeats[String(id)] ?? 0));
+    assert((constituencySeats[String(id)] ?? 0) + (stateSeats[String(id)] ?? 0)
+      === (result.seatsByParty[String(id)] ?? 0),
+      label + ': State-list plus constituency seats should equal total for party ' + id);
+  }
   return result;
 }
+
+// 0. Article 100(1)-(3) State-list tier uses the floored national electoral
+// measure, not a fractional Hare quota: 20 votes / 3 seats gives measure 6,
+// so 7-7-6 fills one seat each rather than a Hare quota remainder split.
+const measureFixture = allocateNationalListTierSeats(
+  { 1: 7, 2: 7, 3: 6 }, [1, 2, 3], 3,
+);
+assert(measureFixture['1'] === 1 && measureFixture['2'] === 1 && measureFixture['3'] === 1,
+  'State-list measure should use floor(total/seats) and unallocated seats by unused remainders, got '
+    + JSON.stringify(measureFixture));
+const measureTrimmed = allocateNationalListTierSeats(
+  { 1: 20, 2: 20, 3: 19 }, [1, 2, 3], 15,
+);
+assert(Object.values(measureTrimmed).reduce((sum, seats) => sum + seats, 0) === 15
+  && measureTrimmed['1'] === 6 && measureTrimmed['2'] === 6 && measureTrimmed['3'] === 3,
+  'State-list measure overfill guard should trim the smallest remainder first, got ' + JSON.stringify(measureTrimmed));
+const cappedState = allocateNationalListTierSeats(
+  { 1: 50, 2: 30, 3: 20 }, [1, 2, 3], 5, { 1: 1, 2: 10, 3: 10 },
+);
+assert((cappedState['1'] ?? 0) === 1 && Object.values(cappedState).reduce((sum, seats) => sum + seats, 0) === 5,
+  'State-list allocation must respect party seat capacities, got ' + JSON.stringify(cappedState));
+const tinyState = allocateNationalListTierSeats(
+  { 1: 2, 2: 1, 3: 1 }, [1, 2, 3], 5, { 1: 10, 2: 10, 3: 10 },
+);
+assert(tinyState['1'] === 3 && tinyState['2'] === 1 && tinyState['3'] === 1,
+  'State-list zero-measure guard should fall back to largest remainder, got ' + JSON.stringify(tinyState));
 
 // 1. Direct sliding bonus boundary tests.
 assert(majorityBonusSeats(bonusRule, 24.99) === 0, 'bonus below 25% must be zero');
@@ -476,6 +560,8 @@ const rawSave = {
     districts: districtEntries,
     groups: fixture.groups,
     seatsByParty: fixture.seatsByParty,
+    listSeatsByParty: fixture.listSeatsByParty,
+    constituencySeatsByParty: fixture.constituencySeatsByParty,
     totalSeats: 300,
   },
 };
@@ -488,6 +574,31 @@ assert(normalized.districtResults?.groups.length === 1
   && normalized.districtResults.groups[0].groupId === 'greece', 'Greece national group should survive save normalization');
 assert(JSON.stringify(normalized.districtResults.seatsByParty) === JSON.stringify(fixture.seatsByParty),
   'Greece seat totals should round-trip');
+assert(JSON.stringify(normalized.districtResults.listSeatsByParty) === JSON.stringify(fixture.listSeatsByParty)
+  && JSON.stringify(normalized.districtResults.constituencySeatsByParty) === JSON.stringify(fixture.constituencySeatsByParty),
+  'Greece State-list and constituency tier seats should round-trip');
+const legacySave = structuredClone(rawSave);
+delete legacySave.districtResults.listSeatsByParty;
+delete legacySave.districtResults.constituencySeatsByParty;
+const normalizedLegacy = normalizeGameState(legacySave);
+assert(normalizedLegacy?.districtResults?.mode === 'district-pr'
+  && normalizedLegacy.districtResults.listSeatsByParty === undefined,
+  'Older Greece saves without tier fields should still normalize');
+
+const badTiers = structuredClone(rawSave);
+badTiers.districtResults.listSeatsByParty = { ...fixture.listSeatsByParty, 1: 10 };
+assert(normalizeGameState(badTiers)?.districtResults === undefined,
+  'Greece result with inconsistent State-list tier total must be dropped');
+const badTierParty = structuredClone(rawSave);
+badTierParty.districtResults.listSeatsByParty = {
+  ...fixture.listSeatsByParty,
+  1: (fixture.listSeatsByParty['1'] ?? 0) + 1,
+  2: Math.max(0, (fixture.listSeatsByParty['2'] ?? 0) - 1),
+};
+if (fixture.listSeatsByParty['2'] > 0) {
+  assert(normalizeGameState(badTierParty)?.districtResults === undefined,
+    'Greece result whose tier seats disagree with party totals must be dropped');
+}
 
 const badParties = structuredClone(rawSave);
 badParties.districtResults.seatsByParty = { 1: 299, 2: 0 };
@@ -510,6 +621,17 @@ assert(atlas.totalSeats === 300 && atlas.majoritySeats === 151, 'Atlas should sh
 assert(winnerModeNoun(atlas) === 'local vote leader', 'Atlas winner-mode noun should be local vote leader');
 assert(atlas.levels.includes('district') && atlas.levels.includes('region'), 'Atlas should expose districts and regions');
 assert(atlas.regions.length === 13, 'Atlas should aggregate 13 administrative regions, found ' + atlas.regions.length);
+assert(atlas.tierLabels?.first === 'Constituency' && atlas.tierLabels?.second === 'State list',
+  'Atlas should show constituency and State-list tier columns for Greece');
+for (const party of atlas.parties) {
+  const key = party.key;
+  const expectedState = fixture.listSeatsByParty[key] ?? 0;
+  const expectedConstituency = fixture.constituencySeatsByParty[key] ?? 0;
+  assert(party.tierSeats?.second === expectedState && party.tierSeats?.first === expectedConstituency,
+    'Atlas tier seats mismatch for ' + party.party);
+  assert((party.tierSeats?.first ?? 0) + (party.tierSeats?.second ?? 0) === party.seats,
+    'Atlas tier seats should sum to party seats for ' + party.party);
+}
 assert(atlas.unitWords.district.one === 'constituency' && atlas.unitWords.district.many === 'constituencies',
   'Atlas should use constituency/constituencies for Greece');
 for (const district of atlas.districts) {
@@ -524,6 +646,7 @@ for (const district of atlas.districts) {
 console.log('Greece district verification');
 console.log('  ' + config.districts.length + ' constituencies · 13 regions · 1 national group · ' + group.seats + ' seats (285 + 15 State list)');
 console.log('  Law 4654/2020: 3% threshold · Hare largest remainder · sliding bonus 20 seats at 25% to 50 at 40%');
+console.log('  Article 100(1)-(3): 15 State-list seats split at party level by floor measure + largest unused remainders');
 console.log('  PD 8/2023: 9,715,375 legal population · 256 floor + 29 remainder seats = 285 constituency seats');
 console.log('  Fixtures: 24.9% no bonus, 25% / 25.4% / 25.5%, 39.5% / 40% / 55% cap, 3% inclusive / 2.99% below, zero votes, 100%');
 console.log('  Map orientation, Atlas model, mandate helpers and save normalization passed.');
