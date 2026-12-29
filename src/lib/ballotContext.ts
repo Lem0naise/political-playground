@@ -8,6 +8,7 @@ import {
 } from '@/types/game';
 import type { CountryDistricts } from '@/types/districts';
 import { normalizedSalienceWeights } from '@/lib/partyPlatform';
+import { resolveLeaderTrait } from '@/lib/campaignStrategy';
 
 export interface AgendaFocus {
   axis: PoliticalValueKey;
@@ -108,8 +109,9 @@ export function ballotContexts(
     const targeted = options.outreach === (bloc?.id ?? UNAFFILIATED_ANALYSIS_ID);
     const parties: BallotPartyContext[] = candidates.map((candidate, i) => {
       const junior = (options.government?.indexOf(candidate.party) ?? -1) > 0;
+      const trait = resolveLeaderTrait(candidate);
       const outreach = targeted && candidate.is_player
-        ? 0.025 / (1 + (options.outreachWeeks ?? 0) / 8)
+        ? (0.025 * trait.outreachBoost) / (1 + (options.outreachWeeks ?? 0) / 8)
         : 0;
       const local = mock ? 0 : (Math.random() + Math.random() - 1) * 65;
       const credibility = bounded(candidate.trust, 450) + bounded(candidate.record, 500);
@@ -135,6 +137,53 @@ export interface DistrictLocalTables {
   turnout: Float64Array;
 }
 
+function normalizePlaceKey(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/**
+ * Resolve a narrative region or city name (from places.json / stories / local
+ * elections) to one or more canonical district region/nation keys present in
+ * `config.districts`. Handles exact matches, accent/case-insensitive matches,
+ * substring matches (e.g. "Northern England" -> "North East" / "North West"),
+ * and falls back cleanly when a map uses different region labels.
+ */
+export function resolveDistrictRegionKey(
+  rawRegion: string | undefined,
+  config: CountryDistricts | undefined,
+): string | undefined {
+  if (!rawRegion?.trim() || !config?.districts?.length) return undefined;
+  const trimmed = rawRegion.trim();
+  const keys = new Set<string>();
+  for (const d of config.districts) {
+    if (d.region) keys.add(d.region);
+    if (d.nation) keys.add(d.nation);
+  }
+  if (keys.has(trimmed)) return trimmed;
+  const norm = normalizePlaceKey(trimmed);
+  for (const key of keys) {
+    if (normalizePlaceKey(key) === norm) return key;
+  }
+  for (const key of keys) {
+    const kn = normalizePlaceKey(key);
+    if (kn && norm && (kn.includes(norm) || norm.includes(kn))) return key;
+  }
+  // Token-overlap match (e.g. "West Midlands" vs "Midlands", "Flemish Brabant" vs "Flanders")
+  const tokens = norm.split(' ').filter(t => t.length >= 4);
+  if (tokens.length > 0) {
+    for (const key of keys) {
+      const kn = normalizePlaceKey(key);
+      if (tokens.some(t => kn.includes(t))) return key;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Precomputes per-district utility and turnout offsets (persistent local
  * personality + active regional effects + correlated regional polling shock)
@@ -150,6 +199,31 @@ export function buildDistrictLocalTables(
   const cCount = candidates.length;
   const utility = new Float64Array(dCount * cCount);
   const turnout = new Float64Array(dCount * cCount);
+
+  // Normalize regionalEffects keys once against the active district map so
+  // narrative region labels (e.g. from mayoral cities or stories) reach their
+  // districts even when spelling/diacritics differ from the map layer.
+  const resolvedEffects = new Map<string, Record<string, RegionalEffect>>();
+  if (regionalEffects) {
+    for (const [rawKey, byParty] of Object.entries(regionalEffects)) {
+      const targetKey = resolveDistrictRegionKey(rawKey, config) ?? rawKey;
+      const existing = resolvedEffects.get(targetKey);
+      if (!existing) {
+        resolvedEffects.set(targetKey, { ...byParty });
+      } else {
+        for (const [party, eff] of Object.entries(byParty)) {
+          const prev = existing[party];
+          existing[party] = prev
+            ? {
+                utility: bounded(prev.utility + eff.utility, 600),
+                turnout: bounded((prev.turnout ?? 0) + (eff.turnout ?? 0), 0.12),
+                weeks: Math.max(prev.weeks, eff.weeks),
+              }
+            : eff;
+        }
+      }
+    }
+  }
 
   // Correlated regional shock per region & party (only on live polls)
   const regionShock = new Map<string, Float64Array>();
@@ -171,18 +245,25 @@ export function buildDistrictLocalTables(
     const district = config.districts[d];
     const regionKey = district.region || district.nation || '__all__';
     const shock = getRegionShock(regionKey);
-    const regionEffectByParty = regionalEffects?.[district.region ?? '']
-      ?? (district.nation ? regionalEffects?.[district.nation] : undefined);
+    const regionByParty = district.region ? resolvedEffects.get(district.region) : undefined;
+    const nationByParty = district.nation && district.nation !== district.region
+      ? resolvedEffects.get(district.nation)
+      : undefined;
     const base = d * cCount;
 
     for (let c = 0; c < cCount; c++) {
       const partyName = candidates[c].party;
       const personality = districtPersonality(district.id, partyName);
-      const effect = regionEffectByParty?.[partyName];
-      const effectUtility = effect && effect.weeks > 0 ? bounded(effect.utility, 600) : 0;
-      const effectTurnout = effect && effect.weeks > 0 ? bounded(effect.turnout, 0.12) : 0;
-      utility[base + c] = personality + shock[c] + effectUtility;
-      turnout[base + c] = effectTurnout;
+      // Resolve region and nation effects per party independently (never let party A's
+      // region effect suppress party B's nation effect!)
+      const regEff = regionByParty?.[partyName];
+      const natEff = nationByParty?.[partyName];
+      const regU = regEff && regEff.weeks > 0 ? bounded(regEff.utility, 600) : 0;
+      const natU = natEff && natEff.weeks > 0 ? bounded(natEff.utility, 600) : 0;
+      const regT = regEff && regEff.weeks > 0 ? bounded(regEff.turnout, 0.12) : 0;
+      const natT = natEff && natEff.weeks > 0 ? bounded(natEff.turnout, 0.12) : 0;
+      utility[base + c] = personality + shock[c] + bounded(regU + natU, 600);
+      turnout[base + c] = bounded(regT + natT, 0.12);
     }
   }
 

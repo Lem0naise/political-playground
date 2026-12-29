@@ -14,6 +14,8 @@ import CampaignDebugMenu from './CampaignDebugMenu';
 import EventModal from './EventModal';
 import NewsFeed from './NewsFeed';
 import PolicyAnnouncementDialog from './PolicyAnnouncementDialog';
+import AgendaDialog from './AgendaDialog';
+import ContrastDialog from './ContrastDialog';
 import MergerDialog from './MergerDialog';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
 import { getEventDeckStatus } from '@/lib/eventDeck';
@@ -24,6 +26,7 @@ import { getElectionWeek, SNAP_ELECTION_DELAY } from '@/lib/snapElection';
 import { governmentPollingShare } from '@/lib/governmentConfidence';
 import { isDistrictMode } from '@/lib/districts';
 import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
+import { canLaunchAgenda, canLaunchContrast } from '@/lib/campaignStrategy';
 import {
   presidentialCampaignSummary,
   presidentialSystemForCountry,
@@ -38,6 +41,8 @@ export default function CampaignView() {
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const [policyAxis, setPolicyAxis] = useState<PoliticalValueKey | undefined>(undefined);
+  const [showAgendaDialog, setShowAgendaDialog] = useState(false);
+  const [showContrastDialog, setShowContrastDialog] = useState(false);
   const [showMergerDialog, setShowMergerDialog] = useState(false);
   const [stageMode, setStageMode] = useDeskPreference<AtlasColorMode>('map', ['winner', 'share', 'lead'], 'winner');
   const [stagePartyKey, setStagePartyKey] = useState<string | null>(null);
@@ -342,6 +347,8 @@ export default function CampaignView() {
               setPolicyAxis(axis);
               setShowPolicyDialog(true);
             }}
+            onOpenAgendaDialog={() => setShowAgendaDialog(true)}
+            onOpenContrastDialog={() => setShowContrastDialog(true)}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
@@ -349,10 +356,14 @@ export default function CampaignView() {
         </div>
 
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
-          {state.lastDecisionFeedback && (!currentEvent || state.lastDecisionFeedback.kind === 'policy') && (
+          {state.lastDecisionFeedback && (!currentEvent || state.lastDecisionFeedback.kind === 'policy' || state.lastDecisionFeedback.kind === 'strategy') && (
             <aside className="desk-receipt" aria-label="Recent decision summary">
               <span className="desk-receipt-label">
-                {state.lastDecisionFeedback.kind === 'policy' ? 'Policy scheduled' : 'Decision'}
+                {state.lastDecisionFeedback.kind === 'policy'
+                  ? 'Policy scheduled'
+                  : state.lastDecisionFeedback.kind === 'strategy'
+                    ? 'Strategy'
+                    : 'Decision'}
               </span>
               <span className="desk-receipt-summary" title={state.lastDecisionFeedback.summary}>
                 {state.lastDecisionFeedback.summary}
@@ -405,6 +416,20 @@ export default function CampaignView() {
             setShowPolicyDialog(false);
             setPolicyAxis(undefined);
           }} />
+      )}
+      {showAgendaDialog && canLaunchAgenda(state) && (
+        <AgendaDialog
+          state={state}
+          onLaunch={actions.launchAgenda}
+          onClose={() => setShowAgendaDialog(false)}
+        />
+      )}
+      {showContrastDialog && canLaunchContrast(state) && (
+        <ContrastDialog
+          state={state}
+          onLaunch={actions.launchContrast}
+          onClose={() => setShowContrastDialog(false)}
+        />
       )}
       {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}
       <PollingGraphModal

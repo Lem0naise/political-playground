@@ -11,6 +11,13 @@ import {
   standingSignal,
   valenceSignals,
 } from '@/lib/campaignClarity';
+import {
+  availableCampaignRegions,
+  canLaunchAgenda,
+  canLaunchContrast,
+  resolveLeaderTrait,
+  STRATEGY_AXIS_LABELS,
+} from '@/lib/campaignStrategy';
 import { canQueueCampaignPolicy, getCampaignPolicy } from '@/lib/campaignPolicies';
 import { isDistrictMode } from '@/lib/districts';
 import { governmentPollingShare, sittingGovernmentSeats } from '@/lib/governmentConfidence';
@@ -49,6 +56,10 @@ function sparklineGeometry(series: Array<[number, number]>) {
 export interface PartyTabPanelProps {
   /** Opens the parent's PolicyAnnouncementDialog. The action is disabled unless a policy can be queued. */
   onOpenPolicyDialog?: (axis?: PoliticalValueKey) => void;
+  /** Opens the parent's AgendaDialog for a 4-week issue salience push. */
+  onOpenAgendaDialog?: () => void;
+  /** Opens the parent's ContrastDialog for a 3-week rival attack campaign. */
+  onOpenContrastDialog?: () => void;
   /** Opens the parent's MergerDialog for an existing offer/agreed merger or to explore partners. */
   onOpenMergerDialog?: () => void;
   /** The parent shows its confirmation and calls actions.callElection(). */
@@ -66,12 +77,14 @@ export interface PartyTabPanelProps {
  */
 export default function PartyTabPanel({
   onOpenPolicyDialog,
+  onOpenAgendaDialog,
+  onOpenContrastDialog,
   onOpenMergerDialog,
   onCallSnapElection,
   onWithdrawPresidential,
   onOpenGraph,
 }: PartyTabPanelProps) {
-  const { state } = useGame();
+  const { state, actions } = useGame();
   const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player) ?? null;
 
   if (!player) {
@@ -121,6 +134,27 @@ export default function PartyTabPanel({
     : undefined;
   const descriptors = getIdeologyDescriptors(player.vals).slice(0, 4);
   const showActions = state.currentPoll > 0;
+  const trait = resolveLeaderTrait(player);
+  const campaignRegions = showActions
+    ? availableCampaignRegions(state.country, state.electoralSystem?.mode)
+    : [];
+  const activeRegion = state.regionalFocus?.region ?? '';
+  const agendaOpen = canLaunchAgenda(state);
+  const contrastOpen = canLaunchContrast(state);
+  const agendaTitle = state.agendaCampaign
+    ? `Pushing ${STRATEGY_AXIS_LABELS[state.agendaCampaign.axis]} (${state.agendaCampaign.weeksRemaining}w left).`
+    : state.agendaCooldown
+      ? `Available in ${state.agendaCooldown} ${state.agendaCooldown === 1 ? 'week' : 'weeks'}.`
+      : deciding
+        ? 'Resolve this week’s decision first.'
+        : 'Elevate one issue in voter salience for 4 weeks.';
+  const contrastTitle = state.contrastCampaign
+    ? `Targeting ${state.contrastCampaign.targetParty} (${state.contrastCampaign.weeksRemaining}w left).`
+    : state.contrastCooldown
+      ? `Available in ${state.contrastCooldown} ${state.contrastCooldown === 1 ? 'week' : 'weeks'}.`
+      : deciding
+        ? 'Resolve this week’s decision first.'
+        : 'Launch a 3-week contrast campaign against a rival.';
   const approvalSeries = approvalRecentSeries(state, 12);
   const leadership = leadershipSecurity(state, player);
   const cohesion = role === 'government' ? coalitionCohesion(state) : [];
@@ -183,7 +217,10 @@ export default function PartyTabPanel({
       <div className="desk-sidebar-party-id">
         <div>
           <h3 className="desk-sidebar-party-name">{presidential ? player.name : player.party}</h3>
-          <p className="desk-sidebar-party-leader">{presidential ? player.party : player.name}</p>
+          <p className="desk-sidebar-party-leader">
+            <span>{presidential ? player.party : player.name}</span>
+            <span className="party-trait-badge" title={trait.summary}>{trait.label}</span>
+          </p>
         </div>
         {!presidential && (
           <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
@@ -356,6 +393,28 @@ export default function PartyTabPanel({
         <div className="desk-sidebar-actions-section">
           <h3 className="desk-sidebar-heading">Party actions</h3>
           <div className="desk-sidebar-actions">
+            {campaignRegions.length >= 2 && (
+              <label className="party-region-focus">
+                <span className="party-region-label">
+                  Ground game
+                  {state.regionalFocus && (
+                    <span className="party-region-weeks"> · {state.regionalFocus.weeksActive}w</span>
+                  )}
+                </span>
+                <select
+                  className="site-input party-region-select"
+                  value={activeRegion}
+                  aria-label="Regional ground game focus"
+                  onChange={event => actions.setRegionalFocus(event.target.value || null)}
+                >
+                  <option value="">National (balanced)</option>
+                  {campaignRegions.map(region => (
+                    <option key={region} value={region}>{region}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <button
               type="button"
               className="desk-sidebar-action-btn is-accent"
@@ -367,6 +426,39 @@ export default function PartyTabPanel({
             >
               Announce a policy
             </button>
+
+            <div className="party-strategy-grid">
+              <button
+                type="button"
+                className="desk-sidebar-action-btn"
+                disabled={!agendaOpen || !onOpenAgendaDialog}
+                title={agendaTitle}
+                onClick={() => {
+                  if (agendaOpen) onOpenAgendaDialog?.();
+                }}
+              >
+                {state.agendaCampaign
+                  ? `Agenda: ${STRATEGY_AXIS_LABELS[state.agendaCampaign.axis]} · ${state.agendaCampaign.weeksRemaining}w`
+                  : state.agendaCooldown
+                    ? `Agenda (${state.agendaCooldown}w)`
+                    : 'Push agenda'}
+              </button>
+              <button
+                type="button"
+                className="desk-sidebar-action-btn"
+                disabled={!contrastOpen || !onOpenContrastDialog}
+                title={contrastTitle}
+                onClick={() => {
+                  if (contrastOpen) onOpenContrastDialog?.();
+                }}
+              >
+                {state.contrastCampaign
+                  ? `Vs ${state.contrastCampaign.targetParty} · ${state.contrastCampaign.weeksRemaining}w`
+                  : state.contrastCooldown
+                    ? `Contrast (${state.contrastCooldown}w)`
+                    : 'Contrast rival'}
+              </button>
+            </div>
 
             {queuedPolicy ? (
               <p role="status" className="desk-sidebar-status">

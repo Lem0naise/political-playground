@@ -67,6 +67,20 @@ import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLIC
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
 import { createDefaultFundamentals } from '@/lib/fundamentals';
+import {
+  AGENDA_COOLDOWN_WEEKS,
+  assignLeaderTrait,
+  availableCampaignRegions,
+  buildAgendaFeedback,
+  buildContrastFeedback,
+  buildRegionalFocusFeedback,
+  canLaunchAgenda,
+  canLaunchContrast,
+  CONTRAST_COOLDOWN_WEEKS,
+  createAgendaCampaign,
+  createContrastCampaign,
+  STRATEGY_AXIS_LABELS,
+} from '@/lib/campaignStrategy';
 import { factionEvent, factionWarning, negotiatePlayerMerger, resolvePartyFracture, resolvePartyMerger, respondToFaction, type MergerCommand } from '@/lib/playerPartyPolitics';
 
 export type CampaignDebugCommand =
@@ -97,6 +111,9 @@ interface GameContextType {
     startCoalitionFormation: () => void;
     negotiate: (command: CoalitionCommand) => void;
     setTargetedBloc: (blocId: string | null) => void;
+    setRegionalFocus: (region: string | null) => boolean;
+    launchAgenda: (axis: typeof VALUES[number]) => boolean;
+    launchContrast: (targetId: number, axis: typeof VALUES[number]) => boolean;
     queuePolicy: (policyId: string) => boolean;
     dismissDecisionFeedback: () => void;
     negotiateMerger: (command: MergerCommand) => boolean;
@@ -122,6 +139,9 @@ type GameAction =
   | { type: 'NEGOTIATE'; payload: { command: CoalitionCommand; now: number } }
   | { type: 'SET_EVENT_VARIABLES'; payload: { eventVariables: EventVariables } }
   | { type: 'SET_TARGETED_BLOC'; payload: { blocId: string | null } }
+  | { type: 'SET_REGIONAL_FOCUS'; payload: { region: string | null } }
+  | { type: 'LAUNCH_AGENDA'; payload: { axis: typeof VALUES[number] } }
+  | { type: 'LAUNCH_CONTRAST'; payload: { targetId: number; axis: typeof VALUES[number] } }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
   | { type: 'DISMISS_DECISION_FEEDBACK' }
   | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
@@ -536,7 +556,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         action.payload.choice.boost,
         observedBlocs(state.countryData, state.blocStats),
         bestBoost,
-        state.currentPoll,
+        campaignWeekAt(state.completedCampaignWeeks, state.currentPoll),
       );
 
       const eventNewsToPass = [...eventNews];
@@ -544,6 +564,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         && Boolean(change.newName) && change.newName !== state.playerCandidate.name;
       if (resigned && change.newName) {
         updatedPlayerCandidate.name = change.newName;
+        updatedPlayerCandidate.leaderTrait = assignLeaderTrait(change.newName, updatedPlayerCandidate.party);
         updatedPlayerCandidate.leaderCooldown = 15; // Long cooldown after change
 
         // Softly reset standing to give them a fighting chance (matches AI behavior)
@@ -977,6 +998,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         lastEventWeek: 0,
         lastDecisionWeek: 0,
         recentPartySplit: undefined,
+        regionalFocus: null,
+        agendaCampaign: null,
+        agendaCooldown: 0,
+        contrastCampaign: null,
+        contrastCooldown: 0,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,
         },
@@ -1052,6 +1078,81 @@ function reduceGame(state: GameState, action: GameAction): GameState {
     case 'NEGOTIATE_MERGER':
       return negotiatePlayerMerger(state, action.command);
 
+    case 'SET_REGIONAL_FOCUS': {
+      if (state.phase !== 'campaign' || state.currentPoll <= 0) return state;
+      const nextRegion = action.payload.region?.trim() || null;
+      if (nextRegion === (state.regionalFocus?.region ?? null)) return state;
+      if (nextRegion) {
+        const valid = availableCampaignRegions(state.country, state.electoralSystem?.mode);
+        if (!valid.includes(nextRegion)) return state;
+      }
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const trailItem = nextRegion && player
+        ? newsItem(`${player.name} focuses ${player.party} campaign in ${nextRegion}`, {
+            id: `regional-focus:${state.currentPoll}:${nextRegion}`,
+            category: 'event',
+            priority: 'medium',
+            dateline: nextRegion,
+            detail: `Ground organisation stepped up across ${nextRegion}.`,
+          })
+        : undefined;
+      return {
+        ...state,
+        regionalFocus: nextRegion ? { region: nextRegion, weeksActive: 0 } : null,
+        lastDecisionFeedback: buildRegionalFocusFeedback(state.currentPoll, nextRegion),
+        ...(trailItem ? { pendingNews: [...(state.pendingNews ?? []), trailItem] } : {}),
+      };
+    }
+
+    case 'LAUNCH_AGENDA': {
+      if (!canLaunchAgenda(state)) return state;
+      const axis = action.payload.axis;
+      if (!VALUES.includes(axis)) return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const label = STRATEGY_AXIS_LABELS[axis];
+      const item = player
+        ? newsItem(`${player.party} pushes ${label.toLowerCase()} to the top of the campaign agenda`, {
+            id: `agenda:${state.currentPoll}:${axis}`,
+            category: 'policy',
+            priority: 'high',
+            detail: `${player.name} aims to make ${label.toLowerCase()} the defining issue over the next 4 weeks.`,
+          })
+        : undefined;
+      return {
+        ...state,
+        agendaCampaign: createAgendaCampaign(axis),
+        agendaCooldown: AGENDA_COOLDOWN_WEEKS,
+        lastDecisionFeedback: buildAgendaFeedback(state.currentPoll, axis),
+        ...(item ? { pendingNews: [...(state.pendingNews ?? []), item] } : {}),
+      };
+    }
+
+    case 'LAUNCH_CONTRAST': {
+      if (!canLaunchContrast(state)) return state;
+      const { targetId, axis } = action.payload;
+      if (!VALUES.includes(axis)) return state;
+      const player = state.playerCandidate ?? state.candidates.find(c => c.is_player);
+      const target = state.candidates.find(c => c.id === targetId && !c.is_player && !c.withdrawn);
+      if (!player || !target) return state;
+      const axisIdx = VALUES.indexOf(axis);
+      const axisGap = axisIdx >= 0 ? Math.abs((player.vals[axisIdx] ?? 0) - (target.vals[axisIdx] ?? 0)) : 25;
+      const highRisk = (target.trust ?? 0) >= 80 || (player.trust ?? 0) <= -80 || axisGap < 15;
+      const label = STRATEGY_AXIS_LABELS[axis];
+      const item = newsItem(`${player.party} launches ${label.toLowerCase()} contrast campaign against ${target.party}`, {
+        id: `contrast:${state.currentPoll}:${target.id}:${axis}`,
+        category: 'event',
+        priority: 'high',
+        detail: `${player.name} takes direct aim at ${target.name} over ${label.toLowerCase()}.`,
+      });
+      return {
+        ...state,
+        contrastCampaign: createContrastCampaign(target, axis),
+        contrastCooldown: CONTRAST_COOLDOWN_WEEKS,
+        lastDecisionFeedback: buildContrastFeedback(state.currentPoll, target.party, axis, highRisk),
+        pendingNews: [...(state.pendingNews ?? []), item],
+      };
+    }
+
     case 'QUEUE_POLICY': {
       if (!canQueueCampaignPolicy(state)) return state;
       const policy = getCampaignPolicy(action.payload.policyId);
@@ -1108,7 +1209,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const reduced = gameReducer(previous, action);
     const electionCalled = !previous.snapElection && !!reduced.snapElection;
     const governmentFell = !previous.governmentCollapse && !!reduced.governmentCollapse;
-    const next = followUp && reduced !== previous && !electionCalled && !governmentFell ? gameReducer(reduced, followUp) : reduced;
+    const followed = followUp && reduced !== previous && !electionCalled && !governmentFell ? gameReducer(reduced, followUp) : reduced;
+    // Preserve a decision receipt generated by HANDLE_EVENT when immediately followed by NEXT_POLL.
+    const next = action.type === 'HANDLE_EVENT'
+      && followUp?.type === 'NEXT_POLL'
+      && reduced.lastDecisionFeedback
+      && followed !== reduced
+      && followed.phase === 'campaign'
+      ? { ...followed, lastDecisionFeedback: { ...reduced.lastDecisionFeedback, week: followed.currentPoll } }
+      : followed;
     stateRef.current = next;
     setState(next);
     if (next !== previous && isCampaignPhase(next.phase)
@@ -1210,6 +1319,21 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     setTargetedBloc: useCallback((blocId: string | null) => {
       apply({ type: 'SET_TARGETED_BLOC', payload: { blocId } });
+    }, [apply]),
+
+    setRegionalFocus: useCallback((region: string | null) => {
+      const before = stateRef.current;
+      return apply({ type: 'SET_REGIONAL_FOCUS', payload: { region } }) !== before;
+    }, [apply]),
+
+    launchAgenda: useCallback((axis: typeof VALUES[number]) => {
+      const before = stateRef.current;
+      return apply({ type: 'LAUNCH_AGENDA', payload: { axis } }) !== before;
+    }, [apply]),
+
+    launchContrast: useCallback((targetId: number, axis: typeof VALUES[number]) => {
+      const before = stateRef.current;
+      return apply({ type: 'LAUNCH_CONTRAST', payload: { targetId, axis } }) !== before;
     }, [apply]),
 
     queuePolicy: useCallback((policyId: string) => {

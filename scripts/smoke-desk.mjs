@@ -78,6 +78,21 @@ try {
   assert.equal(await page.locator('.desk-poll-drawer').count(), 0);
   await page.getByRole('tab', { name: 'Party' }).click();
   await visible('.party-health');
+  await visible('.party-fundamentals');
+  assert.equal(await page.locator('.party-fund-item').count(), 3, 'Expected 3 fundamentals bars');
+  await visible('.party-trait-badge');
+  await page.getByLabel('Regional ground game focus').selectOption('Scotland');
+  await visible('.desk-receipt');
+  await page.getByRole('button', { name: 'Push agenda' }).click();
+  await visible('[role="dialog"]');
+  await page.getByRole('button', { name: /Push for 4 weeks/i }).click();
+  await page.getByRole('button', { name: 'Contrast rival' }).click();
+  await visible('[role="dialog"]');
+  await page.getByRole('button', { name: /Launch for 3 weeks/i }).click();
+  const forceText = await page.locator('.desk-forces').innerText();
+  assert.match(forceText, /Focus: Scotland/);
+  assert.match(forceText, /Agenda:/);
+  assert.match(forceText, /Contrast:/);
   await capture('party-health');
   await page.getByRole('tab', { name: 'Blocs' }).click();
   assert.equal(await page.locator('.desk-sidebar-salience-tags').count(), 0,
@@ -162,9 +177,11 @@ try {
       assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
       await page.keyboard.press('Enter');
       await page.locator('.desk-choice').first().waitFor({ state: 'detached' });
-      await visible('.desk-receipt');
-      await page.locator('.desk-receipt-dismiss').click();
-      assert.equal(await page.locator('.desk-receipt').count(), 0);
+      if (week + 1 < 4) {
+        await visible('.desk-receipt');
+        await page.locator('.desk-receipt-dismiss').click();
+        assert.equal(await page.locator('.desk-receipt').count(), 0);
+      }
       continue;
     }
     await page.locator('body').press('Space');

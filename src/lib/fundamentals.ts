@@ -198,12 +198,15 @@ export function advanceValenceChannels(
   candidates: Candidate[],
   governmentParties: readonly string[],
   fundamentals: Fundamentals | undefined,
+  traitMultiplier?: (candidate: Candidate) => { recordRate: number; trustResilience: number },
 ): void {
   const composite = fundamentalsComposite(fundamentals);
   for (const candidate of candidates) {
-    // Trust decays gently toward 0 each poll
+    const mult = traitMultiplier ? traitMultiplier(candidate) : { recordRate: 1, trustResilience: 1 };
+    // Trust decays gently toward 0 each poll (higher trustResilience recovers negative trust faster)
     const trust = candidate.trust ?? 0;
-    const nextTrust = Math.abs(trust * TRUST_DECAY) < 4 ? 0 : trust * TRUST_DECAY;
+    const decay = trust < 0 ? Math.max(0.90, TRUST_DECAY - (mult.trustResilience - 1) * 0.08) : TRUST_DECAY;
+    const nextTrust = Math.abs(trust * decay) < 4 ? 0 : trust * decay;
     candidate.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, nextTrust));
 
     // Governing Record: grows/erodes with fundamentals while in government
@@ -211,7 +214,8 @@ export function advanceValenceChannels(
     const currentRecord = candidate.record ?? 0;
     if (govIndex >= 0) {
       const share = govIndex === 0 ? 1 : 0.55;
-      const weeklyDelta = Math.max(-22, Math.min(22, composite * 1.1)) * share;
+      const rate = composite >= 0 ? mult.recordRate : 1 / Math.max(0.75, mult.recordRate);
+      const weeklyDelta = Math.max(-22, Math.min(22, composite * 1.1 * rate)) * share;
       candidate.record = Math.max(-RECORD_CLAMP, Math.min(RECORD_CLAMP, currentRecord * 0.98 + weeklyDelta));
     } else {
       const decayed = currentRecord * RECORD_DECAY;
@@ -229,6 +233,7 @@ export function applyAxisHistoryAndUTurn(
   candidate: Candidate,
   effect: Partial<PoliticalValues> | undefined,
   currentWeek: number,
+  trustResilience = 1,
 ): number {
   if (!effect) return 0;
   const history = { ...(candidate.recentAxisHistory ?? {}) };
@@ -238,25 +243,27 @@ export function applyAxisHistoryAndUTurn(
     const rawDelta = effect[axis];
     if (typeof rawDelta !== 'number' || !Number.isFinite(rawDelta) || Math.abs(rawDelta) < 2) continue;
     const prev = history[axis];
+    const age = prev ? currentWeek - prev.week : -1;
     if (
       prev
-      && currentWeek - prev.week <= UTURN_WINDOW_WEEKS
+      && age >= 0
+      && age <= UTURN_WINDOW_WEEKS
       && Math.abs(prev.delta) >= UTURN_MIN_SHIFT
       && Math.abs(rawDelta) >= UTURN_MIN_SHIFT
       && Math.sign(prev.delta) !== Math.sign(rawDelta)
     ) {
       const magnitude = Math.min(Math.abs(prev.delta), Math.abs(rawDelta));
-      const recency = 1 - Math.max(0, currentWeek - prev.week) / (UTURN_WINDOW_WEEKS + 4);
+      const recency = 1 - age / (UTURN_WINDOW_WEEKS + 4);
       const penalty = -Math.round(Math.min(180, Math.max(70, magnitude * 7.5 * recency)));
       totalPenalty += penalty;
     }
     history[axis] = { delta: rawDelta, week: currentWeek };
   }
 
-  // Prune stale axis history beyond the window
+  // Prune stale or invalid (e.g. legacy term-relative future) axis history entries
   for (const axis of VALUES) {
     const entry = history[axis];
-    if (entry && currentWeek - entry.week > UTURN_WINDOW_WEEKS) {
+    if (entry && (currentWeek - entry.week > UTURN_WINDOW_WEEKS || currentWeek - entry.week < 0)) {
       delete history[axis];
     }
   }
@@ -264,7 +271,8 @@ export function applyAxisHistoryAndUTurn(
   candidate.recentAxisHistory = Object.keys(history).length ? history : undefined;
 
   if (totalPenalty < 0) {
-    const clampedPenalty = Math.max(-220, totalPenalty);
+    const scaled = Math.round(totalPenalty / Math.max(0.75, trustResilience));
+    const clampedPenalty = Math.max(-220, scaled);
     candidate.trust = Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, (candidate.trust ?? 0) + clampedPenalty));
     return clampedPenalty;
   }

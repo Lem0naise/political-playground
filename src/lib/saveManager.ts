@@ -7,6 +7,14 @@ import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { MAX_GOVERNMENT_SHOCK_PER_WEEK } from '@/lib/roleEngine';
 import { normalizeFundamentals, normalizeFundamentalsModifiers, RECORD_CLAMP, TRUST_CLAMP } from '@/lib/fundamentals';
+import {
+  AGENDA_COOLDOWN_WEEKS,
+  AGENDA_DURATION_WEEKS,
+  assignLeaderTrait,
+  CONTRAST_COOLDOWN_WEEKS,
+  CONTRAST_DURATION_WEEKS,
+  isLeaderTrait,
+} from '@/lib/campaignStrategy';
 
 import { getCampaignPolicy, POLICY_COOLDOWN_POLLS } from '@/lib/campaignPolicies';
 import { factionEvent, MERGER_OFFER_WEEKS, MERGER_PARTNER_COOLDOWN } from '@/lib/playerPartyPolitics';
@@ -1155,6 +1163,9 @@ export function normalizeGameState(raw: unknown): GameState | null {
         }
         const scope = sanitizePartyScope(candidate.scope, countryKey, campaignType);
         const coalition = candidate.coalition === true;
+        const leaderTrait = isLeaderTrait(candidate.leaderTrait)
+            ? candidate.leaderTrait
+            : assignLeaderTrait(String(candidate.name ?? ''), String(candidate.party ?? ''));
         const trust = typeof candidate.trust === 'number' && Number.isFinite(candidate.trust)
             ? Math.max(-TRUST_CLAMP, Math.min(TRUST_CLAMP, candidate.trust)) : undefined;
         const record = typeof candidate.record === 'number' && Number.isFinite(candidate.record)
@@ -1170,9 +1181,10 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 ).map(([axis, entry]) => [axis, { week: (entry as { week: number }).week, delta: (entry as { delta: number }).delta }])
             )
             : undefined;
-        const { scope: _scope, coalition: _coalition, trust: _trust, record: _record, recentAxisHistory: _history, ...rest } = candidate;
+        const { scope: _scope, coalition: _coalition, leaderTrait: _trait, trust: _trust, record: _record, recentAxisHistory: _history, ...rest } = candidate;
         return {
             ...rest,
+            leaderTrait,
             ...(scope ? { scope } : {}),
             ...(coalition ? { coalition: true } : {}),
             ...(trust !== undefined ? { trust } : {}),
@@ -1361,7 +1373,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         lastDecisionFeedback: (() => {
             const raw = base.lastDecisionFeedback as Record<string, unknown> | undefined;
             if (phase !== 'campaign' || !raw || typeof raw !== 'object') return undefined;
-            if (raw.week !== currentPoll || (raw.kind !== 'decision' && raw.kind !== 'policy')) return undefined;
+            if (raw.week !== currentPoll || (raw.kind !== 'decision' && raw.kind !== 'policy' && raw.kind !== 'strategy')) return undefined;
             if (typeof raw.summary !== 'string' || !Array.isArray(raw.signals)) return undefined;
             const signals = raw.signals.filter((s): s is NonNullable<GameState['lastDecisionFeedback']>['signals'][number] =>
                 !!s && typeof s === 'object'
@@ -1443,6 +1455,49 @@ export function normalizeGameState(raw: unknown): GameState | null {
             }
             return Object.keys(out).length > 0 ? out : undefined;
         })(),
+        regionalFocus: (() => {
+            const rf = base.regionalFocus;
+            if (!isRecord(rf) || typeof rf.region !== 'string' || !rf.region.trim()) return null;
+            const weeksActive = typeof rf.weeksActive === 'number' && Number.isSafeInteger(rf.weeksActive) && rf.weeksActive >= 0
+                ? rf.weeksActive : 0;
+            return { region: rf.region.trim(), weeksActive };
+        })(),
+        agendaCampaign: (() => {
+            const ac = base.agendaCampaign;
+            if (!isRecord(ac) || !(VALUES as readonly string[]).includes(String(ac.axis))) return null;
+            if (typeof ac.weeksRemaining !== 'number' || !Number.isSafeInteger(ac.weeksRemaining) || ac.weeksRemaining <= 0) return null;
+            const totalWeeks = typeof ac.totalWeeks === 'number' && Number.isSafeInteger(ac.totalWeeks) && ac.totalWeeks > 0
+                ? Math.min(12, ac.totalWeeks) : AGENDA_DURATION_WEEKS;
+            const strength = typeof ac.strength === 'number' && Number.isFinite(ac.strength)
+                ? Math.max(0.1, Math.min(0.6, ac.strength)) : 0.5;
+            return {
+                axis: ac.axis as typeof VALUES[number],
+                weeksRemaining: Math.min(totalWeeks, ac.weeksRemaining),
+                totalWeeks,
+                strength,
+            };
+        })(),
+        agendaCooldown: typeof base.agendaCooldown === 'number' && Number.isSafeInteger(base.agendaCooldown)
+            ? Math.max(0, Math.min(AGENDA_COOLDOWN_WEEKS, base.agendaCooldown)) : 0,
+        contrastCampaign: (() => {
+            const cc = base.contrastCampaign;
+            if (!isRecord(cc) || typeof cc.targetId !== 'number' || !Number.isSafeInteger(cc.targetId)) return null;
+            if (typeof cc.targetParty !== 'string' || !cc.targetParty.trim()) return null;
+            if (!(VALUES as readonly string[]).includes(String(cc.axis))) return null;
+            if (typeof cc.weeksRemaining !== 'number' || !Number.isSafeInteger(cc.weeksRemaining) || cc.weeksRemaining <= 0) return null;
+            if (!candidates.some(c => c.id === cc.targetId || c.party === cc.targetParty)) return null;
+            const totalWeeks = typeof cc.totalWeeks === 'number' && Number.isSafeInteger(cc.totalWeeks) && cc.totalWeeks > 0
+                ? Math.min(12, cc.totalWeeks) : CONTRAST_DURATION_WEEKS;
+            return {
+                targetId: cc.targetId,
+                targetParty: cc.targetParty.trim(),
+                axis: cc.axis as typeof VALUES[number],
+                weeksRemaining: Math.min(totalWeeks, cc.weeksRemaining),
+                totalWeeks,
+            };
+        })(),
+        contrastCooldown: typeof base.contrastCooldown === 'number' && Number.isSafeInteger(base.contrastCooldown)
+            ? Math.max(0, Math.min(CONTRAST_COOLDOWN_WEEKS, base.contrastCooldown)) : 0,
     };
 }
 

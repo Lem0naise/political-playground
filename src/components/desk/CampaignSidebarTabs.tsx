@@ -22,6 +22,10 @@ export interface CampaignSidebarTabsProps {
   canViewGraph?: boolean;
   /** Opens the parent-owned PolicyAnnouncementDialog (Party and Blocs tabs). */
   onOpenPolicyDialog?: (axis?: PoliticalValueKey) => void;
+  /** Opens the parent-owned AgendaDialog (Party tab). */
+  onOpenAgendaDialog?: () => void;
+  /** Opens the parent-owned ContrastDialog (Party tab). */
+  onOpenContrastDialog?: () => void;
   /** Opens the parent-owned MergerDialog (Party tab, explore or review offer). */
   onOpenMergerDialog?: () => void;
   /**
@@ -60,6 +64,8 @@ export default function CampaignSidebarTabs({
   onOpenGraph,
   canViewGraph,
   onOpenPolicyDialog,
+  onOpenAgendaDialog,
+  onOpenContrastDialog,
   onOpenMergerDialog,
   onCallSnapElection,
   onWithdrawPresidential,
@@ -194,6 +200,8 @@ export default function CampaignSidebarTabs({
       >
         <PartyTabPanel
           onOpenPolicyDialog={onOpenPolicyDialog}
+          onOpenAgendaDialog={onOpenAgendaDialog}
+          onOpenContrastDialog={onOpenContrastDialog}
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
           onWithdrawPresidential={onWithdrawPresidential}

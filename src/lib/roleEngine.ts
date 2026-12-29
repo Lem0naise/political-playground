@@ -174,9 +174,13 @@ export function evolveApproval(
   const honeymoon = weeksInGovernment < 4
     ? 0.9
     : weeksInGovernment > 8
-      ? -(0.2 + 0.012 * Math.min(weeksInGovernment, 20))
+      ? -(0.16 + 0.008 * Math.min(weeksInGovernment, 20))
       : 0;
-  const crisisDrag = -0.25 * activeTrendCount;
+  // When fundamentals are tracked, only impose crisis drag when conditions are
+  // actually adverse (avoiding penalising a sustained economic boom as a crisis).
+  const crisisDrag = feedback
+    ? (feedback.composite < -1 ? -0.2 * activeTrendCount : -0.05 * activeTrendCount)
+    : -0.25 * activeTrendCount;
   // Two uniforms → a cheap, bounded approximation of N(0, 1.0).
   const noise = (rand() + rand() - 1) * 1.0;
 

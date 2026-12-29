@@ -91,6 +91,29 @@ export interface RegionalEffect {
   source?: string;
 }
 
+export type LeaderTrait = 'campaigner' | 'technocrat' | 'populist' | 'statesman' | 'communicator';
+
+export interface AgendaCampaign {
+  axis: PoliticalValueKey;
+  weeksRemaining: number;
+  totalWeeks: number;
+  /** Base salience boost above 1.0 (e.g. 0.50 -> 1.50x weight at launch). */
+  strength: number;
+}
+
+export interface ContrastCampaign {
+  targetParty: string;
+  targetId: number;
+  axis: PoliticalValueKey;
+  weeksRemaining: number;
+  totalWeeks: number;
+}
+
+export interface RegionalFocusState {
+  region: string;
+  weeksActive: number;
+}
+
 export interface Candidate {
   id: number;
   /** Optional place scope (nation or region names). Omitted means contests everywhere. */
@@ -99,6 +122,8 @@ export interface Candidate {
   coalition?: boolean;
   name: string;
   party: string;
+  /** Leader archetype trait affecting campaign mechanics. */
+  leaderTrait?: LeaderTrait;
   base_utility_modifier?: number;
   /** Slow-moving credibility/integrity valence channel (-450..+450), hit by scandals and U-turns. */
   trust?: number;
@@ -161,6 +186,8 @@ export interface Country {
   vals: PoliticalValues;
   scale: number;
   hos: string;
+  /** Optional baseline civic participation ceiling (0..1, e.g. 0.94 compulsory, 0.70 voluntary). Defaults to BASE_PARTICIPATION. */
+  participation?: number;
   leaderNameWeights?: Record<string, number>;
   /** Office held by the winning party leader, e.g. "Prime Minister", "President", "Chancellor". */
   headOfGovernmentTitle?: string;
@@ -490,7 +517,7 @@ export interface DecisionFeedbackSignal {
 
 export interface DecisionFeedback {
   week: number;
-  kind: 'decision' | 'policy';
+  kind: 'decision' | 'policy' | 'strategy';
   summary: string;
   signals: DecisionFeedbackSignal[];
 }
@@ -724,6 +751,16 @@ export interface GameState {
   fundamentalsModifiers?: FundamentalsModifiers;
   /** Active localized utility/turnout effects keyed by region/nation name -> party name. */
   regionalEffects?: Record<string, Record<string, RegionalEffect>>;
+  /** Active regional ground-game focus chosen by the player (8.5a). */
+  regionalFocus?: RegionalFocusState | null;
+  /** Active national agenda salience push chosen by the player (8.5a). */
+  agendaCampaign?: AgendaCampaign | null;
+  /** Polls remaining before the player can launch another agenda push. */
+  agendaCooldown?: number;
+  /** Active contrast/attack campaign targeting a rival party (8.5a). */
+  contrastCampaign?: ContrastCampaign | null;
+  /** Polls remaining before the player can launch another contrast campaign. */
+  contrastCooldown?: number;
   blocStats?: BlocStatistics[];
   unaffiliatedVoters?: VoterGroupStatistics;
   previousBlocStats?: BlocStatistics[];
@@ -846,7 +883,8 @@ export const CABINET_POSITIONS: Record<string, CabinetPosition> = {
 
 // Game configuration constants
 export const DEBUG = false;
-export const TOO_FAR_DISTANCE = 140; // higher means more voters
+export const TOO_FAR_DISTANCE = 140; // ideological alienation reference scale
+export const BASE_PARTICIPATION = 0.80; // default civic turnout ceiling before ideological apathy/mobilization
 export const VOTE_MANDATE = false;
 // A party/coalition needs a strict majority of the vote share; exactly 50% is not a majority.
 export const MAJORITY_THRESHOLD = 50;

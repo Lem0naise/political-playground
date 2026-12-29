@@ -204,6 +204,111 @@
   color: var(--site-danger-ink);
 }
 
+/* ---------- Leader trait badge & 8.5a strategy controls ---------- */
+.desk-sidebar-party-leader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.party-trait-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.38rem;
+  border: 1px solid var(--desk-rule-strong, var(--site-border-strong));
+  border-radius: 9999px;
+  font-size: 0.59rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  color: var(--desk-ink-2, var(--site-ink-secondary));
+  background-color: var(--desk-paper-soft, var(--site-surface-muted));
+}
+
+.party-region-focus {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.party-region-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--desk-muted, var(--site-muted));
+}
+
+.party-region-weeks {
+  color: var(--desk-accent-ink, var(--site-accent-ink));
+}
+
+.party-region-select {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.78rem;
+  padding: 0.38rem 0.55rem;
+}
+
+.party-strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.party-strategy-grid .desk-sidebar-action-btn {
+  padding-inline: 0.45rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strategy-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.strategy-fit-tag {
+  flex: 0 0 auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.08rem 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--site-border);
+  color: var(--site-muted);
+}
+
+.strategy-fit-tag.is-favourable {
+  color: var(--site-success-ink);
+  background-color: var(--site-success-soft);
+}
+
+.strategy-fit-tag.is-uphill {
+  color: var(--site-danger-ink);
+  background-color: var(--site-danger-bg);
+  border-color: var(--site-danger-border);
+}
+
+.strategy-risk-note {
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--site-amber-border);
+  background-color: var(--site-amber-bg);
+  color: var(--site-amber-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
 .party-pill {
   display: inline-flex;
   align-items: center;

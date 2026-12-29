@@ -42,6 +42,14 @@ import {
   TRUST_CLAMP,
 } from '@/lib/fundamentals';
 import {
+  advanceContrastCampaign,
+  agendaFocusForPoll,
+  mergeRegionalFocusIntoEffects,
+  REGIONAL_FOCUS_BANDWIDTH_COST,
+  resolveLeaderTrait,
+  tickAgendaState,
+} from '@/lib/campaignStrategy';
+import {
   ONGOING_SCANDAL_TEMPLATES,
   ONGOING_BOOST_TEMPLATES,
   GAFFE_TEMPLATES,
@@ -420,7 +428,12 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     : undefined;
   if (policy && announcingParty) {
     scheduleIdeologyEffects(announcingParty, { [policy.axis]: policy.effect });
-    applyAxisHistoryAndUTurn(announcingParty, { [policy.axis]: policy.effect }, nextPollNum);
+    applyAxisHistoryAndUTurn(
+      announcingParty,
+      { [policy.axis]: policy.effect },
+      campaignWeekAt(state.completedCampaignWeeks, nextPollNum),
+      resolveLeaderTrait(announcingParty).trustResilience,
+    );
   }
 
   const aiPolicies = advanceAiLeadershipPolicies(state, candidates, votingDataRef, countryDataAfterTrend);
@@ -431,12 +444,37 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   // thermostatic mood pull, and collect active salience agenda axes.
   const previousFundamentals = normalizeFundamentals(state.fundamentals);
   const nextFundamentals = advanceFundamentals(previousFundamentals, activeTrends, state.fundamentalsModifiers);
-  advanceValenceChannels(candidates, governmentAtPoll, nextFundamentals);
+  advanceValenceChannels(candidates, governmentAtPoll, nextFundamentals, resolveLeaderTrait);
   if (governmentAtPoll.length > 0) {
     const govCandidates = candidates.filter(c => governmentAtPoll.includes(c.party));
     trendMomentum = applyThermostaticMomentum(trendMomentum, govCandidates);
   }
+  const playerAtPoll = candidates.find(c => c.is_player);
+  const activeRegionalFocus = state.regionalFocus && playerAtPoll
+    ? state.regionalFocus
+    : null;
+  if (activeRegionalFocus && playerAtPoll) {
+    playerAtPoll.base_utility_modifier = Math.max(
+      -STANDING_CLAMP,
+      Math.min(STANDING_CLAMP, (playerAtPoll.base_utility_modifier ?? 0) - REGIONAL_FOCUS_BANDWIDTH_COST),
+    );
+  }
+  // Poll with current regionalEffects BEFORE decaying them so a k-week bonus runs all k polls!
+  const pollRegionalEffects = mergeRegionalFocusIntoEffects(
+    state.regionalEffects,
+    activeRegionalFocus,
+    playerAtPoll,
+  );
   const decayedRegionalEffects = decayRegionalEffects(state.regionalEffects);
+  const nextRegionalFocus = activeRegionalFocus
+    ? { ...activeRegionalFocus, weeksActive: activeRegionalFocus.weeksActive + 1 }
+    : null;
+
+  // Apply active contrast campaign before the ballot so pressure shows up this week
+  const contrastStep = advanceContrastCampaign(state, candidates, nextPollNum);
+  const activeAgendaFocus = agendaFocusForPoll(state.agendaCampaign, playerAtPoll);
+  const agendaStep = tickAgendaState(state.agendaCampaign, state.agendaCooldown);
+
   const storyDefsForAgenda = getStoryDeck();
   const storyAgendaAxes = (state.activeStories ?? []).flatMap(story =>
     storyDefsForAgenda.find(def => def.id === story.definitionId)?.categories ?? []
@@ -466,9 +504,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     {
       government: governmentAtPoll,
       agenda: agendaAxes,
+      agendaFocus: activeAgendaFocus,
       outreach: state.targetedBlocId,
       outreachWeeks: state.targetingWeeksActive,
-      regionalEffects: decayedRegionalEffects,
+      regionalEffects: pollRegionalEffects,
     },
   );
   // Ambient mood signals steer which stories are likely to break (replacing the
@@ -1383,7 +1422,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       facts: storyContext.facts,
       govParties: govPartiesLive,
       recentIds: recentStoryIds,
-      trendAxes: activeTrends.map(trend => trend.valueKey),
+      trendAxes: [...activeTrends.map(trend => trend.valueKey), ...(activeAgendaFocus ? [activeAgendaFocus.axis] : [])],
       ambientSignals,
     });
     if (definition) {
@@ -1418,7 +1457,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let pendingEventContext: PendingEventContext | null = null;
   const eventItems: NewsItem[] = [];
   const recentEventTitles = [...(state.recentEventTitles ?? [])];
-  const activeTrendAxes = new Set(activeTrends.map(trend => trend.valueKey));
+  const activeTrendAxes = new Set([
+    ...activeTrends.map(trend => trend.valueKey),
+    ...(activeAgendaFocus ? [activeAgendaFocus.axis] : []),
+  ]);
   const pickDeckEvent = (trendWeight: number) => {
     const deck = getEventDeck().filter(event => eventEligibleForRole(event, playerRole) && matchesCampaignSetting(event, state.country));
     const unused = deck.filter(event => !recentEventTitles.includes(event.title));
@@ -1562,6 +1604,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...(retirementNews ? [retirementNews] : []),
       ...polling.trends.map(trend => trend.item),
       ...(policyNews ? [policyNews] : []),
+      ...contrastStep.news,
       ...aiPolicies.news,
       ...(local.news ? [local.news] : []),
       ...partyStep.news,
@@ -1607,6 +1650,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     fundamentals: nextFundamentals,
     previousFundamentals,
     regionalEffects: local.state.regionalEffects,
+    regionalFocus: nextRegionalFocus,
+    agendaCampaign: agendaStep.agendaCampaign,
+    agendaCooldown: agendaStep.agendaCooldown,
+    contrastCampaign: contrastStep.contrastCampaign,
+    contrastCooldown: contrastStep.contrastCooldown,
     currentPoll: nextPollNum,
     votingData: votingDataRef,
     pendingPolicyId: undefined,

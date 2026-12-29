@@ -1008,6 +1008,9 @@ if (countries) {
     if (typeof title !== 'string' || !title.trim()) {
       errors.push(`countries.json: ${name} is missing headOfGovernmentTitle`);
     }
+    if (country?.participation !== undefined && (typeof country.participation !== 'number' || !Number.isFinite(country.participation) || country.participation <= 0 || country.participation > 1)) {
+      errors.push(`countries.json: ${name} has invalid participation (${country.participation})`);
+    }
     if (hasInertBlocKeys(country?.blocs)) {
       errors.push(`countries.json: ${name} still has turnout/partyAffinity in a bloc`);
     }

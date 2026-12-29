@@ -9,6 +9,7 @@ import {
   standingSignal,
   valenceSignals,
 } from '@/lib/campaignClarity';
+import { STRATEGY_AXIS_LABELS } from '@/lib/campaignStrategy';
 
 interface ForceChip {
   key: string;
@@ -82,6 +83,30 @@ export default function WeeklyBriefing({
       tone: 'info',
     });
   });
+
+  if (state.regionalFocus?.region) {
+    chips.push({
+      key: 'regional-focus',
+      label: `Focus: ${state.regionalFocus.region}`,
+      tone: 'info',
+    });
+  }
+
+  if (state.agendaCampaign && state.agendaCampaign.weeksRemaining > 0) {
+    chips.push({
+      key: 'agenda-campaign',
+      label: `Agenda: ${STRATEGY_AXIS_LABELS[state.agendaCampaign.axis]} · ${state.agendaCampaign.weeksRemaining}w`,
+      tone: 'info',
+    });
+  }
+
+  if (state.contrastCampaign && state.contrastCampaign.weeksRemaining > 0) {
+    chips.push({
+      key: 'contrast-campaign',
+      label: `Contrast: ${state.contrastCampaign.targetParty} · ${state.contrastCampaign.weeksRemaining}w`,
+      tone: 'info',
+    });
+  }
 
   const pulse = battlegroundPulse(state);
   if (pulse) {

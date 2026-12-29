@@ -12,6 +12,7 @@ import {
   standingSignal,
   valenceSignals,
 } from '@/lib/campaignClarity';
+import { resolveLeaderTrait } from '@/lib/campaignStrategy';
 import { blocMovements, signedPoints } from '@/lib/campaignBriefing';
 
 export interface CampaignSidebarPollsProps {
@@ -157,7 +158,8 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
           const valence = isExpanded ? valenceSignals(candidate) : [];
           const trendSignal = isExpanded ? partyTrendSignal(candidate) : null;
           const lifecycle = isExpanded ? partyLifecycleTag(state, candidate.party) : null;
-          const hasSignals = !!standing || approvalSignals.length > 0 || valence.length > 0 || !!trendSignal || !!lifecycle;
+          const leaderTrait = isExpanded ? resolveLeaderTrait(candidate) : null;
+          const hasSignals = !!leaderTrait || !!standing || approvalSignals.length > 0 || valence.length > 0 || !!trendSignal || !!lifecycle;
           const hasDrawerContent = series.length >= 2 || moves.length > 0 || hasSignals;
           const drawerId = `desk-poll-drawer-${candidate.id}`;
 
@@ -248,6 +250,11 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
 
                   {hasSignals && (
                     <div className="desk-poll-chips">
+                      {leaderTrait && (
+                        <span className="desk-poll-chip" title={leaderTrait.summary}>
+                          {leaderTrait.label}
+                        </span>
+                      )}
                       {standing && (
                         <span
                           className={`desk-poll-chip${standing.direction === 'up' ? ' is-up' : ' is-down'}`}
