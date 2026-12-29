@@ -1,6 +1,7 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useDeskPreference } from '@/hooks/useDeskPreference';
 import { useGame } from '@/contexts/GameContext';
+import type { PoliticalValueKey } from '@/types/game';
 import { localCities, localRaceOptions } from '@/lib/localElections';
 import LocalElectionsPanel from '@/components/LocalElectionsPanel';
 import PollingGraphModal, { type GraphView } from '@/components/PollingGraphModal';
@@ -19,8 +20,8 @@ export interface CampaignSidebarTabsProps {
   onOpenGraph?: (view: GraphView) => void;
   /** Overrides the default graph availability check (polling/government history). */
   canViewGraph?: boolean;
-  /** Opens the parent-owned PolicyAnnouncementDialog (Party tab). */
-  onOpenPolicyDialog?: () => void;
+  /** Opens the parent-owned PolicyAnnouncementDialog (Party and Blocs tabs). */
+  onOpenPolicyDialog?: (axis?: PoliticalValueKey) => void;
   /** Opens the parent-owned MergerDialog (Party tab, explore or review offer). */
   onOpenMergerDialog?: () => void;
   /**
@@ -174,7 +175,13 @@ export default function CampaignSidebarTabs({
         hidden={current !== 'blocs'}
         className="desk-sidebar-panel"
       >
-        {current === 'blocs' && <CampaignSidebarBlocs onOpenGraph={openGraph} canViewGraph={graphsEnabled} />}
+        {current === 'blocs' && (
+          <CampaignSidebarBlocs
+            onOpenGraph={openGraph}
+            onOpenPolicyDialog={onOpenPolicyDialog}
+            canViewGraph={graphsEnabled}
+          />
+        )}
       </div>
 
       <div
@@ -190,6 +197,7 @@ export default function CampaignSidebarTabs({
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
           onWithdrawPresidential={onWithdrawPresidential}
+          onOpenGraph={openGraph}
         />
       </div>
 

@@ -69,7 +69,19 @@ try {
   assert.ok(tracks.length > 2 && tracks.every(([x, width]) => width > 0
     && Math.abs(x - tracks[0][0]) < 1 && Math.abs(width - tracks[0][1]) < 1),
     'All poll bars should line up with the same axis');
+  const firstPollRow = page.locator('.desk-poll-row-btn').first();
+  await firstPollRow.click();
+  await visible('.desk-poll-drawer');
+  assert.equal(await firstPollRow.getAttribute('aria-expanded'), 'true');
+  await capture('poll-inspector');
+  await firstPollRow.click();
+  assert.equal(await page.locator('.desk-poll-drawer').count(), 0);
+  await page.getByRole('tab', { name: 'Party' }).click();
+  await visible('.party-health');
+  await capture('party-health');
   await page.getByRole('tab', { name: 'Blocs' }).click();
+  assert.equal(await page.locator('.desk-sidebar-salience-tags').count(), 0,
+    'Unanalysed blocs should not expose salience tags');
   await page.locator('.desk-seats-link').click();
   assert.equal(await text('Parliament if election held today').getAttribute('aria-pressed'), 'true');
   const chamber = page.locator('[role="dialog"] .paper-plate');
@@ -144,10 +156,15 @@ try {
   for (let week = 2; week < 4; week++) {
     await text('Week ' + week + ' of 4').waitFor();
     if (await page.locator('.desk-choice').count()) {
+      assert.equal(await page.locator('.desk-direction').count(), 0,
+        'Event choices should not show pre-decision direction hints');
       await page.keyboard.press('1');
       assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
       await page.keyboard.press('Enter');
       await page.locator('.desk-choice').first().waitFor({ state: 'detached' });
+      await visible('.desk-receipt');
+      await page.locator('.desk-receipt-dismiss').click();
+      assert.equal(await page.locator('.desk-receipt').count(), 0);
       continue;
     }
     await page.locator('body').press('Space');

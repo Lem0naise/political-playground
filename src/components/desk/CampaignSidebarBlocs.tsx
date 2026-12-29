@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { getComparativeDescriptors } from '@/lib/ideologyProfiler';
-import { UNAFFILIATED_ANALYSIS_ID, type VoterGroupStatistics } from '@/types/game';
+import { UNAFFILIATED_ANALYSIS_ID, type PoliticalValueKey, type VoterGroupStatistics } from '@/types/game';
 import type { GraphView } from '@/components/PollingGraphModal';
 import { comparePollResults } from '@/lib/electoralSystems';
+import { canQueueCampaignPolicy } from '@/lib/campaignPolicies';
+import { blocSalienceTags } from '@/lib/campaignClarity';
+import { signedPoints } from '@/lib/campaignBriefing';
 
 export interface CampaignSidebarBlocsProps {
   /** Opens the shared PollingGraphModal view selected by a graph button. */
   onOpenGraph: (view: GraphView) => void;
+  /** Opens the parent's PolicyAnnouncementDialog, optionally pre-selected on an axis. */
+  onOpenPolicyDialog?: (axis?: PoliticalValueKey) => void;
   /** Defaults to whether polling history exists in the current state. */
   canViewGraph?: boolean;
 }
@@ -23,9 +28,10 @@ interface SidebarVoterGroup {
  * Preserves the existing bloc ordering, proportional mini-bars, targeting
  * toggle, analyst countdown/report reveal cadence and comparative descriptors.
  */
-export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: CampaignSidebarBlocsProps) {
+export default function CampaignSidebarBlocs({ onOpenGraph, onOpenPolicyDialog, canViewGraph }: CampaignSidebarBlocsProps) {
   const { state, actions } = useGame();
   const graphsEnabled = canViewGraph ?? (state.pollingHistory.length > 0);
+  const canQueuePolicy = canQueueCampaignPolicy(state);
 
   const sortedResults = [...state.pollResults].sort(comparePollResults);
   const playerResult = sortedResults.find(result => result.candidate.is_player);
@@ -92,15 +98,25 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
             values,
             targetedBloc?.salience,
           );
+          const salienceTags = blocSalienceTags(targetedBloc);
           const revealCount = 1 + Math.floor((weeksActive - 4) / 2);
           const hasPendingFindings = findings.length > revealCount;
           const weeksUntilNext = 4 + revealCount * 2 - weeksActive;
 
           analystPanel = (
             <div className="desk-sidebar-analyst" role="status">
-              <p className="desk-sidebar-analyst-label">
-                Analyst report — &apos;{name}&apos;{findings.length > 0 && ' finds you:'}
-              </p>
+              <div className="desk-sidebar-analyst-head">
+                <p className="desk-sidebar-analyst-label">
+                  Analyst report — &apos;{name}&apos;{findings.length > 0 && ' finds you:'}
+                </p>
+                {salienceTags.length > 0 && (
+                  <ul className="desk-sidebar-salience-tags" aria-label="Bloc priorities">
+                    {salienceTags.map(tag => (
+                      <li key={tag} className="desk-sidebar-salience-pill">{tag}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               <ol className="desk-sidebar-findings">
                 {findings.slice(0, revealCount).map((comparison, idx) => (
                   <li
@@ -118,6 +134,15 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
               )}
               {!hasPendingFindings && (
                 <p className="desk-sidebar-analyst-note is-complete">Full analysis complete.</p>
+              )}
+              {onOpenPolicyDialog && canQueuePolicy && findings.length > 0 && (
+                <button
+                  type="button"
+                  className="desk-sidebar-analyst-policy"
+                  onClick={() => onOpenPolicyDialog(findings[0].key as PoliticalValueKey)}
+                >
+                  Schedule policy →
+                </button>
               )}
             </div>
           );
@@ -150,6 +175,16 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
               ? Math.max(0, Math.min(100, (bloc.weight / maxBlocWeight) * 100))
               : 0;
             const isTargeted = !!blocId && state.targetedBlocId === blocId;
+            const playerParty = playerResult?.candidate.party;
+            const playerPct = playerParty ? bloc.percentages[playerParty] : undefined;
+            const previousPlayerPct = playerParty ? previousBloc?.percentages[playerParty] : undefined;
+            const playerDelta = typeof playerPct === 'number'
+              && Number.isFinite(playerPct)
+              && typeof previousPlayerPct === 'number'
+              && Number.isFinite(previousPlayerPct)
+              ? playerPct - previousPlayerPct
+              : null;
+            const showPlayerDelta = playerDelta !== null && Math.abs(playerDelta) >= 0.05;
 
             return (
               <li key={blocId} className="desk-sidebar-bloc-item">
@@ -188,6 +223,18 @@ export default function CampaignSidebarBlocs({ onOpenGraph, canViewGraph }: Camp
                           </>
                         )}
                       </span>
+                      {showPlayerDelta && playerDelta !== null && (
+                        <>
+                          <span className="desk-sidebar-bloc-meta-sep" aria-hidden="true">·</span>
+                          <span
+                            className={`desk-sidebar-bloc-your-delta${playerDelta > 0 ? ' is-up' : ' is-down'}`}
+                            title="Your party's support in this bloc since last poll"
+                          >
+                            <span className="desk-sidebar-bloc-your-tag">You</span>
+                            {signedPoints(playerDelta)}
+                          </span>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>

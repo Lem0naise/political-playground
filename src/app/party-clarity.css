@@ -1,0 +1,242 @@
+/* ==========================================================================
+ * Party Hub clarity layer — health status, compact meters and approval spark.
+ * Scoped to PartyTabPanel output. Consumes shared --site-* / --desk-* tokens.
+ * ========================================================================== */
+
+.desk-sidebar-party {
+  min-width: 0;
+}
+
+.party-approval-fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+}
+
+.party-fact-value {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.party-spark,
+.party-spark-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 1.2rem;
+  padding: 0.1rem 0.18rem;
+  border-radius: 0.3rem;
+  color: var(--desk-accent-ink, var(--site-accent-ink));
+  background-color: var(--desk-paper, var(--site-surface));
+  border: 1px solid var(--desk-rule, var(--site-border));
+  line-height: 0;
+}
+
+.party-spark-btn {
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.party-spark-btn:hover {
+  background-color: var(--desk-paper-strong, var(--site-surface-strong));
+  border-color: var(--desk-rule-strong, var(--site-border-strong));
+  color: var(--desk-ink, var(--site-ink));
+}
+
+.party-spark-btn:focus-visible {
+  outline: 2px solid var(--desk-focus, var(--site-focus));
+  outline-offset: 1px;
+}
+
+.party-spark svg,
+.party-spark-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.party-spark polyline,
+.party-spark-btn polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.party-spark circle,
+.party-spark-btn circle {
+  fill: currentColor;
+}
+
+/* ---------- Party health block ---------- */
+.party-health {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--desk-rule, var(--site-border));
+  border-radius: 0.6rem;
+  background-color: var(--desk-paper-soft, var(--site-surface-muted));
+  overflow: hidden;
+}
+
+.party-health-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.party-health-kicker {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--desk-muted, var(--site-muted));
+}
+
+.party-health-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 3.6rem) auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.party-health-label {
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--desk-ink, var(--site-ink));
+  overflow-wrap: anywhere;
+}
+
+.party-health-meter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0.3rem;
+  border-radius: 9999px;
+  background-color: var(--desk-track, var(--site-progress-track));
+  overflow: hidden;
+}
+
+.party-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--site-progress-fill);
+  transition: width 180ms ease;
+}
+
+.party-meter-fill.is-watch {
+  background-color: var(--site-amber-ink);
+}
+
+.party-meter-fill.is-danger {
+  background-color: var(--site-danger-ink);
+}
+
+.party-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.1rem 0.42rem;
+  border: 1px solid var(--desk-rule-strong, var(--site-border-strong));
+  border-radius: 9999px;
+  font-size: 0.61rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--desk-ink-2, var(--site-ink-secondary));
+  background-color: var(--desk-paper, var(--site-surface));
+}
+
+.party-pill.is-secure {
+  color: var(--site-success-ink);
+  background-color: var(--site-success-soft);
+  border-color: var(--site-border, var(--desk-rule));
+}
+
+.party-pill.is-watch {
+  color: var(--site-amber-ink);
+  background-color: var(--site-amber-bg);
+  border-color: var(--site-amber-border);
+}
+
+.party-pill.is-danger {
+  color: var(--site-danger-ink);
+  background-color: var(--site-danger-bg);
+  border-color: var(--site-danger-border);
+}
+
+/* ---------- Active signal chips ---------- */
+.party-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.party-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.12rem 0.4rem;
+  border: 1px solid var(--desk-rule, var(--site-border));
+  border-radius: 0.35rem;
+  background-color: var(--desk-paper, var(--site-surface));
+  color: var(--desk-ink-2, var(--site-ink-secondary));
+  font-size: 0.63rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.party-chip.is-positive {
+  color: var(--site-success-ink);
+  border-color: var(--site-border, var(--desk-rule));
+}
+
+.party-chip.is-negative {
+  color: var(--site-danger-ink);
+}
+
+.party-chip-glyph {
+  flex: 0 0 auto;
+  font-size: 0.55rem;
+  line-height: 1;
+}
+
+@media (max-width: 380px) {
+  .party-health {
+    padding: 0.5rem;
+  }
+
+  .party-health-row {
+    grid-template-columns: minmax(0, 1fr) minmax(2rem, 2.8rem) auto;
+    gap: 0.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-spark-btn,
+  .party-meter-fill {
+    transition: none;
+  }
+}

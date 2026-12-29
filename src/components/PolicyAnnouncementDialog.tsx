@@ -3,17 +3,23 @@ import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { campaignPolicyOptions, CAMPAIGN_POLICY_ISSUES } from '@/lib/campaignPolicies';
-import type { GameState } from '@/types/game';
+import type { GameState, PoliticalValueKey } from '@/types/game';
 import '../app/paper-ui.css';
 
 interface Props {
   state: GameState;
   onQueue: (id: string) => boolean;
   onClose: () => void;
+  initialAxis?: PoliticalValueKey;
 }
 
-export default function PolicyAnnouncementDialog({ state, onQueue, onClose }: Props) {
-  const [issueIndex, setIssueIndex] = useState(0);
+export default function PolicyAnnouncementDialog({ state, onQueue, onClose, initialAxis }: Props) {
+  const [issueIndex, setIssueIndex] = useState(() => {
+    const index = initialAxis
+      ? CAMPAIGN_POLICY_ISSUES.findIndex(issue => issue.axis === initialAxis)
+      : -1;
+    return index >= 0 ? index : 0;
+  });
   const [selectedPolicy, setSelectedPolicy] = useState('');
   const dialog = useDialogBehavior(onClose);
   const issue = CAMPAIGN_POLICY_ISSUES[issueIndex];

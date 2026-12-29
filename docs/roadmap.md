@@ -17,14 +17,15 @@ This document tracks what shipped during the v8.1 UI polish and Political Legacy
 - **Government archive & records:** cabinet compositions, parliamentary strength, formation/departure approval, approval sparklines, departure reasons, majority/minority/caretaker tags, save-local campaign records, and player career statistics.
 - **Declaration Night milestones:** spoiler-free live milestones and settled records across Atlas, Presidential, and Briefing results views.
 
+### Campaign Clarity (8.2 — `feature/clarity-8.2`)
+- **Active forces strip:** compact visual chips on the campaign desk surfacing active national trends, qualitative party tailwind/headwind, approval/turnout drag, ongoing ideology drift, and clickable close battleground seat counts (no raw internal utility numbers).
+- **Immediate decision & policy receipts:** dismissible 1-row receipt right after answering a decision or scheduling a policy showing factual standing, approval, drift, coalition, and opposition-pressure deltas; pre-decision direction hints removed from event choices.
+- **Inspectable Polls & Blocs:** expandable party rows in the Polls sidebar (8-week SVG sparkline, top moving voter blocs, active status chips), inline player bloc deltas, salience priority pills revealed only on analysed blocs, and a direct policy shortcut from the Analyst report.
+- **Party Hub health meters:** qualitative leadership security and coalition cohesion meters plus a clickable inline approval sparkline.
+
 ---
 
 ## Remaining roadmap
-
-### 8.2 — Clarity (explain the simulation & decision feedback)
-- **Weekly campaign briefing:** concise, simulation-measured explanations of why polling moved each week (policy/event impact, government approval drag/tailwind, bloc shifts, emerging marginal threats) without fabricating causality where only correlation exists.
-- **Decision previews & immediate reactions:** qualitative trade-off signals before choosing an event option (without spoiling an optimal answer), immediate post-decision reaction summary (ideology shift, reception, coalition strain), and follow-up story callbacks weeks later.
-- **Contextual polling insights:** hover/tap polling movement breakdowns by voter bloc, incumbent approval history context, party split/merger impact notes, and occasional actionable analyst recommendations.
 
 ### 8.3 — Realism & electoral-system depth
 - **Selective integration of `simulation/electoral-realism`:** evaluate and port vetted simulation/calibration mechanics with automated regression guards (impossible turnout, seat totals, broken transfers, extreme polling volatility).

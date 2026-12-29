@@ -6,7 +6,7 @@ import WeeklyBriefing from './desk/WeeklyBriefing';
 import CampaignSummary from './desk/CampaignSummary';
 import { useEffect, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
-import { EventChoice } from '@/types/game';
+import { EventChoice, type PoliticalValueKey } from '@/types/game';
 import CampaignDeskBar from './desk/CampaignDeskBar';
 import CampaignStage from './desk/CampaignStage';
 import CampaignSidebarTabs from './desk/CampaignSidebarTabs';
@@ -37,6 +37,7 @@ export default function CampaignView() {
   const [confirmation, setConfirmation] = useState<'snap' | 'withdraw'>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
+  const [policyAxis, setPolicyAxis] = useState<PoliticalValueKey | undefined>(undefined);
   const [showMergerDialog, setShowMergerDialog] = useState(false);
   const [stageMode, setStageMode] = useDeskPreference<AtlasColorMode>('map', ['winner', 'share', 'lead'], 'winner');
   const [stagePartyKey, setStagePartyKey] = useState<string | null>(null);
@@ -150,6 +151,18 @@ export default function CampaignView() {
     scrollToTop();
   };
 
+  const handleInspectBattlegrounds = () => {
+    setStageMode('lead');
+    setStageHighlightPartyKey(null);
+    setMobileView('map');
+    requestAnimationFrame(() => {
+      document.getElementById('campaign-stage')?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
   const handleShowOnMap = (candidateId: number) => {
     if (!state.candidates.some(candidate => candidate.id === candidateId)) return;
     setStageHighlightPartyKey(null);
@@ -205,7 +218,7 @@ export default function CampaignView() {
       />
 
       <CampaignSummary state={state} onParliament={() => setGraphView('Parliament')} />
-      <WeeklyBriefing state={state} />
+      <WeeklyBriefing state={state} onInspectBattlegrounds={handleInspectBattlegrounds} />
 
       {notice && (
         <p role="status" className="desk-notice site-notice-amber">
@@ -325,7 +338,10 @@ export default function CampaignView() {
           <CampaignSidebarTabs
             onOpenGraph={setGraphView}
             canViewGraph={canViewPollingGraph}
-            onOpenPolicyDialog={() => setShowPolicyDialog(true)}
+            onOpenPolicyDialog={(axis?: PoliticalValueKey) => {
+              setPolicyAxis(axis);
+              setShowPolicyDialog(true);
+            }}
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
@@ -333,6 +349,33 @@ export default function CampaignView() {
         </div>
 
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
+          {state.lastDecisionFeedback && (!currentEvent || state.lastDecisionFeedback.kind === 'policy') && (
+            <aside className="desk-receipt" aria-label="Recent decision summary">
+              <span className="desk-receipt-label">
+                {state.lastDecisionFeedback.kind === 'policy' ? 'Policy scheduled' : 'Decision'}
+              </span>
+              <span className="desk-receipt-summary" title={state.lastDecisionFeedback.summary}>
+                {state.lastDecisionFeedback.summary}
+              </span>
+              <button
+                type="button"
+                className="desk-receipt-dismiss"
+                aria-label="Dismiss decision summary"
+                onClick={() => actions.dismissDecisionFeedback()}
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+              {state.lastDecisionFeedback.signals.length > 0 && (
+                <ul className="desk-receipt-signals" aria-label="Effects">
+                  {state.lastDecisionFeedback.signals.map((signal, index) => (
+                    <li key={`${signal.label}-${index}`} className={`desk-receipt-chip is-${signal.tone}`}>
+                      {signal.label}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+          )}
           <NewsFeed
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}
@@ -357,7 +400,11 @@ export default function CampaignView() {
       />}
       {showPolicyDialog && canQueueCampaignPolicy(state) && (
         <PolicyAnnouncementDialog state={state} onQueue={actions.queuePolicy}
-          onClose={() => setShowPolicyDialog(false)} />
+          initialAxis={policyAxis}
+          onClose={() => {
+            setShowPolicyDialog(false);
+            setPolicyAxis(undefined);
+          }} />
       )}
       {showMergerDialog && <MergerDialog onClose={() => setShowMergerDialog(false)} />}
       <PollingGraphModal
