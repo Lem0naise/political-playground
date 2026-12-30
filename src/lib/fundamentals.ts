@@ -1,9 +1,11 @@
+import { newsItem } from '@/lib/newsroom';
 import {
   VALUES,
   type ActiveTrend,
   type Candidate,
   type Fundamentals,
   type FundamentalsModifiers,
+  type NewsItem,
   type PoliticalValueKey,
   type PoliticalValues,
 } from '@/types/game';
@@ -11,6 +13,8 @@ import {
 export const FUNDAMENTALS_START = 50;
 export const FUNDAMENTALS_MIN = 0;
 export const FUNDAMENTALS_MAX = 100;
+export const FUNDAMENTALS_BOOM_THRESHOLD = 62;
+export const FUNDAMENTALS_STRAIN_THRESHOLD = 38;
 
 export const TRUST_CLAMP = 450;
 export const RECORD_CLAMP = 500;
@@ -285,6 +289,74 @@ export function fundamentalsComposite(fundamentals: Fundamentals | undefined): n
     (sum, key) => sum + (norm[key] - FUNDAMENTALS_START) * FUNDAMENTALS_WEIGHTS[key],
     0,
   );
+}
+
+/**
+ * Emit crisp wire headlines when Economy, Services, or Security cross into
+ * sustained Boom (>= 62) or Strain (<= 38) territory. Fires only on threshold
+ * crossings so it never spams the feed.
+ */
+export function fundamentalsCrossingNews(
+  previous: Fundamentals | undefined,
+  next: Fundamentals | undefined,
+  week: number,
+  leadParty?: string,
+): NewsItem[] {
+  if (!previous || !next) return [];
+  const prev = normalizeFundamentals(previous);
+  const curr = normalizeFundamentals(next);
+  const gov = leadParty || 'the government';
+  const items: NewsItem[] = [];
+
+  if (prev.economy < FUNDAMENTALS_BOOM_THRESHOLD && curr.economy >= FUNDAMENTALS_BOOM_THRESHOLD) {
+    items.push(newsItem(`Economic indicators strengthen under ${gov}`, {
+      id: `fundamentals:economy:high:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Stronger growth and employment are bolstering confidence in ${gov}’s record (Economy ${Math.round(curr.economy)}/100).`,
+    }));
+  } else if (prev.economy > FUNDAMENTALS_STRAIN_THRESHOLD && curr.economy <= FUNDAMENTALS_STRAIN_THRESHOLD) {
+    items.push(newsItem(`Economic slowdown deepens, raising pressure on ${gov}`, {
+      id: `fundamentals:economy:low:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Sluggish growth and rising household strain are weighing on government approval (Economy ${Math.round(curr.economy)}/100).`,
+    }));
+  }
+
+  if (prev.services < FUNDAMENTALS_BOOM_THRESHOLD && curr.services >= FUNDAMENTALS_BOOM_THRESHOLD) {
+    items.push(newsItem('Public services show steady improvement', {
+      id: `fundamentals:services:high:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Improved capacity across hospitals, schools, and transport is strengthening ${gov}’s standing (Services ${Math.round(curr.services)}/100).`,
+    }));
+  } else if (prev.services > FUNDAMENTALS_STRAIN_THRESHOLD && curr.services <= FUNDAMENTALS_STRAIN_THRESHOLD) {
+    items.push(newsItem('Strains mount across public services', {
+      id: `fundamentals:services:low:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Hospitals, schools, and local services are under visible pressure, testing ${gov} (Services ${Math.round(curr.services)}/100).`,
+    }));
+  }
+
+  if (prev.security < FUNDAMENTALS_BOOM_THRESHOLD && curr.security >= FUNDAMENTALS_BOOM_THRESHOLD) {
+    items.push(newsItem('Public confidence in national security rises', {
+      id: `fundamentals:security:high:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Calmer conditions at home and abroad are steadying ${gov}’s standing (Security ${Math.round(curr.security)}/100).`,
+    }));
+  } else if (prev.security > FUNDAMENTALS_STRAIN_THRESHOLD && curr.security <= FUNDAMENTALS_STRAIN_THRESHOLD) {
+    items.push(newsItem('Security concerns sharpen across the country', {
+      id: `fundamentals:security:low:${week}`,
+      category: 'government',
+      priority: 'high',
+      detail: `Growing unease over defence and public order is putting ${gov} on the defensive (Security ${Math.round(curr.security)}/100).`,
+    }));
+  }
+
+  return items;
 }
 
 export interface FundamentalsApprovalFeedback {

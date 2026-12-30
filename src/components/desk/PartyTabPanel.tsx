@@ -21,6 +21,7 @@ import {
 } from '@/lib/campaignStrategy';
 import {
   assessNoConfidenceMotion,
+  effectiveFundamentalsModifiers,
   GOVERNING_PRIORITIES,
   GOVERNING_PRIORITY_LIST,
 } from '@/lib/governingStrategy';
@@ -198,12 +199,15 @@ export default function PartyTabPanel({
     partySignals.push({ key: `shift-${shift.axis}`, label: shift.label, tone: 'neutral' });
   });
 
+  const activePriority = state.governingPriority ?? 'balanced';
+  const activeFundamentalsDrift = inGovernment && state.currentPoll > 0
+    ? effectiveFundamentalsModifiers(activePriority, state.fundamentalsModifiers)
+    : undefined;
   const fundamentals = inGovernment && state.currentPoll > 0
-    ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals)
+    ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals, activeFundamentalsDrift)
     : [];
   const canSetPriority = isHead && state.currentPoll > 0;
   const isJuniorPartner = inGovernment && !isHead && !state.governmentCollapse && state.currentPoll > 0;
-  const activePriority = state.governingPriority ?? 'balanced';
   const noConfidence = assessNoConfidenceMotion(state);
 
   const showGovSection = inGovernment && (
@@ -332,27 +336,33 @@ export default function PartyTabPanel({
           {fundamentals.length > 0 && (
             <div className="party-fundamentals-wrap">
               <div className="party-fundamentals" role="group" aria-label="National conditions">
-                {fundamentals.map(bar => (
-                  <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
-                    <div className="party-fund-head">
-                      <span className="party-fund-label">{bar.label}</span>
-                      {bar.trend !== 'flat' && (
+                {fundamentals.map(bar => {
+                  const drift = activeFundamentalsDrift?.[bar.key] ?? 0;
+                  const driftNote = drift >= 0.18 ? ' · Active policy/priority tailwind'
+                    : drift <= -0.18 ? ' · Active policy/priority drag'
+                      : '';
+                  return (
+                    <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100${driftNote}`}>
+                      <div className="party-fund-head">
+                        <span className="party-fund-label">{bar.label}</span>
+                        {bar.trend !== 'flat' && (
+                          <span
+                            className={`party-fund-arrow is-${bar.trend}`}
+                            aria-hidden="true"
+                          >
+                            {bar.trend === 'up' ? '▲' : '▼'}
+                          </span>
+                        )}
+                      </div>
+                      <span className="party-health-meter" aria-hidden="true">
                         <span
-                          className={`party-fund-arrow is-${bar.trend}`}
-                          aria-hidden="true"
-                        >
-                          {bar.trend === 'up' ? '▲' : '▼'}
-                        </span>
-                      )}
+                          className={`party-meter-fill is-${bar.level}`}
+                          style={{ width: `${Math.round(bar.value)}%` }}
+                        />
+                      </span>
                     </div>
-                    <span className="party-health-meter" aria-hidden="true">
-                      <span
-                        className={`party-meter-fill is-${bar.level}`}
-                        style={{ width: `${Math.round(bar.value)}%` }}
-                      />
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
               {canSetPriority && (
                 <div className="party-priority-bar" role="group" aria-label="Governing priority">

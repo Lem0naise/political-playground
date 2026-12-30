@@ -5,7 +5,7 @@ import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLead
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { finalizePresidentialElection, presidentialSystemForCountry } from '@/lib/presidentialElection';
 import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from '@/lib/presidentialWithdrawals';
-import { coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
+import { applyPolicyCoalitionTension, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD, MAX_FEED_ITEMS } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -40,6 +40,7 @@ import {
   applyFundamentalsDelta,
   computeGoverningFundamentalsNudge,
   decayFundamentalsModifiers,
+  fundamentalsCrossingNews,
   mergeFundamentalsModifiers,
   normalizeFundamentals,
   TRUST_CLAMP,
@@ -457,11 +458,18 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let fundamentalsBase = previousFundamentals;
   let activeFundamentalsModifiers = state.fundamentalsModifiers;
   if (policy && announcingParty && governmentAtPoll.includes(announcingParty.party) && !state.governmentCollapse) {
-    const policyNudge = computeGoverningFundamentalsNudge({ [policy.axis]: policy.effect }, { isPolicy: true });
+    const policyEffect = { [policy.axis]: policy.effect };
+    const policyNudge = computeGoverningFundamentalsNudge(policyEffect, { isPolicy: true });
     if (policyNudge) {
       fundamentalsBase = applyFundamentalsDelta(fundamentalsBase, policyNudge.immediate);
       activeFundamentalsModifiers = mergeFundamentalsModifiers(activeFundamentalsModifiers, policyNudge.ongoing);
     }
+    const nudgedTension = applyPolicyCoalitionTension(
+      { incumbentGovernment: governmentAtPoll, candidates, coalitionTension },
+      announcingParty.party,
+      policyEffect,
+    );
+    if (nudgedTension) coalitionTension = nudgedTension;
   }
   const playerAtPoll = candidates.find(c => c.is_player);
   const pmAtPoll = governmentAtPoll.length > 0
@@ -1671,6 +1679,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const overtakeItems = buildOvertakeItems(
     byShare, state.previousPollResults, state.eventVariables, state.country, presidentialCampaign,
   );
+  const fundamentalsNews = hasGovernment && !caretaker && !presidentialCampaign
+    ? fundamentalsCrossingNews(previousFundamentals, nextFundamentals, nextPollNum, govPartiesLive[0])
+    : [];
+
   const sortedPoliticalNews = buildWeeklyFeed({
     country: state.country,
     eventVariables: state.eventVariables,
@@ -1680,6 +1692,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       ...(electionNews ? [electionNews] : []),
       ...(departure ? [departure.item] : []),
       ...(retirementNews ? [retirementNews] : []),
+      ...fundamentalsNews,
       ...polling.trends.map(trend => trend.item),
       ...(policyNews ? [policyNews] : []),
       ...contrastStep.news,

@@ -22,7 +22,7 @@ const bundle = await build({
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
       export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift } from './src/lib/roleEngine';
-      export { reviewCoalition } from './src/lib/coalitionStability';
+      export { reviewCoalition, applyPolicyCoalitionTension } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
       export { valenceSignals, fundamentalsIndicators, issueOwnershipSignals, buildDecisionFeedback } from './src/lib/campaignClarity';
@@ -56,6 +56,7 @@ const {
   applyFundamentalsDelta,
   mergeFundamentalsModifiers,
   decayFundamentalsModifiers,
+  fundamentalsCrossingNews,
   buildDistrictLocalTables,
   resolveDistrictRegionKey,
   assignLeaderTrait,
@@ -101,6 +102,7 @@ const {
   advancePartyApproval,
   pollingApprovalTargetShift,
   reviewCoalition,
+  applyPolicyCoalitionTension,
   allocateDistrictSeats,
   loadCountryMap,
   getCountryDistrictsForMode,
@@ -694,6 +696,74 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   const decayedMods = decayFundamentalsModifiers(mergedMods);
   assert.ok(decayedMods && Math.abs(decayedMods.economy) < Math.abs(mergedMods.economy),
     'Ongoing policy fundamentals modifiers must decay gradually each week');
+
+  // Macro-condition crossing wire headlines (only fire when crossing >= 62 or <= 38)
+  const crossHigh = fundamentalsCrossingNews(
+    { economy: 61.2, services: 50, security: 38.5 },
+    { economy: 62.4, services: 51, security: 37.8 },
+    14,
+    'Labour',
+  );
+  assert.equal(crossHigh.length, 2, 'Should emit headlines for economy crossing >= 62 and security crossing <= 38');
+  assert.ok(crossHigh.some(item => item.id === 'fundamentals:economy:high:14'));
+  assert.ok(crossHigh.some(item => item.id === 'fundamentals:security:low:14'));
+  const stayPast = fundamentalsCrossingNews(
+    { economy: 63, services: 50, security: 36 },
+    { economy: 65, services: 50, security: 34 },
+    15,
+    'Labour',
+  );
+  assert.equal(stayPast.length, 0, 'Must not repeat headlines when staying beyond threshold');
+
+  // Fundamentals indicator arrows reflect active policy/priority drift even when week-over-week delta is flat
+  const flatBars = fundamentalsIndicators({ economy: 50, services: 50, security: 50 }, { economy: 50, services: 50, security: 50 });
+  assert.equal(flatBars[0].trend, 'flat');
+  const driftBars = fundamentalsIndicators(
+    { economy: 50, services: 50, security: 50 },
+    { economy: 50, services: 50, security: 50 },
+    { economy: 0.45, services: -0.3 },
+  );
+  assert.equal(driftBars[0].trend, 'up', 'Active positive policy/priority drift should show upward trend');
+  assert.equal(driftBars[1].trend, 'down', 'Active negative policy/priority drift should show downward trend');
+  assert.equal(driftBars[2].trend, 'flat');
+
+  // Coalition partner tension nudges from governing event choices / policy pledges
+  const leadParty = createCandidate(301, 'PM', 'Labour', -20, 0, 0, -25, 0, 10, 0);
+  const libPartner = createCandidate(302, 'DPM', 'LibDems', -30, 30, -20, 15, -10, 50, 20);
+  const authClash = applyPolicyCoalitionTension(
+    { incumbentGovernment: ['Labour', 'LibDems'], candidates: [leadParty, libPartner], coalitionTension: { LibDems: 4 } },
+    'Labour',
+    { auth_ana: -18 },
+  );
+  assert.ok(authClash && authClash.LibDems > 5, `Authoritarian move against libertarian partner should raise tension, got ${authClash?.LibDems}`);
+  const libAlign = applyPolicyCoalitionTension(
+    { incumbentGovernment: ['Labour', 'LibDems'], candidates: [leadParty, libPartner], coalitionTension: { LibDems: 4 } },
+    'Labour',
+    { auth_ana: 18 },
+  );
+  assert.ok(libAlign && libAlign.LibDems < 4, `Libertarian move aligned with partner should ease tension, got ${libAlign?.LibDems}`);
+  assert.equal(
+    applyPolicyCoalitionTension({ incumbentGovernment: ['Labour'], candidates: [leadParty], coalitionTension: {} }, 'Labour', { auth_ana: -18 }),
+    undefined,
+    'Single-party government should not produce coalition tension nudges',
+  );
+
+  // Opposition issue-ownership opening when national fundamentals are strained (<= 42)
+  const leftPm = createCandidate(401, 'PM', 'LeftGov', -10, 0, 0, -35, 0, 0, 0);
+  const rightOpp = createCandidate(402, 'Opp', 'MarketOpp', 10, 0, 0, 25, 0, 0, 0);
+  rightOpp.is_player = true;
+  const moodNeutral = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
+  advanceIssueOwnership(
+    [leftPm, rightOpp],
+    ['LeftGov'],
+    { economy: 36, services: 50, security: 50 },
+    null,
+    moodNeutral,
+  );
+  assert.ok((rightOpp.issueOwnership?.soc_cap ?? 0) > 0.15,
+    `Contrasting opposition party should gain Economy credibility during slump, got ${rightOpp.issueOwnership?.soc_cap}`);
+  assert.ok((leftPm.issueOwnership?.soc_cap ?? 0) < 0,
+    'Governing PM should lose Economy credibility during slump');
 }
 
 console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, lifecycle continuity, saves');

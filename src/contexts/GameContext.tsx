@@ -22,7 +22,7 @@ import {
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
-import { answerCoalitionUltimatum, leaveCoalition } from '@/lib/coalitionStability';
+import { answerCoalitionUltimatum, applyPolicyCoalitionTension, leaveCoalition } from '@/lib/coalitionStability';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -753,9 +753,11 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       })] : [];
 
       // Governing event choices apply small immediate + decaying multi-week
-      // nudges to Economy / Services / Security (with symmetric trade-offs).
+      // nudges to Economy / Services / Security (with symmetric trade-offs),
+      // and nudge coalition partner tension when cutting across cabinet lines.
       let fundamentalsAfterEvent = state.fundamentals;
       let fundamentalsModifiersAfterEvent = state.fundamentalsModifiers;
+      let coalitionTensionAfterEvent = state.coalitionTension;
       if (actorRole === 'government' && !caretaker && !state.governmentCollapse) {
         const competenceDelta = eventContext?.source === 'story'
           ? (stanceFromBoost(boost) === 'strong' ? 0.8 : stanceFromBoost(boost) === 'soft' ? -0.8 : 0)
@@ -765,6 +767,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           fundamentalsAfterEvent = applyFundamentalsDelta(state.fundamentals, nudge.immediate);
           fundamentalsModifiersAfterEvent = mergeFundamentalsModifiers(state.fundamentalsModifiers, nudge.ongoing);
         }
+        const nudgedTension = applyPolicyCoalitionTension(
+          { incumbentGovernment: govParties, candidates: candidatesAfterEvent, coalitionTension: state.coalitionTension },
+          updatedPlayerCandidate.party,
+          action.payload.choice.effect,
+        );
+        if (nudgedTension) coalitionTensionAfterEvent = nudgedTension;
       }
 
       const answered: GameState = {
@@ -780,6 +788,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         regionalEffects: regionalEffectsAfterEvent,
         fundamentals: fundamentalsAfterEvent,
         fundamentalsModifiers: fundamentalsModifiersAfterEvent,
+        coalitionTension: caretaker ? undefined : coalitionTensionAfterEvent,
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
