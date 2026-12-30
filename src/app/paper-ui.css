@@ -1632,8 +1632,33 @@ button.paper-option:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.paper-modal-head .paper-modal-title {
+  min-width: 0;
+}
+
+.paper-modal-close-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .paper-modal-backdrop:has(.paper-modal-graph) {
+    align-items: flex-start;
+    padding: 0.4rem;
+  }
+
+  .paper-modal-graph {
+    padding: 0.75rem 0.75rem 1rem;
+    max-height: 97dvh;
+  }
+
+  .paper-modal-head {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .paper-graph-plate {
@@ -1698,7 +1723,38 @@ button.paper-option:hover {
 .graph-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
+}
+
+.graph-tabs .paper-control {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .graph-toolbar {
+    gap: 0.45rem;
+  }
+
+  .graph-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.3rem;
+  }
+
+  .graph-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .graph-tabs .paper-control {
+    min-height: 2rem;
+    padding: 0.28rem 0.62rem;
+    font-size: 0.78rem;
+  }
 }
 
 .graph-label {
@@ -1834,53 +1890,79 @@ button.paper-option:hover {
 /* Political history */
 .tenure-history {
   max-width: 52rem;
-  margin: 1.25rem auto 0;
+  margin: 0.5rem auto 0;
   color: var(--site-ink);
   overflow-wrap: anywhere;
 }
-.tenure-history header, .tenure-heading, .tenure-switch, .tenure-election {
+.tenure-header, .tenure-heading, .tenure-election {
   display: flex;
   align-items: center;
-  gap: 0.4rem 0.8rem;
+  gap: 0.35rem 0.75rem;
   flex-wrap: wrap;
 }
-.tenure-history header {
-  border-block: 2px solid var(--site-ink);
-  padding-block: 0.85rem;
+.tenure-header {
+  border-bottom: 1px solid var(--site-border-strong);
+  padding-bottom: 0.6rem;
   justify-content: space-between;
+  align-items: flex-end;
+}
+.tenure-header-copy {
+  min-width: 0;
+}
+.tenure-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.75rem;
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.tenure-longest strong {
+  color: var(--site-ink);
+  font-weight: 650;
 }
 .tenure-history h3, .tenure-heading h4 {
-  font: bold clamp(1.45rem, 3vw, 2rem)/1.15 var(--site-font-editorial);
+  font: bold clamp(1.25rem, 2.6vw, 1.65rem)/1.15 var(--site-font-editorial);
+  margin: 0;
 }
 .tenure-history p, .tenure-history small, .tenure-history summary { color: var(--site-muted); }
-.tenure-history header small {
-  display: block;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--site-accent-ink);
+.tenure-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border: 1px solid var(--site-border-strong);
+  border-radius: var(--site-control-radius);
+  background: var(--site-surface-muted);
+  padding: 2px;
+  gap: 2px;
 }
-.tenure-switch { border-bottom: 1px solid var(--site-border); }
 .tenure-switch button {
-  padding: 0.8rem 0.3rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: calc(var(--site-control-radius) - 2px);
+  font-size: 0.76rem;
   font-weight: 650;
-  border-bottom: 3px solid transparent;
+  color: var(--site-muted);
+  white-space: nowrap;
   cursor: pointer;
 }
-.tenure-switch [aria-pressed=true] { border-color: var(--site-accent); }
-.tenure-heading h4 { font-size: 1.3rem; }
+.tenure-switch [aria-pressed=true] {
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: var(--site-shadow-sm);
+}
+.tenure-heading h4 { font-size: 1.18rem; }
 .tenure-heading strong { margin-left: auto; }
 .tenure-entry {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   border-left: 4px solid var(--site-border);
-  padding-left: 1rem;
+  padding-left: 0.85rem;
 }
-.tenure-entry details { margin-top: 0.35rem; border-top: 1px solid var(--site-border); }
-.tenure-entry summary { padding-block: 0.7rem; cursor: pointer; font-size: 0.84rem; }
-.tenure-entry ul { margin-block: 0.45rem; }
+.tenure-entry details { margin-top: 0.25rem; border-top: 1px solid var(--site-border); }
+.tenure-entry summary { padding-block: 0.5rem; cursor: pointer; font-size: 0.82rem; }
+.tenure-entry ul { margin-block: 0.35rem; }
 .tenure-election, .tenure-winner {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
   color: var(--site-accent-ink);
+  font-size: 0.82rem;
   font-weight: 650;
 }
 .tenure-ranking > li {
@@ -1971,26 +2053,27 @@ button.paper-option:hover {
   gap: 0.4rem;
   font-weight: 650;
 }
-.tenure-cabinet ul {
-  display: grid;
-  gap: 0.3rem;
-  margin: 0.35rem 0 0;
+.tenure-post-count {
+  color: var(--site-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
-.tenure-cabinet li {
+.tenure-changes ul {
   display: grid;
-  grid-template-columns: minmax(7rem, 0.8fr) minmax(0, 1.2fr);
-  gap: 0.4rem 0.75rem;
-  padding-block: 0.25rem;
-  border-top: 1px solid var(--site-border);
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
 }
-.tenure-office { color: var(--site-muted); }
-.tenure-holders {
+.tenure-changes li {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 0.7rem;
+  gap: 0.2rem 0.65rem;
+  color: var(--site-ink-secondary);
 }
-.tenure-holder {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
+.tenure-change-date {
+  color: var(--site-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

@@ -30,7 +30,7 @@ import { governmentPollingShare, sittingGovernmentSeats } from '@/lib/government
 import { getIdeologyDescriptors } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { mergerPartners } from '@/lib/playerPartyPolitics';
-import { getGovernmentParties, getPlayerRole, ROLE_META } from '@/lib/roleEngine';
+import { getGovernmentParties, getPlayerRole } from '@/lib/roleEngine';
 import { canCallSnapElection, mandateWait } from '@/lib/snapElection';
 import type { PoliticalValueKey } from '@/types/game';
 import '../../app/party-clarity.css';
@@ -76,10 +76,12 @@ export interface PartyTabPanelProps {
   onWithdrawPresidential?: () => void;
   /** Opens the shared polling graph modal on a specific view. */
   onOpenGraph?: (view: GraphView) => void;
+  /** Jumps straight to the Map tab to pick a ground-game region. */
+  onInspectMap?: () => void;
 }
 
 /**
- * Player-party hub for the campaign sidebar.
+ * Role-aware player-party hub for the campaign sidebar.
  * Owns no dialogs or confirmations: parent callbacks open the existing
  * PolicyAnnouncementDialog / MergerDialog / snap-election confirmation.
  */
@@ -92,33 +94,27 @@ export default function PartyTabPanel({
   onTableNoConfidence,
   onWithdrawPresidential,
   onOpenGraph,
+  onInspectMap,
 }: PartyTabPanelProps) {
   const { state, actions } = useGame();
   const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player) ?? null;
 
   if (!player) {
-    return <p className="desk-sidebar-empty">{state.campaignType === 'presidential' ? 'Select a candidate to see their platform and campaign actions.' : 'Select a party to see its platform and campaign actions.'}</p>;
+    return (
+      <p className="desk-sidebar-empty">
+        {state.campaignType === 'presidential'
+          ? 'Select a candidate to see their platform and campaign actions.'
+          : 'Select a party to see its platform and campaign actions.'}
+      </p>
+    );
   }
 
   const governmentParties = getGovernmentParties(state);
   const hasGovernment = governmentParties.length > 0;
   const presidential = state.campaignType === 'presidential';
   const role = getPlayerRole(state);
-  const roleLabel = presidential
-    ? 'PRESIDENTIAL'
-    : state.governmentCollapse && role === 'government'
-      ? 'CARETAKER'
-      : ROLE_META[role].label;
-  const roleClass = presidential
-    ? ' is-presidential'
-    : state.governmentCollapse
-      ? ''
-      : role === 'government'
-        ? ' is-government'
-        : role === 'opposition'
-          ? ' is-opposition'
-          : '';
-  const isHead = !presidential && hasGovernment && governmentParties[0] === player.party && !state.governmentCollapse;
+  const inGovernment = !presidential && role === 'government';
+  const isHead = inGovernment && hasGovernment && governmentParties[0] === player.party && !state.governmentCollapse;
   const deciding = !!state.pendingPlayerEvent;
   const merger = state.playerPartyPolitics?.merger;
   const canExploreMerger = !presidential && !merger && mergerPartners(state).length > 0;
@@ -128,25 +124,23 @@ export default function PartyTabPanel({
   const publicationWeek = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll + 1);
   const snapWait = mandateWait(state);
   const canCallSnap = isHead && !deciding && canCallSnapElection(state);
-  // In a presidential election the player leads a party but no parliamentary
-  // government is formed during the campaign; approval/seat figures are absent.
+
   const approval = state.governmentApproval;
   const approvalDelta = approval !== undefined && state.previousApproval !== undefined
     ? approval - state.previousApproval
     : 0;
   const districtMode = isDistrictMode(state.electoralSystem?.mode);
-  const governingPollingShare = hasGovernment
+  const governingPollingShare = inGovernment && hasGovernment
     ? governmentPollingShare(state.pollResults, governmentParties)
     : undefined;
-  const governmentSeats = hasGovernment && districtMode
+  const governmentSeats = inGovernment && hasGovernment && districtMode
     ? sittingGovernmentSeats(state, governmentParties)
     : undefined;
+
   const descriptors = getIdeologyDescriptors(player.vals).slice(0, 4);
   const showActions = state.currentPoll > 0;
   const trait = resolveLeaderTrait(player);
-  const campaignRegions = showActions
-    ? eligibleCampaignRegions(state)
-    : [];
+  const campaignRegions = showActions ? eligibleCampaignRegions(state) : [];
   const activeRegion = state.regionalFocus?.region && campaignRegions.includes(state.regionalFocus.region)
     ? state.regionalFocus.region
     : '';
@@ -166,22 +160,61 @@ export default function PartyTabPanel({
       : deciding
         ? 'Resolve this week’s decision first.'
         : 'Launch a 3-week contrast campaign against a rival.';
-  const approvalSeries = approvalRecentSeries(state, 12);
+
+  const playerPollPct = state.pollResults.find(row => row.candidate.id === player.id)?.percentage
+    ?? player.poll_percentage;
+  const approvalSeries = inGovernment ? approvalRecentSeries(state, 12) : [];
   const leadership = leadershipSecurity(state, player);
-  const cohesion = role === 'government' ? coalitionCohesion(state) : [];
-  const standing = standingSignal(player);
+  const showLeadership = !!leadership && (leadership.level !== 'secure' || leadership.label === 'Protected');
+  const cohesion = inGovernment ? coalitionCohesion(state) : [];
+  const strainedPartners = cohesion.filter(partner => partner.level !== 'secure');
+  const steadyPartners = cohesion.filter(partner => partner.level === 'secure');
+
+  const standing = standingSignal({ ...player, poll_percentage: playerPollPct });
   const approvalSignals = approvalEffectSignals(player);
   const valence = valenceSignals(player);
   const ownershipChips = issueOwnershipSignals(player, 2);
   const ideologyShifts = ideologyShiftSignals(player, state.pendingPolicyId);
-  const fundamentals = state.currentPoll > 0
+
+  const partySignals: Array<{ key: string; label: string; tone: 'positive' | 'negative' | 'neutral' }> = [];
+  if (standing) {
+    const pips = (standing.direction === 'up' ? '▲' : '▼').repeat(standing.strength);
+    partySignals.push({
+      key: 'standing',
+      label: `${standing.label} ${pips}`,
+      tone: standing.direction === 'up' ? 'positive' : 'negative',
+    });
+  }
+  approvalSignals.forEach((signal, index) => {
+    partySignals.push({ key: `approval-${index}`, label: signal.label, tone: signal.tone });
+  });
+  valence.forEach((signal, index) => {
+    partySignals.push({ key: `valence-${index}`, label: signal.label, tone: signal.tone });
+  });
+  ownershipChips.forEach((signal, index) => {
+    partySignals.push({ key: `own-${index}`, label: signal.label, tone: signal.tone });
+  });
+  ideologyShifts.forEach(shift => {
+    partySignals.push({ key: `shift-${shift.axis}`, label: shift.label, tone: 'neutral' });
+  });
+
+  const fundamentals = inGovernment && state.currentPoll > 0
     ? fundamentalsIndicators(state.fundamentals, state.previousFundamentals)
     : [];
   const canSetPriority = isHead && state.currentPoll > 0;
-  const isJuniorPartner = !presidential && role === 'government' && !isHead && !state.governmentCollapse && state.currentPoll > 0;
+  const isJuniorPartner = inGovernment && !isHead && !state.governmentCollapse && state.currentPoll > 0;
   const activePriority = state.governingPriority ?? 'balanced';
   const noConfidence = assessNoConfidenceMotion(state);
-  const hasHealth = !!leadership || cohesion.length > 0 || !!standing || approvalSignals.length > 0 || valence.length > 0 || ownershipChips.length > 0 || ideologyShifts.length > 0;
+
+  const showGovSection = inGovernment && (
+    approval !== undefined
+    || governmentSeats !== undefined
+    || governingPollingShare !== undefined
+    || fundamentals.length > 0
+    || cohesion.length > 0
+  );
+  const showPartyStatus = showLeadership || partySignals.length > 0;
+
   const sparkGeometry = approvalSeries.length >= 2 ? sparklineGeometry(approvalSeries) : null;
   const sparkline = sparkGeometry && (
     <svg viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`} aria-hidden="true" focusable="false">
@@ -231,141 +264,128 @@ export default function PartyTabPanel({
   return (
     <div className="desk-sidebar-party">
       <div className="desk-sidebar-party-id">
-        <div>
+        <div className="desk-sidebar-party-meta">
           <h3 className="desk-sidebar-party-name">{presidential ? player.name : player.party}</h3>
           <p className="desk-sidebar-party-leader">
             <span>{presidential ? player.party : player.name}</span>
-            <span className="party-trait-badge" title={trait.summary}>{trait.label}</span>
+            <span className="party-trait-sep" aria-hidden="true">·</span>
+            <span className="party-trait-text" title={trait.summary}>{trait.label}</span>
           </p>
         </div>
-        {!presidential && (
-          <span className={`desk-sidebar-role-pill${roleClass}`}>{roleLabel}</span>
-        )}
       </div>
 
-      {hasGovernment && (approval !== undefined || governingPollingShare !== undefined || governmentSeats !== undefined) && (
-        <dl className="desk-sidebar-facts">
-          {approval !== undefined && (
-            <div className="desk-sidebar-fact party-approval-fact">
-              <dt>{presidential ? 'Incumbent approval' : 'Approval'}</dt>
-              <dd title="Approval affects the next poll. Low approval can also make some government supporters stay home.">
-                <span className="party-fact-value">
-                  {Math.round(approval)}%
-                  {Math.abs(approvalDelta) >= 0.05 && (
-                    <span
-                      className={`desk-sidebar-fact-delta ${approvalDelta > 0 ? 'is-up' : 'is-down'}`}
-                      title={`${approvalDelta > 0 ? 'Up' : 'Down'} ${Math.abs(approvalDelta).toFixed(1)} points from last week`}
-                    >
-                      {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
-                    </span>
-                  )}
-                </span>
-                {sparkline && (onOpenGraph ? (
-                  <button
-                    type="button"
-                    className="party-spark-btn"
-                    onClick={() => onOpenGraph('Government')}
-                    aria-label="Open approval history graph"
-                    title="Open approval history graph"
-                  >
-                    {sparkline}
-                  </button>
-                ) : (
-                  <span className="party-spark" aria-hidden="true">{sparkline}</span>
-                ))}
-              </dd>
-            </div>
-          )}
-          {governmentSeats !== undefined ? (
-            <div className="desk-sidebar-fact">
-              <dt>Government seats in parliament</dt>
-              <dd title="Seats held by the governing parties in the sitting parliament.">
-                {governmentSeats.seats} / {governmentSeats.total}
-              </dd>
-            </div>
-          ) : governingPollingShare !== undefined && (
-            <div className="desk-sidebar-fact">
-              <dt>{presidential ? 'Incumbent vote share' : 'Government vote share'}</dt>
-              <dd title="Combined polling vote share of the governing parties in the latest poll.">
-                {governingPollingShare.toFixed(1)}%
-              </dd>
-            </div>
-          )}
-        </dl>
-      )}
+      {showGovSection && (
+        <section className="party-section party-gov-section" aria-label="In government">
+          <h4 className="desk-sidebar-heading">In government</h4>
 
-      {fundamentals.length > 0 && (
-        <div className="party-fundamentals-box">
-          <div className="party-fundamentals" role="group" aria-label="National conditions">
-            {fundamentals.map(bar => (
-              <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
-                <div className="party-fund-head">
-                  <span className="party-fund-label">{bar.label}</span>
-                  {bar.trend !== 'flat' && (
-                    <span
-                      className={`party-fund-arrow is-${bar.trend}`}
-                      aria-hidden="true"
-                    >
-                      {bar.trend === 'up' ? '▲' : '▼'}
+          {(approval !== undefined || governmentSeats !== undefined || governingPollingShare !== undefined) && (
+            <dl className="desk-sidebar-facts">
+              {approval !== undefined && (
+                <div className="desk-sidebar-fact party-approval-fact">
+                  <dt>Gov. approval</dt>
+                  <dd title="Government approval affects the next poll. Low approval can also make some government supporters stay home.">
+                    <span className="party-fact-value">
+                      {Math.round(approval)}%
+                      {Math.abs(approvalDelta) >= 0.05 && (
+                        <span
+                          className={`desk-sidebar-fact-delta ${approvalDelta > 0 ? 'is-up' : 'is-down'}`}
+                          title={`${approvalDelta > 0 ? 'Up' : 'Down'} ${Math.abs(approvalDelta).toFixed(1)} points from last week`}
+                        >
+                          {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                        </span>
+                      )}
                     </span>
-                  )}
+                    {sparkline && (onOpenGraph ? (
+                      <button
+                        type="button"
+                        className="party-spark-btn"
+                        onClick={() => onOpenGraph('Government')}
+                        aria-label="Open approval history graph"
+                        title="Open approval history graph"
+                      >
+                        {sparkline}
+                      </button>
+                    ) : (
+                      <span className="party-spark" aria-hidden="true">{sparkline}</span>
+                    ))}
+                  </dd>
                 </div>
-                <span className="party-health-meter" aria-hidden="true">
-                  <span
-                    className={`party-meter-fill is-${bar.level}`}
-                    style={{ width: `${Math.round(bar.value)}%` }}
-                  />
-                </span>
-              </div>
-            ))}
-          </div>
-          {canSetPriority && (
-            <div className="party-priority-bar" role="group" aria-label="Governing priority">
-              {GOVERNING_PRIORITY_LIST.map(id => {
-                const cfg = GOVERNING_PRIORITIES[id];
-                const selected = activePriority === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`party-priority-btn${selected ? ' is-active' : ''}`}
-                    aria-pressed={selected}
-                    title={cfg.summary}
-                    onClick={() => actions.setGoverningPriority(id)}
-                  >
-                    {cfg.label}
-                  </button>
-                );
-              })}
-            </div>
+              )}
+              {governmentSeats !== undefined ? (
+                <div className="desk-sidebar-fact">
+                  <dt>Gov. seats</dt>
+                  <dd title="Seats held by the governing parties in the sitting parliament.">
+                    {governmentSeats.seats} / {governmentSeats.total}
+                  </dd>
+                </div>
+              ) : governingPollingShare !== undefined && (
+                <div className="desk-sidebar-fact">
+                  <dt>Gov. vote share</dt>
+                  <dd title="Combined polling vote share of the governing parties in the latest poll.">
+                    {governingPollingShare.toFixed(1)}%
+                  </dd>
+                </div>
+              )}
+            </dl>
           )}
-          {isJuniorPartner && (
-            <p className="party-priority-readonly" title={GOVERNING_PRIORITIES[activePriority].summary}>
-              Cabinet priority · <strong>{GOVERNING_PRIORITIES[activePriority].label}</strong>
-            </p>
-          )}
-        </div>
-      )}
 
-      {hasHealth && (
-        <div className="party-health" role="group" aria-label="Party health">
-          {leadership && (
-            <div className="party-health-row" title="Leadership security">
-              <span className="party-health-label">Leadership</span>
-              <span className="party-health-meter" aria-hidden="true">
-                <span
-                  className={`party-meter-fill is-${leadership.level}`}
-                  style={{ width: `${Math.round(leadership.ratio * 100)}%` }}
-                />
-              </span>
-              <span className={`party-pill is-${leadership.level}`}>{leadership.label}</span>
+          {fundamentals.length > 0 && (
+            <div className="party-fundamentals-wrap">
+              <div className="party-fundamentals" role="group" aria-label="National conditions">
+                {fundamentals.map(bar => (
+                  <div key={bar.key} className="party-fund-item" title={`${bar.label}: ${Math.round(bar.value)}/100`}>
+                    <div className="party-fund-head">
+                      <span className="party-fund-label">{bar.label}</span>
+                      {bar.trend !== 'flat' && (
+                        <span
+                          className={`party-fund-arrow is-${bar.trend}`}
+                          aria-hidden="true"
+                        >
+                          {bar.trend === 'up' ? '▲' : '▼'}
+                        </span>
+                      )}
+                    </div>
+                    <span className="party-health-meter" aria-hidden="true">
+                      <span
+                        className={`party-meter-fill is-${bar.level}`}
+                        style={{ width: `${Math.round(bar.value)}%` }}
+                      />
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {canSetPriority && (
+                <div className="party-priority-bar" role="group" aria-label="Governing priority">
+                  {GOVERNING_PRIORITY_LIST.map(id => {
+                    const cfg = GOVERNING_PRIORITIES[id];
+                    const selected = activePriority === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className={`party-priority-btn${selected ? ' is-active' : ''}`}
+                        aria-pressed={selected}
+                        title={cfg.summary}
+                        onClick={() => actions.setGoverningPriority(id)}
+                      >
+                        {cfg.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {isJuniorPartner && (
+                <p className="party-priority-readonly" title={GOVERNING_PRIORITIES[activePriority].summary}>
+                  Cabinet priority · <strong>{GOVERNING_PRIORITIES[activePriority].label}</strong>
+                </p>
+              )}
             </div>
           )}
 
           {cohesion.length > 0 && (
-            <div className="party-health-group">
+            <div className="party-coalition-group" role="group" aria-label="Coalition cohesion">
               <span className="party-health-kicker">Coalition</span>
-              {cohesion.map(partner => (
+              {strainedPartners.map(partner => (
                 <div key={partner.party} className="party-health-row" title={`Coalition cohesion with ${partner.party}`}>
                   <span className="party-health-label">{partner.party}</span>
                   <span className="party-health-meter" aria-hidden="true">
@@ -374,55 +394,50 @@ export default function PartyTabPanel({
                       style={{ width: `${Math.round(Math.max(0, Math.min(1, partner.fill)) * 100)}%` }}
                     />
                   </span>
-                  <span className={`party-pill is-${partner.level}`}>{partner.label}</span>
+                  <span className={`party-status-tag is-${partner.level}`}>{partner.label}</span>
                 </div>
               ))}
+              {steadyPartners.length > 0 && (
+                <p className="party-coalition-steady">
+                  <span className="party-status-tag is-secure">Steady</span>
+                  <span className="party-signal-sep" aria-hidden="true">·</span>
+                  <span>{steadyPartners.map(partner => partner.party).join(', ')}</span>
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {showPartyStatus && (
+        <div className="party-section party-health" role="group" aria-label="Party status">
+          {showLeadership && leadership && (
+            <div className="party-health-row" title="Leadership security">
+              <span className="party-health-label">Leadership</span>
+              <span className="party-health-meter" aria-hidden="true">
+                <span
+                  className={`party-meter-fill is-${leadership.level}`}
+                  style={{ width: `${Math.round(leadership.ratio * 100)}%` }}
+                />
+              </span>
+              <span className={`party-status-tag is-${leadership.level}`}>{leadership.label}</span>
             </div>
           )}
 
-          {(standing || approvalSignals.length > 0 || valence.length > 0 || ownershipChips.length > 0 || ideologyShifts.length > 0) && (
-            <div className="party-chips">
-              {standing && (
-                <span className={`party-chip is-${standing.direction === 'up' ? 'positive' : 'negative'}`}>
-                  <span className="party-chip-glyph" aria-hidden="true">{standing.direction === 'up' ? '▲' : '▼'}</span>
-                  {standing.label}
-                </span>
-              )}
-              {approvalSignals.map((signal, index) => (
-                <span
-                  key={`${signal.label}-${index}`}
-                  className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
-                >
-                  {signal.label}
+          {partySignals.length > 0 && (
+            <p className="party-signals-line" aria-label="Active party signals">
+              {partySignals.map((signal, index) => (
+                <span key={signal.key} className="party-signal-entry">
+                  {index > 0 && <span className="party-signal-sep" aria-hidden="true">·</span>}
+                  <span className={`party-signal is-${signal.tone}`}>{signal.label}</span>
                 </span>
               ))}
-              {valence.map((signal, index) => (
-                <span
-                  key={`valence-${signal.label}-${index}`}
-                  className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
-                >
-                  {signal.label}
-                </span>
-              ))}
-              {ownershipChips.map((signal, index) => (
-                <span
-                  key={`own-${signal.label}-${index}`}
-                  className={`party-chip ${signal.tone === 'positive' ? 'is-positive' : signal.tone === 'negative' ? 'is-negative' : 'is-neutral'}`}
-                >
-                  {signal.label}
-                </span>
-              ))}
-              {ideologyShifts.map(chip => (
-                <span key={chip.axis} className="party-chip">
-                  {chip.label}
-                </span>
-              ))}
-            </div>
+            </p>
           )}
         </div>
       )}
 
-      <div className="desk-sidebar-ideology">
+      <div className="party-section desk-sidebar-ideology">
         <h3 className="desk-sidebar-ideology-title">Overall view of {presidential ? player.name : player.party}</h3>
         {descriptors.length > 0 ? (
           <ol className="desk-sidebar-ideology-list">
@@ -441,20 +456,35 @@ export default function PartyTabPanel({
       </div>
 
       {showActions ? (
-        <div className="desk-sidebar-actions-section">
+        <div className="party-section desk-sidebar-actions-section">
           <h3 className="desk-sidebar-heading">Strategy</h3>
           <div className="desk-sidebar-actions">
             {campaignRegions.length >= 2 && (
-              <label className="party-region-focus">
-                <span className="party-region-label">
-                  Ground game
-                  {activeRegion && (
-                    <span className="party-region-weeks" title="Temporary ballot-only national opportunity cost while focused">
-                      {' '}· {state.regionalFocus?.weeksActive ?? 0}w (Local ▲ · Nat −)
-                    </span>
+              <div className="party-region-focus">
+                <div className="party-region-head">
+                  <label className="party-region-label" htmlFor="party-region-select">
+                    Ground game
+                    {activeRegion && (
+                      <span
+                        className="party-region-active"
+                        title="Temporary ballot-only national opportunity cost while focused"
+                      >
+                        {' '}· {state.regionalFocus?.weeksActive ?? 0}w
+                      </span>
+                    )}
+                  </label>
+                  {onInspectMap && (
+                    <button
+                      type="button"
+                      className="party-region-map-btn"
+                      onClick={onInspectMap}
+                    >
+                      Pick on map
+                    </button>
                   )}
-                </span>
+                </div>
                 <select
+                  id="party-region-select"
                   className="site-input party-region-select"
                   value={activeRegion}
                   aria-label="Regional ground game focus"
@@ -465,7 +495,7 @@ export default function PartyTabPanel({
                     <option key={region} value={region}>{region}</option>
                   ))}
                 </select>
-              </label>
+              </div>
             )}
 
             <button
@@ -478,7 +508,7 @@ export default function PartyTabPanel({
               }}
             >
               {queuedPolicy
-                ? `Policy queued`
+                ? 'Policy queued'
                 : state.policyCooldown
                   ? `Announce policy (${state.policyCooldown}w)`
                   : 'Announce a policy'}

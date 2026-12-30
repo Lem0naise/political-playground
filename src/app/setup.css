@@ -1,13 +1,7 @@
 /* Setup flow polish: country picker, configuration, roster and party tools. */
 
 .setup-home {
-  padding-bottom: 0;
-}
-
-@media (max-width: 1023px) {
-  .setup-home {
-    padding-bottom: 5.25rem;
-  }
+  padding-bottom: 1rem;
 }
 
 /* Shared section headers and search */
@@ -81,26 +75,12 @@
   text-align: right;
 }
 
-/* Main menu: country grid + sticky configuration panel */
-.setup-country-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 1024px) {
-  .setup-country-layout {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-    align-items: start;
-    gap: 1.5rem;
-  }
-}
-
+/* Step 1: full-width country grid */
 .setup-country-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
+  margin-top: 1rem;
 }
 
 @media (min-width: 520px) {
@@ -109,96 +89,128 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 860px) {
   .setup-country-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.setup-country-grid > label {
-  position: relative;
-  display: block;
-  cursor: pointer;
+@media (min-width: 1200px) {
+  .setup-country-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .setup-country-grid .country-card {
   position: relative;
+  width: 100%;
   height: 100%;
   min-height: 5.4rem;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.65rem 0.7rem;
-  padding-right: 1.85rem;
+  padding: 0.68rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
 }
 
-.setup-country-grid .peer:checked + .country-card::after {
-  content: '✓';
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: flex;
-  width: 1.1rem;
-  height: 1.1rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background-color: var(--site-selected-accent);
-  color: var(--site-surface);
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1;
+.setup-country-grid .country-card:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
 }
 
-.setup-config {
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
+.setup-country-grid .country-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Step 2: dedicated election configuration screen */
+.setup-configure-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 66rem;
+}
+
+.setup-configure-card {
   min-width: 0;
-  border: 1px solid var(--site-border);
-  border-radius: var(--site-panel-radius);
-  background-color: var(--site-surface-muted);
-  padding: 1rem;
 }
 
-@media (min-width: 1024px) {
-  .setup-config {
-    position: sticky;
-    top: 4.75rem;
-    max-height: calc(100dvh - 5.5rem);
-    overflow-y: auto;
+.setup-configure-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--site-border);
+  padding-bottom: 1.1rem;
+}
+
+.setup-configure-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.setup-configure-emblem {
+  width: 3.1rem;
+  margin-top: 0.2rem;
+}
+
+.setup-configure-title {
+  color: var(--site-ink);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.05rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.setup-configure-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  margin-top: 0.3rem;
+  color: var(--site-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.setup-configure-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.35rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .setup-configure-body.has-map {
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 0.95fr);
+    align-items: start;
+    gap: 1.75rem;
   }
 }
 
-.setup-config-head {
-  min-width: 0;
-}
-
-.setup-config-title {
-  color: var(--site-ink);
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.setup-config-sub {
-  margin-top: 0.2rem;
-  color: var(--site-muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.setup-config-group {
+.setup-configure-main {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
-.setup-config-group + .setup-config-group {
+.setup-configure-map {
+  min-width: 0;
+}
+
+.setup-configure-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.setup-configure-group + .setup-configure-group {
   border-top: 1px solid var(--site-border);
-  padding-top: 0.9rem;
+  padding-top: 1.15rem;
 }
 
 .setup-config-label-row {
@@ -211,29 +223,119 @@
 
 .setup-config-label {
   color: var(--site-muted);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.setup-option-grid {
+.setup-type-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-  gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
 }
 
-.setup-option-card {
-  min-height: 2.75rem;
+@media (min-width: 640px) {
+  .setup-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.setup-type-card {
+  height: 100%;
+  min-height: 5.5rem;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  padding: 0.95rem 1rem;
+}
+
+.setup-choice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.setup-choice-radio {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  padding: 0.5rem 0.65rem;
+  border: 2px solid var(--site-border-strong);
+  border-radius: 999px;
+  background-color: var(--site-surface);
+  transition: border-color 140ms ease;
+}
+
+.setup-choice-radio::after {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background-color: var(--site-selected-accent);
+  transform: scale(0);
+  transition: transform 140ms ease;
+}
+
+.peer:checked + .site-choice-card .setup-choice-radio {
+  border-color: var(--site-selected-accent);
+}
+
+.peer:checked + .site-choice-card .setup-choice-radio::after {
+  transform: scale(1);
+}
+
+.setup-type-card-title {
+  display: block;
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.setup-type-card-desc {
+  display: block;
+  color: var(--site-ink-secondary);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.setup-mode-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .setup-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.setup-mode-card {
+  height: 100%;
+  min-height: 3.5rem;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding: 0.7rem 0.8rem;
+}
+
+.setup-mode-single {
+  border: 1px solid var(--site-border);
+  border-radius: 0.6rem;
+  background-color: var(--site-surface-muted);
+  padding: 0.7rem 0.85rem;
 }
 
 .setup-option-card-title {
   display: block;
   color: var(--site-ink);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -242,34 +344,20 @@
   display: block;
   margin-top: 0.1rem;
   color: var(--site-ink-secondary);
-  font-size: 0.72rem;
-  line-height: 1.3;
-}
-
-.setup-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.85rem;
-  color: var(--site-ink-secondary);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   line-height: 1.35;
-}
-
-.setup-facts strong {
-  color: var(--site-accent-ink);
-  font-weight: 700;
 }
 
 .setup-map-frame {
   border: 1px solid var(--site-border);
   border-radius: 0.6rem;
-  background-color: var(--site-surface);
-  padding: 0.6rem;
+  background-color: var(--site-surface-muted);
+  padding: 0.65rem;
 }
 
 .setup-config-link {
   color: var(--site-muted);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -285,7 +373,7 @@
 }
 
 .setup-disclosure {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--site-ink-secondary);
 }
 
@@ -304,7 +392,8 @@
 }
 
 .setup-disclosure-body {
-  margin-top: 0.55rem;
+  margin-top: 0.65rem;
+  max-width: 24rem;
 }
 
 .setup-range-row {
@@ -333,68 +422,35 @@
   outline-offset: 3px;
 }
 
-.setup-config-cta[hidden] { display: none; }
-
-.setup-config-cta {
+.setup-configure-actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 0.65rem;
+  margin-top: 1.5rem;
   border-top: 1px solid var(--site-border);
-  padding-top: 0.9rem;
+  padding-top: 1.15rem;
 }
 
-.setup-config-cta .site-btn-primary {
+.setup-configure-actions .site-btn-primary,
+.setup-configure-actions .site-btn-secondary {
   width: 100%;
 }
 
-.setup-config-jump { display: none; }
-
-.setup-config { scroll-margin-top: 5rem; }
-.setup-config:focus-visible { outline: 2px solid var(--site-focus); }
-
-@media (max-width: 1023px) {
-  .setup-config-cta {
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 30;
+@media (min-width: 640px) {
+  .setup-configure-actions {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-top: 1px solid var(--site-border-strong);
-    background-color: var(--site-surface);
-    padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 24px -18px rgba(0, 0, 0, 0.45);
+    justify-content: flex-end;
+    gap: 1rem;
   }
 
-  .setup-config-jump {
-    display: grid;
-    min-width: 0;
-    min-height: var(--site-control-height);
-    align-content: center;
-    text-align: left;
-    color: var(--site-ink);
-    font-size: 0.82rem;
-  }
-
-  .setup-config-jump strong {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .setup-config-jump span {
-    color: var(--site-secondary-ink);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  .setup-config-cta .site-btn-primary {
+  .setup-configure-actions .site-btn-primary,
+  .setup-configure-actions .site-btn-secondary {
     width: auto;
-    max-width: 55%;
-    flex: 0 0 auto;
+  }
+
+  .setup-configure-actions .site-btn-primary {
+    min-width: 13.5rem;
   }
 }
 

@@ -103,19 +103,55 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
   const entryDate = (entry: GovernmentTenure) => campaignDate(Math.max(entry.week, termStart(entry) ?? 1));
   const weeksInOffice = (entry: GovernmentTenure, index: number) =>
     Math.max(0, (tenures[index + 1]?.week ?? currentWeek) - entry.week);
-  const tenureApproval = (entry: GovernmentTenure, index: number): [number, number][] => {
+  const spanApproval = (records: { entry: GovernmentTenure; index: number }[]): [number, number][] => {
+    if (!records.length) return [];
+    const first = records[0];
+    const last = records.at(-1)!;
     const points = new Map<number, number>();
-    const next = tenures[index + 1];
-    const endWeek = next?.week ?? Math.max(entry.week, currentWeek);
+    const next = tenures[last.index + 1];
+    const startWeek = first.entry.week;
+    const endWeek = next?.week ?? Math.max(last.entry.week, currentWeek);
     for (const [week, value] of approvalEntries) {
-      if (week < entry.week) continue;
+      if (week < startWeek) continue;
       if (week > endWeek || (next && week >= endWeek)) continue;
       points.set(week, value);
     }
-    if (finite(entry.startApproval)) points.set(entry.week, entry.startApproval);
-    if (finite(entry.endApproval)) points.set(endWeek, entry.endApproval);
+    for (const { entry, index } of records) {
+      const recordNext = tenures[index + 1];
+      const recordEnd = recordNext?.week ?? Math.max(entry.week, currentWeek);
+      if (finite(entry.startApproval)) points.set(entry.week, entry.startApproval);
+      if (finite(entry.endApproval)) points.set(recordEnd, entry.endApproval);
+    }
     return [...points.entries()].sort((a, b) => a[0] - b[0]);
   };
+
+  function describeTermChanges(records: { entry: GovernmentTenure; index: number }[]): { date: string; text: string }[] {
+    const changes: { date: string; text: string }[] = [];
+    for (let i = 1; i < records.length; i++) {
+      const prev = records[i - 1].entry;
+      const curr = records[i].entry;
+      const parts: string[] = [];
+      const joined = curr.parties.filter(p => !prev.parties.includes(p));
+      const left = prev.parties.filter(p => !curr.parties.includes(p));
+      if (left.length) parts.push(`${left.join(', ')} left coalition`);
+      if (joined.length) parts.push(`${joined.join(', ')} joined coalition`);
+      if (prev.deputy?.name !== curr.deputy?.name || prev.deputy?.party !== curr.deputy?.party) {
+        if (curr.deputy) {
+          parts.push(`${deputyTitle}: ${curr.deputy.name} (${curr.deputy.party})`);
+        } else if (prev.deputy) {
+          parts.push(`${deputyTitle} post vacated`);
+        }
+      }
+      if (!parts.length && prev.departure) {
+        parts.push(prev.departure);
+      }
+      if (!parts.length) {
+        parts.push('Coalition reshuffled');
+      }
+      changes.push({ date: entryDate(curr), text: parts.join(' · ') });
+    }
+    return changes.reverse();
+  }
 
   const liveColours = new Map(state.candidates.map(candidate => [candidate.party, candidate.colour]));
   const holderKey = (name: string) => name.trim().replace(/\s+/g, ' ').normalize('NFC').toLowerCase();
@@ -154,7 +190,16 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
   const timeline = [
     ...[...administrations].reverse().map(group => ({ type: 'government' as const, term: group.at(-1)!.entry.term, group })),
     ...elections.filter(election => !administrations.some(group => insideAdministration(election.term, group))),
-  ].sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
+  ].sort((a, b) => {
+    if (b.term !== a.term) return b.term - a.term;
+    if (a.type !== b.type) return Number(b.type === 'election') - Number(a.type === 'election');
+    if (a.type === 'government' && b.type === 'government') {
+      const aLast = a.group.at(-1)!;
+      const bLast = b.group.at(-1)!;
+      return bLast.entry.week - aLast.entry.week || bLast.index - aLast.index;
+    }
+    return 0;
+  });
 
   function electionDivider({ term, week }: typeof elections[number]) {
     return (
@@ -177,21 +222,24 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
 
   return (
     <section className="tenure-history site-tabular" aria-label={`${headTitle} history`}>
-      <header>
-        <div>
+      <header className="tenure-header">
+        <div className="tenure-header-copy">
           <h3>{headTitle} history</h3>
-          <p>{holders.size} {holders.size === 1 ? 'officeholder' : 'officeholders'} · {elections.length} {elections.length === 1 ? 'election' : 'elections'}</p>
+          <p className="tenure-header-meta">
+            <span>{holders.size} {holders.size === 1 ? 'officeholder' : 'officeholders'} · {elections.length} {elections.length === 1 ? 'election' : 'elections'}</span>
+            {longest && longest.weeks > 0 && (
+              <span className="tenure-longest">Longest: <strong>{longest.name}</strong> ({duration(longest.weeks)})</span>
+            )}
+          </p>
         </div>
-        {longest && longest.weeks > 0 && <div>
-          <small>Longest serving</small>
-          <strong>{longest.name} · {duration(longest.weeks)}</strong>
-        </div>}
+        {!!tenures.length && (
+          <div className="tenure-switch" role="group" aria-label="History view">
+            <button type="button" aria-pressed={!ranking} onClick={() => setRanking(false)}>By term</button>
+            <button type="button" aria-pressed={ranking} onClick={() => setRanking(true)}>Time in office</button>
+          </div>
+        )}
       </header>
       {winner && <p className="tenure-winner">President-elect · <strong>{winner.name}</strong> · {winner.party}</p>}
-      {!!tenures.length && <div className="tenure-switch" role="group" aria-label="History view">
-        <button type="button" aria-pressed={!ranking} onClick={() => setRanking(false)}>Timeline</button>
-        <button type="button" aria-pressed={ranking} onClick={() => setRanking(true)}>Time in office</button>
-      </div>}
       {ranking ? (
         <ol className="tenure-ranking">
           {rankedHolders.map(([key, holder], index) => {
@@ -221,10 +269,27 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
           const lead = entry.head?.party ?? entry.parties[0];
           const heading = entry.head?.name ?? (entry.caretaker ? 'Caretaker administration' : lead ?? 'Government');
           const weeks = group.reduce((total, record) => total + weeksInOffice(record.entry, record.index), 0);
+          // Group same-term mid-term coalition/deputy changes into one term-level
+          // government span (election to election) with a single continuous approval line.
+          const byTerm = new Map<number, { entry: GovernmentTenure; index: number }[]>();
+          for (const record of group) {
+            const list = byTerm.get(record.entry.term) ?? [];
+            list.push(record);
+            byTerm.set(record.entry.term, list);
+          }
           const cabinetTimeline = [
-            ...[...group].reverse().map(record => ({ type: 'cabinet' as const, term: record.entry.term, ...record })),
+            ...Array.from(byTerm, ([term, records]) => ({ type: 'cabinet' as const, term, records })),
             ...elections.filter(election => insideAdministration(election.term, group)),
-          ].sort((a, b) => b.term - a.term || Number(b.type === 'election') - Number(a.type === 'election'));
+          ].sort((a, b) => {
+            if (b.term !== a.term) return b.term - a.term;
+            if (a.type !== b.type) return Number(b.type === 'election') - Number(a.type === 'election');
+            if (a.type === 'cabinet' && b.type === 'cabinet') {
+              const aLast = a.records.at(-1)!;
+              const bLast = b.records.at(-1)!;
+              return bLast.entry.week - aLast.entry.week || bLast.index - aLast.index;
+            }
+            return 0;
+          });
           return <li key={group[0].index} className="tenure-entry"
             style={{ borderColor: lead && (entry.partyColours?.[lead] ?? liveColours.get(lead)) }}>
             <div className="tenure-heading">
@@ -237,18 +302,31 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
             <ol>
               {cabinetTimeline.map(item => {
                 if (item.type === 'election') return electionDivider(item);
-                const { entry: cabinet, index: cabinetIndex } = item;
-                const end = tenures[cabinetIndex + 1];
-                const trend = tenureApproval(cabinet, cabinetIndex);
-                const cabinetEntries = cabinet.cabinet
-                  ? Object.entries(cabinet.cabinet).filter(([, holders]) => holders.length > 0) : [];
+                const { term, records } = item;
+                const first = records[0];
+                const last = records.at(-1)!;
+                const cabinet = last.entry;
+                const end = tenures[last.index + 1];
+                const termWeeks = records.reduce((total, record) => total + weeksInOffice(record.entry, record.index), 0);
+                const trend = spanApproval(records);
+                const termChanges = describeTermChanges(records);
+                const startApproval = first.entry.startApproval;
+                const endApproval = cabinet.endApproval;
+                const postCounts = new Map<string, number>();
+                if (cabinet.parties.length > 1 && cabinet.cabinet) {
+                  for (const holders of Object.values(cabinet.cabinet)) {
+                    for (const party of holders) {
+                      postCounts.set(party, (postCounts.get(party) ?? 0) + 1);
+                    }
+                  }
+                }
                 const majority = finite(cabinet.mandatePercent) ? cabinet.mandatePercent > MAJORITY_THRESHOLD : undefined;
-                const playerInGovernment = cabinet.playerParty !== undefined && cabinet.parties.includes(cabinet.playerParty);
-                return <li key={cabinetIndex}>
+                const playerInGovernment = records.some(r => r.entry.playerParty !== undefined && r.entry.parties.includes(r.entry.playerParty));
+                return <li key={`${term}:${first.index}`}>
                   <details>
                     <summary>
-                      <span>Term {cabinet.term} · {entryDate(cabinet)} – {end ? entryDate(end) : 'present'}
-                        {` · ${duration(weeksInOffice(cabinet, cabinetIndex))}`}</span>
+                      <span>Term {term} · {entryDate(first.entry)} – {end ? entryDate(end) : 'present'}
+                        {` · ${duration(termWeeks)}`}</span>
                       {cabinet.caretaker && <span className="tenure-tag tenure-tag-caretaker">Caretaker</span>}
                       {!cabinet.caretaker && majority !== undefined && (
                         <span className={`tenure-tag ${majority ? 'tenure-tag-majority' : 'tenure-tag-minority'}`}>
@@ -259,20 +337,27 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
                     </summary>
                     <div className="tenure-details">
                       {cabinet.deputy && <p>{deputyTitle} · {cabinet.deputy.name}</p>}
-                      <ul className="tenure-parties">{cabinet.parties.map(party => <li key={party} className="flex items-center gap-2">
-                        {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
-                      </li>)}</ul>
+                      <ul className="tenure-parties">{cabinet.parties.map(party => {
+                        const posts = postCounts.get(party);
+                        return <li key={party} className="flex items-center gap-2">
+                          {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}
+                          <span>{party}</span>
+                          {posts !== undefined && posts > 0 && (
+                            <span className="tenure-post-count">({posts} {posts === 1 ? 'post' : 'posts'})</span>
+                          )}
+                        </li>;
+                      })}</ul>
                       {cabinet.ideology && getIdeologyProfile(cabinet.ideology, 'inline')}
-                      {(finite(cabinet.mandatePercent) || finite(cabinet.startApproval) || finite(cabinet.endApproval) || cabinet.departure) && (
+                      {(finite(cabinet.mandatePercent) || finite(startApproval) || finite(endApproval) || cabinet.departure) && (
                         <dl className="tenure-facts">
                           {finite(cabinet.mandatePercent) && (
                             <div><dt>{state.electoralSystem?.mode === 'national-pr' ? 'Vote share' : 'Seat share'}</dt><dd>{majority ? 'Majority' : 'Minority'} · {mandateText(cabinet.mandatePercent)}</dd></div>
                           )}
-                          {finite(cabinet.startApproval) && (
-                            <div><dt>Formation approval</dt><dd>{approvalText(cabinet.startApproval)}</dd></div>
+                          {finite(startApproval) && (
+                            <div><dt>Formation approval</dt><dd>{approvalText(startApproval)}</dd></div>
                           )}
-                          {finite(cabinet.endApproval) && (
-                            <div><dt>Departure approval</dt><dd>{approvalText(cabinet.endApproval)}</dd></div>
+                          {finite(endApproval) && (
+                            <div><dt>Departure approval</dt><dd>{approvalText(endApproval)}</dd></div>
                           )}
                           {cabinet.departure && (
                             <div><dt>Departure</dt><dd>{cabinet.departure}</dd></div>
@@ -285,17 +370,17 @@ export default function GovernmentTimeline({ state }: { state: GameState }) {
                           <ApprovalTrend points={trend} />
                         </div>
                       )}
-                      {cabinetEntries.length > 0 && (
-                        <div className="tenure-cabinet">
-                          <h5>Cabinet</h5>
-                          <ul>{cabinetEntries.map(([office, holders]) =>
-                            <li key={office}>
-                              <span className="tenure-office">{formatCabinetPosition(office, headTitle)}</span>
-                              <span className="tenure-holders">{holders.map((party, holderIndex) =>
-                                <span key={`${party}:${holderIndex}`} className="tenure-holder">
-                                  {dot(cabinet.partyColours?.[party] ?? liveColours.get(party))}{party}
-                                </span>)}</span>
-                            </li>)}</ul>
+                      {termChanges.length > 0 && (
+                        <div className="tenure-changes">
+                          <h5>Changes during term</h5>
+                          <ul>
+                            {termChanges.map((change, idx) => (
+                              <li key={`${change.date}:${idx}`}>
+                                <span className="tenure-change-date">{change.date}</span>
+                                <span>{change.text}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       )}
                     </div>

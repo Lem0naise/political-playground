@@ -154,7 +154,7 @@ export default function CampaignSidebarPolls({ onOpenGraph, canViewGraph }: Camp
             : 0;
           const netClass = Math.abs(netChange) < 0.05 ? '' : netChange > 0 ? ' is-up' : ' is-down';
           const moves = isExpanded ? blocMovements(state, candidate.party) : [];
-          const standing = isExpanded ? standingSignal(candidate) : null;
+          const standing = isExpanded ? standingSignal({ ...candidate, poll_percentage: percentage }) : null;
           const approvalSignals = isExpanded ? approvalEffectSignals(candidate) : [];
           const valence = isExpanded ? valenceSignals(candidate) : [];
           const ownership = isExpanded ? issueOwnershipSignals(candidate, 1) : [];

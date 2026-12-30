@@ -46,10 +46,21 @@ export interface StandingSignal {
 }
 
 /** Qualitative party standing signal derived from `base_utility_modifier` without exposing internal utility units. */
-export function standingSignal(candidate: Pick<Candidate, 'base_utility_modifier'> | null | undefined): StandingSignal | null {
+export function standingSignal(
+  candidate: Pick<Candidate, 'base_utility_modifier' | 'poll_percentage' | 'nascent_penalty'> | null | undefined,
+): StandingSignal | null {
   const value = candidate?.base_utility_modifier ?? 0;
   if (!Number.isFinite(value) || Math.abs(value) < 120) return null;
   const up = value > 0;
+  if (up) {
+    const share = candidate?.poll_percentage;
+    if (
+      (share !== undefined && Number.isFinite(share) && share < 1)
+      || (candidate?.nascent_penalty ?? 0) >= value
+    ) {
+      return null;
+    }
+  }
   const mag = Math.abs(value);
   const strength: 1 | 2 | 3 = mag >= 650 ? 3 : mag >= 320 ? 2 : 1;
   const label = up

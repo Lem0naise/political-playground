@@ -1,4 +1,3 @@
-import { useTheme } from './theme';
 import { VALUES, PoliticalValues, Candidate } from '@/types/game';
 
 /**
@@ -133,9 +132,49 @@ const PAPER_COLOR_MAP: Record<string, string> = {
   'state atheism': 'text-purple-800',
 };
 
-export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 'dark'): Array<{ key: string, desc: string, color: string }> {
+// Theme-reactive CSS variable color mapping (adapts automatically via [data-theme="dark"]).
+const THEMED_COLOR_MAP: Record<string, string> = {
+  'radical progressive': 'text-[var(--ideo-blue)]',
+  progressive: 'text-[var(--ideo-blue)]',
+  conservative: 'text-[var(--ideo-red)]',
+  'ultra-conservative': 'text-[var(--ideo-red)]',
+
+  ultranationalist: 'text-[var(--ideo-red)]',
+  nationalist: 'text-[var(--ideo-red)]',
+  globalist: 'text-[var(--ideo-blue)]',
+  internationalist: 'text-[var(--ideo-blue)]',
+
+  environmentalist: 'text-[var(--ideo-green)]',
+  'pro-growth': 'text-[var(--ideo-amber)]',
+  'anti-environmentalist': 'text-[var(--ideo-amber)]',
+
+  'far-left': 'text-[var(--ideo-red)]',
+  'left-wing': 'text-[var(--ideo-red)]',
+  'centre-left': 'text-[var(--ideo-orange)]',
+  'centre-right': 'text-[var(--ideo-sky)]',
+  'pro-market': 'text-[var(--ideo-blue)]',
+  'laissez-faire capitalistic': 'text-[var(--ideo-purple)]',
+
+  pacifist: 'text-[var(--ideo-teal)]',
+  hawkish: 'text-[var(--ideo-red)]',
+  'ultra-militarist': 'text-[var(--ideo-red)]',
+
+  totalitarian: 'text-[var(--ideo-red)]',
+  authoritarian: 'text-[var(--ideo-red)]',
+  libertarian: 'text-[var(--ideo-amber)]',
+  anarchist: 'text-[var(--ideo-green)]',
+
+  theocratic: 'text-[var(--ideo-amber)]',
+  religious: 'text-[var(--ideo-amber)]',
+  secular: 'text-[var(--ideo-blue)]',
+  'state atheism': 'text-[var(--ideo-purple)]',
+};
+
+export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' | 'auto' = 'dark'): Array<{ key: string, desc: string, color: string }> {
   const descriptors: Array<{ key: string, desc: string, color: string }> = [];
   let orderTemplate: number[] = [];
+  const palette = tone === 'auto' ? THEMED_COLOR_MAP : tone === 'paper' ? PAPER_COLOR_MAP : COLOR_MAP;
+  const fallback = tone === 'auto' ? 'text-[var(--ideo-muted)]' : tone === 'paper' ? 'text-slate-600' : 'text-slate-300';
   VALUES.forEach((key, idx) => {
     const val = vals[idx];
     const descMap = DESCRIPTORS[key];
@@ -158,7 +197,7 @@ export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 
         descriptors.push({
           key,
           desc,
-          color: (tone === 'paper' ? PAPER_COLOR_MAP : COLOR_MAP)[desc] || (tone === 'paper' ? 'text-slate-600' : 'text-slate-300')
+          color: palette[desc] || fallback
         });
         orderTemplate.push(Math.abs(val));
       }
@@ -179,15 +218,10 @@ export function getIdeologyDescriptors(vals: number[], tone: 'dark' | 'paper' = 
 }
 
 export function getIdeologyProfile(vals: number[], variant: 'card' | 'inline' = 'card', tone?: 'dark' | 'paper') {
-  return tone ? renderProfile(vals, variant, tone) : <ThemedProfile vals={vals} variant={variant} />;
+  return renderProfile(vals, variant, tone ?? 'auto');
 }
 
-function ThemedProfile({ vals, variant }: { vals: number[]; variant: 'card' | 'inline' }) {
-  const { theme } = useTheme();
-  return renderProfile(vals, variant, theme === 'dark' ? 'dark' : 'paper');
-}
-
-function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' | 'paper') {
+function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' | 'paper' | 'auto') {
   const descriptors = getIdeologyDescriptors(vals, tone);
   // Remove duplicates and nulls, keep order
   const seen = new Set<string>();
@@ -196,9 +230,10 @@ function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' 
     seen.add(d.desc);
     return true;
   });
+  const fallback = tone === 'auto' ? 'text-[var(--ideo-muted)]' : tone === 'paper' ? 'text-slate-600' : 'text-slate-300';
   const shown = filtered.length > 0
     ? filtered
-    : [{ key: 'centrist', desc: 'centrist', color: tone === 'paper' ? 'text-slate-600' : 'text-slate-300' }];
+    : [{ key: 'centrist', desc: 'centrist', color: fallback }];
 
   if (variant === 'inline') {
     return (

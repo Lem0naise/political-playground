@@ -183,7 +183,7 @@ export default function AtlasResultsView() {
   const handleRevealClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
     if (!revealActiveRef.current || event.button !== 0) return;
     const target = event.target as Element | null;
-    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .atlas-shape')) return;
+    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .atlas-shape, .atlas-backdrop, .atlas-detail-card')) return;
     setRevealSpeed(speed => Math.min(8, speed * 2));
   }, []);
 
@@ -484,7 +484,10 @@ export default function AtlasResultsView() {
   const dateLabel = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
 
   return (
-    <div className={`atlas${railCollapsed ? ' rail-collapsed' : ''}`} onClick={handleRevealClick}>
+    <div
+      className={`atlas${railCollapsed ? ' rail-collapsed' : ''}${tab !== 'map' ? ' is-wide-rail' : ''}`}
+      onClick={handleRevealClick}
+    >
       {railCollapsed && (
         <div className="site-theme-floating">
           <ThemeToggle compact />

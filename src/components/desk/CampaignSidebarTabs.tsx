@@ -35,6 +35,8 @@ export interface CampaignSidebarTabsProps {
   onCallSnapElection?: () => void;
   /** Invoked by "Table no-confidence vote" in opposition. */
   onTableNoConfidence?: () => void;
+  /** Jumps to the campaign map to pick a regional ground-game focus interactively. */
+  onInspectMap?: () => void;
   /**
    * Invoked by "Withdraw from the race" in a presidential campaign. The parent
    * owns the confirmation prompt and calls actions.withdrawPresidential().
@@ -71,6 +73,7 @@ export default function CampaignSidebarTabs({
   onOpenMergerDialog,
   onCallSnapElection,
   onTableNoConfidence,
+  onInspectMap,
   onWithdrawPresidential,
   initialTab = 'polls',
   hideLocal = false,
@@ -208,6 +211,7 @@ export default function CampaignSidebarTabs({
           onOpenMergerDialog={onOpenMergerDialog}
           onCallSnapElection={onCallSnapElection}
           onTableNoConfidence={onTableNoConfidence}
+          onInspectMap={onInspectMap}
           onWithdrawPresidential={onWithdrawPresidential}
           onOpenGraph={openGraph}
         />
