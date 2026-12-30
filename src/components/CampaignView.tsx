@@ -267,32 +267,20 @@ export default function CampaignView() {
                 {state.governmentCollapse ? 'Caretaker administration in place' : 'Campaign under way'}
               </span>
             )}
-            {(hasGovernment && approval !== undefined || governingPollingShare !== undefined) && (
+            {hasGovernment && approval !== undefined && (
               <span className="desk-status-metrics">
-                {hasGovernment && approval !== undefined && (
-                  <span
-                    className="desk-status-stat"
-                    title="Government approval affects the next poll. Low approval can also make some government supporters stay home."
-                  >
-                    <span className="desk-status-stat-label">Gov. approval</span>{' '}
-                    <strong className="desk-status-stat-value">{Math.round(approval)}%</strong>
-                    {Math.abs(approvalDelta) >= 0.05 && (
-                      <span className={`desk-status-delta ${approvalDelta > 0 ? 'is-gain' : 'is-loss'}`}>
-                        {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
-                      </span>
-                    )}
-                  </span>
-                )}
-                {governingPollingShare !== undefined && (
-                  <span
-                    className="desk-status-stat"
-                    title="Combined polling vote share of the governing parties in the latest poll."
-                  >
-                    {hasGovernment && approval !== undefined && <span className="desk-status-sep" aria-hidden="true">·</span>}
-                    <span className="desk-status-stat-label">Gov.</span>{' '}
-                    <strong className="desk-status-stat-value">{governingPollingShare.toFixed(1)}%</strong>
-                  </span>
-                )}
+                <span
+                  className="desk-status-stat"
+                  title="Government approval affects the next poll. Low approval can also make some government supporters stay home."
+                >
+                  <span className="desk-status-stat-label">Gov. approval</span>{' '}
+                  <strong className="desk-status-stat-value">{Math.round(approval)}%</strong>
+                  {Math.abs(approvalDelta) >= 0.05 && (
+                    <span className={`desk-status-delta ${approvalDelta > 0 ? 'is-gain' : 'is-loss'}`}>
+                      {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                    </span>
+                  )}
+                </span>
               </span>
             )}
             {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
