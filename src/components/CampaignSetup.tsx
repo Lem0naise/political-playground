@@ -10,7 +10,7 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { newAnalyticsId, track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/leaderNames';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
-import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { availableElectionModes, availablePartyScopes, getCountryDistricts } from '@/lib/districts';
 import { countryDisplayName } from '@/lib/countryMetadata';
 import { isHeavySetupWork } from '@/lib/setupWorkload';
 import BusyOverlay from '@/components/BusyOverlay';
@@ -531,6 +531,7 @@ export default function CampaignSetup() {
     <div className="site-ink-plate p-4 sm:p-5">
       <PartyEditor
         party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
+        scopes={campaignType === 'presidential' ? undefined : availablePartyScopes(state.country, electoralMode)}
         onChange={setEditor}
         onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
         onSave={saveParty}

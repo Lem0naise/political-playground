@@ -309,7 +309,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           party.colour,
           party.swing,
           party.nascent_penalty,
-          sanitizePartyScope(party.scope, state.country, campaignType),
+          sanitizePartyScope(party.scope, state.country, campaignType, state.electoralSystem?.mode),
           party.coalition
         )
       );
@@ -354,7 +354,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const presidential = campaignType === 'presidential';
       const candidates = state.candidates.map(candidate => {
         const next = { ...cloneCandidate(candidate), is_player: candidate.id === playerId };
-        const scope = sanitizePartyScope(candidate.scope, state.country, campaignType);
+        const scope = sanitizePartyScope(candidate.scope, state.country, campaignType, state.electoralSystem?.mode);
         if (scope) next.scope = scope;
         else delete next.scope;
         return next;

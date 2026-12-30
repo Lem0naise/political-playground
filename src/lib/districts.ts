@@ -167,14 +167,52 @@ export function sanitizeScopeForDistricts(rawScope: unknown, config: CountryDist
   return scoped.length ? scoped : undefined;
 }
 
+export interface PartyScopeOptions {
+  nations: string[];
+  regions: string[];
+}
+
+/**
+ * Distinct nations and regions a party can be scoped to in a country's district
+ * map. Omits a single value covering 100% of districts and deduplicates regions
+ * that already appear as nations (e.g. Scotland/Wales/Northern Ireland in UK).
+ */
+export function availablePartyScopes(country: string, mode?: ElectionMode): PartyScopeOptions {
+  const config = getCountryDistrictsForMode(country, mode) ?? getCountryDistricts(country);
+  if (!config?.districts?.length) return { nations: [], regions: [] };
+  const nationSet = new Set<string>();
+  const regionSet = new Set<string>();
+  for (const district of config.districts) {
+    if (typeof district.nation === 'string' && district.nation.trim()) {
+      nationSet.add(district.nation.trim());
+    }
+    if (typeof district.region === 'string' && district.region.trim()) {
+      regionSet.add(district.region.trim());
+    }
+  }
+  const nations = nationSet.size >= 2
+    ? [...nationSet].sort((a, b) => a.localeCompare(b))
+    : [];
+  const nationLookup = new Set(nations);
+  const regions = regionSet.size >= 2
+    ? [...regionSet].filter(region => !nationLookup.has(region)).sort((a, b) => a.localeCompare(b))
+    : [];
+  return { nations, regions };
+}
+
 /**
  * Resolve a party's scope for a country and campaign type. Presidential
  * campaigns are nationwide, and scopes only mean something in the country whose
  * districts define those places, so foreign/presidential scopes are ignored.
  */
-export function sanitizePartyScope(rawScope: unknown, country: string, campaignType?: CampaignType): string[] | undefined {
+export function sanitizePartyScope(
+  rawScope: unknown,
+  country: string,
+  campaignType?: CampaignType,
+  mode?: ElectionMode,
+): string[] | undefined {
   if (campaignType === 'presidential') return undefined;
-  const config = getCountryDistricts(country);
+  const config = getCountryDistrictsForMode(country, mode) ?? getCountryDistricts(country);
   if (!config) return undefined;
   return sanitizeScopeForDistricts(rawScope, config);
 }
