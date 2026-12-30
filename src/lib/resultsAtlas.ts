@@ -8,7 +8,7 @@ import { comparePollResults, mandateShareForParties, sortResultsByMandate } from
 
 export type AtlasDetailLevel = 'district' | 'region' | 'nation';
 export type AtlasColorMode = 'winner' | 'share' | 'lead';
-export type AtlasTab = 'map' | 'results' | 'coalition' | 'blocs' | 'places';
+export type AtlasTab = 'map' | 'results' | 'blocs' | 'places';
 
 export interface AtlasBounds {
   minX: number;
@@ -1159,9 +1159,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const seatSwingLabel = state.previousElection
     ? 'last election'
     : state.sittingParliament?.openingBaseline ? 'opening-poll baseline' : 'opening election';
-  const seatSwingShortLabel = state.previousElection
-    ? 'last election'
-    : state.sittingParliament?.openingBaseline ? 'opening poll' : 'opening election';
+  const seatSwingShortLabel = state.previousElection ? 'last' : 'opening';
   const previousSeatsByParty = previousElection?.seatsByParty ?? {};
   const previousParties = new Set(previousElection?.parties ?? []);
   for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);

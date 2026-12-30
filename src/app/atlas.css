@@ -1943,13 +1943,11 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
 }
 
 .atlas-results-notes {
-  display: grid;
-  gap: 2px;
-  margin: 0 0 11px;
+  margin-top: 14px;
 }
 
 .atlas-results-summary {
-  margin: 0;
+  margin: 6px 0 4px;
   font-size: var(--text-xs);
   line-height: 1.48;
   color: var(--ink-2);
@@ -1957,7 +1955,13 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
 }
 
 .atlas-results-notes .atlas-fine {
-  margin-top: 0;
+  margin-top: 4px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .atlas-keyboard-only {
+    display: none;
+  }
 }
 
 .atlas-policy-note {
@@ -1994,20 +1998,6 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
   outline-offset: 3px;
 }
 
-.atlas-table-hint {
-  display: none;
-  margin: 0 0 5px;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--ink-3);
-}
-
-@media (max-width: 639px), (min-width: 1024px) {
-  .atlas-table-hint {
-    display: block;
-  }
-}
-
 @media (min-width: 1024px) {
   .atlas.is-wide-rail:not(.rail-collapsed) {
     --rail-w: clamp(540px, 42vw, 700px);
@@ -2024,7 +2014,11 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
 
   .atlas.is-wide-rail .atlas-res-table:not(.atlas-res-table-detail) th,
   .atlas.is-wide-rail .atlas-res-table:not(.atlas-res-table-detail) td {
-    padding: 7px 5px;
+    padding: 7px 4px;
+  }
+
+  .atlas.is-wide-rail .atlas-res-table:not(.atlas-res-table-detail) thead th {
+    font-size: var(--text-2xs);
   }
 
   .atlas.is-wide-rail .atlas-res-table td.num,
@@ -2033,13 +2027,7 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
   }
 
   .atlas.is-wide-rail .atlas-res-table:not(.atlas-res-table-detail) tbody th {
-    max-width: 176px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .atlas.is-wide-rail .atlas-table-hint {
-    display: none;
+    max-width: 156px;
   }
 }
 

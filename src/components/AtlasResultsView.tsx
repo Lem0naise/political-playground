@@ -41,7 +41,6 @@ import '../app/atlas.css';
 const TABS: Array<{ id: AtlasTab; label: string }> = [
   { id: 'map', label: 'Map' },
   { id: 'results', label: 'Results' },
-  { id: 'coalition', label: 'Coalition' },
   { id: 'blocs', label: 'Blocs' },
   { id: 'places', label: 'Seats' },
 ];

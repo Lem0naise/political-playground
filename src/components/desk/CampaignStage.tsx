@@ -511,26 +511,15 @@ function DistrictStageContent({
               </svg>
             </button>
           </div>
-          {selectedUnitRegion && (
+          {selectedUnitRegion && activeFocusRegion !== selectedUnitRegion && (
             <div className="desk-stage-detail-focus">
-              {activeFocusRegion === selectedUnitRegion ? (
-                <button
-                  type="button"
-                  className="desk-stage-focus-btn is-active"
-                  onClick={() => onSetRegionalFocus(null)}
-                >
-                  <span className="desk-stage-focus-dot" aria-hidden="true" />
-                  <span>Ground game active ({activeFocusWeeks}w) · Clear</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="desk-stage-focus-btn"
-                  onClick={() => onSetRegionalFocus(selectedUnitRegion)}
-                >
-                  Focus ground game in {selectedUnitRegion}
-                </button>
-              )}
+              <button
+                type="button"
+                className="desk-stage-focus-btn"
+                onClick={() => onSetRegionalFocus(selectedUnitRegion)}
+              >
+                Focus ground game in {selectedUnitRegion}
+              </button>
             </div>
           )}
           {selectedUnit.level === 'district' ? (

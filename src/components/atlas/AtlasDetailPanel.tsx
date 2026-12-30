@@ -14,7 +14,6 @@ import {
 const BACK_LABELS: Record<AtlasTab, string> = {
   map: 'Back to map',
   results: 'Back to results',
-  coalition: 'Back to coalition',
   blocs: 'Back to voter blocs',
   places: 'Back to seats',
 };
@@ -196,10 +195,7 @@ export function DistrictDetailBody({
       {sub && <p className="atlas-dc-sub">{sub}</p>}
       {unit.hasResult && !isProjected && (
         <p className="atlas-dc-note">
-          {formatVotes(unit.totalVotes, model.scale)} votes counted locally
-          {unit.rawTotalVotes > 0 && Math.abs(unit.rawTotalVotes - unit.totalVotes) > 0.5
-            ? ` · ${formatVotes(unit.rawTotalVotes, model.scale)} first-choice votes before tactical squeeze`
-            : ''}
+          {formatVotes(unit.totalVotes, model.scale)} votes
         </p>
       )}
 
@@ -347,13 +343,17 @@ export function DistrictDetailBody({
             />
             {isProjected
               ? holderPartyName
-                ? `${holderPartyName} currently holds ${multiSeatWin ? 'these seats' : 'this seat'}.`
+                ? `Held by ${holderPartyName}`
                 : multiSeatWin
-                  ? `${winner.party} currently leads and would take all ${winnerSeats} seats.`
-                  : `${winner.party} currently leads this seat.`
-              : multiSeatWin
-                ? `${winner.party} wins all ${winnerSeats} seats${unit.kind?.includes('GRC') ? ' in this GRC' : ''}.`
-                : `${winner.party} wins the seat.`}
+                  ? `${winner.party} projected (${winnerSeats} seats)`
+                  : `${winner.party} projected`
+              : holderPartyName
+                ? holderPartyName === winner.party
+                  ? `${winner.party} hold${multiSeatWin ? ` (${winnerSeats} seats)` : ''}`
+                  : `${winner.party} gain from ${holderPartyName}${multiSeatWin ? ` (${winnerSeats} seats)` : ''}`
+                : multiSeatWin
+                  ? `${winner.party} win all ${winnerSeats} seats`
+                  : `${winner.party} win`}
             {(isProjected && holderPartyName ? holderParty?.isPlayer : winner.isPlayer) && (
               <>
                 {' '}
@@ -361,13 +361,6 @@ export function DistrictDetailBody({
               </>
             )}
           </p>
-          {!isProjected && holderPartyName && (
-            <p className="atlas-dc-note">
-              {holderPartyName === winner.party
-                ? `${holderPartyName} held ${multiSeatWin ? 'these seats' : 'this seat'} before this election.`
-                : `Changed hands from ${holderPartyName} to ${winner.party}.`}
-            </p>
-          )}
           {!isProjected && (
             <div className="atlas-dc-stats">
               <div className="atlas-dc-stat">
