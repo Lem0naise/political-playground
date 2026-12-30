@@ -1156,8 +1156,12 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       } satisfies PreviousElection
     : null;
   const previousElection = state.previousElection ?? sittingBaseline;
-  const seatSwingLabel = state.previousElection ? 'last election' : 'opening-poll baseline';
-  const seatSwingShortLabel = state.previousElection ? 'last election' : 'opening poll';
+  const seatSwingLabel = state.previousElection
+    ? 'last election'
+    : state.sittingParliament?.openingBaseline ? 'opening-poll baseline' : 'opening election';
+  const seatSwingShortLabel = state.previousElection
+    ? 'last election'
+    : state.sittingParliament?.openingBaseline ? 'opening poll' : 'opening election';
   const previousSeatsByParty = previousElection?.seatsByParty ?? {};
   const previousParties = new Set(previousElection?.parties ?? []);
   for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);

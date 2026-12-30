@@ -257,7 +257,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     : previousParliament.length ? 'previous'
       : openingParliament.length ? 'opening' : 'projection';
   const existingParliamentLabel = existingSource === 'opening'
-    ? 'Opening-poll baseline'
+    ? (sittingBaseline?.openingBaseline ? 'Opening-poll baseline' : 'Opening parliament')
     : existingSource === 'projection' ? 'Latest poll projection' : 'Existing parliament';
   const existingParliament = existingSource === 'results' ? projectedParliament
     : existingSource === 'previous' ? previousParliament

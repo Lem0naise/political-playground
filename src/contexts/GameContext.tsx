@@ -406,12 +406,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           seatTotal: initialDistrictResult.totalSeats,
         } : {}),
       }));
-      // Term 1 has no earlier election in the simulation; the opening poll's
-      // allocation is the documented sitting-parliament baseline shown until
-      // the player switches the Parliament graph to the live projection.
+      // Term 1 opens with a real Week 0 opening election on the launched roster
+      // so the sitting parliament and opening government come from an election
+      // rather than a mid-campaign Week 2 opinion poll.
       const firstTermSittingParliament = buildSittingParliament(
         state.electoralSystem?.mode, initialResultsWithSeats, initialDistrictResult,
-        { term: 1, openingBaseline: true },
+        { term: 1 },
       );
 
       // Store initial poll results
@@ -492,13 +492,24 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
-      const paused = !!(nextState.snapElection || nextState.governmentCollapse);
-      const local = advanceLocalElections(nextState, nextState.totalPolls < 8 || getElectionWeek(nextState) > 4, paused);
-      if (!local.news) return local.state;
-      const paper = getPaperAssignment(nextState.eventVariables, nextState.country, local.news.id);
-      return { ...local.state, politicalNews: [
-        { ...local.news, paperName: paper.name, paperKey: paper.style.key }, ...nextState.politicalNews,
-      ].slice(0, MAX_FEED_ITEMS) };
+      const attachOpeningLocalElection = (target: GameState): GameState => {
+        const paused = !!(target.snapElection || target.governmentCollapse);
+        const local = advanceLocalElections(target, target.totalPolls < 8 || getElectionWeek(target) > 4, paused);
+        if (!local.news) return local.state;
+        const paper = getPaperAssignment(target.eventVariables, target.country, local.news.id);
+        return {
+          ...local.state,
+          politicalNews: [
+            { ...local.news, paperName: paper.name, paperKey: paper.style.key },
+            ...target.politicalNews,
+          ].slice(0, MAX_FEED_ITEMS),
+        };
+      };
+      if (!presidential && !continuingTerm) {
+        const formed = startGovernmentFormation(nextState, { openingElection: true });
+        return formed.phase === 'coalition' ? formed : attachOpeningLocalElection(formed);
+      }
+      return attachOpeningLocalElection(nextState);
 
     case 'CALL_SNAP_ELECTION': {
       const player = state.candidates.find(party => party.is_player);
@@ -801,7 +812,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const coalition = state.coalitionState;
       const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
       const formationHeadline = coalition.headlines.at(-1);
-      return {
+      const resumed: GameState = {
         ...state,
         phase: 'campaign',
         candidates: seedMissingPartyApproval(state.candidates, state),
@@ -823,6 +834,18 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         returningGovernmentBounce: 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
+      };
+      if (!coalition.openingElection) return resumed;
+      const paused = !!(resumed.snapElection || resumed.governmentCollapse);
+      const local = advanceLocalElections(resumed, resumed.totalPolls < 8 || getElectionWeek(resumed) > 4, paused);
+      if (!local.news) return local.state;
+      const paper = getPaperAssignment(resumed.eventVariables, resumed.country, local.news.id);
+      return {
+        ...local.state,
+        politicalNews: [
+          { ...local.news, paperName: paper.name, paperKey: paper.style.key },
+          ...resumed.politicalNews,
+        ].slice(0, MAX_FEED_ITEMS),
       };
     }
 

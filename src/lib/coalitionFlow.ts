@@ -5,6 +5,7 @@ import {
 import { planAiCoalition } from '@/lib/coalitionPlanner';
 import { newsItem } from '@/lib/newsroom';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
+import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
 import { APPROVAL_START, MAJORITY_THRESHOLD, MAX_FEED_ITEMS, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
@@ -15,6 +16,7 @@ const REVIEW_TIME = 1100;
 
 export type CoalitionCommand =
   | { type: 'advance' }
+  | { type: 'fast-forward' }
   | { type: 'pass' }
   | { type: 'continue' }
   | { type: 'propose'; partnerId: number; positions: string[] }
@@ -44,7 +46,13 @@ function publish(state: GameState, coalition: CoalitionState, text: string, deta
   };
 }
 
-function beginMandate(state: GameState, index: number, headlines: CoalitionState['headlines'] = [], minorityMandate = false): CoalitionState {
+function beginMandate(
+  state: GameState,
+  index: number,
+  headlines: CoalitionState['headlines'] = [],
+  minorityMandate = false,
+  openingElection = false,
+): CoalitionState {
   const results = rankedResults(state);
   const { candidate } = results[index];
   return publish(state, {
@@ -56,20 +64,39 @@ function beginMandate(state: GameState, index: number, headlines: CoalitionState
     negotiationPhase: 'partner-selection',
     attemptingPartyIndex: index,
     minorityMandate,
+    ...(openingElection ? { openingElection: true } : {}),
     approaches: 0,
     headlines,
   }, `${candidate.party} given the mandate to form a government`,
   minorityMandate ? 'The largest party returns to the table and can take office with a minority coalition.'
-    : index === 0 ? 'No party won a majority. The largest party opens talks.' : 'The previous mandate ended without a deal.');
+    : index === 0
+      ? (openingElection ? 'No party won a majority in the opening election. The largest party opens talks.' : 'No party won a majority. The largest party opens talks.')
+      : 'The previous mandate ended without a deal.');
 }
 
-export function startGovernmentFormation(state: GameState): GameState {
+export function startGovernmentFormation(state: GameState, options?: { openingElection?: boolean }): GameState {
   if (state.phase !== 'campaign' && state.phase !== 'results') return state;
   const winner = rankedResults(state)[0];
   if (!winner) return state;
+  const openingElection = Boolean(options?.openingElection);
   if (mandateShareForParties(state.pollResults, [winner.candidate.party]) > MAJORITY_THRESHOLD) {
     if (state.phase === 'results') return state;
-    const announcement = newsItem(`${winner.candidate.party} takes office with a majority`, { category: 'government', priority: 'high' });
+    const headTitle = getHeadOfGovernmentTitle(state.countryData);
+    const districtMode = isDistrictMode(state.electoralSystem?.mode) && typeof winner.seats === 'number';
+    const seatTotal = winner.seatTotal ?? state.pollResults.reduce((sum, result) => sum + (result.seats ?? 0), 0);
+    const headlineText = openingElection
+      ? (districtMode
+        ? `Opening election: ${winner.candidate.party} wins ${winner.seats} of ${seatTotal} seats`
+        : `Opening election: ${winner.candidate.party} wins ${winner.percentage.toFixed(1)}%`)
+      : `${winner.candidate.party} takes office with a majority`;
+    const baseAnnouncement = newsItem(headlineText, {
+      id: openingElection ? `opening-election:${winner.candidate.id}` : `majority-government:${state.currentPoll}:${winner.candidate.id}`,
+      category: 'government',
+      priority: 'high',
+      detail: openingElection ? `${winner.candidate.name} forms a majority government as ${headTitle}.` : undefined,
+    });
+    const paper = getPaperAssignment(state.eventVariables, state.country, baseAnnouncement.id);
+    const announcement = { ...baseAnnouncement, paperName: paper.name, paperKey: paper.style.key };
     return {
       ...state, incumbentGovernment: [winner.candidate.party],
       incumbentCabinet: fillCabinet({}, winner.candidate.party),
@@ -84,7 +111,7 @@ export function startGovernmentFormation(state: GameState): GameState {
       politicalNews: [announcement, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
     };
   }
-  return { ...state, phase: 'coalition', coalitionState: beginMandate(state, 0) };
+  return { ...state, phase: 'coalition', coalitionState: beginMandate(state, 0, [], false, openingElection) };
 }
 
 export function restoreCoalitionState(state: GameState): GameState {
@@ -93,6 +120,11 @@ export function restoreCoalitionState(state: GameState): GameState {
     && (state.pendingEventContext?.source === 'formation' || state.pendingPlayerEvent?.choices.some(choice =>
       choice.internalAction?.type === 'START_COALITION' || choice.internalAction?.type === 'AUTO_FORM_GOVERNMENT'));
   if (legacyOpening) return startGovernmentFormation({ ...state, pendingPlayerEvent: null, pendingEventContext: null });
+  // Legacy saves captured on Week 1 before the opening election moved to Week 0
+  // have no sitting government yet; seat or open coalition talks cleanly on load.
+  const legacyWeekOneOpening = state.phase === 'campaign' && state.currentPoll === 1
+    && !state.incumbentGovernment?.length && !state.governmentCollapse && state.pollResults.length > 0;
+  if (legacyWeekOneOpening) return startGovernmentFormation(state, { openingElection: true });
   if (state.phase !== 'coalition' && state.phase !== 'results') return state;
   const coalition = state.coalitionState;
   if (!coalition) {
@@ -244,13 +276,35 @@ function counterPackage(state: GameState, coalition: CoalitionState, partner: Ca
 export function advanceCoalition(state: GameState, command: CoalitionCommand, now: number): GameState {
   if (state.phase !== 'coalition' || !state.coalitionState) return state;
   const coalition = state.coalitionState;
+  if (command.type === 'fast-forward') {
+    let current = coalition;
+    for (let step = 0; step < 64; step++) {
+      if (current.negotiationPhase === 'complete' || current.offer || current.isPlayerLead) break;
+      if (current.negotiationPhase === 'reviewing' && current.review) {
+        current = revealReview(state, current, current.review.revealAt);
+      } else if (current.negotiationPhase === 'mandate-failed') {
+        const nextIdx = current.attemptingPartyIndex + 1;
+        const nextCandidate = nextIdx < 3 ? rankedResults(state)[nextIdx]?.candidate : undefined;
+        current = nextCandidate
+          ? beginMandate(state, nextIdx, current.headlines, false, Boolean(current.openingElection))
+          : beginMandate(state, 0, current.headlines, true, Boolean(current.openingElection));
+      } else if (current.negotiationPhase === 'partner-selection') {
+        const stepped = advanceAiTalks(state, current, now);
+        if (stepped === current) break;
+        current = stepped;
+      } else {
+        break;
+      }
+    }
+    return current === coalition ? state : { ...state, coalitionState: current };
+  }
   let next = coalition;
   if (coalition.negotiationPhase === 'reviewing' && command.type === 'advance') {
     next = revealReview(state, coalition, now);
   } else if (coalition.negotiationPhase === 'mandate-failed' && command.type === 'continue') {
     next = nextMandateParty(state)
-      ? beginMandate(state, coalition.attemptingPartyIndex + 1, coalition.headlines)
-      : beginMandate(state, 0, coalition.headlines, true);
+      ? beginMandate(state, coalition.attemptingPartyIndex + 1, coalition.headlines, false, Boolean(coalition.openingElection))
+      : beginMandate(state, 0, coalition.headlines, true, Boolean(coalition.openingElection));
   } else if (coalition.negotiationPhase === 'partner-selection') {
     if (command.type === 'advance') next = advanceAiTalks(state, coalition, now);
     if (command.type === 'pass' && coalition.isPlayerLead && !coalition.offer) {

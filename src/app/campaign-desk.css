@@ -896,29 +896,21 @@
 }
 
 /* --------------------------------------------------------------------------
-   4. Weekly Decision Card (EventModal)
+   4. Weekly Decision Card (EventModal) — compact broadsheet dispatch
    -------------------------------------------------------------------------- */
 
 .desk-decision.site-card,
 .desk-decision {
   position: relative;
-  overflow: hidden;
   width: 100%;
-  padding: 0.95rem 0.95rem 1.05rem;
+  padding: 0;
   background-color: var(--desk-surface);
   border: 1px solid var(--desk-border);
-  border-top: 3px solid var(--desk-accent);
-  border-radius: 0.875rem;
-  box-shadow: var(--site-shadow, 0 1px 2px rgba(28, 32, 37, 0.05), 0 10px 26px -14px rgba(28, 32, 37, 0.1));
+  border-top: 2px solid var(--desk-accent);
+  border-radius: 0;
+  box-shadow: none;
   color: var(--desk-ink);
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-}
-
-@media (min-width: 640px) {
-  .desk-decision.site-card,
-  .desk-decision {
-    padding: 1.1rem 1.3rem 1.25rem;
-  }
 }
 
 .desk-decision:focus-visible {
@@ -926,20 +918,59 @@
   outline-offset: 2px;
 }
 
+.desk-decision-body {
+  padding: 0.62rem 0.78rem 0.56rem;
+}
+
+@media (min-width: 640px) {
+  .desk-decision-body {
+    padding: 0.78rem 1rem 0.68rem;
+  }
+}
+
 .desk-decision-masthead {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.35rem 0.5rem;
-  margin-bottom: 0.6rem;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-bottom: 0.42rem;
+  padding-bottom: 0.34rem;
+  border-bottom: 1px solid var(--desk-border);
+  line-height: 1.2;
+}
+
+.desk-decision-swatch {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex-shrink: 0;
+  border: 1px solid var(--desk-border);
+}
+
+.desk-decision-paper {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--desk-ink);
+}
+
+.desk-decision-sep {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  color: var(--desk-muted);
 }
 
 .desk-decision-exclusive {
-  font-size: 0.6rem;
-  font-weight: 800;
+  flex-shrink: 0;
+  font-size: 0.59rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--desk-accent-ink);
+  color: var(--desk-muted);
   white-space: nowrap;
 }
 
@@ -950,18 +981,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-style: italic;
   font-weight: 500;
   color: var(--desk-muted);
 }
 
 .desk-decision-headline {
-  margin: 0 0 0.55rem;
-  font-size: clamp(1.32rem, 1.12rem + 0.8vw, 1.68rem);
+  margin: 0 0 0.32rem;
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.32rem);
   font-weight: 700;
-  line-height: 1.16;
-  letter-spacing: -0.005em;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
   color: var(--desk-ink);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -972,21 +1003,26 @@
 }
 
 .desk-decision-description {
-  margin: 0 0 0.85rem;
+  margin: 0;
   max-width: 68ch;
-  font-size: 0.94rem;
-  line-height: 1.65;
+  font-size: 0.85rem;
+  line-height: 1.46;
   color: var(--desk-ink-secondary);
   overflow-wrap: anywhere;
 }
 
 .desk-decision-recap {
-  margin: 0 0 0.9rem;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--desk-border);
-  border-radius: 0.55rem;
-  background-color: var(--desk-surface-muted);
+  margin: 0;
+  padding: 0.4rem 0.78rem;
+  border-top: 1px solid var(--desk-border);
+  background-color: transparent;
   color: var(--desk-ink-secondary);
+}
+
+@media (min-width: 640px) {
+  .desk-decision-recap {
+    padding: 0.42rem 1rem;
+  }
 }
 
 .desk-decision-recap > summary {
@@ -995,12 +1031,11 @@
   gap: 0.35rem;
   list-style: none;
   cursor: pointer;
-  font-size: 0.67rem;
-  font-weight: 800;
+  font-size: 0.62rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--desk-ink-secondary);
-  border-radius: 0.3rem;
+  color: var(--desk-muted);
 }
 
 .desk-decision-recap > summary::-webkit-details-marker {
@@ -1010,7 +1045,7 @@
 .desk-decision-recap > summary::after {
   content: '+';
   margin-left: auto;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1;
   color: var(--desk-muted);
 }
@@ -1025,100 +1060,129 @@
 }
 
 .desk-decision-recap-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.25rem;
-  border-radius: 9999px;
-  background-color: var(--desk-surface);
-  border: 1px solid var(--desk-border);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   color: var(--desk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-decision-recap-count::before {
+  content: '(';
+}
+
+.desk-decision-recap-count::after {
+  content: ')';
 }
 
 .desk-decision-recap-list {
   list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
+  margin: 0.38rem 0 0.08rem;
+  padding: 0 0 0 0.6rem;
+  border-left: 2px solid var(--desk-border-strong);
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 
 .desk-decision-recap-list li {
-  position: relative;
-  padding-left: 0.7rem;
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.78rem;
+  line-height: 1.38;
   color: var(--desk-ink-secondary);
 }
 
-.desk-decision-recap-list li::before {
-  content: '';
-  position: absolute;
-  left: 0.1rem;
-  top: 0.55em;
-  width: 0.28rem;
-  height: 0.28rem;
-  border-radius: 9999px;
-  background-color: var(--desk-accent);
-}
-
 .desk-decision-choices {
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--desk-border);
+  border-top: 1px solid var(--desk-border-strong);
 }
 
 .desk-decision-prompt {
-  margin: 0 0 0.55rem;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
+  margin: 0;
+  padding: 0.38rem 0.78rem 0.2rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--desk-accent-ink);
+  color: var(--desk-muted);
+}
+
+@media (min-width: 640px) {
+  .desk-decision-prompt {
+    padding-inline: 1rem;
+  }
 }
 
 .desk-decision-options {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0;
 }
 
 .desk-decision .desk-choice {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.68rem 0.8rem;
+  gap: 0.6rem;
+  padding: 0.5rem 0.78rem;
   text-align: left;
-  border: 1px solid var(--desk-border-strong);
-  border-radius: 0.6rem;
-  background-color: var(--desk-surface);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
   color: var(--desk-ink);
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.desk-decision .desk-choice + .desk-choice {
+  border-top: 1px solid var(--desk-border);
+}
+
+@media (min-width: 640px) {
+  .desk-decision .desk-choice {
+    padding: 0.54rem 1rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .desk-decision .desk-choice {
+    min-height: 44px;
+  }
 }
 
 .desk-decision .desk-choice:hover {
   background-color: var(--desk-surface-muted);
-  border-color: var(--desk-ink-secondary);
+  box-shadow: inset 2px 0 0 var(--desk-accent);
+}
+
+.desk-decision .desk-choice:active {
+  background-color: var(--site-surface-strong, var(--desk-surface-muted));
+  box-shadow: inset 3px 0 0 var(--desk-accent);
 }
 
 .desk-decision .desk-choice:focus-visible {
   outline: 2px solid var(--desk-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.desk-decision .desk-key {
+  flex-shrink: 0;
+  min-width: 1.3rem;
+  padding: 0.08rem 0.25rem;
+  border: 1px solid var(--desk-border-strong);
+  border-radius: 2px;
+  background-color: var(--desk-surface-muted);
+  color: var(--desk-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .desk-choice-text {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.35;
   color: var(--desk-ink);
   overflow-wrap: anywhere;
 }
@@ -1128,12 +1192,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--desk-accent-ink);
-  transition: transform 140ms ease;
+  color: var(--desk-muted);
+  transition: transform 120ms ease, color 120ms ease;
 }
 
 .desk-choice:hover .desk-choice-arrow {
   transform: translateX(2px);
+  color: var(--desk-ink);
 }
 
 /* --------------------------------------------------------------------------

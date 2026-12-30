@@ -17,6 +17,11 @@ This document tracks what shipped during the v8.1 UI polish and Political Legacy
 - **Government archive & records:** cabinet compositions, parliamentary strength, formation/departure approval, approval sparklines, departure reasons, majority/minority/caretaker tags, save-local campaign records, and player career statistics.
 - **Declaration Night milestones:** spoiler-free live milestones and settled records across Atlas, Presidential, and Briefing results views.
 
+### Shipped in v9.0.1 (`release/v9.0.1`)
+- **Week 0 opening election:** new parliamentary campaigns hold a real opening election on the launched roster immediately at start rather than a Week 2 pseudo-election, seating outright majorities on Week 1 or opening real-seat Opening parliament coalition talks (with a one-click Finish AI talks shortcut for AI-led negotiations) and labelling first-term baselines as the opening election.
+- **No-confidence motions:** enabled opposition no-confidence votes whenever government approval drops below 36%, keeping pass odds honest against sitting majorities and surfacing exact percentage odds in the confirmation dialog.
+- **Campaign desk polish:** compact editorial Decision Card redesign and deduplicated active-forces disclosure (expanding `+N forces` shows only the hidden forces without repeating Tailwind/Momentum or close seats).
+
 ### Shipped in v9.0.0 (`release/v9.0.0`)
 - **Campaign desk declutter & role-aware Party tab:** removed top voter-bloc delta rows and the post-decision receipt card in favour of a slim single-line Government strip visible on News and a collapsed 1-line forces disclosure, hid the top party summary on mobile `Polls & party` (and the top overview on mobile `Map`) so the national poll and map start immediately above the fold, made `PartyTabPanel` strictly role-aware (no government approval/seats/fundamentals/coalition in opposition, quiet-by-default leadership, hairline dividers), and suppressed misleading tailwinds on ~0%/nascent parties.
 - **Interactive map ground game & Results Atlas fixes:** select/clear regional ground game directly from the campaign map with active-region outlines; fixed the mobile touch-tap ghost-click flicker on Results Atlas district detail sheets; widened the desktop Results rail (`~42vw`) on non-Map tabs so full standings tables fit without horizontal scrolling.

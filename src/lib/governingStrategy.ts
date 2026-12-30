@@ -289,11 +289,17 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
     }
   }
   const pmShare = mandateShare(mandate, [gov[0]]);
-  // Backbench revolt scales only when approval is genuinely dire (< 36%) and is bounded to realistic rebellion size (~22% of caucus).
-  const revoltFraction = approval < 36 ? Math.min(0.22, (36 - approval) * 0.011) : 0;
+  // Backbench revolt scales when approval is genuinely dire (< 36%), with a modest
+  // panic boost if the governing bloc's current polling has collapsed well below its sitting mandate.
+  const govPollShare = state.pollResults
+    .filter(row => gov.includes(row.candidate.party))
+    .reduce((sum, row) => sum + row.percentage, 0);
+  const pollDrop = Math.max(0, effectiveGovShare - govPollShare);
+  const pollPanic = approval < 36 && pollDrop > 15 ? Math.min(0.06, (pollDrop - 15) * 0.002) : 0;
+  const revoltFraction = approval < 36 ? Math.min(0.26, (36 - approval) * 0.011 + pollPanic) : 0;
   const expectedDefections = strainedPartnerShare + pmShare * revoltFraction;
   const arithmeticSurplus = expectedDefections - majorityMargin;
-  const vulnerable = isMinority || (maxTension >= 10 && strainedPartnerShare >= majorityMargin * 0.5) || (approval < 36 && expectedDefections >= majorityMargin * 0.65);
+  const vulnerable = isMinority || maxTension >= 10 || approval < 36;
 
   let passChance: number;
   if (isMinority) {
@@ -303,7 +309,7 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
     // Logistic response around arithmeticSurplus = 0 (defections needed to erase majority margin)
     passChance = 1 / (1 + Math.exp(-arithmeticSurplus * 0.35));
   }
-  passChance = Math.max(0.08, Math.min(0.88, passChance));
+  passChance = Math.max(0.05, Math.min(0.88, passChance));
 
   const oddsLabel: NoConfidenceAssessment['oddsLabel'] = passChance >= 0.58
     ? 'Likely'
@@ -341,9 +347,7 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
       passChance,
       oddsLabel,
       triggersEarlyElection,
-      reason: majorityMargin >= 12
-        ? 'Government majority is too large without major coalition strain or collapse.'
-        : 'Requires minority government, coalition strain, or approval under 36%.',
+      reason: 'Requires minority government, coalition strain, or approval under 36%.',
     };
   }
   return { visible, canTable: true, vulnerable, passChance, oddsLabel, triggersEarlyElection };

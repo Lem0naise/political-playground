@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '9.0.1',
+    date: '2026-12-30',
+    changes: [
+      'Week 0 opening election: new parliamentary campaigns now hold a real opening election on the launched roster (domestic, mixed, or custom-scoped) right at campaign start instead of a mid-campaign Week 2 pseudo-election. Outright majorities take office immediately at Week 1; hung parliaments enter Opening parliament coalition talks with real seats and a one-click Finish AI talks shortcut when an AI party leads.',
+      'No-confidence motions: opposition parties with parliamentary seats can now table a motion of no confidence whenever government approval falls under 36% (as well as during minority governments or coalition strain), with honest parliamentary arithmetic and exact percentage odds shown in the confirmation dialog.',
+      'Campaign desk polish: compact editorial Decision Card redesign replacing bulky boxed choices with a tight hairline-divided dispatch; expanding the active forces strip no longer repeats Tailwind, Momentum or close-seat items already shown on the summary line.',
+    ],
+  },
+  {
     version: '9.0.0',
     date: '2026-12-30',
     changes: [

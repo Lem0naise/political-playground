@@ -471,13 +471,16 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   };
   assert.equal(assessNoConfidenceMotion(baseNcState).canTable, false);
 
-  // Cohesive massive 75% majority is NOT vulnerable to 30% approval alone!
+  // Massive cohesive 75% majority at 30% approval can still be challenged once approval < 36%,
+  // but with honest long-shot odds.
   const hugeMaj = assessNoConfidenceMotion({
     ...baseNcState,
     governmentMandate: { Opposition: 25, Governing: 75 },
     governmentApproval: 30,
   });
-  assert.equal(hugeMaj.canTable, false, 'Massive cohesive 75% majority should not fall to approval alone');
+  assert.equal(hugeMaj.canTable, true, 'Approval under 36% should allow tabling a motion with honest odds');
+  assert.equal(hugeMaj.oddsLabel, 'Long shot', 'Massive cohesive 75% majority should be a Long shot');
+  assert.ok(hugeMaj.passChance <= 0.1, `Expected <= 10% pass chance against 75% majority, got ${hugeMaj.passChance}`);
 
   // Seatless party cannot table a motion
   const seatless = assessNoConfidenceMotion({

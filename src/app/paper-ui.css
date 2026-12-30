@@ -754,6 +754,10 @@
   animation: coalition-pulse 1.1s ease-in-out infinite;
 }
 
+.coalition-skip-btn {
+  margin-left: auto;
+}
+
 @keyframes coalition-pulse {
   50% {
     opacity: 0.35;

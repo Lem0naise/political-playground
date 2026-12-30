@@ -855,6 +855,7 @@ export interface CoalitionState {
   negotiationPhase: 'partner-selection' | 'reviewing' | 'mandate-failed' | 'complete';
   attemptingPartyIndex: number;
   minorityMandate?: boolean;
+  openingElection?: boolean;
   approaches: number;
   headlines: NewsItem[];
   offer?: CoalitionOffer;
