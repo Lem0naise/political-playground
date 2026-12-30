@@ -129,7 +129,7 @@ function TransferTable({ transfers, candidates, initialPollResults }: {
                                                 style={{ backgroundColor: toColour }}
                                             />
                                             <span className={`text-xs flex-1 ${isSwitched ? 'text-[var(--site-ink)]' : 'site-muted'}`}>{toName}</span>
-                                            <span className={`text-xs font-mono font-bold ${isSwitched ? 'text-[var(--site-amber-ink)]' : 'site-muted'}`}>
+                                            <span className={`text-xs tabular-nums font-bold ${isSwitched ? 'text-[var(--site-amber-ink)]' : 'site-muted'}`}>
                                                 {t.percentage.toFixed(1)}%
                                             </span>
                                         </div>

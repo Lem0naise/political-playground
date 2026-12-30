@@ -14,7 +14,7 @@
   background: var(--rm-surface);
   color: var(--rm-ink);
   text-align: left;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -30,7 +30,7 @@
   border-top: 1px solid var(--hair);
   border-radius: 0;
   background: transparent;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 
 .presidential .result-milestones {
@@ -53,7 +53,7 @@
 .result-milestones-title {
   margin: 0 0 0.35rem;
   color: var(--rm-muted);
-  font-size: 0.64rem;
+  font-size: var(--text-2xs);
   font-weight: 750;
   letter-spacing: 0.09em;
   line-height: 1.3;
@@ -61,7 +61,7 @@
 }
 
 .atlas .result-milestones-title {
-  font-size: 9.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.1em;
 }
 
@@ -116,7 +116,7 @@
 .result-milestones-log summary {
   cursor: pointer;
   color: var(--rm-muted);
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -150,7 +150,7 @@
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -168,7 +168,7 @@
   min-height: 2.35rem;
   padding: 0.35rem 0.75rem;
   border-radius: 9px;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 1023px) {
@@ -179,10 +179,10 @@
 
 @media (max-width: 480px) {
   .result-milestones {
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
   }
 
   .atlas .result-milestones {
-    font-size: 11px;
+    font-size: var(--text-2xs);
   }
 }

@@ -193,7 +193,7 @@ export default function IdeologyScatterPlot({
                   textAnchor="middle"
                   fontSize={10}
                   fill="var(--site-ink-secondary)"
-                  fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+                  fontFamily="Outfit, system-ui, sans-serif"
                 >
                   {t}
                 </text>
@@ -203,7 +203,7 @@ export default function IdeologyScatterPlot({
                   textAnchor="start"
                   fontSize={10}
                   fill="var(--site-ink-secondary)"
-                  fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+                  fontFamily="Outfit, system-ui, sans-serif"
                 >
                   {t}
                 </text>

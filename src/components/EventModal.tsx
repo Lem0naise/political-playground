@@ -49,25 +49,18 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
             style={{ backgroundColor: style.accent }}
             aria-hidden="true"
           />
-          <span className="desk-decision-paper" style={{ fontFamily: style.headerFont }}>
-            {style.uppercase ? paperName.toUpperCase() : paperName}
+          <span className="desk-decision-paper">
+            {paperName}
           </span>
           <span className="desk-decision-sep" aria-hidden="true">·</span>
           <span className="desk-decision-exclusive">Exclusive</span>
         </div>
 
-        <h2
-          id={headingId}
-          className={`desk-decision-headline${style.uppercase ? ' is-uppercase' : ''}`}
-          style={{
-            fontFamily: style.headlineFont,
-            textTransform: style.uppercase ? 'uppercase' : 'none',
-          }}
-        >
+        <h2 id={headingId} className="desk-decision-headline">
           {event.title}
         </h2>
 
-        <p className="desk-decision-description" style={{ fontFamily: style.bodyFont }}>
+        <p className="desk-decision-description">
           {description}
         </p>
       </div>
@@ -97,7 +90,7 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
               onClick={() => onChoice(choice)}
             >
               <kbd className="desk-key" aria-hidden="true">{index + 1}</kbd>
-              <span className="desk-choice-text" style={{ fontFamily: style.bodyFont }}>
+              <span className="desk-choice-text">
                 {displayChoiceText(choice, role)}
               </span>
               <span className="desk-choice-arrow" aria-hidden="true">

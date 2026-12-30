@@ -237,10 +237,19 @@ function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' 
 
   if (variant === 'inline') {
     return (
-      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono">
-        {shown.map(d => (
-          <span key={d.key} className={`inline-block font-black uppercase tracking-wider ${d.color} text-xs`}>
-            {d.desc}
+      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        {shown.map((d, i) => (
+          <span key={d.key} className="inline-flex items-baseline gap-2">
+            {i > 0 && <span className="text-[var(--site-muted)] opacity-50" aria-hidden="true">·</span>}
+            <span
+              className={`inline-block uppercase tracking-wider text-xs ${
+                i < 2
+                  ? 'font-semibold text-[var(--site-ink)]'
+                  : 'font-medium text-[var(--site-ink-secondary)]'
+              }`}
+            >
+              {d.desc}
+            </span>
           </span>
         ))}
       </span>
@@ -248,28 +257,28 @@ function renderProfile(vals: number[], variant: 'card' | 'inline', tone: 'dark' 
   }
 
   const fontSizes = [
-    "text-xl sm:text-2xl",
-    "text-lg sm:text-xl",
-    "text-base sm:text-lg",
-    "text-sm sm:text-base",
-    "text-xs sm:text-sm"
+    "text-lg sm:text-xl font-bold text-[var(--site-ink)]",
+    "text-base sm:text-lg font-semibold text-[var(--site-ink)]",
+    "text-sm sm:text-base font-medium text-[var(--site-ink-secondary)]",
+    "text-xs sm:text-sm font-medium text-[var(--site-ink-secondary)]",
+    "text-xs font-medium text-[var(--site-muted)]"
   ];
 
   return (
-    <div className="font-mono bg-[var(--site-surface)] border border-[var(--site-border)] rounded-lg p-3 sm:p-4 mb-2 shadow-sm">
+    <div className="bg-[var(--site-surface)] border border-[var(--site-border)] rounded-lg p-3 sm:p-4 mb-2 shadow-sm">
       <div className="flex items-center gap-2 border-b border-[var(--site-border)] pb-2 mb-3">
-        <div className="w-1.5 h-4 bg-[var(--site-accent)] rounded-full"></div>
-        <div className="font-bold site-ink-secondary text-xs sm:text-sm tracking-widest uppercase">
+        <div className="w-1 h-3.5 bg-[var(--site-accent)] rounded-full"></div>
+        <div className="font-semibold site-ink-secondary text-xs tracking-widest uppercase">
           Political Profile
         </div>
       </div>
 
       {/* Word Cloud Container */}
-      <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-2 text-center py-2">
+      <div className="flex flex-wrap items-baseline justify-center gap-x-3.5 gap-y-1.5 text-center py-1.5">
         {shown.map((d, i) => (
           <span
             key={d.key}
-            className={`inline-block font-mono font-black uppercase tracking-wider cursor-default ${d.color} ${fontSizes[i] || "text-xs"}`}
+            className={`inline-block uppercase tracking-wider cursor-default ${fontSizes[i] || "text-xs font-medium text-[var(--site-muted)]"}`}
           >
             {d.desc}
           </span>

@@ -26,8 +26,8 @@
   padding: 1rem 0.85rem 2.5rem;
   background: var(--pres-paper);
   color: var(--pres-ink);
-  font-family: 'Outfit', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  font-size: 15px;
+  font-family: var(--site-font-ui);
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -95,7 +95,7 @@
 
 .presidential-kicker {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -126,7 +126,7 @@
   border: 0;
   background: transparent;
   color: var(--pres-ink-2);
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   font-weight: 650;
   padding: 0.55rem 1rem;
   min-height: 38px;
@@ -175,7 +175,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
   font-weight: 800;
   letter-spacing: 0.02em;
   flex: 0 0 auto;
@@ -188,7 +188,7 @@
 
 .presidential-hero-kicker {
   margin: 0 0 0.22rem;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -237,14 +237,14 @@
 
 .presidential-card-head h2 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: var(--text-base);
   font-weight: 750;
   letter-spacing: -0.01em;
 }
 
 .presidential-card-sub {
   margin: 0.2rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--pres-muted);
 }
@@ -258,7 +258,7 @@
 }
 
 .presidential-reveal-count {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--pres-ink-2);
   font-variant-numeric: tabular-nums;
@@ -271,7 +271,7 @@
 }
 
 .presidential-reveal-hint {
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--pres-muted);
   white-space: nowrap;
@@ -287,7 +287,7 @@
   border-radius: 999px;
   background: var(--pres-surface);
   color: var(--pres-ink);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   line-height: 1;
   min-height: 36px;
@@ -325,7 +325,7 @@
 }
 
 .presidential-summary-stats dt {
-  font-size: 0.66rem;
+  font-size: var(--text-2xs);
   font-weight: 750;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -335,7 +335,7 @@
 
 .presidential-summary-stats dd {
   margin: 0.18rem 0 0;
-  font-size: 0.96rem;
+  font-size: var(--text-base);
   font-weight: 800;
   line-height: 1.2;
   color: var(--pres-ink);
@@ -415,7 +415,7 @@
   width: 1.15rem;
   flex: 0 0 auto;
   text-align: right;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 750;
   color: var(--pres-muted);
   font-variant-numeric: tabular-nums;
@@ -424,7 +424,7 @@
 .presidential-standing .presidential-monogram {
   width: 32px;
   height: 32px;
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
 }
 
 .presidential-standing-id {
@@ -435,7 +435,7 @@
 }
 
 .presidential-standing-id strong {
-  font-size: 0.92rem;
+  font-size: var(--text-base);
   font-weight: 700;
   line-height: 1.22;
   overflow-wrap: anywhere;
@@ -445,7 +445,7 @@
   display: flex;
   align-items: center;
   gap: 0.32rem;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.3;
   color: var(--pres-ink-2);
 }
@@ -467,7 +467,7 @@
 }
 
 .presidential-standing-numbers strong {
-  font-size: 1.06rem;
+  font-size: var(--text-lg);
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -475,7 +475,7 @@
 }
 
 .presidential-standing-numbers small {
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   color: var(--pres-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -501,7 +501,7 @@
   align-items: center;
   gap: 0.3rem 0.6rem;
   margin-top: 0.5rem;
-  font-size: 0.73rem;
+  font-size: var(--text-xs);
   line-height: 1.38;
   color: var(--pres-muted);
 }
@@ -515,7 +515,7 @@
   border-radius: 999px;
   background: var(--pres-muted-bg);
   color: var(--pres-ink-2);
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 750;
   line-height: 1.4;
   letter-spacing: 0.015em;
@@ -563,7 +563,7 @@
 .presidential-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
 }
 
@@ -576,7 +576,7 @@
 }
 
 .presidential-table thead th {
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -636,14 +636,14 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 800;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
 }
 
 .presidential-table-candidate strong {
   display: block;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 650;
   line-height: 1.25;
 }
@@ -653,7 +653,7 @@
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.12rem;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.28;
   color: var(--pres-muted);
@@ -691,7 +691,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--pres-ink-2);
   white-space: normal;
 }
@@ -707,7 +707,7 @@
 .presidential-ev-cell small {
   display: block;
   margin-top: 0.1rem;
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 550;
   color: var(--pres-muted);
   white-space: nowrap;
@@ -717,7 +717,7 @@
   margin: 0.8rem 0 0;
   padding-top: 0.68rem;
   border-top: 1px solid var(--pres-border);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--pres-muted);
 }
@@ -753,7 +753,7 @@
 }
 
 .presidential-collapsible-title {
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 750;
   letter-spacing: -0.008em;
   line-height: 1.28;
@@ -821,7 +821,7 @@
 
 .presidential-region-meta {
   margin: -0.35rem 0 0.6rem;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--pres-muted);
 }
@@ -853,7 +853,7 @@
 
 .presidential-map-caption {
   margin: 0.4rem 0 0;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   color: var(--pres-muted);
 }
 
@@ -864,7 +864,7 @@
 .presidential-region-select {
   display: grid;
   gap: 0.3rem;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   color: var(--pres-muted);
 }
@@ -877,7 +877,7 @@
   color: var(--pres-ink);
   padding: 0.5rem 0.6rem;
   min-height: 42px;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -891,7 +891,7 @@
 
 .presidential-region-pending p {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   font-weight: 650;
   line-height: 1.35;
   color: var(--pres-ink);
@@ -900,14 +900,14 @@
 .presidential-region-pending span {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--pres-muted);
 }
 
 .presidential-region-title {
   margin: 0.75rem 0 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   font-weight: 750;
   line-height: 1.26;
 }
@@ -925,7 +925,7 @@
   grid-template-columns: minmax(0, 1fr) 1.25fr auto;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   color: var(--pres-ink-2);
 }
 
@@ -981,7 +981,7 @@
 .presidential-foot-summary {
   flex: 1 1 16rem;
   margin: 0;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.4;
   color: var(--pres-ink-2);
@@ -1003,7 +1003,7 @@
   border-radius: 9px;
   background: var(--pres-ink);
   color: var(--pres-paper);
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   font-weight: 700;
   min-height: 44px;
   padding: 0.6rem 1.15rem;
@@ -1026,7 +1026,7 @@
 
 .presidential-link {
   color: var(--pres-ink-2);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1105,7 +1105,7 @@
 
 .presidential-race-status {
   margin: 0.1rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--pres-ink-2);
   font-variant-numeric: tabular-nums;
@@ -1145,14 +1145,14 @@
 }
 
 .presidential-race-name {
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--pres-ink);
   min-width: 0;
 }
 
 .presidential-race-party {
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   color: var(--pres-muted);
   min-width: 0;
   overflow: hidden;
@@ -1163,7 +1163,7 @@
 .presidential-race-pct {
   margin-left: auto;
   flex: 0 0 auto;
-  font-size: 0.96rem;
+  font-size: var(--text-base);
   font-weight: 800;
   color: var(--pres-ink);
   font-variant-numeric: tabular-nums;
@@ -1225,7 +1225,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0 0.35rem;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1252,7 +1252,7 @@
   border-radius: 11px;
   background: var(--pres-surface);
   color: var(--pres-ink-2);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -1281,7 +1281,7 @@
 }
 
 .presidential-highlight-summary-item span {
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.075em;
   text-transform: uppercase;
@@ -1289,12 +1289,12 @@
 }
 
 .presidential-highlight-summary-item strong {
-  font-size: 1rem;
+  font-size: var(--text-base);
   color: var(--pres-ink);
 }
 
 .presidential-highlight-summary-item small {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
   color: var(--pres-ink-2);
 }
@@ -1340,13 +1340,13 @@
 
 .presidential-highlight-head strong {
   color: var(--pres-ink);
-  font-size: 0.92rem;
+  font-size: var(--text-base);
   line-height: 1.28;
 }
 
 .presidential-highlight-head small {
   color: var(--pres-muted);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   line-height: 1.28;
 }
 
@@ -1365,7 +1365,7 @@
 
 .presidential-highlight-stats dt {
   color: var(--pres-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1374,7 +1374,7 @@
 .presidential-highlight-stats dd {
   margin: 0;
   color: var(--pres-ink-2);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -1404,7 +1404,7 @@
 .presidential-bloc > summary {
   cursor: pointer;
   color: var(--pres-ink);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
   min-height: 32px;
 }
@@ -1417,7 +1417,7 @@
   margin-top: 0.45rem;
   padding-top: 0;
   border-top: 0;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
 }
 
 .presidential-support-list {
@@ -1433,7 +1433,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(70px, 0.85fr) auto;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 .presidential-support-name {
@@ -1470,7 +1470,7 @@
 .presidential-analytics-block h3 {
   margin: 0 0 0.4rem;
   color: var(--pres-ink);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   font-weight: 750;
 }
 
@@ -1480,7 +1480,7 @@
   display: grid;
   gap: 0.3rem;
   color: var(--pres-ink-2);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
@@ -1521,7 +1521,7 @@
   background: var(--pres-surface);
   color: var(--pres-ink-2);
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 650;
   cursor: pointer;
 }
@@ -1547,7 +1547,7 @@
     flex: 1 1 0;
     min-height: 44px;
     padding: 0.55rem 0.65rem;
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
   }
   .presidential-reveal-skip,
   .presidential-replay-btn {
@@ -1560,7 +1560,7 @@
   .presidential-result-head .presidential-hero-monogram {
     width: 48px;
     height: 48px;
-    font-size: 0.94rem;
+    font-size: var(--text-base);
   }
   .presidential-standing {
     padding: 0.65rem 0.68rem;
@@ -1576,10 +1576,10 @@
     height: 30px;
   }
   .presidential-standing-id strong {
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
   }
   .presidential-standing-numbers strong {
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
   .presidential-collapsible-summary {
     padding: 0.9rem;
@@ -1611,7 +1611,7 @@
 @media (max-width: 380px) {
   .presidential-round-tab {
     padding-inline: 0.45rem;
-    font-size: 0.76rem;
+    font-size: var(--text-xs);
   }
   .presidential-standing-party {
     overflow-wrap: anywhere;

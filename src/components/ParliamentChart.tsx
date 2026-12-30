@@ -300,7 +300,7 @@ export default function ParliamentChart({ results, playerResult, incumbentGovern
               >
                 <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ backgroundColor: party.colour }} />
                 {party.party}
-                <span className="font-mono site-muted">
+                <span className="tabular-nums site-muted">
                   {hasSeats ? `${party.seats} ${party.seats === 1 ? 'seat' : 'seats'}` : `${party.percentage.toFixed(1)}%`}
                 </span>
               </button>

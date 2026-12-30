@@ -19,7 +19,7 @@
   background-color: var(--site-surface);
   color: var(--site-ink);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
@@ -57,8 +57,9 @@
 
 .parliament-government-meta {
   color: var(--site-muted);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--site-font-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
@@ -70,6 +71,6 @@
   flex-basis: 100%;
   margin: 0;
   color: var(--site-ink-secondary);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }

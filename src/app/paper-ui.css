@@ -9,7 +9,7 @@
   padding: 3.25rem 0.6rem 2.5rem;
   background: var(--site-page-gradient);
   color: var(--site-ink);
-  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  font-family: var(--site-font-ui);
 }
 
 @media (min-width: 640px) {
@@ -109,7 +109,7 @@
   display: inline-block;
   margin-left: 0.45rem;
   padding: 0.4rem 0.55rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .paper-table-wrap {
@@ -122,7 +122,7 @@
   width: 100%;
   min-width: 35rem;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
 }
 
@@ -137,7 +137,7 @@
 .paper-table thead th {
   padding-top: 0.3rem;
   color: var(--site-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -202,7 +202,7 @@
 .paper-chip {
   min-height: 2.25rem;
   padding: 0.35rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .paper-disclosure {
@@ -212,7 +212,7 @@
   border-radius: 0.6rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink-secondary);
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 .paper-disclosure > summary {
@@ -251,7 +251,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.15rem 0;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   color: var(--site-ink-secondary);
 }
 
@@ -297,7 +297,7 @@
 
 .paper-subhead {
   margin: 0 0 0.35rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--site-ink);
 }
@@ -305,7 +305,7 @@
 .paper-kicker {
   margin: 0 0 0.2rem;
   color: var(--site-ink-secondary);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -341,7 +341,7 @@
 
 .coalition-head-sub {
   margin-top: 0.25rem;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
 }
 
 .coalition-complete-head {
@@ -351,7 +351,7 @@
 
 .coalition-complete-copy {
   margin-top: 0.55rem;
-  font-size: 0.9rem;
+  font-size: var(--text-base);
 }
 
 .coalition-strength-head {
@@ -374,7 +374,7 @@
 
 .coalition-strength-value span {
   color: var(--site-muted);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 
@@ -421,7 +421,7 @@
 
 .coalition-status-value {
   color: var(--site-ink);
-  font-size: 0.98rem;
+  font-size: var(--text-base);
   font-weight: 750;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
@@ -460,7 +460,7 @@
   gap: 0.5rem;
   margin-top: 0.25rem;
   color: var(--site-muted);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -478,7 +478,7 @@
   margin: 0.6rem 0 0;
   padding: 0;
   color: var(--site-ink-secondary);
-  font-size: 0.79rem;
+  font-size: var(--text-xs);
 }
 
 .coalition-legend-item {
@@ -528,7 +528,7 @@
 .coalition-paper {
   margin: 0;
   color: var(--site-accent-ink);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -545,7 +545,7 @@
   margin: 0.75rem 0 0;
   padding: 0;
   color: var(--site-ink-secondary);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
 }
 
 .coalition-headlines li {
@@ -568,7 +568,7 @@
 .coalition-influence {
   margin: 0.1rem 0 0;
   color: var(--site-ink-secondary);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .coalition-sort {
@@ -581,7 +581,7 @@
 .coalition-sort-label {
   margin-right: 0.1rem;
   color: var(--site-muted);
-  font-size: 0.69rem;
+  font-size: var(--text-2xs);
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -595,7 +595,7 @@
   background-color: var(--site-surface);
   color: var(--site-ink-secondary);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -646,7 +646,7 @@
   border-radius: 999px;
   background-color: var(--site-surface);
   color: var(--site-ink-secondary);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 650;
   line-height: 1.35;
   white-space: nowrap;
@@ -682,7 +682,7 @@
   border-radius: 0.55rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink-secondary);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
@@ -715,7 +715,7 @@
 .coalition-rule {
   margin-top: 0.55rem;
   padding: 0.45rem 0.6rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 .coalition-rule p {
@@ -734,7 +734,7 @@
   border-radius: 0.55rem;
   background-color: var(--site-amber-bg);
   color: var(--site-amber-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -840,7 +840,7 @@
   align-items: center;
   gap: 0.15rem 0;
   color: var(--site-ink-secondary);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
 }
 
@@ -863,7 +863,7 @@
   align-items: center;
   gap: 0.45rem;
   color: var(--site-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .coalition-fit-label {
@@ -896,7 +896,7 @@
 .coalition-partner-note {
   margin: 0;
   color: var(--site-amber-ink);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -905,13 +905,13 @@
   width: 100%;
   min-height: 2.6rem;
   padding: 0.45rem 0.8rem;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 .coalition-empty {
   margin: 0.75rem 0 0;
   color: var(--site-ink-secondary);
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 .coalition-pass-row {
@@ -929,7 +929,7 @@
   flex: 1 1 12rem;
   margin: 0;
   color: var(--site-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
 }
 
@@ -937,7 +937,7 @@
   flex-shrink: 0;
   min-height: 2.6rem;
   padding: 0.5rem 0.85rem;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 479px) {
@@ -950,7 +950,7 @@
 /* ---------- Cabinet view (rendered inside ink plates) ---------- */
 .cabinet-view {
   color: var(--site-ink);
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   line-height: 1.35;
 }
 
@@ -974,7 +974,7 @@
 .cabinet-view-title {
   margin: 0;
   color: var(--site-ink);
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   font-weight: 800;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -988,7 +988,7 @@
   border-radius: 999px;
   background-color: var(--site-surface-muted);
   color: var(--site-ink-secondary);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -1033,7 +1033,7 @@
 
 .cabinet-vip-role {
   color: var(--site-ink-secondary);
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1041,7 +1041,7 @@
 
 .cabinet-vip-name {
   color: var(--site-ink);
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
   font-weight: 800;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -1049,7 +1049,7 @@
 
 .cabinet-vip-party {
   color: var(--site-ink-secondary);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -1064,7 +1064,7 @@
 .cabinet-makeup-title {
   margin: 0 0 0.5rem;
   color: var(--site-ink-secondary);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1088,7 +1088,7 @@
   overflow: hidden;
   border-right: 1px solid var(--site-surface-muted);
   color: var(--site-ink);
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1117,7 +1117,7 @@
   border-radius: 0.4rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.25;
 }
 
@@ -1165,8 +1165,8 @@
   background-color: var(--site-surface);
   color: var(--site-ink);
   box-shadow: var(--site-shadow);
-  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
-  font-size: 0.9rem;
+  font-family: var(--site-font-ui);
+  font-size: var(--text-base);
   line-height: 1.45;
 }
 
@@ -1183,7 +1183,7 @@
 .paper-modal-title {
   margin: 0;
   color: var(--site-ink);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--site-font-ui);
   font-size: clamp(1.2rem, 2.5vw, 1.45rem);
   font-weight: 800;
   line-height: 1.2;
@@ -1191,12 +1191,12 @@
 
 .paper-modal-text {
   color: var(--site-ink-secondary);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
 }
 
 .paper-warning {
   color: var(--site-amber-ink);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -1206,7 +1206,7 @@
   border-radius: 0.65rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink-secondary);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
 }
 
 .paper-stat-box p + p {
@@ -1273,14 +1273,14 @@ button.paper-option:hover {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--site-ink);
 }
 
 .paper-option-meta {
   color: var(--site-muted);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
@@ -1289,14 +1289,14 @@ button.paper-option:hover {
   align-items: center;
   gap: 0.45rem;
   flex-shrink: 0;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 .paper-step-btn {
   min-height: 2rem;
   width: 2rem;
   padding: 0;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .paper-modal-actions {
@@ -1328,7 +1328,7 @@ button.paper-option:hover {
   border-radius: 0.4rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 /* ---------- Coalition offer dialogs ---------- */
@@ -1379,7 +1379,7 @@ button.paper-option:hover {
   background-color: transparent;
   color: var(--site-ink-secondary);
   font-family: inherit;
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   line-height: 1;
   cursor: pointer;
 }
@@ -1416,7 +1416,7 @@ button.paper-option:hover {
 .coalition-modal-footer .coalition-action-hint {
   margin: 0 0 0.5rem;
   color: var(--site-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
 }
 
@@ -1502,7 +1502,7 @@ button.paper-option:hover {
 .coalition-package-fit {
   margin: 0;
   color: var(--site-ink-secondary);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
@@ -1513,7 +1513,7 @@ button.paper-option:hover {
 .coalition-package-prefs {
   margin: 0;
   color: var(--site-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -1542,7 +1542,7 @@ button.paper-option:hover {
 
 .coalition-metric-label {
   color: var(--site-muted);
-  font-size: 0.66rem;
+  font-size: var(--text-2xs);
   font-weight: 650;
   letter-spacing: 0.04em;
   line-height: 1.2;
@@ -1551,7 +1551,7 @@ button.paper-option:hover {
 
 .coalition-metric-value {
   color: var(--site-ink);
-  font-size: 0.98rem;
+  font-size: var(--text-base);
   font-weight: 750;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -1565,7 +1565,7 @@ button.paper-option:hover {
 .coalition-subhead {
   margin: 0.35rem 0 0;
   color: var(--site-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -1598,7 +1598,7 @@ button.paper-option:hover {
 .coalition-step-btn {
   min-height: 2.25rem;
   width: 2.25rem;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 @media (pointer: coarse) {
@@ -1623,7 +1623,7 @@ button.paper-option:hover {
   border-radius: 0.45rem;
   background-color: var(--site-surface-muted);
   color: var(--site-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
 }
 
 /* ---------- Graph dialog ---------- */
@@ -1688,7 +1688,7 @@ button.paper-option:hover {
   padding: 0.35rem 0.7rem;
   color: var(--site-ink);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -1757,7 +1757,7 @@ button.paper-option:hover {
   .graph-tabs .paper-control {
     min-height: 2rem;
     padding: 0.28rem 0.62rem;
-    font-size: 0.78rem;
+    font-size: var(--text-xs);
   }
 }
 
@@ -1766,7 +1766,7 @@ button.paper-option:hover {
   align-items: center;
   gap: 0.4rem;
   color: var(--site-ink-secondary);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
@@ -1774,7 +1774,7 @@ button.paper-option:hover {
   margin: 0;
   max-width: 46rem;
   color: var(--site-ink-secondary);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.45;
 }
 
@@ -1799,7 +1799,7 @@ button.paper-option:hover {
 .graph-empty {
   margin: 2.5rem 0;
   color: var(--site-ink-secondary);
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   text-align: center;
 }
 
@@ -1817,7 +1817,7 @@ button.paper-option:hover {
 .graph-party-list .paper-control {
   min-height: 1.9rem;
   padding: 0.25rem 0.55rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
 }
 
 .graph-swatch {
@@ -1837,7 +1837,7 @@ button.paper-option:hover {
   margin: 0.85rem 0 0;
   padding: 0;
   color: var(--site-ink-secondary);
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 .graph-key-list li {
@@ -1848,7 +1848,7 @@ button.paper-option:hover {
 .graph-footnote {
   margin: 0.75rem 0 0;
   color: var(--site-ink-secondary);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
 }
 
@@ -1872,7 +1872,7 @@ button.paper-option:hover {
   padding: 0;
   max-height: 7rem;
   overflow-y: auto;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   scrollbar-width: thin;
 }
 
@@ -1918,7 +1918,7 @@ button.paper-option:hover {
   flex-wrap: wrap;
   gap: 0.15rem 0.75rem;
   margin: 0.2rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
 }
 .tenure-longest strong {
@@ -1942,7 +1942,7 @@ button.paper-option:hover {
 .tenure-switch button {
   padding: 0.32rem 0.65rem;
   border-radius: calc(var(--site-control-radius) - 2px);
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   color: var(--site-muted);
   white-space: nowrap;
@@ -1953,7 +1953,7 @@ button.paper-option:hover {
   color: var(--site-ink);
   box-shadow: var(--site-shadow-sm);
 }
-.tenure-heading h4 { font-size: 1.18rem; }
+.tenure-heading h4 { font-size: var(--text-lg); }
 .tenure-heading strong { margin-left: auto; }
 .tenure-entry {
   margin-top: 0.75rem;
@@ -1961,12 +1961,12 @@ button.paper-option:hover {
   padding-left: 0.85rem;
 }
 .tenure-entry details { margin-top: 0.25rem; border-top: 1px solid var(--site-border); }
-.tenure-entry summary { padding-block: 0.5rem; cursor: pointer; font-size: 0.82rem; }
+.tenure-entry summary { padding-block: 0.5rem; cursor: pointer; font-size: var(--text-sm); }
 .tenure-entry ul { margin-block: 0.35rem; }
 .tenure-election, .tenure-winner {
   margin-top: 0.75rem;
   color: var(--site-accent-ink);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 650;
 }
 .tenure-ranking > li {
@@ -1993,7 +1993,7 @@ button.paper-option:hover {
   padding: 0.05rem 0.4rem;
   border: 1px solid currentColor;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1.4;
@@ -2007,10 +2007,10 @@ button.paper-option:hover {
   display: grid;
   gap: 0.65rem;
   padding-bottom: 0.85rem;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
 }
 .tenure-details h5 {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -2032,7 +2032,7 @@ button.paper-option:hover {
   border-top: 1px solid var(--site-border);
 }
 .tenure-facts dt {
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   color: var(--site-muted);
 }
 .tenure-facts dd {
@@ -2059,7 +2059,7 @@ button.paper-option:hover {
 }
 .tenure-post-count {
   color: var(--site-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 .tenure-changes ul {
@@ -2068,7 +2068,7 @@ button.paper-option:hover {
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 .tenure-changes li {
   display: flex;

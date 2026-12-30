@@ -43,7 +43,7 @@
   align-items: center;
   gap: 0.4rem 0.65rem;
   margin: 0;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -72,7 +72,7 @@
 
 .election-graphic-meta {
   margin: 0.4rem 0 0;
-  font-size: 0.9rem;
+  font-size: var(--text-base);
   font-weight: 500;
   color: var(--site-muted);
 }
@@ -90,7 +90,7 @@
 
 .election-graphic-winner-label {
   display: block;
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -101,7 +101,7 @@
   display: block;
   margin-top: 0.2rem;
   font-family: var(--site-font-editorial);
-  font-size: 1.2rem;
+  font-size: var(--text-lg);
   line-height: 1.15;
   color: var(--site-ink);
   overflow-wrap: anywhere;
@@ -110,7 +110,7 @@
 .election-graphic-winner > span:last-child {
   display: block;
   margin-top: 0.22rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--site-muted);
 }
@@ -135,7 +135,7 @@
 }
 
 .election-graphic-stats dt {
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -153,7 +153,7 @@
 .election-graphic-stats dd small {
   display: block;
   margin-top: 0.12rem;
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 500;
   color: var(--site-muted);
 }
@@ -168,12 +168,12 @@
   }
 
   .election-graphic-stats dt {
-    font-size: 0.61rem;
+    font-size: var(--text-2xs);
     letter-spacing: 0.04em;
   }
 
   .election-graphic-stats dd {
-    font-size: 0.98rem;
+    font-size: var(--text-base);
   }
 }
 
@@ -240,19 +240,19 @@
 
 .election-graphic-chamber-value {
   fill: var(--site-ink);
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: var(--site-font-ui);
   font-weight: 800;
 }
 
 .election-graphic-chamber-label {
   fill: var(--site-ink-secondary);
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: var(--site-font-ui);
   font-weight: 600;
 }
 
 .election-graphic-chamber-note {
   fill: var(--site-muted);
-  font-family: 'Outfit', system-ui, sans-serif;
+  font-family: var(--site-font-ui);
   font-weight: 500;
 }
 
@@ -263,7 +263,7 @@
   margin: 0.65rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   color: var(--site-ink-secondary);
 }
 
@@ -301,14 +301,14 @@
 }
 
 .election-graphic-legend-count {
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   color: var(--site-muted);
   white-space: nowrap;
 }
 
 .election-graphic-caption {
   margin: 0.55rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--site-muted);
 }
@@ -332,13 +332,13 @@
 .election-graphic-results-head h4 {
   margin: 0;
   font-family: var(--site-font-editorial);
-  font-size: 1.08rem;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--site-ink);
 }
 
 .election-graphic-results-head span {
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--site-muted);
 }
@@ -409,7 +409,7 @@
 
 .election-graphic-row-top strong {
   min-width: 0;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1.25;
   color: var(--site-ink);
@@ -418,7 +418,7 @@
 
 .election-graphic-row-value {
   flex: none;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--site-ink);
   white-space: nowrap;
@@ -426,7 +426,7 @@
 
 .election-graphic-row p {
   margin: 0.1rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
   color: var(--site-muted);
   overflow-wrap: anywhere;
@@ -453,7 +453,7 @@
 .election-graphic-empty {
   margin: 0;
   padding: 1rem 0;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--site-muted);
 }
 
@@ -470,7 +470,7 @@
   gap: 0.6rem;
   padding: 0.62rem 0.85rem;
   border-radius: 0.7rem;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--site-ink);
   cursor: pointer;
@@ -486,7 +486,7 @@
   flex: none;
   width: 1.2rem;
   text-align: center;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1;
   color: var(--site-muted);
 }
@@ -507,7 +507,7 @@
 
 .election-graphic-export-hint {
   margin-left: auto;
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 500;
   color: var(--site-muted);
   text-align: right;
@@ -542,7 +542,7 @@
 .election-graphic-export-group legend {
   margin-bottom: 0.28rem;
   padding: 0;
-  font-size: 0.64rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -566,7 +566,7 @@
   border-radius: 0.38rem;
   background: transparent;
   color: var(--site-ink-secondary);
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -620,7 +620,7 @@
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--site-border-strong);
   border-radius: 0.5rem;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   cursor: pointer;
 }
@@ -655,7 +655,7 @@
   flex: 1 1 8rem;
   min-height: 1em;
   margin: 0;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   color: var(--site-muted);
 }
 
