@@ -102,6 +102,8 @@ interface AtlasMapStageProps {
   isDark: boolean;
   focusMapToken: number;
   zoomRequest: { id: string; level: AtlasDetailLevel; kind: 'zoom' | 'pan'; token: number } | null;
+  /** Optional district IDs belonging to an active regional ground-game focus. */
+  focusedDistrictIds?: ReadonlySet<string> | null;
   onSelectUnit: (id: string, opts?: { detail?: AtlasDetailLevel; zoom?: boolean; pan?: boolean; focusCard?: boolean }) => void;
   onClearSelection: (focusMap?: boolean) => void;
   onToggleLabels: () => void;
@@ -290,6 +292,7 @@ export default function AtlasMapStage({
   isDark,
   focusMapToken,
   zoomRequest,
+  focusedDistrictIds = null,
   onSelectUnit,
   onClearSelection,
   onToggleLabels,
@@ -332,6 +335,7 @@ export default function AtlasMapStage({
   const animRef = useRef<number>(0);
   const rafRef = useRef<number>(0);
   const hoverIdRef = useRef<string | null>(null);
+  const lastPinchAtRef = useRef<number>(-Infinity);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -367,6 +371,14 @@ export default function AtlasMapStage({
     [model, detail, selectedId],
   );
   const selectedOverlayD = selectedPaths.join(' ');
+
+  const focusedOverlayD = useMemo(() => {
+    if (!focusedDistrictIds || focusedDistrictIds.size === 0) return '';
+    return model.districts
+      .filter(d => focusedDistrictIds.has(d.id))
+      .map(d => d.path)
+      .join(' ');
+  }, [model.districts, focusedDistrictIds]);
 
   const highlightParty = highlightPartyKey ? model.partyMap.get(highlightPartyKey) : undefined;
   const highlightDistricts = useMemo(
@@ -1022,8 +1034,10 @@ export default function AtlasMapStage({
   }, [searchOpen, deskSearchExpanded, isDesk, legendOpen, selectedId, onClearSelection, onToggleLabels, isRevealing, onSkipReveal]);
 
   const pinch = useMapPinch((_, scale, from, to) => {
+    lastPinchAtRef.current = performance.now();
     zoomAt(scale, from.x, from.y, to.x - from.x, to.y - from.y);
   }, () => {
+    lastPinchAtRef.current = performance.now();
     dragRef.current = null;
     svgRef.current?.classList.remove('dragging');
     clearHover();
@@ -1032,6 +1046,13 @@ export default function AtlasMapStage({
   // Pointer handlers (delegated on SVG — zero per-path React listeners).
   const handlePointerDown = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
+    if (event.pointerType === 'touch' && dragRef.current && dragRef.current.pointerId !== event.pointerId) {
+      lastPinchAtRef.current = performance.now();
+      dragRef.current = null;
+      event.currentTarget.classList.remove('dragging');
+      clearHover();
+      return;
+    }
     const v = viewRef.current;
     if (!v) return;
     cancelAnim();
@@ -1045,7 +1066,7 @@ export default function AtlasMapStage({
       pressedId: target?.getAttribute('data-id') ?? null,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
-  }, [cancelAnim]);
+  }, [cancelAnim, clearHover]);
 
   const handlePointerMove = useCallback((event: React.PointerEvent<SVGSVGElement>) => {
     const drag = dragRef.current;
@@ -1112,7 +1133,8 @@ export default function AtlasMapStage({
     } catch {
       // ignore if already released
     }
-    if (event.type === 'pointerup' && !drag.moved && drag.pressedId) {
+    const recentlyPinched = event.pointerType === 'touch' && performance.now() - lastPinchAtRef.current < 250;
+    if (event.type === 'pointerup' && !drag.moved && drag.pressedId && !recentlyPinched) {
       clearHover();
       onSelectUnit(drag.pressedId, { pan: true });
     }
@@ -1311,6 +1333,13 @@ export default function AtlasMapStage({
           </g>
         )}
         <g className="atlas-overlay" aria-hidden="true">
+          {focusedOverlayD && !isRevealing && (
+            <>
+              <path className="ov-focus-wash" d={focusedOverlayD} />
+              <path className="ov-focus-halo" d={focusedOverlayD} />
+              <path className="ov-focus-line" d={focusedOverlayD} />
+            </>
+          )}
           {selectedOverlayD && (
             detail === 'district' ? (
               <>

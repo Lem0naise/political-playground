@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { formatVotes } from '@/lib/gameEngine';
 import {
   clamp,
@@ -611,6 +611,13 @@ export default function AtlasDetailPanel({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const openedAtRef = useRef<number>(nowMs());
+  const lastUnitIdRef = useRef<string>(unit.id);
+  if (lastUnitIdRef.current !== unit.id) {
+    lastUnitIdRef.current = unit.id;
+    openedAtRef.current = nowMs();
+  }
   const [compact, setCompact] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
 
@@ -679,9 +686,17 @@ export default function AtlasDetailPanel({
     }
   };
 
+  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (nowMs() - openedAtRef.current < 350) {
+      event.stopPropagation();
+      return;
+    }
+    onClose();
+  };
+
   return (
     <>
-      <div className="atlas-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="atlas-backdrop" onClick={handleBackdropClick} aria-hidden="true" />
       <section
         ref={panelRef}
         className="atlas-detail-card"

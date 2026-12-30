@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useGame } from '@/contexts/GameContext';
+import { districtGeographicKeys, resolveDistrictRegionKey } from '@/lib/ballotContext';
+import { eligibleCampaignRegions } from '@/lib/campaignStrategy';
 import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
@@ -9,6 +12,7 @@ import {
   type AtlasColorMode,
   type AtlasDetailLevel,
   type AtlasModel,
+  type AtlasUnit,
 } from '@/lib/resultsAtlas';
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
 import {
@@ -20,7 +24,7 @@ import {
   projectPresidentialRegions,
   toPresidentialResultRows,
 } from '@/lib/presidentialElection';
-import type { GameState } from '@/types/game';
+import type { GameState, RegionalFocusState } from '@/types/game';
 import AtlasSeatBar from '../atlas/AtlasSeatBar';
 import AtlasMapStage from '../atlas/AtlasMapStage';
 import { AggregateDetailBody, DistrictDetailBody } from '../atlas/AtlasDetailPanel';
@@ -186,9 +190,41 @@ function NationalPrFallback({
   );
 }
 
+function resolveRegionForUnit(
+  unit: AtlasUnit,
+  model: AtlasModel,
+  geoKeys: ReadonlyMap<string, string>,
+  eligibleSet: ReadonlySet<string>,
+): string | null {
+  if (eligibleSet.size === 0) return null;
+  if (unit.level === 'district') {
+    const geoKey = geoKeys.get(unit.id);
+    if (geoKey && eligibleSet.has(geoKey)) return geoKey;
+    for (const candidate of [unit.region, unit.nation, unit.groupName, unit.name, unit.id]) {
+      if (candidate && eligibleSet.has(candidate)) return candidate;
+    }
+    const resolved = resolveDistrictRegionKey(
+      unit.region ?? unit.nation ?? unit.groupName ?? unit.name,
+      model.config,
+    );
+    return resolved && eligibleSet.has(resolved) ? resolved : null;
+  }
+  if (eligibleSet.has(unit.name)) return unit.name;
+  if (eligibleSet.has(unit.id)) return unit.id;
+  const memberRegions = new Set<string>();
+  for (const member of unit.members) {
+    const key = geoKeys.get(member.id);
+    if (key && eligibleSet.has(key)) memberRegions.add(key);
+  }
+  return memberRegions.size === 1 ? [...memberRegions][0] : null;
+}
+
 interface DistrictStageContentProps {
   model: AtlasModel;
   isDark: boolean;
+  campaignRegions: string[];
+  regionalFocus: RegionalFocusState | null;
+  onSetRegionalFocus: (region: string | null) => boolean;
   mapMode?: AtlasColorMode;
   onMapModeChange?: (mode: AtlasColorMode) => void;
   mapPartyKey?: string | null;
@@ -201,6 +237,9 @@ interface DistrictStageContentProps {
 function DistrictStageContent({
   model,
   isDark,
+  campaignRegions,
+  regionalFocus,
+  onSetRegionalFocus,
   mapMode,
   onMapModeChange,
   mapPartyKey,
@@ -269,6 +308,30 @@ function DistrictStageContent({
   );
 
   const selectedUnit = selectedId ? unitById(model, activeDetail, selectedId) : null;
+
+  const canFocusRegion = campaignRegions.length >= 2;
+  const campaignRegionSet = useMemo(() => new Set(campaignRegions), [campaignRegions]);
+  const geoKeys = useMemo(() => districtGeographicKeys(model.config), [model.config]);
+  const activeFocusRegion = canFocusRegion && regionalFocus?.region && campaignRegionSet.has(regionalFocus.region)
+    ? regionalFocus.region
+    : null;
+  const activeFocusWeeks = regionalFocus?.weeksActive ?? 0;
+
+  const focusedDistrictIds = useMemo(() => {
+    if (!activeFocusRegion) return null;
+    const ids = new Set<string>();
+    for (const d of model.config.districts) {
+      if (geoKeys.get(d.id) === activeFocusRegion) ids.add(d.id);
+    }
+    return ids.size > 0 ? ids : null;
+  }, [activeFocusRegion, model.config.districts, geoKeys]);
+
+  const selectedUnitRegion = useMemo(
+    () => (canFocusRegion && selectedUnit
+      ? resolveRegionForUnit(selectedUnit, model, geoKeys, campaignRegionSet)
+      : null),
+    [canFocusRegion, selectedUnit, model, geoKeys, campaignRegionSet],
+  );
 
   const handleToggleHighlightParty = useCallback(
     (key: string) => {
@@ -391,6 +454,22 @@ function DistrictStageContent({
         </div>
       )}
 
+      {activeFocusRegion && (
+        <div className="desk-stage-focus-bar" role="status">
+          <span className="desk-stage-focus-dot" aria-hidden="true" />
+          <span className="desk-stage-focus-text">
+            Ground game: <strong>{activeFocusRegion}</strong> ({activeFocusWeeks}w)
+          </span>
+          <button
+            type="button"
+            className="desk-stage-focus-clear"
+            onClick={() => onSetRegionalFocus(null)}
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
       <div className="desk-stage-map-wrap">
         <AtlasMapStage
           variant="desk"
@@ -406,6 +485,7 @@ function DistrictStageContent({
           isDark={isDark}
           focusMapToken={focusMapToken}
           zoomRequest={zoomRequest}
+          focusedDistrictIds={focusedDistrictIds}
           onSelectUnit={handleSelectUnit}
           onClearSelection={handleClearSelection}
           onToggleLabels={handleToggleLabels}
@@ -431,6 +511,28 @@ function DistrictStageContent({
               </svg>
             </button>
           </div>
+          {selectedUnitRegion && (
+            <div className="desk-stage-detail-focus">
+              {activeFocusRegion === selectedUnitRegion ? (
+                <button
+                  type="button"
+                  className="desk-stage-focus-btn is-active"
+                  onClick={() => onSetRegionalFocus(null)}
+                >
+                  <span className="desk-stage-focus-dot" aria-hidden="true" />
+                  <span>Ground game active ({activeFocusWeeks}w) · Clear</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="desk-stage-focus-btn"
+                  onClick={() => onSetRegionalFocus(selectedUnitRegion)}
+                >
+                  Focus ground game in {selectedUnitRegion}
+                </button>
+              )}
+            </div>
+          )}
           {selectedUnit.level === 'district' ? (
             <DistrictDetailBody model={model} unit={selectedUnit} tense="projected" />
           ) : (
@@ -609,9 +711,25 @@ export default function CampaignStage({
   onHighlightPartyKeyChange,
   className,
 }: CampaignStageProps) {
+  const { actions } = useGame();
   const isDark = useHtmlDarkTheme();
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  const campaignRegions = useMemo(() => {
+    if (state.phase !== 'campaign' || state.campaignType === 'presidential' || state.currentPoll <= 0) {
+      return [];
+    }
+    return eligibleCampaignRegions(state);
+  }, [
+    state.phase,
+    state.campaignType,
+    state.currentPoll,
+    state.country,
+    state.electoralSystem,
+    state.candidates,
+    state.playerCandidate,
+  ]);
 
   const model = useMemo(() => {
     if (!state.districtResults) return null;
@@ -660,6 +778,9 @@ export default function CampaignStage({
       <DistrictStageContent
         model={model}
         isDark={isDark}
+        campaignRegions={campaignRegions}
+        regionalFocus={state.regionalFocus ?? null}
+        onSetRegionalFocus={actions.setRegionalFocus}
         mapMode={mapMode}
         onMapModeChange={onMapModeChange}
         mapPartyKey={mapPartyKey}

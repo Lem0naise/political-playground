@@ -6,13 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '8.2.0',
-    date: '2026-12-29',
+    version: '9.0.0',
+    date: '2026-12-30',
     changes: [
-      'Campaign clarity: active simulation forces (party tailwind/headwind, approval and turnout drag, active national trends, ongoing platform drift and close battleground seats) now surface as compact visual chips on the campaign desk.',
-      'Immediate decision and policy receipts show what your choice changed (standing, approval, platform shift, coalition strain or government pressure) right after answering; pre-decision direction hints were removed from event choices.',
-      'Polls sidebar rows expand inline to show an 8-week sparkline, top moving voter blocs and active party status chips without crowding the standings list.',
-      'Party tab adds qualitative leadership security and coalition partner cohesion meters plus a clickable approval sparkline; voter bloc cards show weekly player deltas, and analysed bloc reports reveal priority issue tags with a direct policy shortcut.',
+      'Simulation engine overhaul: stratified individual district voters with regional channels and exact reconciliation, persistent Economy/Services/Security fundamentals, three-channel valence (Momentum, Trust with U-turn tracking, and Governing Record), dynamic issue salience, Wlezien thermostatic public mood swings, calibrated turnout baselines, and electoral-system-aware party lifecycle continuity across multi-term campaigns.',
+      'Campaign & governing strategy: interactive map-based regional ground game (click a district or region on the campaign map to focus your campaign there, with an active-region outline), 4-week Agenda Setter salience pushes, 3-week Contrast campaigns against rivals, leader traits, Prime Minister Governing Priorities, durable cross-term Issue Ownership, parliamentary no-confidence motions for opposition players, and a persistent Declaration Night milestone log.',
+      'Campaign desk declutter: replaced multi-row status pills, voter-bloc movement rows and the post-decision card above the news with a slim single-line Government strip visible on News and a collapsed single-line active forces disclosure. On mobile, Polls & party hides the top party summary so the Government row, sidebar tabs and national poll appear immediately without scrolling, and Map hides the top overview so the seat bar and map start right at the top.',
+      'Role-aware Party tab: opposition, caretaker and presidential views no longer display governing approval, government seat counts, cabinet fundamentals or coalition cohesion; Leadership status stays quiet until under scrutiny or at risk; nested cards were replaced with hairline dividers; and near-zero or nascent parties no longer display misleading tailwinds.',
+      'Setup & Results Atlas polish: clicking a country now opens a dedicated Configure election step making Parliamentary vs. Presidential and electoral modes unmistakable on both mobile and desktop; the party editor adds a Ballot scope selector so custom or edited parties can contest specific nations or regions only (e.g. Scotland-only); desktop Results Atlas widens the left rail (~42% width) on non-Map tabs so full standings tables fit without sideways scrolling; fixed the mobile touch-tap flicker where tapping a district on the Results map immediately dismissed its detail sheet.',
+      'Political History overhaul: added a Parliament over time view with stacked chamber bars and a 50% majority line, redesigned the Campaign Chronicle Timeline into a clean reverse-chronological vertical ledger with category filters and collapsible Party Lineage, removed the per-ministry cabinet dump from Governments, and standardised archive timelines to newest first.',
     ],
   },
   {

@@ -23,6 +23,8 @@ import CountryEmblem from '@/components/CountryEmblem';
 import HeroFranceMap from '@/components/HeroFranceMap';
 
 interface Props {
+  setupStep: 'country' | 'configure';
+  onBackToCountries: () => void;
   countries: Record<string, Country> | null;
   countryEntries: [string, Country][];
   countriesError: string | null;
@@ -46,6 +48,7 @@ interface Props {
 }
 
 export default function MainMenu({
+  setupStep, onBackToCountries,
   countries, countryEntries, countriesError, retryCountries, partyCatalogReady, partyCatalogError, retryPartyCatalog,
   selectedCountry, onSelectCountry, electoralMode, onSelectElectoralMode, campaignType, onSelectCampaignType, totalPolls, onChangeLength, onContinue, onLoad, onResume, headingRef, busy = false,
 }: Props) {
@@ -105,10 +108,19 @@ export default function MainMenu({
   const country = countries?.[selectedCountry];
   const availableModes = availableElectionModes(selectedCountry);
   const activeMode = availableModes.includes(electoralMode) ? electoralMode : availableModes[0] ?? 'national-pr';
-  const districts = getCountryDistrictsForMode(selectedCountry, activeMode === 'national-pr' ? undefined : activeMode);
-  const districtUnit = unitWordsForCountry(selectedCountry, activeMode).district;
   const presidentialAvailable = supportsPresidentialCampaign(selectedCountry);
   const presidential = presidentialAvailable && campaignType === 'presidential';
+  const mapMode = presidential ? undefined : (activeMode === 'national-pr' ? undefined : activeMode);
+  const districts = getCountryDistrictsForMode(selectedCountry, mapMode);
+  const districtUnit = unitWordsForCountry(selectedCountry, presidential ? 'national-pr' : activeMode).district;
+  const showMapPreview = Boolean(
+    districts && (
+      presidential
+      || activeMode !== 'national-pr'
+      || (districts.modes?.length === 1 && districts.modes[0] === 'national-pr')
+    ),
+  );
+  const showConfigure = setupStep === 'configure' && Boolean(country);
   const latest = campaigns[0];
   const emptyMessage = search.trim() ? 'No countries match that search.' : 'No countries available.';
   const searchStatus = `${filteredCountries.length} ${filteredCountries.length === 1 ? 'country' : 'countries'}`;
@@ -160,6 +172,228 @@ export default function MainMenu({
     } finally {
       setReadingSave(false);
     }
+  }
+
+  if (showConfigure && country) {
+    const displayName = countryDisplayName(selectedCountry);
+    const hasMapColumn = showMapPreview || map.failed;
+    return (
+      <div className="site-home setup-home py-7 sm:py-11">
+        <div className="setup-configure-shell">
+          <div className="setup-topbar">
+            <button
+              type="button"
+              className="site-btn-secondary text-sm"
+              disabled={loading}
+              onClick={onBackToCountries}
+            >
+              ← Change country
+            </button>
+            <ol className="setup-steps" aria-label="Setup progress">
+              <li className="is-done">Country</li>
+              <li className="is-current" aria-current="step">Election</li>
+              <li>{presidential ? 'Candidate' : 'Party'}</li>
+            </ol>
+          </div>
+
+          <section
+            id="campaign-config"
+            aria-labelledby="configure-election-heading"
+            className="site-card setup-configure-card p-5 sm:p-7"
+          >
+            <header className="setup-configure-head">
+              <div className="setup-configure-identity">
+                <CountryEmblem country={selectedCountry} className="setup-configure-emblem" />
+                <div className="min-w-0">
+                  <p className="setup-eyebrow">Step 2 of 3 · Configure election</p>
+                  <h1
+                    ref={headingRef}
+                    tabIndex={-1}
+                    id="configure-election-heading"
+                    className="site-display setup-configure-title focus:outline-none"
+                  >
+                    {displayName}
+                  </h1>
+                  <p className="setup-configure-facts">
+                    <span>{country.hos}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{getHeadOfGovernmentTitle(country)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="site-tabular">{(country.pop * country.scale).toLocaleString()} voters</span>
+                  </p>
+                </div>
+              </div>
+              <Link to="/methodology" className="setup-config-link shrink-0">
+                Methodology
+              </Link>
+            </header>
+
+            <div className={`setup-configure-body${hasMapColumn ? ' has-map' : ''}`}>
+              <div className="setup-configure-main">
+                {presidentialAvailable && (
+                  <div className="setup-configure-group">
+                    <div className="setup-config-label-row">
+                      <h2 className="setup-config-label">Election type</h2>
+                    </div>
+                    <fieldset className="setup-type-grid">
+                      <legend className="sr-only">Election type</legend>
+                      <label className="relative block cursor-pointer">
+                        <input
+                          type="radio"
+                          name="campaign-type"
+                          value="parliamentary"
+                          checked={!presidential}
+                          onChange={() => onSelectCampaignType('parliamentary')}
+                          className="peer sr-only"
+                        />
+                        <span className="site-choice-card setup-type-card">
+                          <span className="setup-choice-head">
+                            <span className="setup-type-card-title">Parliamentary election</span>
+                            <span aria-hidden="true" className="setup-choice-radio" />
+                          </span>
+                          <span className="setup-type-card-desc">
+                            {electionModeLabel(selectedCountry, activeMode)} · {modeSummary(selectedCountry, activeMode)}
+                          </span>
+                        </span>
+                      </label>
+                      <label className="relative block cursor-pointer">
+                        <input
+                          type="radio"
+                          name="campaign-type"
+                          value="presidential"
+                          checked={presidential}
+                          onChange={() => onSelectCampaignType('presidential')}
+                          className="peer sr-only"
+                        />
+                        <span className="site-choice-card setup-type-card">
+                          <span className="setup-choice-head">
+                            <span className="setup-type-card-title">Presidential election</span>
+                            <span aria-hidden="true" className="setup-choice-radio" />
+                          </span>
+                          <span className="setup-type-card-desc">{presidentialCampaignSummary(selectedCountry)}</span>
+                        </span>
+                      </label>
+                    </fieldset>
+                  </div>
+                )}
+
+                {!presidential && (
+                  <div className="setup-configure-group">
+                    <div className="setup-config-label-row">
+                      <h2 className="setup-config-label">Electoral system</h2>
+                    </div>
+                    {availableModes.length > 1 ? (
+                      <fieldset className="setup-mode-grid">
+                        <legend className="sr-only">Electoral system</legend>
+                        {availableModes.map(mode => (
+                          <label key={mode} className="relative block cursor-pointer">
+                            <input
+                              type="radio"
+                              name="electoral-mode"
+                              value={mode}
+                              checked={activeMode === mode}
+                              onChange={() => onSelectElectoralMode(mode)}
+                              className="peer sr-only"
+                            />
+                            <span className="site-choice-card setup-mode-card">
+                              <span className="setup-choice-head">
+                                <span className="setup-option-card-title">{electionModeLabel(selectedCountry, mode)}</span>
+                                <span aria-hidden="true" className="setup-choice-radio" />
+                              </span>
+                              <span className="setup-option-card-desc">{modeSummary(selectedCountry, mode)}</span>
+                            </span>
+                          </label>
+                        ))}
+                      </fieldset>
+                    ) : (
+                      <div className="setup-mode-single">
+                        <p className="setup-option-card-title">{electionModeLabel(selectedCountry, activeMode)}</p>
+                        <p className="setup-option-card-desc">{modeSummary(selectedCountry, activeMode)}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="setup-configure-group">
+                  <details className="setup-disclosure">
+                    <summary>
+                      Campaign options <span className="site-muted site-tabular ml-1 font-normal">· {totalPolls} {totalPolls === 1 ? 'week' : 'weeks'}</span>
+                    </summary>
+                    <div className="setup-disclosure-body">
+                      <label htmlFor="campaign-length" className="block text-sm">Campaign length in weeks</label>
+                      <div className="setup-range-row mt-1">
+                        <span className="site-muted">4</span>
+                        <span className="setup-range-value">{totalPolls} {totalPolls === 1 ? 'week' : 'weeks'}</span>
+                        <span className="site-muted">104</span>
+                      </div>
+                      <input
+                        id="campaign-length"
+                        type="range"
+                        min={4}
+                        max={104}
+                        value={totalPolls}
+                        onChange={event => onChangeLength(Number(event.target.value))}
+                        className="setup-range"
+                      />
+                    </div>
+                  </details>
+                </div>
+
+                {!partyCatalogReady && !partyCatalogError && (
+                  <p role="status" className="site-muted text-sm">Loading party rosters…</p>
+                )}
+                {partyCatalogError && (
+                  <div className="site-notice-danger flex flex-wrap items-center gap-3 p-3">
+                    <p role="alert" className="text-sm font-medium">{partyCatalogError}</p>
+                    <button type="button" onClick={retryPartyCatalog} className="site-btn-secondary text-sm">Retry party rosters</button>
+                  </div>
+                )}
+              </div>
+
+              {hasMapColumn && (
+                <div className="setup-configure-map">
+                  {map.failed && (
+                    <p role="alert" className="site-notice-danger p-3 text-sm">
+                      Could not load this map.{' '}
+                      <button type="button" className="site-btn-secondary text-sm" onClick={map.retry}>Retry</button>
+                    </p>
+                  )}
+                  {!map.ready && !map.failed && <p role="status" className="site-muted text-sm">Preparing map…</p>}
+                  {map.ready && districts && showMapPreview && (
+                    <div className="setup-map-frame">
+                      <DistrictMap
+                        districts={districts}
+                        title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
+                        compact
+                        showNote={false}
+                        details={Object.fromEntries(districts.districts.map(district => [district.id,
+                          `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
+                            .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
+                      />
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                        <Link to="/credits" className="setup-config-link">Map sources</Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="setup-configure-actions">
+              <button
+                type="button"
+                className="site-btn-primary"
+                disabled={!country || !map.ready || !partyCatalogReady || loading}
+                onClick={() => void onContinue()}
+              >
+                <span>{presidential ? 'Choose a candidate' : 'Choose a party'}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -228,7 +462,7 @@ export default function MainMenu({
       <section aria-labelledby="country-heading" className="site-card p-5 sm:p-6">
         <div className="setup-section-head">
           <div className="min-w-0">
-            <p className="setup-eyebrow">Step 1 of 2</p>
+            <p className="setup-eyebrow">Step 1 of 3</p>
             <h2 ref={headingRef} tabIndex={-1} id="country-heading" className="site-display setup-section-title text-2xl focus:outline-none">
               {latest ? 'New campaign' : 'Choose a country'}
             </h2>
@@ -264,199 +498,46 @@ export default function MainMenu({
           <p role="status" className="site-muted mt-4 text-sm">{emptyMessage}</p>
         )}
 
-        <div className="setup-country-layout">
-          <div className="setup-country-main">
-            {filteredCountries.length > 0 && (
-              <fieldset className="min-w-0">
-                <legend className="sr-only">Countries</legend>
-                <div className="setup-country-grid">
-                  {filteredCountries.map(([key, data]) => {
-                    const tags = countryCardTags(key);
-                    return (
-                      <label key={key}>
-                        <input
-                          type="radio" name="campaign-country" value={key} checked={selectedCountry === key}
-                          onChange={() => onSelectCountry(key)} className="peer sr-only"
-                        />
-                        <span className="site-choice-card country-card">
-                          <span className="country-card-head">
-                            <CountryEmblem country={key} className="country-card-emblem" />
-                            <span className="country-card-copy">
-                              <span className="country-card-name">{countryDisplayName(key)}</span>
-                              <span className="country-card-leader">{data.hos}</span>
-                            </span>
-                          </span>
-                          <span className="country-card-tags">
-                            <span className="country-tag" title={tags.systemTitle}>{tags.system}</span>
-                            {tags.presidential && (
-                              <span className="country-tag is-presidential" title={tags.presidentialTitle}>Presidential</span>
-                            )}
-                            {tags.hasMap && (
-                              <span className="country-tag is-map" title={`${tags.districtCount} mapped districts`}>Map</span>
-                            )}
-                            {tags.category !== 'modern' && (
-                              <span className={`country-tag is-${tags.category}`}>
-                                {tags.category === 'historical' ? 'Historical' : 'Fictional'}
-                              </span>
-                            )}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
-          </div>
-
-          <aside id="campaign-config" tabIndex={-1} className="setup-config" aria-label="Campaign setup">
-            <div className="setup-config-head">
-              <p className="setup-eyebrow">Campaign setup</p>
-              <h3 className="setup-config-title">
-                {country ? countryDisplayName(selectedCountry) : 'No country selected'}
-              </h3>
-              {country && (
-                <p className="setup-config-sub">{getHeadOfGovernmentTitle(country)}</p>
-              )}
-            </div>
-
-            {country && (
-              <>
-                {presidentialAvailable && (
-                  <div className="setup-config-group">
-                    <div className="setup-config-label-row">
-                      <h4 className="setup-config-label">Election type</h4>
-                      <Link to="/methodology" className="setup-config-link">
-                        Methodology
-                      </Link>
-                    </div>
-                    <fieldset className="setup-option-grid">
-                      <legend className="sr-only">Campaign type</legend>
-                      <label className="relative block cursor-pointer">
-                        <input type="radio" name="campaign-type" value="parliamentary" checked={!presidential}
-                          onChange={() => onSelectCampaignType('parliamentary')} className="peer sr-only" />
-                        <span className="site-choice-card setup-option-card">
-                          <span className="setup-option-card-title">Parliamentary</span>
-                        </span>
-                      </label>
-                      <label className="relative block cursor-pointer">
-                        <input type="radio" name="campaign-type" value="presidential" checked={presidential}
-                          onChange={() => onSelectCampaignType('presidential')} className="peer sr-only" />
-                        <span className="site-choice-card setup-option-card">
-                          <span className="setup-option-card-title">Presidential</span>
-                          <span className="setup-option-card-desc">{presidentialCampaignSummary(selectedCountry)}</span>
-                        </span>
-                      </label>
-                    </fieldset>
-                  </div>
-                )}
-
-                {!presidential && (
-                  <div className="setup-config-group">
-                    <div className="setup-config-label-row">
-                      <h4 className="setup-config-label">Electoral system</h4>
-                      {!presidentialAvailable && (
-                        <Link to="/methodology" className="setup-config-link">
-                          Methodology
-                        </Link>
+        {filteredCountries.length > 0 && (
+          <div className="setup-country-grid" role="list" aria-label="Countries">
+            {filteredCountries.map(([key, data]) => {
+              const tags = countryCardTags(key);
+              const isSelected = selectedCountry === key;
+              return (
+                <div key={key} role="listitem" className="min-w-0">
+                  <button
+                    type="button"
+                    className={`site-choice-card country-card${isSelected ? ' site-choice-card-selected' : ''}`}
+                    disabled={loading}
+                    onClick={() => onSelectCountry(key)}
+                  >
+                    <span className="country-card-head">
+                      <CountryEmblem country={key} className="country-card-emblem" />
+                      <span className="country-card-copy">
+                        <span className="country-card-name">{countryDisplayName(key)}</span>
+                        <span className="country-card-leader">{data.hos}</span>
+                      </span>
+                    </span>
+                    <span className="country-card-tags">
+                      <span className="country-tag" title={tags.systemTitle}>{tags.system}</span>
+                      {tags.presidential && (
+                        <span className="country-tag is-presidential" title={tags.presidentialTitle}>Presidential</span>
                       )}
-                    </div>
-                    <fieldset className="setup-option-grid">
-                      <legend className="sr-only">Electoral system</legend>
-                      {availableModes.map(mode => (
-                        <label key={mode} className="relative block cursor-pointer">
-                          <input type="radio" name="electoral-mode" value={mode} checked={activeMode === mode}
-                            onChange={() => onSelectElectoralMode(mode)} className="peer sr-only" />
-                          <span className="site-choice-card setup-option-card">
-                            <span className="setup-option-card-title">{electionModeLabel(selectedCountry, mode)}</span>
-                            <span className="setup-option-card-desc">{modeSummary(selectedCountry, mode)}</span>
-                          </span>
-                        </label>
-                      ))}
-                    </fieldset>
-                  </div>
-                )}
-
-                <p className="setup-facts">
-                  <span className="site-tabular">{(country.pop * country.scale).toLocaleString()} voters</span>
-                </p>
-
-                {map.failed && (
-                  <p role="alert" className="site-notice-danger p-3 text-sm">
-                    Could not load this map.{' '}
-                    <button type="button" className="site-btn-secondary text-sm" onClick={map.retry}>Retry</button>
-                  </p>
-                )}
-                {!map.ready && !map.failed && <p role="status" className="site-muted text-sm">Preparing map…</p>}
-                {map.ready && districts && (activeMode !== 'national-pr'
-                  || (districts.modes?.length === 1 && districts.modes[0] === 'national-pr')) && (
-                  <div className="setup-map-frame">
-                    <DistrictMap
-                      districts={districts}
-                      title={`${selectedCountry} ${districtUnit.label.toLowerCase()} preview`}
-                      compact
-                      showNote={false}
-                      details={Object.fromEntries(districts.districts.map(district => [district.id,
-                        `${district.kind ? `${district.kind} · ` : ''}top blocs: ${Object.entries(district.blocs).sort((a, b) => b[1] - a[1]).slice(0, 2)
-                          .map(([id, share]) => `${id.replaceAll('_', ' ')} ${(share * 100).toFixed(0)}%`).join(', ')}`]))}
-                    />
-                    <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                      <Link to="/credits" className="setup-config-link">Map sources</Link>
-                    </div>
-                  </div>
-                )}
-
-                <details className="setup-disclosure">
-                  <summary>
-                    Campaign options <span className="site-muted site-tabular ml-1 font-normal">· {totalPolls} weeks</span>
-                  </summary>
-                  <div className="setup-disclosure-body">
-                    <label htmlFor="campaign-length" className="block text-sm">Campaign length in weeks</label>
-                    <div className="setup-range-row mt-1">
-                      <span className="site-muted">4</span>
-                      <span className="setup-range-value">{totalPolls} {totalPolls === 1 ? 'week' : 'weeks'}</span>
-                      <span className="site-muted">104</span>
-                    </div>
-                    <input
-                      id="campaign-length" type="range" min={4} max={104} value={totalPolls}
-                      onChange={event => onChangeLength(Number(event.target.value))}
-                      className="setup-range"
-                    />
-                  </div>
-                </details>
-
-                {!partyCatalogReady && !partyCatalogError && (
-                  <p role="status" className="site-muted text-sm">Loading party rosters…</p>
-                )}
-                {partyCatalogError && (
-                  <div className="site-notice-danger flex flex-wrap items-center gap-3 p-3">
-                    <p role="alert" className="text-sm font-medium">{partyCatalogError}</p>
-                    <button type="button" onClick={retryPartyCatalog} className="site-btn-secondary text-sm">Retry party rosters</button>
-                  </div>
-                )}
-              </>
-            )}
-
-            <div className="setup-config-cta" hidden={!country}>
-              {country && (
-                <button type="button" className="setup-config-jump" onClick={() => {
-                  const panel = document.getElementById('campaign-config');
-                  panel?.focus({ preventScroll: true });
-                  panel?.scrollIntoView({ block: 'start' });
-                }}>
-                  <strong>{countryDisplayName(selectedCountry)}</strong>
-                  <span>Settings · {totalPolls} weeks</span>
-                </button>
-              )}
-              <button
-                type="button" className="site-btn-primary"
-                disabled={!country || !map.ready || !partyCatalogReady || loading} onClick={() => void onContinue()}
-              >
-                {presidential ? 'Choose a candidate' : 'Choose a party'}
-              </button>
-            </div>
-          </aside>
-        </div>
+                      {tags.hasMap && (
+                        <span className="country-tag is-map" title={`${tags.districtCount} mapped districts`}>Map</span>
+                      )}
+                      {tags.category !== 'modern' && (
+                        <span className={`country-tag is-${tags.category}`}>
+                          {tags.category === 'historical' ? 'Historical' : 'Fictional'}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <div className="site-muted mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">

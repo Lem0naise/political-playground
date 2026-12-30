@@ -24,8 +24,8 @@ try {
   await page.goto(process.env.GAME_URL || 'http://localhost:5173/', { waitUntil: 'domcontentloaded' });
   await page.setViewportSize({ width: 768, height: 900 });
   await text('UK').click();
-  await page.locator('.setup-config-jump').click();
-  assert.ok(await page.locator('#campaign-config').evaluate(panel => panel === document.activeElement));
+  await visible('#campaign-config');
+  assert.ok(await page.locator('#configure-election-heading').evaluate(panel => panel === document.activeElement));
   await page.setViewportSize({ width: 1440, height: 900 });
   await text('First Past the Post').click();
   await page.locator('summary').filter({ hasText: 'Campaign options' }).click();
@@ -50,7 +50,7 @@ try {
   await text('Lead').click();
   await page.getByRole('tab', { name: 'Blocs' }).click();
   await page.keyboard.press('c');
-  await visible('.desk-brief');
+  await visible('.desk-status');
   const checkTrend = async container => {
     await visible(container + ' .desk-trend canvas');
     assert.equal(await page.locator('.desk-trend').count(), 1);
@@ -77,19 +77,19 @@ try {
   await firstPollRow.click();
   assert.equal(await page.locator('.desk-poll-drawer').count(), 0);
   await page.getByRole('tab', { name: 'Party' }).click();
-  await visible('.party-health');
-  await visible('.party-fundamentals');
-  assert.equal(await page.locator('.party-fund-item').count(), 3, 'Expected 3 fundamentals bars');
-  await visible('.party-trait-badge');
+  await visible('.party-trait-text');
   await page.getByLabel('Regional ground game focus').selectOption('Scotland');
-  await visible('.desk-receipt');
   await page.getByRole('button', { name: 'Push agenda' }).click();
   await visible('[role="dialog"]');
   await page.getByRole('button', { name: /Push for \d+ weeks?/i }).click();
   await page.getByRole('button', { name: 'Contrast rival' }).click();
   await visible('[role="dialog"]');
   await page.getByRole('button', { name: /Launch for \d+ weeks?/i }).click();
-  const forceText = await page.locator('.desk-forces').innerText();
+  const forcesSummary = page.locator('.desk-forces-summary');
+  if (await forcesSummary.count()) {
+    await forcesSummary.click();
+  }
+  const forceText = await page.locator('.desk-forces-bar').innerText();
   assert.match(forceText, /Focus: Scotland/);
   assert.match(forceText, /Agenda:/);
   assert.match(forceText, /Contrast:/);
@@ -121,6 +121,8 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await capture('mobile-news');
   await text('Map').click();
+  assert.equal(await page.locator('.desk-summary').isVisible(), false, 'Mobile Map should hide top party summary');
+  assert.equal(await page.locator('.desk-status').isVisible(), false, 'Mobile Map should hide top government strip');
   await capture('mobile-map');
   const map = page.locator('.atlas-map-svg');
   await map.scrollIntoViewIfNeeded();
@@ -142,6 +144,8 @@ try {
   assert.equal(await page.locator('.atlas-detail-card, .desk-stage-detail').count(), 0);
   await text('Polls & party').click();
   await visible('.desk-sidebar');
+  assert.equal(await page.locator('.desk-summary').isVisible(), false, 'Mobile Polls & party should hide top party summary');
+  await visible('.desk-status');
   await capture('mobile-party');
   await page.getByRole('tab', { name: 'Polls' }).click();
   await checkTrend('.desk-sidebar');
@@ -165,7 +169,7 @@ try {
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.locator('input[type=file]').first().setInputFiles(save);
-  await visible('.desk-brief');
+  await visible('.desk-status');
   assert.equal(await text('Lead').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.getByRole('tab', { name: 'Blocs' }).getAttribute('aria-selected'), 'true');
   for (let week = 2; week < 4; week++) {
@@ -177,11 +181,6 @@ try {
       assert.ok(await page.locator('.desk-choice').first().evaluate(node => node === document.activeElement));
       await page.keyboard.press('Enter');
       await page.locator('.desk-choice').first().waitFor({ state: 'detached' });
-      if (week + 1 < 4) {
-        await visible('.desk-receipt');
-        await page.locator('.desk-receipt-dismiss').click();
-        assert.equal(await page.locator('.desk-receipt').count(), 0);
-      }
       continue;
     }
     await page.locator('body').press('Space');
@@ -198,6 +197,8 @@ try {
   await visible('.records-career');
   await text('Timeline').click();
   await visible('.timeline');
+  await page.locator('.history-nav button').filter({ hasText: 'Parliament' }).click();
+  await visible('.ph-section');
   await text('Evolution').click();
   await visible('.evolution-row');
   await page.keyboard.press('Escape');

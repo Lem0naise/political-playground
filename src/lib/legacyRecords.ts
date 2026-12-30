@@ -1870,7 +1870,7 @@ function buildPlayerCareer(
 
 function buildElectionLinks(summaries: ElectionSummary[]): LegacyElectionLink[] {
   const latestIndex = summaries.length - 1;
-  return summaries.map(summary => {
+  return [...summaries].reverse().map(summary => {
     const election = summary.election;
     const winner = summary.winner;
     const winnerName = winner
@@ -1922,9 +1922,9 @@ function buildEventViews(events: readonly PoliticalEvent[]): LegacyEventView[] {
       && typeof event.kind === 'string'
       && finite(event.week))
     .sort((left, right) =>
-      left.event.week - right.event.week
-      || (left.event.term ?? 0) - (right.event.term ?? 0)
-      || left.index - right.index)
+      right.event.week - left.event.week
+      || (right.event.term ?? 0) - (left.event.term ?? 0)
+      || right.index - left.index)
     .map(({ event, index }) => {
       const before = Array.isArray(event.before) ? event.before.filter((name): name is string => typeof name === 'string' && !!name) : [];
       const after = Array.isArray(event.after) ? event.after.filter((name): name is string => typeof name === 'string' && !!name) : [];

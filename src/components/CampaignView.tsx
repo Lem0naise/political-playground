@@ -157,6 +157,16 @@ export default function CampaignView() {
     scrollToTop();
   };
 
+  const handleInspectMap = () => {
+    setMobileView('map');
+    requestAnimationFrame(() => {
+      document.getElementById('campaign-stage')?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
   const handleInspectBattlegrounds = () => {
     setStageMode('lead');
     setStageHighlightPartyKey(null);
@@ -181,7 +191,7 @@ export default function CampaignView() {
   };
 
   return (
-    <div className="desk">
+    <div className="desk" data-mobile-view={mobileView}>
       <CampaignDeskBar
         state={state}
         currentEvent={!!currentEvent}
@@ -224,6 +234,88 @@ export default function CampaignView() {
       />
 
       <CampaignSummary state={state} onParliament={() => setGraphView('Parliament')} />
+      {!presidential && (
+        <div className="desk-status" aria-label="Government status">
+          <button
+            type="button"
+            className="desk-history-link"
+            aria-label={`Open ${leaderTitle} history`}
+            title={`${leaderTitle} history`}
+            onClick={() => setGraphView('Government history')}
+          />
+          <div className="desk-status-line">
+            <span
+              className={`desk-status-role${
+                state.governmentCollapse
+                  ? ' is-caretaker'
+                  : playerRole === 'government'
+                    ? ' is-government'
+                    : playerRole === 'opposition'
+                      ? ' is-opposition'
+                      : ''
+              }`}
+            >
+              {roleLabel}
+            </span>
+            {hasGovernment ? (
+              <span className="desk-status-leader">
+                <strong>{leaderTitle} {leader?.name || 'Unknown'}</strong>
+                <span className="desk-status-party">({governingParties[0]})</span>
+              </span>
+            ) : (
+              <span className="desk-status-leader">
+                {state.governmentCollapse ? 'Caretaker administration in place' : 'Campaign under way'}
+              </span>
+            )}
+            {(hasGovernment && approval !== undefined || governingPollingShare !== undefined) && (
+              <span className="desk-status-metrics">
+                {hasGovernment && approval !== undefined && (
+                  <span
+                    className="desk-status-stat"
+                    title="Government approval affects the next poll. Low approval can also make some government supporters stay home."
+                  >
+                    <span className="desk-status-stat-label">Gov. approval</span>{' '}
+                    <strong className="desk-status-stat-value">{Math.round(approval)}%</strong>
+                    {Math.abs(approvalDelta) >= 0.05 && (
+                      <span className={`desk-status-delta ${approvalDelta > 0 ? 'is-gain' : 'is-loss'}`}>
+                        {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
+                      </span>
+                    )}
+                  </span>
+                )}
+                {governingPollingShare !== undefined && (
+                  <span
+                    className="desk-status-stat"
+                    title="Combined polling vote share of the governing parties in the latest poll."
+                  >
+                    {hasGovernment && approval !== undefined && <span className="desk-status-sep" aria-hidden="true">·</span>}
+                    <span className="desk-status-stat-label">Gov.</span>{' '}
+                    <strong className="desk-status-stat-value">{governingPollingShare.toFixed(1)}%</strong>
+                  </span>
+                )}
+              </span>
+            )}
+            {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
+              <span className="desk-status-note">
+                <span className="desk-status-sep" aria-hidden="true">·</span>
+                Turmoil −{state.governmentShockThisWeek}
+              </span>
+            )}
+            {strainedPartner && (
+              <span className="desk-status-note is-warning">
+                <span className="desk-status-sep" aria-hidden="true">·</span>
+                Strained: {strainedPartner}
+              </span>
+            )}
+            {!!state.confidenceSupport?.length && (
+              <span className="desk-status-note">
+                <span className="desk-status-sep" aria-hidden="true">·</span>
+                Support: {state.confidenceSupport.join(' & ')}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
       <WeeklyBriefing state={state} onInspectBattlegrounds={handleInspectBattlegrounds} />
 
       {notice && (
@@ -264,83 +356,6 @@ export default function CampaignView() {
             onHighlightPartyKeyChange={setStageHighlightPartyKey}
           />
 
-          {!presidential && (
-          <div className="desk-status">
-            <button type="button" className="desk-history-link"
-              aria-label={`Open ${leaderTitle} history`} title={`${leaderTitle} history`}
-              onClick={() => setGraphView('Government history')} />
-            <div className="desk-status-main">
-              <span
-                className={`desk-status-role${
-                  state.governmentCollapse
-                    ? ' is-caretaker'
-                    : playerRole === 'government'
-                      ? ' is-government'
-                      : playerRole === 'opposition'
-                        ? ' is-opposition'
-                        : ''
-                }`}
-              >
-                {roleLabel}
-              </span>
-              {hasGovernment ? (
-                <span className="desk-status-leader">
-                  <strong>{leaderTitle}: {leader?.name || 'Unknown'}</strong>
-                  <span className="desk-status-party">({governingParties[0]})</span>
-                </span>
-              ) : (
-                <span className="desk-status-leader">
-                  {state.governmentCollapse ? 'Caretaker administration in place' : 'Campaign under way'}
-                </span>
-              )}
-            </div>
-
-            <div className="desk-status-figures">
-              {hasGovernment && approval !== undefined && (
-                <span
-                  className="desk-status-stat"
-                  title="Approval affects the next poll. Low approval can also make some government supporters stay home."
-                >
-                  <span className="desk-status-stat-label">Approval</span>
-                  <span className="desk-status-stat-value">
-                    <strong>{Math.round(approval)}%</strong>
-                    {Math.abs(approvalDelta) >= 0.05 && (
-                      <span className={approvalDelta > 0 ? 'is-gain' : 'is-loss'}>
-                        {approvalDelta > 0 ? '▲' : '▼'}{Math.abs(approvalDelta).toFixed(1)}
-                      </span>
-                    )}
-                  </span>
-                </span>
-              )}
-              {governingPollingShare !== undefined && (
-                <span
-                  className="desk-status-stat"
-                  title="Combined polling vote share of the governing parties in the latest poll."
-                >
-                  <span className="desk-status-stat-label">Gov. vote share</span>
-                  <span className="desk-status-stat-value">
-                    <strong>{governingPollingShare.toFixed(1)}%</strong>
-                  </span>
-                </span>
-              )}
-            </div>
-
-            {(strainedPartner || !!state.confidenceSupport?.length || (hasGovernment && (state.governmentShockThisWeek ?? 0) > 0)) && (
-              <div className="desk-status-notes">
-                {hasGovernment && (state.governmentShockThisWeek ?? 0) > 0 && (
-                  <p className="desk-status-note">Government turmoil cost {state.governmentShockThisWeek} approval points this week.</p>
-                )}
-                {strainedPartner && (
-                  <p className="desk-status-note is-warning">Coalition relations with {strainedPartner} are strained.</p>
-                )}
-                {!!state.confidenceSupport?.length && (
-                  <p className="desk-status-note">Outside support from {state.confidenceSupport.join(' and ')}.</p>
-                )}
-              </div>
-            )}
-          </div>
-          )}
-
           <CampaignSidebarTabs
             onOpenGraph={setGraphView}
             canViewGraph={canViewPollingGraph}
@@ -353,42 +368,12 @@ export default function CampaignView() {
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
             onTableNoConfidence={() => setConfirmation('no-confidence')}
+            onInspectMap={districtMode ? handleInspectMap : undefined}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
           />
         </div>
 
         <div className={`desk-news${currentEvent ? ' is-decision-pending' : ''}`}>
-          {state.lastDecisionFeedback && (!currentEvent || state.lastDecisionFeedback.kind === 'policy' || state.lastDecisionFeedback.kind === 'strategy') && (
-            <aside className="desk-receipt" aria-label="Recent decision summary">
-              <span className="desk-receipt-label">
-                {state.lastDecisionFeedback.kind === 'policy'
-                  ? 'Policy scheduled'
-                  : state.lastDecisionFeedback.kind === 'strategy'
-                    ? 'Strategy'
-                    : 'Decision'}
-              </span>
-              <span className="desk-receipt-summary" title={state.lastDecisionFeedback.summary}>
-                {state.lastDecisionFeedback.summary}
-              </span>
-              <button
-                type="button"
-                className="desk-receipt-dismiss"
-                aria-label="Dismiss decision summary"
-                onClick={() => actions.dismissDecisionFeedback()}
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-              {state.lastDecisionFeedback.signals.length > 0 && (
-                <ul className="desk-receipt-signals" aria-label="Effects">
-                  {state.lastDecisionFeedback.signals.map((signal, index) => (
-                    <li key={`${signal.label}-${index}`} className={`desk-receipt-chip is-${signal.tone}`}>
-                      {signal.label}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </aside>
-          )}
           <NewsFeed
             onReviewMerger={() => setShowMergerDialog(true)}
             onShowOnMap={districtMode ? handleShowOnMap : undefined}

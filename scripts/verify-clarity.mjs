@@ -69,6 +69,23 @@ try {
   for (const sig of [s1, s2, s3]) {
     assert.ok(!/\d/.test(sig.label), `Standing label must not expose raw utility numbers: ${sig.label}`);
   }
+  // 1b. ~0% or heavily nascent-penalised parties must never show a misleading positive tailwind.
+  assert.equal(standingSignal({ base_utility_modifier: 800, poll_percentage: 0 }), null);
+  assert.equal(standingSignal({ base_utility_modifier: 800, poll_percentage: 0.7 }), null);
+  assert.deepEqual(
+    standingSignal({ base_utility_modifier: 800, poll_percentage: 1.0 }),
+    { direction: 'up', strength: 3, label: 'Strong tailwind' },
+  );
+  assert.equal(standingSignal({ base_utility_modifier: 800, poll_percentage: 5, nascent_penalty: 800 }), null);
+  assert.equal(standingSignal({ base_utility_modifier: 800, poll_percentage: 5, nascent_penalty: 5000 }), null);
+  assert.deepEqual(
+    standingSignal({ base_utility_modifier: 800, poll_percentage: 5, nascent_penalty: 400 }),
+    { direction: 'up', strength: 3, label: 'Strong tailwind' },
+  );
+  assert.deepEqual(
+    standingSignal({ base_utility_modifier: -450, poll_percentage: 0, nascent_penalty: 5000 }),
+    { direction: 'down', strength: 2, label: 'Headwind' },
+  );
 
   // 2. Approval vote & turnout signals
   assert.deepEqual(approvalEffectSignals({ approvalVoteEffect: 100, approvalTurnoutEffect: 0 }), []);

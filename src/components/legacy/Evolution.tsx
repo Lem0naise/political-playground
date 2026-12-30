@@ -9,11 +9,12 @@ export default function Evolution({ elections }: { elections: ArchivedElection[]
   const [axis, setAxis] = useState(0);
   const [bloc, setBloc] = useState('');
   if (!elections.length) return <p className="site-muted">Trends begin after the first election.</p>;
+  const newestFirst = [...elections].sort((left, right) => right.term - left.term || right.week - left.week);
   const names = [...new Set(elections.flatMap(e => e.parties.map(p => p.party)))];
-  const party = selected || elections.at(-1)?.parties.find(p => p.isPlayer)?.party || names[0];
+  const party = selected || newestFirst[0]?.parties.find(p => p.isPlayer)?.party || names[0];
   const blocs = [...new Set(elections.flatMap(e => e.blocs?.map(b => b.name) ?? []))];
   const group = bloc || blocs[0];
-  const rows = elections.map(e => {
+  const rows = newestFirst.map(e => {
     const result = e.parties.find(p => p.party === party);
     return {
       term: e.term, date: campaignDate(e.week), colour: result?.colour,

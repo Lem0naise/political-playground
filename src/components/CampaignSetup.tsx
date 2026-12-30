@@ -10,7 +10,7 @@ import { useDialogBehavior } from '@/hooks/useDialogBehavior';
 import { newAnalyticsId, track } from '@/lib/analytics';
 import { generateLeaderName } from '@/lib/leaderNames';
 import { ensureUniquePartyNames, mergeParties, type MergeCandidate } from '@/lib/partyMerger';
-import { availableElectionModes, getCountryDistricts } from '@/lib/districts';
+import { availableElectionModes, availablePartyScopes, getCountryDistricts } from '@/lib/districts';
 import { countryDisplayName } from '@/lib/countryMetadata';
 import { isHeavySetupWork } from '@/lib/setupWorkload';
 import BusyOverlay from '@/components/BusyOverlay';
@@ -21,7 +21,7 @@ import type { ElectionMode } from '@/types/districts';
 import '../app/setup.css';
 
 type Tool = 'mix' | 'editor' | 'mergers';
-type Step = 'country' | 'party';
+type Step = 'country' | 'configure' | 'party';
 
 interface RosterDraft {
   mode: RosterMode;
@@ -105,9 +105,13 @@ function useSetupData<T>(path: string, errorMessage: string) {
 
 export default function CampaignSetup() {
   const { state, actions } = useGame();
-  const [step, setStep] = useState<Step>(state.phase === 'setup' ? 'country' : 'party');
+  const [step, setStep] = useState<Step>(() => (state.phase === 'setup' ? (state.country ? 'configure' : 'country') : 'party'));
   const [country, setCountry] = useState(state.country);
-  const [electoralMode, setElectoralMode] = useState<ElectionMode>(state.electoralSystem?.mode ?? 'national-pr');
+  const [electoralMode, setElectoralMode] = useState<ElectionMode>(() => (
+    state.campaignType === 'presidential'
+      ? availableElectionModes(state.country)[0] ?? 'national-pr'
+      : state.electoralSystem?.mode ?? 'national-pr'
+  ));
   const [campaignType, setCampaignType] = useState<CampaignType>(state.campaignType ?? 'parliamentary');
   const [totalPolls, setTotalPolls] = useState(state.totalPolls);
   const [draft, setDraft] = useState(() => rosterFromSave(state));
@@ -125,6 +129,7 @@ export default function CampaignSetup() {
   const setupId = useRef<string | undefined>(undefined);
   const toolTriggerRef = useRef<HTMLElement | null>(null);
   const focusHeadingWhenIdle = useRef(false);
+  const prevStepRef = useRef<Step>(step);
 
   const countries = useSetupData<Record<string, Country>>('/data/countries.json', 'Could not load countries. Try again.');
   const countryEntries = useMemo(() => {
@@ -137,10 +142,14 @@ export default function CampaignSetup() {
 
   useEffect(() => {
     if (state.phase === 'setup') {
-      setStep('country');
-      setCountry('');
-      setElectoralMode('national-pr');
-      setCampaignType('parliamentary');
+      setStep(state.country ? 'configure' : 'country');
+      setCountry(state.country);
+      setElectoralMode(
+        state.campaignType === 'presidential'
+          ? availableElectionModes(state.country)[0] ?? 'national-pr'
+          : state.electoralSystem?.mode ?? 'national-pr',
+      );
+      setCampaignType(state.campaignType ?? 'parliamentary');
       setTotalPolls(state.totalPolls);
       setDraft(rosterFromSave(state));
       setCheckedLists([]);
@@ -151,6 +160,11 @@ export default function CampaignSetup() {
   }, [state.phase]);
 
   useEffect(() => {
+    const stepChanged = prevStepRef.current !== step;
+    prevStepRef.current = step;
+    if (stepChanged && typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
     if (busyRef.current) {
       focusHeadingWhenIdle.current = true;
       return;
@@ -246,7 +260,7 @@ export default function CampaignSetup() {
           // Rebuild the opening preview when returning from step 2 so party
           // estimates reflect a changed electoral mode or campaign type.
           actions.setPartyList(draft.mode === 'country' ? country : 'Mixed rosters', draft.parties);
-          setElectoralMode(resolvedMode);
+          if (campaignType !== 'presidential') setElectoralMode(resolvedMode);
           setStep('party');
         },
       }]);
@@ -273,7 +287,7 @@ export default function CampaignSetup() {
             // ignored while the previous campaign type is still presidential.
             actions.setCampaignType(campaignType);
             actions.setElectoralMode(resolvedMode);
-            setElectoralMode(resolvedMode);
+            if (campaignType !== 'presidential') setElectoralMode(resolvedMode);
           },
         },
         {
@@ -466,10 +480,14 @@ export default function CampaignSetup() {
     if (saved.phase === 'campaign' || saved.phase === 'results' || saved.phase === 'coalition') return;
     const restored = rosterFromSave(saved);
     const restoreUi = () => {
-      setStep(saved.phase === 'setup' ? 'country' : 'party');
+      setStep(saved.phase === 'setup' ? (saved.country ? 'configure' : 'country') : 'party');
       setCountry(saved.country);
       setTotalPolls(saved.totalPolls);
-      setElectoralMode(saved.electoralSystem?.mode ?? 'national-pr');
+      setElectoralMode(
+        saved.campaignType === 'presidential'
+          ? availableElectionModes(saved.country)[0] ?? 'national-pr'
+          : saved.electoralSystem?.mode ?? 'national-pr',
+      );
       setCampaignType(saved.campaignType ?? 'parliamentary');
       setDraft(restored);
       setCheckedLists(restored.lists);
@@ -513,6 +531,7 @@ export default function CampaignSetup() {
     <div className="site-ink-plate p-4 sm:p-5">
       <PartyEditor
         party={editor} editing={draft.parties.some(party => party.draftId === editor.draftId)}
+        scopes={campaignType === 'presidential' ? undefined : availablePartyScopes(state.country, electoralMode)}
         onChange={setEditor}
         onGenerateLeader={() => setEditor({ ...editor, name: generateLeaderName(state.country, [editor.name, ...draft.parties.map(party => party.name)]) })}
         onSave={saveParty}
@@ -527,17 +546,24 @@ export default function CampaignSetup() {
 
   return (
     <div className="min-h-full" aria-busy={busy ? 'true' : undefined}>
-      {step === 'country' ? (
+      {step !== 'party' ? (
         <MainMenu
+          setupStep={step}
+          onBackToCountries={() => setStep('country')}
           countries={countries.data} countryEntries={countryEntries} countriesError={countries.error} retryCountries={countries.retry}
           partyCatalogReady={Boolean(catalog.data)} partyCatalogError={catalog.error} retryPartyCatalog={catalog.retry}
-          selectedCountry={country} onSelectCountry={value => { setCountry(value); setElectoralMode(availableElectionModes(value)[0] ?? 'national-pr'); setCampaignType('parliamentary'); }}
+          selectedCountry={country}
+          onSelectCountry={value => {
+            if (value !== country) {
+              setCountry(value);
+              setElectoralMode(availableElectionModes(value)[0] ?? 'national-pr');
+              setCampaignType('parliamentary');
+            }
+            setStep('configure');
+          }}
           electoralMode={electoralMode} onSelectElectoralMode={setElectoralMode}
           campaignType={campaignType}
-          onSelectCampaignType={value => {
-            setCampaignType(value);
-            if (value === 'presidential') setElectoralMode('national-pr');
-          }}
+          onSelectCampaignType={setCampaignType}
           totalPolls={totalPolls} onChangeLength={setTotalPolls}
           onContinue={goToPartyStep} onLoad={load} onResume={actions.resumeSavedCampaign} headingRef={heading}
           busy={busy}
@@ -554,7 +580,7 @@ export default function CampaignSetup() {
           onEdit={party => openTool('editor', party)}
           onRemove={removeParty}
           onReviewMergers={() => openTool('mergers')}
-          onBack={() => setStep('country')} onStart={start} headingRef={heading}
+          onBack={() => setStep(country ? 'configure' : 'country')} onStart={start} headingRef={heading}
           activeTool={activeTool} message={message} busy={busy}
         />
       )}

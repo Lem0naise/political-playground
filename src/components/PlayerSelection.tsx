@@ -44,20 +44,27 @@ export default function PlayerSelection({
   const showSearch = parties.length > 10;
   const presidential = campaignType === 'presidential';
   const displayCountry = countryDisplayName(country);
+  const formatScopeList = (places: string[]) => (
+    places.length <= 2
+      ? places.join(' and ')
+      : `${places.slice(0, -1).join(', ')} and ${places.at(-1)}`
+  );
+
   const visibleParties = parties
     .map((party, index) => ({
       party,
       candidate: candidates[index],
-      scope: sanitizePartyScope(party.scope, country, campaignType),
+      scope: sanitizePartyScope(party.scope, country, campaignType, electoralMode),
     }))
     .filter(({ party }) => !showSearch || `${party.party} ${party.name}`.toLowerCase().includes(query));
 
   return (
     <div className="site-home setup-home py-7 sm:py-11" aria-busy={busy ? 'true' : undefined}>
       <div className="setup-topbar">
-        <button type="button" className="site-btn-secondary text-sm" disabled={busy} onClick={onBack}>← Back to countries</button>
+        <button type="button" className="site-btn-secondary text-sm" disabled={busy} onClick={onBack}>← Election settings</button>
         <ol className="setup-steps" aria-label="Setup progress">
           <li className="is-done">Country</li>
+          <li className="is-done">Election</li>
           <li className="is-current" aria-current="step">{presidential ? 'Candidate' : 'Party'}</li>
         </ol>
       </div>
@@ -149,7 +156,7 @@ export default function PlayerSelection({
                         </span>
                         {!!scope?.length && (
                           <span className="setup-party-note">
-                            Contests {scope.join(' and ')} only
+                            Contests {formatScopeList(scope)} only
                           </span>
                         )}
                         {candidate?.poll_percentage !== undefined && (

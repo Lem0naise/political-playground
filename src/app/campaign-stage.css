@@ -257,6 +257,59 @@ html[data-theme='dark'] .desk-stage {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
 }
 
+/* ---------- Active regional ground-game strip ---------- */
+.desk-stage-focus-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 5px 8px 5px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--focus) 34%, var(--hair));
+  background: color-mix(in srgb, var(--focus) 8%, var(--paper-2));
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.desk-stage-focus-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--focus);
+  flex: 0 0 auto;
+}
+
+.desk-stage-focus-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk-stage-focus-text strong {
+  font-weight: 700;
+}
+
+.desk-stage-focus-clear {
+  appearance: none;
+  border: 1px solid var(--hair-strong);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 3px 9px;
+  min-height: 26px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.desk-stage-focus-clear:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+
 /* ---------- Embedded AtlasMapStage overrides ---------- */
 .desk-stage-map-wrap {
   position: relative;
@@ -1061,6 +1114,44 @@ html[data-theme='dark'] .desk-stage {
   background: var(--paper-2);
 }
 
+.desk-stage-detail-focus {
+  margin-top: 8px;
+}
+
+.desk-stage-focus-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--focus) 42%, var(--hair-strong));
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 10px;
+  min-height: 30px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.desk-stage-focus-btn:hover {
+  background: color-mix(in srgb, var(--focus) 8%, var(--surface));
+  border-color: var(--focus);
+}
+
+.desk-stage-focus-btn.is-active {
+  background: color-mix(in srgb, var(--focus) 12%, var(--paper-2));
+  border-color: color-mix(in srgb, var(--focus) 48%, var(--hair-strong));
+  color: var(--ink);
+}
+
+.desk-stage-focus-btn.is-active:hover {
+  background: color-mix(in srgb, var(--focus) 18%, var(--paper-2));
+}
+
 .desk-stage-detail .atlas-dc-sub {
   margin-top: 2px;
   font-size: 11.5px;
@@ -1280,6 +1371,12 @@ html[data-theme='dark'] .desk-stage {
   .desk-stage-detail-close {
     width: 36px;
     height: 36px;
+  }
+
+  .desk-stage-focus-clear,
+  .desk-stage-focus-btn {
+    min-height: 36px;
+    padding-block: 6px;
   }
 }
 

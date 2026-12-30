@@ -1,5 +1,5 @@
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
-import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, type ChartDataset, type ChartOptions } from 'chart.js';
@@ -38,8 +38,8 @@ function GraphDialog({ children, onClose }: { children: ReactNode; onClose: () =
         onClick={event => event.stopPropagation()}
       >
         <header className="paper-modal-head">
-          <h2 id="polling-graph-title" className="paper-modal-title">Campaign graphs and history</h2>
-          <button type="button" className="paper-btn-secondary" onClick={onClose}>Close</button>
+          <h2 id="polling-graph-title" className="paper-modal-title">Graphs &amp; history</h2>
+          <button type="button" className="paper-btn-secondary paper-modal-close-btn" onClick={onClose}>Close</button>
         </header>
         {children}
       </div>
@@ -89,6 +89,11 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const [view, setView] = useState<GraphView>(initialView === 'Government history' ? 'Political history' : initialView);
+  const graphTabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const active = graphTabsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    active?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [view]);
   const [range, setRange] = useState('1');
   const [partySelection, setPartySelection] = useState<string[] | null>(null);
   const [parliamentView, setParliamentView] = useState<'existing' | 'today'>(initialView === 'Parliament' ? 'today' : 'existing');
@@ -373,7 +378,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
   return (
     <GraphDialog onClose={onClose}>
       <div className="graph-toolbar">
-        <div role="group" aria-label="Graph view" className="graph-tabs">
+        <div ref={graphTabsRef} role="group" aria-label="Graph view" className="graph-tabs">
           {VIEWS.map(option => <button type="button" key={option} aria-pressed={view === option}
             className={control}
             onClick={() => setView(option)}>{option}</button>)}

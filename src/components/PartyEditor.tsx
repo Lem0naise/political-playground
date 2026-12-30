@@ -3,21 +3,42 @@ import { VALUES } from '@/types/game';
 import { PLATFORM_PRESETS, type SetupParty } from '@/lib/setupParties';
 import { getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { AXIS_LABELS } from '@/lib/axisLabels';
+import type { PartyScopeOptions } from '@/lib/districts';
 
 interface Props {
   party: SetupParty;
   editing: boolean;
+  scopes?: PartyScopeOptions;
   onChange: (party: SetupParty) => void;
   onGenerateLeader: () => void;
   onSave: () => void;
   onCancel: () => void;
 }
 
-export default function PartyEditor({ party, editing, onChange, onGenerateLeader, onSave, onCancel }: Props) {
+export default function PartyEditor({ party, editing, scopes, onChange, onGenerateLeader, onSave, onCancel }: Props) {
   const name = useRef<HTMLInputElement>(null);
   const valid = Boolean(party.party.trim() && party.name.trim());
 
   const preset = PLATFORM_PRESETS.find(entry => VALUES.every(axis => party[axis] === entry.values[axis]));
+  const nations = scopes?.nations ?? [];
+  const regions = scopes?.regions ?? [];
+  const hasScopes = nations.length > 0 || regions.length > 0;
+  const validPlaces = new Set([...nations, ...regions]);
+  const activeScope = (party.scope ?? []).filter(place => validPlaces.has(place));
+  const hasSelectedSubRegion = nations.length > 0 && activeScope.some(place => regions.includes(place));
+
+  const toggleScopePlace = (place: string) => {
+    const next = activeScope.includes(place)
+      ? activeScope.filter(entry => entry !== place)
+      : [...activeScope, place];
+    onChange({ ...party, scope: next.length ? next : undefined });
+  };
+
+  const scopeSummary = !activeScope.length
+    ? 'Nationwide'
+    : activeScope.length === 1
+      ? `${activeScope[0]} only`
+      : `${activeScope.length} areas selected`;
 
   useEffect(() => {
     name.current?.focus();
@@ -82,6 +103,53 @@ export default function PartyEditor({ party, editing, onChange, onGenerateLeader
       <div className="setup-ideology-preview" aria-live="polite">
         {getIdeologyProfile(VALUES.map(axis => party[axis]), 'inline')}
       </div>
+      {hasScopes && (
+        <fieldset className="setup-scope-field">
+          <div className="setup-scope-head">
+            <legend className="setup-field-label">Ballot scope</legend>
+            <span className="setup-scope-summary">{scopeSummary}</span>
+          </div>
+          <div className={`setup-scope-chips${!nations.length && regions.length > 8 ? ' is-scrollable' : ''}`}>
+            <button
+              type="button"
+              className="setup-scope-chip"
+              aria-pressed={activeScope.length === 0}
+              onClick={() => onChange({ ...party, scope: undefined })}
+            >
+              Nationwide
+            </button>
+            {(nations.length > 0 ? nations : regions).map(place => (
+              <button
+                key={place}
+                type="button"
+                className="setup-scope-chip"
+                aria-pressed={activeScope.includes(place)}
+                onClick={() => toggleScopePlace(place)}
+              >
+                {place}
+              </button>
+            ))}
+          </div>
+          {nations.length > 0 && regions.length > 0 && (
+            <details className="setup-scope-more" open={hasSelectedSubRegion || undefined}>
+              <summary>Specific regions ({regions.length})</summary>
+              <div className={`setup-scope-chips${regions.length > 8 ? ' is-scrollable' : ''}`}>
+                {regions.map(region => (
+                  <button
+                    key={region}
+                    type="button"
+                    className="setup-scope-chip"
+                    aria-pressed={activeScope.includes(region)}
+                    onClick={() => toggleScopePlace(region)}
+                  >
+                    {region}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </fieldset>
+      )}
       <details className="setup-advanced">
         <summary>Fine-tune positions</summary>
         <div className="setup-slider-grid">
