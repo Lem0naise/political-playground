@@ -363,10 +363,13 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.equal(step.contrastCampaign.weeksRemaining, 2);
 
   // Astra regression checks:
-  // 1) Presidential & unscoped national-PR cannot pick regions; scoped party cannot pick ineligible regions
+  // 1) Presidential races can focus state/region units; unscoped national-PR cannot pick regions;
+  //    scoped party cannot pick ineligible regions.
   const snp = createCandidate(99, 'SNP Leader', 'SNP', -20, -20, -20, -20, 0, 0, 0, '#FDF38E', 0, 0, ['Scotland']);
   snp.is_player = true;
-  assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'presidential', electoralSystem: { mode: 'national-pr' }, candidates: [comm], playerCandidate: comm }), []);
+  const ukPresRegions = eligibleCampaignRegions({ country: 'UK', campaignType: 'presidential', electoralSystem: { mode: 'national-pr' }, candidates: [comm], playerCandidate: comm });
+  assert.ok(ukPresRegions.length >= 2 && ukPresRegions.includes('Scotland'),
+    'Presidential campaigns should expose state/region ground-game units from the base map');
   assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'parliamentary', electoralSystem: { mode: 'national-pr' }, candidates: [comm], playerCandidate: comm }), []);
   assert.deepEqual(eligibleCampaignRegions({ country: 'UK', campaignType: 'parliamentary', electoralSystem: { mode: 'district-fptp' }, candidates: [snp], playerCandidate: snp }), [], 'Single-nation scoped party has <2 eligible regions');
 

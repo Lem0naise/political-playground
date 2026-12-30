@@ -2,8 +2,11 @@ import {
   districtAllowsParty,
   getCountryDistricts,
   getCountryDistrictsForMode,
+  getPresidentialDistrictConfig,
   hasApplicableScope,
   isDistrictMode,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitLabel,
   sanitizeScopeForDistricts,
 } from '@/lib/districts';
 import { TRUST_CLAMP } from '@/lib/fundamentals';
@@ -24,6 +27,7 @@ import {
   type RegionalEffect,
   type RegionalFocusState,
 } from '@/types/game';
+import type { CampaignType } from '@/types/game';
 import type { ElectionMode } from '@/types/districts';
 import { districtGeographicKeys, type AgendaFocus } from '@/lib/ballotContext';
 
@@ -167,14 +171,24 @@ export function availableCampaignRegions(country: string, mode?: ElectionMode): 
 /**
  * Regions where the player can actually run a regional ground game in this live campaign.
  * Matches the exact polling pipeline eligibility:
- * - Parliamentary campaigns only (presidential races are a nationwide ballot).
- * - Requires district polling (`isDistrictMode` or a scoped party on the ballot).
+ * - Presidential campaigns use the country's base state/region map units.
+ * - Parliamentary campaigns require district polling (`isDistrictMode` or a scoped party on the ballot).
  * - Filters out regions where a scoped player party cannot appear on the ballot.
  */
 export function eligibleCampaignRegions(
   state: Pick<GameState, 'country' | 'campaignType' | 'electoralSystem' | 'candidates' | 'playerCandidate'>,
 ): string[] {
-  if (state.campaignType === 'presidential') return [];
+  if (state.campaignType === 'presidential') {
+    const config = getPresidentialDistrictConfig(state.country);
+    if (!config?.districts?.length) return [];
+    const units = new Set<string>();
+    for (const district of config.districts) {
+      const key = presidentialDistrictUnitKey(district, config);
+      if (key) units.add(key);
+    }
+    if (units.size < 2) return [];
+    return [...units].sort((a, b) => a.localeCompare(b));
+  }
   const mode = state.electoralSystem?.mode;
   const config = getCountryDistrictsForMode(state.country, mode);
   if (!config?.districts?.length) return [];
@@ -195,6 +209,12 @@ export function eligibleCampaignRegions(
   }
   if (regions.size < 2) return [];
   return [...regions].sort((a, b) => a.localeCompare(b));
+}
+
+/** Human-readable label for a ground-game region key (state/region/county). */
+export function campaignRegionLabel(country: string, campaignType: CampaignType | undefined, region: string): string {
+  if (campaignType !== 'presidential') return region;
+  return presidentialMapUnitLabel(getCountryDistricts(country), region);
 }
 
 /** Compute the active regional focus ground-game boost for one poll. */

@@ -572,8 +572,14 @@ html[data-theme='dark'] .desk-stage {
   opacity: 0.82;
 }
 
-.desk-stage-region-path.is-selected {
+.desk-stage-region-path.is-selected,
+.desk-stage-region-path.is-focused {
   opacity: 1;
+}
+
+.desk-stage-region-path.is-focused {
+  stroke: var(--ink);
+  stroke-width: 1.4px;
 }
 
 .desk-stage-regions-caption {
@@ -901,9 +907,14 @@ html[data-theme='dark'] .desk-stage {
   opacity: 0.82;
 }
 
-.desk-us-map-state.is-selected {
+.desk-us-map-state.is-selected,
+.desk-us-map-state.is-focused {
   stroke: var(--ink);
   stroke-width: 1.6px;
+}
+
+.desk-us-map-state.is-focused {
+  stroke-dasharray: 3 1.5;
 }
 
 .desk-us-ev-list {

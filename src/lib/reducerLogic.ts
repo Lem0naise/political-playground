@@ -3,7 +3,7 @@ import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { advanceLocalElections } from '@/lib/localElections';
 import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
-import { finalizePresidentialElection, presidentialSystemForCountry } from '@/lib/presidentialElection';
+import { finalizePresidentialElection, presidentialSystemForCountry, projectPresidentialBreakdownFromDistrictVotes } from '@/lib/presidentialElection';
 import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from '@/lib/presidentialWithdrawals';
 import { applyPolicyCoalitionTension, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
@@ -119,7 +119,7 @@ import { successorCabinet, successorGovernment, successorLocalAffiliations } fro
 import { advancePlayerPartyPolitics, openPlayerPartyPolitics } from '@/lib/playerPartyPolitics';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { allocateDistrictSeats, comparePollResults } from '@/lib/electoralSystems';
-import { getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { getCountryDistrictsForMode, getPresidentialDistrictConfig, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 
 export { substituteNewsVariables };
 
@@ -544,16 +544,17 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   const agendaAxes = [...new Set([...activeTrends.map(t => t.valueKey), ...storyAgendaAxes])];
 
   const mode = state.electoralSystem?.mode;
-  const districtConfig = getCountryDistrictsForMode(state.country, mode);
+  const presidentialDistrictConfig = presidentialCampaign ? getPresidentialDistrictConfig(state.country) : undefined;
+  const districtConfig = presidentialCampaign ? presidentialDistrictConfig : getCountryDistrictsForMode(state.country, mode);
   const districtMode = isDistrictMode(mode);
   const incumbentPartiesByDistrict = state.previousElection?.districtHolders
     ?? state.sittingParliament?.districtHolders;
   const districtAllocationOptions = incumbentPartiesByDistrict
     ? { incumbentPartiesByDistrict }
     : undefined;
-  // Presidential campaigns are always one nationwide ballot, and party scopes
-  // only count when they apply to this country's districts.
-  const usesDistricts = !!districtConfig && !presidentialCampaign && (districtMode
+  // Presidential campaigns use the base state/region map for local voter
+  // contexts and tallies even though the national vote decides the presidency.
+  const usesDistricts = !!districtConfig && (presidentialCampaign || districtMode
     || candidates.some(candidate => hasApplicableScope(candidate, state.country, state.campaignType)));
   if (usesDistricts && districtConfig) {
     ensureVoterDistricts(state.country, countryDataAfterTrend, districtConfig);
@@ -574,6 +575,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       electoralMode: mode,
     },
   );
+  const presidentialProjection = presidentialCampaign
+    ? projectPresidentialBreakdownFromDistrictVotes(state.country, districtVotes, districtConfig)
+    : undefined;
   // Ambient mood signals steer which stories are likely to break (replacing the
   // old practice of printing vague "economic anxiety" flavour headlines).
   const ambientSignals = signals ?? { economicAnxiety: 1, polarization: false };
@@ -1760,6 +1764,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     policyCooldown: tickPolicyCooldown(state.policyCooldown),
     pollResults: resultsWithChange,
     districtResults: districtResult ?? state.districtResults,
+    presidentialProjection: presidentialCampaign ? presidentialProjection : undefined,
     previousPollResults: newPreviousResults,
     politicalNews: sortedPoliticalNews,
     pendingNews: [],
@@ -1823,6 +1828,10 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
       pollNumber: nextPollNum,
       approvalVote: approvalEffects.vote,
       approvalTurnout: approvalEffects.turnout,
+      districtVotes,
+      districtConfig,
+      regionalEffects: pollRegionalEffects,
+      regionalFocusPenalty: activeRegionalFocus ? REGIONAL_FOCUS_OPPORTUNITY_COST : 0,
     });
     if (presidential) return { ...polledState, presidential };
   }
@@ -1850,7 +1859,15 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     ?? state.pollResults.find(result => result.candidate.id === player.id)?.percentage
     ?? player.poll_percentage
     ?? 0;
-  const poll = conductPoll(votingData, remaining, pollNumber, state.countryData, false);
+  const districtConfig = getPresidentialDistrictConfig(state.country);
+  if (districtConfig) ensureVoterDistricts(state.country, state.countryData, districtConfig);
+  const pollRegionalEffects = mergeRegionalFocusIntoEffects(state.regionalEffects, state.regionalFocus, player);
+  const poll = conductPoll(votingData, remaining, pollNumber, state.countryData, false,
+    undefined, undefined, undefined, districtConfig,
+    {
+      regionalEffects: pollRegionalEffects,
+      regionalFocusPenalty: state.regionalFocus ? REGIONAL_FOCUS_OPPORTUNITY_COST : 0,
+    });
   const results = poll.results.map(result => ({
     ...result,
     change: state.previousPollResults[result.candidate.party] !== undefined
@@ -1865,6 +1882,10 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     countryData: state.countryData,
     candidates: remaining,
     pollNumber,
+    districtVotes: poll.districtVotes,
+    districtConfig,
+    regionalEffects: pollRegionalEffects,
+    regionalFocusPenalty: state.regionalFocus ? REGIONAL_FOCUS_OPPORTUNITY_COST : 0,
   });
   if (!presidential) return state;
 
@@ -1914,6 +1935,9 @@ export function withdrawPlayerFromPresidentialRace(state: GameState): GameState 
     unaffiliatedVoters: poll.unaffiliatedVoters ?? state.unaffiliatedVoters,
     postElectionStats,
     presidential,
+    presidentialProjection: districtConfig
+      ? projectPresidentialBreakdownFromDistrictVotes(state.country, poll.districtVotes, districtConfig)
+      : undefined,
     presidentialWithdrawals: [...(state.presidentialWithdrawals ?? []), withdrawal],
     pendingPolicyId: undefined,
     lastDecisionFeedback: undefined,

@@ -1,0 +1,218 @@
+// Verification for simulated presidential districts:
+// - presidential elections use the base state/region map for individual voters
+// - national totals, state/region shares, Electoral College and spread maps all
+//   derive from the same district tallies
+// - regional ground-game focus applies to presidential states/regions
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { build } from 'esbuild';
+import { createRequire } from 'node:module';
+
+const bundle = await build({
+  stdin: {
+    contents: `
+      export { getCountryDistricts, getPresidentialDistrictConfig, presidentialDistrictUnitKey } from './src/lib/districts';
+      export { campaignRegionLabel, eligibleCampaignRegions, mergeRegionalFocusIntoEffects } from './src/lib/campaignStrategy';
+      export { assignVoterDistricts, conductPoll, createCandidate, initElectorate, resetEngineState } from './src/lib/gameEngine';
+      export { buildDistrictLocalTables } from './src/lib/ballotContext';
+      export { finalizePresidentialElection, projectPresidentialBreakdownFromDistrictVotes } from './src/lib/presidentialElection';
+    `,
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  write: false,
+  platform: 'node',
+  format: 'cjs',
+  define: { 'import.meta.env': '{}' },
+});
+
+const mod = { exports: {} };
+new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(
+  createRequire(import.meta.url),
+  mod,
+  mod.exports,
+);
+
+const {
+  getCountryDistricts,
+  getPresidentialDistrictConfig,
+  campaignRegionLabel,
+  eligibleCampaignRegions,
+  mergeRegionalFocusIntoEffects,
+  assignVoterDistricts,
+  conductPoll,
+  createCandidate,
+  initElectorate,
+  resetEngineState,
+  buildDistrictLocalTables,
+  finalizePresidentialElection,
+  projectPresidentialBreakdownFromDistrictVotes,
+} = mod.exports;
+
+const countries = JSON.parse(fs.readFileSync('public/data/countries.json', 'utf8'));
+
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+
+function usaCandidates() {
+  return [
+    createCandidate(1, 'Alice', 'Party A', -30, 10, -10, -20, -10, 20, 10, '#e11d48'),
+    createCandidate(2, 'Bob', 'Party B', 30, -10, 10, 30, 20, -20, -10, '#2563eb'),
+    createCandidate(3, 'Cara', 'Party C', 0, 0, 0, -10, -20, 40, 20, '#16a34a'),
+  ];
+}
+
+function runUsaPoll(seed, focusRegion) {
+  const oldRandom = Math.random;
+  Math.random = seeded(seed);
+  try {
+    resetEngineState();
+    const country = countries.USA;
+    const cfg = getPresidentialDistrictConfig('USA');
+    const votingData = initElectorate(country);
+    assignVoterDistricts('USA', country, cfg);
+    const candidates = usaCandidates();
+    const regionalEffects = focusRegion
+      ? mergeRegionalFocusIntoEffects(undefined, { region: focusRegion, weeksActive: 4 }, candidates[0])
+      : undefined;
+    const poll = conductPoll(
+      votingData, candidates, 1, country, true,
+      undefined, undefined, undefined, cfg,
+      regionalEffects ? { regionalEffects, regionalFocusPenalty: -35 } : undefined,
+    );
+    const projection = projectPresidentialBreakdownFromDistrictVotes('USA', poll.districtVotes, cfg);
+    return { poll, projection, cfg };
+  } finally {
+    Math.random = oldRandom;
+  }
+}
+
+// USA: 50 states, 535 EV, district voter tallies drive the map and Electoral College
+const usaConfig = getCountryDistricts('USA');
+const usaPresConfig = getPresidentialDistrictConfig('USA');
+assert.equal(usaPresConfig.districts.length, 50, 'USA presidential config should use the 50-state base layer');
+assert.equal(usaPresConfig.districts.find(d => d.id === 'california').region, 'california',
+  'Presidential config should tag districts with their state unit key for local polling');
+
+const base = runUsaPoll(17, null);
+assert.equal(base.poll.districtVotes?.length, 50, 'US presidential poll should produce 50 state tallies');
+assert.equal(Object.keys(base.projection.states.leaders).length, 50, 'Breakdown should cover all 50 states');
+assert.equal(base.projection.states.totalUnits, 535, 'Electoral College total should be 535');
+assert.equal(base.projection.states.majorityUnits, 268, 'Electoral College majority should be 268');
+const evSum = Object.values(base.projection.states.totals).reduce((sum, value) => sum + value, 0);
+assert.equal(evSum, 535, 'State EV winners should sum to the full Electoral College');
+for (const [state, shares] of Object.entries(base.projection.states.shares)) {
+  const total = Object.values(shares).reduce((sum, value) => sum + value, 0);
+  assert.ok(Math.abs(total - 100) < 1e-6, `${state} shares should sum to 100`);
+  const top = Object.entries(shares).sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))[0];
+  assert.equal(Number(top[0]), base.projection.states.leaders[state], `${state} leader should be top share`);
+}
+const districtVoteTotal = base.poll.districtVotes.reduce((sum, tally) =>
+  sum + Object.values(tally.votes).reduce((inner, votes) => inner + votes, 0), 0);
+const pollVoteTotal = base.poll.results.reduce((sum, row) => sum + row.votes, 0);
+assert.ok(Math.abs(districtVoteTotal - pollVoteTotal) < 1,
+  'District tallies should reconcile to the national poll vote total');
+
+// Finalization uses the same district tallies, not a separate national projection
+const finalized = finalizePresidentialElection({
+  country: 'USA',
+  results: base.poll.results,
+  blocStats: base.poll.blocStats,
+  votingData: [],
+  countryData: countries.USA,
+  candidates: usaCandidates(),
+  pollNumber: 10,
+  districtVotes: base.poll.districtVotes,
+  districtConfig: usaPresConfig,
+});
+assert.ok(finalized?.firstRound.states, 'Finalized US election should include state breakdown');
+assert.deepEqual(finalized.firstRound.states.leaders, base.projection.states.leaders,
+  'Election-night state winners should match live district projections');
+assert.equal(finalized.firstRound.states.totalUnits, 535);
+assert.ok(finalized.winnerId === 1 || finalized.winnerId === 2 || finalized.winnerId === 3 || !!finalized.finalistIds,
+  'Electoral College finalization should resolve a winner or contingent election');
+
+// Presidential focus regions and labels
+const eligible = eligibleCampaignRegions({
+  country: 'USA',
+  campaignType: 'presidential',
+  electoralSystem: { mode: 'national-pr' },
+  candidates: usaCandidates(),
+  playerCandidate: null,
+});
+assert.equal(eligible.length, 50, 'All 50 states should be eligible ground-game regions');
+assert.ok(eligible.includes('california'));
+assert.equal(campaignRegionLabel('USA', 'presidential', 'california'), 'California');
+
+// Local tables only lift the focused state; another state is untouched
+const candidates = usaCandidates();
+const focusedEffects = mergeRegionalFocusIntoEffects(undefined, { region: 'california', weeksActive: 4 }, candidates[0]);
+const focusedTable = buildDistrictLocalTables(usaPresConfig, candidates, focusedEffects, true);
+const plainTable = buildDistrictLocalTables(usaPresConfig, candidates, undefined, true);
+const caIndex = usaPresConfig.districts.findIndex(d => d.id === 'california');
+const txIndex = usaPresConfig.districts.findIndex(d => d.id === 'texas');
+assert.ok(focusedTable.utility[caIndex * candidates.length] > plainTable.utility[caIndex * candidates.length],
+  'Focused state should receive a utility boost');
+assert.ok(focusedTable.turnout[caIndex * candidates.length] > plainTable.turnout[caIndex * candidates.length],
+  'Focused state should receive a turnout boost');
+assert.equal(focusedTable.utility[txIndex * candidates.length], plainTable.utility[txIndex * candidates.length],
+  'Non-focused state utility should stay unchanged');
+
+// Focused state moves its own share; untouched states keep their share
+const focusedPoll = runUsaPoll(17, 'california');
+const caBefore = base.projection.states.shares.california;
+const caAfter = focusedPoll.projection.states.shares.california;
+assert.ok(caAfter['1'] > caBefore['1'], 'Focusing California should increase the player candidate share there');
+for (const id of Object.keys(base.projection.states.shares.texas)) {
+  assert.ok(Math.abs(
+    (focusedPoll.projection.states.shares.texas[id] ?? 0) - (base.projection.states.shares.texas[id] ?? 0),
+  ) < 1e-6, 'Focusing California should not visibly alter Texas shares');
+}
+
+
+// Non-US presidential map: Kenya's 47 counties come from the same simulated district voters
+{
+  const oldRandom = Math.random;
+  Math.random = seeded(23);
+  try {
+    resetEngineState();
+    const country = countries.KENYA;
+    const cfg = getPresidentialDistrictConfig('KENYA');
+    const votingData = initElectorate(country);
+    assignVoterDistricts('KENYA', country, cfg);
+    const candidates = usaCandidates();
+    const poll = conductPoll(votingData, candidates, 1, country, true, undefined, undefined, undefined, cfg);
+    const projection = projectPresidentialBreakdownFromDistrictVotes('KENYA', poll.districtVotes, cfg);
+    assert.equal(Object.keys(projection.regions.leaders).length, 47, 'Kenya breakdown should cover all 47 counties');
+    const kenyaRegions = eligibleCampaignRegions({
+      country: 'KENYA',
+      campaignType: 'presidential',
+      electoralSystem: { mode: 'national-pr' },
+      candidates,
+      playerCandidate: null,
+    });
+    assert.equal(kenyaRegions.length, 47, 'Kenya should expose 47 county ground-game regions');
+    const finalKenya = finalizePresidentialElection({
+      country: 'KENYA',
+      results: poll.results,
+      blocStats: poll.blocStats,
+      votingData,
+      countryData: country,
+      candidates,
+      pollNumber: 10,
+      districtVotes: poll.districtVotes,
+      districtConfig: cfg,
+    });
+    assert.deepEqual(finalKenya.firstRound.regions.leaders, projection.regions.leaders,
+      'Kenya election-night county breakdown should match the live district projection');
+  } finally {
+    Math.random = oldRandom;
+  }
+}
+
+console.log('Presidential simulated districts verified · 50-state voter tallies, Electoral College, focus isolation, election-night consistency');

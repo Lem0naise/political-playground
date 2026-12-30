@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialProjection, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -1084,6 +1084,16 @@ function normalizePresidentialState(raw: unknown, country: string): Presidential
     };
 }
 
+function normalizePresidentialProjection(raw: unknown, country: string): PresidentialProjection | undefined {
+    if (!isRecord(raw)) return undefined;
+    const regions = normalizePresidentialRegions(raw.regions);
+    const states = normalizePresidentialStates(raw.states);
+    if (presidentialSystemForCountry(country) === 'electoral-college') {
+        return states ? { states } : undefined;
+    }
+    return regions ? { regions } : undefined;
+}
+
 function normalizePresidentialWithdrawals(raw: unknown): PresidentialWithdrawal[] | undefined {
     if (!Array.isArray(raw)) return undefined;
     const entries: PresidentialWithdrawal[] = [];
@@ -1278,6 +1288,8 @@ export function normalizeGameState(raw: unknown): GameState | null {
         ? { mode: 'national-pr' as const }
         : normalizeElectoralSystem(base.electoralSystem, raw.country, isLegacyUsaSenateSave(base, raw.country));
     const presidential = campaignType === 'presidential' ? normalizePresidentialState(base.presidential, raw.country) : undefined;
+    const presidentialProjection = campaignType === 'presidential'
+        ? normalizePresidentialProjection(base.presidentialProjection, raw.country) : undefined;
     const presidentialWithdrawals = campaignType === 'presidential'
         ? normalizePresidentialWithdrawals(base.presidentialWithdrawals) : undefined;
     const districtResults = campaignType === 'presidential' ? undefined : normalizeDistrictResults(base.districtResults, raw.country);
@@ -1317,6 +1329,7 @@ export function normalizeGameState(raw: unknown): GameState | null {
         electoralSystem,
         campaignType,
         presidential,
+        ...(presidentialProjection ? { presidentialProjection } : {}),
         ...(presidentialWithdrawals ? { presidentialWithdrawals } : {}),
         districtResults,
         previousElection: campaignType === 'presidential' ? undefined : normalizePreviousElection(base.previousElection, raw.country),
@@ -1489,7 +1502,6 @@ export function normalizeGameState(raw: unknown): GameState | null {
                 playerCandidate,
             });
             if (eligible.length > 0 && !eligible.includes(region)) return null;
-            if (campaignType === 'presidential') return null;
             const weeksActive = typeof rf.weeksActive === 'number' && Number.isSafeInteger(rf.weeksActive) && rf.weeksActive >= 0
                 ? rf.weeksActive : 0;
             const committedRegion = typeof rf.committedRegion === 'string' && rf.committedRegion.trim()

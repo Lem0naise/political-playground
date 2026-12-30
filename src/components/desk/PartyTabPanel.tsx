@@ -15,6 +15,7 @@ import {
 import {
   canLaunchAgenda,
   canLaunchContrast,
+  campaignRegionLabel,
   eligibleCampaignRegions,
   resolveLeaderTrait,
   STRATEGY_AXIS_LABELS,
@@ -502,7 +503,7 @@ export default function PartyTabPanel({
                 >
                   <option value="">National (balanced)</option>
                   {campaignRegions.map(region => (
-                    <option key={region} value={region}>{region}</option>
+                    <option key={region} value={region}>{campaignRegionLabel(state.country, state.campaignType, region)}</option>
                   ))}
                 </select>
               </div>
