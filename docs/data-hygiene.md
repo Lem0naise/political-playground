@@ -135,4 +135,4 @@ npm run typecheck
 npm run build
 ```
 
-`npm run verify` runs all 42 district/map verifiers (including Belgium), six presidential verifiers, the shared electoral-logic check, the data-hygiene verifier and the UI helper checks.
+`npm run verify` runs all 49 district/map verifiers (including Belgium), six presidential verifiers, the shared electoral-logic check, the data-hygiene verifier and the UI helper checks (including `scripts/verify-presidential-districts.mjs` for simulated presidential voter districts).
