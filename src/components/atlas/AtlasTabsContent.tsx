@@ -420,20 +420,30 @@ function AtlasTabsContent({
         {model.highlights.length > 0 && (
           <>
             <hr className="atlas-rule" />
-            <h2 className="atlas-section-label">Worth a look</h2>
+            <h2 className="atlas-section-label">{model.isFptp || model.mixedMember ? 'Key seats' : 'Key areas'}</h2>
             {revealActive ? (
-              <p className="atlas-look-pending">Revealing notable races…</p>
+              <p className="atlas-look-pending">Revealing key results…</p>
             ) : (
               <div>
                 {model.highlights.map(item => (
                   <button
-                    key={`${item.title}:${item.id}`}
+                    key={`${item.tag}:${item.id}`}
                     type="button"
                     className="atlas-look"
                     onClick={() => onSelectUnit(item.id, { detail: 'district', zoom: true, focusCard: true })}
                   >
-                    <span className="atlas-look-title">{item.title}</span>
-                    <span className="atlas-look-meta">{item.meta}</span>
+                    <span className="atlas-look-row">
+                      <span className="atlas-look-main">
+                        {item.colour && (
+                          <span className="atlas-look-dot" style={{ backgroundColor: item.colour }} aria-hidden="true" />
+                        )}
+                        <span className="atlas-look-title">{item.name}</span>
+                      </span>
+                      <span className="atlas-look-stat">{item.stat}</span>
+                    </span>
+                    <span className="atlas-look-meta">
+                      <span className="atlas-look-tag">{item.tag}</span> · {item.meta}
+                    </span>
                   </button>
                 ))}
               </div>

@@ -193,11 +193,6 @@ export function DistrictDetailBody({
   return (
     <>
       {sub && <p className="atlas-dc-sub">{sub}</p>}
-      {unit.hasResult && !isProjected && (
-        <p className="atlas-dc-note">
-          {formatVotes(unit.totalVotes, model.scale)} votes
-        </p>
-      )}
 
       {!unit.hasResult ? (
         <p className="atlas-dc-result">No result recorded for this {model.unitWords.district.one}.</p>

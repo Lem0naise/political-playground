@@ -531,8 +531,7 @@ export default function AtlasResultsView() {
           </div>
           <ThemeToggle compact />
         </div>
-        <p className="atlas-kicker" id="atlas-result-kicker">Election result</p>
-        <h1 className="atlas-title" aria-describedby="atlas-result-kicker">{model.countryTitle}</h1>
+        <h1 className="atlas-title">{model.countryTitle}</h1>
         <p className="atlas-meta">
           <span>{modeLabel}</span>
           <span className="atlas-meta-dot" aria-hidden="true" />
