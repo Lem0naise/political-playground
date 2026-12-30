@@ -6,12 +6,18 @@ import {
   presidentialMapUnitLabel,
   presidentialSpreadInfo,
 } from '@/lib/presidentialElection';
-import type { PresidentialRegionBreakdown, PresidentialResultRow } from '@/types/game';
+import type { PresidentialRegionBreakdown, PresidentialResultRow, RegionalFocusState } from '@/types/game';
+import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 interface PresidentialRegionalProjectionProps {
   country: string;
   breakdown: PresidentialRegionBreakdown;
   rows: PresidentialResultRow[];
+  mode?: AtlasColorMode;
+  partyKey?: string | null;
+  campaignRegions?: string[];
+  regionalFocus?: RegionalFocusState | null;
+  onSetRegionalFocus?: (region: string | null) => boolean;
 }
 
 /**
@@ -24,6 +30,11 @@ export default function PresidentialRegionalProjection({
   country,
   breakdown,
   rows,
+  mode = 'winner',
+  partyKey = null,
+  campaignRegions = [],
+  regionalFocus = null,
+  onSetRegionalFocus,
 }: PresidentialRegionalProjectionProps) {
   const config = useMemo(() => getCountryDistricts(country), [country]);
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
@@ -43,6 +54,32 @@ export default function PresidentialRegionalProjection({
     () => Object.keys(breakdown.leaders).sort((a, b) => a.localeCompare(b)),
     [breakdown],
   );
+  const partyRow = partyKey ? rowById.get(Number(partyKey)) : undefined;
+  const focusKey = regionalFocus?.region && campaignRegions.includes(regionalFocus.region)
+    ? regionalFocus.region
+    : null;
+  const canFocus = !!onSetRegionalFocus && campaignRegions.length >= 2;
+  const unitStats = useMemo(() => {
+    const stats = new Map<string, { leaderShare: number; runnerUpShare: number; lead: number }>();
+    let maxShare = 0;
+    for (const [unit, shares] of Object.entries(breakdown.shares)) {
+      const leaderId = breakdown.leaders[unit];
+      const values = Object.entries(shares)
+        .map(([id, value]) => ({ id: Number(id), value }))
+        .filter(entry => Number.isFinite(entry.id) && Number.isFinite(entry.value) && entry.value > 0)
+        .sort((a, b) => b.value - a.value || a.id - b.id);
+      const leaderShare = leaderId !== undefined ? (shares[String(leaderId)] ?? 0) : 0;
+      const runnerUpShare = values.find(entry => entry.id !== leaderId)?.value ?? 0;
+      stats.set(unit, { leaderShare, runnerUpShare, lead: Math.max(0, leaderShare - runnerUpShare) });
+      if (partyKey && shares[partyKey] !== undefined) maxShare = Math.max(maxShare, shares[partyKey]);
+    }
+    return { stats, maxShare };
+  }, [breakdown, partyKey]);
+  const maxLead = useMemo(() => {
+    let max = 0;
+    for (const item of unitStats.stats.values()) max = Math.max(max, item.lead);
+    return Math.max(1, max);
+  }, [unitStats]);
 
   if (!config || !regions.length) return null;
 
@@ -89,8 +126,24 @@ export default function PresidentialRegionalProjection({
                 ? breakdown.shares[region]?.[String(leader.candidateId)] ?? 0
                 : 0;
               const isSelected = !!region && selectedRegion === region;
+              const isFocused = !!region && focusKey === region;
+              const stats = region ? unitStats.stats.get(region) : undefined;
+              const partyShare = region && partyKey ? breakdown.shares[region]?.[partyKey] ?? 0 : 0;
+              let fillColor = leader?.colour ?? 'var(--paper-3)';
+              let fillOpacity = 1;
+              if (mode === 'share' && partyRow && region) {
+                fillColor = partyRow.colour;
+                fillOpacity = 0.12 + 0.88 * Math.min(1, partyShare / Math.max(1, unitStats.maxShare));
+              } else if (mode === 'lead' && leader && stats) {
+                fillColor = leader.colour;
+                fillOpacity = 0.28 + 0.72 * Math.min(1, stats.lead / maxLead);
+              }
               const title = region && leader
-                ? `${regionLabel}: ${leader.leader} — ${share.toFixed(1)}%`
+                ? mode === 'share' && partyRow
+                  ? `${regionLabel}: ${partyRow.leader} — ${partyShare.toFixed(1)}%`
+                  : mode === 'lead' && stats
+                    ? `${regionLabel}: ${leader.leader} leads by ${stats.lead.toFixed(1)} pts`
+                    : `${regionLabel}: ${leader.leader} — ${share.toFixed(1)}%`
                 : region
                   ? `${regionLabel}: no projection`
                   : undefined;
@@ -98,11 +151,12 @@ export default function PresidentialRegionalProjection({
                 <path
                   key={district.id}
                   d={district.path}
-                  fill={leader?.colour ?? 'var(--paper-3)'}
-                  stroke={isSelected ? 'var(--sel-stroke)' : 'var(--seam)'}
-                  strokeWidth={isSelected ? 1.2 : 0.5}
+                  fill={fillColor}
+                  fillOpacity={fillOpacity}
+                  stroke={isSelected || isFocused ? 'var(--sel-stroke)' : 'var(--seam)'}
+                  strokeWidth={isSelected || isFocused ? 1.2 : 0.5}
                   vectorEffect="non-scaling-stroke"
-                  className={`desk-stage-region-path${isSelected ? ' is-selected' : ''}`}
+                  className={`desk-stage-region-path${isSelected ? ' is-selected' : ''}${isFocused ? ' is-focused' : ''}`}
                   onClick={region ? () => {
                     setSelectedRegion(region);
                     setInspectOpen(true);
@@ -143,6 +197,27 @@ export default function PresidentialRegionalProjection({
             {selectedRegion && selectedRows.length > 0 && (
               <div className="desk-stage-region-detail">
                 <h4 className="desk-stage-region-detail-title">{presidentialMapUnitLabel(config, selectedRegion)}</h4>
+                {canFocus && campaignRegions.includes(selectedRegion) && (
+                  <div className="desk-stage-detail-focus">
+                    {focusKey === selectedRegion ? (
+                      <button
+                        type="button"
+                        className="desk-stage-focus-btn"
+                        onClick={() => onSetRegionalFocus?.(null)}
+                      >
+                        Clear ground-game focus
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="desk-stage-focus-btn"
+                        onClick={() => onSetRegionalFocus?.(selectedRegion)}
+                      >
+                        Focus ground game in {presidentialMapUnitLabel(config, selectedRegion)}
+                      </button>
+                    )}
+                  </div>
+                )}
                 <ul className="desk-stage-region-detail-list">
                   {selectedRows.map(({ row, share }) => (
                     <li key={row.candidateId} className="desk-stage-region-detail-row">

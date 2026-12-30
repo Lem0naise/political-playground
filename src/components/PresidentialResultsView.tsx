@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useGame } from '@/contexts/GameContext';
 import { formatVotes } from '@/lib/gameEngine';
 import { getCountryDistricts } from '@/lib/districts';
-import { contrastWithPaperText, displayCountryName } from '@/lib/resultsAtlas';
+import { contrastWithPaperText, displayCountryName, type AtlasColorMode } from '@/lib/resultsAtlas';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import { hasSeenReveal, markRevealSeen, prefersReducedMotion } from '@/lib/atlasReveal';
 import {
@@ -29,6 +29,7 @@ import type {
   PresidentialSystem,
 } from '@/types/game';
 import PresidentialMap from './PresidentialMap';
+import PresidentialMapControls from './PresidentialMapControls';
 import ThemeToggle from './ThemeToggle';
 import PresidentialRunoffSankey from './PresidentialRunoffSankey';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
@@ -167,8 +168,27 @@ function PresidentialMapPanel({
   const unitLeader = sortedUnitRows[0];
   const unitRunnerUp = sortedUnitRows[1];
   const unitMargin = unitLeader && unitRunnerUp ? Math.max(0, unitLeader.share - unitRunnerUp.share) : undefined;
+  const [mapMode, setMapMode] = useState<AtlasColorMode>('winner');
+  const [mapPartyKey, setMapPartyKey] = useState<string | null>(null);
+  const topPartyKey = rows[0] ? String(rows[0].candidateId) : null;
+  const activePartyKey = mapPartyKey ?? topPartyKey;
+  const partyOptions = rows.map(row => ({
+    key: String(row.candidateId),
+    label: row.party,
+    colour: row.colour || '#64748b',
+  }));
 
   return (
+    <>
+    {partyOptions.length > 0 && (
+      <PresidentialMapControls
+        mode={mapMode}
+        onModeChange={setMapMode}
+        parties={partyOptions}
+        partyKey={activePartyKey}
+        onPartyKeyChange={setMapPartyKey}
+      />
+    )}
     <div className="presidential-map-layout">
       <PresidentialMap
         config={config}
@@ -180,6 +200,8 @@ function PresidentialMapPanel({
         declaredKeys={declaredKeys}
         justDeclaredKeys={justDeclaredKeys}
         finalKey={finalKey}
+        mode={mapMode}
+        partyKey={activePartyKey}
         svgClassName="presidential-map-svg"
         unitClassName="presidential-map-region"
         ariaLabel={`${unitLabel} presidential results map for ${units.length} ${unitWord.many}.${revealing ? ` Some ${unitWord.many} are awaiting declaration.` : ''} Use the ${unitWord.one} selector to inspect a ${unitWord.one}.`}
@@ -237,6 +259,7 @@ function PresidentialMapPanel({
         ) : null}
       </div>
     </div>
+    </>
   );
 }
 

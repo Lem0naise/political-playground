@@ -602,6 +602,12 @@ export interface PresidentialStateBreakdown {
   majorityUnits: number;
 }
 
+/** Live presidential map projection derived from simulated district/state voter tallies. */
+export interface PresidentialProjection {
+  regions?: PresidentialRegionBreakdown;
+  states?: PresidentialStateBreakdown;
+}
+
 export interface PresidentialTransferEntry {
   /** First-round candidate id, or null for voters who did not vote in round one. */
   fromCandidateId: number | null;
@@ -731,6 +737,8 @@ export interface GameState {
   campaignType?: CampaignType;
   /** Result snapshot for a presidential campaign. */
   presidential?: PresidentialElectionState;
+  /** Live presidential state/region projection derived from simulated voter tallies. */
+  presidentialProjection?: PresidentialProjection;
   /** Presidential candidates who withdrew during the campaign. */
   presidentialWithdrawals?: PresidentialWithdrawal[];
   districtResults?: DistrictElectionResult;

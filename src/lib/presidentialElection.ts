@@ -5,17 +5,38 @@ import type {
   GameState,
   PollResult,
   PresidentialElectionState,
+  PresidentialProjection,
   PresidentialRegionBreakdown,
   PresidentialResultRow,
   PresidentialRoundResult,
   PresidentialStateBreakdown,
   PresidentialSystem,
   PresidentialTransferEntry,
+  RegionalEffect,
 } from '@/types/game';
-import type { CountryDistricts, DistrictDefinition, PresidentialFirstRoundRule, PresidentialSpreadRule } from '@/types/districts';
+import type { CountryDistricts, DistrictDefinition, DistrictTally, PresidentialFirstRoundRule, PresidentialSpreadRule } from '@/types/districts';
 import { MAJORITY_THRESHOLD } from '@/types/game';
 import { cloneCandidate, conductPoll, getEngineState } from '@/lib/gameEngine';
-import { districtAllowsParty, getCountryDistricts } from '@/lib/districts';
+import {
+  districtAllowsParty,
+  getCountryDistricts,
+  getPresidentialDistrictConfig,
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialUnitCount,
+  type PresidentialMapUnit,
+} from '@/lib/districts';
+
+export {
+  presidentialDistrictUnitKey,
+  presidentialMapUnitKey,
+  presidentialMapUnitLabel,
+  presidentialMapUnits,
+  presidentialUnitCount,
+  type PresidentialMapUnit,
+} from '@/lib/districts';
 import { displayCountryName } from '@/lib/resultsAtlas';
 
 /** Countries currently offering the standalone presidential campaign type. */
@@ -269,19 +290,6 @@ export function presidentialFirstRoundStatus(
     && share + FIRST_ROUND_EPSILON >= rule!.minimumPercent!
     && lead > rule!.leadPercent! + FIRST_ROUND_EPSILON;
   return { met: outright || leadQualified, outright, leadQualified, lead };
-}
-
-/** Number of distinct presidential projection/map units defined by a country config. */
-export function presidentialUnitCount(
-  config: Pick<CountryDistricts, 'districts' | 'presidentialUnit'> | undefined,
-): number {
-  if (!config?.districts?.length) return 0;
-  const keys = new Set<string>();
-  for (const district of config.districts) {
-    const key = presidentialDistrictUnitKey(district, config);
-    if (key) keys.add(key);
-  }
-  return keys.size;
 }
 
 /** Human-readable spread-rule copy for any country configured with presidentialSpread. */
@@ -655,93 +663,6 @@ export function buildPresidentialResultRows(results: PollResult[]): Presidential
 
 export function toPresidentialResultRows(results: PollResult[]): PresidentialResultRow[] {
   return buildPresidentialResultRows(results);
-}
-
-/**
- * Resolve the map key for a district in a presidential map breakdown. France
- * keys projections by region; the USA keys them by state district ID, with
- * name fallbacks for robustness. Countries may opt into district- or
- * nation-keyed presidential units via `CountryDistricts.presidentialUnit`.
- */
-export function presidentialDistrictUnitKey(
-  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
-  config: Pick<CountryDistricts, 'presidentialUnit'> | undefined,
-): string | undefined {
-  if (config?.presidentialUnit === 'district') return district.id;
-  if (config?.presidentialUnit === 'nation') return district.nation || undefined;
-  if (config?.presidentialUnit === 'region') return district.region || district.presidentialMapRegion || undefined;
-  return district.region || district.presidentialMapRegion || district.id || district.name;
-}
-
-export function presidentialMapUnitKey(
-  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
-  breakdown: { leaders: Record<string, number> },
-  config?: Pick<CountryDistricts, 'presidentialUnit'>,
-): string | undefined {
-  if (config?.presidentialUnit) {
-    const key = presidentialDistrictUnitKey(district, config);
-    return key && Object.hasOwn(breakdown.leaders, key) ? key : undefined;
-  }
-  if (district.region && Object.hasOwn(breakdown.leaders, district.region)) return district.region;
-  if (Object.hasOwn(breakdown.leaders, district.id)) return district.id;
-  if (district.name && Object.hasOwn(breakdown.leaders, district.name)) return district.name;
-  return undefined;
-}
-
-export function presidentialMapUnitLabel(config: CountryDistricts | undefined, key: string): string {
-  if (!config) return key;
-  const unit = config.presidentialUnit;
-  for (const district of config.districts) {
-    if (unit === 'district') {
-      if (district.id === key) return district.name || district.id;
-      continue;
-    }
-    if (unit === 'nation') {
-      if (district.nation === key) return district.nation;
-      continue;
-    }
-    if (district.region === key) return district.region;
-    if (!unit && (district.id === key || district.name === key)) return district.name;
-  }
-  if (unit === 'district') {
-    const match = config.districts.find(district => district.id === key || district.name === key);
-    if (match) return match.name;
-  }
-  return key;
-}
-
-export interface PresidentialMapUnit {
-  key: string;
-  name: string;
-  electoralVotes?: number;
-}
-
-export function presidentialMapUnits(
-  config: CountryDistricts | undefined,
-  breakdown: { leaders: Record<string, number>; electoralVotes?: Record<string, number> },
-): PresidentialMapUnit[] {
-  if (!config) return [];
-  const units = new Map<string, PresidentialMapUnit>();
-  for (const district of config.districts) {
-    const key = presidentialMapUnitKey(district, breakdown, config);
-    if (!key || units.has(key)) continue;
-    const electoralVotes = breakdown.electoralVotes?.[key];
-    units.set(key, {
-      key,
-      name: presidentialMapUnitLabel(config, key),
-      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
-    });
-  }
-  for (const key of Object.keys(breakdown.leaders)) {
-    if (units.has(key)) continue;
-    const electoralVotes = breakdown.electoralVotes?.[key];
-    units.set(key, {
-      key,
-      name: presidentialMapUnitLabel(config, key),
-      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
-    });
-  }
-  return [...units.values()].sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
 }
 
 /**
@@ -1122,6 +1043,89 @@ export function projectElectoralCollegeStates(
   };
 }
 
+/**
+ * Aggregate simulated district voter tallies into presidential map units.
+ * This is the live rather than post-hoc path: shares, leaders, Electoral
+ * College votes and spread-rule regions all come from the same voter tallies.
+ */
+export function projectPresidentialBreakdownFromDistrictVotes(
+  country: string,
+  districtVotes: readonly DistrictTally[] | undefined,
+  configOverride?: CountryDistricts,
+): PresidentialProjection | undefined {
+  if (!districtVotes?.length) return undefined;
+  const config = configOverride ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
+  if (!config?.districts?.length) return undefined;
+  const tallyById = new Map(districtVotes.map(tally => [tally.districtId, tally]));
+  const unitVotes = new Map<string, Map<number, number>>();
+  for (const district of config.districts) {
+    const tally = tallyById.get(district.id);
+    if (!tally) continue;
+    const unit = presidentialDistrictUnitKey(district, config);
+    if (!unit) continue;
+    let totals = unitVotes.get(unit);
+    if (!totals) {
+      totals = new Map<number, number>();
+      unitVotes.set(unit, totals);
+    }
+    for (const [rawId, rawVotes] of Object.entries(tally.votes)) {
+      const candidateId = Number(rawId);
+      if (!Number.isFinite(candidateId) || !Number.isFinite(rawVotes) || rawVotes <= 0) continue;
+      totals.set(candidateId, (totals.get(candidateId) ?? 0) + rawVotes);
+    }
+  }
+  if (!unitVotes.size) return undefined;
+
+  const leaders: Record<string, number> = {};
+  const shares: Record<string, Record<string, number>> = {};
+  for (const [unit, totals] of unitVotes) {
+    const grand = [...totals.values()].reduce((sum, value) => sum + value, 0);
+    if (grand <= 0) continue;
+    const shareMap: Record<string, number> = {};
+    let leaderId: number | undefined;
+    let leaderValue = -Infinity;
+    for (const [candidateId, votes] of totals) {
+      const share = (votes / grand) * 100;
+      shareMap[String(candidateId)] = share;
+      if (share > leaderValue || (share === leaderValue && (leaderId === undefined || candidateId < leaderId))) {
+        leaderValue = share;
+        leaderId = candidateId;
+      }
+    }
+    if (leaderId === undefined) continue;
+    shares[unit] = shareMap;
+    leaders[unit] = leaderId;
+  }
+  if (!Object.keys(leaders).length) return undefined;
+
+  if (presidentialSystemForCountry(country) === 'electoral-college') {
+    const baseConfig = getCountryDistricts(country) ?? config;
+    const info = usaElectoralVoteInfo(baseConfig);
+    const electoralVotes: Record<string, number> = {};
+    const totals: Record<string, number> = {};
+    let totalUnits = 0;
+    for (const [unit, leaderId] of Object.entries(leaders)) {
+      const ev = info.byDistrict.get(unit) ?? 0;
+      electoralVotes[unit] = ev;
+      totalUnits += ev;
+      totals[String(leaderId)] = (totals[String(leaderId)] ?? 0) + ev;
+    }
+    if (totalUnits <= 0) return undefined;
+    return {
+      states: {
+        unit: 'electoral-votes',
+        leaders,
+        shares,
+        electoralVotes,
+        totals,
+        totalUnits,
+        majorityUnits: Math.floor(totalUnits / 2) + 1,
+      },
+    };
+  }
+  return { regions: { leaders, shares } };
+}
+
 function attachElectoralTotals(
   rows: PresidentialResultRow[],
   states: PresidentialStateBreakdown,
@@ -1154,8 +1158,28 @@ export interface FinalizePresidentialInput {
   pollNumber: number;
   approvalVote?: ReadonlyMap<number, number>;
   approvalTurnout?: ReadonlyMap<number, number>;
+  /** Simulated district/state tally from the final poll (preferred over legacy projection). */
+  districtVotes?: DistrictTally[];
   /** Optional config override for deterministic fixtures; runtime uses the bundled country map. */
   districtConfig?: CountryDistricts;
+  /** Active regional effects to carry into simulated runoff polls. */
+  regionalEffects?: Record<string, Record<string, RegionalEffect>>;
+  /** Ballot-only national opportunity cost while a regional ground game is focused. */
+  regionalFocusPenalty?: number;
+}
+
+function presidentialRunoffOptions(input: FinalizePresidentialInput) {
+  return {
+    recordChoices: true,
+    ...(input.regionalEffects ? { regionalEffects: input.regionalEffects } : {}),
+    ...(input.regionalFocusPenalty ? { regionalFocusPenalty: input.regionalFocusPenalty } : {}),
+  };
+}
+
+/** Legacy fixture/old-save finalization uses the anchored projection path unless district tallies were supplied. */
+function runoffDistrictConfig(input: FinalizePresidentialInput): CountryDistricts | undefined {
+  if (!input.districtVotes) return undefined;
+  return input.districtConfig ?? getPresidentialDistrictConfig(input.country) ?? getCountryDistricts(input.country);
 }
 
 function roundResult(
@@ -1164,9 +1188,11 @@ function roundResult(
   blocStats: BlocStatistics[] | undefined,
   country: string,
   districtConfig?: CountryDistricts,
+  districtVotes?: DistrictTally[],
 ): { snapshot: PresidentialRoundResult; rows: PresidentialResultRow[] } {
   const rows = buildPresidentialResultRows(results);
-  const regions = projectPresidentialRegions(country, blocStats, rows, districtConfig);
+  const regions = projectPresidentialBreakdownFromDistrictVotes(country, districtVotes, districtConfig)?.regions
+    ?? projectPresidentialRegions(country, blocStats, rows, districtConfig);
   return {
     snapshot: { round, results: rows, ...(regions ? { regions } : {}) },
     rows,
@@ -1175,7 +1201,8 @@ function roundResult(
 
 function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): PresidentialElectionState | undefined {
   const { country, results, blocStats } = input;
-  const states = projectElectoralCollegeStates(country, blocStats, results);
+  const states = projectPresidentialBreakdownFromDistrictVotes(country, input.districtVotes, input.districtConfig)?.states
+    ?? projectElectoralCollegeStates(country, blocStats, results);
   if (!states) return undefined;
   const config = getCountryDistricts(country);
   const rows = sortElectoralRows(attachElectoralTotals(buildPresidentialResultRows(results), states));
@@ -1322,7 +1349,7 @@ function finalizePluralitySpreadElection(
   districtConfig: CountryDistricts | undefined,
 ): PresidentialElectionState | undefined {
   const { country, results, votingData, countryData, candidates, pollNumber } = input;
-  const firstRound = roundResult(1, results, input.blocStats, country, districtConfig);
+  const firstRound = roundResult(1, results, input.blocStats, country, districtConfig, input.districtVotes);
   const firstRows = firstRound.snapshot.results;
   if (!firstRows.length) return undefined;
   const sortedByVotes = [...firstRows].sort((a, b) =>
@@ -1379,11 +1406,11 @@ function finalizePluralitySpreadElection(
     input.approvalVote,
     input.approvalTurnout,
     undefined,
-    undefined,
-    { recordChoices: true },
+    runoffDistrictConfig(input),
+    presidentialRunoffOptions(input),
   );
   const secondTransfers = buildRunoffTransfers(firstRoundChoices, secondPoll.voterChoices);
-  const secondRound = roundResult(2, secondPoll.results, secondPoll.blocStats, country, districtConfig);
+  const secondRound = roundResult(2, secondPoll.results, secondPoll.blocStats, country, districtConfig, secondPoll.districtVotes);
   if (secondTransfers) secondRound.snapshot.transfers = secondTransfers;
 
   const secondWinner = secondRound.snapshot.results.find(row => {
@@ -1415,10 +1442,10 @@ function finalizePluralitySpreadElection(
     input.approvalVote,
     input.approvalTurnout,
     undefined,
-    undefined,
-    { recordChoices: true },
+    runoffDistrictConfig(input),
+    presidentialRunoffOptions(input),
   );
-  const thirdRound = roundResult(3, thirdPoll.results, thirdPoll.blocStats, country, districtConfig);
+  const thirdRound = roundResult(3, thirdPoll.results, thirdPoll.blocStats, country, districtConfig, thirdPoll.districtVotes);
   const thirdRows = thirdRound.snapshot.results;
   const majorityWinner = thirdRows.find(row => hasMajorityOfVotesCast(row.candidateId, thirdRows));
   const fallbackWinner = [...thirdRows].sort((a, b) =>
@@ -1477,11 +1504,11 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     return finalizeElectoralCollegeElection(input);
   }
-  const districtConfig = input.districtConfig ?? getCountryDistricts(country);
+  const districtConfig = input.districtConfig ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
   if (presidentialSystemForCountry(country) === 'plurality-spread') {
     return finalizePluralitySpreadElection(input, districtConfig);
   }
-  const firstRound = roundResult(1, results, input.blocStats, country, districtConfig);
+  const firstRound = roundResult(1, results, input.blocStats, country, districtConfig, input.districtVotes);
   const sorted = [...results].sort((a, b) =>
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);
   const first = sorted[0];
@@ -1529,11 +1556,11 @@ export function finalizePresidentialElection(input: FinalizePresidentialInput): 
     input.approvalVote,
     input.approvalTurnout,
     undefined,
-    undefined,
-    { recordChoices: true },
+    runoffDistrictConfig(input),
+    presidentialRunoffOptions(input),
   );
   const transfers = buildRunoffTransfers(firstRoundChoices, runoff.voterChoices);
-  const secondRound = roundResult(2, runoff.results, runoff.blocStats, country, districtConfig);
+  const secondRound = roundResult(2, runoff.results, runoff.blocStats, country, districtConfig, runoff.districtVotes);
   if (transfers) secondRound.snapshot.transfers = transfers;
   const secondSorted = [...runoff.results].sort((a, b) =>
     b.percentage - a.percentage || b.votes - a.votes || a.candidate.id - b.candidate.id);

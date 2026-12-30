@@ -49,7 +49,7 @@ import {
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
 import { assignVoterDistricts, ensureVoterDistricts } from '@/lib/gameEngine';
-import { loadCountryMap, availableElectionModes, getCountryDistrictsForMode, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
+import { loadCountryMap, availableElectionModes, getCountryDistrictsForMode, getPresidentialDistrictConfig, hasApplicableScope, isDistrictMode, sanitizePartyScope } from '@/lib/districts';
 import { allocateDistrictSeats, mandateScores, sortResultsByMandate } from '@/lib/electoralSystems';
 import type { ElectionMode } from '@/types/districts';
 import { callSnapElection, canScheduleEarlyElection, getElectionWeek, scheduleSnapElection } from '@/lib/snapElection';
@@ -60,7 +60,7 @@ import { decodeSave, restoreSaveMemory, SAVE_VERSION, type LoadedSave } from '@/
 import { useCampaignAutosave, type AutosaveStatus } from '@/hooks/useCampaignAutosave';
 import { captureBlocAnchors, observedBlocs } from '@/lib/voterBlocs';
 import { buildPreviousElection, buildSittingParliament } from '@/lib/electionHistory';
-import { supportsPresidentialCampaign } from '@/lib/presidentialElection';
+import { projectPresidentialBreakdownFromDistrictVotes, supportsPresidentialCampaign } from '@/lib/presidentialElection';
 import { canContinuePresidentialElection, continuePresidentialElection } from '@/lib/presidentialContinuation';
 import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
@@ -87,6 +87,7 @@ import {
   createAgendaCampaign,
   createContrastCampaign,
   effectiveRemainingPolls,
+  campaignRegionLabel,
   eligibleCampaignRegions,
   STRATEGY_AXIS_LABELS,
 } from '@/lib/campaignStrategy';
@@ -322,8 +323,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const votingData = state.votingData && state.votingData.length > 0
         ? state.votingData
         : generateVotingData(state.countryData);
-      const districtConfig = getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
-      const previewUsesDistricts = campaignType !== 'presidential' && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+      const districtConfig = campaignType === 'presidential'
+        ? getPresidentialDistrictConfig(state.country)
+        : getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
+      const previewUsesDistricts = !!districtConfig && (campaignType === 'presidential' || isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
       if (previewUsesDistricts && districtConfig) assignVoterDistricts(state.country, state.countryData, districtConfig);
       const { results } = conductPoll(votingData, candidates, 0, state.countryData, true,
@@ -372,8 +375,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // Launching a campaign from campaign phase with poll 0 is the start of a
       // new term prepared by CONTINUE_CAMPAIGN. Preserve its elected baseline.
       const continuingTerm = state.phase === 'campaign' && state.currentPoll === 0;
-      const districtConfig = getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
-      const useDistricts = !presidential && !!districtConfig && (isDistrictMode(state.electoralSystem?.mode)
+      const districtConfig = presidential
+        ? getPresidentialDistrictConfig(state.country)
+        : getCountryDistrictsForMode(state.country, state.electoralSystem?.mode);
+      const useDistricts = !!districtConfig && (presidential || isDistrictMode(state.electoralSystem?.mode)
         || candidates.some(candidate => hasApplicableScope(candidate, state.country, campaignType)));
       if (useDistricts && districtConfig) {
         ensureVoterDistricts(state.country, countryData, districtConfig);
@@ -391,6 +396,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           regionalEffects: state.regionalEffects,
         },
       );
+      const initialPresidentialProjection = presidential
+        ? projectPresidentialBreakdownFromDistrictVotes(state.country, districtVotes, districtConfig)
+        : undefined;
       const incumbentPartiesByDistrict = state.previousElection?.districtHolders
         ?? state.sittingParliament?.districtHolders;
       const initialDistrictResult = !presidential && state.electoralSystem && isDistrictMode(state.electoralSystem.mode)
@@ -459,6 +467,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         politicalNews: [seasonNews, ...aiPolicies.news, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
         pollingHistory: [initialPollingSnapshot],
         districtResults: initialDistrictResult,
+        presidentialProjection: initialPresidentialProjection,
         previousElection: continuingTerm ? state.previousElection : undefined,
         sittingParliament: presidential
           ? undefined
@@ -1057,6 +1066,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         trendHistory: state.trendHistory,
         nextTrendPoll: state.nextTrendPoll !== null ? Math.max(1, state.nextTrendPoll - state.currentPoll) : null,
         coalitionState: undefined,
+        presidentialProjection: undefined,
         blocStatsHistory: [],
         postElectionStats: undefined,
         blocStats: state.blocStats, // Keep the final bloc stats as the new baseline
@@ -1177,13 +1187,14 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       // Replace any un-published regional focus news from this same poll week so switching doesn't spam headlines.
       const newsPrefix = `regional-focus:${state.currentPoll}:`;
       const filteredPending = (state.pendingNews ?? []).filter(item => !item.id.startsWith(newsPrefix));
-      const trailItem = nextRegion && player && nextRegion !== committedRegion
-        ? newsItem(`${player.name} focuses ${player.party} campaign in ${nextRegion}`, {
+      const nextRegionLabel = nextRegion ? campaignRegionLabel(state.country, state.campaignType, nextRegion) : null;
+      const trailItem = nextRegion && nextRegionLabel && player && nextRegion !== committedRegion
+        ? newsItem(`${player.name} focuses ${player.party} campaign in ${nextRegionLabel}`, {
             id: `${newsPrefix}${nextRegion}`,
             category: 'event',
             priority: 'medium',
-            dateline: nextRegion,
-            detail: `Ground organisation stepped up across ${nextRegion}.`,
+            dateline: nextRegionLabel,
+            detail: `Ground organisation stepped up across ${nextRegionLabel}.`,
           })
         : undefined;
       return {
@@ -1197,7 +1208,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           : committedRegion
             ? null
             : null,
-        lastDecisionFeedback: buildRegionalFocusFeedback(state.currentPoll, nextRegion),
+        lastDecisionFeedback: buildRegionalFocusFeedback(state.currentPoll, nextRegionLabel),
         pendingNews: trailItem ? [...filteredPending, trailItem] : filteredPending,
       };
     }

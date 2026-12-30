@@ -63,6 +63,129 @@ export function getCountryDistricts(country: string): CountryDistricts | undefin
   return data.countries[country];
 }
 
+/**
+ * Resolve the map key for a district in a presidential map breakdown. France
+ * keys projections by region; the USA keys them by state district ID, with
+ * name fallbacks for robustness. Countries may opt into district- or
+ * nation-keyed presidential units via `CountryDistricts.presidentialUnit`.
+ */
+export function presidentialDistrictUnitKey(
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
+  config: Pick<CountryDistricts, 'presidentialUnit'> | undefined,
+): string | undefined {
+  if (config?.presidentialUnit === 'district') return district.id;
+  if (config?.presidentialUnit === 'nation') return district.nation || undefined;
+  if (config?.presidentialUnit === 'region') return district.region || district.presidentialMapRegion || undefined;
+  return district.region || district.presidentialMapRegion || district.id || district.name;
+}
+
+export function presidentialMapUnitKey(
+  district: Pick<DistrictDefinition, 'id' | 'name' | 'region' | 'nation' | 'presidentialMapRegion'>,
+  breakdown: { leaders: Record<string, number> },
+  config?: Pick<CountryDistricts, 'presidentialUnit'>,
+): string | undefined {
+  if (config?.presidentialUnit) {
+    const key = presidentialDistrictUnitKey(district, config);
+    return key && Object.hasOwn(breakdown.leaders, key) ? key : undefined;
+  }
+  if (district.region && Object.hasOwn(breakdown.leaders, district.region)) return district.region;
+  if (Object.hasOwn(breakdown.leaders, district.id)) return district.id;
+  if (district.name && Object.hasOwn(breakdown.leaders, district.name)) return district.name;
+  return undefined;
+}
+
+export function presidentialMapUnitLabel(config: CountryDistricts | undefined, key: string): string {
+  if (!config) return key;
+  const unit = config.presidentialUnit;
+  for (const district of config.districts) {
+    if (unit === 'district') {
+      if (district.id === key) return district.name || district.id;
+      continue;
+    }
+    if (unit === 'nation') {
+      if (district.nation === key) return district.nation;
+      continue;
+    }
+    if (district.region === key) return district.region;
+    if (!unit && (district.id === key || district.name === key)) return district.name;
+  }
+  if (unit === 'district') {
+    const match = config.districts.find(district => district.id === key || district.name === key);
+    if (match) return match.name;
+  }
+  return key;
+}
+
+export interface PresidentialMapUnit {
+  key: string;
+  name: string;
+  electoralVotes?: number;
+}
+
+export function presidentialMapUnits(
+  config: CountryDistricts | undefined,
+  breakdown: { leaders: Record<string, number>; electoralVotes?: Record<string, number> },
+): PresidentialMapUnit[] {
+  if (!config) return [];
+  const units = new Map<string, PresidentialMapUnit>();
+  for (const district of config.districts) {
+    const key = presidentialMapUnitKey(district, breakdown, config);
+    if (!key || units.has(key)) continue;
+    const electoralVotes = breakdown.electoralVotes?.[key];
+    units.set(key, {
+      key,
+      name: presidentialMapUnitLabel(config, key),
+      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
+    });
+  }
+  for (const key of Object.keys(breakdown.leaders)) {
+    if (units.has(key)) continue;
+    const electoralVotes = breakdown.electoralVotes?.[key];
+    units.set(key, {
+      key,
+      name: presidentialMapUnitLabel(config, key),
+      ...(electoralVotes !== undefined ? { electoralVotes } : {}),
+    });
+  }
+  return [...units.values()].sort((a, b) => a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
+}
+
+/** Number of distinct presidential projection/map units defined by a country config. */
+export function presidentialUnitCount(
+  config: Pick<CountryDistricts, 'districts' | 'presidentialUnit'> | undefined,
+): number {
+  if (!config?.districts?.length) return 0;
+  const keys = new Set<string>();
+  for (const district of config.districts) {
+    const key = presidentialDistrictUnitKey(district, config);
+    if (key) keys.add(key);
+  }
+  return keys.size;
+}
+
+const presidentialConfigCache = new WeakMap<CountryDistricts, CountryDistricts>();
+
+/**
+ * Base map layer with each district's `region` set to its presidential unit
+ * key. This makes the standard district polling pipeline (voter assignment,
+ * local utility/turnout tables, regional reconciliation and breakdowns) treat
+ * states/regions as first-class geographic units in presidential elections.
+ */
+export function getPresidentialDistrictConfig(country: string): CountryDistricts | undefined {
+  const base = getCountryDistricts(country);
+  if (!base?.districts?.length) return undefined;
+  const cached = presidentialConfigCache.get(base);
+  if (cached) return cached;
+  const districts = base.districts.map(district => {
+    const unit = presidentialDistrictUnitKey(district, base);
+    if (!unit || district.region === unit) return district;
+    return { ...district, region: unit };
+  });
+  const derived: CountryDistricts = { ...base, districts };
+  presidentialConfigCache.set(base, derived);
+  return derived;
+}
+
 const modeLayerCache = new WeakMap<CountryDistricts, Partial<Record<ElectionMode, CountryDistricts>>>();
 
 /**

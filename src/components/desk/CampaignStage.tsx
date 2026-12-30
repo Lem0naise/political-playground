@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { districtGeographicKeys, resolveDistrictRegionKey } from '@/lib/ballotContext';
-import { eligibleCampaignRegions } from '@/lib/campaignStrategy';
+import { campaignRegionLabel, eligibleCampaignRegions } from '@/lib/campaignStrategy';
 import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
@@ -15,6 +15,7 @@ import {
   type AtlasUnit,
 } from '@/lib/resultsAtlas';
 import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
+import PresidentialMapControls from '@/components/PresidentialMapControls';
 import {
   presidentialFirstRoundInfo,
   presidentialFirstRoundStatus,
@@ -537,10 +538,24 @@ function PresidentialStage({
   state,
   onOpenGraph,
   className,
+  campaignRegions,
+  regionalFocus,
+  onSetRegionalFocus,
+  mapMode,
+  onMapModeChange,
+  mapPartyKey,
+  onMapPartyKeyChange,
 }: {
   state: GameState;
   onOpenGraph?: (view: GraphView) => void;
   className?: string;
+  campaignRegions: string[];
+  regionalFocus: RegionalFocusState | null;
+  onSetRegionalFocus: (region: string | null) => boolean;
+  mapMode?: AtlasColorMode;
+  onMapModeChange?: (mode: AtlasColorMode) => void;
+  mapPartyKey?: string | null;
+  onMapPartyKeyChange?: (partyKey: string | null) => void;
 }) {
   const rankedResults = useMemo(
     () => [...state.pollResults].sort(comparePollResults),
@@ -556,14 +571,36 @@ function PresidentialStage({
   const spreadInfo = useMemo(() => presidentialSpreadInfo(config), [config]);
   const firstRoundInfo = useMemo(() => presidentialFirstRoundInfo(config), [config]);
   const playerDelta = formatDelta(playerResult?.change);
+  const [internalMapMode, setInternalMapMode] = useState<AtlasColorMode>('winner');
+  const [internalMapPartyKey, setInternalMapPartyKey] = useState<string | null>(null);
+  const activeMapMode = mapMode ?? internalMapMode;
+  const topPartyKey = rankedResults[0] ? String(rankedResults[0].candidate.id) : null;
+  const activeMapPartyKey = mapPartyKey ?? internalMapPartyKey ?? topPartyKey;
+  const setMapMode = (next: AtlasColorMode) => {
+    if (onMapModeChange) onMapModeChange(next);
+    else setInternalMapMode(next);
+  };
+  const setMapPartyKey = (next: string) => {
+    if (onMapPartyKeyChange) onMapPartyKeyChange(next);
+    else setInternalMapPartyKey(next);
+  };
+  const partyOptions = rankedResults.map(r => ({
+    key: String(r.candidate.id),
+    label: r.candidate.party,
+    colour: r.candidate.colour || '#64748b',
+  }));
+  const activeFocusRegion = regionalFocus?.region && campaignRegions.includes(regionalFocus.region)
+    ? regionalFocus.region
+    : null;
   const barAria = rankedResults
     .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
     .join(', ');
   const regionalProjection = useMemo(() => {
     const rows = toPresidentialResultRows(state.pollResults);
-    const breakdown = projectPresidentialRegions(state.country, state.blocStats, rows);
+    const breakdown = state.presidentialProjection?.regions
+      ?? projectPresidentialRegions(state.country, state.blocStats, rows);
     return breakdown ? { breakdown, rows } : null;
-  }, [state.country, state.pollResults, state.blocStats]);
+  }, [state.country, state.pollResults, state.blocStats, state.presidentialProjection]);
   const firstRoundStatus = leader
     ? presidentialFirstRoundStatus(leader.percentage, runnerUp?.percentage, config?.presidentialFirstRound)
     : undefined;
@@ -664,11 +701,40 @@ function PresidentialStage({
         )}
       </div>
 
+      {partyOptions.length > 0 && (
+        <PresidentialMapControls
+          mode={activeMapMode}
+          onModeChange={setMapMode}
+          parties={partyOptions}
+          partyKey={activeMapPartyKey}
+          onPartyKeyChange={setMapPartyKey}
+        />
+      )}
+      {activeFocusRegion && (
+        <div className="desk-stage-focus-bar" role="status">
+          <span className="desk-stage-focus-dot" aria-hidden="true" />
+          <span className="desk-stage-focus-text">
+            Ground game: <strong>{campaignRegionLabel(state.country, state.campaignType, activeFocusRegion)}</strong> ({regionalFocus?.weeksActive ?? 0}w)
+          </span>
+          <button
+            type="button"
+            className="desk-stage-focus-clear"
+            onClick={() => onSetRegionalFocus(null)}
+          >
+            Clear
+          </button>
+        </div>
+      )}
       {regionalProjection ? (
         <PresidentialRegionalProjection
           country={state.country}
           breakdown={regionalProjection.breakdown}
           rows={regionalProjection.rows}
+          mode={activeMapMode}
+          partyKey={activeMapPartyKey}
+          campaignRegions={campaignRegions}
+          regionalFocus={regionalFocus}
+          onSetRegionalFocus={onSetRegionalFocus}
         />
       ) : null}
     </section>
@@ -706,7 +772,7 @@ export default function CampaignStage({
   stateRef.current = state;
 
   const campaignRegions = useMemo(() => {
-    if (state.phase !== 'campaign' || state.campaignType === 'presidential' || state.currentPoll <= 0) {
+    if (state.phase !== 'campaign' || state.currentPoll <= 0) {
       return [];
     }
     return eligibleCampaignRegions(state);
@@ -757,9 +823,34 @@ export default function CampaignStage({
 
   if (state.campaignType === 'presidential') {
     if (presidentialSystemForCountry(state.country) === 'electoral-college') {
-      return <UsPresidentialStage state={state} className={className} />;
+      return (
+        <UsPresidentialStage
+          state={state}
+          className={className}
+          campaignRegions={campaignRegions}
+          regionalFocus={state.regionalFocus ?? null}
+          onSetRegionalFocus={actions.setRegionalFocus}
+          mapMode={mapMode}
+          onMapModeChange={onMapModeChange}
+          mapPartyKey={mapPartyKey}
+          onMapPartyKeyChange={onMapPartyKeyChange}
+        />
+      );
     }
-    return <PresidentialStage state={state} onOpenGraph={onOpenGraph} className={className} />;
+    return (
+      <PresidentialStage
+        state={state}
+        onOpenGraph={onOpenGraph}
+        className={className}
+        campaignRegions={campaignRegions}
+        regionalFocus={state.regionalFocus ?? null}
+        onSetRegionalFocus={actions.setRegionalFocus}
+        mapMode={mapMode}
+        onMapModeChange={onMapModeChange}
+        mapPartyKey={mapPartyKey}
+        onMapPartyKeyChange={onMapPartyKeyChange}
+      />
+    );
   }
 
   if (model) {

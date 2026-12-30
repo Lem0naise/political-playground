@@ -1,6 +1,6 @@
 {
   "name": "political-playground",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,7 +18,7 @@
     "smoke:desk": "node scripts/smoke-desk.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "simulate:all": "node scripts/simulate-all.mjs",
-    "verify:ui": "node scripts/verify-ui-helpers.mjs && node scripts/verify-legacy.mjs && node scripts/verify-archive-election.mjs && node scripts/verify-clarity.mjs && node scripts/verify-engine-overhaul.mjs"
+    "verify:ui": "node scripts/verify-ui-helpers.mjs && node scripts/verify-legacy.mjs && node scripts/verify-archive-election.mjs && node scripts/verify-clarity.mjs && node scripts/verify-engine-overhaul.mjs && node scripts/verify-presidential-districts.mjs"
   },
   "dependencies": {
     "chart.js": "^4.5.1",

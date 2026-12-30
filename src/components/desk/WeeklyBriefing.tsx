@@ -8,7 +8,7 @@ import {
   standingSignal,
   valenceSignals,
 } from '@/lib/campaignClarity';
-import { STRATEGY_AXIS_LABELS } from '@/lib/campaignStrategy';
+import { campaignRegionLabel, STRATEGY_AXIS_LABELS } from '@/lib/campaignStrategy';
 
 interface ForceItem {
   key: string;
@@ -58,7 +58,7 @@ export default function WeeklyBriefing({
   if (state.regionalFocus?.region) {
     items.push({
       key: 'regional-focus',
-      label: `Focus: ${state.regionalFocus.region}`,
+      label: `Focus: ${campaignRegionLabel(state.country, state.campaignType, state.regionalFocus.region)}`,
       tone: 'info',
       primary: true,
     });

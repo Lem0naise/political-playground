@@ -6,8 +6,11 @@ import {
   presidentialMapUnits,
   projectElectoralCollegeStates,
 } from '@/lib/presidentialElection';
-import type { GameState } from '@/types/game';
+import type { GameState, RegionalFocusState } from '@/types/game';
+import type { AtlasColorMode } from '@/lib/resultsAtlas';
+import { campaignRegionLabel } from '@/lib/campaignStrategy';
 import PresidentialMap from '@/components/PresidentialMap';
+import PresidentialMapControls from '@/components/PresidentialMapControls';
 
 function formatDelta(change: number | undefined): { text: string; tone: '' | 'is-gain' | 'is-loss' } | null {
   if (change === undefined || !Number.isFinite(change)) return null;
@@ -22,14 +25,29 @@ function formatDelta(change: number | undefined): { text: string; tone: '' | 'is
 export default function UsPresidentialStage({
   state,
   className,
+  campaignRegions = [],
+  regionalFocus = null,
+  onSetRegionalFocus,
+  mapMode,
+  onMapModeChange,
+  mapPartyKey,
+  onMapPartyKeyChange,
 }: {
   state: GameState;
   className?: string;
+  campaignRegions?: string[];
+  regionalFocus?: RegionalFocusState | null;
+  onSetRegionalFocus?: (region: string | null) => boolean;
+  mapMode?: AtlasColorMode;
+  onMapModeChange?: (mode: AtlasColorMode) => void;
+  mapPartyKey?: string | null;
+  onMapPartyKeyChange?: (partyKey: string | null) => void;
 }) {
   const config = useMemo(() => getCountryDistricts(state.country), [state.country]);
   const projection = useMemo(
-    () => projectElectoralCollegeStates(state.country, state.blocStats, state.pollResults),
-    [state.country, state.blocStats, state.pollResults],
+    () => state.presidentialProjection?.states
+      ?? projectElectoralCollegeStates(state.country, state.blocStats, state.pollResults),
+    [state.country, state.blocStats, state.pollResults, state.presidentialProjection],
   );
   const rows = useMemo(() => {
     const base = buildPresidentialResultRows(state.pollResults);
@@ -50,6 +68,8 @@ export default function UsPresidentialStage({
         || a.candidateId - b.candidateId);
   }, [state.pollResults, projection]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [internalMapMode, setInternalMapMode] = useState<AtlasColorMode>('winner');
+  const [internalMapPartyKey, setInternalMapPartyKey] = useState<string | null>(null);
 
   const units = useMemo(
     () => presidentialMapUnits(config, projection ?? { leaders: {} }),
@@ -98,6 +118,26 @@ export default function UsPresidentialStage({
   const selectedLeader = selectedKey && selectedUnit
     ? rowByIdForState?.get(projection.leaders[selectedKey])
     : undefined;
+  const activeMapMode = mapMode ?? internalMapMode;
+  const topPartyKey = rows[0] ? String(rows[0].candidateId) : null;
+  const activeMapPartyKey = mapPartyKey ?? internalMapPartyKey ?? topPartyKey;
+  const setMapMode = (next: AtlasColorMode) => {
+    if (onMapModeChange) onMapModeChange(next);
+    else setInternalMapMode(next);
+  };
+  const setMapPartyKey = (next: string) => {
+    if (onMapPartyKeyChange) onMapPartyKeyChange(next);
+    else setInternalMapPartyKey(next);
+  };
+  const partyOptions = rows.map(row => ({
+    key: String(row.candidateId),
+    label: row.party,
+    colour: row.colour || '#64748b',
+  }));
+  const activeFocusRegion = regionalFocus?.region && campaignRegions.includes(regionalFocus.region)
+    ? regionalFocus.region
+    : null;
+  const canFocus = !!onSetRegionalFocus && campaignRegions.length >= 2;
 
   return (
     <section
@@ -185,6 +225,30 @@ export default function UsPresidentialStage({
         </div>
       </div>
 
+      {partyOptions.length > 0 && (
+        <PresidentialMapControls
+          mode={activeMapMode}
+          onModeChange={setMapMode}
+          parties={partyOptions}
+          partyKey={activeMapPartyKey}
+          onPartyKeyChange={setMapPartyKey}
+        />
+      )}
+      {activeFocusRegion && (
+        <div className="desk-stage-focus-bar" role="status">
+          <span className="desk-stage-focus-dot" aria-hidden="true" />
+          <span className="desk-stage-focus-text">
+            Ground game: <strong>{campaignRegionLabel(state.country, state.campaignType, activeFocusRegion)}</strong> ({regionalFocus?.weeksActive ?? 0}w)
+          </span>
+          <button
+            type="button"
+            className="desk-stage-focus-clear"
+            onClick={() => onSetRegionalFocus?.(null)}
+          >
+            Clear
+          </button>
+        </div>
+      )}
       <div className="desk-us-stage-map">
         <PresidentialMap
           config={config}
@@ -192,6 +256,9 @@ export default function UsPresidentialStage({
           rows={rows}
           selectedKey={selectedKey}
           onSelectKey={setSelectedKey}
+          mode={activeMapMode}
+          partyKey={activeMapPartyKey}
+          focusedKey={activeFocusRegion}
           svgClassName="desk-us-map-svg"
           unitClassName="desk-us-map-state"
           ariaLabel={`Projected state electoral-vote map for ${units.length} states. Use the state selector to inspect a state.`}
@@ -233,6 +300,27 @@ export default function UsPresidentialStage({
               {projection.electoralVotes[selectedKey] ?? 0} electoral votes
               {selectedLeader ? ` · ${selectedLeader.leader} leads` : ''}
             </p>
+            {canFocus && campaignRegions.includes(selectedKey) && (
+              <div className="desk-stage-detail-focus">
+                {activeFocusRegion === selectedKey ? (
+                  <button
+                    type="button"
+                    className="desk-stage-focus-btn"
+                    onClick={() => onSetRegionalFocus?.(null)}
+                  >
+                    Clear ground-game focus
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="desk-stage-focus-btn"
+                    onClick={() => onSetRegionalFocus?.(selectedKey)}
+                  >
+                    Focus ground game in {selectedUnit.name}
+                  </button>
+                )}
+              </div>
+            )}
             <ul className="desk-us-state-list">
               {selectedShares.map(({ row, share }) => (
                 <li key={row.candidateId} className="desk-us-state-row">

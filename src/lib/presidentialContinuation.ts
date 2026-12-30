@@ -73,6 +73,7 @@ export function continuePresidentialElection(state: GameState): GameState {
     campaignType: 'presidential',
     electoralSystem: { mode: 'national-pr' },
     presidential: undefined,
+    presidentialProjection: undefined,
     presidentialWithdrawals: undefined,
     districtResults: undefined,
     previousElection: undefined,
