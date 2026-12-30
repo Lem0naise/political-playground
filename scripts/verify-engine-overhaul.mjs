@@ -714,6 +714,36 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     'Labour',
   );
   assert.equal(stayPast.length, 0, 'Must not repeat headlines when staying beyond threshold');
+  const econLowWeeks = Array.from({ length: 20 }, (_, i) => fundamentalsCrossingNews(
+    { economy: 40, services: 50, security: 50 },
+    { economy: 37, services: 50, security: 50 },
+    i + 1,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text ?? '');
+  assert.ok(econLowWeeks.some(text => text.includes('Keir Starmer')),
+    'Economy strain variations should be able to name the PM/leader');
+  assert.ok(new Set(econLowWeeks).size >= 2, 'Economy strain headlines should rotate across weeks');
+  assert.ok(econLowWeeks.every(text => text.length > 0 && !text.includes('{')),
+    'Headline templates must resolve all placeholders');
+  const servicesLowWeeks = Array.from({ length: 20 }, (_, i) => fundamentalsCrossingNews(
+    { economy: 50, services: 40, security: 50 },
+    { economy: 50, services: 37, security: 50 },
+    i + 1,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text ?? '');
+  assert.ok(servicesLowWeeks.some(text => /strike|waiting|hospitals|Strains/i.test(text)),
+    'Services strain variations should cover concrete public-service storylines');
+  assert.ok(new Set(servicesLowWeeks).size >= 2, 'Services strain headlines should rotate across weeks');
+  const repeatSameWeek = fundamentalsCrossingNews(
+    { economy: 40, services: 50, security: 50 },
+    { economy: 37, services: 50, security: 50 },
+    7,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text;
+  assert.equal(repeatSameWeek, econLowWeeks[6], 'Same week must pick the same deterministic headline variant');
 
   // Fundamentals indicator arrows reflect active policy/priority drift even when week-over-week delta is flat
   const flatBars = fundamentalsIndicators({ economy: 50, services: 50, security: 50 }, { economy: 50, services: 50, security: 50 });

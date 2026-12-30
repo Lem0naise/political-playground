@@ -1680,7 +1680,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     byShare, state.previousPollResults, state.eventVariables, state.country, presidentialCampaign,
   );
   const fundamentalsNews = hasGovernment && !caretaker && !presidentialCampaign
-    ? fundamentalsCrossingNews(previousFundamentals, nextFundamentals, nextPollNum, govPartiesLive[0])
+    ? fundamentalsCrossingNews(previousFundamentals, nextFundamentals, nextPollNum, govPartiesLive[0], head?.name)
     : [];
 
   const sortedPoliticalNews = buildWeeklyFeed({

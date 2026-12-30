@@ -291,6 +291,63 @@ export function fundamentalsComposite(fundamentals: Fundamentals | undefined): n
   );
 }
 
+const FUNDAMENTALS_HEADLINES = {
+  'economy:high': [
+    'Economic indicators strengthen under {gov}',
+    'Growth picks up as {gov} gains economic headroom',
+    'Consumer confidence rises on {gov}’s watch',
+    'Economy beats forecasts, easing pressure on {gov}',
+  ],
+  'economy:low': [
+    'Economic slowdown deepens, raising pressure on {gov}',
+    'Cost of living crisis deepens, raising pressure on {leader}',
+    'Household bills climb as slowdown tests {gov}',
+    'Growth stalls, putting {gov} on the defensive',
+  ],
+  'services:high': [
+    'Public services show steady improvement',
+    'Wait times fall as public services recover under {gov}',
+    'Hospitals and schools report turnaround under {gov}',
+    'Services improve, giving {gov} a lift on the doorstep',
+  ],
+  'services:low': [
+    'Strains mount across public services',
+    'Third strike this month tests {gov} over public services',
+    'Hospital waiting lists build as services strain under {gov}',
+    'Schools and hospitals under pressure as {gov} faces services crisis',
+  ],
+  'security:high': [
+    'Public confidence in national security rises',
+    'Crime figures fall as {gov} tightens its grip on security',
+    'Calmer streets and steadier borders lift {gov} on security',
+    'Security outlook improves, bolstering {gov}',
+  ],
+  'security:low': [
+    'Security concerns sharpen across the country',
+    'Rising crime and terror alerts put {gov} on the defensive',
+    'Border and policing failures test {gov} on security',
+    'Public unease grows over security under {gov}',
+  ],
+} as const;
+
+type FundamentalsHeadlineKey = keyof typeof FUNDAMENTALS_HEADLINES;
+
+/** Deterministic variant rotation per week/axis so reloads and saves stay stable. */
+function pickFundamentalsHeadline(
+  key: FundamentalsHeadlineKey,
+  week: number,
+  gov: string,
+  leader: string,
+): string {
+  const variants = FUNDAMENTALS_HEADLINES[key];
+  let hash = Math.imul(week + 17, 2654435761);
+  for (let i = 0; i < key.length; i++) {
+    hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+  }
+  const template = variants[(hash >>> 0) % variants.length];
+  return template.replaceAll('{gov}', gov).replaceAll('{leader}', leader);
+}
+
 /**
  * Emit crisp wire headlines when Economy, Services, or Security cross into
  * sustained Boom (>= 62) or Strain (<= 38) territory. Fires only on threshold
@@ -301,22 +358,25 @@ export function fundamentalsCrossingNews(
   next: Fundamentals | undefined,
   week: number,
   leadParty?: string,
+  pmName?: string,
 ): NewsItem[] {
   if (!previous || !next) return [];
   const prev = normalizeFundamentals(previous);
   const curr = normalizeFundamentals(next);
   const gov = leadParty || 'the government';
+  const leader = pmName || gov;
   const items: NewsItem[] = [];
+  const headline = (key: FundamentalsHeadlineKey) => pickFundamentalsHeadline(key, week, gov, leader);
 
   if (prev.economy < FUNDAMENTALS_BOOM_THRESHOLD && curr.economy >= FUNDAMENTALS_BOOM_THRESHOLD) {
-    items.push(newsItem(`Economic indicators strengthen under ${gov}`, {
+    items.push(newsItem(headline('economy:high'), {
       id: `fundamentals:economy:high:${week}`,
       category: 'government',
       priority: 'high',
       detail: `Stronger growth and employment are bolstering confidence in ${gov}’s record (Economy ${Math.round(curr.economy)}/100).`,
     }));
   } else if (prev.economy > FUNDAMENTALS_STRAIN_THRESHOLD && curr.economy <= FUNDAMENTALS_STRAIN_THRESHOLD) {
-    items.push(newsItem(`Economic slowdown deepens, raising pressure on ${gov}`, {
+    items.push(newsItem(headline('economy:low'), {
       id: `fundamentals:economy:low:${week}`,
       category: 'government',
       priority: 'high',
@@ -325,14 +385,14 @@ export function fundamentalsCrossingNews(
   }
 
   if (prev.services < FUNDAMENTALS_BOOM_THRESHOLD && curr.services >= FUNDAMENTALS_BOOM_THRESHOLD) {
-    items.push(newsItem('Public services show steady improvement', {
+    items.push(newsItem(headline('services:high'), {
       id: `fundamentals:services:high:${week}`,
       category: 'government',
       priority: 'high',
       detail: `Improved capacity across hospitals, schools, and transport is strengthening ${gov}’s standing (Services ${Math.round(curr.services)}/100).`,
     }));
   } else if (prev.services > FUNDAMENTALS_STRAIN_THRESHOLD && curr.services <= FUNDAMENTALS_STRAIN_THRESHOLD) {
-    items.push(newsItem('Strains mount across public services', {
+    items.push(newsItem(headline('services:low'), {
       id: `fundamentals:services:low:${week}`,
       category: 'government',
       priority: 'high',
@@ -341,14 +401,14 @@ export function fundamentalsCrossingNews(
   }
 
   if (prev.security < FUNDAMENTALS_BOOM_THRESHOLD && curr.security >= FUNDAMENTALS_BOOM_THRESHOLD) {
-    items.push(newsItem('Public confidence in national security rises', {
+    items.push(newsItem(headline('security:high'), {
       id: `fundamentals:security:high:${week}`,
       category: 'government',
       priority: 'high',
       detail: `Calmer conditions at home and abroad are steadying ${gov}’s standing (Security ${Math.round(curr.security)}/100).`,
     }));
   } else if (prev.security > FUNDAMENTALS_STRAIN_THRESHOLD && curr.security <= FUNDAMENTALS_STRAIN_THRESHOLD) {
-    items.push(newsItem('Security concerns sharpen across the country', {
+    items.push(newsItem(headline('security:low'), {
       id: `fundamentals:security:low:${week}`,
       category: 'government',
       priority: 'high',
