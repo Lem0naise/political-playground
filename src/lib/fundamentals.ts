@@ -18,10 +18,13 @@ export const TRUST_DECAY = 0.97;
 export const RECORD_DECAY = 0.96;
 
 const FUNDAMENTALS_KEYS: readonly (keyof Fundamentals)[] = ['economy', 'services', 'security'];
-const FUNDAMENTALS_REVERSION = 0.04;
-const FUNDAMENTALS_THERMOSTAT_STRENGTH = 0.0012;
-const FUNDAMENTALS_TREND_SATURATION_SPAN = 40;
-const FUNDAMENTALS_NOISE_SCALE = 0.4;
+const FUNDAMENTALS_REVERSION = 0.03;
+const FUNDAMENTALS_THERMOSTAT_STRENGTH = 0.001;
+const FUNDAMENTALS_TREND_SATURATION_SPAN = 45;
+const FUNDAMENTALS_NOISE_SCALE = 0.35;
+const POLICY_MODIFIER_DECAY = 0.86;
+const POLICY_MODIFIER_FLOOR = 0.03;
+const POLICY_MODIFIER_CLAMP = 2.0;
 
 const FUNDAMENTALS_WEIGHTS: Record<keyof Fundamentals, number> = {
   economy: 0.45,
@@ -43,26 +46,148 @@ type TrendSignal = Pick<ActiveTrend, 'valueKey' | 'direction'>;
 /** Per-week pressure exerted by active national trends on real-world conditions. */
 const TREND_FUNDAMENTALS_IMPACT: Partial<Record<ActiveTrend['valueKey'], Partial<Record<1 | -1, Partial<Fundamentals>>>>> = {
   env_eco: {
-    [-1]: { services: -0.65, economy: -0.3 },
-    [1]: { economy: 0.7 },
+    [-1]: { economy: -0.35, services: -0.25 },
+    [1]: { economy: 0.5 },
   },
   soc_cap: {
-    [-1]: { services: -0.55, economy: -0.4 },
-    [1]: { economy: 0.85 },
+    [-1]: { economy: -0.5, services: -0.35 },
+    [1]: { economy: 0.55, services: -0.15 },
   },
   nat_glob: {
-    [-1]: { security: -0.45, services: -0.25 },
-    [1]: { economy: 0.55 },
+    [-1]: { security: -0.4, economy: -0.25 },
+    [1]: { economy: 0.4, security: -0.15 },
   },
   pac_mil: {
-    [1]: { security: -1.0 },
-    [-1]: { security: -0.2 },
+    [1]: { security: -0.75 },
+    [-1]: { security: 0.25 },
   },
   auth_ana: {
-    [-1]: { security: -0.85 },
-    [1]: { services: -0.25, security: -0.2 },
+    [-1]: { security: -0.65 },
+    [1]: { services: -0.2 },
   },
 };
+
+/**
+ * Symmetric policy/event trade-off map: how a governing party's ideological
+ * shift on each axis nudges real-world Economy, Services, and Security.
+ * Every direction carries a realistic trade-off rather than partisan bias.
+ */
+const AXIS_FUNDAMENTALS_TRADEOFF: Partial<Record<PoliticalValueKey, Partial<Fundamentals>>> = {
+  // +soc_cap (market/tax-cut) boosts Economy with a Services funding trade-off; -soc_cap (public spending) reverses it.
+  soc_cap: { economy: 1.0, services: -0.75 },
+  // +env_eco (growth/deregulation) boosts Economy with mild environmental/health drag on Services; -env_eco reverses it.
+  env_eco: { economy: 0.65, services: -0.35 },
+  // +nat_glob (open trade/visas) boosts Economy with mild border/integration strain on Security; -nat_glob reverses it.
+  nat_glob: { economy: 0.55, security: -0.4 },
+  // +pac_mil (defence build-up) boosts Security with a fiscal trade-off on Services; -pac_mil reverses it.
+  pac_mil: { security: 0.9, services: -0.45 },
+  // -auth_ana (stronger policing powers) boosts Security; +auth_ana (civil-liberties expansion) relaxes Security slightly with civic Services upside.
+  auth_ana: { security: -0.65, services: 0.2 },
+};
+
+/**
+ * Compute an immediate nudge and a decaying multi-week drift on national
+ * fundamentals from a governing party's event decision or policy pledge.
+ * Only call when the acting party is actually in government.
+ */
+export function computeGoverningFundamentalsNudge(
+  effect: Partial<PoliticalValues> | undefined,
+  options?: { isPolicy?: boolean; competenceDelta?: number },
+): { immediate: FundamentalsModifiers; ongoing: FundamentalsModifiers } | null {
+  if (!effect) return null;
+  const immediate: FundamentalsModifiers = {};
+  const ongoing: FundamentalsModifiers = {};
+  const scale = options?.isPolicy ? 1.15 : 0.85;
+  let hasAny = false;
+
+  for (const axis of VALUES) {
+    const shift = effect[axis];
+    if (typeof shift !== 'number' || !Number.isFinite(shift) || Math.abs(shift) < 2) continue;
+    const map = AXIS_FUNDAMENTALS_TRADEOFF[axis];
+    if (!map) continue;
+    // Normalize shift onto roughly [-1.25, +1.25] (typical event shift ~10-20, policy ~15-25)
+    const normalized = Math.max(-1.25, Math.min(1.25, shift / 20)) * scale;
+    for (const key of FUNDAMENTALS_KEYS) {
+      const weight = map[key];
+      if (!weight) continue;
+      immediate[key] = (immediate[key] ?? 0) + normalized * weight * 2.2;
+      ongoing[key] = (ongoing[key] ?? 0) + normalized * weight * 0.36;
+      hasAny = true;
+    }
+  }
+
+  // Competent / weak governing crisis handling nudges the directly affected meter(s)
+  const comp = options?.competenceDelta ?? 0;
+  if (hasAny && comp !== 0) {
+    for (const key of FUNDAMENTALS_KEYS) {
+      if (immediate[key] !== undefined) {
+        immediate[key] = (immediate[key] ?? 0) + comp;
+      }
+    }
+  }
+
+  if (!hasAny) return null;
+  for (const key of FUNDAMENTALS_KEYS) {
+    if (immediate[key] !== undefined) {
+      immediate[key] = Math.max(-4, Math.min(4, immediate[key]!));
+    }
+    if (ongoing[key] !== undefined) {
+      ongoing[key] = Math.max(-0.75, Math.min(0.75, ongoing[key]!));
+    }
+  }
+  return { immediate, ongoing };
+}
+
+/** Apply an immediate governing decision nudge to Economy / Services / Security. */
+export function applyFundamentalsDelta(
+  current: Fundamentals | undefined,
+  delta: FundamentalsModifiers | undefined,
+): Fundamentals {
+  const base = normalizeFundamentals(current);
+  if (!delta) return base;
+  return {
+    economy: clampNumber(base.economy + (delta.economy ?? 0), FUNDAMENTALS_MIN, FUNDAMENTALS_MAX, FUNDAMENTALS_START),
+    services: clampNumber(base.services + (delta.services ?? 0), FUNDAMENTALS_MIN, FUNDAMENTALS_MAX, FUNDAMENTALS_START),
+    security: clampNumber(base.security + (delta.security ?? 0), FUNDAMENTALS_MIN, FUNDAMENTALS_MAX, FUNDAMENTALS_START),
+  };
+}
+
+/** Merge a new lasting governing policy/event drift into `state.fundamentalsModifiers`. */
+export function mergeFundamentalsModifiers(
+  current: FundamentalsModifiers | undefined,
+  addition: FundamentalsModifiers | undefined,
+): FundamentalsModifiers | undefined {
+  if (!addition) return normalizeFundamentalsModifiers(current);
+  const out: FundamentalsModifiers = {};
+  let hasAny = false;
+  for (const key of FUNDAMENTALS_KEYS) {
+    const val = (current?.[key] ?? 0) + (addition[key] ?? 0);
+    if (Math.abs(val) >= POLICY_MODIFIER_FLOOR) {
+      out[key] = Math.max(-POLICY_MODIFIER_CLAMP, Math.min(POLICY_MODIFIER_CLAMP, val));
+      hasAny = true;
+    }
+  }
+  return hasAny ? out : undefined;
+}
+
+/** Decay lasting policy/event fundamentals drift each campaign week so effects fade over ~8–12 weeks. */
+export function decayFundamentalsModifiers(
+  current: FundamentalsModifiers | undefined,
+): FundamentalsModifiers | undefined {
+  if (!current) return undefined;
+  const out: FundamentalsModifiers = {};
+  let hasAny = false;
+  for (const key of FUNDAMENTALS_KEYS) {
+    const raw = current[key];
+    if (typeof raw !== 'number' || !Number.isFinite(raw)) continue;
+    const next = raw * POLICY_MODIFIER_DECAY;
+    if (Math.abs(next) >= POLICY_MODIFIER_FLOOR) {
+      out[key] = next;
+      hasAny = true;
+    }
+  }
+  return hasAny ? out : undefined;
+}
 
 function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;

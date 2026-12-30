@@ -66,7 +66,12 @@ import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
-import { createDefaultFundamentals } from '@/lib/fundamentals';
+import {
+  applyFundamentalsDelta,
+  computeGoverningFundamentalsNudge,
+  createDefaultFundamentals,
+  mergeFundamentalsModifiers,
+} from '@/lib/fundamentals';
 import {
   AGENDA_COOLDOWN_WEEKS,
   AGENDA_DURATION_WEEKS,
@@ -747,6 +752,21 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         detail: 'The leadership challenge has strained the government.',
       })] : [];
 
+      // Governing event choices apply small immediate + decaying multi-week
+      // nudges to Economy / Services / Security (with symmetric trade-offs).
+      let fundamentalsAfterEvent = state.fundamentals;
+      let fundamentalsModifiersAfterEvent = state.fundamentalsModifiers;
+      if (actorRole === 'government' && !caretaker && !state.governmentCollapse) {
+        const competenceDelta = eventContext?.source === 'story'
+          ? (stanceFromBoost(boost) === 'strong' ? 0.8 : stanceFromBoost(boost) === 'soft' ? -0.8 : 0)
+          : (boost >= 12 ? 0.5 : boost < 0 ? -0.5 : 0);
+        const nudge = computeGoverningFundamentalsNudge(action.payload.choice.effect, { competenceDelta });
+        if (nudge) {
+          fundamentalsAfterEvent = applyFundamentalsDelta(state.fundamentals, nudge.immediate);
+          fundamentalsModifiersAfterEvent = mergeFundamentalsModifiers(state.fundamentalsModifiers, nudge.ongoing);
+        }
+      }
+
       const answered: GameState = {
         ...(caretaker ?? state),
         playerCandidate: updatedPlayerCandidate,
@@ -758,6 +778,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingEventContext: null,
         activeStories: storiesAfterEvent,
         regionalEffects: regionalEffectsAfterEvent,
+        fundamentals: fundamentalsAfterEvent,
+        fundamentalsModifiers: fundamentalsModifiersAfterEvent,
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
@@ -824,6 +846,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
         governingPriority: 'balanced',
+        fundamentalsModifiers: undefined,
         noConfidenceCooldown: 0,
         governmentApproval: approval,
         previousApproval: approval,
@@ -1048,6 +1071,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         contrastCampaign: null,
         contrastCooldown: 0,
         governingPriority: 'balanced',
+        fundamentalsModifiers: undefined,
         noConfidenceCooldown: 0,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,

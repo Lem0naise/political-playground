@@ -52,6 +52,10 @@ const {
   fundamentalsApprovalFeedback,
   advanceValenceChannels,
   applyAxisHistoryAndUTurn,
+  computeGoverningFundamentalsNudge,
+  applyFundamentalsDelta,
+  mergeFundamentalsModifiers,
+  decayFundamentalsModifiers,
   buildDistrictLocalTables,
   resolveDistrictRegionKey,
   assignLeaderTrait,
@@ -402,8 +406,8 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
 // 5b. 8.5b Governing Priorities, Issue Ownership, and Parliamentary No-Confidence Motion
 {
   const effMod = effectiveFundamentalsModifiers('growth', { economy: 0.25 });
-  assert.equal(effMod.economy, 0.8);
-  assert.equal(effMod.services, -0.2);
+  assert.equal(effMod.economy, 0.9);
+  assert.equal(effMod.services, -0.22);
 
   const marketPartner = createCandidate(20, 'M', 'Market', 0, 0, 0, 45, 0, 0, 0);
   const leftPartner = createCandidate(21, 'L', 'Left', 0, 0, 0, -50, 0, 0, 0);
@@ -673,6 +677,23 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   assert.ok(collapsingStep.delta < 0, 'Government collapsing from 27% to 12% must lose approval at 41% instead of rebounding');
   const extremeShift = pollingApprovalTargetShift({ currentShare: 1, baselineShare: 50 });
   assert.equal(extremeShift, -18, 'Polling-gap approval shift must stay bounded at -18 to avoid unbounded spirals');
+
+  // Governing event & policy fundamentals nudges (symmetric trade-offs + decay)
+  const marketCut = computeGoverningFundamentalsNudge({ soc_cap: 20 }, { isPolicy: true });
+  assert.ok(marketCut && marketCut.immediate.economy > 0 && marketCut.immediate.services < 0,
+    'Market tax-cut policy should boost Economy with a Services trade-off');
+  const publicSpend = computeGoverningFundamentalsNudge({ soc_cap: -20 }, { isPolicy: true });
+  assert.ok(publicSpend && publicSpend.immediate.services > 0 && publicSpend.immediate.economy < 0,
+    'Public investment policy should boost Services with an Economy trade-off');
+  const culturalOnly = computeGoverningFundamentalsNudge({ prog_cons: 20, rel_sec: -15 });
+  assert.equal(culturalOnly, null, 'Purely cultural/religious choices should not distort Economy/Services/Security');
+  const nudgedFund = applyFundamentalsDelta(createDefaultFundamentals(), marketCut.immediate);
+  assert.ok(nudgedFund.economy > 50 && nudgedFund.services < 50);
+  const mergedMods = mergeFundamentalsModifiers(undefined, marketCut.ongoing);
+  assert.ok(mergedMods && mergedMods.economy > 0 && mergedMods.services < 0);
+  const decayedMods = decayFundamentalsModifiers(mergedMods);
+  assert.ok(decayedMods && Math.abs(decayedMods.economy) < Math.abs(mergedMods.economy),
+    'Ongoing policy fundamentals modifiers must decay gradually each week');
 }
 
 console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, lifecycle continuity, saves');

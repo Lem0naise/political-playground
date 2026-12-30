@@ -17,10 +17,11 @@ This document tracks what shipped during the v8.1 UI polish and Political Legacy
 - **Government archive & records:** cabinet compositions, parliamentary strength, formation/departure approval, approval sparklines, departure reasons, majority/minority/caretaker tags, save-local campaign records, and player career statistics.
 - **Declaration Night milestones:** spoiler-free live milestones and settled records across Atlas, Presidential, and Briefing results views.
 
-### Shipped in v9.0.1 (`release/v9.0.1`)
+### Shipped in v9.1.0 (`release/v9.0.1`)
 - **Week 0 opening election:** new parliamentary campaigns hold a real opening election on the launched roster immediately at start rather than a Week 2 pseudo-election, seating outright majorities on Week 1 or opening real-seat Opening parliament coalition talks (with a one-click Finish AI talks shortcut for AI-led negotiations) and labelling first-term baselines as the opening election.
+- **Fundamentals & governing realism:** governing event choices and policy announcements apply immediate + decaying multi-week nudges to Economy, Services, and Security with symmetric real-world trade-offs, rebalanced exogenous trend impacts, wider PM Governing Priority headroom, and bounded polling-collapse feedback into approval.
 - **No-confidence motions:** enabled opposition no-confidence votes whenever government approval drops below 36%, keeping pass odds honest against sitting majorities and surfacing exact percentage odds in the confirmation dialog.
-- **Campaign desk polish:** compact editorial Decision Card redesign and deduplicated active-forces disclosure (expanding `+N forces` shows only the hidden forces without repeating Tailwind/Momentum or close seats).
+- **Campaign desk & Results Atlas polish:** compact editorial Decision Card redesign, deduplicated active-forces disclosure, cleaner status strip, 4-tab Results Atlas with compact deduplicated Key seats and election-night seat brevity, and hidden Voter transfers during campaigns.
 - **Unified typography & colour system:** consolidated the entire UI onto `Outfit` (tabular numerals) + `Newsreader` (editorial headlines), removed unused `Special Elite` and redundant monospace/inline-newspaper font overrides, snapped 82 scattered font sizes onto a 6-step `--text-*` scale, replaced loud masthead pills and rainbow ideology tags with calm editorial swatches/ink hierarchy, and aliased Atlas/Stage tokens to `--site-*`.
 
 ### Shipped in v9.0.0 (`release/v9.0.0`)
