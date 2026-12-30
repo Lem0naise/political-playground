@@ -16,7 +16,7 @@
   border-bottom: 2.5px solid transparent;
   min-height: 2.35rem;
   padding: .35rem .65rem;
-  font-size: .84rem;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--site-muted);
 }
@@ -69,7 +69,7 @@
 .ph-eyebrow {
   margin: 0;
   color: var(--site-accent-ink);
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -86,7 +86,7 @@
 .ph-summary {
   margin: 0;
   color: var(--site-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .ph-empty {
@@ -96,7 +96,7 @@
   border-radius: var(--site-panel-radius, 0.75rem);
   background: var(--site-surface-muted);
   color: var(--site-muted);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
 }
 
 .ph-scale {
@@ -106,7 +106,7 @@
   margin-top: 0.85rem;
   padding-bottom: 0.3rem;
   color: var(--site-muted);
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -156,12 +156,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.4rem;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 .ph-term {
   font-family: var(--site-font-editorial, Georgia, 'Times New Roman', serif);
-  font-size: 1.02rem;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--site-ink);
 }
@@ -173,7 +173,7 @@
 .ph-date,
 .ph-metric {
   color: var(--site-muted);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -184,7 +184,7 @@
   border: 1px solid var(--site-border-strong);
   border-radius: 999px;
   color: var(--site-muted);
-  font-size: 0.64rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -202,7 +202,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem 0.75rem;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
 }
 
 .ph-gov-note {
@@ -211,7 +211,7 @@
 
 .ph-gov-label {
   color: var(--site-muted);
-  font-size: 0.66rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -232,7 +232,7 @@
   padding: 0.15rem 0.1rem;
   color: var(--site-accent-ink);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -300,7 +300,7 @@
   gap: 0.25rem 0.85rem;
   margin: 0.5rem 0 0;
   padding: 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
 }
 
@@ -345,7 +345,7 @@
 }
 
 .ph-delta {
-  font-size: 0.71rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -370,6 +370,6 @@
 
   .ph-legend {
     gap: 0.2rem 0.65rem;
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
   }
 }

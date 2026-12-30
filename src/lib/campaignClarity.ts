@@ -10,6 +10,7 @@ import {
   type DecisionFeedbackSignal,
   type EventChoice,
   type Fundamentals,
+  type FundamentalsModifiers,
   type GameState,
   type PoliticalValueKey,
   type VoterBloc,
@@ -144,14 +145,24 @@ const FUNDAMENTAL_LABELS: Record<keyof Fundamentals, string> = {
 export function fundamentalsIndicators(
   current: Fundamentals | undefined,
   previous: Fundamentals | undefined,
+  activeModifiers?: FundamentalsModifiers,
 ): FundamentalBar[] {
   if (!current) return [];
   return (['economy', 'services', 'security'] as const).map(key => {
     const value = Math.max(0, Math.min(100, current[key]));
     const prev = previous ? previous[key] : value;
     const delta = value - prev;
+    const drift = activeModifiers?.[key] ?? 0;
     const level: FundamentalBar['level'] = value >= 56 ? 'secure' : value <= 42 ? 'danger' : 'neutral';
-    const trend: FundamentalBar['trend'] = delta >= 0.35 ? 'up' : delta <= -0.35 ? 'down' : 'flat';
+    const trend: FundamentalBar['trend'] = delta >= 0.35
+      ? 'up'
+      : delta <= -0.35
+        ? 'down'
+        : drift >= 0.18
+          ? 'up'
+          : drift <= -0.18
+            ? 'down'
+            : 'flat';
     return { key, label: FUNDAMENTAL_LABELS[key], value, level, trend };
   });
 }

@@ -3,7 +3,7 @@ import { priorityCoalitionDelta } from '@/lib/governingPriority';
 import { enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { newsItem } from '@/lib/newsroom';
 import { applyGovernmentShock, getGovernmentParties } from '@/lib/roleEngine';
-import { APPROVAL_START, MAJORITY_THRESHOLD, type Candidate, type Event, type GameState } from '@/types/game';
+import { APPROVAL_START, MAJORITY_THRESHOLD, VALUES, type Candidate, type Event, type GameState, type PoliticalValues } from '@/types/game';
 
 export const COALITION_TENSION_LIMIT = 36;
 const WALKOUT_TENSION = 14;
@@ -63,6 +63,60 @@ export function reviewCoalition(state: GameState, before: Candidate[], random = 
     ? strained[0] : undefined;
   const shock = largestWidening >= 5 ? Math.min(4, Math.floor(largestWidening / 2)) : 0;
   return { tension, shock, brink };
+}
+
+/**
+ * Nudge coalition partner tension immediately when a governing party takes a
+ * sharp event decision or policy pledge that cuts against (or aligns strongly
+ * with) its cabinet partners' core ideological positions.
+ */
+export function applyPolicyCoalitionTension(
+  state: Pick<GameState, 'incumbentGovernment' | 'candidates' | 'coalitionTension'>,
+  actorParty: string,
+  effect: Partial<PoliticalValues> | undefined,
+): Record<string, number> | undefined {
+  if (!effect) return undefined;
+  const government = getGovernmentParties(state);
+  if (government.length < 2 || !government.includes(actorParty)) return undefined;
+
+  const isLead = government[0] === actorParty;
+  const targets = isLead ? government.slice(1) : [actorParty];
+  const leadCandidate = state.candidates.find(c => c.party === government[0]);
+  const nextTension: Record<string, number> = { ...(state.coalitionTension ?? {}) };
+  let changed = false;
+
+  for (const partnerName of targets) {
+    const counterpart = isLead
+      ? state.candidates.find(c => c.party === partnerName)
+      : leadCandidate;
+    if (!counterpart) continue;
+
+    let delta = 0;
+    for (let i = 0; i < VALUES.length; i++) {
+      const shift = effect[VALUES[i]];
+      if (typeof shift !== 'number' || !Number.isFinite(shift) || Math.abs(shift) < 4) continue;
+      const stance = counterpart.vals[i] ?? 0;
+      if (Math.abs(stance) < 18) continue;
+      const shiftScale = Math.min(1, Math.abs(shift) / 20);
+      const stanceScale = Math.min(1, Math.abs(stance) / 50);
+      if (Math.sign(shift) !== Math.sign(stance)) {
+        delta += 2.6 * shiftScale * stanceScale;
+      } else {
+        delta -= 1.2 * shiftScale * stanceScale;
+      }
+    }
+
+    if (Math.abs(delta) < 0.15) continue;
+    const boundedDelta = Math.max(-1.8, Math.min(3.5, delta));
+    const current = nextTension[partnerName] ?? 0;
+    const updated = Math.max(0, Math.min(COALITION_TENSION_LIMIT, current + boundedDelta));
+    if (Math.abs(updated - current) >= 0.05) {
+      nextTension[partnerName] = updated;
+      changed = true;
+    }
+  }
+
+  return changed ? nextTension : undefined;
 }
 
 export function coalitionExitEvent(partner: string, lead: string): Event {

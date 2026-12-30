@@ -141,29 +141,29 @@ export default function WeeklyBriefing({
   const secondaryItems = items.filter(item => !item.primary);
   const maxInline = battleground ? 1 : 2;
   const highlights = primaryItems.slice(0, maxInline);
-  const hiddenCount = items.length - highlights.length;
+  const highlightKeys = new Set(highlights.map(item => item.key));
+  const hiddenItems = items.filter(item => !highlightKeys.has(item.key));
+  const hiddenCount = hiddenItems.length;
   const needsDisclosure = hiddenCount > 0;
-  const expandedItems = battleground ? [...items, battleground] : items;
 
-  const renderBattleground = (compact: boolean) => {
+  const renderBattleground = () => {
     if (!battleground) return null;
-    const text = compact ? battleground.label : (battleground.fullLabel ?? battleground.label);
     return battleground.onClick ? (
       <button
         type="button"
-        className={`desk-force-link is-action${compact ? ' desk-forces-battleground' : ''}`}
+        className="desk-force-link is-action desk-forces-battleground"
         aria-label={battleground.ariaLabel}
         title={battleground.title}
         onClick={battleground.onClick}
       >
-        {text}
+        {battleground.label}
       </button>
     ) : (
       <span
-        className={`desk-force-item is-action${compact ? ' desk-forces-battleground' : ''}`}
+        className="desk-force-item is-action desk-forces-battleground"
         title={battleground.title}
       >
-        {text}
+        {battleground.label}
       </span>
     );
   };
@@ -190,16 +190,12 @@ export default function WeeklyBriefing({
             </span>
           </summary>
           <div className="desk-forces-list">
-            {expandedItems.map((item, index) => (
+            {hiddenItems.map((item, index) => (
               <span key={item.key} className="desk-forces-entry">
                 {index > 0 && <span className="desk-force-sep" aria-hidden="true">·</span>}
-                {item.key === 'battleground' ? (
-                  renderBattleground(false)
-                ) : (
-                  <span className={`desk-force-item is-${item.tone}`} title={item.title}>
-                    {item.fullLabel ?? item.label}
-                  </span>
-                )}
+                <span className={`desk-force-item is-${item.tone}`} title={item.title}>
+                  {item.fullLabel ?? item.label}
+                </span>
               </span>
             ))}
           </div>
@@ -217,7 +213,7 @@ export default function WeeklyBriefing({
         </div>
       ) : null}
 
-      {battleground && renderBattleground(true)}
+      {battleground && renderBattleground()}
     </div>
   );
 }

@@ -6,6 +6,17 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '9.1.0',
+    date: '2026-12-30',
+    changes: [
+      'Week 0 opening election: new parliamentary campaigns now hold a real opening election on the launched roster (domestic, mixed, or custom-scoped) right at campaign start instead of a mid-campaign Week 2 pseudo-election. Outright majorities take office immediately at Week 1; hung parliaments enter Opening parliament coalition talks with real seats and a one-click Finish AI talks shortcut when an AI party leads.',
+      'Fundamentals & governing realism: governing event decisions and policy announcements now apply immediate and decaying multi-week nudges to Economy, Services, and Security with symmetric real-world trade-offs (market vs public spending, defence vs services, trade vs border security), nudge coalition partner tension when cutting across cabinet lines, and surface active drift arrows on the Party tab bars; crossing into sustained Boom (>=62) or Strain (<=38) territory prints crisp macro wire headlines; strained fundamentals give contrasting opposition parties a credibility opening on Issue Ownership; exogenous trend impacts were rebalanced to remove ideological skew, PM Governing Priority headroom was widened, and outgoing policy drift clears cleanly between terms.',
+      'No-confidence motions & approval feedback: opposition parties with parliamentary seats can now table a motion of no confidence whenever government approval falls under 36% (as well as during minority governments or coalition strain), with honest parliamentary arithmetic and exact percentage odds shown in the confirmation dialog; governing approval now tracks bounded polling-collapse feedback so a government hemorrhaging support cannot rebound toward 50% approval.',
+      'Campaign desk & Results Atlas polish: compact editorial Decision Card redesign replacing bulky boxed choices with a tight hairline-divided dispatch; deduplicated active-forces disclosure (no repeated Tailwind/Momentum/close seats); removed redundant Gov. polling share from the status strip; dropped the empty Coalition tab on Results Atlas (showing any formed cabinet directly on Results); hid Voter transfers in Graphs & history until election day; replaced "Worth a look" with compact deduplicated Key seats (Your gain / Closest / Near miss / Stronghold); removed the stale scroll hint, ELECTION RESULT kicker, and constituency votes box; and tightened seat results to classic election-night brevity.',
+      'Unified typography & colour system: standardised the entire app onto a two-font system (Outfit with tabular numerals for UI/data and Newsreader for editorial headlines), removed unused Special Elite, eliminated inline Arial/Impact/Helvetica/monospace overrides across newspapers, sidebars and ideology profiles, snapped 82 scattered font sizes onto a strict 6-step type scale, replaced loud masthead pills and rainbow ideology text with calm broadsheet swatches and ink hierarchy, and aliased Atlas/Stage palettes directly onto the shared theme tokens.',
+    ],
+  },
+  {
     version: '9.0.0',
     date: '2026-12-30',
     changes: [

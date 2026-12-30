@@ -41,7 +41,6 @@ import '../app/atlas.css';
 const TABS: Array<{ id: AtlasTab; label: string }> = [
   { id: 'map', label: 'Map' },
   { id: 'results', label: 'Results' },
-  { id: 'coalition', label: 'Coalition' },
   { id: 'blocs', label: 'Blocs' },
   { id: 'places', label: 'Seats' },
 ];
@@ -532,8 +531,7 @@ export default function AtlasResultsView() {
           </div>
           <ThemeToggle compact />
         </div>
-        <p className="atlas-kicker" id="atlas-result-kicker">Election result</p>
-        <h1 className="atlas-title" aria-describedby="atlas-result-kicker">{model.countryTitle}</h1>
+        <h1 className="atlas-title">{model.countryTitle}</h1>
         <p className="atlas-meta">
           <span>{modeLabel}</span>
           <span className="atlas-meta-dot" aria-hidden="true" />
@@ -659,7 +657,7 @@ export default function AtlasResultsView() {
           className={`atlas-btn-primary${model.needsTalks ? ' talks' : ''}`}
           onClick={handlePrimaryAction}
         >
-          <span>{model.needsTalks ? 'Form Coalition Government' : 'Continue Playing'}</span>
+          <span>{model.needsTalks ? 'Form a coalition' : 'Start next term'}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h13M13 6l6 6-6 6" />
           </svg>

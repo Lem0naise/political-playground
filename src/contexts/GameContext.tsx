@@ -22,7 +22,7 @@ import {
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
-import { answerCoalitionUltimatum, leaveCoalition } from '@/lib/coalitionStability';
+import { answerCoalitionUltimatum, applyPolicyCoalitionTension, leaveCoalition } from '@/lib/coalitionStability';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -66,7 +66,12 @@ import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { campaignPolicyOptions, canQueueCampaignPolicy, getCampaignPolicy, POLICY_COOLDOWN_POLLS, tickPolicyCooldown } from '@/lib/campaignPolicies';
 import { recordGovernmentHistory, recordGovernmentTenure } from '@/lib/pollingHistory';
 import { buildDecisionFeedback, buildPolicyFeedback } from '@/lib/campaignClarity';
-import { createDefaultFundamentals } from '@/lib/fundamentals';
+import {
+  applyFundamentalsDelta,
+  computeGoverningFundamentalsNudge,
+  createDefaultFundamentals,
+  mergeFundamentalsModifiers,
+} from '@/lib/fundamentals';
 import {
   AGENDA_COOLDOWN_WEEKS,
   AGENDA_DURATION_WEEKS,
@@ -406,12 +411,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
           seatTotal: initialDistrictResult.totalSeats,
         } : {}),
       }));
-      // Term 1 has no earlier election in the simulation; the opening poll's
-      // allocation is the documented sitting-parliament baseline shown until
-      // the player switches the Parliament graph to the live projection.
+      // Term 1 opens with a real Week 0 opening election on the launched roster
+      // so the sitting parliament and opening government come from an election
+      // rather than a mid-campaign Week 2 opinion poll.
       const firstTermSittingParliament = buildSittingParliament(
         state.electoralSystem?.mode, initialResultsWithSeats, initialDistrictResult,
-        { term: 1, openingBaseline: true },
+        { term: 1 },
       );
 
       // Store initial poll results
@@ -492,13 +497,24 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       };
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
-      const paused = !!(nextState.snapElection || nextState.governmentCollapse);
-      const local = advanceLocalElections(nextState, nextState.totalPolls < 8 || getElectionWeek(nextState) > 4, paused);
-      if (!local.news) return local.state;
-      const paper = getPaperAssignment(nextState.eventVariables, nextState.country, local.news.id);
-      return { ...local.state, politicalNews: [
-        { ...local.news, paperName: paper.name, paperKey: paper.style.key }, ...nextState.politicalNews,
-      ].slice(0, MAX_FEED_ITEMS) };
+      const attachOpeningLocalElection = (target: GameState): GameState => {
+        const paused = !!(target.snapElection || target.governmentCollapse);
+        const local = advanceLocalElections(target, target.totalPolls < 8 || getElectionWeek(target) > 4, paused);
+        if (!local.news) return local.state;
+        const paper = getPaperAssignment(target.eventVariables, target.country, local.news.id);
+        return {
+          ...local.state,
+          politicalNews: [
+            { ...local.news, paperName: paper.name, paperKey: paper.style.key },
+            ...target.politicalNews,
+          ].slice(0, MAX_FEED_ITEMS),
+        };
+      };
+      if (!presidential && !continuingTerm) {
+        const formed = startGovernmentFormation(nextState, { openingElection: true });
+        return formed.phase === 'coalition' ? formed : attachOpeningLocalElection(formed);
+      }
+      return attachOpeningLocalElection(nextState);
 
     case 'CALL_SNAP_ELECTION': {
       const player = state.candidates.find(party => party.is_player);
@@ -736,6 +752,29 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         detail: 'The leadership challenge has strained the government.',
       })] : [];
 
+      // Governing event choices apply small immediate + decaying multi-week
+      // nudges to Economy / Services / Security (with symmetric trade-offs),
+      // and nudge coalition partner tension when cutting across cabinet lines.
+      let fundamentalsAfterEvent = state.fundamentals;
+      let fundamentalsModifiersAfterEvent = state.fundamentalsModifiers;
+      let coalitionTensionAfterEvent = state.coalitionTension;
+      if (actorRole === 'government' && !caretaker && !state.governmentCollapse) {
+        const competenceDelta = eventContext?.source === 'story'
+          ? (stanceFromBoost(boost) === 'strong' ? 0.8 : stanceFromBoost(boost) === 'soft' ? -0.8 : 0)
+          : (boost >= 12 ? 0.5 : boost < 0 ? -0.5 : 0);
+        const nudge = computeGoverningFundamentalsNudge(action.payload.choice.effect, { competenceDelta });
+        if (nudge) {
+          fundamentalsAfterEvent = applyFundamentalsDelta(state.fundamentals, nudge.immediate);
+          fundamentalsModifiersAfterEvent = mergeFundamentalsModifiers(state.fundamentalsModifiers, nudge.ongoing);
+        }
+        const nudgedTension = applyPolicyCoalitionTension(
+          { incumbentGovernment: govParties, candidates: candidatesAfterEvent, coalitionTension: state.coalitionTension },
+          updatedPlayerCandidate.party,
+          action.payload.choice.effect,
+        );
+        if (nudgedTension) coalitionTensionAfterEvent = nudgedTension;
+      }
+
       const answered: GameState = {
         ...(caretaker ?? state),
         playerCandidate: updatedPlayerCandidate,
@@ -747,6 +786,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingEventContext: null,
         activeStories: storiesAfterEvent,
         regionalEffects: regionalEffectsAfterEvent,
+        fundamentals: fundamentalsAfterEvent,
+        fundamentalsModifiers: fundamentalsModifiersAfterEvent,
+        coalitionTension: caretaker ? undefined : coalitionTensionAfterEvent,
         governmentApproval: turmoil.approval,
         governmentShockThisWeek: turmoil.governmentShockThisWeek,
         snapElection,
@@ -801,7 +843,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const coalition = state.coalitionState;
       const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
       const formationHeadline = coalition.headlines.at(-1);
-      return {
+      const resumed: GameState = {
         ...state,
         phase: 'campaign',
         candidates: seedMissingPartyApproval(state.candidates, state),
@@ -813,6 +855,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentCollapse: undefined,
         lowConfidencePolls: 0,
         governingPriority: 'balanced',
+        fundamentalsModifiers: undefined,
         noConfidenceCooldown: 0,
         governmentApproval: approval,
         previousApproval: approval,
@@ -823,6 +866,18 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         returningGovernmentBounce: 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
+      };
+      if (!coalition.openingElection) return resumed;
+      const paused = !!(resumed.snapElection || resumed.governmentCollapse);
+      const local = advanceLocalElections(resumed, resumed.totalPolls < 8 || getElectionWeek(resumed) > 4, paused);
+      if (!local.news) return local.state;
+      const paper = getPaperAssignment(resumed.eventVariables, resumed.country, local.news.id);
+      return {
+        ...local.state,
+        politicalNews: [
+          { ...local.news, paperName: paper.name, paperKey: paper.style.key },
+          ...resumed.politicalNews,
+        ].slice(0, MAX_FEED_ITEMS),
       };
     }
 
@@ -1025,6 +1080,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         contrastCampaign: null,
         contrastCooldown: 0,
         governingPriority: 'balanced',
+        fundamentalsModifiers: undefined,
         noConfidenceCooldown: 0,
         playerPartyPolitics: state.playerPartyPolitics && {
           ...state.playerPartyPolitics, merger: undefined, dispute: undefined,

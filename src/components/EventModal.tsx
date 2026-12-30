@@ -3,7 +3,6 @@ import { Event, EventChoice, PendingEventContext, PlayerRole } from '@/types/gam
 import { getPaperAssignment, getPaperStyle, NewsPaperStyle } from '@/lib/newsPaperStyles';
 import { displayChoiceText } from '@/lib/roleEngine';
 import { useGame } from '@/contexts/GameContext';
-import { contrastWithPaperText, relativeLuminance } from '@/lib/resultsAtlas';
 import '../app/campaign-desk.css';
 
 interface EventModalProps {
@@ -15,16 +14,8 @@ interface EventModalProps {
   id?: string;
 }
 
-/** Pick the preferred masthead ink when it is readable on its own chip, else a safe fallback. */
-function readableOn(background: string, preferred: string): string {
-  const bgLum = relativeLuminance(background);
-  const fgLum = relativeLuminance(preferred);
-  const ratio = (Math.max(bgLum, fgLum) + 0.05) / (Math.min(bgLum, fgLum) + 0.05);
-  return ratio >= 4.5 ? preferred : contrastWithPaperText(background).color;
-}
-
 /**
- * The weekly decision, printed as a paper-native Decision Card.
+ * The weekly decision, printed as a compact broadsheet dispatch.
  *
  * For a developing story it offers a collapsible "The story so far" recap and
  * the outlet running it, so the event reads as the next chapter rather than a
@@ -48,37 +39,31 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
     <section
       id={id}
       tabIndex={-1}
-      className="desk-decision site-card"
+      className="desk-decision"
       aria-labelledby={headingId}
     >
-      <div className="desk-decision-masthead">
-        <span
-          className="desk-masthead-chip"
-          style={{
-            backgroundColor: style.headerBg,
-            color: readableOn(style.headerBg, style.headerFg),
-            fontFamily: style.headerFont,
-          }}
-        >
-          {style.uppercase ? paperName.toUpperCase() : paperName}
-        </span>
-        <span className="desk-decision-exclusive">Exclusive</span>
+      <div className="desk-decision-body">
+        <div className="desk-decision-masthead">
+          <span
+            className="desk-decision-swatch"
+            style={{ backgroundColor: style.accent }}
+            aria-hidden="true"
+          />
+          <span className="desk-decision-paper">
+            {paperName}
+          </span>
+          <span className="desk-decision-sep" aria-hidden="true">·</span>
+          <span className="desk-decision-exclusive">Exclusive</span>
+        </div>
+
+        <h2 id={headingId} className="desk-decision-headline">
+          {event.title}
+        </h2>
+
+        <p className="desk-decision-description">
+          {description}
+        </p>
       </div>
-
-      <h2
-        id={headingId}
-        className={`desk-decision-headline${style.uppercase ? ' is-uppercase' : ''}`}
-        style={{
-          fontFamily: style.headlineFont,
-          textTransform: style.uppercase ? 'uppercase' : 'none',
-        }}
-      >
-        {event.title}
-      </h2>
-
-      <p className="desk-decision-description" style={{ fontFamily: style.bodyFont }}>
-        {description}
-      </p>
 
       {storySoFar.length > 0 && (
         <details className="desk-decision-recap">
@@ -105,12 +90,12 @@ export default function EventModal({ event, onChoice, context, role, id = 'campa
               onClick={() => onChoice(choice)}
             >
               <kbd className="desk-key" aria-hidden="true">{index + 1}</kbd>
-              <span className="desk-choice-text" style={{ fontFamily: style.bodyFont }}>
+              <span className="desk-choice-text">
                 {displayChoiceText(choice, role)}
               </span>
               <span className="desk-choice-arrow" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 5l7 7-7 7" />
                 </svg>
               </span>
             </button>

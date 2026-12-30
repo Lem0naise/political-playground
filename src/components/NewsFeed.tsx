@@ -4,7 +4,7 @@ import { NewsItem, MAX_FEED_ITEMS } from '@/types/game';
 import { getPaperStyle, getPriorityBadge, NewsPaperStyle } from '@/lib/newsPaperStyles';
 import { mergerOfferNewsId } from '@/lib/playerPartyPolitics';
 import { filterDecisionHeadline } from '@/lib/feedDecisionFilter';
-import { contrastWithPaperText, relativeLuminance } from '@/lib/resultsAtlas';
+import { contrastWithPaperText } from '@/lib/resultsAtlas';
 import '../app/campaign-desk.css';
 
 /**
@@ -18,14 +18,6 @@ import '../app/campaign-desk.css';
 
 const POLLING_ITEM_ID = /^polling-(?:week|trend):\d+:(\d+)$/;
 
-/** Pick the preferred masthead ink when it is readable on its own chip, else a safe fallback. */
-function readableOn(background: string, preferred: string): string {
-  const bgLum = relativeLuminance(background);
-  const fgLum = relativeLuminance(preferred);
-  const ratio = (Math.max(bgLum, fgLum) + 0.05) / (Math.min(bgLum, fgLum) + 0.05);
-  return ratio >= 4.5 ? preferred : contrastWithPaperText(background).color;
-}
-
 function pollingCandidateId(item: NewsItem): number | null {
   if (item.category !== 'polling') return null;
   const match = POLLING_ITEM_ID.exec(item.id);
@@ -35,25 +27,14 @@ function pollingCandidateId(item: NewsItem): number | null {
 }
 
 function OutletMasthead({ paperName, style }: { paperName: string; style: NewsPaperStyle }) {
-  const name = style.uppercase ? paperName.toUpperCase() : paperName;
-  const isChip = style.headerLayout === 'topBar' || style.headerLayout === 'fullHeader';
-  if (isChip) {
-    return (
-      <span
-        className="desk-masthead-chip"
-        style={{
-          backgroundColor: style.headerBg,
-          color: readableOn(style.headerBg, style.headerFg),
-          fontFamily: style.headerFont,
-        }}
-      >
-        {name}
-      </span>
-    );
-  }
   return (
-    <span className="desk-masthead-ruled" style={{ fontFamily: style.headerFont }}>
-      {name}
+    <span className="desk-masthead-ruled">
+      <span
+        className="desk-decision-swatch"
+        style={{ backgroundColor: style.accent }}
+        aria-hidden="true"
+      />
+      {paperName}
     </span>
   );
 }
@@ -90,14 +71,11 @@ function LeadStory({ item, style, paperName, onReviewMerger, onShowOnMap }: Stor
           </button>
         )}
       </div>
-      <h3
-        className={`desk-lead-headline${style.style === 'tabloid' ? ' is-tabloid' : ''}`}
-        style={{ fontFamily: style.headlineFont }}
-      >
+      <h3 className="desk-lead-headline">
         {item.text}
       </h3>
       {item.detail && (
-        <p className="desk-lead-detail" style={{ fontFamily: style.bodyFont }}>
+        <p className="desk-lead-detail">
           {item.detail}
         </p>
       )}
@@ -133,7 +111,7 @@ function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryP
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [expanded, item.text, item.detail, style.style, style.bodyFont, style.headlineFont]);
+  }, [expanded, item.text, item.detail]);
   const canExpand = overflowing;
 
   return (
@@ -159,15 +137,11 @@ function WireRow({ item, style, paperName, onReviewMerger, onShowOnMap }: StoryP
             </button>
           )}
         </div>
-        <h3
-          ref={headlineRef}
-          className={`desk-wire-headline${style.style === 'tabloid' ? ' is-tabloid' : ''}`}
-          style={{ fontFamily: style.headlineFont }}
-        >
+        <h3 ref={headlineRef} className="desk-wire-headline">
           {item.text}
         </h3>
         {item.detail && (
-          <p ref={detailRef} className="desk-wire-detail" style={{ fontFamily: style.bodyFont }} title={item.detail}>
+          <p ref={detailRef} className="desk-wire-detail" title={item.detail}>
             {item.detail}
           </p>
         )}

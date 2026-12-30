@@ -43,7 +43,7 @@ import {
 } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
 import { recordGovernmentHistory } from ${JSON.stringify(path.join(root, 'src/lib/pollingHistory.ts'))};
 import { recoverCaretaker } from ${JSON.stringify(path.join(root, 'src/lib/governmentConfidence.ts'))};
-import { restoreCoalitionState } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
+import { advanceCoalition, restoreCoalitionState, startGovernmentFormation } from ${JSON.stringify(path.join(root, 'src/lib/coalitionFlow.ts'))};
 import {
   districtAllowsParty,
   getAllDistrictIds,
@@ -1114,6 +1114,83 @@ const averagePopularRank = popularRankTotal / rankSeeds;
 assert(averagePopularRank < 2, 'a heavily played country should usually rank near the top, avg ' + averagePopularRank);
 const popularKeyMap = orderCountryEntries(orderEntries, { AAA: 300 }, 42);
 assert(popularKeyMap.length === orderEntries.length, 'popular ordering should preserve all countries');
+
+// 13. Week 0 opening election & AI coalition fast-forward.
+{
+  const alpha = createCandidate(1, 'Ada', 'Alpha', -10, 0, 0, -10, 0, 0, 0, '#112233');
+  const beta = createCandidate(2, 'Ben', 'Beta', -5, 5, 0, -5, 0, 0, 0, '#445566');
+  const gamma = createCandidate(3, 'Cara', 'Gamma', 60, -40, 20, 50, 20, -20, -20, '#778899');
+  gamma.is_player = true;
+  const openingCountry = { pop: 1000, scale: 100, vals, headOfGovernmentTitle: 'Prime Minister' };
+
+  const majorityStart = startGovernmentFormation({
+    country: 'UK',
+    countryData: openingCountry,
+    phase: 'campaign',
+    currentPoll: 1,
+    totalPolls: 20,
+    candidates: [alpha, beta, gamma],
+    playerCandidate: gamma,
+    electoralSystem: { mode: 'district-fptp' },
+    pollResults: [
+      { candidate: alpha, votes: 550, percentage: 55, seats: 380, seatTotal: 650 },
+      { candidate: beta, votes: 300, percentage: 30, seats: 200, seatTotal: 650 },
+      { candidate: gamma, votes: 150, percentage: 15, seats: 70, seatTotal: 650 },
+    ],
+    politicalNews: [],
+  }, { openingElection: true });
+  assert(majorityStart.phase === 'campaign', 'majority opening election should stay in campaign phase');
+  assert(JSON.stringify(majorityStart.incumbentGovernment) === JSON.stringify(['Alpha']),
+    'majority opening election should seat winning party immediately');
+  assert(majorityStart.governmentApproval === 55, 'opening majority should start at baseline approval');
+  assert(majorityStart.politicalNews[0]?.text.includes('Opening election: Alpha wins 380 of 650 seats'),
+    'opening majority should post an opening-election headline');
+
+  const hungStart = startGovernmentFormation({
+    country: 'FINLAND',
+    countryData: openingCountry,
+    phase: 'campaign',
+    currentPoll: 1,
+    totalPolls: 20,
+    candidates: [alpha, beta, gamma],
+    playerCandidate: gamma,
+    electoralSystem: { mode: 'district-pr' },
+    pollResults: [
+      { candidate: alpha, votes: 350, percentage: 35, seats: 72, seatTotal: 200 },
+      { candidate: beta, votes: 320, percentage: 32, seats: 66, seatTotal: 200 },
+      { candidate: gamma, votes: 330, percentage: 33, seats: 62, seatTotal: 200 },
+    ],
+    politicalNews: [],
+  }, { openingElection: true });
+  assert(hungStart.phase === 'coalition' && hungStart.coalitionState?.openingElection === true,
+    'hung opening election should enter coalition phase with openingElection=true');
+  const fastForwarded = advanceCoalition(hungStart, { type: 'fast-forward' }, Date.now());
+  assert(fastForwarded.coalitionState?.negotiationPhase === 'complete'
+    || Boolean(fastForwarded.coalitionState?.offer)
+    || Boolean(fastForwarded.coalitionState?.isPlayerLead),
+    'fast-forward should complete AI talks or pause for player action');
+  assert(fastForwarded.coalitionState?.openingElection === true,
+    'fast-forward must preserve openingElection flag');
+
+  const legacyWeekOne = restoreCoalitionState({
+    country: 'UK',
+    countryData: openingCountry,
+    phase: 'campaign',
+    currentPoll: 1,
+    totalPolls: 20,
+    candidates: [alpha, beta, gamma],
+    playerCandidate: gamma,
+    electoralSystem: { mode: 'district-fptp' },
+    pollResults: [
+      { candidate: alpha, votes: 550, percentage: 55, seats: 380, seatTotal: 650 },
+      { candidate: beta, votes: 300, percentage: 30, seats: 200, seatTotal: 650 },
+      { candidate: gamma, votes: 150, percentage: 15, seats: 70, seatTotal: 650 },
+    ],
+    politicalNews: [],
+  });
+  assert(legacyWeekOne.incumbentGovernment?.[0] === 'Alpha',
+    'legacy Week 1 save without government should form opening government on load');
+}
 
 console.log('Electoral logic verification');
 console.log('  Poll tie-breaks, FPTP zero-vote guard, D’Hondt vs Sainte-Laguë, national-list totals');

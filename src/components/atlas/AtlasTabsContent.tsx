@@ -1,6 +1,5 @@
 import { memo, useMemo, useState } from 'react';
 import type { GameState } from '@/types/game';
-import { MAJORITY_THRESHOLD } from '@/types/game';
 import { calculateWeightedIdeology, getIdeologyProfile } from '@/lib/ideologyProfiler';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { quotientThresholdLabel, thresholdPercentLabel } from '@/lib/districts';
@@ -175,12 +174,6 @@ function AtlasTabsContent({
 
   const coalition = state.coalitionState?.negotiationPhase === 'complete' ? state.coalitionState : undefined;
   const incomingLead = coalition?.coalitionPartners[0];
-  const coalitionSeats = coalition
-    ? coalition.coalitionPartners.reduce(
-        (sum, party) => sum + (state.pollResults.find(r => r.candidate.id === party.id)?.seats ?? 0),
-        0,
-      )
-    : 0;
   const sharesByName = useMemo(
     () => Object.fromEntries(model.rankedResults.map(r => [r.candidate.party, r.percentage])),
     [model.rankedResults],
@@ -232,8 +225,6 @@ function AtlasTabsContent({
 
   const unitWords = model.unitWords[detail];
   const semiLinked = model.isSemiLinked ? model.config.semiLinked : undefined;
-  const topSeatParty = model.seatParties[0];
-  const hasMajority = !!topSeatParty && topSeatParty.seats >= model.majoritySeats;
   const outgoingGovernment = state.incumbentGovernment ?? [];
   const electionPolicy = state.politicalNews.find(item => item.category === 'policy');
   const gallagher = model.totalSeats > 0
@@ -365,27 +356,26 @@ function AtlasTabsContent({
         hidden={activeTab !== 'map'}
       >
         <div className="atlas-map-head">
-          <h2 className="atlas-section-label">Colour the map by</h2>
+          <div className="atlas-chips" role="group" aria-label="Map colour mode">
+            <button type="button" className="atlas-chip" aria-pressed={mode === 'winner'} onClick={() => onModeChange('winner')}>
+              {winnerModeNoun(model).replace(/^./, letter => letter.toUpperCase())}
+            </button>
+            <button type="button" className="atlas-chip" aria-pressed={mode === 'share'} onClick={() => onModeChange('share')}>
+              Party share
+            </button>
+            <button type="button" className="atlas-chip" aria-pressed={mode === 'lead'} onClick={() => onModeChange('lead')}>
+              Lead
+            </button>
+          </div>
           {canReplayReveal && !revealActive && onReplayReveal && (
             <button type="button" className="atlas-replay-btn" onClick={onReplayReveal}>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" />
                 <path d="M4 4v4.5h4.5" />
               </svg>
-              <span>Replay declaration</span>
+              <span>Replay</span>
             </button>
           )}
-        </div>
-        <div className="atlas-chips" role="group" aria-label="Map colour mode">
-          <button type="button" className="atlas-chip" aria-pressed={mode === 'winner'} onClick={() => onModeChange('winner')}>
-            {winnerModeNoun(model).replace(/^./, letter => letter.toUpperCase())}
-          </button>
-          <button type="button" className="atlas-chip" aria-pressed={mode === 'share'} onClick={() => onModeChange('share')}>
-            Party share
-          </button>
-          <button type="button" className="atlas-chip" aria-pressed={mode === 'lead'} onClick={() => onModeChange('lead')}>
-            Lead
-          </button>
         </div>
 
         {mode === 'share' && (
@@ -430,20 +420,30 @@ function AtlasTabsContent({
         {model.highlights.length > 0 && (
           <>
             <hr className="atlas-rule" />
-            <h2 className="atlas-section-label">Worth a look</h2>
+            <h2 className="atlas-section-label">{model.isFptp || model.mixedMember ? 'Key seats' : 'Key areas'}</h2>
             {revealActive ? (
-              <p className="atlas-look-pending">Revealing notable races…</p>
+              <p className="atlas-look-pending">Revealing key results…</p>
             ) : (
               <div>
                 {model.highlights.map(item => (
                   <button
-                    key={`${item.title}:${item.id}`}
+                    key={`${item.tag}:${item.id}`}
                     type="button"
                     className="atlas-look"
                     onClick={() => onSelectUnit(item.id, { detail: 'district', zoom: true, focusCard: true })}
                   >
-                    <span className="atlas-look-title">{item.title}</span>
-                    <span className="atlas-look-meta">{item.meta}</span>
+                    <span className="atlas-look-row">
+                      <span className="atlas-look-main">
+                        {item.colour && (
+                          <span className="atlas-look-dot" style={{ backgroundColor: item.colour }} aria-hidden="true" />
+                        )}
+                        <span className="atlas-look-title">{item.name}</span>
+                      </span>
+                      <span className="atlas-look-stat">{item.stat}</span>
+                    </span>
+                    <span className="atlas-look-meta">
+                      <span className="atlas-look-tag">{item.tag}</span> · {item.meta}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -451,13 +451,15 @@ function AtlasTabsContent({
           </>
         )}
 
-        <hr className="atlas-rule" />
-        <details className="atlas-disclosure">
-          <summary>Keyboard shortcuts</summary>
-          <p className="atlas-fine">
-            With the map focused: arrow keys move to the nearest {unitWords.one} in that direction; + and &minus; zoom; 0 resets the view; L toggles place names; Esc closes the result.
-          </p>
-        </details>
+        <div className="atlas-keyboard-only">
+          <hr className="atlas-rule" />
+          <details className="atlas-disclosure">
+            <summary>Keyboard shortcuts</summary>
+            <p className="atlas-fine">
+              With the map focused: arrow keys move to the nearest {unitWords.one}; + and &minus; zoom; 0 resets; L toggles labels; Esc closes.
+            </p>
+          </details>
+        </div>
       </section>
 
       {/* ---------- RESULTS TAB ---------- */}
@@ -498,44 +500,7 @@ function AtlasTabsContent({
             <dd>{model.majoritySeats} <span>of {model.totalSeats}</span></dd>
           </div>
         </dl>
-        {(resultsNotes.length > 0 || model.thresholdSummary || model.compensatorySummary || model.levelingSummary) && (
-          <div className="atlas-results-notes">
-            {resultsNotes.length > 0 && <p className="atlas-results-summary">{resultsNotes.join(' · ')}</p>}
-            {model.thresholdSummary && (
-              <p className="atlas-fine atlas-threshold-note">{model.thresholdSummary}</p>
-            )}
-            {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
-              <p className="atlas-fine atlas-threshold-note">
-                National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
-                  ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
-                  : 'no threshold'}
-                {model.config.parallelMixed.maxTotalSeats !== undefined
-                  ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
-                  : ''}
-                {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
-                  ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
-                  : ''}
-                .
-              </p>
-            )}
-            {model.isSemiLinked && semiLinked && (
-              <p className="atlas-fine atlas-threshold-note">
-                Semi-linked PR list: {semiLinked.prSeats} seats are allocated nationwide with {semiLinked.linkagePercent ?? 50}% linkage to each qualifying party&rsquo;s seat deficit.
-                Parties with no PR votes win no list seats; constituency winners keep their seats.
-              </p>
-            )}
-            {model.compensatorySummary && (
-              <p className="atlas-fine atlas-threshold-note">
-                {model.compensatorySummary}. Regional seats use each province’s own quota; national list seats are the difference between each party’s overall entitlement and its regional seats.
-              </p>
-            )}
-            {model.levelingSummary && (
-              <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
-            )}
-          </div>
-        )}
         {electionPolicy && <p className="atlas-policy-note">{electionPolicy.text}</p>}
-        <p className="atlas-table-hint">Scroll sideways for every column.</p>
 
         <div
           className="atlas-table-scroll"
@@ -678,35 +643,40 @@ function AtlasTabsContent({
         </div>
 
         <hr className="atlas-rule" />
-        <h2 className="atlas-section-label">Graphs &amp; flows</h2>
         <div className="atlas-chips">
-          {canViewGraphs && (
-            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Party polling')}>
-              Polling graph
+          {(canViewGraphs || !!state.governmentTenures?.length) && (
+            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph(canViewGraphs ? 'Party polling' : 'Government history')}>
+              Graphs &amp; history
             </button>
           )}
-          <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Parliament')}>
-            Parliament explorer
-          </button>
-          {blocs.length > 0 && (
-            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Voter blocs')}>
-              Voter blocs graph
-            </button>
-          )}
-          <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Ideology map')}>
-            Ideology map
-          </button>
           {!!stats?.voterTransfers?.length && (
             <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Voter transfers')}>
               Voter transfers
             </button>
           )}
-          {(canViewGraphs || !!state.governmentTenures?.length) && (
-            <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Government history')}>
-              {getHeadOfGovernmentTitle(state.countryData)} history
-            </button>
-          )}
+          <button type="button" className="atlas-chip atlas-chip-quiet" onClick={() => onOpenGraph('Ideology map')}>
+            Ideology map
+          </button>
         </div>
+
+        {coalition && incomingLead && (
+          <>
+            <hr className="atlas-rule" />
+            <h2 className="atlas-section-label">Incoming cabinet</h2>
+            <div className="atlas-ink-plate">
+              <CabinetView
+                cabinetAllocations={coalition.cabinetAllocations}
+                winningParty={incomingLead}
+                candidates={state.candidates}
+                headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)}
+              />
+              <div className="atlas-ink-subhead">
+                <p>Coalition ideology</p>
+                {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, sharesByName), 'inline')}
+              </div>
+            </div>
+          </>
+        )}
 
         {(!model.isFptp || model.isParallelMixed || model.isSemiLinked) && model.result.groups.length > 0 && (
           <InitiallyOpenDetails className="atlas-disclosure atlas-region-allocation" initialOpen>
@@ -953,61 +923,40 @@ function AtlasTabsContent({
             )}
           </InitiallyOpenDetails>
         )}
-      </section>
 
-      {/* ---------- COALITION TAB ---------- */}
-      <section
-        className="atlas-panel"
-        id="atlas-panel-coalition"
-        role="tabpanel"
-        aria-labelledby="atlas-tab-coalition"
-        hidden={activeTab !== 'coalition'}
-      >
-        <h2 className="atlas-section-label">Government formation</h2>
-        <div className="atlas-coal-card">
-          <h3>
-            <span
-              className="atlas-dc-dot"
-              style={{
-                backgroundColor: coalition && incomingLead
-                  ? incomingLead.colour
-                  : topSeatParty?.colour ?? '#64748b',
-                marginRight: 0,
-              }}
-              aria-hidden="true"
-            />
-            {coalition
-              ? 'Coalition government formed'
-              : hasMajority
-                ? `${topSeatParty.party} has a majority`
-                : 'No party has a majority'}
-          </h3>
-          <p>
-            {coalition
-              ? `${coalitionSeats} of ${model.totalSeats} seats · ${coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD ? 'Majority government' : 'Minority government'}.`
-              : hasMajority
-                ? `${topSeatParty.party} won ${topSeatParty.seats} of ${model.totalSeats} seats. No coalition talks are needed; continue when you are ready to start the next term.`
-                : `No single party reached ${model.majoritySeats} seats. Start coalition talks to form the next government.`}
-          </p>
-        </div>
-
-        {coalition && incomingLead && (
-          <>
-            <hr className="atlas-rule" />
-            <h2 className="atlas-section-label">Incoming cabinet</h2>
-            <div className="atlas-ink-plate">
-              <CabinetView
-                cabinetAllocations={coalition.cabinetAllocations}
-                winningParty={incomingLead}
-                candidates={state.candidates}
-                headOfGovernmentTitle={getHeadOfGovernmentTitle(state.countryData)}
-              />
-              <div className="atlas-ink-subhead">
-                <p>Coalition ideology</p>
-                {getIdeologyProfile(calculateWeightedIdeology(coalition.coalitionPartners, sharesByName), 'inline')}
-              </div>
-            </div>
-          </>
+        {(resultsNotes.length > 0 || model.thresholdSummary || model.compensatorySummary || model.levelingSummary) && (
+          <details className="atlas-disclosure atlas-results-notes">
+            <summary>Electoral metrics &amp; notes</summary>
+            {resultsNotes.length > 0 && <p className="atlas-results-summary">{resultsNotes.join(' · ')}</p>}
+            {model.thresholdSummary && (
+              <p className="atlas-fine atlas-threshold-note">{model.thresholdSummary}</p>
+            )}
+            {model.isParallelMixed && model.config.parallelMixed?.nationalPr && (
+              <p className="atlas-fine atlas-threshold-note">
+                National PR pool: {model.config.parallelMixed.thresholdPercent !== undefined
+                  ? `${thresholdPercentLabel(model.config.parallelMixed.thresholdPercent)} threshold`
+                  : 'no threshold'}
+                {model.config.parallelMixed.maxTotalSeats !== undefined
+                  ? ` · max ${model.config.parallelMixed.maxTotalSeats} seats per party`
+                  : ''}
+                {model.config.parallelMixed.maxOverrepresentationPoints !== undefined
+                  ? ` · ${model.config.parallelMixed.maxOverrepresentationPoints}-point overrepresentation cap`
+                  : ''}
+                .
+              </p>
+            )}
+            {model.isSemiLinked && semiLinked && (
+              <p className="atlas-fine atlas-threshold-note">
+                Semi-linked PR list: {semiLinked.prSeats} seats nationwide with {semiLinked.linkagePercent ?? 50}% linkage.
+              </p>
+            )}
+            {model.compensatorySummary && (
+              <p className="atlas-fine atlas-threshold-note">{model.compensatorySummary}.</p>
+            )}
+            {model.levelingSummary && (
+              <p className="atlas-fine atlas-threshold-note">{model.levelingSummary}</p>
+            )}
+          </details>
         )}
       </section>
 
@@ -1056,11 +1005,7 @@ function AtlasTabsContent({
                         </span>
                       </summary>
                       <p className="atlas-bloc-electorate">
-                        {formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), state.countryData.scale)} eligible voters
-                        {' '}· {formatVotes(bloc.actualVoters, state.countryData.scale)} voted (expected {formatVotes(bloc.expectedVoters, state.countryData.scale)})
-                        {bloc.poorFitShare !== undefined && bloc.poorFitShare >= 0.005
-                          ? ` · ${(bloc.poorFitShare * 100).toFixed(1)}% poor fit`
-                          : ''}
+                        {formatVotes(bloc.actualVoters, state.countryData.scale)} / {formatVotes(bloc.electorate ?? Math.round(state.countryData.pop * bloc.weight), state.countryData.scale)} voted
                       </p>
                       <ul className="atlas-bloc-list">
                         {sorted.map(({ candidate, support }) => (

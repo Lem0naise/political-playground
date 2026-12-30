@@ -124,7 +124,7 @@ export default function Credits() {
             >
               GitHub
             </a>
-            . Typefaces: Outfit and Special Elite.
+            . Typefaces: Outfit and Newsreader.
           </p>
         </div>
       </section>

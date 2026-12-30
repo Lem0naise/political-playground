@@ -773,7 +773,7 @@ export default function PresidentialResultsView() {
     ? activeRound === 2 ? 'Contingent election by state' : 'Results by state'
     : breakdown ? `Results by ${unitWord.one}` : 'National result';
   const mustViewRunoff = nextStageRound !== undefined;
-  const runoffActionLabel = nextStageRound ? roundName(nextStageRound) : 'Continue Playing';
+  const runoffActionLabel = nextStageRound ? roundName(nextStageRound) : 'Start next term';
   const stageOptions: RoundNumber[] = [1, ...(hasRunoff ? [2] : []), ...(hasThirdElection ? [3] : [])] as RoundNumber[];
   const settledMilestones = buildPresidentialSettledMilestones({
     system,
@@ -1551,7 +1551,7 @@ export default function PresidentialResultsView() {
                 title="Run the next presidential election with the same candidates; the elected president runs as incumbent"
                 onClick={actions.continueCampaign}
               >
-                Continue Playing
+                Start next term
               </button>
             )}
             <button type="button" className="presidential-btn presidential-btn-secondary" onClick={actions.resetGame}>

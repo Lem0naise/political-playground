@@ -88,7 +88,14 @@ export default function PollingGraphModal({ open, ...props }: GraphProps & { ope
 function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphProps) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  const [view, setView] = useState<GraphView>(initialView === 'Government history' ? 'Political history' : initialView);
+  const hasTransfers = Boolean(state.postElectionStats?.voterTransfers?.length);
+  const availableViews = hasTransfers ? VIEWS : VIEWS.filter(option => option !== 'Voter transfers');
+  const resolvedInitialView: GraphView = initialView === 'Government history'
+    ? 'Political history'
+    : initialView === 'Voter transfers' && !hasTransfers
+      ? 'Party polling'
+      : initialView;
+  const [view, setView] = useState<GraphView>(resolvedInitialView);
   const graphTabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const active = graphTabsRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
@@ -257,7 +264,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     : previousParliament.length ? 'previous'
       : openingParliament.length ? 'opening' : 'projection';
   const existingParliamentLabel = existingSource === 'opening'
-    ? 'Opening-poll baseline'
+    ? (sittingBaseline?.openingBaseline ? 'Opening-poll baseline' : 'Opening parliament')
     : existingSource === 'projection' ? 'Latest poll projection' : 'Existing parliament';
   const existingParliament = existingSource === 'results' ? projectedParliament
     : existingSource === 'previous' ? previousParliament
@@ -379,7 +386,7 @@ function PollingGraphs({ onClose, state, initialView = 'Party polling' }: GraphP
     <GraphDialog onClose={onClose}>
       <div className="graph-toolbar">
         <div ref={graphTabsRef} role="group" aria-label="Graph view" className="graph-tabs">
-          {VIEWS.map(option => <button type="button" key={option} aria-pressed={view === option}
+          {availableViews.map(option => <button type="button" key={option} aria-pressed={view === option}
             className={control}
             onClick={() => setView(option)}>{option}</button>)}
         </div>

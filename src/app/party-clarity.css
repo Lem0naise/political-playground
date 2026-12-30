@@ -117,14 +117,14 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   line-height: 1.35;
   color: var(--desk-muted, var(--site-muted));
   overflow-wrap: anywhere;
 }
 
 .party-health-kicker {
-  font-size: 0.62rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   line-height: 1.1;
@@ -142,7 +142,7 @@
 
 .party-health-label {
   min-width: 0;
-  font-size: 0.73rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.25;
   color: var(--desk-ink, var(--site-ink));
@@ -180,7 +180,7 @@
 }
 
 .party-status-tag {
-  font-size: 0.62rem;
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.05em;
   line-height: 1.2;
@@ -209,7 +209,7 @@
   align-items: baseline;
   gap: 0.14rem 0.32rem;
   min-width: 0;
-  font-size: 0.73rem;
+  font-size: var(--text-xs);
   line-height: 1.4;
   color: var(--desk-ink-2, var(--site-ink-secondary));
 }
@@ -271,7 +271,7 @@
   border-radius: 0.32rem;
   background-color: transparent;
   color: var(--desk-muted, var(--site-muted));
-  font-size: 0.62rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.25;
@@ -302,7 +302,7 @@
 
 .party-priority-readonly {
   margin: 0;
-  font-size: 0.68rem;
+  font-size: var(--text-2xs);
   color: var(--desk-muted, var(--site-muted));
 }
 
@@ -326,7 +326,7 @@
 }
 
 .party-fund-label {
-  font-size: 0.62rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -338,7 +338,7 @@
 
 .party-fund-arrow {
   flex: 0 0 auto;
-  font-size: 0.52rem;
+  font-size: var(--text-2xs);
   line-height: 1;
 }
 
@@ -383,7 +383,7 @@
 }
 
 .party-region-label {
-  font-size: 0.66rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -411,7 +411,7 @@
   background: transparent;
   color: var(--desk-accent-ink, var(--site-accent-ink));
   font: inherit;
-  font-size: 0.7rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   line-height: 1.25;
   text-decoration: underline;
@@ -427,7 +427,7 @@
 .party-region-select {
   width: 100%;
   min-width: 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   padding: 0.36rem 0.55rem;
 }
 
@@ -440,7 +440,7 @@
 
 .party-strategy-grid .desk-sidebar-action-btn {
   padding-inline: 0.45rem;
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -469,7 +469,7 @@
 
 .strategy-fit-tag {
   flex: 0 0 auto;
-  font-size: 0.65rem;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -497,7 +497,7 @@
   border: 1px solid var(--site-amber-border);
   background-color: var(--site-amber-bg);
   color: var(--site-amber-ink);
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 

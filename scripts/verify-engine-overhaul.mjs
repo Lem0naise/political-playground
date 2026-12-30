@@ -21,8 +21,8 @@ const bundle = await build({
       export * from './src/lib/campaignStrategy';
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
-      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval } from './src/lib/roleEngine';
-      export { reviewCoalition } from './src/lib/coalitionStability';
+      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift } from './src/lib/roleEngine';
+      export { reviewCoalition, applyPolicyCoalitionTension } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
       export { valenceSignals, fundamentalsIndicators, issueOwnershipSignals, buildDecisionFeedback } from './src/lib/campaignClarity';
@@ -52,6 +52,11 @@ const {
   fundamentalsApprovalFeedback,
   advanceValenceChannels,
   applyAxisHistoryAndUTurn,
+  computeGoverningFundamentalsNudge,
+  applyFundamentalsDelta,
+  mergeFundamentalsModifiers,
+  decayFundamentalsModifiers,
+  fundamentalsCrossingNews,
   buildDistrictLocalTables,
   resolveDistrictRegionKey,
   assignLeaderTrait,
@@ -95,7 +100,9 @@ const {
   evolveApproval,
   governingFatiguePerWeek,
   advancePartyApproval,
+  pollingApprovalTargetShift,
   reviewCoalition,
+  applyPolicyCoalitionTension,
   allocateDistrictSeats,
   loadCountryMap,
   getCountryDistrictsForMode,
@@ -401,8 +408,8 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
 // 5b. 8.5b Governing Priorities, Issue Ownership, and Parliamentary No-Confidence Motion
 {
   const effMod = effectiveFundamentalsModifiers('growth', { economy: 0.25 });
-  assert.equal(effMod.economy, 0.8);
-  assert.equal(effMod.services, -0.2);
+  assert.equal(effMod.economy, 0.9);
+  assert.equal(effMod.services, -0.22);
 
   const marketPartner = createCandidate(20, 'M', 'Market', 0, 0, 0, 45, 0, 0, 0);
   const leftPartner = createCandidate(21, 'L', 'Left', 0, 0, 0, -50, 0, 0, 0);
@@ -471,13 +478,16 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   };
   assert.equal(assessNoConfidenceMotion(baseNcState).canTable, false);
 
-  // Cohesive massive 75% majority is NOT vulnerable to 30% approval alone!
+  // Massive cohesive 75% majority at 30% approval can still be challenged once approval < 36%,
+  // but with honest long-shot odds.
   const hugeMaj = assessNoConfidenceMotion({
     ...baseNcState,
     governmentMandate: { Opposition: 25, Governing: 75 },
     governmentApproval: 30,
   });
-  assert.equal(hugeMaj.canTable, false, 'Massive cohesive 75% majority should not fall to approval alone');
+  assert.equal(hugeMaj.canTable, true, 'Approval under 36% should allow tabling a motion with honest odds');
+  assert.equal(hugeMaj.oddsLabel, 'Long shot', 'Massive cohesive 75% majority should be a Long shot');
+  assert.ok(hugeMaj.passChance <= 0.1, `Expected <= 10% pass chance against 75% majority, got ${hugeMaj.passChance}`);
 
   // Seatless party cannot table a motion
   const seatless = assessNoConfidenceMotion({
@@ -656,6 +666,134 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     consecutiveLeadWeeks: 100,
   });
   assert.ok((appEffects.vote.get(18) ?? 0) > (appEffects.vote.get(17) ?? 0), 'Junior partner should bear slightly less negative multi-term wear than lead party');
+
+  // Bounded polling-gap pull on approval (collapsing gov should lose approval, not rebound toward 50%)
+  assert.equal(pollingApprovalTargetShift({ currentShare: 25, baselineShare: 27 }), 0, 'Small polling wobble inside 3pp deadband should not shift approval target');
+  const collapseShift = pollingApprovalTargetShift({ currentShare: 12, baselineShare: 27 });
+  assert.ok(collapseShift <= -12 && collapseShift >= -18, 'Major polling collapse should pull approval target down within bounded cap');
+  const neutralFund = createDefaultFundamentals();
+  const collapsingStep = evolveApproval(41, 20, 0, () => 0.5, neutralFund, {
+    consecutiveLeadWeeks: 20,
+    pollingGap: { currentShare: 12, baselineShare: 27 },
+  });
+  assert.ok(collapsingStep.delta < 0, 'Government collapsing from 27% to 12% must lose approval at 41% instead of rebounding');
+  const extremeShift = pollingApprovalTargetShift({ currentShare: 1, baselineShare: 50 });
+  assert.equal(extremeShift, -18, 'Polling-gap approval shift must stay bounded at -18 to avoid unbounded spirals');
+
+  // Governing event & policy fundamentals nudges (symmetric trade-offs + decay)
+  const marketCut = computeGoverningFundamentalsNudge({ soc_cap: 20 }, { isPolicy: true });
+  assert.ok(marketCut && marketCut.immediate.economy > 0 && marketCut.immediate.services < 0,
+    'Market tax-cut policy should boost Economy with a Services trade-off');
+  const publicSpend = computeGoverningFundamentalsNudge({ soc_cap: -20 }, { isPolicy: true });
+  assert.ok(publicSpend && publicSpend.immediate.services > 0 && publicSpend.immediate.economy < 0,
+    'Public investment policy should boost Services with an Economy trade-off');
+  const culturalOnly = computeGoverningFundamentalsNudge({ prog_cons: 20, rel_sec: -15 });
+  assert.equal(culturalOnly, null, 'Purely cultural/religious choices should not distort Economy/Services/Security');
+  const nudgedFund = applyFundamentalsDelta(createDefaultFundamentals(), marketCut.immediate);
+  assert.ok(nudgedFund.economy > 50 && nudgedFund.services < 50);
+  const mergedMods = mergeFundamentalsModifiers(undefined, marketCut.ongoing);
+  assert.ok(mergedMods && mergedMods.economy > 0 && mergedMods.services < 0);
+  const decayedMods = decayFundamentalsModifiers(mergedMods);
+  assert.ok(decayedMods && Math.abs(decayedMods.economy) < Math.abs(mergedMods.economy),
+    'Ongoing policy fundamentals modifiers must decay gradually each week');
+
+  // Macro-condition crossing wire headlines (only fire when crossing >= 62 or <= 38)
+  const crossHigh = fundamentalsCrossingNews(
+    { economy: 61.2, services: 50, security: 38.5 },
+    { economy: 62.4, services: 51, security: 37.8 },
+    14,
+    'Labour',
+  );
+  assert.equal(crossHigh.length, 2, 'Should emit headlines for economy crossing >= 62 and security crossing <= 38');
+  assert.ok(crossHigh.some(item => item.id === 'fundamentals:economy:high:14'));
+  assert.ok(crossHigh.some(item => item.id === 'fundamentals:security:low:14'));
+  const stayPast = fundamentalsCrossingNews(
+    { economy: 63, services: 50, security: 36 },
+    { economy: 65, services: 50, security: 34 },
+    15,
+    'Labour',
+  );
+  assert.equal(stayPast.length, 0, 'Must not repeat headlines when staying beyond threshold');
+  const econLowWeeks = Array.from({ length: 20 }, (_, i) => fundamentalsCrossingNews(
+    { economy: 40, services: 50, security: 50 },
+    { economy: 37, services: 50, security: 50 },
+    i + 1,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text ?? '');
+  assert.ok(econLowWeeks.some(text => text.includes('Keir Starmer')),
+    'Economy strain variations should be able to name the PM/leader');
+  assert.ok(new Set(econLowWeeks).size >= 2, 'Economy strain headlines should rotate across weeks');
+  assert.ok(econLowWeeks.every(text => text.length > 0 && !text.includes('{')),
+    'Headline templates must resolve all placeholders');
+  const servicesLowWeeks = Array.from({ length: 20 }, (_, i) => fundamentalsCrossingNews(
+    { economy: 50, services: 40, security: 50 },
+    { economy: 50, services: 37, security: 50 },
+    i + 1,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text ?? '');
+  assert.ok(servicesLowWeeks.some(text => /strike|waiting|hospitals|Strains/i.test(text)),
+    'Services strain variations should cover concrete public-service storylines');
+  assert.ok(new Set(servicesLowWeeks).size >= 2, 'Services strain headlines should rotate across weeks');
+  const repeatSameWeek = fundamentalsCrossingNews(
+    { economy: 40, services: 50, security: 50 },
+    { economy: 37, services: 50, security: 50 },
+    7,
+    'Labour',
+    'Keir Starmer',
+  )[0]?.text;
+  assert.equal(repeatSameWeek, econLowWeeks[6], 'Same week must pick the same deterministic headline variant');
+
+  // Fundamentals indicator arrows reflect active policy/priority drift even when week-over-week delta is flat
+  const flatBars = fundamentalsIndicators({ economy: 50, services: 50, security: 50 }, { economy: 50, services: 50, security: 50 });
+  assert.equal(flatBars[0].trend, 'flat');
+  const driftBars = fundamentalsIndicators(
+    { economy: 50, services: 50, security: 50 },
+    { economy: 50, services: 50, security: 50 },
+    { economy: 0.45, services: -0.3 },
+  );
+  assert.equal(driftBars[0].trend, 'up', 'Active positive policy/priority drift should show upward trend');
+  assert.equal(driftBars[1].trend, 'down', 'Active negative policy/priority drift should show downward trend');
+  assert.equal(driftBars[2].trend, 'flat');
+
+  // Coalition partner tension nudges from governing event choices / policy pledges
+  const leadParty = createCandidate(301, 'PM', 'Labour', -20, 0, 0, -25, 0, 10, 0);
+  const libPartner = createCandidate(302, 'DPM', 'LibDems', -30, 30, -20, 15, -10, 50, 20);
+  const authClash = applyPolicyCoalitionTension(
+    { incumbentGovernment: ['Labour', 'LibDems'], candidates: [leadParty, libPartner], coalitionTension: { LibDems: 4 } },
+    'Labour',
+    { auth_ana: -18 },
+  );
+  assert.ok(authClash && authClash.LibDems > 5, `Authoritarian move against libertarian partner should raise tension, got ${authClash?.LibDems}`);
+  const libAlign = applyPolicyCoalitionTension(
+    { incumbentGovernment: ['Labour', 'LibDems'], candidates: [leadParty, libPartner], coalitionTension: { LibDems: 4 } },
+    'Labour',
+    { auth_ana: 18 },
+  );
+  assert.ok(libAlign && libAlign.LibDems < 4, `Libertarian move aligned with partner should ease tension, got ${libAlign?.LibDems}`);
+  assert.equal(
+    applyPolicyCoalitionTension({ incumbentGovernment: ['Labour'], candidates: [leadParty], coalitionTension: {} }, 'Labour', { auth_ana: -18 }),
+    undefined,
+    'Single-party government should not produce coalition tension nudges',
+  );
+
+  // Opposition issue-ownership opening when national fundamentals are strained (<= 42)
+  const leftPm = createCandidate(401, 'PM', 'LeftGov', -10, 0, 0, -35, 0, 0, 0);
+  const rightOpp = createCandidate(402, 'Opp', 'MarketOpp', 10, 0, 0, 25, 0, 0, 0);
+  rightOpp.is_player = true;
+  const moodNeutral = { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 };
+  advanceIssueOwnership(
+    [leftPm, rightOpp],
+    ['LeftGov'],
+    { economy: 36, services: 50, security: 50 },
+    null,
+    moodNeutral,
+  );
+  assert.ok((rightOpp.issueOwnership?.soc_cap ?? 0) > 0.15,
+    `Contrasting opposition party should gain Economy credibility during slump, got ${rightOpp.issueOwnership?.soc_cap}`);
+  assert.ok((leftPm.issueOwnership?.soc_cap ?? 0) < 0,
+    'Governing PM should lose Economy credibility during slump');
 }
 
 console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, lifecycle continuity, saves');

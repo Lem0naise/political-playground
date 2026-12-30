@@ -8,7 +8,7 @@ import { comparePollResults, mandateShareForParties, sortResultsByMandate } from
 
 export type AtlasDetailLevel = 'district' | 'region' | 'nation';
 export type AtlasColorMode = 'winner' | 'share' | 'lead';
-export type AtlasTab = 'map' | 'results' | 'coalition' | 'blocs' | 'places';
+export type AtlasTab = 'map' | 'results' | 'blocs' | 'places';
 
 export interface AtlasBounds {
   minX: number;
@@ -146,6 +146,10 @@ export type AtlasUnit = AtlasDistrictUnit | AtlasAggregateUnit;
 
 export interface AtlasHighlight {
   id: string;
+  tag: string;
+  name: string;
+  stat: string;
+  colour?: string;
   title: string;
   meta: string;
 }
@@ -1156,8 +1160,10 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
       } satisfies PreviousElection
     : null;
   const previousElection = state.previousElection ?? sittingBaseline;
-  const seatSwingLabel = state.previousElection ? 'last election' : 'opening-poll baseline';
-  const seatSwingShortLabel = state.previousElection ? 'last election' : 'opening poll';
+  const seatSwingLabel = state.previousElection
+    ? 'last election'
+    : state.sittingParliament?.openingBaseline ? 'opening-poll baseline' : 'opening election';
+  const seatSwingShortLabel = state.previousElection ? 'last' : 'opening';
   const previousSeatsByParty = previousElection?.seatsByParty ?? {};
   const previousParties = new Set(previousElection?.parties ?? []);
   for (const party of Object.keys(previousSeatsByParty)) previousParties.add(party);
@@ -1247,8 +1253,15 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   const topMandateParty = mandateRanked[0]?.candidate.party ?? '';
   const needsTalks = !coalitionComplete && mandateShareForParties(state.pollResults, [topMandateParty]) <= MAJORITY_THRESHOLD;
 
-  // Computed highlights ("Worth a look") — NO squeeze highlight per user direction.
-  const highlights = computeHighlights(districts, partyMap, playerParty?.key ?? null, isFptp, mixedMember, unitWords.district);
+  // Computed key seats / areas (deduplicated, election-night priority).
+  const highlights = computeHighlights(
+    districts,
+    partyMap,
+    playerParty?.key ?? null,
+    isFptp,
+    mixedMember,
+    previousElection?.districtHolders,
+  );
 
   // Search index across all available detail levels.
   const searchItems: AtlasSearchItem[] = [];
@@ -1382,74 +1395,143 @@ function computeHighlights(
   playerKey: string | null,
   isFptp: boolean,
   mixedMember: boolean,
-  districtWords: AtlasUnitWords,
+  previousHolders?: Record<string, string>,
 ): AtlasHighlight[] {
   const raceMode = isFptp || mixedMember;
   const valid = districts.filter(d => d.hasResult && d.winnerId && d.runnerUpId && d.leaderId);
   const out: AtlasHighlight[] = [];
-  const placeMeta = (d: AtlasDistrictUnit) => d.region ?? d.nation ?? '';
+  const used = new Set<string>();
+  const partyByName = new Map([...partyMap.values()].map(party => [party.party, party]));
+  const shortForName = (name: string) => partyByName.get(name)?.short ?? name;
 
-  const closest = minBy(valid, d => d.lead);
-  if (closest && closest.runnerUpId) {
-    const ru = partyMap.get(closest.runnerUpId)?.short ?? 'second place';
-    const region = placeMeta(closest);
-    out.push({
-      id: closest.id,
-      title: `${raceMode ? 'Closest race' : 'Closest local vote'}: ${closest.name}`,
-      meta: `${leadText(closest.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
+  const push = (item: AtlasHighlight) => {
+    if (used.has(item.id) || out.length >= 4) return;
+    used.add(item.id);
+    out.push(item);
+  };
+
+  // 1. Key gain / flip (FPTP & mixed modes when a prior holder map exists)
+  if (raceMode && previousHolders) {
+    const flips = valid.filter(d => {
+      const prev = previousHolders[d.id];
+      const winner = d.winnerId ? partyMap.get(d.winnerId) : undefined;
+      return Boolean(prev && winner && prev !== winner.party);
     });
-  }
-
-  const biggest = maxBy(valid, d => d.lead);
-  if (biggest && biggest.leaderId && biggest.id !== closest?.id) {
-    const leader = partyMap.get(biggest.leaderId)?.short ?? '';
-    const region = placeMeta(biggest);
-    out.push({
-      id: biggest.id,
-      title: `${raceMode ? 'Most one-sided' : 'Strongest local vote'}: ${biggest.name}`,
-      meta: `${leader} ${(biggest.shares[biggest.leaderId] ?? 0).toFixed(1)}% · +${biggest.lead.toFixed(1)} pts${region ? ` · ${region}` : ''}`,
-    });
-  }
-
-  if (playerKey) {
-    const player = partyMap.get(playerKey);
-    const standing = districts.filter(d => d.hasResult && d.standing.has(playerKey));
-    if (player && standing.length > 0) {
-      const playerBest = maxBy(standing, d => d.shares[playerKey] ?? 0);
-      if (playerBest) {
-        const region = placeMeta(playerBest);
-        out.push({
-          id: playerBest.id,
-          title: `Your best ${districtWords.one}: ${playerBest.name}`,
-          meta: `${player.short} ${(playerBest.shares[playerKey] ?? 0).toFixed(1)}%${region ? ` · ${region}` : ''}`,
+    const playerGains = playerKey ? flips.filter(d => d.winnerId === playerKey) : [];
+    const featuredFlip = playerGains.length
+      ? maxBy(playerGains, d => d.lead)
+      : maxBy(flips, d => d.lead);
+    if (featuredFlip && featuredFlip.winnerId) {
+      const winner = partyMap.get(featuredFlip.winnerId);
+      const prevName = previousHolders[featuredFlip.id];
+      if (winner && prevName) {
+        const tag = featuredFlip.winnerId === playerKey ? 'Your gain' : 'Gain';
+        const meta = `${winner.short} from ${shortForName(prevName)}`;
+        const stat = `+${leadText(featuredFlip.lead)} pts`;
+        push({
+          id: featuredFlip.id,
+          tag,
+          name: featuredFlip.name,
+          stat,
+          colour: winner.colour,
+          title: `${tag}: ${featuredFlip.name}`,
+          meta,
         });
       }
+    }
+  }
 
-      const playerWins = valid.filter(d => (raceMode ? d.winnerId : d.leaderId) === playerKey);
-      if (playerWins.length > 0) {
-        const closestWin = minBy(playerWins, d => d.lead);
-        if (closestWin && closestWin.runnerUpId) {
-          const ru = partyMap.get(closestWin.runnerUpId)?.short ?? 'second place';
-          const region = placeMeta(closestWin);
-          out.push({
-            id: closestWin.id,
-            title: `${raceMode ? 'Your closest win' : 'Your tightest local vote lead'}: ${closestWin.name}`,
-            meta: `${leadText(closestWin.lead)} pts over ${ru}${region ? ` · ${region}` : ''}`,
-          });
-        }
-      } else {
-        const runnerUpRaces = valid.filter(d => d.runnerUpId === playerKey);
-        const closestMiss = minBy(runnerUpRaces, d => d.lead);
-        if (closestMiss && closestMiss.leaderId) {
-          const winner = partyMap.get(closestMiss.leaderId)?.short ?? (raceMode ? 'the winner' : 'the local leader');
-          const region = placeMeta(closestMiss);
-          out.push({
-            id: closestMiss.id,
-            title: `${raceMode ? 'Your closest miss' : 'Just behind in local vote'}: ${closestMiss.name}`,
-            meta: `${leadText(closestMiss.lead)} pts behind ${winner}${region ? ` · ${region}` : ''}`,
-          });
-        }
+  // 2. Closest race overall (unused seat)
+  const closest = minBy(valid.filter(d => !used.has(d.id)), d => d.lead);
+  if (closest && closest.leaderId && closest.runnerUpId) {
+    const leader = partyMap.get(closest.leaderId);
+    const ru = partyMap.get(closest.runnerUpId);
+    const tag = 'Closest';
+    const meta = leader && ru ? `${leader.short} over ${ru.short}` : 'Tightest margin';
+    const stat = `+${leadText(closest.lead)} pts`;
+    push({
+      id: closest.id,
+      tag,
+      name: closest.name,
+      stat,
+      colour: leader?.colour,
+      title: `${tag}: ${closest.name}`,
+      meta,
+    });
+  }
+
+  // 3. Player's narrowest loss (near miss) — actionable even when player wins many seats
+  if (playerKey) {
+    const player = partyMap.get(playerKey);
+    const runnerUpRaces = valid.filter(d => !used.has(d.id) && d.runnerUpId === playerKey);
+    const nearMiss = minBy(runnerUpRaces, d => d.lead);
+    if (nearMiss && nearMiss.leaderId) {
+      const winner = partyMap.get(nearMiss.leaderId);
+      const tag = 'Near miss';
+      const meta = winner ? `Behind ${winner.short}` : 'Narrow second';
+      const stat = `−${leadText(nearMiss.lead)} pts`;
+      push({
+        id: nearMiss.id,
+        tag,
+        name: nearMiss.name,
+        stat,
+        colour: winner?.colour,
+        title: `${tag}: ${nearMiss.name}`,
+        meta,
+      });
+    } else if (player) {
+      // Fallback: player's closest win if they had no runner-up races
+      const playerWins = valid.filter(d => !used.has(d.id) && (raceMode ? d.winnerId : d.leaderId) === playerKey);
+      const closestWin = minBy(playerWins, d => d.lead);
+      if (closestWin && closestWin.runnerUpId) {
+        const ru = partyMap.get(closestWin.runnerUpId);
+        const tag = 'Closest win';
+        const meta = ru ? `Over ${ru.short}` : 'Narrow hold';
+        const stat = `+${leadText(closestWin.lead)} pts`;
+        push({
+          id: closestWin.id,
+          tag,
+          name: closestWin.name,
+          stat,
+          colour: player.colour,
+          title: `${tag}: ${closestWin.name}`,
+          meta,
+        });
       }
+    }
+
+    // 4. Player's stronghold (highest vote share, unused)
+    const standing = districts.filter(d => d.hasResult && !used.has(d.id) && d.standing.has(playerKey));
+    const playerBest = player ? maxBy(standing, d => d.shares[playerKey] ?? 0) : null;
+    if (player && playerBest) {
+      const share = (playerBest.shares[playerKey] ?? 0).toFixed(1);
+      push({
+        id: playerBest.id,
+        tag: 'Stronghold',
+        name: playerBest.name,
+        stat: `${share}%`,
+        colour: player.colour,
+        title: `Stronghold: ${playerBest.name}`,
+        meta: `${player.short} best`,
+      });
+    }
+  }
+
+  // Fallback slot if fewer than 4 unique highlights: widest margin overall
+  if (out.length < 4) {
+    const safest = maxBy(valid.filter(d => !used.has(d.id)), d => d.lead);
+    if (safest && safest.leaderId) {
+      const leader = partyMap.get(safest.leaderId);
+      const share = (safest.shares[safest.leaderId] ?? 0).toFixed(1);
+      push({
+        id: safest.id,
+        tag: 'Safest',
+        name: safest.name,
+        stat: `${share}%`,
+        colour: leader?.colour,
+        title: `Safest: ${safest.name}`,
+        meta: leader ? `${leader.short} +${safest.lead.toFixed(0)} pts` : `+${safest.lead.toFixed(0)} pts`,
+      });
     }
   }
 

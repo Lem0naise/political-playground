@@ -365,7 +365,9 @@ export default function CoalitionFormation() {
   const lead = coalition.coalitionPartners[0];
   const districtMode = isDistrictMode(state.electoralSystem?.mode);
   const seats = coalitionSeatInfo(coalition, state.pollResults);
+  const openingElection = Boolean(coalition.openingElection);
   const inCampaign = state.currentPoll < getElectionWeek(state);
+  const projected = inCampaign && !openingElection;
   const hasMajority = coalition.currentCoalitionPercentage > MAJORITY_THRESHOLD;
   const latest = coalition.headlines.at(-1);
 
@@ -379,8 +381,8 @@ export default function CoalitionFormation() {
             </h1>
             <p className="site-ink-secondary coalition-complete-copy">
               {lead.party} leads with {districtMode
-                ? `${seats.won} of ${seats.total} ${inCampaign ? 'projected ' : ''}seats`
-                : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined ${inCampaign ? 'polling ' : ''}support`}.
+                ? `${seats.won} of ${seats.total} ${projected ? 'projected ' : ''}seats`
+                : `${coalition.currentCoalitionPercentage.toFixed(1)}% combined ${projected ? 'polling ' : ''}support`}.
             </p>
             {latest?.detail && <p className="site-muted coalition-complete-copy text-sm">{latest.detail}</p>}
           </header>
@@ -397,7 +399,7 @@ export default function CoalitionFormation() {
           </section>
           <div className="paper-actions">
             <button type="button" className="site-btn-primary" onClick={inCampaign ? resumeCampaign : () => setGamePhase('results')}>
-              {inCampaign ? 'Return to campaign' : 'View results'}
+              {openingElection ? 'Start campaign' : inCampaign ? 'Return to campaign' : 'View results'}
             </button>
           </div>
         </div>
@@ -429,10 +431,11 @@ export default function CoalitionFormation() {
   const majoritySeats = Math.floor(seats.total / 2) + 1;
   const offerCabinetShare = offer ? Math.round(cabinetWeight(offer.positions) / TOTAL_CABINET_WEIGHT * 100) : 0;
   const busy = phase === 'reviewing' || automated;
+  const canFastForwardAi = !coalition.isPlayerLead && !offer && (busy || (handoff && !nextParty?.is_player));
   const sortOptions: Array<{ value: typeof partnerSort; label: string }> = [
     { value: 'usefulness', label: 'Usefulness' },
     { value: 'compatibility', label: 'Compatibility' },
-    { value: 'votes', label: districtMode ? (inCampaign ? 'Projected seats' : 'Seats') : 'Vote share' },
+    { value: 'votes', label: districtMode ? (projected ? 'Projected seats' : 'Seats') : 'Vote share' },
   ];
 
   return (
@@ -440,13 +443,21 @@ export default function CoalitionFormation() {
       <div className="paper-results-inner coalition-shell">
         <header className="coalition-head">
           <div>
-            <h1 className="site-display paper-hero-title">Coalition talks</h1>
+            <h1 className="site-display paper-hero-title">
+              {openingElection ? 'Opening parliament' : 'Coalition talks'}
+            </h1>
             <p className="site-ink-secondary coalition-head-sub">
-              {handoff ? 'Negotiations have ended.' : coalition.isPlayerLead ? 'You lead the talks.' : `${lead.party} leads the talks.`}
+              {handoff
+                ? 'Negotiations have ended.'
+                : openingElection
+                  ? (coalition.isPlayerLead
+                    ? 'No party won a majority in the opening election. You lead coalition talks.'
+                    : `No party won a majority in the opening election. ${lead.party} leads coalition talks.`)
+                  : coalition.isPlayerLead ? 'You lead the talks.' : `${lead.party} leads the talks.`}
             </p>
           </div>
         </header>
-        <CoalitionStrength coalition={coalition} pollResults={state.pollResults} projected={inCampaign} />
+        <CoalitionStrength coalition={coalition} pollResults={state.pollResults} projected={projected} />
         <div className="coalition-grid">
           <section
             className={`site-card paper-section${handoff ? '' : coalition.isPlayerLead ? ' coalition-order-second' : ' coalition-order-last'}`}
@@ -512,7 +523,16 @@ export default function CoalitionFormation() {
                 {busy && (
                   <div className="coalition-status-banner" role="status">
                     <span className="coalition-status-dot" aria-hidden="true" />
-                    {phase === 'reviewing' ? 'The parties are reviewing the terms…' : 'Negotiations are underway…'}
+                    <span>{phase === 'reviewing' ? 'The parties are reviewing the terms…' : 'Negotiations are underway…'}</span>
+                    {canFastForwardAi && (
+                      <button
+                        type="button"
+                        className="site-btn-secondary paper-chip coalition-skip-btn"
+                        onClick={() => negotiate({ type: 'fast-forward' })}
+                      >
+                        Finish AI talks
+                      </button>
+                    )}
                   </div>
                 )}
                 {offer && offeredPartner && dismissedOffer === offer && (
@@ -548,7 +568,7 @@ export default function CoalitionFormation() {
                             </div>
                             <p className="coalition-partner-meta">
                               <span>{districtMode
-                                ? `${partnerSeats} ${inCampaign ? 'projected ' : ''}${partnerSeats === 1 ? 'seat' : 'seats'}`
+                                ? `${partnerSeats} ${projected ? 'projected ' : ''}${partnerSeats === 1 ? 'seat' : 'seats'}`
                                 : `${fit.partnerShare.toFixed(1)}% vote`}</span>
                               <span className={fit.pivotal ? 'is-majority' : undefined}>
                                 {districtMode
@@ -677,7 +697,7 @@ export default function CoalitionFormation() {
         </CabinetOfferDialog>
       )}
       {editorPartner && (canPropose || offer?.partnerId === editorPartner.id) && (
-        <PackageEditor coalition={coalition} partner={editorPartner} pollResults={state.pollResults} officeTitle={officeTitle} projected={inCampaign}
+        <PackageEditor coalition={coalition} partner={editorPartner} pollResults={state.pollResults} officeTitle={officeTitle} projected={projected}
           initial={offer?.positions} offer={offer} onClose={() => setEditingPartner(null)}
           onSend={positions => {
             if (offer) negotiate({ type: 'counter', offer, positions });

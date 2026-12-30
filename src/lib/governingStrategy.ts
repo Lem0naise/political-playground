@@ -139,6 +139,19 @@ export function advanceIssueOwnership(
   const econGap = fundamentals ? fundamentals.economy - 50 : 0;
   const servGap = fundamentals ? fundamentals.services - 50 : 0;
   const secGap = fundamentals ? fundamentals.security - 50 : 0;
+  const pmCandidate = governmentParties.length > 0
+    ? candidates.find(c => c.party === governmentParties[0])
+    : undefined;
+
+  const axisIdxMap: Record<PoliticalValueKey, number> = {
+    prog_cons: VALUES.indexOf('prog_cons'),
+    nat_glob: VALUES.indexOf('nat_glob'),
+    env_eco: VALUES.indexOf('env_eco'),
+    soc_cap: VALUES.indexOf('soc_cap'),
+    pac_mil: VALUES.indexOf('pac_mil'),
+    auth_ana: VALUES.indexOf('auth_ana'),
+    rel_sec: VALUES.indexOf('rel_sec'),
+  };
 
   for (const candidate of candidates) {
     const deltas: Partial<Record<PoliticalValueKey, number>> = {};
@@ -162,6 +175,45 @@ export function advanceIssueOwnership(
       if (Math.abs(secGap) >= 3) {
         add('pac_mil', Math.max(-1.6, Math.min(1.4, secGap * 0.13)) * share);
         add('auth_ana', Math.max(-1.4, Math.min(1.2, secGap * 0.11)) * share);
+      }
+    } else if (govIdx < 0 && fundamentals && pmCandidate) {
+      // 1b. Opposition credibility opening when a national fundamental is strained (<= 42).
+      // Completely symmetric: any opposition party offering a clear ideological contrast
+      // with the sitting PM (and within reach of the public mood) gradually builds credibility
+      // on the government's weak spot, amplified when pushing an active Agenda on that issue.
+      const contrastEligible = (axis: PoliticalValueKey) => {
+        const idx = axisIdxMap[axis];
+        const candVal = candidate.vals[idx] ?? 0;
+        const pmVal = pmCandidate.vals[idx] ?? 0;
+        if (Math.abs(candVal - pmVal) < 20) return false;
+        if (mood && Math.abs(candVal - (mood[axis] ?? 0)) > 50) return false;
+        return true;
+      };
+      if (econGap <= -8) {
+        const severity = Math.min(1, (-econGap - 6) / 14);
+        if (contrastEligible('soc_cap')) add('soc_cap', 0.45 * severity);
+        if (candidate.is_player && activeAgenda && activeAgenda.weeksRemaining > 0
+          && (activeAgenda.axis === 'soc_cap' || activeAgenda.axis === 'env_eco')) {
+          add(activeAgenda.axis, 1.4 * severity);
+        }
+      }
+      if (servGap <= -8) {
+        const severity = Math.min(1, (-servGap - 6) / 14);
+        if (contrastEligible('prog_cons')) add('prog_cons', 0.35 * severity);
+        if (contrastEligible('soc_cap')) add('soc_cap', 0.25 * severity);
+        if (candidate.is_player && activeAgenda && activeAgenda.weeksRemaining > 0
+          && (activeAgenda.axis === 'prog_cons' || activeAgenda.axis === 'soc_cap')) {
+          add(activeAgenda.axis, 1.2 * severity);
+        }
+      }
+      if (secGap <= -8) {
+        const severity = Math.min(1, (-secGap - 6) / 14);
+        if (contrastEligible('pac_mil')) add('pac_mil', 0.35 * severity);
+        if (contrastEligible('auth_ana')) add('auth_ana', 0.3 * severity);
+        if (candidate.is_player && activeAgenda && activeAgenda.weeksRemaining > 0
+          && (activeAgenda.axis === 'pac_mil' || activeAgenda.axis === 'auth_ana')) {
+          add(activeAgenda.axis, 1.2 * severity);
+        }
       }
     }
 
@@ -289,11 +341,17 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
     }
   }
   const pmShare = mandateShare(mandate, [gov[0]]);
-  // Backbench revolt scales only when approval is genuinely dire (< 36%) and is bounded to realistic rebellion size (~22% of caucus).
-  const revoltFraction = approval < 36 ? Math.min(0.22, (36 - approval) * 0.011) : 0;
+  // Backbench revolt scales when approval is genuinely dire (< 36%), with a modest
+  // panic boost if the governing bloc's current polling has collapsed well below its sitting mandate.
+  const govPollShare = state.pollResults
+    .filter(row => gov.includes(row.candidate.party))
+    .reduce((sum, row) => sum + row.percentage, 0);
+  const pollDrop = Math.max(0, effectiveGovShare - govPollShare);
+  const pollPanic = approval < 36 && pollDrop > 15 ? Math.min(0.06, (pollDrop - 15) * 0.002) : 0;
+  const revoltFraction = approval < 36 ? Math.min(0.26, (36 - approval) * 0.011 + pollPanic) : 0;
   const expectedDefections = strainedPartnerShare + pmShare * revoltFraction;
   const arithmeticSurplus = expectedDefections - majorityMargin;
-  const vulnerable = isMinority || (maxTension >= 10 && strainedPartnerShare >= majorityMargin * 0.5) || (approval < 36 && expectedDefections >= majorityMargin * 0.65);
+  const vulnerable = isMinority || maxTension >= 10 || approval < 36;
 
   let passChance: number;
   if (isMinority) {
@@ -303,7 +361,7 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
     // Logistic response around arithmeticSurplus = 0 (defections needed to erase majority margin)
     passChance = 1 / (1 + Math.exp(-arithmeticSurplus * 0.35));
   }
-  passChance = Math.max(0.08, Math.min(0.88, passChance));
+  passChance = Math.max(0.05, Math.min(0.88, passChance));
 
   const oddsLabel: NoConfidenceAssessment['oddsLabel'] = passChance >= 0.58
     ? 'Likely'
@@ -341,9 +399,7 @@ export function assessNoConfidenceMotion(state: GameState): NoConfidenceAssessme
       passChance,
       oddsLabel,
       triggersEarlyElection,
-      reason: majorityMargin >= 12
-        ? 'Government majority is too large without major coalition strain or collapse.'
-        : 'Requires minority government, coalition strain, or approval under 36%.',
+      reason: 'Requires minority government, coalition strain, or approval under 36%.',
     };
   }
   return { visible, canTable: true, vulnerable, passChance, oddsLabel, triggersEarlyElection };

@@ -93,7 +93,7 @@ export default function BriefingResultsView() {
       className={`site-btn-primary paper-cta${needsTalks ? ' is-talks' : ''}`}
       onClick={needsTalks ? actions.startCoalitionFormation : actions.continueCampaign}
     >
-      {needsTalks ? 'Form a government' : 'Continue playing'}
+      {needsTalks ? 'Form a coalition' : 'Start next term'}
     </button>
   );
 
@@ -113,7 +113,6 @@ export default function BriefingResultsView() {
     <div className="paper-results">
       <div className="paper-results-inner">
         <section className="site-card paper-hero" aria-labelledby="briefing-title">
-          <p className="site-eyebrow">Election result</p>
           <h1 id="briefing-title" className="site-display paper-hero-title">
             {state.snapElection ? 'Snap Election Results' : 'Final Election Results'}
           </h1>
