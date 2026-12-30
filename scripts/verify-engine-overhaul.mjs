@@ -21,7 +21,7 @@ const bundle = await build({
       export * from './src/lib/campaignStrategy';
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
-      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval } from './src/lib/roleEngine';
+      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift } from './src/lib/roleEngine';
       export { reviewCoalition } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
@@ -95,6 +95,7 @@ const {
   evolveApproval,
   governingFatiguePerWeek,
   advancePartyApproval,
+  pollingApprovalTargetShift,
   reviewCoalition,
   allocateDistrictSeats,
   loadCountryMap,
@@ -659,6 +660,19 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     consecutiveLeadWeeks: 100,
   });
   assert.ok((appEffects.vote.get(18) ?? 0) > (appEffects.vote.get(17) ?? 0), 'Junior partner should bear slightly less negative multi-term wear than lead party');
+
+  // Bounded polling-gap pull on approval (collapsing gov should lose approval, not rebound toward 50%)
+  assert.equal(pollingApprovalTargetShift({ currentShare: 25, baselineShare: 27 }), 0, 'Small polling wobble inside 3pp deadband should not shift approval target');
+  const collapseShift = pollingApprovalTargetShift({ currentShare: 12, baselineShare: 27 });
+  assert.ok(collapseShift <= -12 && collapseShift >= -18, 'Major polling collapse should pull approval target down within bounded cap');
+  const neutralFund = createDefaultFundamentals();
+  const collapsingStep = evolveApproval(41, 20, 0, () => 0.5, neutralFund, {
+    consecutiveLeadWeeks: 20,
+    pollingGap: { currentShare: 12, baselineShare: 27 },
+  });
+  assert.ok(collapsingStep.delta < 0, 'Government collapsing from 27% to 12% must lose approval at 41% instead of rebounding');
+  const extremeShift = pollingApprovalTargetShift({ currentShare: 1, baselineShare: 50 });
+  assert.equal(extremeShift, -18, 'Polling-gap approval shift must stay bounded at -18 to avoid unbounded spirals');
 }
 
 console.log('Engine overhaul + 8.5a/8.5b verified · same-scope isolation, turnout realism, valence, traits, ground game, agenda, contrast, governing priorities, issue ownership, no-confidence, lifecycle continuity, saves');

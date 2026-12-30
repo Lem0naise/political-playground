@@ -1269,6 +1269,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     : (state.consecutiveLeadWeeks ?? 0);
   const currentReturningBounce = state.returningGovernmentBounce ?? 0;
   const returningGovernmentBounce = govPartiesLive.length ? Math.max(0, currentReturningBounce - 1) : 0;
+  const govCurrentPollShare = govPartiesLive.reduce((sum, party) => sum + (newPreviousResults[party] ?? 0), 0);
+  const govBaselinePollShare = govPartiesLive.reduce((sum, party) => sum + (state.initialPollResults[party] ?? 0), 0);
   const evolved = govPartiesLive.length
     ? evolveApproval(
         previousApproval,
@@ -1276,7 +1278,11 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
         activeTrends.length,
         Math.random,
         nextFundamentals,
-        { consecutiveLeadWeeks, returningBounce: currentReturningBounce },
+        {
+          consecutiveLeadWeeks,
+          returningBounce: currentReturningBounce,
+          ...(govBaselinePollShare >= 5 ? { pollingGap: { currentShare: govCurrentPollShare, baselineShare: govBaselinePollShare } } : {}),
+        },
       ).approval
     : previousApproval;
   const turmoil = applyGovernmentShock(evolved, governmentShock + (stability?.shock ?? 0));

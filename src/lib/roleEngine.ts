@@ -178,11 +178,40 @@ export interface ApprovalEvolutionOptions {
   consecutiveLeadWeeks?: number;
   /** Remaining weeks (0..2) of a modest post-election bounce for a crisis-free returning government. */
   returningBounce?: number;
+  /** Current vs baseline combined polling vote share for the sitting government. */
+  pollingGap?: { currentShare: number; baselineShare: number };
+}
+
+/**
+ * Compute a bounded approval equilibrium shift from how far the sitting
+ * government's combined polling has moved from its opening/elected share.
+ * Prevents a government whose vote share has collapsed from rubber-banding
+ * back up to 50% approval when fundamentals are flat, while capping the shift
+ * so approval cannot enter an unbounded death spiral.
+ */
+export function pollingApprovalTargetShift(
+  pollingGap: ApprovalEvolutionOptions['pollingGap'],
+): number {
+  if (!pollingGap) return 0;
+  const { currentShare, baselineShare } = pollingGap;
+  if (!Number.isFinite(currentShare) || !Number.isFinite(baselineShare) || baselineShare < 5) return 0;
+  const absGap = currentShare - baselineShare;
+  if (absGap < -3) {
+    const excessAbs = Math.max(0, -absGap - 3);
+    const relDrop = -absGap / Math.max(15, baselineShare);
+    const excessRel = Math.max(0, relDrop - 0.12);
+    return -Math.min(18, excessAbs * 0.75 + excessRel * 16);
+  }
+  if (absGap > 3) {
+    return Math.min(6, (absGap - 3) * 0.45);
+  }
+  return 0;
 }
 
 /**
  * Weekly approval evolution. Mean-reverting, with a honeymoon window and
- * governing fatigue, and a drag while national crises (trends) are running.
+ * governing fatigue, a drag while national crises (trends) are running, and
+ * bounded feedback from major shifts in the government's polling support.
  * Returns the clamped value and the signed delta for the ▲▼ display.
  */
 export function evolveApproval(
@@ -194,7 +223,12 @@ export function evolveApproval(
   options?: ApprovalEvolutionOptions,
 ): { approval: number; delta: number } {
   const feedback = fundamentals ? fundamentalsApprovalFeedback(approval, fundamentals) : null;
-  const meanReversion = feedback ? feedback.meanReversion + feedback.thermostaticFeedback : 0.06 * (50 - approval);
+  const pollTargetShift = pollingApprovalTargetShift(options?.pollingGap);
+  const adjustedTarget = (feedback ? feedback.target : 50) + pollTargetShift;
+  const meanReversion = feedback
+    ? 0.06 * (adjustedTarget - approval) + feedback.thermostaticFeedback
+    : 0.06 * (adjustedTarget - approval);
+  const pollDrag = pollTargetShift < 0 && approval > adjustedTarget ? 0.025 * pollTargetShift : 0;
   const consecutiveWeeks = Math.max(weeksInGovernment, options?.consecutiveLeadWeeks ?? weeksInGovernment);
   const isReturningLead = consecutiveWeeks > weeksInGovernment;
   const returningBounce = options?.returningBounce ?? 0;
@@ -209,7 +243,7 @@ export function evolveApproval(
   // Two uniforms → a cheap, bounded approximation of N(0, 1.0).
   const noise = (rand() + rand() - 1) * 1.0;
 
-  const raw = approval + meanReversion + honeymoon + crisisDrag + noise;
+  const raw = approval + meanReversion + pollDrag + honeymoon + crisisDrag + noise;
   const next = Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX, raw));
   return { approval: next, delta: next - approval };
 }
