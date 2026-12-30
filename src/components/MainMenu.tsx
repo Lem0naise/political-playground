@@ -205,7 +205,7 @@ export default function MainMenu({
               <div className="setup-configure-identity">
                 <CountryEmblem country={selectedCountry} className="setup-configure-emblem" />
                 <div className="min-w-0">
-                  <p className="setup-eyebrow">Step 2 of 3 · Configure election</p>
+                  <p className="setup-eyebrow">Configure election</p>
                   <h1
                     ref={headingRef}
                     tabIndex={-1}
@@ -401,7 +401,7 @@ export default function MainMenu({
       <header className="site-masthead-rule site-home-hero mb-5 pb-5 sm:mb-6 sm:pb-6">
         <div className="site-home-hero-copy">
           <h1 className="site-display-editorial site-home-hero-lede">
-            Pick a country. Do better than its government.
+            Do you think you can do better than your government?
           </h1>
           {weeklyElections !== undefined && (
             <p className="site-muted site-tabular mt-2 text-sm">
