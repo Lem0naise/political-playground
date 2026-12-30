@@ -6,7 +6,7 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: '9.2.0',
+    version: '9.1.1',
     date: '2026-12-30',
     changes: [
       'Presidential voter districts: every presidential campaign now assigns individual voters to the country’s base state/region map and runs the same local polling model as parliamentary districts (local personality, regional shocks, events, and ground-game focus), while the national vote still elects the president and the US Electoral College remains state-based. State/region shares, Electoral College votes, spread-rule thresholds and election-night maps now derive from those simulated district tallies instead of post-hoc national projections.',

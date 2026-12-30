@@ -2,7 +2,7 @@
 
 A **Presidential election** is a standalone campaign type, separate from the parliamentary electoral systems (`national-pr`, `district-fptp`, `district-pr`, `district-block`, `parallel-mixed`, `mixed-member-pr`, `semi-linked-mixed`, `compensatory-pr`). **26 countries** offer it: France, the United States, Poland, Brazil, Argentina, Indonesia, Turkey, Mexico, South Korea, Taiwan, Chile, Finland, Portugal, Czechia, Nigeria, Colombia, Egypt, Kenya, Austria, Ukraine, Ireland, Singapore, Russia, Uruguay, Iran and Sordland (new in v8.0.0: Colombia, Egypt, Kenya, Austria, Ukraine, Ireland, Singapore, Russia, Uruguay, Iran and Sordland; Nigeria was added in the same release wave). The setup screen shows a compact **What are you electing?** choice with *Parliamentary election* and *Presidential election* and short summaries, while the full country-specific rules and explainers live on the dedicated `/methodology` page.
 
-## Simulated voter districts and interactive maps (v9.2)
+## Simulated voter districts and interactive maps (v9.1.1)
 
 Presidential campaigns now use the same individual voter-district simulation as parliamentary district elections. Voters are assigned to the country’s base state/region map (`getPresidentialDistrictConfig`), polled with local personality, regional shocks, event effects and ground-game focus, and tallied by presidential unit. National totals, state/region shares, US Electoral College votes, spread-rule thresholds and election-night maps are all derived from those same simulated district tallies — there is no separate post-hoc national projection layer.
 
