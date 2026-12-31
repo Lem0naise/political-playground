@@ -105,18 +105,9 @@
   ],
   "IRELAND": [
     {
-      "id": "cork",
-      "city": "Cork",
-      "region": "South",
-      "tags": [
-        "port",
-        "housing"
-      ]
-    },
-    {
-      "id": "galway",
-      "city": "Galway",
-      "region": "Galway",
+      "id": "dublin",
+      "city": "Dublin",
+      "region": "Dublin",
       "tags": [
         "port",
         "housing"
@@ -126,9 +117,42 @@
       ]
     },
     {
+      "id": "cork",
+      "city": "Cork",
+      "region": "Munster",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "civil_war_centrists"
+      ]
+    },
+    {
+      "id": "galway",
+      "city": "Galway",
+      "region": "Connacht",
+      "tags": [
+        "port",
+        "housing"
+      ],
+      "blocs": [
+        "metropolitan_liberals"
+      ]
+    },
+    {
+      "id": "limerick",
+      "city": "Limerick",
+      "region": "Munster",
+      "tags": [
+        "industry",
+        "housing"
+      ]
+    },
+    {
       "id": "waterford",
       "city": "Waterford",
-      "region": "South",
+      "region": "Munster",
       "tags": [
         "port",
         "industry"
@@ -1029,7 +1053,7 @@
         "industry"
       ],
       "blocs": [
-        "walloon_liberal_reformists"
+        "socialist_solidarity_bloc"
       ]
     },
     {

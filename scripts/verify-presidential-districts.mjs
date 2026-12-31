@@ -92,20 +92,20 @@ function runUsaPoll(seed, focusRegion) {
   }
 }
 
-// USA: 50 states, 535 EV, district voter tallies drive the map and Electoral College
+// USA: 50 states + DC, 538 EV, district voter tallies drive the map and Electoral College
 const usaConfig = getCountryDistricts('USA');
 const usaPresConfig = getPresidentialDistrictConfig('USA');
-assert.equal(usaPresConfig.districts.length, 50, 'USA presidential config should use the 50-state base layer');
+assert.equal(usaPresConfig.districts.length, 51, 'USA presidential config should use the 50-state + DC base layer');
 assert.equal(usaPresConfig.districts.find(d => d.id === 'california').region, 'california',
   'Presidential config should tag districts with their state unit key for local polling');
 
 const base = runUsaPoll(17, null);
-assert.equal(base.poll.districtVotes?.length, 50, 'US presidential poll should produce 50 state tallies');
-assert.equal(Object.keys(base.projection.states.leaders).length, 50, 'Breakdown should cover all 50 states');
-assert.equal(base.projection.states.totalUnits, 535, 'Electoral College total should be 535');
-assert.equal(base.projection.states.majorityUnits, 268, 'Electoral College majority should be 268');
+assert.equal(base.poll.districtVotes?.length, 51, 'US presidential poll should produce 51 state/DC tallies');
+assert.equal(Object.keys(base.projection.states.leaders).length, 51, 'Breakdown should cover all 50 states and DC');
+assert.equal(base.projection.states.totalUnits, 538, 'Electoral College total should be 538');
+assert.equal(base.projection.states.majorityUnits, 270, 'Electoral College majority should be 270');
 const evSum = Object.values(base.projection.states.totals).reduce((sum, value) => sum + value, 0);
-assert.equal(evSum, 535, 'State EV winners should sum to the full Electoral College');
+assert.equal(evSum, 538, 'State EV winners should sum to the full Electoral College');
 for (const [state, shares] of Object.entries(base.projection.states.shares)) {
   const total = Object.values(shares).reduce((sum, value) => sum + value, 0);
   assert.ok(Math.abs(total - 100) < 1e-6, `${state} shares should sum to 100`);
@@ -133,7 +133,7 @@ const finalized = finalizePresidentialElection({
 assert.ok(finalized?.firstRound.states, 'Finalized US election should include state breakdown');
 assert.deepEqual(finalized.firstRound.states.leaders, base.projection.states.leaders,
   'Election-night state winners should match live district projections');
-assert.equal(finalized.firstRound.states.totalUnits, 535);
+assert.equal(finalized.firstRound.states.totalUnits, 538);
 assert.ok(finalized.winnerId === 1 || finalized.winnerId === 2 || finalized.winnerId === 3 || !!finalized.finalistIds,
   'Electoral College finalization should resolve a winner or contingent election');
 
@@ -145,7 +145,7 @@ const eligible = eligibleCampaignRegions({
   candidates: usaCandidates(),
   playerCandidate: null,
 });
-assert.equal(eligible.length, 50, 'All 50 states should be eligible ground-game regions');
+assert.equal(eligible.length, 51, 'All 50 states and DC should be eligible ground-game regions');
 assert.ok(eligible.includes('california'));
 assert.equal(campaignRegionLabel('USA', 'presidential', 'california'), 'California');
 
@@ -215,4 +215,4 @@ for (const id of Object.keys(base.projection.states.shares.texas)) {
   }
 }
 
-console.log('Presidential simulated districts verified · 50-state voter tallies, Electoral College, focus isolation, election-night consistency');
+console.log('Presidential simulated districts verified · 50-state + DC voter tallies, Electoral College, focus isolation, election-night consistency');

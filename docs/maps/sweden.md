@@ -60,11 +60,11 @@ Each valkrets has a five-bloc share map (`blocs`) summing to 1, derived from the
 | Miljöpartiet de gröna (MP) | `green_left_progressives` 1.0 |
 | Centerpartiet (C) | `rural_centrists` 1.0 |
 
-These are game blocs, not a one-to-one party model: the live game roster has three parties (Social Democrats, Moderate Party, Sweden Democrats), while the real Riksdag has eight parties. Local profiles capture the 2026 geographic pattern (e.g. higher Green/Left shares in Stockholm, Malmö and Göteborg; higher Centre share in rural and small-town valkretsar; higher Sweden Democrat share in Blekinge, Skåne and central Sweden) but are not official demographics or a forecast. The game does not reproduce the 2026 party result.
+These are game blocs, not a one-to-one party model: the live game roster now has eight parties (Social Democrats, Moderate, Sweden Democrats, Left, Centre, Christian Democrats, Green and Liberals) matching the Riksdag parties after the 31 December 2026 refresh. Local profiles capture the 2026 geographic pattern (e.g. higher Green/Left shares in Stockholm, Malmö and Göteborg; higher Centre share in rural and small-town valkretsar; higher Sweden Democrat share in Blekinge, Skåne and central Sweden) but are not official demographics or a forecast. The game does not reproduce the 2026 party result.
 
 ## Limitations and approximations
 
-- **Game party roster:** only the country's existing three-party roster contests the game election; the official 2026 result is reproduced in the verifier fixture using the eight real parties, not in live gameplay.
+- **Game party roster:** the eight-party game roster contests live elections; the official 2026 result is reproduced in the verifier fixture using the real parties and their reference codes.
 - **Candidate selection and preference votes:** the game allocates seats to parties only; personal preference votes, list ordering and candidate election are not modelled.
 - **Returns in 2-seat valkretsar:** Vallagen bars returning surplus fixed seats from valkretsar with fewer than three fixed seats (Gotland in 2026). The engine returns surplus seats from larger valkretsar first; a pathological overhang wholly inside 2-seat valkretsar is left as fixed seats (no actual 2026 or normal 29-valkrets case arises).
 - **Tie-breaking:** deterministic votes-then-ID tie-breaking instead of statutory drawing lots.

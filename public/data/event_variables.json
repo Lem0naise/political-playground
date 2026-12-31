@@ -313,68 +313,61 @@
     },
     "IRELAND": {
       "newspaper": [
-        "The Times",
-        "The Guardian",
-        "The Telegraph",
-        "The Independent",
-        "Financial Times",
-        "The Daily Mail",
-        "The Observer",
-        "The Evening Standard",
-        "The Sun",
-        "Metro"
+        "The Irish Times",
+        "Irish Independent",
+        "Irish Examiner",
+        "Sunday Independent",
+        "Business Post",
+        "TheJournal.ie"
       ],
       "company": [
-        "Irish Brew",
-        "Irish companies",
         "Bank of Ireland",
-        "Revolut",
-        "Paddy Power"
+        "AIB",
+        "Ryanair",
+        "Kerry Group",
+        "CRH",
+        "Glanbia"
       ],
       "organisation": [
-        "UN",
-        "WHO",
-        "EU",
-        "NATO",
-        "Red Cross",
+        "the Oireachtas",
+        "the EU",
+        "the UN",
+        "the Red Cross",
         "Amnesty International",
-        "Greenpeace",
-        "World Bank",
-        "IMF",
-        "WTO"
+        "Greenpeace"
       ],
       "region": [
-        "Northern Ireland",
-        "South",
-        "Antrim",
-        "Down",
-        "Galway",
-        "West",
-        "East"
+        "Dublin",
+        "Leinster",
+        "Munster",
+        "Connacht",
+        "Ulster",
+        "the Midlands",
+        "the West",
+        "the South",
+        "the East"
       ],
       "city": [
         "Dublin",
-        "Belfast",
         "Cork",
-        "Galway",
         "Limerick",
+        "Galway",
         "Waterford",
-        "Derry",
-        "Kilkenny",
         "Drogheda",
         "Dundalk",
+        "Kilkenny",
         "Sligo",
         "Wexford",
         "Athlone",
         "Tralee"
       ],
       "foreign_country": [
-        "European Union",
-        "United States",
+        "the United Kingdom",
+        "the United States",
+        "France",
+        "Germany",
         "China",
-        "Britain",
-        "Commonwealth",
-        "NATO allies"
+        "European Union"
       ]
     },
     "ESTONIA": {
@@ -2377,8 +2370,10 @@
       "region": [
         "Bergia",
         "Agnland",
-        "Lorna",
+        "Lorren",
         "Gruni",
+        "Gelsland",
+        "Greater Holsord",
         "Sordland"
       ],
       "city": [
@@ -3035,6 +3030,21 @@
         "Dahabshiil",
         "Amal Express",
         "Golis Telecom"
+      ],
+      "organisation": [
+        "the Federal Parliament",
+        "the African Union",
+        "the United Nations",
+        "AMISOM/ATMIS",
+        "the Red Cross"
+      ],
+      "foreign_country": [
+        "Ethiopia",
+        "Kenya",
+        "Djibouti",
+        "Turkey",
+        "the United Arab Emirates",
+        "the United States"
       ]
     },
     "CZECHIA": {

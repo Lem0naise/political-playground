@@ -97,7 +97,9 @@ const snapshot = JSON.parse(readFileSync(path.join(VERIFY_ROOT, 'scripts/data/ir
 const countries = JSON.parse(readFileSync(path.join(VERIFY_ROOT, 'public/data/countries.json'), 'utf8'));
 const partyCatalog = JSON.parse(readFileSync(path.join(VERIFY_ROOT, 'public/data/parties.json'), 'utf8'));
 const country = countries.IRELAND;
-const presets = partyCatalog.IRELAND ?? [];
+const allPresets = partyCatalog.IRELAND ?? [];
+assert(allPresets.length === 9, 'IRELAND expanded roster should have nine parties');
+const presets = allPresets.slice(0, 4);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -107,7 +109,7 @@ function assert(condition, message) {
 assert(country, 'IRELAND country definition is missing');
 assert(country.hos === 'Catherine Connolly', 'IRELAND head of state should be Catherine Connolly after the 2025 election');
 assert(Array.isArray(country.blocs) && country.blocs.length === 5, 'IRELAND should keep its five country blocs');
-assert(presets.length === 4, 'IRELAND party roster should contain four parties');
+assert(presets.length === 4, 'IRELAND fixture roster should contain four parties');
 
 const BLOC_IDS = [
   'civil_war_centrists',

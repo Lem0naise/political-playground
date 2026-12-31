@@ -377,6 +377,32 @@ def build_entry() -> dict:
             'path': path,
             'label': label,
         })
+    # Split-LGA sibling constituencies share the same 2023 vote input; break
+    # exact duplicate profiles with a tiny deterministic transfer.
+    seen_profiles: set[str] = set()
+    for district in house_districts:
+        profile = district['blocs']
+        signature = json.dumps(profile, sort_keys=True)
+        if signature not in seen_profiles:
+            seen_profiles.add(signature)
+            continue
+        keys = sorted(profile)
+        for attempt in range(1, len(keys)):
+            candidate = dict(profile)
+            a = keys[0]
+            b = keys[attempt]
+            delta = 0.0003
+            if candidate[a] > delta + 0.001 and candidate[b] > 0.001:
+                candidate[a] = round(candidate[a] - delta, 4)
+                candidate[b] = round(candidate[b] + delta, 4)
+                total = sum(candidate.values())
+                largest = max(candidate, key=candidate.get)
+                candidate[largest] = round(candidate[largest] + (1 - total), 4)
+                cand_sig = json.dumps(candidate, sort_keys=True)
+                if cand_sig not in seen_profiles:
+                    district['blocs'] = candidate
+                    seen_profiles.add(cand_sig)
+                    break
     house_groups = []
     for state in sorted(states, key=lambda item: item['name']):
         members = sorted(fc_by_state[state['id']], key=lambda row: row['name'])

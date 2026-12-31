@@ -559,6 +559,37 @@ def build_entry() -> dict:
         }
         for state in sorted(HOUSE_SEATS, key=slugify)
     ]
+    # Dedicated 100-seat Senate layer: 50 states x 2 block-vote seats.
+    senate_districts = [{**district, 'seats': 2} for district in state_districts]
+    senate_groups = [{**group, 'seats': 2} for group in state_groups]
+    # 51st Electoral College unit (DC): 1 House EV + 2 Senate EVs = 3.
+    state_districts.append({
+        'id': 'district-of-columbia',
+        'name': 'District of Columbia',
+        'weight': 689545,
+        'blocs': {
+            'progressive_urbanites': 0.2805,
+            'young_renters': 0.1499,
+            'college_suburbanites': 0.0899,
+            'suburban_centrists': 0.05,
+            'organised_labour': 0.1199,
+            'black_working_class': 0.2498,
+            'hispanic_working_class': 0.03,
+            'rural_traditionalists': 0.001,
+            'evangelical_conservatives': 0.004,
+            'maga_populists': 0.005,
+            'mainline_business_republicans': 0.006,
+            'libertarian_tech': 0.014,
+        },
+        'path': 'M948 548L976 548L976 572L948 572Z',
+        'label': [962, 560],
+    })
+    state_groups.append({
+        'id': 'district-of-columbia',
+        'name': 'District of Columbia',
+        'districtIds': ['district-of-columbia'],
+        'seats': 1,
+    })
 
     # ---- 435 congressional districts (House mode layer) ----
     gdf = gpd.read_file(CD_SHP_PATH)
@@ -607,7 +638,7 @@ def build_entry() -> dict:
     return {
         'mapKind': 'official',
         'modes': ['district-fptp', 'district-block', 'national-pr'],
-        'presidentialUnitLabels': {'one': 'state', 'many': 'states'},
+        'presidentialUnitLabels': {'one': 'state or federal district', 'many': 'states and federal district'},
         'unitWords': {
             'district': {'one': 'state', 'many': 'states', 'label': 'States'},
         },
@@ -617,10 +648,11 @@ def build_entry() -> dict:
             'license': 'Public Domain',
             'note': (
                 '435 single-member congressional districts for the 119th Congress from cb_2025_us_cd119_500k '
-                '(released 10 Apr 2026; checked 27 Dec 2026), plus the 50-state layer used by the Senate and '
-                'presidential Electoral College. Alaska and Hawaii are inset panels; DC, Puerto Rico, Guam, '
-                'American Samoa, the U.S. Virgin Islands and the Northern Mariana Islands are non-voting '
-                'delegate/territory areas outside the 435 seats. Local bloc profiles are curated approximations '
+                '(released 10 Apr 2026; checked 27 Dec 2026), plus the 50-state layer and District of Columbia '
+                'used by the presidential Electoral College (538 EVs, 270 to win); the Senate layer uses the '
+                '50 states with two seats each (100 seats, 51 for a majority). Alaska and Hawaii are inset '
+                'panels; DC, Puerto Rico, Guam, American Samoa, the U.S. Virgin Islands and the Northern '
+                'Mariana Islands are non-voting delegate/territory areas outside the 435 seats. Local bloc profiles are curated approximations '
                 'from ACS 2020-2024 demographics, 2024 presidential results by district and 2026 House results, '
                 'raked to the USA bloc weights; they are not official election data or polling. 2026 House '
                 'results use 2026 district lines, which differ from Census 119th-Congress geometry in states '
@@ -635,15 +667,20 @@ def build_entry() -> dict:
                 'summary': '435 House seats · 435 congressional districts · FPTP',
             },
             'district-block': {
-                'label': 'Senate First Past the Post',
-                'shortLabel': 'Senate FPTP',
-                'description': "Each state elects one Senator by first-past-the-post, with the winner taking that state's Senate seat. Tactical squeeze and a small local incumbency advantage apply in each state. These 50 Senate seats are separate from the 435-seat House; 26 seats form a majority.",
-                'summary': '50 Senate seats · one per state · FPTP',
+                'label': 'Senate Block Vote',
+                'shortLabel': 'Senate Block',
+                'description': 'Each state elects two Senators by block vote: the highest-polling party in the state takes both seats. The full 100-seat Senate is modelled (staggered classes are not); 51 seats form a majority. These Senate seats are separate from the 435-seat House.',
+                'summary': '100 Senate seats · two per state · block vote',
             },
         },
         'districts': state_districts,
         'groups': state_groups,
         'modeLayers': {
+            'district-block': {
+                'districts': senate_districts,
+                'groups': senate_groups,
+                'unitWords': {'district': {'one': 'state', 'many': 'states', 'label': 'States'}},
+            },
             'district-fptp': {
                 'districts': house_districts,
                 'groups': house_groups,
@@ -667,11 +704,14 @@ def main() -> None:
     state_chars = sum(len(district['path']) for district in entry['districts'])
     house_chars = sum(len(district['path']) for district in house['districts'])
     total_seats = sum(group['seats'] for group in entry['groups'])
-    print(f'Updated USA: 50 states ({total_seats} House seats) path chars {state_chars}; '
+    senate = entry['modeLayers']['district-block']
+    print(f'Updated USA: 50 states + DC ({total_seats} EV House seats) path chars {state_chars}; '
           f'435 congressional districts path chars {house_chars}')
-    assert len(entry['districts']) == 50 and len(entry['groups']) == 50
+    assert len(entry['districts']) == 51 and len(entry['groups']) == 51
     assert len(house['districts']) == 435 and len(house['groups']) == 435
-    assert total_seats == 435 and sum(group['seats'] for group in house['groups']) == 435
+    assert len(senate['districts']) == 50 and len(senate['groups']) == 50
+    assert total_seats == 436 and sum(group['seats'] for group in house['groups']) == 435
+    assert sum(district['seats'] for district in senate['districts']) == 100
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-6 for district in entry['districts'])
     assert all(abs(sum(district['blocs'].values()) - 1) < 1e-6 for district in house['districts'])
     assert len({district['id'] for district in house['districts']}) == 435

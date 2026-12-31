@@ -44,7 +44,7 @@ BELGIUM_NAMES = {
     "Vlaams-Brabant": "Flemish Brabant", "Waals-Brabant": "Walloon Brabant", "West-Vlaanderen": "West Flanders",
 }
 BELGIUM_SEATS = {"Brussels": 16, "Antwerp": 24, "East Flanders": 20, "West Flanders": 16, "Flemish Brabant": 15,
-                 "Limburg": 12, "Hainaut": 18, "Liège": 14, "Namur": 7, "Luxembourg": 4, "Walloon Brabant": 4}
+                 "Limburg": 12, "Hainaut": 17, "Liège": 14, "Namur": 7, "Luxembourg": 4, "Walloon Brabant": 5}
 BELGIUM_MODES = ["district-pr", "national-pr"]
 BELGIUM_ALLOCATION = "d-hondt"
 BELGIUM_THRESHOLD_PERCENT = 5
@@ -291,7 +291,10 @@ def build_country(key, geojson, region_geojson=None):
             name = BELGIUM_NAMES[raw]
             weight, fixed_seats, blocs = BELGIUM_BLOCS[raw]
             path, label = geometry_to_path_and_label(feature["geometry"], transform, min_area)
-            districts.append({"id": slug(name), "name": name, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
+            region = ("Brussels-Capital Region" if name == "Brussels"
+                  else "Flanders" if name in {"Antwerp", "Limburg", "East Flanders", "Flemish Brabant", "West Flanders"}
+                  else "Wallonia")
+            districts.append({"id": slug(name), "name": name, "nation": "Belgium", "region": region, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
         seats = BELGIUM_SEATS
         # Each province/Brussels is a single district-PR group using the
         # Chamber’s D’Hondt highest averages and 5% district threshold.
@@ -309,7 +312,10 @@ def build_country(key, geojson, region_geojson=None):
             name = raw
             weight, blocs = ISRAEL_BLOCS[raw]
             path, label = geometry_to_path_and_label(feature["geometry"], transform, min_area)
-            districts.append({"id": slug(name), "name": name, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
+            region = ("Brussels-Capital Region" if name == "Brussels"
+                  else "Flanders" if name in {"Antwerp", "Limburg", "East Flanders", "Flemish Brabant", "West Flanders"}
+                  else "Wallonia")
+            districts.append({"id": slug(name), "name": name, "nation": "Belgium", "region": region, "weight": weight, "blocs": normalize_blocs(blocs), "path": path, "label": label, "rawName": raw})
         # The Knesset is elected from one nationwide 120-seat constituency by
         # closed party-list PR using Bader–Ofer/D'Hondt with a 3.25% threshold.
         # The 15 ADM2 districts are a visual/regional breakdown only and must

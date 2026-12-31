@@ -31,8 +31,9 @@ const countries = JSON.parse(fs.readFileSync(countriesFile, 'utf8'));
 const partyCatalog = JSON.parse(fs.readFileSync(partiesFile, 'utf8'));
 const portugalBlocs = (countries.PORTUGAL?.blocs ?? []).map(bloc => bloc.id);
 if (portugalBlocs.length !== 5) fail(`PORTUGAL in countries.json should define five blocs, found ${portugalBlocs.length}`);
-const portugalPresets = partyCatalog.PORTUGAL ?? [];
-if (portugalPresets.length !== 5) fail(`PORTUGAL in parties.json should define five party presets, found ${portugalPresets.length}`);
+const portugalAllPresets = partyCatalog.PORTUGAL ?? [];
+if (portugalAllPresets.length !== 7) fail(`PORTUGAL in parties.json should define seven party presets, found ${portugalAllPresets.length}`);
+const portugalPresets = portugalAllPresets.slice(0, 5);
 
 const harness = `
 import {

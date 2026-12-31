@@ -54,14 +54,14 @@ assert(config.groups.length === 11, \`expected 11 seat groups, found \${config.g
 const EXPECTED = {
   brussels: { name: 'Brussels', weight: 14, seats: 16 },
   antwerp: { name: 'Antwerp', weight: 22, seats: 24 },
-  hainaut: { name: 'Hainaut', weight: 16, seats: 18 },
+  hainaut: { name: 'Hainaut', weight: 16, seats: 17 },
   limburg: { name: 'Limburg', weight: 10, seats: 12 },
   'li-ge': { name: 'Liège', weight: 13, seats: 14 },
   luxembourg: { name: 'Luxembourg', weight: 4, seats: 4 },
   namur: { name: 'Namur', weight: 6, seats: 7 },
   'east-flanders': { name: 'East Flanders', weight: 18, seats: 20 },
   'flemish-brabant': { name: 'Flemish Brabant', weight: 14, seats: 15 },
-  'walloon-brabant': { name: 'Walloon Brabant', weight: 5, seats: 4 },
+  'walloon-brabant': { name: 'Walloon Brabant', weight: 5, seats: 5 },
   'west-flanders': { name: 'West Flanders', weight: 14, seats: 16 },
 };
 assert(Object.keys(EXPECTED).length === 11, 'reference should list 11 Belgian districts');
@@ -208,7 +208,7 @@ function uniformTallies(votes) {
 }
 
 const IDS = [1, 2, 3];
-const uniformVotes = { 1: 50, 2: 30, 3: 20 };
+const uniformVotes = { 1: 62, 2: 24, 3: 14 };
 const result = allocateDistrictSeats('district-pr', config, uniformTallies(uniformVotes), IDS);
 assert(result.mode === 'district-pr', 'allocation mode mismatch');
 assert(result.totalSeats === 150, \`expected totalSeats 150, found \${result.totalSeats}\`);

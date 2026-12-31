@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Deterministic verification for the USA 50-state layer (Senate + Electoral
-// College) and the 435-district congressional House layer.
+// Deterministic verification for the USA base layer (538-EV Electoral College),
+// the 100-seat Senate layer (50 states x 2 seats) and the 435-district House layer.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -64,7 +64,7 @@ const APPORTIONMENT_2020 = {
   Tennessee: 9, Texas: 38, Utah: 4, Vermont: 1, Virginia: 11, Washington: 10,
   'West Virginia': 2, Wisconsin: 8, Wyoming: 1,
 };
-const EXCLUDED = ['District of Columbia', 'Puerto Rico', 'Guam', 'American Samoa', 'United States Virgin Islands', 'Northern Mariana Islands'];
+const EXCLUDED = ['Puerto Rico', 'Guam', 'American Samoa', 'United States Virgin Islands', 'Northern Mariana Islands'];
 const US_BLOC_IDS = [
   'progressive_urbanites', 'young_renters', 'college_suburbanites', 'suburban_centrists',
   'organised_labour', 'black_working_class', 'hispanic_working_class', 'rural_traditionalists',
@@ -76,19 +76,20 @@ assert(config, 'USA is missing from src/data/districts.json');
 const houseConfig = getCountryDistrictsForMode('USA', 'district-fptp');
 const senateConfig = getCountryDistrictsForMode('USA', 'district-block');
 assert(houseConfig && housesAreDifferent(config, houseConfig), 'USA House mode should use its own 435-district district-fptp layer');
-assert(senateConfig && senateConfig.districts === config.districts,
-  'USA Senate mode must keep the 50-state base layer');
+assert(senateConfig && senateConfig !== config && senateConfig.districts.length === 50
+  && senateConfig.districts.every(district => district.seats === 2),
+  'USA Senate mode should use its dedicated 50-state, two-seats-each layer');
 function housesAreDifferent(base, house) {
   return base !== house && house.districts.length === 435;
 }
 
-// ---- Base 50-state layer: Senate and presidential Electoral College ----
-assert(config.districts.length === 50, \`expected 50 states, found \${config.districts.length}\`);
-assert(config.groups.length === 50, \`expected one state seat group per state, found \${config.groups.length}\`);
+// ---- Base 51-unit layer: 50 states + DC for the 538-EV Electoral College ----
+assert(config.districts.length === 51, \`expected 50 states + DC, found \${config.districts.length}\`);
+assert(config.groups.length === 51, \`expected one seat group per state plus DC, found \${config.groups.length}\`);
 assert(Object.keys(APPORTIONMENT_2020).length === 50, 'reference apportionment must cover 50 states');
 assert(Object.values(APPORTIONMENT_2020).reduce((sum, seats) => sum + seats, 0) === 435, 'reference apportionment must sum to 435');
-assert(config.presidentialUnitLabels?.one === 'state' && config.presidentialUnitLabels?.many === 'states',
-  'USA presidential layer should use state wording');
+assert(config.presidentialUnitLabels?.one === 'state or federal district' && config.presidentialUnitLabels?.many === 'states and federal district',
+  'USA presidential layer should include DC wording');
 assert(unitWordsForCountry('USA', 'district-block').district.one === 'state',
   'Senate map should use state wording');
 
@@ -96,7 +97,8 @@ const stateIds = new Set();
 for (const district of config.districts) {
   assert(!stateIds.has(district.id), \`duplicate state district id \${district.id}\`);
   stateIds.add(district.id);
-  assert(district.name in APPORTIONMENT_2020, \`unexpected state district \${district.name}\`);
+  const isDc = district.name === 'District of Columbia';
+  assert(isDc || district.name in APPORTIONMENT_2020, \`unexpected state district \${district.name}\`);
   assert(!EXCLUDED.includes(district.name), \`\${district.name} should not be a separate state district\`);
   assert(Number.isFinite(district.label?.[0]) && Number.isFinite(district.label?.[1]), \`\${district.id} has no label anchor\`);
   assert(typeof district.path === 'string' && district.path.length > 20, \`\${district.id} has no SVG path\`);
@@ -112,13 +114,14 @@ for (const group of config.groups) {
   assert(!stateGroupIds.has(group.id), \`duplicate state group id \${group.id}\`);
   stateGroupIds.add(group.id);
   assert(group.districtIds.length === 1 && group.districtIds[0] === group.id, \`group \${group.id} must map one state\`);
-  assert(group.name in APPORTIONMENT_2020, \`unexpected state group \${group.name}\`);
-  assert(group.seats === APPORTIONMENT_2020[group.name],
-    \`\${group.name}: expected \${APPORTIONMENT_2020[group.name]} House seats, found \${group.seats}\`);
+  assert(group.name in APPORTIONMENT_2020 || group.name === 'District of Columbia', \`unexpected state group \${group.name}\`);
+  const expectedSeats = group.name === 'District of Columbia' ? 1 : APPORTIONMENT_2020[group.name];
+  assert(group.seats === expectedSeats,
+    \`\${group.name}: expected \${expectedSeats} House seats, found \${group.seats}\`);
   assert(group.allocation === undefined || group.allocation === 'sainte-lague', \`\${group.id} should use Sainte-Laguë\`);
   stateSeats += group.seats;
 }
-assert(stateSeats === 435, \`expected 435 House seats on the state layer, found \${stateSeats}\`);
+assert(stateSeats === 436, \`expected 435 House seats plus DC's 1 EV House seat on the base layer, found \${stateSeats}\`);
 assert(config.districts.every(district => stateGroupIds.has(district.id)), 'every state district needs a state seat group');
 
 // North must be at the top in SVG coordinates (lower y means further north).
@@ -207,11 +210,11 @@ assert(availableElectionModes('USA').includes('national-pr'), 'national vote mod
 assert(!availableElectionModes('USA').includes('district-pr'), 'retired USA district-pr mode should not be offered');
 assert(!isNationalListMode('USA', 'district-fptp'), 'USA House mode should be 435 single-member districts, not one national list');
 assert(districtSeatCount('USA', 'district-fptp') === 435, 'districtSeatCount for House mode should be 435');
-assert(districtSeatCount('USA', 'district-block') === 50, 'districtSeatCount for Senate mode should be 50');
+assert(districtSeatCount('USA', 'district-block') === 100, 'districtSeatCount for Senate mode should be 100');
 assert(electionModeLabel('USA', 'district-fptp') === 'House First Past the Post', 'House mode label override missing');
-assert(electionModeLabel('USA', 'district-block') === 'Senate First Past the Post', 'Senate mode label override missing');
+assert(electionModeLabel('USA', 'district-block') === 'Senate Block Vote', 'Senate mode label override missing');
 assert(shortElectionModeLabel('USA', 'district-fptp') === 'House FPTP', 'House short mode label override missing');
-assert(shortElectionModeLabel('USA', 'district-block') === 'Senate FPTP', 'Senate short mode label override missing');
+assert(shortElectionModeLabel('USA', 'district-block') === 'Senate Block', 'Senate short mode label override missing');
 assert(/435/.test(electionModeDescription('USA', 'district-fptp'))
   && /single-member/.test(electionModeDescription('USA', 'district-fptp')),
   'House mode description should mention 435 single-member districts');
@@ -220,11 +223,11 @@ assert(/first-past-the-post/i.test(electionModeDescription('USA', 'district-fptp
 assert(/tactical squeeze/i.test(electionModeDescription('USA', 'district-fptp'))
   && /incumbency/i.test(electionModeDescription('USA', 'district-fptp')),
   'House mode description should document tactical squeeze and incumbency');
-assert(/one Senator/.test(electionModeDescription('USA', 'district-block')), 'Senate mode description should mention one Senator per state');
-assert(/26 seats form a majority/.test(electionModeDescription('USA', 'district-block')), 'Senate mode description should mention 26-seat majority');
+assert(/two Senators/.test(electionModeDescription('USA', 'district-block')), 'Senate mode description should mention two Senators per state');
+assert(/51 seats form a majority/.test(electionModeDescription('USA', 'district-block')), 'Senate mode description should mention 51-seat majority');
 assert(/435 House seats/.test(modeSummary('USA', 'district-fptp')), 'House mode summary should mention 435 House seats');
 assert(/435 congressional districts/.test(modeSummary('USA', 'district-fptp')), 'House mode summary should mention 435 congressional districts');
-assert(/50 Senate seats/.test(modeSummary('USA', 'district-block')), 'Senate mode summary should mention 50 Senate seats');
+assert(/100 Senate seats/.test(modeSummary('USA', 'district-block')), 'Senate mode summary should mention 100 Senate seats');
 
 // House fixture: real FPTP semantics across the 435 single-member districts.
 // Most districts favour party 1; one favours party 2 and one favours party 3 so
@@ -275,8 +278,8 @@ assert(incumbentSeat?.winners[0] === 2
   && incumbentSeat.rawVotes['2'] > 29500 && incumbentSeat.rawVotes['1'] < 29500,
   'House FPTP should give the previous district holder the local incumbency advantage');
 
-// Senate First Past the Post on the base 50-state layer: one winner per state,
-// 50 seats total, separate from the 435-seat House.
+// Senate block vote on its dedicated 50-state layer: two seats per state,
+// 100 seats total, separate from the 435-seat House.
 const senateTallies = senateConfig.districts.map((district, index) => ({
   districtId: district.id,
   // Party 2 wins Alabama; party 1 wins the other 49 states.
@@ -284,12 +287,12 @@ const senateTallies = senateConfig.districts.map((district, index) => ({
 }));
 const senate = allocateDistrictSeats('district-block', senateConfig, senateTallies, [1, 2, 3]);
 assert(senate.mode === 'district-block', 'Senate allocation mode mismatch');
-assert(senate.totalSeats === 50, \`Senate should total 50 seats, found \${senate.totalSeats}\`);
-assert(senate.groups.length === 0, 'FPTP Senate allocation should not create PR groups');
-assert((senate.seatsByParty['1'] ?? 0) === 49 && (senate.seatsByParty['2'] ?? 0) === 1,
-  \`Senate fixture expected 49/1 seats, found \${JSON.stringify(senate.seatsByParty)}\`);
-assert(senate.districts.length === 50 && senate.districts.every(district => district.seats && Object.values(district.seats).reduce((sum, count) => sum + count, 0) === 1),
-  'each state should award exactly one FPTP Senate seat');
+assert(senate.totalSeats === 100, \`Senate should total 100 seats, found \${senate.totalSeats}\`);
+assert(senate.groups.length === 0, 'block Senate allocation should not create PR groups');
+assert((senate.seatsByParty['1'] ?? 0) === 98 && (senate.seatsByParty['2'] ?? 0) === 2,
+  \`Senate fixture expected 98/2 seats, found \${JSON.stringify(senate.seatsByParty)}\`);
+assert(senate.districts.length === 50 && senate.districts.every(district => district.seats && Object.values(district.seats).reduce((sum, count) => sum + count, 0) === 2),
+  'each state should award both Senate seats to its winner');
 const zeroVote = allocateDistrictSeats('district-block', senateConfig, senateConfig.districts.map(district => ({
   districtId: district.id, votes: {},
 })), [1, 2, 3]);
@@ -297,12 +300,12 @@ assert((zeroVote.seatsByParty['1'] ?? 0) === 0 && Object.values(zeroVote.seatsBy
   'zero-vote Senate districts must award no seats');
 
 // The mode layer must not leak into the base state layer used by the
-// Presidential Electoral College (535 EVs / 268 majority).
-assert(config.districts.length === 50 && config.groups.reduce((sum, group) => sum + group.seats, 0) === 435,
-  'base state layer must remain the 50-state Electoral College map');
+// Presidential Electoral College (538 EVs / 270 majority).
+assert(config.districts.length === 51 && config.groups.reduce((sum, group) => sum + group.seats, 0) === 436,
+  'base layer must remain the 50-state + DC Electoral College map');
 
 // Engine integration: a seeded poll uses the 435-district layer for the House
-// and the 50-state layer for the Senate, with district tallies matching each
+// and the dedicated 50-state Senate layer, with district tallies matching each
 // layer's districts and reconciling to the national vote total.
 const usaCountry = JSON.parse(readFileSync(${JSON.stringify(path.join(root, 'public/data/countries.json'))}, 'utf8')).USA;
 let seed = 0x5eed1234;
@@ -333,9 +336,9 @@ const senatePoll = conductPoll(testData, testCandidates, 1, usaCountry, false, u
 const polledSenateTallies = senatePoll.districtVotes ?? [];
 assert(polledSenateTallies.length === 50, 'Senate poll should produce 50 state tallies, got ' + polledSenateTallies.length);
 const senateAllocation = allocateDistrictSeats('district-block', senateConfig, polledSenateTallies, testCandidates);
-assert(senateAllocation.totalSeats === 50
-  && Object.values(senateAllocation.seatsByParty).reduce((sum, value) => sum + value, 0) === 50,
-  'polled Senate allocation should fill all 50 seats');
+assert(senateAllocation.totalSeats === 100
+  && Object.values(senateAllocation.seatsByParty).reduce((sum, value) => sum + value, 0) === 100,
+  'polled Senate allocation should fill all 100 seats');
 
 // Results Atlas builds the 435-district House map with 50 state region roll-ups
 // and the mode-layer unit words, and keeps 435 seats / 218 majority.
@@ -368,7 +371,7 @@ const houseAtlasDistrict = houseAtlas.districtMap.get(houseConfig.districts[0].i
 assert(houseAtlasDistrict?.method === 'fptp' && houseAtlasDistrict.winnerId !== null,
   'USA House Atlas districts should report FPTP winners');
 
-// The Senate single-seat district-block layer presents as FPTP, not block vote.
+// The two-seat Senate district-block layer presents as a block vote.
 const senateAtlasState = {
   country: 'USA',
   countryData: usaCountry,
@@ -383,22 +386,22 @@ const senateAtlasState = {
 };
 const senateAtlas = buildAtlasModel(senateAtlasState);
 assert(senateAtlas && senateAtlas.mode === 'district-block', 'USA Senate Atlas model should build');
-assert(senateAtlas.totalSeats === 50 && senateAtlas.majoritySeats === 26,
-  'USA Senate Atlas should expose 50 seats with a 26 majority');
-assert(senateAtlas.isFptp && !senateAtlas.isBlockVote,
-  'USA Senate Atlas should present single-seat districts as FPTP, not block vote');
+assert(senateAtlas.totalSeats === 100 && senateAtlas.majoritySeats === 51,
+  'USA Senate Atlas should expose 100 seats with a 51 majority');
+assert(senateAtlas.isBlockVote,
+  'USA Senate Atlas should present two-seat states as block vote');
 assert(senateAtlas.districts.length === 50
-  && senateAtlas.districts.every(district => district.method === 'fptp'),
-  'USA Senate Atlas should expose 50 state FPTP districts');
+  && senateAtlas.districts.every(district => district.method === 'block'),
+  'USA Senate Atlas should expose 50 two-seat state block districts');
 assert(senateAtlas.unitWords.district.one === 'state',
   'USA Senate Atlas should use state wording');
 
 console.log('USA district verification');
-console.log(\`  Base state layer: \${config.districts.length} states · \${config.groups.length} state delegations · \${stateSeats} House seats · 50 Senate seats\`);
+console.log(\`  Base layer: \${config.districts.length} units (50 states + DC) · \${config.groups.length} groups · \${stateSeats} EV House seats + 102 Senate EVs = 538 EVs / 270 majority\`);
 console.log(\`  House layer: \${houseConfig.districts.length} congressional districts · \${houseConfig.groups.length} one-seat metadata groups · 435 House seats · district-fptp\`);
 console.log(\`  Fixed FPTP House fixture (435 House seats): \${ids.map(id => \`party \${id} \${result.seatsByParty[String(id)] ?? 0}\`).join(' · ')}\`);
-console.log('  Senate FPTP fixture: party 1 49 seats · party 2 1 seat (50 total, one per state)');
-console.log('Assertions passed: 50-state layer, upright maps, 119th Congress House boundaries 435, district profiles, FPTP House tactical squeeze/incumbency, Senate FPTP 50, Electoral College base preserved.');
+console.log('  Senate block fixture: party 1 98 seats · party 2 2 seats (100 total, two per state)');
+console.log('Assertions passed: 51-unit Electoral College base, upright maps, 119th Congress House boundaries 435, district profiles, FPTP House tactical squeeze/incumbency, Senate block vote 100, Electoral College 538 preserved.');
 `;
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'usa-districts-'));

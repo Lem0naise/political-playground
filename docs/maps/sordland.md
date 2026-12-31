@@ -45,7 +45,7 @@ Sordland is the fictional Republic of Sordland from *Suzerain* (Torpor Games). T
 | Nargis (`nargis`) | Lachaven | 5,740,000 | 15.5% |
 | Gruni (`gruni`) | Valgen | 4,880,000 | 13.2% |
 | Agnland (`agnland`) | Arvory | 2,810,000 | 7.6% |
-| Lorren (`lorren`) | Morna | 2,810,000 | 6.9% |
+| Lorren (`lorren`) | Morna | 2,810,000 | 7.6% |
 | Gelsland (`gelsland`) | Gelsord | 2,550,000 | 6.9% |
 | **Total** | | **36,990,000** | **100%** |
 

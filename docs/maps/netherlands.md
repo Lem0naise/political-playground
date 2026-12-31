@@ -9,7 +9,7 @@ The Netherlands entry in [`src/data/districts.json`](../../src/data/districts.js
 - **Bonaire inset:** kieskring 20 (Bonaire, Sint Eustatius and Saba) is a schematic tile labelled Bonaire, because the CBS municipality cache covers the European Netherlands only. It is a game abstraction, not a geographic boundary.
 - **Groups / seats:** one group, `netherlands`, contains all 20 districts and allocates 150 seats with `allocation: "d-hondt"` (76 seats for a majority). The country entry offers `district-pr` (shown as **National list PR**) and `national-pr`; `modeInfo` supplies the country-specific name and description.
 - **Local profiles:** each kieskring carries a six-bloc local mix (`metropolitan_liberals`, `polder_conservatives`, `green_left_socialists`, `agrarian_populists`, `moderate_centrists`, `liberal_conservatives`) with weights roughly following population. These are calibrated from National Election Study (Nationaal Kiezersonderzoek) party-bloc patterns to reproduce a recognisable 2023/2025-style Dutch party landscape; they are game constants, not official CBS statistics.
-- **Roster:** `public/data/parties.json` under `NETHERLANDS` contains 12 parties — PVV, D66, GroenLinks-PvdA, BBB, NSC, VVD, JA21, Volt, CDA, PvdD, SP and CU — with calibrated ideologies and colours.
+- **Roster:** `public/data/parties.json` under `NETHERLANDS` now contains 16 parties — PVV, D66, Progressief Nederland (PRO, formerly GroenLinks-PvdA), BBB, NSC, VVD, JA21, Volt, CDA, PvdD, SP, CU, FvD, DENK, SGP and 50PLUS — with calibrated ideologies and colours (31 December 2026 refresh).
 
 ## National-list behaviour
 

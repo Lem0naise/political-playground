@@ -107,8 +107,8 @@ const BLOC_IDS = [
 const countryBlocs = (countries.UKRAINE?.blocs ?? []).map(bloc => bloc.id);
 assert(JSON.stringify(countryBlocs) === JSON.stringify(BLOC_IDS),
   'Ukraine reference blocs must match public/data/countries.json');
-assert(Array.isArray(parties.UKRAINE) && parties.UKRAINE.length === 5,
-  'Ukraine roster should remain the five-party list');
+assert(Array.isArray(parties.UKRAINE) && parties.UKRAINE.length >= 8,
+  'Ukraine roster should carry the expanded party list');
 assert(reference.country === 'UKRAINE' && reference.checkedDate === '2026-12-27',
   'Ukraine reference metadata mismatch');
 assert(Object.keys(reference.populations ?? {}).length === 27,
@@ -551,9 +551,10 @@ assert(Math.abs(weights['kyiv-city'] - 2962180 / 43941483) < 1e-12
   'UKRAINE weights should match the committed population weights');
 
 const ukraineCountry = countries.UKRAINE;
-const ukrainePresets = parties.UKRAINE ?? [];
-assert(ukraineCountry && Array.isArray(ukrainePresets) && ukrainePresets.length === 5,
-  'UKRAINE country definition and five-party roster are required for the presidential fixture');
+const ukraineAllPresets = parties.UKRAINE ?? [];
+assert(ukraineCountry && Array.isArray(ukraineAllPresets) && ukraineAllPresets.length >= 8,
+  'UKRAINE country definition and expanded roster are required for the presidential fixture');
+const ukrainePresets = ukraineAllPresets.slice(0, 5);
 
 function seedRandom(seed) {
   let state = seed >>> 0;

@@ -84,7 +84,7 @@ The `SPAIN` entry in [`src/data/districts.json`](../../src/data/districts.json) 
 - `isNationalListMode('SPAIN', 'district-pr')` is false because there are 52 separate constituency groups. The map colours each constituency by its local seat-allocation leader; local vote shares remain available in the detail panel.
 - `threshold` is a generic optional `DistrictGroup` field as a percentage of valid votes (0–100; `3` = 3%). `allocateDistrictSeats` filters each group’s votes independently before applying D’Hondt or Sainte-Laguë. If no list reaches a configured threshold, allocation falls back to all positive-vote lists so the constituency’s seats are still filled; zero-vote groups award no seats.
 - The Atlas district detail panel states the applicable constituency threshold, the seat-allocation table shows a Threshold column, and regional/national aggregate views sum the member constituencies’ seat allocations. Declaration Night reveals each of the 52 constituency allocations directly.
-- The spotlighted roster is a simplified seven-party game roster (PSOE, People’s Party, Vox, Sumar, Junts, ERC, PNV); real Spanish elections also include EH Bildu, BNG, Coalición Canaria, UPN, CUP and other lists not modelled here.
+- The spotlighted roster is a simplified seven-party game roster (PSOE, People’s Party, Vox, Frente Amplio, Junts, ERC, PNV) refreshed for the 29 November 2026 election; real Spanish elections also include EH Bildu, BNG, Coalición Canaria, UPN, CUP and other lists not modelled here.
 
 ## Verification
 

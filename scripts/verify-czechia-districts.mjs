@@ -671,9 +671,10 @@ assert(config.presidentialUnit === 'district',
 assert(config.presidentialUnitLabels?.one === 'region' && config.presidentialUnitLabels?.many === 'regions',
   'Czechia presidentialUnitLabels should be region/regions, found ' + JSON.stringify(config.presidentialUnitLabels));
 
-const czechiaPresidentialPresets = JSON.parse(
+const czechiaAllPresets = JSON.parse(
   readFileSync(path.join(VERIFY_ROOT, 'public/data/parties.json'), 'utf8')).CZECHIA ?? [];
-assert(czechiaPresidentialPresets.length === 5, 'Czechia five-party roster required for presidential fixtures');
+assert(czechiaAllPresets.length === 8, 'Czechia expanded roster should have eight parties');
+const czechiaPresidentialPresets = czechiaAllPresets.slice(0, 5);
 
 function seedRandom(seed) {
   let state = seed >>> 0;

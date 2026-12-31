@@ -75,14 +75,16 @@ const countries = JSON.parse(readFileSync(path.join(root, 'public/data/countries
 const partyCatalog = JSON.parse(readFileSync(path.join(root, 'public/data/parties.json'), 'utf8'));
 const districtsData = JSON.parse(readFileSync(path.join(root, 'src/data/districts.json'), 'utf8'));
 const country = countries.SORDLAND;
-const presets = partyCatalog.SORDLAND ?? [];
+const allPresets = partyCatalog.SORDLAND ?? [];
+assert(allPresets.length === 5, 'SORDLAND expanded roster should have five parties');
+const presets = allPresets.slice(0, 4);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 assert(country, 'SORDLAND country definition is missing');
-assert(Array.isArray(presets) && presets.length === 4, 'SORDLAND should keep its four-party roster');
+assert(Array.isArray(presets) && presets.length === 4, 'SORDLAND fixture roster should contain four parties');
 
 const BLOC_IDS = [
   'sollist_loyalists',
@@ -163,7 +165,7 @@ assert(Array.isArray(config.modes) && config.modes.length === 1 && config.modes[
   'SORDLAND should offer only national-pr in parliamentary mode; the map is for presidential projection');
 assert(getCountryDistricts('FRANCE')?.districts.length === 577
   && getCountryDistricts('BRAZIL')?.districts.length === 27
-  && getCountryDistricts('USA')?.districts.length === 50,
+  && getCountryDistricts('USA')?.districts.length === 51,
   'existing country maps must remain intact');
 assert(Array.isArray(config.modes) && config.modes.includes('national-pr')
   && !config.modes.includes('district-fptp') && !config.modes.includes('district-pr'),
@@ -278,9 +280,9 @@ assert(presidentialUnitCount(config) === 7, 'presidentialUnitCount should be 7 f
 // 4. Projection anchoring and regional variation.
 const fixtureRows = [
   { candidateId: 1, party: 'United Sordland Party', leader: 'USP leader', colour: '#ef4444', isPlayer: true, votes: 3900, percentage: 39 },
-  { candidateId: 2, party: 'PFJP', leader: 'PFJP leader', colour: '#3b82f6', isPlayer: false, votes: 2800, percentage: 28 },
+  { candidateId: 2, party: "People's Freedom and Justice Party (PFJP)", leader: 'PFJP leader', colour: '#3b82f6', isPlayer: false, votes: 2800, percentage: 28 },
   { candidateId: 3, party: 'National Front', leader: 'NFP leader', colour: '#22c55e', isPlayer: false, votes: 1900, percentage: 19 },
-  { candidateId: 4, party: 'Kommuniste Parte', leader: 'KP leader', colour: '#eab308', isPlayer: false, votes: 1400, percentage: 14 },
+  { candidateId: 4, party: 'Communist Party of Sordland (CPS)', leader: 'KP leader', colour: '#eab308', isPlayer: false, votes: 1400, percentage: 14 },
 ];
 const blocSupport = {
   sollist_loyalists: [80, 10, 5, 5],

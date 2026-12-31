@@ -1,6 +1,6 @@
 # Country data hygiene audit (checked 27 December 2026)
 
-This page records the current officeholders, party-leader names, place-region metadata and explicit district-mode fixes in the bundled game data, together with the sources checked on **27 December 2026**. Names in `public/data/countries.json` (`hos`) and `public/data/parties.json` (candidate `name`) are display labels for the game’s rosters; the simulation does not fetch live political data, and party ideologies, colours, IDs, scopes and roster structure were left unchanged by this audit. Deterministic checks live in [`scripts/verify-data-hygiene.mjs`](../scripts/verify-data-hygiene.mjs) and [`scripts/validate-data.mjs`](../scripts/validate-data.mjs).
+This page records the current officeholders, party-leader names, place-region metadata and explicit district-mode fixes in the bundled game data, together with the sources checked on **27 December 2026** and the broader realism pass completed on **31 December 2026**. Names in `public/data/countries.json` (`hos`) and `public/data/parties.json` (candidate `name`) are display labels for the game’s rosters; the simulation does not fetch live political data. The 27 December audit left party ideologies, colours, IDs, scopes and roster structure unchanged; the 31 December pass refreshed party rosters/leaders, country values, blocs, orphan rosters, duplicate local profiles and the USA/Ireland/Belgium/Netherlands/Spain/Portugal/Czechia/Nordic/India/Indonesia/Turkey/etc. data documented in the country pages. Deterministic checks live in [`scripts/verify-data-hygiene.mjs`](../scripts/verify-data-hygiene.mjs) and [`scripts/validate-data.mjs`](../scripts/validate-data.mjs).
 
 ## Heads of state (`countries.json`)
 
@@ -22,9 +22,9 @@ Sources checked 27 December 2026:
 
 ## Party leaders (`parties.json`)
 
-Where a real party has co-chairs, the roster keeps its existing one-candidate structure and lists one current chair, matching the pre-existing convention (for example AfD already listed Alice Weidel rather than both co-chairs). Details of the other co-chair are noted below. The separate `NI` roster was also refreshed where it still had former leaders.
+Where a real party has co-chairs, the roster keeps its existing one-candidate structure and lists one current chair, matching the pre-existing convention (for example AfD already listed Alice Weidel rather than both co-chairs). Details of the other co-chair are noted below. The separate `NI` roster was retired on 31 December 2026; Northern Ireland parties live in the `UK` roster with their Northern Ireland scopes.
 
-### United Kingdom (`UK` and `NI` rosters)
+### United Kingdom (`UK` roster)
 
 | Party | Roster leader | Checked facts |
 | --- | --- | --- |
@@ -35,11 +35,11 @@ Where a real party has co-chairs, the roster keeps its existing one-candidate st
 | Reform UK | Nigel Farage | Unchanged. |
 | SNP | John Swinney | Unchanged; re-elected First Minister of Scotland in May 2026. |
 | Plaid Cymru | Rhun ap Iorwerth | Unchanged; became First Minister of Wales in May 2026. |
-| Sinn Féin | Mary Lou McDonald | Unchanged (party president); `NI` roster keeps Michelle O’Neill as its Northern Ireland figure. |
-| DUP | Gavin Robinson | Unchanged (leader since May 2024); the `NI` roster had Sir Jeffrey Donaldson and was corrected. |
+| Sinn Féin | Mary Lou McDonald | Unchanged (party president); the former separate `NI` roster was removed so the UK roster is the single list. |
+| DUP | Gavin Robinson | Unchanged (leader since May 2024). |
 | Alliance | Naomi Long | Unchanged. |
-| UUP | **Jon Burrows** | Became UUP leader in January 2026 (ratified 31 January 2026), succeeding Mike Nesbitt; the `UK` and `NI` rosters had Doug Beattie. |
-| SDLP | **Claire Hanna** | Leader since 5 October 2024, succeeding Colum Eastwood; the `UK` and `NI` rosters had Eastwood. |
+| UUP | **Jon Burrows** | Became UUP leader in January 2026 (ratified 31 January 2026), succeeding Mike Nesbitt. |
+| SDLP | **Claire Hanna** | Leader since 5 October 2024, succeeding Colum Eastwood. |
 | TUV | Jim Allister | Unchanged. |
 
 Sources checked 27 December 2026: [GOV.UK — Prime Minister](https://www.gov.uk/government/ministers/prime-minister) and [Andy Burnham profile](https://www.gov.uk/government/people/andy-burnham); [House of Commons Library briefing SN04256, 21 July 2026](https://researchbriefings.files.parliament.uk/documents/SN04256/SN04256.pdf); [UK Political Parties — current leaders, updated 3 December 2026](https://www.ukpol.co.uk/currentleaders); [Kemi Badenoch — 2026 conference welcome](https://www.kemibadenoch.org.uk/news/conservative-party-conference-2026-leaders-welcome) and [Hansard, 21 October 2026](https://hansard.parliament.uk/Commons%E2%80%8F/2026-10-21/debates/DD91F136-7DCB-4240-B027-3D8E6A764981/Engagements); [Liberal Democrats — Ed Davey](https://www.libdems.org.uk/); [Green Party — our people](https://greenparty.org.uk/about/people); [UUP — Jon Burrows MLA](https://www.uup.org/jon_burrows) and [BBC, 31 January 2026](https://www.bbc.co.uk/news/articles/cd7zl5njnqeo); [Electoral Commission registration PP83 (checked 25 December 2026)](https://search.electoralcommission.org.uk/Registrations/PP83); [SDLP — Claire Hanna](https://www.sdlp.ie/claire_hanna) and [Electoral Commission registration PP55 (checked 27 December 2026)](https://search.electoralcommission.org.uk/Registrations/PP55); [DUP — Gavin Robinson and 9 December 2026 statement](https://mydup.com/our-team/gavin-robinson).
@@ -87,7 +87,7 @@ Sources checked 27 December 2026: [Prime Minister of Canada — about Mark Carne
 | Liberal Democratic Party | **Sanae Takaichi** | LDP president since 4 October 2025 and Prime Minister since 21 October 2025; led the LDP to 316 of 465 House of Representatives seats in the 8 February 2026 snap election. |
 | Constitutional Democratic Party | **Shunichi Mizuoka** | Became CDP president on 19/23 January 2026 after Yoshihiko Noda left with lower-house members to form the Centrist Reform Alliance with Komeito; still CDP president and a House of Councillors member as of 25 December 2026. |
 | Ishin | **Hirofumi Yoshimura** | Osaka Governor and Japan Innovation Party leader since 1 December 2024; coalition partner of the LDP since October 2025. |
-| Komeito | **Mitsunari Okamoto** | Elected Komeito chief representative on 3 October 2026, succeeding Toshiko Takeya (who had succeeded Tetsuo Saito). Komeito left the LDP coalition in October 2025; the game keeps its existing four-party roster. |
+| Komeito | **Mitsunari Okamoto** | Elected Komeito chief representative on 3 October 2026, succeeding Toshiko Takeya (who had succeeded Tetsuo Saito). Komeito left the LDP coalition in October 2025; the roster was expanded with the 2026 newcomers on 31 December 2026. |
 
 Sources checked 27 December 2026: [Prime Minister’s Office of Japan — Sanae Takaichi](https://japan.kantei.go.jp/105/meibo/daijin/takaichi_sanae.html); [LDP — terms of party leaders](https://www.jimin.jp/english/the-president/leaders); [Britannica — Sanae Takaichi](https://www.britannica.com/biography/Sanae-Takaichi); [CDP — list of executives, as of 14 October 2026](https://cdp-japan.jp/english/list_of_executives); [House of Councillors — Shunichi Mizuoka profile, as of 25 December 2026](https://www.sangiin.go.jp/japanese/joho1/kousei/eng/members/profile/7004058.htm); [Wikipedia — Shunichi Mizuoka](https://en.wikipedia.org/wiki/Shunichi_Mizuoka); [Wikipedia — 2026 Japanese general election](https://en.wikipedia.org/wiki/2026_Japanese_general_election); [Global Economic Times, 27 December 2026 (Yoshimura heads Ishin)](https://globaleconomictimes.kr/article/1065610041235008); [Komeito, 4 October 2026](https://www.komei.or.jp/en/news/detail/20261004_29066).
 
@@ -105,14 +105,9 @@ Sources checked 27 December 2026: [Prime Minister’s Office of Japan — Sanae 
 
 Sources checked 27 December 2026: [Bundestag party and parliamentary-group leaders PDF, updated 2 December 2026](https://www.bundestag.de/resource/blob/196158/Kapitel_05_07_Partei-_und_Fraktionsvorsitzende.pdf); [SPD party board](https://www.spd.de/partei); [Tagesschau, 11 December 2026 (Klingbeil not seeking re-election)](https://www.tagesschau.de/inland/klingbeil-spd-vorsitz-100.html); [DW, 11 December 2026](https://www.dw.com/en/germany-vice-chancellor-klingbeil-to-step-down-as-spd-chief/a-80204626); [ZDF, 18 December 2026 (Schwesig/Heil nomination)](https://www.zdfheute.de/politik/deutschland/spd-vorsitz-schwesig-heil-100.html); [Bündnis 90/Die Grünen federal board](https://www.gruene.de/leute/unser-bundesvorstand); [Tagesschau, 5 December 2026 (Greens re-elected)](https://www.tagesschau.de/eilmeldung/gruene-vorsitzende-banaszak-brantner-100.html); [FDP, 30 May 2026 (Kubicki elected)](https://www.fdp.de/pressemitteilung/fdp-bundesparteitag-wahlergebnisse-praesidium-4) and [Tagesschau, 30 May 2026](https://www.tagesschau.de/eilmeldung/fdp-vorsitz-kubicki-100.html); [BSW party executive](https://bsw-vg.de/partei/parteivorstand) and [BSW FAQ (renaming)](https://bsw-vg.de/faq); [Bundeswahlleiterin BSW documentation, 10 December 2026](https://bundeswahlleiterin.de/dam/jcr/3855c0fe-d2c6-47e5-b73c-d8ae59279a5c/bsw.pdf); [ZDF, 6 December 2025 (BSW new leadership)](https://www.zdfheute.de/politik/deutschland/bsw-parteitag-amira-mohamed-ali-wahl-linke-brandmauer-100.html).
 
-## Belgium explicit district modes
+## Belgium district modes, seats and scope
 
-`countries.BELGIUM` in [`src/data/districts.json`](../src/data/districts.json) previously omitted `modes`, so `availableElectionModes('BELGIUM')` fell back to all three generic modes and wrongly offered First Past the Post. It now declares:
-
-- `modes: ["district-pr", "national-pr"]` — no `district-fptp`;
-- `modeInfo["district-pr"]` — label **Belgian Chamber proportional (district PR)**, summary `150 seats · 11 districts · Sainte-Laguë · 76 for a majority`, and a description that states the game uses 11 administrative province/Brussels districts, curated weights/blocs, and Sainte-Laguë with no threshold as a documented approximation of the real 150-seat Chamber system (which uses D’Hondt with a 5% district threshold).
-
-The same constants are written by [`scripts/build-district-data.py`](../scripts/build-district-data.py), so regenerating Belgium preserves them. Geometry, weights, blocs and seat counts were **not** changed; they remain the curated approximations documented in [the Belgium map page](maps/belgium.md). Old Belgium `district-fptp` saves normalise back to `national-pr` and drop the retired FPTP result. [`scripts/verify-belgium-districts.mjs`](../scripts/verify-belgium-districts.mjs) checks the modes, labels, allocation fixtures, save round-trip/fallback and Atlas totals, and is wired into `npm run verify`.
+`countries.BELGIUM` in [`src/data/districts.json`](../src/data/districts.json) declares `modes: ["district-pr", "national-pr"]` (no `district-fptp`). The `district-pr` mode uses D’Hondt highest averages with a 5% district threshold across 11 one-province/Brussels groups. The 31 December 2026 pass corrected the apportionment to **Hainaut 17 and Walloon Brabant 5** (sum 150), added `region`/`nation` metadata (`Flanders`, `Wallonia`, `Brussels-Capital Region`, `Belgium`) for regional party scopes, refreshed the five-party roster to include PS, Les Engagés, CD&V, Open VLD, Groen, Ecolo and DéFI, and corrected Charleroi’s place bloc tag. The constants are mirrored in [`scripts/build-district-data.py`](../scripts/build-district-data.py); see [the Belgium map page](maps/belgium.md) and [`scripts/verify-belgium-districts.mjs`](../scripts/verify-belgium-districts.mjs).
 
 ## Missing place regions
 
