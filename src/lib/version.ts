@@ -6,6 +6,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '9.2.1',
+    date: '2026-12-31',
+    changes: [
+      'Event variable banks completed for all 59 countries: every bank now populates all 13 categories (newspaper, foreign_country, organisation, social_media_platform, company, region, city, religious_group, industry, historical_figure, minority_group, activist_group and infrastructure) with at least four local entries, backed by a cleaned country-agnostic generic bank.',
+      'Regions expanded with admin units extracted from bundled district maps (states, provinces, cantons, counties and regions, with electoral/overseas artifacts filtered out), Austria gained its missing newspaper/company/organisation/foreign-country banks, and the six countries missing foreign-country lists were filled.',
+      'Data validation strengthened to require clean, unique, minimum-size banks for every generic and country-specific event variable key; documentation added in docs/event-variables.md.',
+    ],
+  },
+  {
     version: '9.2.0',
     date: '2026-12-31',
     changes: [

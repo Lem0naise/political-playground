@@ -80,14 +80,32 @@ for (const [country, data] of Object.entries(countries ?? {})) {
 
 const places = readJson('src/data/places.json');
 const placeTags = new Set(['port', 'housing', 'industry', 'border']);
+const eventVariableKeys = Object.keys(eventVariables?.generic ?? {});
+if (!eventVariableKeys.length) errors.push('event_variables.json: missing generic bank');
+for (const [key, names] of Object.entries(eventVariables?.generic ?? {})) {
+  if (!Array.isArray(names) || names.length < 4
+    || names.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name || /[{}]/.test(name))) {
+    errors.push(`event_variables.json: invalid generic ${key} bank`);
+    continue;
+  }
+  if (new Set(names.map(name => name.normalize('NFC').toLowerCase())).size !== names.length) {
+    errors.push(`event_variables.json: duplicate generic ${key}`);
+  }
+}
 for (const [country, bank] of Object.entries(eventVariables?.countrySpecific ?? {})) {
-  for (const key of ['city', 'region']) {
-    const names = bank[key];
-    if (!Array.isArray(names) || !names.length || names.some(name => typeof name !== 'string' || !name.trim())) {
+  for (const key of Object.keys(bank ?? {})) {
+    if (!eventVariableKeys.includes(key)) {
+      errors.push(`event_variables.json: unknown ${country} variable key ${key}`);
+    }
+  }
+  for (const key of eventVariableKeys) {
+    const names = bank?.[key];
+    if (!Array.isArray(names) || names.length < 4
+      || names.some(name => typeof name !== 'string' || !name.trim() || name.trim() !== name || /[{}]/.test(name))) {
       errors.push(`event_variables.json: invalid ${country} ${key} bank`);
       continue;
     }
-    if (new Set(names.map(name => name.trim().normalize('NFC').toLowerCase())).size !== names.length) {
+    if (new Set(names.map(name => name.normalize('NFC').toLowerCase())).size !== names.length) {
       errors.push(`event_variables.json: duplicate ${country} ${key}`);
     }
   }
