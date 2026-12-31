@@ -2,13 +2,13 @@
   "UK": {
     "pop": 70029,
     "vals": {
-      "prog_cons": 10,
-      "nat_glob": -15,
-      "env_eco": 65,
-      "soc_cap": 25,
-      "pac_mil": -24,
-      "auth_ana": -17,
-      "rel_sec": 30
+      "prog_cons": 10.2,
+      "nat_glob": -0.8,
+      "env_eco": 9.3,
+      "soc_cap": 19.9,
+      "pac_mil": 13.5,
+      "auth_ana": -3.9,
+      "rel_sec": 30.2
     },
     "scale": 1000,
     "hos": "King Charles III",
@@ -423,13 +423,13 @@
   "USA": {
     "pop": 35000,
     "vals": {
-      "prog_cons": -2,
-      "nat_glob": 2,
-      "env_eco": 12,
-      "soc_cap": 38,
-      "pac_mil": 28,
-      "auth_ana": -4,
-      "rel_sec": -24
+      "prog_cons": 8.2,
+      "nat_glob": -2.7,
+      "env_eco": 9.2,
+      "soc_cap": 3.7,
+      "pac_mil": 8.9,
+      "auth_ana": 0,
+      "rel_sec": -16.7
     },
     "scale": 10000,
     "hos": "Donald Trump",
@@ -679,13 +679,13 @@
   "CANADA": {
     "pop": 38250,
     "vals": {
-      "prog_cons": -55,
-      "nat_glob": 40,
-      "env_eco": -20,
-      "soc_cap": -35,
-      "pac_mil": -30,
-      "auth_ana": 35,
-      "rel_sec": 50
+      "prog_cons": -14.4,
+      "nat_glob": 5.7,
+      "env_eco": 6.3,
+      "soc_cap": 9.4,
+      "pac_mil": -4.4,
+      "auth_ana": 3.5,
+      "rel_sec": 46.5
     },
     "scale": 1000,
     "hos": "King Charles III",
@@ -801,13 +801,13 @@
   "AUSTRALIA": {
     "pop": 26000,
     "vals": {
-      "prog_cons": -30,
-      "nat_glob": 20,
-      "env_eco": 30,
-      "soc_cap": 30,
-      "pac_mil": 10,
-      "auth_ana": 25,
-      "rel_sec": 45
+      "prog_cons": -6,
+      "nat_glob": 3.4,
+      "env_eco": 32.6,
+      "soc_cap": 16,
+      "pac_mil": 10.3,
+      "auth_ana": 14.4,
+      "rel_sec": 27.5
     },
     "scale": 1000,
     "hos": "King Charles III",
@@ -929,13 +929,13 @@
   "BRAZIL": {
     "pop": 21500,
     "vals": {
-      "prog_cons": 45,
-      "nat_glob": -20,
-      "env_eco": 70,
-      "soc_cap": 20,
-      "pac_mil": 40,
-      "auth_ana": -15,
-      "rel_sec": -40
+      "prog_cons": 17.6,
+      "nat_glob": -19.5,
+      "env_eco": 27.6,
+      "soc_cap": -2,
+      "pac_mil": 35.7,
+      "auth_ana": -13,
+      "rel_sec": -16.5
     },
     "scale": 10000,
     "hos": "Lula da Silva",
@@ -1046,13 +1046,13 @@
   "ARGENTINA": {
     "pop": 4580,
     "vals": {
-      "prog_cons": 15,
-      "nat_glob": -35,
-      "env_eco": 40,
-      "soc_cap": 70,
-      "pac_mil": -10,
-      "auth_ana": 20,
-      "rel_sec": -10
+      "prog_cons": 17.4,
+      "nat_glob": -27.2,
+      "env_eco": 49.4,
+      "soc_cap": 13.1,
+      "pac_mil": 24.3,
+      "auth_ana": -4.3,
+      "rel_sec": 8.7
     },
     "scale": 10000,
     "hos": "Javier Milei",
@@ -1161,13 +1161,13 @@
   "CHILE": {
     "pop": 1960,
     "vals": {
-      "prog_cons": -25,
-      "nat_glob": 15,
-      "env_eco": -5,
-      "soc_cap": 10,
-      "pac_mil": 25,
-      "auth_ana": 15,
-      "rel_sec": 20
+      "prog_cons": -7.4,
+      "nat_glob": 14.9,
+      "env_eco": -2.1,
+      "soc_cap": 10.2,
+      "pac_mil": 30.6,
+      "auth_ana": -2,
+      "rel_sec": 10
     },
     "scale": 10000,
     "hos": "José Antonio Kast",
@@ -1276,15 +1276,15 @@
     }
   },
   "GERMANY": {
-    "pop": 85029,
+    "pop": 83500,
     "vals": {
-      "prog_cons": -40,
-      "nat_glob": 55,
-      "env_eco": -30,
-      "soc_cap": -25,
-      "pac_mil": -45,
-      "auth_ana": 20,
-      "rel_sec": 40
+      "prog_cons": -6.4,
+      "nat_glob": 18.8,
+      "env_eco": -3.6,
+      "soc_cap": -12.8,
+      "pac_mil": -34.6,
+      "auth_ana": 3.5,
+      "rel_sec": 40.1
     },
     "scale": 1000,
     "hos": "Frank-Walter Steinmeier",
@@ -1292,7 +1292,7 @@
     "blocs": [
       {
         "id": "christian_democrats",
-        "weight": 0.28,
+        "weight": 0.2987,
         "variance": 28,
         "center": {
           "prog_cons": 10,
@@ -1311,7 +1311,7 @@
       },
       {
         "id": "social_democrats",
-        "weight": 0.2,
+        "weight": 0.1719,
         "variance": 26,
         "center": {
           "prog_cons": -50,
@@ -1330,7 +1330,7 @@
       },
       {
         "id": "green_urbanites",
-        "weight": 0.15,
+        "weight": 0.1216,
         "variance": 18,
         "center": {
           "prog_cons": -85,
@@ -1349,7 +1349,7 @@
       },
       {
         "id": "right_wing_populists",
-        "weight": 0.18,
+        "weight": 0.218,
         "variance": 24,
         "center": {
           "prog_cons": 70,
@@ -1368,7 +1368,7 @@
       },
       {
         "id": "market_liberals",
-        "weight": 0.08,
+        "weight": 0.0451,
         "variance": 22,
         "center": {
           "prog_cons": -30,
@@ -1387,7 +1387,7 @@
       },
       {
         "id": "anti_establishment_left",
-        "weight": 0.11,
+        "weight": 0.1447,
         "variance": 32,
         "center": {
           "prog_cons": -30,
@@ -1416,13 +1416,13 @@
   "FRANCE": {
     "pop": 67212,
     "vals": {
-      "prog_cons": -25,
-      "nat_glob": 10,
-      "env_eco": -15,
-      "soc_cap": -20,
-      "pac_mil": 32,
-      "auth_ana": -12,
-      "rel_sec": 65
+      "prog_cons": 13.9,
+      "nat_glob": -2.6,
+      "env_eco": 16,
+      "soc_cap": -5.6,
+      "pac_mil": 20.2,
+      "auth_ana": -29,
+      "rel_sec": 31
     },
     "scale": 1000,
     "hos": "Emmanuel Macron",
@@ -1614,13 +1614,13 @@
   "ITALY": {
     "pop": 59110,
     "vals": {
-      "prog_cons": 35,
-      "nat_glob": -30,
-      "env_eco": 25,
-      "soc_cap": 10,
-      "pac_mil": -10,
-      "auth_ana": -5,
-      "rel_sec": -25
+      "prog_cons": 0.1,
+      "nat_glob": 2.9,
+      "env_eco": -4.7,
+      "soc_cap": -17.8,
+      "pac_mil": -8.1,
+      "auth_ana": 1,
+      "rel_sec": 11
     },
     "scale": 1000,
     "hos": "Sergio Mattarella",
@@ -1729,15 +1729,15 @@
     }
   },
   "SPAIN": {
-    "pop": 47421,
+    "pop": 49571,
     "vals": {
-      "prog_cons": -35,
-      "nat_glob": 25,
-      "env_eco": -10,
-      "soc_cap": -15,
-      "pac_mil": -5,
-      "auth_ana": 10,
-      "rel_sec": 35
+      "prog_cons": -0.3,
+      "nat_glob": -16.7,
+      "env_eco": 5.3,
+      "soc_cap": -6.8,
+      "pac_mil": -0.4,
+      "auth_ana": 7.5,
+      "rel_sec": 12.2
     },
     "scale": 1000,
     "hos": "King Felipe VI",
@@ -1845,13 +1845,13 @@
   "POLAND": {
     "pop": 37950,
     "vals": {
-      "prog_cons": 60,
-      "nat_glob": -40,
-      "env_eco": 50,
-      "soc_cap": 5,
-      "pac_mil": 60,
-      "auth_ana": -20,
-      "rel_sec": -70
+      "prog_cons": 15.3,
+      "nat_glob": -7.8,
+      "env_eco": 18.6,
+      "soc_cap": 9.7,
+      "pac_mil": 58,
+      "auth_ana": 2,
+      "rel_sec": -11.6
     },
     "scale": 1000,
     "hos": "Karol Nawrocki",
@@ -1963,13 +1963,13 @@
   "SWEDEN": {
     "pop": 10450,
     "vals": {
-      "prog_cons": -70,
-      "nat_glob": 60,
-      "env_eco": -60,
-      "soc_cap": -65,
-      "pac_mil": -10,
-      "auth_ana": 50,
-      "rel_sec": 75
+      "prog_cons": -45,
+      "nat_glob": 32.6,
+      "env_eco": -34.8,
+      "soc_cap": -37.6,
+      "pac_mil": -1.2,
+      "auth_ana": 27.4,
+      "rel_sec": 60
     },
     "scale": 1000,
     "hos": "King Carl XVI Gustaf",
@@ -2081,13 +2081,13 @@
   "SORDLAND": {
     "pop": 3512,
     "vals": {
-      "prog_cons": 33,
-      "nat_glob": -25,
-      "env_eco": 12,
-      "soc_cap": -25,
-      "pac_mil": 42,
-      "auth_ana": -15,
-      "rel_sec": 12
+      "prog_cons": 15.7,
+      "nat_glob": -17.9,
+      "env_eco": 19.7,
+      "soc_cap": -17.6,
+      "pac_mil": 27.8,
+      "auth_ana": -8.5,
+      "rel_sec": 19.3
     },
     "scale": 10000,
     "hos": "Anton Rayne",
@@ -2216,13 +2216,13 @@
   "NORWAY": {
     "pop": 5425,
     "vals": {
-      "prog_cons": -65,
-      "nat_glob": 45,
-      "env_eco": -75,
-      "soc_cap": -60,
-      "pac_mil": -20,
-      "auth_ana": 45,
-      "rel_sec": 60
+      "prog_cons": -35.3,
+      "nat_glob": 20.3,
+      "env_eco": -45,
+      "soc_cap": -29.6,
+      "pac_mil": -5,
+      "auth_ana": 33.2,
+      "rel_sec": 49.8
     },
     "scale": 1000,
     "hos": "King Harald V",
@@ -2230,7 +2230,7 @@
     "blocs": [
       {
         "id": "welfare_traditionalists",
-        "weight": 0.3,
+        "weight": 0.28,
         "variance": 20,
         "center": {
           "prog_cons": -45,
@@ -2249,7 +2249,7 @@
       },
       {
         "id": "green_socialists",
-        "weight": 0.18,
+        "weight": 0.15,
         "variance": 15,
         "center": {
           "prog_cons": -95,
@@ -2268,7 +2268,7 @@
       },
       {
         "id": "moderate_conservatives",
-        "weight": 0.25,
+        "weight": 0.24,
         "variance": 22,
         "center": {
           "prog_cons": -40,
@@ -2287,7 +2287,7 @@
       },
       {
         "id": "regional_agrarians",
-        "weight": 0.14,
+        "weight": 0.07,
         "variance": 28,
         "center": {
           "prog_cons": -20,
@@ -2306,7 +2306,7 @@
       },
       {
         "id": "right_wing_populists",
-        "weight": 0.13,
+        "weight": 0.26,
         "variance": 25,
         "center": {
           "prog_cons": 10,
@@ -2332,13 +2332,13 @@
   "MEXICO": {
     "pop": 12770,
     "vals": {
-      "prog_cons": 5,
-      "nat_glob": -5,
-      "env_eco": 35,
-      "soc_cap": 5,
-      "pac_mil": 14,
-      "auth_ana": -17,
-      "rel_sec": 23
+      "prog_cons": 12.4,
+      "nat_glob": -4,
+      "env_eco": 36.6,
+      "soc_cap": -9.8,
+      "pac_mil": 15.4,
+      "auth_ana": -24.4,
+      "rel_sec": 14.5
     },
     "scale": 10000,
     "hos": "Claudia Sheinbaum Pardo",
@@ -2452,13 +2452,13 @@
   "FINLAND": {
     "pop": 5541,
     "vals": {
-      "prog_cons": -45,
-      "nat_glob": 25,
-      "env_eco": -40,
-      "soc_cap": -30,
-      "pac_mil": 10,
-      "auth_ana": 30,
-      "rel_sec": 65
+      "prog_cons": -1,
+      "nat_glob": 18.8,
+      "env_eco": 3.8,
+      "soc_cap": -11.8,
+      "pac_mil": 45.4,
+      "auth_ana": -0.7,
+      "rel_sec": 49.6
     },
     "scale": 1000,
     "hos": "Alexander Stubb",
@@ -2568,13 +2568,13 @@
   "DENMARK": {
     "pop": 5843,
     "vals": {
-      "prog_cons": -50,
-      "nat_glob": 30,
-      "env_eco": -35,
-      "soc_cap": -45,
-      "pac_mil": -10,
-      "auth_ana": 35,
-      "rel_sec": 55
+      "prog_cons": -31.9,
+      "nat_glob": 14,
+      "env_eco": -14.6,
+      "soc_cap": -22.6,
+      "pac_mil": 2.3,
+      "auth_ana": 32.2,
+      "rel_sec": 53.8
     },
     "scale": 1000,
     "hos": "King Frederik X",
@@ -2687,13 +2687,13 @@
   "BELGIUM": {
     "pop": 11843,
     "vals": {
-      "prog_cons": -30,
-      "nat_glob": 65,
-      "env_eco": -20,
-      "soc_cap": -25,
-      "pac_mil": -35,
-      "auth_ana": 20,
-      "rel_sec": 30
+      "prog_cons": 8.5,
+      "nat_glob": -5.7,
+      "env_eco": 8.9,
+      "soc_cap": 10.9,
+      "pac_mil": -1.8,
+      "auth_ana": -25,
+      "rel_sec": 36.9
     },
     "scale": 1000,
     "hos": "King Philippe",
@@ -2806,13 +2806,13 @@
   "NETHERLANDS": {
     "pop": 17700,
     "vals": {
-      "prog_cons": -60,
-      "nat_glob": 50,
-      "env_eco": -40,
-      "soc_cap": 15,
-      "pac_mil": 20,
-      "auth_ana": 55,
-      "rel_sec": 50
+      "prog_cons": 0.3,
+      "nat_glob": 15.2,
+      "env_eco": -7,
+      "soc_cap": 11,
+      "pac_mil": 19.3,
+      "auth_ana": 10.9,
+      "rel_sec": 37.2
     },
     "scale": 1000,
     "hos": "King Willem-Alexander",
@@ -2939,15 +2939,15 @@
     "participation": 0.81
   },
   "SWITZERLAND": {
-    "pop": 8700,
+    "pop": 9051,
     "vals": {
-      "prog_cons": -40,
-      "nat_glob": 80,
-      "env_eco": -30,
-      "soc_cap": 25,
-      "pac_mil": -80,
-      "auth_ana": 60,
-      "rel_sec": 40
+      "prog_cons": 10.4,
+      "nat_glob": 1.6,
+      "env_eco": 8.3,
+      "soc_cap": 15.1,
+      "pac_mil": -19.7,
+      "auth_ana": 18.8,
+      "rel_sec": 19.9
     },
     "scale": 1000,
     "hos": "Federal Council",
@@ -3077,13 +3077,13 @@
   "IRELAND": {
     "pop": 6012,
     "vals": {
-      "prog_cons": 0,
-      "nat_glob": 25,
-      "env_eco": -5,
-      "soc_cap": 0,
-      "pac_mil": -40,
-      "auth_ana": 20,
-      "rel_sec": -12
+      "prog_cons": -14.7,
+      "nat_glob": 5.7,
+      "env_eco": 0.8,
+      "soc_cap": -15.6,
+      "pac_mil": -33.8,
+      "auth_ana": 2.5,
+      "rel_sec": 35.7
     },
     "scale": 1000,
     "hos": "Catherine Connolly",
@@ -3192,13 +3192,13 @@
   "AUSTRIA": {
     "pop": 9212,
     "vals": {
-      "prog_cons": 15,
-      "nat_glob": 10,
-      "env_eco": -10,
-      "soc_cap": -15,
-      "pac_mil": -30,
-      "auth_ana": 5,
-      "rel_sec": 10
+      "prog_cons": 23.1,
+      "nat_glob": -7.3,
+      "env_eco": 12.8,
+      "soc_cap": -6.1,
+      "pac_mil": -23.8,
+      "auth_ana": -10.9,
+      "rel_sec": 16.9
     },
     "scale": 1000,
     "hos": "Alexander Van der Bellen",
@@ -3307,13 +3307,13 @@
   "GREECE": {
     "pop": 10430,
     "vals": {
-      "prog_cons": 20,
-      "nat_glob": -25,
-      "env_eco": 15,
-      "soc_cap": 0,
-      "pac_mil": 60,
-      "auth_ana": -10,
-      "rel_sec": -60
+      "prog_cons": 8.7,
+      "nat_glob": -2.3,
+      "env_eco": 14.1,
+      "soc_cap": -3.4,
+      "pac_mil": 48.5,
+      "auth_ana": -2.1,
+      "rel_sec": -1.8
     },
     "scale": 1000,
     "hos": "Konstantinos Tasoulas",
@@ -3425,13 +3425,13 @@
   "PORTUGAL": {
     "pop": 10120,
     "vals": {
-      "prog_cons": -20,
-      "nat_glob": 30,
-      "env_eco": -15,
-      "soc_cap": -10,
-      "pac_mil": 5,
-      "auth_ana": 20,
-      "rel_sec": 15
+      "prog_cons": 1,
+      "nat_glob": 14.8,
+      "env_eco": 5.5,
+      "soc_cap": 2.2,
+      "pac_mil": 9.3,
+      "auth_ana": -7.4,
+      "rel_sec": 17.3
     },
     "scale": 1000,
     "hos": "António José Seguro",
@@ -3541,21 +3541,21 @@
   "EU": {
     "pop": 44812,
     "vals": {
-      "prog_cons": -30,
-      "nat_glob": 85,
-      "env_eco": -45,
-      "soc_cap": -20,
-      "pac_mil": -65,
-      "auth_ana": -5,
-      "rel_sec": 45
+      "prog_cons": 5.1,
+      "nat_glob": 39.6,
+      "env_eco": -0.5,
+      "soc_cap": -4.9,
+      "pac_mil": 31.4,
+      "auth_ana": -8.3,
+      "rel_sec": 21.2
     },
     "scale": 10000,
-    "hos": "Ursula von der Leyen",
+    "hos": "António Costa",
     "headOfGovernmentTitle": "Commission President",
     "blocs": [
       {
         "id": "pro_european_federalists",
-        "weight": 0.28,
+        "weight": 0.2352,
         "variance": 25,
         "center": {
           "prog_cons": -45,
@@ -3574,7 +3574,7 @@
       },
       {
         "id": "conservative_moderates",
-        "weight": 0.26,
+        "weight": 0.2184,
         "variance": 30,
         "center": {
           "prog_cons": 40,
@@ -3593,7 +3593,7 @@
       },
       {
         "id": "sovereignist_nationalists",
-        "weight": 0.22,
+        "weight": 0.1848,
         "variance": 32,
         "center": {
           "prog_cons": 85,
@@ -3613,7 +3613,7 @@
       },
       {
         "id": "social_democratic_labor",
-        "weight": 0.16,
+        "weight": 0.1344,
         "variance": 28,
         "center": {
           "prog_cons": -35,
@@ -3632,7 +3632,7 @@
       },
       {
         "id": "ecological_progressives",
-        "weight": 0.08,
+        "weight": 0.0672,
         "variance": 20,
         "center": {
           "prog_cons": -80,
@@ -3647,6 +3647,52 @@
           "env_eco": 2,
           "prog_cons": 1.5,
           "nat_glob": 1.3
+        }
+      },
+      {
+        "id": "conservative_reformists",
+        "weight": 0.1,
+        "variance": 45,
+        "center": {
+          "prog_cons": 55,
+          "nat_glob": 15,
+          "env_eco": 35,
+          "soc_cap": 50,
+          "pac_mil": 45,
+          "auth_ana": -15,
+          "rel_sec": 25
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.8,
+          "env_eco": 0.7,
+          "soc_cap": 1,
+          "pac_mil": 0.8,
+          "auth_ana": 0.7,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "left_workers",
+        "weight": 0.06,
+        "variance": 45,
+        "center": {
+          "prog_cons": -70,
+          "nat_glob": 30,
+          "env_eco": -60,
+          "soc_cap": -85,
+          "pac_mil": -55,
+          "auth_ana": 45,
+          "rel_sec": 75
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.6,
+          "env_eco": 0.9,
+          "soc_cap": 1.3,
+          "pac_mil": 0.9,
+          "auth_ana": 0.7,
+          "rel_sec": 0.6
         }
       }
     ],
@@ -3664,13 +3710,13 @@
   "RUSSIA": {
     "pop": 14300,
     "vals": {
-      "prog_cons": 75,
-      "nat_glob": -85,
-      "env_eco": 80,
-      "soc_cap": -20,
-      "pac_mil": 85,
-      "auth_ana": -80,
-      "rel_sec": -55
+      "prog_cons": 58.7,
+      "nat_glob": -62.9,
+      "env_eco": 43.3,
+      "soc_cap": -20.6,
+      "pac_mil": 55.1,
+      "auth_ana": -57.7,
+      "rel_sec": -32.8
     },
     "scale": 10000,
     "hos": "Vladimir Putin",
@@ -3781,13 +3827,13 @@
   "UKRAINE": {
     "pop": 38410,
     "vals": {
-      "prog_cons": 20,
-      "nat_glob": -40,
-      "env_eco": 60,
-      "soc_cap": -5,
-      "pac_mil": 80,
-      "auth_ana": -35,
-      "rel_sec": -20
+      "prog_cons": 17.4,
+      "nat_glob": -10.9,
+      "env_eco": 48.3,
+      "soc_cap": -15.1,
+      "pac_mil": 74.9,
+      "auth_ana": -32.9,
+      "rel_sec": -4
     },
     "scale": 1000,
     "hos": "Volodymyr Zelenskyy",
@@ -3896,13 +3942,13 @@
   "CHINA": {
     "pop": 142500,
     "vals": {
-      "prog_cons": 80,
-      "nat_glob": -90,
-      "env_eco": 70,
-      "soc_cap": -85,
-      "pac_mil": 90,
-      "auth_ana": -98,
-      "rel_sec": 90
+      "prog_cons": 52.3,
+      "nat_glob": -47.8,
+      "env_eco": 60.5,
+      "soc_cap": -51.8,
+      "pac_mil": 59.8,
+      "auth_ana": -60,
+      "rel_sec": 66.5
     },
     "scale": 10000,
     "hos": "Xi Jinping",
@@ -4012,13 +4058,13 @@
   "INDIA": {
     "pop": 142800,
     "vals": {
-      "prog_cons": 55,
-      "nat_glob": -60,
-      "env_eco": 75,
-      "soc_cap": 10,
-      "pac_mil": 55,
-      "auth_ana": -30,
-      "rel_sec": -65
+      "prog_cons": 44.2,
+      "nat_glob": -46,
+      "env_eco": 65.2,
+      "soc_cap": -2.6,
+      "pac_mil": 50.9,
+      "auth_ana": -13.1,
+      "rel_sec": -34.6
     },
     "scale": 10000,
     "hos": "Droupadi Murmu",
@@ -4131,13 +4177,13 @@
   "JAPAN": {
     "pop": 12395,
     "vals": {
-      "prog_cons": 20,
-      "nat_glob": 15,
-      "env_eco": 0,
-      "soc_cap": 35,
-      "pac_mil": -40,
-      "auth_ana": 10,
-      "rel_sec": 85
+      "prog_cons": 13.4,
+      "nat_glob": 18.1,
+      "env_eco": 17,
+      "soc_cap": 30,
+      "pac_mil": -33.1,
+      "auth_ana": 15,
+      "rel_sec": 77
     },
     "scale": 10000,
     "hos": "Emperor Naruhito",
@@ -4247,13 +4293,13 @@
   "SOUTH KOREA": {
     "pop": 5178,
     "vals": {
-      "prog_cons": 0,
-      "nat_glob": 5,
-      "env_eco": 10,
-      "soc_cap": 30,
-      "pac_mil": 65,
-      "auth_ana": 5,
-      "rel_sec": 50
+      "prog_cons": 7.9,
+      "nat_glob": 6.9,
+      "env_eco": 13.6,
+      "soc_cap": 23.1,
+      "pac_mil": 60.1,
+      "auth_ana": 4.3,
+      "rel_sec": 49.3
     },
     "scale": 10000,
     "hos": "Lee Jae-myung",
@@ -4361,18 +4407,18 @@
     }
   },
   "INDONESIA": {
-    "pop": 27550,
+    "pop": 28400,
     "vals": {
-      "prog_cons": 40,
-      "nat_glob": -30,
-      "env_eco": 50,
-      "soc_cap": 15,
-      "pac_mil": 20,
-      "auth_ana": -25,
-      "rel_sec": -75
+      "prog_cons": 37.3,
+      "nat_glob": -27,
+      "env_eco": 45.5,
+      "soc_cap": 13,
+      "pac_mil": 15.5,
+      "auth_ana": -19.5,
+      "rel_sec": -71.3
     },
     "scale": 10000,
-    "hos": "Joko Widodo",
+    "hos": "Prabowo Subianto",
     "headOfGovernmentTitle": "President",
     "blocs": [
       {
@@ -4478,13 +4524,13 @@
   "TURKEY": {
     "pop": 87000,
     "vals": {
-      "prog_cons": 50,
-      "nat_glob": -65,
-      "env_eco": 40,
-      "soc_cap": 10,
-      "pac_mil": 60,
-      "auth_ana": -45,
-      "rel_sec": -40
+      "prog_cons": 14.9,
+      "nat_glob": -33.9,
+      "env_eco": 8.8,
+      "soc_cap": 3.4,
+      "pac_mil": 42.3,
+      "auth_ana": -8.4,
+      "rel_sec": -1.2
     },
     "scale": 1000,
     "hos": "Recep Tayyip Erdoğan",
@@ -4596,13 +4642,13 @@
   "IRAN": {
     "pop": 8855,
     "vals": {
-      "prog_cons": 90,
-      "nat_glob": -80,
-      "env_eco": 60,
-      "soc_cap": -50,
-      "pac_mil": 90,
-      "auth_ana": -90,
-      "rel_sec": -100
+      "prog_cons": 1.2,
+      "nat_glob": 11.5,
+      "env_eco": 23.4,
+      "soc_cap": -3.4,
+      "pac_mil": -7.4,
+      "auth_ana": 19.7,
+      "rel_sec": 9.1
     },
     "scale": 10000,
     "hos": "Mojtaba Khamenei",
@@ -4713,31 +4759,148 @@
   "SAUDI ARABIA": {
     "pop": 3640,
     "vals": {
-      "prog_cons": 95,
-      "nat_glob": -40,
-      "env_eco": 95,
-      "soc_cap": 40,
-      "pac_mil": 80,
-      "auth_ana": -95,
-      "rel_sec": -95
+      "prog_cons": 45.3,
+      "nat_glob": -23.7,
+      "env_eco": 45,
+      "soc_cap": 20.4,
+      "pac_mil": 24.2,
+      "auth_ana": -50.2,
+      "rel_sec": -60.7
     },
     "scale": 10000,
     "hos": "King Salman",
     "headOfGovernmentTitle": "Prime Minister",
     "leaderNameWeights": {
       "arabic": 1
-    }
+    },
+    "blocs": [
+      {
+        "id": "royal_court_loyalists",
+        "weight": 0.3,
+        "variance": 40,
+        "center": {
+          "prog_cons": 80,
+          "nat_glob": -40,
+          "env_eco": 75,
+          "soc_cap": 25,
+          "pac_mil": 55,
+          "auth_ana": -95,
+          "rel_sec": -85
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.8,
+          "env_eco": 0.7,
+          "soc_cap": 0.8,
+          "pac_mil": 0.9,
+          "auth_ana": 1.2,
+          "rel_sec": 0.9
+        }
+      },
+      {
+        "id": "religious_conservatives",
+        "weight": 0.28,
+        "variance": 45,
+        "center": {
+          "prog_cons": 90,
+          "nat_glob": -55,
+          "env_eco": 55,
+          "soc_cap": 10,
+          "pac_mil": 45,
+          "auth_ana": -85,
+          "rel_sec": -100
+        },
+        "salience": {
+          "prog_cons": 1.1,
+          "nat_glob": 0.9,
+          "env_eco": 0.5,
+          "soc_cap": 0.7,
+          "pac_mil": 0.7,
+          "auth_ana": 0.9,
+          "rel_sec": 1.4
+        }
+      },
+      {
+        "id": "reformist_professionals",
+        "weight": 0.16,
+        "variance": 45,
+        "center": {
+          "prog_cons": -25,
+          "nat_glob": 30,
+          "env_eco": 10,
+          "soc_cap": 40,
+          "pac_mil": -15,
+          "auth_ana": 20,
+          "rel_sec": 15
+        },
+        "salience": {
+          "prog_cons": 1,
+          "nat_glob": 0.7,
+          "env_eco": 0.6,
+          "soc_cap": 0.8,
+          "pac_mil": 0.6,
+          "auth_ana": 1.1,
+          "rel_sec": 0.7
+        }
+      },
+      {
+        "id": "eastern_province_shia",
+        "weight": 0.1,
+        "variance": 45,
+        "center": {
+          "prog_cons": 25,
+          "nat_glob": -35,
+          "env_eco": 15,
+          "soc_cap": -35,
+          "pac_mil": -25,
+          "auth_ana": -35,
+          "rel_sec": -80
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.8,
+          "env_eco": 0.5,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 0.9,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "young_urban_consumers",
+        "weight": 0.16,
+        "variance": 45,
+        "center": {
+          "prog_cons": -15,
+          "nat_glob": 15,
+          "env_eco": 25,
+          "soc_cap": 45,
+          "pac_mil": 0,
+          "auth_ana": 15,
+          "rel_sec": -10
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.6,
+          "env_eco": 0.6,
+          "soc_cap": 0.8,
+          "pac_mil": 0.5,
+          "auth_ana": 0.9,
+          "rel_sec": 0.6
+        }
+      }
+    ]
   },
   "ISRAEL": {
     "pop": 9550,
     "vals": {
-      "prog_cons": 25,
-      "nat_glob": -75,
-      "env_eco": 10,
-      "soc_cap": 40,
-      "pac_mil": 95,
-      "auth_ana": -20,
-      "rel_sec": -50
+      "prog_cons": 18.2,
+      "nat_glob": -24.7,
+      "env_eco": 13.4,
+      "soc_cap": 14.9,
+      "pac_mil": 44.3,
+      "auth_ana": -2,
+      "rel_sec": 8.6
     },
     "scale": 1000,
     "hos": "Isaac Herzog",
@@ -4848,13 +5011,13 @@
   "EGYPT": {
     "pop": 10930,
     "vals": {
-      "prog_cons": 70,
-      "nat_glob": -55,
-      "env_eco": 65,
-      "soc_cap": 0,
-      "pac_mil": 70,
-      "auth_ana": -75,
-      "rel_sec": -70
+      "prog_cons": 58.8,
+      "nat_glob": -41.5,
+      "env_eco": 48.5,
+      "soc_cap": -26.8,
+      "pac_mil": 57,
+      "auth_ana": -50,
+      "rel_sec": -48.8
     },
     "scale": 10000,
     "hos": "Abdel Fattah el-Sisi",
@@ -4964,13 +5127,13 @@
   "SOUTH AFRICA": {
     "pop": 6041,
     "vals": {
-      "prog_cons": 10,
-      "nat_glob": -5,
-      "env_eco": 25,
-      "soc_cap": -20,
-      "pac_mil": 10,
-      "auth_ana": -10,
-      "rel_sec": -15
+      "prog_cons": 28.3,
+      "nat_glob": -24.8,
+      "env_eco": 22.7,
+      "soc_cap": -25.3,
+      "pac_mil": 12,
+      "auth_ana": -12.7,
+      "rel_sec": 1.4
     },
     "scale": 10000,
     "hos": "Cyril Ramaphosa",
@@ -5102,13 +5265,13 @@
   "NIGERIA": {
     "pop": 21850,
     "vals": {
-      "prog_cons": 65,
-      "nat_glob": -35,
-      "env_eco": 80,
-      "soc_cap": 25,
-      "pac_mil": 30,
-      "auth_ana": -30,
-      "rel_sec": -80
+      "prog_cons": 65.9,
+      "nat_glob": -34.7,
+      "env_eco": 81,
+      "soc_cap": 24.9,
+      "pac_mil": 29.9,
+      "auth_ana": -29.8,
+      "rel_sec": -79.4
     },
     "scale": 10000,
     "hos": "Bola Tinubu",
@@ -5221,13 +5384,13 @@
   "KENYA": {
     "pop": 5400,
     "vals": {
-      "prog_cons": 50,
-      "nat_glob": -15,
-      "env_eco": 40,
-      "soc_cap": -30,
-      "pac_mil": 25,
-      "auth_ana": -30,
-      "rel_sec": -60
+      "prog_cons": 14.6,
+      "nat_glob": 1.9,
+      "env_eco": 20.3,
+      "soc_cap": -22.4,
+      "pac_mil": 8.4,
+      "auth_ana": 0.4,
+      "rel_sec": -30.8
     },
     "scale": 10000,
     "hos": "William Ruto",
@@ -5339,69 +5502,374 @@
   "SOMALIA": {
     "pop": 17000,
     "vals": {
-      "prog_cons": 85,
-      "nat_glob": -60,
-      "env_eco": 50,
-      "soc_cap": 10,
-      "pac_mil": 70,
-      "auth_ana": 80,
-      "rel_sec": -90
+      "prog_cons": 38.7,
+      "nat_glob": -38.6,
+      "env_eco": 28,
+      "soc_cap": -2.5,
+      "pac_mil": 22.7,
+      "auth_ana": -27.7,
+      "rel_sec": -64.3
     },
     "scale": 1000,
     "hos": "Hassan Sheikh Mohamud",
     "headOfGovernmentTitle": "President",
     "leaderNameWeights": {
       "somali": 1
-    }
+    },
+    "blocs": [
+      {
+        "id": "federal_government_loyalists",
+        "weight": 0.28,
+        "variance": 45,
+        "center": {
+          "prog_cons": 15,
+          "nat_glob": -25,
+          "env_eco": 35,
+          "soc_cap": -10,
+          "pac_mil": 20,
+          "auth_ana": -25,
+          "rel_sec": -55
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.9,
+          "env_eco": 0.6,
+          "soc_cap": 0.9,
+          "pac_mil": 0.9,
+          "auth_ana": 0.8,
+          "rel_sec": 0.9
+        }
+      },
+      {
+        "id": "clan_elders_traditionalists",
+        "weight": 0.27,
+        "variance": 50,
+        "center": {
+          "prog_cons": 70,
+          "nat_glob": -60,
+          "env_eco": 30,
+          "soc_cap": 20,
+          "pac_mil": 35,
+          "auth_ana": -55,
+          "rel_sec": -80
+        },
+        "salience": {
+          "prog_cons": 1,
+          "nat_glob": 1,
+          "env_eco": 0.5,
+          "soc_cap": 0.8,
+          "pac_mil": 0.9,
+          "auth_ana": 0.9,
+          "rel_sec": 1.2
+        }
+      },
+      {
+        "id": "islamist_conservatives",
+        "weight": 0.18,
+        "variance": 45,
+        "center": {
+          "prog_cons": 85,
+          "nat_glob": -55,
+          "env_eco": 25,
+          "soc_cap": 0,
+          "pac_mil": 40,
+          "auth_ana": -75,
+          "rel_sec": -100
+        },
+        "salience": {
+          "prog_cons": 1.1,
+          "nat_glob": 0.9,
+          "env_eco": 0.5,
+          "soc_cap": 0.7,
+          "pac_mil": 0.8,
+          "auth_ana": 0.9,
+          "rel_sec": 1.4
+        }
+      },
+      {
+        "id": "regional_federalists",
+        "weight": 0.15,
+        "variance": 45,
+        "center": {
+          "prog_cons": 30,
+          "nat_glob": -45,
+          "env_eco": 25,
+          "soc_cap": -10,
+          "pac_mil": 15,
+          "auth_ana": 15,
+          "rel_sec": -50
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.1,
+          "env_eco": 0.6,
+          "soc_cap": 0.8,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.7
+        }
+      },
+      {
+        "id": "urban_reform_youth",
+        "weight": 0.12,
+        "variance": 45,
+        "center": {
+          "prog_cons": -35,
+          "nat_glob": 10,
+          "env_eco": 15,
+          "soc_cap": -30,
+          "pac_mil": -15,
+          "auth_ana": 45,
+          "rel_sec": -15
+        },
+        "salience": {
+          "prog_cons": 1,
+          "nat_glob": 0.7,
+          "env_eco": 0.7,
+          "soc_cap": 0.9,
+          "pac_mil": 0.7,
+          "auth_ana": 1.1,
+          "rel_sec": 0.7
+        }
+      }
+    ]
   },
   "NORTH KOREA": {
     "pop": 25083,
     "vals": {
-      "prog_cons": 98,
-      "nat_glob": -100,
-      "env_eco": 90,
-      "soc_cap": -100,
-      "pac_mil": 100,
-      "auth_ana": -100,
-      "rel_sec": 100
+      "prog_cons": 83.8,
+      "nat_glob": -90.8,
+      "env_eco": 68.5,
+      "soc_cap": -93.3,
+      "pac_mil": 78.3,
+      "auth_ana": -95,
+      "rel_sec": 81.8
     },
     "scale": 1000,
     "hos": "Kim Jong Un",
     "headOfGovernmentTitle": "Premier",
     "leaderNameWeights": {
       "korean": 1
-    }
+    },
+    "blocs": [
+      {
+        "id": "party_elite",
+        "weight": 0.1,
+        "variance": 30,
+        "center": {
+          "prog_cons": 95,
+          "nat_glob": -100,
+          "env_eco": 85,
+          "soc_cap": -100,
+          "pac_mil": 100,
+          "auth_ana": -100,
+          "rel_sec": 100
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 1.2,
+          "env_eco": 0.7,
+          "soc_cap": 1.2,
+          "pac_mil": 1.1,
+          "auth_ana": 1.2,
+          "rel_sec": 0.9
+        }
+      },
+      {
+        "id": "military_hardliners",
+        "weight": 0.2,
+        "variance": 35,
+        "center": {
+          "prog_cons": 95,
+          "nat_glob": -100,
+          "env_eco": 75,
+          "soc_cap": -95,
+          "pac_mil": 100,
+          "auth_ana": -100,
+          "rel_sec": 85
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 1.3,
+          "env_eco": 0.5,
+          "soc_cap": 1,
+          "pac_mil": 1.5,
+          "auth_ana": 1.1,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "workers_and_farmers",
+        "weight": 0.55,
+        "variance": 45,
+        "center": {
+          "prog_cons": 80,
+          "nat_glob": -90,
+          "env_eco": 60,
+          "soc_cap": -95,
+          "pac_mil": 70,
+          "auth_ana": -95,
+          "rel_sec": 75
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1,
+          "env_eco": 0.6,
+          "soc_cap": 1.3,
+          "pac_mil": 0.8,
+          "auth_ana": 0.9,
+          "rel_sec": 0.5
+        }
+      },
+      {
+        "id": "technocrats",
+        "weight": 0.15,
+        "variance": 40,
+        "center": {
+          "prog_cons": 75,
+          "nat_glob": -75,
+          "env_eco": 80,
+          "soc_cap": -80,
+          "pac_mil": 65,
+          "auth_ana": -85,
+          "rel_sec": 90
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.8,
+          "env_eco": 0.9,
+          "soc_cap": 1,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.5
+        }
+      }
+    ]
   },
   "SOVIET UNION 1925": {
     "pop": 14000,
     "vals": {
-      "prog_cons": -60,
-      "nat_glob": 20,
-      "env_eco": 85,
-      "soc_cap": -95,
-      "pac_mil": 70,
-      "auth_ana": -85,
-      "rel_sec": 95
+      "prog_cons": -7.5,
+      "nat_glob": -5.8,
+      "env_eco": 66.9,
+      "soc_cap": -70.1,
+      "pac_mil": 37.1,
+      "auth_ana": -56,
+      "rel_sec": 77.5
     },
     "scale": 10000,
-    "hos": "Alexei Rykov",
+    "hos": "Mikhail Kalinin",
     "headOfGovernmentTitle": "Premier",
     "leaderNameWeights": {
       "russian_m": 0.47,
       "russian_f": 0.3,
       "ukrainian": 0.23
-    }
+    },
+    "blocs": [
+      {
+        "id": "bolshevik_centre",
+        "weight": 0.42,
+        "variance": 35,
+        "center": {
+          "prog_cons": -20,
+          "nat_glob": 10,
+          "env_eco": 75,
+          "soc_cap": -90,
+          "pac_mil": 40,
+          "auth_ana": -85,
+          "rel_sec": 95
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.8,
+          "env_eco": 0.9,
+          "soc_cap": 1.2,
+          "pac_mil": 0.9,
+          "auth_ana": 0.8,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "left_opposition",
+        "weight": 0.16,
+        "variance": 40,
+        "center": {
+          "prog_cons": -45,
+          "nat_glob": 35,
+          "env_eco": 60,
+          "soc_cap": -95,
+          "pac_mil": 35,
+          "auth_ana": 10,
+          "rel_sec": 85
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.7,
+          "env_eco": 0.7,
+          "soc_cap": 1.3,
+          "pac_mil": 0.8,
+          "auth_ana": 0.9,
+          "rel_sec": 0.5
+        }
+      },
+      {
+        "id": "peasant_right",
+        "weight": 0.24,
+        "variance": 45,
+        "center": {
+          "prog_cons": 30,
+          "nat_glob": -20,
+          "env_eco": 55,
+          "soc_cap": -15,
+          "pac_mil": 20,
+          "auth_ana": -35,
+          "rel_sec": 40
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 0.7,
+          "env_eco": 0.9,
+          "soc_cap": 1.1,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "national_communists",
+        "weight": 0.18,
+        "variance": 40,
+        "center": {
+          "prog_cons": 5,
+          "nat_glob": -60,
+          "env_eco": 70,
+          "soc_cap": -75,
+          "pac_mil": 55,
+          "auth_ana": -75,
+          "rel_sec": 80
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 1,
+          "env_eco": 0.8,
+          "soc_cap": 0.9,
+          "pac_mil": 0.9,
+          "auth_ana": 0.7,
+          "rel_sec": 0.5
+        }
+      }
+    ]
   },
   "SOVIET UNION 1991": {
     "pop": 29000,
     "vals": {
-      "prog_cons": 10,
-      "nat_glob": -20,
-      "env_eco": 70,
-      "soc_cap": -60,
-      "pac_mil": 50,
-      "auth_ana": -55,
-      "rel_sec": 20
+      "prog_cons": 14.8,
+      "nat_glob": -30,
+      "env_eco": 35.5,
+      "soc_cap": -5.3,
+      "pac_mil": 19.5,
+      "auth_ana": 15.8,
+      "rel_sec": 30.3
     },
     "scale": 10000,
     "hos": "Mikhail Gorbachev",
@@ -5491,31 +5959,148 @@
   "ROMAN EMPIRE 117 AD": {
     "pop": 6500,
     "vals": {
-      "prog_cons": 80,
-      "nat_glob": -70,
-      "env_eco": 90,
-      "soc_cap": 50,
-      "pac_mil": 90,
-      "auth_ana": -80,
-      "rel_sec": -85
+      "prog_cons": 56,
+      "nat_glob": -49.7,
+      "env_eco": 79.8,
+      "soc_cap": 24.8,
+      "pac_mil": 44.4,
+      "auth_ana": -28.9,
+      "rel_sec": -55.6
     },
     "scale": 10000,
     "hos": "Emperor Trajan",
     "headOfGovernmentTitle": "Emperor",
     "leaderNameWeights": {
       "roman": 1
-    }
+    },
+    "blocs": [
+      {
+        "id": "senatorial_aristocracy",
+        "weight": 0.18,
+        "variance": 45,
+        "center": {
+          "prog_cons": 80,
+          "nat_glob": -70,
+          "env_eco": 85,
+          "soc_cap": 55,
+          "pac_mil": 35,
+          "auth_ana": -25,
+          "rel_sec": -80
+        },
+        "salience": {
+          "prog_cons": 0.9,
+          "nat_glob": 0.9,
+          "env_eco": 0.8,
+          "soc_cap": 1.1,
+          "pac_mil": 0.7,
+          "auth_ana": 0.9,
+          "rel_sec": 0.8
+        }
+      },
+      {
+        "id": "equestrian_bureaucrats",
+        "weight": 0.22,
+        "variance": 45,
+        "center": {
+          "prog_cons": 55,
+          "nat_glob": -30,
+          "env_eco": 75,
+          "soc_cap": 45,
+          "pac_mil": 40,
+          "auth_ana": -55,
+          "rel_sec": -50
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.7,
+          "env_eco": 0.8,
+          "soc_cap": 1,
+          "pac_mil": 0.8,
+          "auth_ana": 1.1,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "legionary_frontier",
+        "weight": 0.25,
+        "variance": 45,
+        "center": {
+          "prog_cons": 75,
+          "nat_glob": -80,
+          "env_eco": 90,
+          "soc_cap": 35,
+          "pac_mil": 85,
+          "auth_ana": -45,
+          "rel_sec": -60
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.1,
+          "env_eco": 0.7,
+          "soc_cap": 0.8,
+          "pac_mil": 1.4,
+          "auth_ana": 0.9,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "urban_plebs",
+        "weight": 0.25,
+        "variance": 50,
+        "center": {
+          "prog_cons": 25,
+          "nat_glob": -20,
+          "env_eco": 70,
+          "soc_cap": -35,
+          "pac_mil": 20,
+          "auth_ana": 10,
+          "rel_sec": -35
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 0.6,
+          "env_eco": 0.9,
+          "soc_cap": 1.3,
+          "pac_mil": 0.6,
+          "auth_ana": 0.8,
+          "rel_sec": 0.7
+        }
+      },
+      {
+        "id": "provincial_elites",
+        "weight": 0.1,
+        "variance": 50,
+        "center": {
+          "prog_cons": 45,
+          "nat_glob": -55,
+          "env_eco": 80,
+          "soc_cap": 50,
+          "pac_mil": 30,
+          "auth_ana": -35,
+          "rel_sec": -65
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1,
+          "env_eco": 0.7,
+          "soc_cap": 1,
+          "pac_mil": 0.7,
+          "auth_ana": 0.8,
+          "rel_sec": 0.7
+        }
+      }
+    ]
   },
   "AIRSTRIP ONE": {
     "pop": 4000,
     "vals": {
-      "prog_cons": 100,
-      "nat_glob": -100,
-      "env_eco": 100,
-      "soc_cap": -100,
-      "pac_mil": 100,
-      "auth_ana": -100,
-      "rel_sec": 100
+      "prog_cons": 23.5,
+      "nat_glob": -23.5,
+      "env_eco": 30.7,
+      "soc_cap": -30.7,
+      "pac_mil": 23.5,
+      "auth_ana": -5.8,
+      "rel_sec": 15
     },
     "scale": 10000,
     "hos": "Big Brother",
@@ -5587,13 +6172,13 @@
   "KRESIMIRIA, REPUBLIC OF": {
     "pop": 8520,
     "vals": {
-      "prog_cons": 10,
-      "nat_glob": 30,
-      "env_eco": -20,
-      "soc_cap": -15,
-      "pac_mil": 40,
-      "auth_ana": 60,
-      "rel_sec": 45
+      "prog_cons": -17.1,
+      "nat_glob": -14,
+      "env_eco": -1.2,
+      "soc_cap": -11,
+      "pac_mil": 10,
+      "auth_ana": -3.3,
+      "rel_sec": 13.1
     },
     "scale": 1000,
     "hos": "Kresimir Kresimirovic IV",
@@ -5728,21 +6313,21 @@
   "YUGOSLAVIA 1990": {
     "pop": 23230,
     "vals": {
-      "prog_cons": 75,
-      "nat_glob": -85,
-      "env_eco": 10,
-      "soc_cap": -70,
-      "pac_mil": 85,
-      "auth_ana": -80,
-      "rel_sec": 15
+      "prog_cons": 39.9,
+      "nat_glob": -46.6,
+      "env_eco": 8.1,
+      "soc_cap": -17.7,
+      "pac_mil": 38.1,
+      "auth_ana": -31.7,
+      "rel_sec": 9.4
     },
     "scale": 1000,
-    "hos": "Slobodan Milošević",
-    "headOfGovernmentTitle": "Prime Minister",
+    "hos": "Borisav Jović",
+    "headOfGovernmentTitle": "President of the Presidency",
     "blocs": [
       {
         "id": "serb_national_centralists",
-        "weight": 0.36,
+        "weight": 0.3572,
         "variance": 32,
         "center": {
           "prog_cons": 70,
@@ -5762,7 +6347,7 @@
       },
       {
         "id": "croat_sovereigntists",
-        "weight": 0.22,
+        "weight": 0.1892,
         "variance": 30,
         "center": {
           "prog_cons": 85,
@@ -5782,7 +6367,7 @@
       },
       {
         "id": "federal_reformists",
-        "weight": 0.18,
+        "weight": 0.1548,
         "variance": 35,
         "center": {
           "prog_cons": -15,
@@ -5801,7 +6386,7 @@
       },
       {
         "id": "slovene_decentralists",
-        "weight": 0.08,
+        "weight": 0.0688,
         "variance": 28,
         "center": {
           "prog_cons": -40,
@@ -5820,7 +6405,7 @@
       },
       {
         "id": "bosniak_pluralists",
-        "weight": 0.16,
+        "weight": 0.09,
         "variance": 35,
         "center": {
           "prog_cons": 50,
@@ -5837,6 +6422,52 @@
           "nat_glob": 1.2,
           "env_eco": 0.3
         }
+      },
+      {
+        "id": "macedonian_sovereigntists",
+        "weight": 0.06,
+        "variance": 40,
+        "center": {
+          "prog_cons": 10,
+          "nat_glob": -55,
+          "env_eco": 20,
+          "soc_cap": -5,
+          "pac_mil": -35,
+          "auth_ana": 40,
+          "rel_sec": 35
+        },
+        "salience": {
+          "prog_cons": 0.7,
+          "nat_glob": 1.1,
+          "env_eco": 0.6,
+          "soc_cap": 0.8,
+          "pac_mil": 0.8,
+          "auth_ana": 0.8,
+          "rel_sec": 0.6
+        }
+      },
+      {
+        "id": "kosovo_albanian_pluralists",
+        "weight": 0.08,
+        "variance": 45,
+        "center": {
+          "prog_cons": -15,
+          "nat_glob": -60,
+          "env_eco": -10,
+          "soc_cap": -25,
+          "pac_mil": -20,
+          "auth_ana": 25,
+          "rel_sec": 15
+        },
+        "salience": {
+          "prog_cons": 0.8,
+          "nat_glob": 1.2,
+          "env_eco": 0.6,
+          "soc_cap": 0.9,
+          "pac_mil": 0.8,
+          "auth_ana": 0.7,
+          "rel_sec": 0.7
+        }
       }
     ],
     "leaderNameWeights": {
@@ -5846,16 +6477,16 @@
   "ESTONIA": {
     "pop": 1330,
     "vals": {
-      "prog_cons": -10,
-      "nat_glob": 85,
-      "env_eco": 35,
-      "soc_cap": 75,
-      "pac_mil": 25,
-      "auth_ana": 35,
-      "rel_sec": 85
+      "prog_cons": -2.5,
+      "nat_glob": 2.7,
+      "env_eco": 19.4,
+      "soc_cap": 2.3,
+      "pac_mil": 37.3,
+      "auth_ana": 6.5,
+      "rel_sec": 45.8
     },
     "scale": 1000,
-    "hos": "Alar Karis",
+    "hos": "Ülle Madise",
     "headOfGovernmentTitle": "Prime Minister",
     "blocs": [
       {
@@ -5966,13 +6597,13 @@
   "CZECHIA": {
     "pop": 10510,
     "vals": {
-      "prog_cons": 15,
-      "nat_glob": 45,
-      "env_eco": 30,
-      "soc_cap": 40,
-      "pac_mil": 20,
-      "auth_ana": 10,
-      "rel_sec": 75
+      "prog_cons": 23.7,
+      "nat_glob": -4.7,
+      "env_eco": 27.3,
+      "soc_cap": 14.8,
+      "pac_mil": 16.4,
+      "auth_ana": -1.4,
+      "rel_sec": 48
     },
     "scale": 1000,
     "hos": "Petr Pavel",
@@ -6083,13 +6714,13 @@
   "URUGUAY": {
     "pop": 3420,
     "vals": {
-      "prog_cons": 1,
-      "nat_glob": 13,
-      "env_eco": 2,
-      "soc_cap": 7,
+      "prog_cons": 0.6,
+      "nat_glob": 12.6,
+      "env_eco": 2.2,
+      "soc_cap": 6.9,
       "pac_mil": 1,
-      "auth_ana": 2,
-      "rel_sec": 63
+      "auth_ana": 2.2,
+      "rel_sec": 62.6
     },
     "scale": 1000,
     "hos": "Yamandú Orsi",
@@ -6199,17 +6830,17 @@
   "TAIWAN": {
     "pop": 23500,
     "vals": {
-      "prog_cons": -20,
-      "nat_glob": -15,
-      "env_eco": 20,
-      "soc_cap": 35,
-      "pac_mil": 40,
+      "prog_cons": -13.9,
+      "nat_glob": -15.2,
+      "env_eco": 22.6,
+      "soc_cap": 22.3,
+      "pac_mil": 29,
       "auth_ana": 25,
-      "rel_sec": 40
+      "rel_sec": 42.4
     },
     "scale": 1000,
     "hos": "Lai Ching-te",
-    "headOfGovernmentTitle": "President",
+    "headOfGovernmentTitle": "Premier",
     "leaderNameWeights": {
       "taiwanese": 1
     },
@@ -6313,16 +6944,16 @@
   "SINGAPORE": {
     "pop": 5917,
     "vals": {
-      "prog_cons": 15,
-      "nat_glob": 55,
-      "env_eco": 60,
-      "soc_cap": 40,
-      "pac_mil": 25,
-      "auth_ana": -45,
-      "rel_sec": 30
+      "prog_cons": 11,
+      "nat_glob": 41.8,
+      "env_eco": 53,
+      "soc_cap": 13,
+      "pac_mil": 22.5,
+      "auth_ana": -24.5,
+      "rel_sec": 31.3
     },
     "scale": 1000,
-    "hos": "President Tharman Shanmugaratnam",
+    "hos": "Tharman Shanmugaratnam",
     "headOfGovernmentTitle": "Prime Minister",
     "leaderNameWeights": {
       "chinese_diaspora": 0.63,
@@ -6432,13 +7063,13 @@
   "MALTA": {
     "pop": 5800,
     "vals": {
-      "prog_cons": 4,
-      "nat_glob": 28,
-      "env_eco": -8,
-      "soc_cap": 6,
-      "pac_mil": 13,
-      "auth_ana": 5,
-      "rel_sec": 0
+      "prog_cons": 3.7,
+      "nat_glob": 27.3,
+      "env_eco": -8.1,
+      "soc_cap": 5.5,
+      "pac_mil": 12.5,
+      "auth_ana": 4.9,
+      "rel_sec": -0.4
     },
     "scale": 100,
     "hos": "Myriam Spiteri Debono",
@@ -6548,13 +7179,13 @@
   "NEW ZEALAND": {
     "pop": 5300,
     "vals": {
-      "prog_cons": -30,
-      "nat_glob": 35,
-      "env_eco": -35,
-      "soc_cap": -20,
-      "pac_mil": -35,
-      "auth_ana": 25,
-      "rel_sec": 55
+      "prog_cons": -11.8,
+      "nat_glob": 31.9,
+      "env_eco": -6.7,
+      "soc_cap": -2.1,
+      "pac_mil": -17.6,
+      "auth_ana": 10.2,
+      "rel_sec": 42.1
     },
     "scale": 1000,
     "hos": "King Charles III",
@@ -6688,13 +7319,13 @@
   "HUNGARY": {
     "pop": 9600,
     "vals": {
-      "prog_cons": 35,
-      "nat_glob": 5,
-      "env_eco": 35,
-      "soc_cap": 15,
-      "pac_mil": 35,
-      "auth_ana": -5,
-      "rel_sec": -15
+      "prog_cons": 30.9,
+      "nat_glob": 2.4,
+      "env_eco": 22.5,
+      "soc_cap": 9.1,
+      "pac_mil": 18.6,
+      "auth_ana": 2.1,
+      "rel_sec": 1.3
     },
     "scale": 1000,
     "hos": "András Baka",
@@ -6823,13 +7454,13 @@
   "COLOMBIA": {
     "pop": 5306,
     "vals": {
-      "prog_cons": 3,
-      "nat_glob": -10,
-      "env_eco": -3,
-      "soc_cap": 6,
-      "pac_mil": 16,
-      "auth_ana": 0,
-      "rel_sec": 6
+      "prog_cons": 3.3,
+      "nat_glob": -10.4,
+      "env_eco": -2.8,
+      "soc_cap": 5.7,
+      "pac_mil": 15.6,
+      "auth_ana": -0.2,
+      "rel_sec": 6.3
     },
     "scale": 10000,
     "hos": "Abelardo de la Espriella",
@@ -6953,18 +7584,19 @@
     "leaderNameWeights": {
       "hispanic": 0.85,
       "colombian_afro": 0.15
-    }
+    },
+    "participation": 0.58
   },
   "MALAYSIA": {
     "pop": 6800,
     "vals": {
-      "prog_cons": 18,
+      "prog_cons": 17.9,
       "nat_glob": -1,
-      "env_eco": 31,
-      "soc_cap": 19,
-      "pac_mil": 5,
-      "auth_ana": -4,
-      "rel_sec": -20
+      "env_eco": 30.8,
+      "soc_cap": 18.6,
+      "pac_mil": 5.3,
+      "auth_ana": -4.5,
+      "rel_sec": -19.8
     },
     "scale": 5000,
     "hos": "King Sultan Ibrahim",

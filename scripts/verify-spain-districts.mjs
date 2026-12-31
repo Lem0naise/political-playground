@@ -35,7 +35,7 @@ for (const [partyName, expectedScope] of [
     fail(`${partyName} scope should be [${expectedScope}], found ${JSON.stringify(party.scope)}`);
   }
 }
-for (const partyName of ['PSOE', "People's Party", 'Vox', 'Sumar']) {
+for (const partyName of ['PSOE', "People's Party", 'Vox', 'Frente Amplio']) {
   const party = spainParties.find(entry => entry.party === partyName);
   if (!party) fail(`SPAIN roster is missing ${partyName}`);
   if (party.scope !== undefined) fail(`${partyName} should be national (no scope), found ${JSON.stringify(party.scope)}`);

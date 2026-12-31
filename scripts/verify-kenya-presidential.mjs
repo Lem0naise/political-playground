@@ -84,7 +84,9 @@ const snapshot = JSON.parse(readFileSync(${JSON.stringify(referenceFile)}, 'utf8
 const countries = JSON.parse(readFileSync(${JSON.stringify(countriesFile)}, 'utf8'));
 const partyCatalog = JSON.parse(readFileSync(${JSON.stringify(partiesFile)}, 'utf8'));
 const country = countries.KENYA;
-const presets = partyCatalog.KENYA ?? [];
+const allPresets = partyCatalog.KENYA ?? [];
+assert(allPresets.length === 5, 'KENYA expanded roster should have five parties');
+const presets = allPresets.slice(0, 4);
 const BLOC_IDS = ['hustler_nation_loyalists', 'gen_z_tribeless_activists', 'mount_kenya_pragmatists', 'broad_based_coalitionists', 'marginalized_pastoralists'];
 
 function assert(condition, message) {
@@ -93,7 +95,7 @@ function assert(condition, message) {
 
 // 1. Framework registration, law copy and spread configuration.
 assert(country, 'KENYA country definition is missing');
-assert(presets.length >= 4, 'KENYA party roster should have at least four parties');
+assert(presets.length === 4, 'KENYA fixture roster should have four parties');
 assert(supportsPresidentialCampaign('KENYA'), 'KENYA should support the presidential campaign type');
 assert(PRESIDENTIAL_COUNTRIES.includes('KENYA'), 'PRESIDENTIAL_COUNTRIES should include KENYA');
 assert(presidentialSystemForCountry('KENYA') === 'two-round', 'KENYA should map to the two-round system');

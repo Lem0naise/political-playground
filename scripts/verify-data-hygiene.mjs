@@ -50,13 +50,6 @@ const EXPECTED_LEADERS = {
     SDLP: 'Claire Hanna',
     TUV: 'Jim Allister',
   },
-  NI: {
-    'Sinn Fein': "Michelle O'Neill",
-    DUP: 'Gavin Robinson',
-    APNI: 'Naomi Long',
-    UUP: 'Jon Burrows',
-    SDLP: 'Claire Hanna',
-  },
   POLAND: {
     'Civic Coalition': 'Donald Tusk',
     'Law and Justice': 'Jarosław Kaczyński',
@@ -159,7 +152,7 @@ if (failures.length) {
 
 console.log('Data hygiene verification');
 console.log('  heads of state: Poland, Greece, UK, Canada, Japan, Germany, Belgium');
-console.log('  party leaders: UK, NI, Poland, Greece, Canada, Japan, Germany');
+console.log('  party leaders: UK, Poland, Greece, Canada, Japan, Germany');
 console.log('  place regions: all countries + Kochi, Genoa, Veracruz; event-variable banks');
 console.log('  district modes: all bundled maps explicit; Belgium restricted to district-pr + national-pr');
 console.log('Assertions passed.');

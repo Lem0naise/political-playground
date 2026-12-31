@@ -444,9 +444,8 @@ assert(duplicatePaths.every(owners => owners.every(id => splitIds.has(id))),
 assert(duplicatePaths.flat().sort().join(',') === [...splitIds].sort().join(','),
   'all ten split-LGA constituencies should be in the five coextensive pairs');
 const duplicateProfiles = [...houseStats.profileGroups.values()].filter(owners => owners.length > 1);
-assert(duplicateProfiles.length === 5 && duplicateProfiles.every(owners => owners.length === 2)
-  && duplicateProfiles.flat().sort().join(',') === [...splitIds].sort().join(','),
-  'House duplicates should be limited to the five split-LGA pairs');
+assert(duplicateProfiles.length === 0,
+  'House local profiles should be distinct for every constituency, including split-LGA pairs');
 assert([...senateStats.paths.values()].every(owners => owners.length === 1),
   'Senate districts should have unique paths');
 assert([...senateStats.profileGroups.values()].every(owners => owners.length === 1),

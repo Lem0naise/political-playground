@@ -65,11 +65,11 @@ Each valgdistrikt has a five-bloc share map summing to 1, derived from official 
 | Fremskrittspartiet (FRP) | `right_wing_populists` 1.0 |
 | SV, MDG, Rødt | `green_socialists` 1.0 |
 
-These are game blocs, not a one-to-one party map: the existing game roster has three parties (Labour, Conservative, Centre) while the real Storting has nine parliamentary parties. The profiles reflect the real 2025 geography (e.g. stronger right-wing populist share in Møre og Romsdal, Rogaland and Østfold; stronger green/socialist share in Oslo, Troms and Finnmark; stronger agrarian share in Sogn og Fjordane, Oppland and Hedmark), but they are not official demographics or a forecast.
+These are game blocs, not a one-to-one party map: the game roster was expanded to nine parties (Labour, Conservative, Centre, Progress, Socialist Left, Red, Green, Christian Democrats and Liberals) matching the Storting parties on 31 December 2026. The profiles reflect the real 2025 geography (e.g. stronger right-wing populist share in Møre og Romsdal, Rogaland and Østfold; stronger green/socialist share in Oslo, Troms and Finnmark; stronger agrarian share in Sogn og Fjordane, Oppland and Hedmark), but they are not official demographics or a forecast.
 
 ## Limitations and approximations
 
-- **Game party roster:** only the existing three-party roster contests the game election; the official 2025 169-seat result is reproduced in the verifier fixture using all 22 lists, not in live gameplay.
+- **Game party roster:** only the nine-party game roster contests the game election; the official 2025 169-seat result is reproduced in the verifier fixture using all 22 lists, not in live gameplay.
 - **Closed lists and candidates:** the 2023 Election Act removed preferential voting and uses closed lists; the game models party seat totals only and does not elect individual candidates.
 - **Apportionment weights:** population weights are the official 1 January 2024 figures used for the 2025 election; area enters the apportionment formula verified in the builder/verifier but is not stored per district in the game map.
 - **Geometry:** Ålesund includes the 2024 Haram area (same valgdistrikt); 2017 county-style valgdistrikter are dissolved from 2021 municipality outlines, simplified, and marked `mapKind: "admin"`. The far-north bilingual names are rendered as `Troms Romsa` and `Finnmark Finnmárku` per Valgdirektoratet's 2025 result labels.

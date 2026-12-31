@@ -129,8 +129,8 @@ const BLOC_IDS = [
 const countryBlocs = (countries.ARGENTINA?.blocs ?? []).map(bloc => bloc.id);
 assert(JSON.stringify(countryBlocs) === JSON.stringify(BLOC_IDS),
   'Argentina reference blocs must match public/data/countries.json');
-assert(Array.isArray(parties.ARGENTINA) && parties.ARGENTINA.length === 4,
-  'Argentina roster should remain the four-party list');
+assert(Array.isArray(parties.ARGENTINA) && parties.ARGENTINA.length >= 7,
+  'Argentina roster should carry the expanded real-party list');
 
 assert(Object.keys(EXPECTED_SEATS).length === 24, 'reference seat table must cover 24 districts');
 assert(Object.values(EXPECTED_SEATS).reduce((sum, seats) => sum + seats, 0) === 257,
@@ -579,9 +579,10 @@ assert(Math.abs(argWeights.caba - 2520249 / 35987634) < 1e-12
 const argDistrictNames = new Set(config.districts.map(district => district.name));
 
 const argCountry = countries.ARGENTINA;
-const argPresets = parties.ARGENTINA ?? [];
-assert(argCountry && argCountry.hos && Array.isArray(argPresets) && argPresets.length === 4,
-  'ARGENTINA country definition and four-party roster are required for the presidential fixture');
+const argAllPresets = parties.ARGENTINA ?? [];
+assert(argCountry && argCountry.hos && Array.isArray(argAllPresets) && argAllPresets.length >= 7,
+  'ARGENTINA country definition and expanded roster are required for the presidential fixture');
+const argPresets = argAllPresets.slice(0, 4);
 
 function seedRandom(seed) {
   let state = seed >>> 0;

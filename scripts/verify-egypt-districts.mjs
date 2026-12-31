@@ -104,9 +104,10 @@ function assert(condition, message) {
 }
 
 const country = countries.EGYPT;
-const presets = parties.EGYPT ?? [];
+const allPresets = parties.EGYPT ?? [];
 assert(country, 'EGYPT country definition is missing');
-assert(Array.isArray(presets) && presets.length === 3, 'EGYPT party roster should have three parties');
+assert(Array.isArray(allPresets) && allPresets.length >= 8, 'EGYPT party roster should represent the major parties');
+const presets = allPresets.slice(0, 3);
 assert(country.blocs?.length === 5, 'EGYPT should have five country blocs');
 const blocIds = country.blocs.map(bloc => bloc.id);
 const EXPECTED_BLOCS = [

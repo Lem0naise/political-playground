@@ -27,7 +27,7 @@ if (!fs.existsSync(esbuild)) fail('esbuild is missing from node_modules (run npm
 
 const snapshot = JSON.parse(fs.readFileSync(referenceFile, 'utf8'));
 const indonesiaRoster = JSON.parse(fs.readFileSync(partiesFile, 'utf8')).INDONESIA ?? [];
-for (const partyName of ['Gerindra Party', 'PDI-P', 'Coalition of Change']) {
+for (const partyName of ['Gerindra Party', 'PDI-P', 'Golkar', 'NasDem', 'National Awakening Party (PKB)', 'Prosperous Justice Party (PKS)', 'Demokrat', 'National Mandate Party (PAN)']) {
   if (!indonesiaRoster.some(entry => entry.party === partyName)) {
     fail(`INDONESIA roster is missing ${partyName}`);
   }

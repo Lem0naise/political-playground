@@ -71,13 +71,14 @@ const PRESIDENTIAL_SYSTEMS: Record<string, PresidentialSystem> = {
 };
 
 /**
- * The US Electoral College on the 50-state map: 435 House seats allocated by
- * the 2020 Census apportionment plus two Senate seats per state. DC and the
- * territories are excluded from the map, so the total is 535 and 268 are needed
- * for a majority.
+ * The US Electoral College: 435 House seats allocated by the 2020 Census
+ * apportionment plus two Senate seats per state, plus the District of
+ * Columbia's three electoral votes (one House seat + two Senate seats). The
+ * territories are excluded, so the total is 538 and 270 are needed for a
+ * majority.
  */
-export const US_ELECTORAL_COLLEGE_TOTAL = 535;
-export const US_ELECTORAL_COLLEGE_MAJORITY = 268;
+export const US_ELECTORAL_COLLEGE_TOTAL = 538;
+export const US_ELECTORAL_COLLEGE_MAJORITY = 270;
 
 export function supportsPresidentialCampaign(country: string): boolean {
   return (PRESIDENTIAL_COUNTRIES as readonly string[]).includes(country);
@@ -509,7 +510,7 @@ export function presidentialCampaignCardDescription(country: string): string {
 export function presidentialCampaignExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
-    return `Voters in all 50 states choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, giving ${total} electoral votes in total; DC and the territories sit outside the 50-state map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
+    return `Voters in all 50 states and the District of Columbia choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, and DC awards its three electoral votes (one House seat plus two Senators), giving ${total} electoral votes in total; the territories sit outside the map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
   }
   if (country === 'SORDLAND') {
     return 'This is a fictional, lore-based model of the Republic of Sordland from Suzerain (Torpor Games). All voters across Sordland choose one candidate in a single nationwide round; the candidate with the most votes becomes President for a four-year term, with no runoff. The 250-seat Grand National Assembly and its seat linkage are not used in this campaign. Each party’s leader stands as its presidential candidate; the real-game Vice-President/running mate, constitutional amendment mechanics, party nomination rules and the 10% Assembly threshold are not modelled. The seven regions on the map show local projections only and do not elect the President. Suzerain lore checked 27 December 2026.';
@@ -1218,8 +1219,9 @@ function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): Pre
   }
 
   // No electoral-vote majority: the top two advance to a contingent election in
-  // which each state delegation casts one vote for the finalist with the higher
-  // state share. 26 of 50 state delegations are needed to win.
+  // which each of the 50 state delegations casts one vote for the finalist
+  // with the higher state share (DC does not vote in a contingent election).
+  // 26 of 50 state delegations are needed to win.
   const finalists = [...rows]
     .sort((a, b) =>
       (b.electoralVotes ?? 0) - (a.electoralVotes ?? 0)
@@ -1238,7 +1240,10 @@ function finalizeElectoralCollegeElection(input: FinalizePresidentialInput): Pre
   const delegationShares: Record<string, Record<string, number>> = {};
   const delegationTotals: Record<string, number> = { [String(firstId)]: 0, [String(secondId)]: 0 };
   const districtIds = config
-    ? config.districts.map(district => district.id).filter(id => states.leaders[id] !== undefined)
+    ? config.districts
+      .filter(district => district.name !== 'District of Columbia')
+      .map(district => district.id)
+      .filter(id => states.leaders[id] !== undefined)
     : Object.keys(states.leaders).sort((a, b) => a.localeCompare(b));
   for (const districtId of districtIds) {
     const stateShares = states.shares[districtId] ?? {};
@@ -1492,11 +1497,11 @@ function finalizePluralitySpreadElection(
  * presidential breakdown uses the 16-region base layer; its 28 Chamber
  * districts live in a separate district-pr mode layer.
  *
- * The USA uses the Electoral College projected onto the 50-state map: each
- * state's top candidate wins its electoral votes (2020 House seats + two
- * Senators), 268 of 535 win the presidency, and a contingent election between
- * the top two electoral-vote finishers resolves a hung college by state
- * delegations.
+ * The USA uses the Electoral College projected onto the 50-state + DC map:
+ * each state's top candidate wins its electoral votes (2020 House seats + two
+ * Senators; DC has three), 270 of 538 win the presidency, and a contingent
+ * election between the top two electoral-vote finishers resolves a hung
+ * college by the 50 state delegations.
  */
 export function finalizePresidentialElection(input: FinalizePresidentialInput): PresidentialElectionState | undefined {
   const { country, results, votingData, countryData, candidates, pollNumber } = input;

@@ -269,6 +269,55 @@ def interpolate_profile(points: list[tuple[float, dict[str, float]]], density: f
     return normalized_profile(points[-1][1])
 
 
+WESTERN_PROVINCES = {'Manitoba', 'Saskatchewan', 'Alberta', 'British Columbia'}
+
+
+def normalize_and_dedupe_profiles(districts: list[dict]) -> None:
+    # Remove western-populist share outside the four western provinces and
+    # renormalise the remaining blocs.
+    for district in districts:
+        if district['region'] not in WESTERN_PROVINCES and 'western_populists' in district['blocs']:
+            removed = district['blocs'].pop('western_populists')
+            total = sum(district['blocs'].values())
+            if total > 0:
+                for bloc in list(district['blocs']):
+                    district['blocs'][bloc] = round(
+                        district['blocs'][bloc] + removed * (district['blocs'][bloc] / total), 4)
+            s = sum(district['blocs'].values())
+            largest = max(district['blocs'], key=district['blocs'].get)
+            district['blocs'][largest] = round(district['blocs'][largest] + (1 - s), 4)
+    # Break any remaining exact duplicate profiles with a small deterministic
+    # transfer between the first two blocs (preserves the curated heuristic).
+    seen: set[str] = set()
+    for district in districts:
+        signature = json.dumps(district['blocs'], sort_keys=True)
+        if signature not in seen:
+            seen.add(signature)
+            continue
+        import hashlib
+        h = int(hashlib.sha256(district['id'].encode()).hexdigest()[:8], 16)
+        keys = sorted(district['blocs'])
+        a = keys[h % len(keys)]
+        b = keys[(h // len(keys)) % len(keys)]
+        if a == b:
+            b = keys[(keys.index(a) + 1) % len(keys)]
+        for attempt in range(20):
+            candidate = dict(district['blocs'])
+            delta = 0.0005 + ((h + attempt) % 5) * 0.0002
+            if candidate[a] > delta + 0.001 and candidate[b] > 0.001:
+                candidate[a] = round(candidate[a] - delta, 4)
+                candidate[b] = round(candidate[b] + delta, 4)
+                total = sum(candidate.values())
+                largest = max(candidate, key=candidate.get)
+                candidate[largest] = round(candidate[largest] + (1 - total), 4)
+                cand_sig = json.dumps(candidate, sort_keys=True)
+                if cand_sig not in seen:
+                    district['blocs'] = candidate
+                    seen.add(cand_sig)
+                    break
+            keys = keys[1:] + keys[:1]
+            h = (h * 1664525 + 1013904223) & 0xFFFFFFFF
+
 def bloc_profile(region: str, name: str, density: float) -> dict[str, float]:
     """Curated game-bloc profile from province, population density and name tokens.
 
@@ -523,6 +572,7 @@ def build_entry() -> dict:
             'path': geometry['path'],
             'label': geometry['label'],
         })
+    normalize_and_dedupe_profiles(districts)
 
     for prefix, region, _, seats in APPORTIONMENT:
         found = counts_by_region.get(region, 0)

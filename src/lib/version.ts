@@ -6,6 +6,25 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '9.3.0',
+    date: '2026-12-31',
+    changes: [
+      'Event variable banks completed for all 59 countries: every bank now populates all 13 categories (newspaper, foreign_country, organisation, social_media_platform, company, region, city, religious_group, industry, historical_figure, minority_group, activist_group and infrastructure) with at least four local entries, backed by a cleaned country-agnostic generic bank.',
+      'Regions expanded with admin units extracted from bundled district maps (states, provinces, cantons, counties and regions, with electoral/overseas artifacts filtered out), Austria gained its missing newspaper/company/organisation/foreign-country banks, and the six countries missing foreign-country lists were filled.',
+      'Data validation strengthened to require clean, unique, minimum-size banks for every generic and country-specific event variable key; documentation added in docs/event-variables.md.',
+    ],
+  },
+  {
+    version: '9.2.0',
+    date: '2026-12-31',
+    changes: [
+      'Country realism pass across all 59 country definitions: aligned national mood values (`vals`) with electorate-weighted bloc centres, refreshed Storting/Riksdag/Eduskunta/Dáil/Bundestag/Seimas/Staten-Generaal/Chamber/Knesset/DPR/Parliament rosters and leaders, expanded missing major parties (Sweden, Norway, Finland, Ireland, India, Indonesia, Netherlands, Belgium, Czechia, Turkey, Israel, Ukraine, Argentina, Japan, Egypt, Iran and others), and corrected heads of state/office labels (Estonia, Indonesia, EU, Soviet Union 1925, Yugoslavia 1990, Taiwan, Singapore).',
+      'United States institutions corrected: the Electoral College is now 538 electoral votes / 270 to win with a District of Columbia inset, and the Senate is a dedicated 100-seat layer (50 states × 2 seats, 51 for a majority) instead of the previous 50-seat/26-majority model.',
+      'Bundled district data fixes: all duplicate static local profiles removed (Canada, Spain, Japan, Ireland, Russia, Nigeria), Canada no longer places western-populist blocs in Atlantic/urban Ontario ridings, Belgium’s apportionment corrected to Hainaut 17 / Walloon Brabant 5 with regional nation/region metadata and scoped parties, and stale district docs updated.',
+      'Roster and content cleanup: removed the redundant separate `NI` roster (Northern Ireland parties remain in the UK roster with scopes), removed the `RANDOM`, `RADICALS` and legacy `KRESIMIRIA, KINGDOM OF` orphan rosters, refreshed stale orphan Venezuela/Georgia/Slovenia/Pakistan rosters, replaced Ireland’s UK/NI copy-pasted event-variable bank with Irish media/regions/places, fixed Sordland lore names/region typo, and made the previously unselectable no-bloc countries (Saudi Arabia, North Korea, Soviet Union 1925, Roman Empire 117 AD, Somalia) playable with blocs and rosters.',
+    ],
+  },
+  {
     version: '9.1.1',
     date: '2026-12-30',
     changes: [

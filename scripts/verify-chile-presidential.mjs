@@ -71,14 +71,16 @@ const root = process.env.PRESIDENTIAL_VERIFY_ROOT;
 const countries = JSON.parse(readFileSync(path.join(root, 'public/data/countries.json'), 'utf8'));
 const partyCatalog = JSON.parse(readFileSync(path.join(root, 'public/data/parties.json'), 'utf8'));
 const country = countries.CHILE;
-const presets = partyCatalog.CHILE ?? [];
+const allPresets = partyCatalog.CHILE ?? [];
+assert(allPresets.length >= 5, 'CHILE expanded roster should have at least five parties');
+const presets = allPresets.slice(0, 3);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
 assert(country, 'CHILE country definition is missing');
-assert(presets.length >= 3, 'CHILE party roster should have at least three parties');
+assert(presets.length === 3, 'CHILE fixture roster should have three parties');
 
 // 1. Framework registration and setup copy.
 assert(supportsPresidentialCampaign('CHILE'), 'CHILE should support the presidential campaign type');

@@ -68,7 +68,6 @@
             "colour": "#16a34a",
             "scope": [
                 "England",
-                "Scotland",
                 "Wales"
             ]
         },
@@ -126,13 +125,13 @@
             "id": 7,
             "name": "Mary Lou McDonald",
             "party": "Sinn Féin",
-            "prog_cons": -31,
-            "nat_glob": 23,
-            "env_eco": 31,
-            "soc_cap": -22,
-            "pac_mil": 31,
-            "auth_ana": 35,
-            "rel_sec": -24,
+            "prog_cons": -35,
+            "nat_glob": 15,
+            "env_eco": -25,
+            "soc_cap": -55,
+            "pac_mil": -30,
+            "auth_ana": 20,
+            "rel_sec": 50,
             "colour": "#166534",
             "scope": [
                 "Northern Ireland"
@@ -147,7 +146,7 @@
             "env_eco": 13,
             "soc_cap": 41,
             "pac_mil": 31,
-            "auth_ana": 41,
+            "auth_ana": -55,
             "rel_sec": -41,
             "colour": "#ea580c",
             "scope": [
@@ -355,7 +354,7 @@
         {
             "id": 4,
             "name": "Giorgi Gakharia",
-            "party": "For Us",
+            "party": "For Georgia",
             "prog_cons": 75,
             "nat_glob": -31,
             "env_eco": 31,
@@ -409,7 +408,7 @@
         {
             "id": 1,
             "name": "Valerii Zaluzhnyi",
-            "party": "Coalition for Victory (Potential)",
+            "party": "Independent",
             "prog_cons": 40,
             "nat_glob": -80,
             "env_eco": 60,
@@ -434,29 +433,68 @@
         },
         {
             "id": 3,
-            "name": "Oleksandr Syrskyi",
-            "party": "Military High Command (Non-Partisan)",
-            "prog_cons": 10,
+            "name": "Yuriy Boyko",
+            "party": "Platform for Life and Peace",
+            "prog_cons": -15,
             "nat_glob": -20,
-            "env_eco": 90,
-            "soc_cap": 0,
-            "pac_mil": 100,
-            "auth_ana": -95,
-            "rel_sec": 0,
+            "env_eco": 30,
+            "soc_cap": -35,
+            "pac_mil": -40,
+            "auth_ana": -30,
+            "rel_sec": -25,
             "colour": "#556b2f"
         },
         {
             "id": 4,
             "name": "Yulia Tymoshenko",
             "party": "Batkivshchyna",
-            "prog_cons": 75,
-            "nat_glob": -50,
-            "env_eco": 20,
-            "soc_cap": -95,
-            "pac_mil": 50,
-            "auth_ana": -20,
-            "rel_sec": -85,
+            "prog_cons": 10,
+            "nat_glob": 35,
+            "env_eco": 10,
+            "soc_cap": -30,
+            "pac_mil": 10,
+            "auth_ana": 0,
+            "rel_sec": 35,
             "colour": "#dc2626"
+        },
+        {
+            "id": 5,
+            "name": "Kira Rudyk",
+            "party": "Holos",
+            "prog_cons": -35,
+            "nat_glob": 75,
+            "env_eco": -40,
+            "soc_cap": 10,
+            "pac_mil": 30,
+            "auth_ana": 55,
+            "rel_sec": 55,
+            "colour": "#f97316"
+        },
+        {
+            "id": 6,
+            "name": "Oleksii Honcharenko",
+            "party": "Trust",
+            "prog_cons": 20,
+            "nat_glob": 60,
+            "env_eco": 25,
+            "soc_cap": 40,
+            "pac_mil": 55,
+            "auth_ana": 10,
+            "rel_sec": 35,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 7,
+            "name": "Mykhailo Drapatyi",
+            "party": "Restoration",
+            "prog_cons": 35,
+            "nat_glob": -25,
+            "env_eco": 35,
+            "soc_cap": 20,
+            "pac_mil": 85,
+            "auth_ana": -30,
+            "rel_sec": -15,
+            "colour": "#64748b"
         }
     ],
     "SOVIET UNION 1991": [
@@ -578,6 +616,45 @@
             "auth_ana": -74,
             "rel_sec": -2,
             "colour": "#7dd3fc"
+        },
+        {
+            "id": 5,
+            "name": "Dimitris Natsios",
+            "party": "Niki",
+            "prog_cons": 80,
+            "nat_glob": -85,
+            "env_eco": 35,
+            "soc_cap": 10,
+            "pac_mil": 50,
+            "auth_ana": -65,
+            "rel_sec": -90,
+            "colour": "#4338ca"
+        },
+        {
+            "id": 6,
+            "name": "Vasilis Stigkas",
+            "party": "Spartans",
+            "prog_cons": 85,
+            "nat_glob": -95,
+            "env_eco": 30,
+            "soc_cap": 0,
+            "pac_mil": 60,
+            "auth_ana": -80,
+            "rel_sec": -75,
+            "colour": "#991b1b"
+        },
+        {
+            "id": 7,
+            "name": "Zoe Konstantopoulou",
+            "party": "Course of Freedom",
+            "prog_cons": -65,
+            "nat_glob": -35,
+            "env_eco": -45,
+            "soc_cap": -55,
+            "pac_mil": -60,
+            "auth_ana": 75,
+            "rel_sec": 70,
+            "colour": "#0d9488"
         }
     ],
     "PEOPLEPOLITICS": [
@@ -686,51 +763,10 @@
             "colour": "#ea45ec"
         }
     ],
-    "RADICALS": [
-        {
-            "id": 0,
-            "name": "Karl Max",
-            "party": "Maxists",
-            "prog_cons": -100,
-            "nat_glob": 100,
-            "env_eco": -100,
-            "soc_cap": -100,
-            "pac_mil": -100,
-            "auth_ana": 100,
-            "rel_sec": 100,
-            "colour": "#ef4444"
-        },
-        {
-            "id": 1,
-            "name": "Adam Smith",
-            "party": "Radical Centrist Party",
-            "prog_cons": 0,
-            "nat_glob": 0,
-            "env_eco": 0,
-            "soc_cap": 0,
-            "pac_mil": 0,
-            "auth_ana": 0,
-            "rel_sec": 0,
-            "colour": "#3b82f6"
-        },
-        {
-            "id": 2,
-            "name": "Jonathan Gotlor",
-            "party": "Gotlorite Front",
-            "prog_cons": 100,
-            "nat_glob": -100,
-            "env_eco": 100,
-            "soc_cap": 100,
-            "pac_mil": 100,
-            "auth_ana": -100,
-            "rel_sec": -100,
-            "colour": "#22c55e"
-        }
-    ],
     "EU": [
         {
             "id": 0,
-            "name": "Ursula von der Leyen",
+            "name": "Manfred Weber",
             "party": "European People's Party (EPP)",
             "prog_cons": 35,
             "nat_glob": 70,
@@ -777,7 +813,7 @@
             "soc_cap": 20,
             "pac_mil": 30,
             "auth_ana": -90,
-            "rel_sec": -50,
+            "rel_sec": 20,
             "colour": "#5469a6"
         },
         {
@@ -792,6 +828,32 @@
             "auth_ana": 45,
             "rel_sec": 90,
             "colour": "#16a34a"
+        },
+        {
+            "id": 5,
+            "name": "Nicola Procaccini",
+            "party": "European Conservatives and Reformists (ECR)",
+            "prog_cons": 65,
+            "nat_glob": -10,
+            "env_eco": 45,
+            "soc_cap": 55,
+            "pac_mil": 50,
+            "auth_ana": -20,
+            "rel_sec": 35,
+            "colour": "#1d4ed8"
+        },
+        {
+            "id": 6,
+            "name": "Manon Aubry",
+            "party": "The Left in the European Parliament",
+            "prog_cons": -80,
+            "nat_glob": 35,
+            "env_eco": -75,
+            "soc_cap": -90,
+            "pac_mil": -70,
+            "auth_ana": 55,
+            "rel_sec": 80,
+            "colour": "#b91c1c"
         }
     ],
     "AIRSTRIP ONE": [
@@ -820,47 +882,6 @@
             "auth_ana": 100,
             "rel_sec": -100,
             "colour": "#ca8a04"
-        }
-    ],
-    "KRESIMIRIA, KINGDOM OF": [
-        {
-            "id": 0,
-            "name": "King Remus Toran",
-            "party": "Pro-Remus Front",
-            "prog_cons": -30,
-            "nat_glob": 14,
-            "env_eco": -10,
-            "soc_cap": -15,
-            "pac_mil": 11,
-            "auth_ana": -3,
-            "rel_sec": 4,
-            "colour": "#ef4444"
-        },
-        {
-            "id": 1,
-            "name": "Tiras Uval",
-            "party": "Anti-Remus Front",
-            "prog_cons": 50,
-            "nat_glob": -24,
-            "env_eco": 50,
-            "soc_cap": 52,
-            "pac_mil": -61,
-            "auth_ana": -63,
-            "rel_sec": -58,
-            "colour": "#3b82f6"
-        },
-        {
-            "id": 2,
-            "name": "Teodor Mannford",
-            "party": "Kruhl Alliance",
-            "prog_cons": 60,
-            "nat_glob": -64,
-            "env_eco": 20,
-            "soc_cap": -2,
-            "pac_mil": 21,
-            "auth_ana": -73,
-            "rel_sec": -18,
-            "colour": "#22c55e"
         }
     ],
     "KRESIMIRIA, REPUBLIC OF": [
@@ -946,7 +967,7 @@
     "SORDLAND": [
         {
             "id": 0,
-            "name": "Tarquin Soll",
+            "name": "Anton Rayne",
             "party": "United Sordland Party",
             "prog_cons": 30,
             "nat_glob": -30,
@@ -959,8 +980,8 @@
         },
         {
             "id": 1,
-            "name": "Frens Richter",
-            "party": "PFJP",
+            "name": "Frens Ricter",
+            "party": "People's Freedom and Justice Party (PFJP)",
             "prog_cons": -21,
             "nat_glob": 15,
             "env_eco": 20,
@@ -985,22 +1006,35 @@
         },
         {
             "id": 3,
-            "name": "Leon Malenyev",
-            "party": "Kommuniste Parte",
-            "prog_cons": -12,
-            "nat_glob": -45,
+            "name": "Denis Stahler",
+            "party": "Communist Party of Sordland (CPS)",
+            "prog_cons": -35,
+            "nat_glob": 10,
             "env_eco": -42,
             "soc_cap": -98,
             "pac_mil": 12,
-            "auth_ana": -20,
+            "auth_ana": 20,
             "rel_sec": 86,
             "colour": "#eab308"
+        },
+        {
+            "id": 4,
+            "name": "Fetih Ejall",
+            "party": "Worker's Party of Bludia (WPB)",
+            "prog_cons": -40,
+            "nat_glob": -55,
+            "env_eco": -30,
+            "soc_cap": -65,
+            "pac_mil": -40,
+            "auth_ana": 40,
+            "rel_sec": 60,
+            "colour": "#a855f7"
         }
     ],
     "VENEZUELA": [
         {
             "id": 0,
-            "name": "Nicolas Maduro",
+            "name": "Delcy Rodríguez",
             "party": "Great Patriotic Pole",
             "prog_cons": 53,
             "nat_glob": -44,
@@ -1013,7 +1047,7 @@
         },
         {
             "id": 1,
-            "name": "Juan Guaido",
+            "name": "María Corina Machado",
             "party": "Popular Will",
             "prog_cons": -31,
             "nat_glob": 31,
@@ -1026,7 +1060,7 @@
         },
         {
             "id": 2,
-            "name": "Henry Ramos Allup",
+            "name": "Edmundo González Urrutia",
             "party": "Unitary Platform",
             "prog_cons": 32,
             "nat_glob": 41,
@@ -1041,109 +1075,68 @@
     "SOMALIA": [
         {
             "id": 0,
-            "name": "Faysal Ali Warabe",
-            "party": "For Justice and Development",
-            "prog_cons": -2,
-            "nat_glob": -50,
-            "env_eco": 41,
-            "soc_cap": -30,
-            "pac_mil": 39,
-            "auth_ana": 40,
-            "rel_sec": 0,
-            "colour": "#ef4444"
+            "name": "Hassan Sheikh Mohamud",
+            "party": "Union for Peace and Development",
+            "prog_cons": 15,
+            "nat_glob": -25,
+            "env_eco": 35,
+            "soc_cap": -10,
+            "pac_mil": 20,
+            "auth_ana": -25,
+            "rel_sec": -55,
+            "colour": "#2563eb"
         },
         {
             "id": 1,
-            "name": "Muse Bihi",
-            "party": "Peace, Unity and Development",
-            "prog_cons": -5,
-            "nat_glob": 20,
-            "env_eco": 12,
-            "soc_cap": 10,
-            "pac_mil": 30,
-            "auth_ana": -10,
-            "rel_sec": 40,
-            "colour": "#3b82f6"
-        },
-        {
-            "id": 2,
-            "name": "Hersi Ali Hassan",
-            "party": "National Party",
-            "prog_cons": 41,
-            "nat_glob": -50,
-            "env_eco": 41,
-            "soc_cap": -20,
-            "pac_mil": 40,
-            "auth_ana": -30,
-            "rel_sec": -50,
-            "colour": "#22c55e"
-        }
-    ],
-    "NI": [
-        {
-            "id": 0,
-            "name": "Michelle O'Neill",
-            "party": "Sinn Fein",
-            "prog_cons": -31,
-            "nat_glob": 23,
-            "env_eco": 31,
-            "soc_cap": -22,
-            "pac_mil": 31,
-            "auth_ana": 35,
-            "rel_sec": -24,
+            "name": "Sharif Sheikh Ahmed",
+            "party": "Dalwad",
+            "prog_cons": 25,
+            "nat_glob": -15,
+            "env_eco": 25,
+            "soc_cap": -5,
+            "pac_mil": 10,
+            "auth_ana": -5,
+            "rel_sec": -45,
             "colour": "#16a34a"
         },
         {
-            "id": 1,
-            "name": "Gavin Robinson",
-            "party": "DUP",
-            "prog_cons": 61,
-            "nat_glob": -52,
-            "env_eco": 13,
-            "soc_cap": 41,
-            "pac_mil": 31,
-            "auth_ana": 41,
-            "rel_sec": -41,
-            "colour": "#ea580c"
-        },
-        {
             "id": 2,
-            "name": "Naomi Long",
-            "party": "APNI",
-            "prog_cons": 4,
-            "nat_glob": 12,
-            "env_eco": 41,
-            "soc_cap": 45,
-            "pac_mil": -25,
-            "auth_ana": 14,
-            "rel_sec": 72,
-            "colour": "#eab308"
+            "name": "Abdirahman Abdishakur",
+            "party": "Kobac",
+            "prog_cons": -10,
+            "nat_glob": 15,
+            "env_eco": 20,
+            "soc_cap": -20,
+            "pac_mil": 5,
+            "auth_ana": 20,
+            "rel_sec": -35,
+            "colour": "#0ea5e9"
         },
         {
             "id": 3,
-            "name": "Jon Burrows",
-            "party": "UUP",
-            "prog_cons": 51,
-            "nat_glob": -34,
-            "env_eco": 61,
-            "soc_cap": 72,
-            "pac_mil": 15,
-            "auth_ana": -41,
-            "rel_sec": -42,
-            "colour": "#c3f710"
+            "name": "Mohamed Abdullahi Farmajo",
+            "party": "Rajo",
+            "prog_cons": 35,
+            "nat_glob": -45,
+            "env_eco": 30,
+            "soc_cap": 0,
+            "pac_mil": 30,
+            "auth_ana": -35,
+            "rel_sec": -60,
+            "colour": "#eab308"
         },
         {
             "id": 4,
-            "name": "Claire Hanna",
-            "party": "SDLP",
-            "prog_cons": -15,
-            "nat_glob": -4,
-            "env_eco": 11,
-            "soc_cap": 12,
-            "pac_mil": -14,
-            "auth_ana": -3,
-            "rel_sec": 12,
-            "colour": "#a855f7"
+            "name": "Ahmed Madobe",
+            "party": "Waa Cusub",
+            "prog_cons": 20,
+            "nat_glob": -50,
+            "env_eco": 25,
+            "soc_cap": 10,
+            "pac_mil": 25,
+            "auth_ana": 5,
+            "rel_sec": -50,
+            "colour": "#7c3aed"
         }
     ],
     "SLOVENIA": [
@@ -1176,7 +1169,7 @@
         {
             "id": 2,
             "name": "Matej Tonin",
-            "party": "Christian Democrats",
+            "party": "New Slovenia–Christian Democrats",
             "prog_cons": 35,
             "nat_glob": -26,
             "env_eco": 21,
@@ -1211,6 +1204,19 @@
             "auth_ana": 13,
             "rel_sec": 32,
             "colour": "#a855f7"
+        },
+        {
+            "id": 5,
+            "name": "Anže Logar",
+            "party": "Democrats",
+            "prog_cons": 35,
+            "nat_glob": -10,
+            "env_eco": 25,
+            "soc_cap": 45,
+            "pac_mil": 20,
+            "auth_ana": -15,
+            "rel_sec": 15,
+            "colour": "#f97316"
         }
     ],
     "SOUTH AFRICA": [
@@ -1229,8 +1235,8 @@
         },
         {
             "id": 1,
-            "name": "John Steenhuisen",
-            "party": "Democratic Alliance ",
+            "name": "Geordin Hill-Lewis",
+            "party": "Democratic Alliance",
             "prog_cons": -15,
             "nat_glob": 45,
             "env_eco": 15,
@@ -1293,60 +1299,6 @@
             "colour": "#9e5353"
         }
     ],
-    "RANDOM": [
-        {
-            "id": 0,
-            "name": "Violet Westwood",
-            "party": "People's Voice",
-            "prog_cons": -41,
-            "nat_glob": 39,
-            "env_eco": -15,
-            "soc_cap": -2,
-            "pac_mil": -5,
-            "auth_ana": 14,
-            "rel_sec": 12,
-            "colour": "#0ea5e9"
-        },
-        {
-            "id": 1,
-            "name": "Stephen Barrett",
-            "party": "Liberal Party",
-            "prog_cons": 51,
-            "nat_glob": -51,
-            "env_eco": 53,
-            "soc_cap": 61,
-            "pac_mil": 42,
-            "auth_ana": -41,
-            "rel_sec": -61,
-            "colour": "#ea580c"
-        },
-        {
-            "id": 2,
-            "name": "Sally McLaughlin",
-            "party": "Party for Change",
-            "prog_cons": -32,
-            "nat_glob": -41,
-            "env_eco": 13,
-            "soc_cap": -71,
-            "pac_mil": 22,
-            "auth_ana": 51,
-            "rel_sec": 80,
-            "colour": "#22c55e"
-        },
-        {
-            "id": 3,
-            "name": "Thomas Cooke",
-            "party": "Renewal",
-            "prog_cons": 92,
-            "nat_glob": -91,
-            "env_eco": 71,
-            "soc_cap": -5,
-            "pac_mil": 42,
-            "auth_ana": -81,
-            "rel_sec": 0,
-            "colour": "#eab308"
-        }
-    ],
     "CHINA": [
         {
             "id": 0,
@@ -1386,6 +1338,58 @@
             "auth_ana": -95,
             "rel_sec": 90,
             "colour": "#9e5353"
+        },
+        {
+            "id": 3,
+            "name": "Wang Huning",
+            "party": "Communist Party (Ideological/United Front Wing)",
+            "prog_cons": 85,
+            "nat_glob": -50,
+            "env_eco": 65,
+            "soc_cap": -65,
+            "pac_mil": 80,
+            "auth_ana": -95,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 4,
+            "name": "Cai Qi",
+            "party": "Communist Party (Party Apparatus Wing)",
+            "prog_cons": 90,
+            "nat_glob": -70,
+            "env_eco": 70,
+            "soc_cap": -70,
+            "pac_mil": 85,
+            "auth_ana": -100,
+            "rel_sec": 85,
+            "colour": "#991b1b"
+        },
+        {
+            "id": 5,
+            "name": "Ding Xuexiang",
+            "party": "Communist Party (State Council Wing)",
+            "prog_cons": 75,
+            "nat_glob": -40,
+            "env_eco": 85,
+            "soc_cap": -45,
+            "pac_mil": 75,
+            "auth_ana": -85,
+            "rel_sec": 85,
+            "colour": "#7f1d1d"
+        },
+        {
+            "id": 6,
+            "name": "Li Xi",
+            "party": "Communist Party (Discipline Commission Wing)",
+            "prog_cons": 90,
+            "nat_glob": -75,
+            "env_eco": 65,
+            "soc_cap": -70,
+            "pac_mil": 85,
+            "auth_ana": -100,
+            "rel_sec": 90,
+            "colour": "#dc2626"
         }
     ],
     "KENYA": [
@@ -1404,7 +1408,7 @@
         },
         {
             "id": 1,
-            "name": "Raila Odinga",
+            "name": "Oburu Oginga",
             "party": "Orange Democratic Movement (ODM)",
             "prog_cons": -40,
             "nat_glob": 40,
@@ -1418,7 +1422,7 @@
         {
             "id": 2,
             "name": "Kalonzo Musyoka",
-            "party": "Wiper / United Opposition",
+            "party": "Wiper Democratic Movement – Kenya",
             "prog_cons": 10,
             "nat_glob": 30,
             "env_eco": 20,
@@ -1440,6 +1444,19 @@
             "auth_ana": -30,
             "rel_sec": -80,
             "colour": "#ca8a04"
+        },
+        {
+            "id": 4,
+            "name": "Fred Matiang'i",
+            "party": "Jubilee Party",
+            "prog_cons": 25,
+            "nat_glob": 15,
+            "env_eco": 30,
+            "soc_cap": -25,
+            "pac_mil": 15,
+            "auth_ana": -10,
+            "rel_sec": -35,
+            "colour": "#7c3aed"
         }
     ],
     "INDIA": [
@@ -1458,7 +1475,7 @@
         },
         {
             "id": 1,
-            "name": "Rahul Gandhi",
+            "name": "Mallikarjun Kharge",
             "party": "Indian National Congress",
             "prog_cons": -10,
             "nat_glob": -10,
@@ -1494,6 +1511,262 @@
             "auth_ana": -70,
             "rel_sec": 60,
             "colour": "#16a34a"
+        },
+        {
+            "id": 4,
+            "name": "Akhilesh Yadav",
+            "party": "Samajwadi Party",
+            "prog_cons": -25,
+            "nat_glob": -30,
+            "env_eco": -5,
+            "soc_cap": -55,
+            "pac_mil": -15,
+            "auth_ana": 10,
+            "rel_sec": 15,
+            "colour": "#dc2626",
+            "scope": [
+                "Uttar Pradesh"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Mayawati",
+            "party": "Bahujan Samaj Party",
+            "prog_cons": -10,
+            "nat_glob": -45,
+            "env_eco": 5,
+            "soc_cap": -25,
+            "pac_mil": 0,
+            "auth_ana": -30,
+            "rel_sec": 35,
+            "colour": "#1d4ed8",
+            "scope": [
+                "Uttar Pradesh"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "M. K. Stalin",
+            "party": "Dravida Munnetra Kazhagam",
+            "prog_cons": -20,
+            "nat_glob": -35,
+            "env_eco": -10,
+            "soc_cap": -40,
+            "pac_mil": -10,
+            "auth_ana": 45,
+            "rel_sec": 55,
+            "colour": "#b91c1c",
+            "scope": [
+                "Tamil Nadu"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Edappadi K. Palaniswami",
+            "party": "All India Anna Dravida Munnetra Kazhagam",
+            "prog_cons": 20,
+            "nat_glob": -30,
+            "env_eco": 10,
+            "soc_cap": -10,
+            "pac_mil": 10,
+            "auth_ana": -10,
+            "rel_sec": -15,
+            "colour": "#15803d",
+            "scope": [
+                "Tamil Nadu"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Vijay",
+            "party": "Tamilaga Vettri Kazhagam",
+            "prog_cons": -15,
+            "nat_glob": -25,
+            "env_eco": -10,
+            "soc_cap": -35,
+            "pac_mil": -5,
+            "auth_ana": 25,
+            "rel_sec": 40,
+            "colour": "#f97316",
+            "scope": [
+                "Tamil Nadu"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Chandrababu Naidu",
+            "party": "Telugu Desam Party",
+            "prog_cons": 25,
+            "nat_glob": 5,
+            "env_eco": 20,
+            "soc_cap": 35,
+            "pac_mil": 10,
+            "auth_ana": -15,
+            "rel_sec": 20,
+            "colour": "#eab308",
+            "scope": [
+                "Andhra Pradesh"
+            ]
+        },
+        {
+            "id": 10,
+            "name": "K. Chandrashekar Rao",
+            "party": "Bharat Rashtra Samithi",
+            "prog_cons": 10,
+            "nat_glob": -35,
+            "env_eco": 15,
+            "soc_cap": -5,
+            "pac_mil": 15,
+            "auth_ana": -5,
+            "rel_sec": 20,
+            "colour": "#db2777",
+            "scope": [
+                "Telangana"
+            ]
+        },
+        {
+            "id": 11,
+            "name": "Y. S. Jagan Mohan Reddy",
+            "party": "Yuvajana Sramika Rythu Congress Party",
+            "prog_cons": -10,
+            "nat_glob": -30,
+            "env_eco": 15,
+            "soc_cap": -25,
+            "pac_mil": 10,
+            "auth_ana": 0,
+            "rel_sec": 35,
+            "colour": "#7c3aed",
+            "scope": [
+                "Andhra Pradesh"
+            ]
+        },
+        {
+            "id": 12,
+            "name": "Naveen Patnaik",
+            "party": "Biju Janata Dal",
+            "prog_cons": 5,
+            "nat_glob": -25,
+            "env_eco": 10,
+            "soc_cap": -10,
+            "pac_mil": 0,
+            "auth_ana": 20,
+            "rel_sec": 45,
+            "colour": "#0d9488",
+            "scope": [
+                "Odisha"
+            ]
+        },
+        {
+            "id": 13,
+            "name": "Nitish Kumar",
+            "party": "Janata Dal (United)",
+            "prog_cons": 15,
+            "nat_glob": -25,
+            "env_eco": 10,
+            "soc_cap": -20,
+            "pac_mil": 10,
+            "auth_ana": -15,
+            "rel_sec": 25,
+            "colour": "#16a34a",
+            "scope": [
+                "Bihar"
+            ]
+        },
+        {
+            "id": 14,
+            "name": "Tejashwi Yadav",
+            "party": "Rashtriya Janata Dal",
+            "prog_cons": -30,
+            "nat_glob": -25,
+            "env_eco": -5,
+            "soc_cap": -45,
+            "pac_mil": -10,
+            "auth_ana": 10,
+            "rel_sec": 20,
+            "colour": "#15803d",
+            "scope": [
+                "Bihar"
+            ]
+        },
+        {
+            "id": 15,
+            "name": "Hemant Soren",
+            "party": "Jharkhand Mukti Morcha",
+            "prog_cons": -25,
+            "nat_glob": -55,
+            "env_eco": -15,
+            "soc_cap": -40,
+            "pac_mil": 0,
+            "auth_ana": 30,
+            "rel_sec": 30,
+            "colour": "#0f766e",
+            "scope": [
+                "Jharkhand"
+            ]
+        },
+        {
+            "id": 16,
+            "name": "Eknath Shinde",
+            "party": "Shiv Sena",
+            "prog_cons": 55,
+            "nat_glob": -85,
+            "env_eco": 35,
+            "soc_cap": 25,
+            "pac_mil": 55,
+            "auth_ana": -50,
+            "rel_sec": 5,
+            "colour": "#f97316",
+            "scope": [
+                "Maharashtra"
+            ]
+        },
+        {
+            "id": 17,
+            "name": "Uddhav Thackeray",
+            "party": "Shiv Sena (Uddhav Balasaheb Thackeray)",
+            "prog_cons": 20,
+            "nat_glob": -65,
+            "env_eco": 15,
+            "soc_cap": -15,
+            "pac_mil": 15,
+            "auth_ana": -10,
+            "rel_sec": 15,
+            "colour": "#ea580c",
+            "scope": [
+                "Maharashtra"
+            ]
+        },
+        {
+            "id": 18,
+            "name": "Ajit Pawar",
+            "party": "Nationalist Congress Party",
+            "prog_cons": 20,
+            "nat_glob": -10,
+            "env_eco": 15,
+            "soc_cap": 15,
+            "pac_mil": 15,
+            "auth_ana": -15,
+            "rel_sec": 40,
+            "colour": "#38bdf8",
+            "scope": [
+                "Maharashtra"
+            ]
+        },
+        {
+            "id": 19,
+            "name": "Sharad Pawar",
+            "party": "Nationalist Congress Party (Sharadchandra Pawar)",
+            "prog_cons": -10,
+            "nat_glob": 5,
+            "env_eco": 0,
+            "soc_cap": -5,
+            "pac_mil": 0,
+            "auth_ana": 20,
+            "rel_sec": 50,
+            "colour": "#0ea5e9",
+            "scope": [
+                "Maharashtra"
+            ]
         }
     ],
     "RUSSIA": [
@@ -1556,10 +1829,10 @@
             "name": "Sanae Takaichi",
             "party": "Liberal Democratic Party",
             "prog_cons": 55,
-            "nat_glob": 20,
+            "nat_glob": -25,
             "env_eco": 50,
             "soc_cap": 40,
-            "pac_mil": -90,
+            "pac_mil": 30,
             "auth_ana": -25,
             "rel_sec": 30,
             "colour": "#dc2626"
@@ -1602,6 +1875,58 @@
             "auth_ana": -20,
             "rel_sec": -40,
             "colour": "#ec4899"
+        },
+        {
+            "id": 4,
+            "name": "Yuichiro Tamaki",
+            "party": "Democratic Party for the People",
+            "prog_cons": -10,
+            "nat_glob": 15,
+            "env_eco": 10,
+            "soc_cap": 25,
+            "pac_mil": 15,
+            "auth_ana": 15,
+            "rel_sec": 35,
+            "colour": "#f59e0b"
+        },
+        {
+            "id": 5,
+            "name": "Sohei Kamiya",
+            "party": "Sanseito",
+            "prog_cons": 85,
+            "nat_glob": -85,
+            "env_eco": 55,
+            "soc_cap": 20,
+            "pac_mil": 45,
+            "auth_ana": -50,
+            "rel_sec": -25,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 6,
+            "name": "Takahiro Anno",
+            "party": "Team Mirai",
+            "prog_cons": -50,
+            "nat_glob": 60,
+            "env_eco": -45,
+            "soc_cap": 30,
+            "pac_mil": -30,
+            "auth_ana": 65,
+            "rel_sec": 80,
+            "colour": "#06b6d4"
+        },
+        {
+            "id": 7,
+            "name": "Yoshihiko Noda",
+            "party": "Centrist Reform Alliance",
+            "prog_cons": 5,
+            "nat_glob": 30,
+            "env_eco": 5,
+            "soc_cap": 10,
+            "pac_mil": -15,
+            "auth_ana": 20,
+            "rel_sec": 45,
+            "colour": "#84cc16"
         }
     ],
     "CANADA": [
@@ -1962,7 +2287,7 @@
         },
         {
             "id": 1,
-            "name": "Özgür Özel",
+            "name": "Kemal Kılıçdaroğlu",
             "party": "Republican People's Party",
             "prog_cons": -5,
             "nat_glob": -40,
@@ -1998,21 +2323,99 @@
             "auth_ana": 85,
             "rel_sec": 90,
             "colour": "#9333ea"
+        },
+        {
+            "id": 4,
+            "name": "Özgür Özel",
+            "party": "Yeni Parti",
+            "prog_cons": -20,
+            "nat_glob": -25,
+            "env_eco": -5,
+            "soc_cap": -30,
+            "pac_mil": -15,
+            "auth_ana": 45,
+            "rel_sec": 75,
+            "colour": "#f97316"
+        },
+        {
+            "id": 5,
+            "name": "Müsavat Dervişoğlu",
+            "party": "İYİ Party",
+            "prog_cons": 15,
+            "nat_glob": -65,
+            "env_eco": 20,
+            "soc_cap": 25,
+            "pac_mil": 15,
+            "auth_ana": -10,
+            "rel_sec": 45,
+            "colour": "#0ea5e9"
         }
     ],
     "IRAN": [
         {
             "id": 0,
-            "name": "Ali Khamenei",
+            "name": "Mohammad Bagher Ghalibaf",
             "party": "Principlists",
-            "prog_cons": 78,
-            "nat_glob": -80,
-            "env_eco": 60,
-            "soc_cap": -20,
-            "pac_mil": 40,
-            "auth_ana": -97,
-            "rel_sec": -100,
+            "prog_cons": 75,
+            "nat_glob": -70,
+            "env_eco": 55,
+            "soc_cap": -10,
+            "pac_mil": 65,
+            "auth_ana": -80,
+            "rel_sec": -85,
             "colour": "#16a34a"
+        },
+        {
+            "id": 1,
+            "name": "Saeed Jalili",
+            "party": "Islamic Revolution Stability",
+            "prog_cons": 90,
+            "nat_glob": -90,
+            "env_eco": 60,
+            "soc_cap": -40,
+            "pac_mil": 90,
+            "auth_ana": -100,
+            "rel_sec": -95,
+            "colour": "#166534"
+        },
+        {
+            "id": 2,
+            "name": "Masoud Pezeshkian",
+            "party": "Reformists",
+            "prog_cons": -20,
+            "nat_glob": 35,
+            "env_eco": -15,
+            "soc_cap": -25,
+            "pac_mil": -30,
+            "auth_ana": 45,
+            "rel_sec": 40,
+            "colour": "#0ea5e9"
+        },
+        {
+            "id": 3,
+            "name": "Hassan Rouhani",
+            "party": "Moderates and Development",
+            "prog_cons": 10,
+            "nat_glob": 55,
+            "env_eco": 0,
+            "soc_cap": 15,
+            "pac_mil": -10,
+            "auth_ana": 15,
+            "rel_sec": 25,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 4,
+            "name": "Narges Mohammadi",
+            "party": "Civil Society and Youth",
+            "prog_cons": -65,
+            "nat_glob": 20,
+            "env_eco": -40,
+            "soc_cap": -50,
+            "pac_mil": -85,
+            "auth_ana": 85,
+            "rel_sec": 70,
+            "colour": "#eab308"
         }
     ],
     "ISRAEL": [
@@ -2056,7 +2459,7 @@
             "colour": "#9333ea"
         },
         {
-            "id": 4,
+            "id": 3,
             "name": "Mansour Abbas",
             "party": "Ra'am (United Arab List)",
             "prog_cons": 45,
@@ -2069,33 +2472,7 @@
             "colour": "#32774c"
         },
         {
-            "id": 5,
-            "name": "Naftali Bennett",
-            "party": "Bennett 2026",
-            "prog_cons": 60,
-            "nat_glob": -70,
-            "env_eco": 30,
-            "soc_cap": 80,
-            "pac_mil": 90,
-            "auth_ana": 25,
-            "rel_sec": -15,
-            "colour": "#5469a6"
-        },
-        {
-            "id": 6,
-            "name": "Benny Gantz",
-            "party": "National Unity",
-            "prog_cons": 15,
-            "nat_glob": 20,
-            "env_eco": 30,
-            "soc_cap": 45,
-            "pac_mil": 45,
-            "auth_ana": 20,
-            "rel_sec": 35,
-            "colour": "#6850ef"
-        },
-        {
-            "id": 7,
+            "id": 4,
             "name": "Avigdor Lieberman",
             "party": "Yisrael Beiteinu",
             "prog_cons": 60,
@@ -2108,7 +2485,7 @@
             "colour": "#6a57b3"
         },
         {
-            "id": 8,
+            "id": 5,
             "name": "Yair Golan",
             "party": "The Democrats",
             "prog_cons": -55,
@@ -2119,6 +2496,84 @@
             "auth_ana": 45,
             "rel_sec": 85,
             "colour": "#dc2626"
+        },
+        {
+            "id": 6,
+            "name": "Gadi Eisenkot",
+            "party": "Yashar",
+            "prog_cons": 5,
+            "nat_glob": 35,
+            "env_eco": 15,
+            "soc_cap": 25,
+            "pac_mil": 30,
+            "auth_ana": 10,
+            "rel_sec": 35,
+            "colour": "#0f766e"
+        },
+        {
+            "id": 7,
+            "name": "Naftali Bennett",
+            "party": "B'Yachad",
+            "prog_cons": 55,
+            "nat_glob": -55,
+            "env_eco": 30,
+            "soc_cap": 70,
+            "pac_mil": 70,
+            "auth_ana": 10,
+            "rel_sec": -10,
+            "colour": "#5469a6"
+        },
+        {
+            "id": 8,
+            "name": "Ayman Odeh",
+            "party": "Joint List",
+            "prog_cons": -55,
+            "nat_glob": -15,
+            "env_eco": -40,
+            "soc_cap": -75,
+            "pac_mil": -55,
+            "auth_ana": 40,
+            "rel_sec": 35,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 9,
+            "name": "Yitzhak Goldknopf",
+            "party": "United Torah Judaism",
+            "prog_cons": 65,
+            "nat_glob": -45,
+            "env_eco": 25,
+            "soc_cap": 25,
+            "pac_mil": 0,
+            "auth_ana": -65,
+            "rel_sec": -95,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 10,
+            "name": "Aryeh Deri",
+            "party": "Shas",
+            "prog_cons": 55,
+            "nat_glob": -35,
+            "env_eco": 20,
+            "soc_cap": 0,
+            "pac_mil": 15,
+            "auth_ana": -45,
+            "rel_sec": -90,
+            "colour": "#eab308"
+        },
+        {
+            "id": 11,
+            "name": "Bezalel Smotrich",
+            "party": "Religious Zionist Party",
+            "prog_cons": 90,
+            "nat_glob": -85,
+            "env_eco": 40,
+            "soc_cap": 55,
+            "pac_mil": 75,
+            "auth_ana": -70,
+            "rel_sec": -80,
+            "colour": "#1d4ed8"
         }
     ],
     "POLAND": [
@@ -2193,7 +2648,7 @@
     "SPAIN": [
         {
             "id": 0,
-            "name": "Pedro Sánchez",
+            "name": "Cristina Narbona (acting)",
             "party": "PSOE",
             "prog_cons": -45,
             "nat_glob": 60,
@@ -2232,8 +2687,8 @@
         },
         {
             "id": 4,
-            "name": "Ernest Urtasun",
-            "party": "Sumar",
+            "name": "Ada Colau",
+            "party": "Frente Amplio",
             "prog_cons": -10,
             "nat_glob": -45,
             "env_eco": 20,
@@ -2261,7 +2716,7 @@
         },
         {
             "id": 6,
-            "name": "Gabriel Rufián",
+            "name": "Oriol Junqueras",
             "party": "ERC",
             "scope": [
                 "Catalonia"
@@ -2308,7 +2763,7 @@
         },
         {
             "id": 1,
-            "name": "Atiku Abubakar",
+            "name": "Sandy Onor",
             "party": "People's Democratic Party",
             "prog_cons": 30,
             "nat_glob": -20,
@@ -2321,7 +2776,7 @@
         },
         {
             "id": 2,
-            "name": "Peter Obi",
+            "name": "Sunday Okereke",
             "party": "Labour Party",
             "prog_cons": 10,
             "nat_glob": 0,
@@ -2331,6 +2786,45 @@
             "auth_ana": -10,
             "rel_sec": -30,
             "colour": "#eab308"
+        },
+        {
+            "id": 3,
+            "name": "Atiku Abubakar",
+            "party": "African Democratic Congress (ADC)",
+            "prog_cons": 35,
+            "nat_glob": 10,
+            "env_eco": 45,
+            "soc_cap": 25,
+            "pac_mil": 20,
+            "auth_ana": -15,
+            "rel_sec": -35,
+            "colour": "#eab308"
+        },
+        {
+            "id": 4,
+            "name": "Peter Obi",
+            "party": "New Democratic Congress (NDC)",
+            "prog_cons": -10,
+            "nat_glob": 35,
+            "env_eco": 20,
+            "soc_cap": -15,
+            "pac_mil": -10,
+            "auth_ana": 25,
+            "rel_sec": 35,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 5,
+            "name": "Rabiu Kwankwaso",
+            "party": "New Nigeria People's Party (NNPP)",
+            "prog_cons": 15,
+            "nat_glob": -25,
+            "env_eco": 25,
+            "soc_cap": -20,
+            "pac_mil": 10,
+            "auth_ana": -5,
+            "rel_sec": -40,
+            "colour": "#7c3aed"
         }
     ],
     "GERMANY": [
@@ -2429,7 +2923,7 @@
     "FRANCE": [
         {
             "id": 0,
-            "name": "Emmanuel Macron",
+            "name": "Gabriel Attal",
             "party": "Renaissance",
             "prog_cons": -10,
             "nat_glob": 70,
@@ -2442,7 +2936,7 @@
         },
         {
             "id": 1,
-            "name": "Marine Le Pen",
+            "name": "Jordan Bardella",
             "party": "National Rally",
             "prog_cons": 85,
             "nat_glob": -80,
@@ -2455,7 +2949,7 @@
         },
         {
             "id": 2,
-            "name": "Jean-Luc Mélenchon",
+            "name": "Manuel Bompard",
             "party": "La France Insoumise",
             "prog_cons": -70,
             "nat_glob": -20,
@@ -2468,7 +2962,7 @@
         },
         {
             "id": 3,
-            "name": "Éric Ciotti",
+            "name": "Bruno Retailleau",
             "party": "The Republicans",
             "prog_cons": 60,
             "nat_glob": 10,
@@ -2562,7 +3056,7 @@
         {
             "id": 1,
             "name": "Jesse Klaver",
-            "party": "GroenLinks-PvdA",
+            "party": "Progressief Nederland (PRO)",
             "prog_cons": -62,
             "nat_glob": 55,
             "env_eco": -82,
@@ -2600,7 +3094,7 @@
         },
         {
             "id": 5,
-            "name": "Pieter Omtzigt",
+            "name": "Nicolien van Vroonhoven",
             "party": "New Social Contract",
             "prog_cons": 15,
             "nat_glob": 25,
@@ -2701,6 +3195,58 @@
             "auth_ana": 45,
             "rel_sec": 65,
             "colour": "#c026d3"
+        },
+        {
+            "id": 12,
+            "name": "Lidewij de Vos",
+            "party": "Forum for Democracy",
+            "prog_cons": 70,
+            "nat_glob": -80,
+            "env_eco": 50,
+            "soc_cap": 45,
+            "pac_mil": 30,
+            "auth_ana": -40,
+            "rel_sec": 20,
+            "colour": "#7c2d12"
+        },
+        {
+            "id": 13,
+            "name": "Stephan van Baarle",
+            "party": "DENK",
+            "prog_cons": -15,
+            "nat_glob": 35,
+            "env_eco": 10,
+            "soc_cap": -35,
+            "pac_mil": -15,
+            "auth_ana": 35,
+            "rel_sec": 15,
+            "colour": "#0d9488"
+        },
+        {
+            "id": 14,
+            "name": "Chris Stoffer",
+            "party": "Reformed Political Party",
+            "prog_cons": 60,
+            "nat_glob": -15,
+            "env_eco": 20,
+            "soc_cap": 40,
+            "pac_mil": 20,
+            "auth_ana": -65,
+            "rel_sec": -95,
+            "colour": "#1d4ed8"
+        },
+        {
+            "id": 15,
+            "name": "Gerard Koornstra",
+            "party": "50PLUS",
+            "prog_cons": 40,
+            "nat_glob": 25,
+            "env_eco": 20,
+            "soc_cap": -15,
+            "pac_mil": 0,
+            "auth_ana": -10,
+            "rel_sec": 25,
+            "colour": "#a855f7"
         }
     ],
     "MEXICO": [
@@ -2825,42 +3371,81 @@
         },
         {
             "id": 1,
-            "name": "Sergio Massa",
+            "name": "Axel Kicillof",
             "party": "Fuerza Patria",
-            "prog_cons": -55,
+            "prog_cons": -65,
             "nat_glob": -45,
             "env_eco": 15,
-            "soc_cap": -80,
-            "pac_mil": -10,
-            "auth_ana": -65,
-            "rel_sec": 20,
+            "soc_cap": -85,
+            "pac_mil": -35,
+            "auth_ana": -55,
+            "rel_sec": 35,
             "colour": "#0ea5e9"
         },
         {
             "id": 2,
-            "name": "Patricia Bullrich",
-            "party": "Patriotic Alliance",
-            "prog_cons": 65,
-            "nat_glob": 25,
-            "env_eco": 65,
-            "soc_cap": 75,
-            "pac_mil": 95,
-            "auth_ana": -70,
-            "rel_sec": -25,
-            "colour": "#eab308"
+            "name": "Sergio Massa",
+            "party": "Frente Renovador",
+            "prog_cons": -35,
+            "nat_glob": -15,
+            "env_eco": 5,
+            "soc_cap": -45,
+            "pac_mil": -10,
+            "auth_ana": -35,
+            "rel_sec": 20,
+            "colour": "#38bdf8"
         },
         {
             "id": 3,
-            "name": "Axel Kicillof",
-            "party": "Federal Left",
-            "prog_cons": -85,
-            "nat_glob": -60,
-            "env_eco": -50,
+            "name": "Mauricio Macri",
+            "party": "Propuesta Republicana (PRO)",
+            "prog_cons": 55,
+            "nat_glob": 40,
+            "env_eco": 55,
+            "soc_cap": 75,
+            "pac_mil": 35,
+            "auth_ana": -35,
+            "rel_sec": 35,
+            "colour": "#eab308"
+        },
+        {
+            "id": 4,
+            "name": "Martín Lousteau",
+            "party": "Unión Cívica Radical",
+            "prog_cons": 15,
+            "nat_glob": 45,
+            "env_eco": 35,
+            "soc_cap": 40,
+            "pac_mil": 15,
+            "auth_ana": 10,
+            "rel_sec": 55,
+            "colour": "#dc2626"
+        },
+        {
+            "id": 5,
+            "name": "Elisa Carrió",
+            "party": "Coalición Cívica ARI",
+            "prog_cons": 20,
+            "nat_glob": 55,
+            "env_eco": 30,
+            "soc_cap": 45,
+            "pac_mil": 25,
+            "auth_ana": 15,
+            "rel_sec": 40,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 6,
+            "name": "Nicolás del Caño",
+            "party": "Frente de Izquierda",
+            "prog_cons": -80,
+            "nat_glob": -40,
+            "env_eco": -55,
             "soc_cap": -95,
-            "pac_mil": -30,
-            "auth_ana": -30,
-            "rel_sec": 45,
-            "colour": "#5469a6"
+            "pac_mil": -45,
+            "auth_ana": 20,
+            "rel_sec": 80,
+            "colour": "#b91c1c"
         }
     ],
     "NEW ZEALAND": [
@@ -2961,12 +3546,12 @@
             "id": 0,
             "name": "Mary Lou McDonald",
             "party": "Sinn Féin",
-            "prog_cons": -40,
-            "nat_glob": -60,
-            "env_eco": -20,
-            "soc_cap": -50,
+            "prog_cons": -35,
+            "nat_glob": 15,
+            "env_eco": -25,
+            "soc_cap": -55,
             "pac_mil": -30,
-            "auth_ana": -20,
+            "auth_ana": 20,
             "rel_sec": 50,
             "colour": "#32774c"
         },
@@ -2998,16 +3583,81 @@
         },
         {
             "id": 3,
-            "name": "Michael Higgins",
+            "name": "Ivana Bacik",
             "party": "Labour Party",
             "prog_cons": -20,
             "nat_glob": 20,
             "env_eco": -10,
-            "soc_cap": 0,
+            "soc_cap": -45,
             "pac_mil": -30,
             "auth_ana": 10,
             "rel_sec": 0,
             "colour": "#dc2626"
+        },
+        {
+            "id": 4,
+            "name": "Holly Cairns",
+            "party": "Social Democrats",
+            "prog_cons": -40,
+            "nat_glob": 45,
+            "env_eco": -35,
+            "soc_cap": -50,
+            "pac_mil": -25,
+            "auth_ana": 25,
+            "rel_sec": 60,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 5,
+            "name": "Richard Boyd Barrett",
+            "party": "People Before Profit–Solidarity",
+            "prog_cons": -75,
+            "nat_glob": 10,
+            "env_eco": -60,
+            "soc_cap": -90,
+            "pac_mil": -45,
+            "auth_ana": 55,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 6,
+            "name": "Peadar Tóibín",
+            "party": "Aontú",
+            "prog_cons": 55,
+            "nat_glob": -40,
+            "env_eco": 30,
+            "soc_cap": -10,
+            "pac_mil": -10,
+            "auth_ana": -30,
+            "rel_sec": -75,
+            "colour": "#0f766e"
+        },
+        {
+            "id": 7,
+            "name": "Michael Collins",
+            "party": "Independent Ireland",
+            "prog_cons": 35,
+            "nat_glob": -25,
+            "env_eco": 20,
+            "soc_cap": 10,
+            "pac_mil": 10,
+            "auth_ana": -30,
+            "rel_sec": -20,
+            "colour": "#a16207"
+        },
+        {
+            "id": 8,
+            "name": "Roderic O'Gorman",
+            "party": "Green Party",
+            "prog_cons": -65,
+            "nat_glob": 60,
+            "env_eco": -90,
+            "soc_cap": -35,
+            "pac_mil": -50,
+            "auth_ana": 40,
+            "rel_sec": 80,
+            "colour": "#15803d"
         }
     ],
     "SWEDEN": [
@@ -3049,6 +3699,71 @@
             "auth_ana": -40,
             "rel_sec": -20,
             "colour": "#eab308"
+        },
+        {
+            "id": 3,
+            "name": "Nooshi Dadgostar",
+            "party": "Left Party",
+            "prog_cons": -65,
+            "nat_glob": 35,
+            "env_eco": -60,
+            "soc_cap": -70,
+            "pac_mil": -20,
+            "auth_ana": 30,
+            "rel_sec": 75,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 4,
+            "name": "Elisabeth Thand Ringqvist",
+            "party": "Centre Party",
+            "prog_cons": 5,
+            "nat_glob": -10,
+            "env_eco": -35,
+            "soc_cap": 5,
+            "pac_mil": 10,
+            "auth_ana": 10,
+            "rel_sec": 45,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 5,
+            "name": "Ebba Busch",
+            "party": "Christian Democrats",
+            "prog_cons": 55,
+            "nat_glob": 5,
+            "env_eco": 25,
+            "soc_cap": 25,
+            "pac_mil": 15,
+            "auth_ana": -20,
+            "rel_sec": -65,
+            "colour": "#1d4ed8"
+        },
+        {
+            "id": 6,
+            "name": "Amanda Lind",
+            "party": "Green Party",
+            "prog_cons": -70,
+            "nat_glob": 55,
+            "env_eco": -95,
+            "soc_cap": -35,
+            "pac_mil": -45,
+            "auth_ana": 40,
+            "rel_sec": 80,
+            "colour": "#15803d"
+        },
+        {
+            "id": 7,
+            "name": "Simona Mohammsson",
+            "party": "Liberals",
+            "prog_cons": -15,
+            "nat_glob": 55,
+            "env_eco": -15,
+            "soc_cap": 55,
+            "pac_mil": 5,
+            "auth_ana": 25,
+            "rel_sec": 65,
+            "colour": "#2563eb"
         }
     ],
     "SOUTH KOREA": [
@@ -3173,7 +3888,7 @@
         },
         {
             "id": 1,
-            "name": "Ganjar Pranowo",
+            "name": "Megawati Soekarnoputri",
             "party": "PDI-P",
             "prog_cons": -10,
             "nat_glob": -40,
@@ -3186,8 +3901,8 @@
         },
         {
             "id": 2,
-            "name": "Anies Baswedan",
-            "party": "Coalition of Change",
+            "name": "Surya Paloh",
+            "party": "NasDem",
             "prog_cons": 40,
             "nat_glob": -20,
             "env_eco": 20,
@@ -3196,13 +3911,78 @@
             "auth_ana": -25,
             "rel_sec": -40,
             "colour": "#5469a6"
+        },
+        {
+            "id": 3,
+            "name": "Bahlil Lahadalia",
+            "party": "Golkar",
+            "prog_cons": 40,
+            "nat_glob": 10,
+            "env_eco": 45,
+            "soc_cap": 45,
+            "pac_mil": 25,
+            "auth_ana": -45,
+            "rel_sec": 20,
+            "colour": "#eab308"
+        },
+        {
+            "id": 4,
+            "name": "Muhaimin Iskandar",
+            "party": "National Awakening Party (PKB)",
+            "prog_cons": 35,
+            "nat_glob": -25,
+            "env_eco": 25,
+            "soc_cap": -10,
+            "pac_mil": 5,
+            "auth_ana": -15,
+            "rel_sec": -65,
+            "colour": "#15803d"
+        },
+        {
+            "id": 5,
+            "name": "Ahmad Syaikhu",
+            "party": "Prosperous Justice Party (PKS)",
+            "prog_cons": 60,
+            "nat_glob": -40,
+            "env_eco": 20,
+            "soc_cap": 15,
+            "pac_mil": 15,
+            "auth_ana": -45,
+            "rel_sec": -85,
+            "colour": "#0f172a"
+        },
+        {
+            "id": 6,
+            "name": "Agus Harimurti Yudhoyono",
+            "party": "Demokrat",
+            "prog_cons": 30,
+            "nat_glob": 5,
+            "env_eco": 30,
+            "soc_cap": 20,
+            "pac_mil": 20,
+            "auth_ana": -15,
+            "rel_sec": 25,
+            "colour": "#2563eb"
+        },
+        {
+            "id": 7,
+            "name": "Zulkifli Hasan",
+            "party": "National Mandate Party (PAN)",
+            "prog_cons": 35,
+            "nat_glob": 5,
+            "env_eco": 35,
+            "soc_cap": 25,
+            "pac_mil": 20,
+            "auth_ana": -25,
+            "rel_sec": -20,
+            "colour": "#0ea5e9"
         }
     ],
     "PAKISTAN": [
         {
             "id": 0,
             "name": "Shehbaz Sharif",
-            "party": "Pakistan Muslim League",
+            "party": "Pakistan Muslim League (Nawaz)",
             "prog_cons": 65,
             "nat_glob": -30,
             "env_eco": 40,
@@ -3278,6 +4058,32 @@
             "auth_ana": -40,
             "rel_sec": -30,
             "colour": "#5469a6"
+        },
+        {
+            "id": 3,
+            "name": "Jeannette Jara",
+            "party": "Communist Party of Chile",
+            "prog_cons": -60,
+            "nat_glob": 25,
+            "env_eco": -35,
+            "soc_cap": -85,
+            "pac_mil": -45,
+            "auth_ana": 30,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 4,
+            "name": "Franco Parisi",
+            "party": "People's Party",
+            "prog_cons": 35,
+            "nat_glob": -45,
+            "env_eco": 20,
+            "soc_cap": 35,
+            "pac_mil": 15,
+            "auth_ana": -20,
+            "rel_sec": 10,
+            "colour": "#f97316"
         }
     ],
     "COLOMBIA": [
@@ -3389,42 +4195,120 @@
     "EGYPT": [
         {
             "id": 0,
-            "name": "Abdel Fattah el-Sisi",
-            "party": "El-Sisi",
-            "prog_cons": 80,
-            "nat_glob": -70,
-            "env_eco": 60,
-            "soc_cap": 10,
-            "pac_mil": 70,
-            "auth_ana": -90,
-            "rel_sec": -40,
-            "colour": "#676b75"
+            "name": "Abdel Wahab Abdel Razeq",
+            "party": "Nation's Future Party",
+            "prog_cons": 70,
+            "nat_glob": -45,
+            "env_eco": 55,
+            "soc_cap": 15,
+            "pac_mil": 50,
+            "auth_ana": -80,
+            "rel_sec": -50,
+            "colour": "#2563eb"
         },
         {
             "id": 1,
-            "name": "Ahmed Tantawy",
-            "party": "Civil Democratic Movement",
-            "prog_cons": -30,
+            "name": "Hazem Omar",
+            "party": "Republican People's Party",
+            "prog_cons": 5,
             "nat_glob": 20,
             "env_eco": 10,
-            "soc_cap": -20,
-            "pac_mil": -20,
-            "auth_ana": 40,
-            "rel_sec": 60,
+            "soc_cap": -40,
+            "pac_mil": 0,
+            "auth_ana": 15,
+            "rel_sec": 35,
             "colour": "#16a34a"
         },
         {
             "id": 2,
+            "name": "Abdel-Sanad Yamama",
+            "party": "New Wafd Party",
+            "prog_cons": -10,
+            "nat_glob": 55,
+            "env_eco": 5,
+            "soc_cap": 20,
+            "pac_mil": 10,
+            "auth_ana": -15,
+            "rel_sec": 45,
+            "colour": "#0ea5e9"
+        },
+        {
+            "id": 3,
+            "name": "Galal Haridy",
+            "party": "Homeland Defenders Party",
+            "prog_cons": 60,
+            "nat_glob": -40,
+            "env_eco": 40,
+            "soc_cap": 20,
+            "pac_mil": 45,
+            "auth_ana": -65,
+            "rel_sec": -40,
+            "colour": "#dc2626"
+        },
+        {
+            "id": 4,
+            "name": "Mohamed Amin",
+            "party": "National Front Party",
+            "prog_cons": 55,
+            "nat_glob": -35,
+            "env_eco": 35,
+            "soc_cap": 10,
+            "pac_mil": 40,
+            "auth_ana": -55,
+            "rel_sec": -30,
+            "colour": "#f97316"
+        },
+        {
+            "id": 5,
+            "name": "Younes Makhyoun",
+            "party": "Al-Nour Party",
+            "prog_cons": 85,
+            "nat_glob": -60,
+            "env_eco": 30,
+            "soc_cap": 15,
+            "pac_mil": 30,
+            "auth_ana": -75,
+            "rel_sec": -95,
+            "colour": "#a16207"
+        },
+        {
+            "id": 6,
             "name": "Farid Zahran",
             "party": "Egyptian Social Democratic Party",
             "prog_cons": -40,
-            "nat_glob": 30,
-            "env_eco": -20,
-            "soc_cap": -70,
-            "pac_mil": -10,
-            "auth_ana": 50,
+            "nat_glob": 35,
+            "env_eco": -25,
+            "soc_cap": -65,
+            "pac_mil": -15,
+            "auth_ana": 45,
             "rel_sec": 70,
             "colour": "#ec4899"
+        },
+        {
+            "id": 7,
+            "name": "Mohamed Abdel Samad",
+            "party": "Justice Party",
+            "prog_cons": -15,
+            "nat_glob": 30,
+            "env_eco": 10,
+            "soc_cap": -30,
+            "pac_mil": -10,
+            "auth_ana": 30,
+            "rel_sec": 55,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 8,
+            "name": "Ahmed Tantawy",
+            "party": "Civil Democratic Movement",
+            "prog_cons": -35,
+            "nat_glob": 25,
+            "env_eco": 5,
+            "soc_cap": -25,
+            "pac_mil": -25,
+            "auth_ana": 40,
+            "rel_sec": 65,
+            "colour": "#0d9488"
         }
     ],
     "PHILIPPINES": [
@@ -3812,7 +4696,7 @@
         },
         {
             "id": 1,
-            "name": "Pedro Nuno Santos",
+            "name": "José Luís Carneiro",
             "party": "Socialist Party",
             "prog_cons": -50,
             "nat_glob": 65,
@@ -3838,7 +4722,7 @@
         },
         {
             "id": 3,
-            "name": "Rui Rocha",
+            "name": "Mariana Leitão",
             "party": "Liberal Initiative",
             "prog_cons": -45,
             "nat_glob": 85,
@@ -3861,6 +4745,32 @@
             "auth_ana": 50,
             "rel_sec": 98,
             "colour": "#dc2626"
+        },
+        {
+            "id": 5,
+            "name": "Paulo Raimundo",
+            "party": "Portuguese Communist Party (CDU)",
+            "prog_cons": -35,
+            "nat_glob": 15,
+            "env_eco": -20,
+            "soc_cap": -85,
+            "pac_mil": -55,
+            "auth_ana": 25,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 6,
+            "name": "Isabel Mendes Lopes",
+            "party": "LIVRE",
+            "prog_cons": -60,
+            "nat_glob": 65,
+            "env_eco": -80,
+            "soc_cap": -45,
+            "pac_mil": -45,
+            "auth_ana": 50,
+            "rel_sec": 70,
+            "colour": "#059669"
         }
     ],
     "HUNGARY": [
@@ -4025,7 +4935,7 @@
         {
             "id": 9,
             "name": "Minja Koskela",
-            "party": "We Are Left Alliance",
+            "party": "Left Alliance",
             "prog_cons": -20,
             "nat_glob": -55,
             "env_eco": 10,
@@ -4033,7 +4943,59 @@
             "pac_mil": -30,
             "auth_ana": 20,
             "rel_sec": 30,
-            "colour": "#5469a6"
+            "colour": "#be123c"
+        },
+        {
+            "id": 10,
+            "name": "Antti Kaikkonen",
+            "party": "Centre Party",
+            "prog_cons": 20,
+            "nat_glob": -10,
+            "env_eco": 15,
+            "soc_cap": -10,
+            "pac_mil": 10,
+            "auth_ana": 5,
+            "rel_sec": 15,
+            "colour": "#16a34a"
+        },
+        {
+            "id": 11,
+            "name": "Sofia Virta",
+            "party": "Green League",
+            "prog_cons": -55,
+            "nat_glob": 55,
+            "env_eco": -85,
+            "soc_cap": -35,
+            "pac_mil": -40,
+            "auth_ana": 45,
+            "rel_sec": 80,
+            "colour": "#15803d"
+        },
+        {
+            "id": 12,
+            "name": "Anders Adlercreutz",
+            "party": "Swedish People's Party",
+            "prog_cons": -10,
+            "nat_glob": 75,
+            "env_eco": -25,
+            "soc_cap": 50,
+            "pac_mil": 0,
+            "auth_ana": 35,
+            "rel_sec": 70,
+            "colour": "#eab308"
+        },
+        {
+            "id": 13,
+            "name": "Sari Essayah",
+            "party": "Christian Democrats",
+            "prog_cons": 55,
+            "nat_glob": 10,
+            "env_eco": 20,
+            "soc_cap": 10,
+            "pac_mil": 10,
+            "auth_ana": -25,
+            "rel_sec": -80,
+            "colour": "#1d4ed8"
         }
     ],
     "NORWAY": [
@@ -4052,7 +5014,7 @@
         },
         {
             "id": 1,
-            "name": "Erna Solberg",
+            "name": "Ine Eriksen Søreide",
             "party": "Conservative Party",
             "prog_cons": 30,
             "nat_glob": 30,
@@ -4075,6 +5037,84 @@
             "auth_ana": 0,
             "rel_sec": 10,
             "colour": "#16a34a"
+        },
+        {
+            "id": 3,
+            "name": "Sylvi Listhaug",
+            "party": "Progress Party",
+            "prog_cons": 70,
+            "nat_glob": -55,
+            "env_eco": 55,
+            "soc_cap": 25,
+            "pac_mil": 20,
+            "auth_ana": -30,
+            "rel_sec": 25,
+            "colour": "#2563eb"
+        },
+        {
+            "id": 4,
+            "name": "Kirsti Bergstø",
+            "party": "Socialist Left Party",
+            "prog_cons": -70,
+            "nat_glob": 45,
+            "env_eco": -75,
+            "soc_cap": -65,
+            "pac_mil": -45,
+            "auth_ana": 40,
+            "rel_sec": 70,
+            "colour": "#dc2626"
+        },
+        {
+            "id": 5,
+            "name": "Marie Sneve Martinussen",
+            "party": "Red Party",
+            "prog_cons": -80,
+            "nat_glob": -10,
+            "env_eco": -65,
+            "soc_cap": -90,
+            "pac_mil": -50,
+            "auth_ana": 55,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 6,
+            "name": "Arild Hermstad",
+            "party": "Green Party",
+            "prog_cons": -60,
+            "nat_glob": 60,
+            "env_eco": -95,
+            "soc_cap": -35,
+            "pac_mil": -60,
+            "auth_ana": 45,
+            "rel_sec": 80,
+            "colour": "#15803d"
+        },
+        {
+            "id": 7,
+            "name": "Dag-Inge Ulstein",
+            "party": "Christian Democratic Party",
+            "prog_cons": 45,
+            "nat_glob": 10,
+            "env_eco": 15,
+            "soc_cap": 5,
+            "pac_mil": 10,
+            "auth_ana": -25,
+            "rel_sec": -85,
+            "colour": "#ca8a04"
+        },
+        {
+            "id": 8,
+            "name": "Guri Melby",
+            "party": "Liberal Party",
+            "prog_cons": -20,
+            "nat_glob": 65,
+            "env_eco": -25,
+            "soc_cap": 45,
+            "pac_mil": -10,
+            "auth_ana": 35,
+            "rel_sec": 75,
+            "colour": "#0891b2"
         }
     ],
     "DENMARK": [
@@ -4238,7 +5278,7 @@
     "BELGIUM": [
         {
             "id": 0,
-            "name": "Bart De Wever",
+            "name": "Valerie Van Peel",
             "party": "New Flemish Alliance",
             "prog_cons": 55,
             "nat_glob": -75,
@@ -4247,7 +5287,11 @@
             "pac_mil": 25,
             "auth_ana": -85,
             "rel_sec": 30,
-            "colour": "#ca8a04"
+            "colour": "#ca8a04",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
         },
         {
             "id": 1,
@@ -4260,7 +5304,11 @@
             "pac_mil": 40,
             "auth_ana": -95,
             "rel_sec": -30,
-            "colour": "#eab308"
+            "colour": "#eab308",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
         },
         {
             "id": 2,
@@ -4273,7 +5321,11 @@
             "pac_mil": 15,
             "auth_ana": -20,
             "rel_sec": 75,
-            "colour": "#2563eb"
+            "colour": "#2563eb",
+            "scope": [
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
         },
         {
             "id": 3,
@@ -4286,7 +5338,11 @@
             "pac_mil": -20,
             "auth_ana": 10,
             "rel_sec": 55,
-            "colour": "#dc2626"
+            "colour": "#dc2626",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
         },
         {
             "id": 4,
@@ -4299,7 +5355,131 @@
             "pac_mil": -85,
             "auth_ana": 60,
             "rel_sec": 80,
-            "colour": "#ab4444"
+            "colour": "#ab4444",
+            "scope": [
+                "Flanders",
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Paul Magnette",
+            "party": "Parti Socialiste",
+            "prog_cons": -45,
+            "nat_glob": 45,
+            "env_eco": -25,
+            "soc_cap": -70,
+            "pac_mil": -40,
+            "auth_ana": 20,
+            "rel_sec": 65,
+            "colour": "#e11d48",
+            "scope": [
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Maxime Prévot",
+            "party": "Les Engagés",
+            "prog_cons": 35,
+            "nat_glob": 35,
+            "env_eco": 5,
+            "soc_cap": -10,
+            "pac_mil": -20,
+            "auth_ana": -10,
+            "rel_sec": -35,
+            "colour": "#d97706",
+            "scope": [
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Sammy Mahdi",
+            "party": "Christen-Democratisch en Vlaams",
+            "prog_cons": 45,
+            "nat_glob": 20,
+            "env_eco": 10,
+            "soc_cap": 20,
+            "pac_mil": 10,
+            "auth_ana": -25,
+            "rel_sec": -45,
+            "colour": "#f59e0b",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Tom Ongena",
+            "party": "Open Vlaamse Liberalen en Democraten",
+            "prog_cons": 20,
+            "nat_glob": 60,
+            "env_eco": 10,
+            "soc_cap": 70,
+            "pac_mil": 0,
+            "auth_ana": 10,
+            "rel_sec": 60,
+            "colour": "#3b82f6",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Nadia Naji",
+            "party": "Groen",
+            "prog_cons": -60,
+            "nat_glob": 65,
+            "env_eco": -85,
+            "soc_cap": -35,
+            "pac_mil": -50,
+            "auth_ana": 45,
+            "rel_sec": 75,
+            "colour": "#10b981",
+            "scope": [
+                "Flanders",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Samuel Cogolati",
+            "party": "Ecolo",
+            "prog_cons": -55,
+            "nat_glob": 60,
+            "env_eco": -85,
+            "soc_cap": -40,
+            "pac_mil": -50,
+            "auth_ana": 50,
+            "rel_sec": 70,
+            "colour": "#059669",
+            "scope": [
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
+        },
+        {
+            "id": 11,
+            "name": "François De Smet",
+            "party": "DéFI",
+            "prog_cons": -10,
+            "nat_glob": 80,
+            "env_eco": -10,
+            "soc_cap": 20,
+            "pac_mil": 0,
+            "auth_ana": 35,
+            "rel_sec": 80,
+            "colour": "#ec4899",
+            "scope": [
+                "Wallonia",
+                "Brussels-Capital Region"
+            ]
         }
     ],
     "URUGUAY": [
@@ -4434,6 +5614,32 @@
             "auth_ana": -20,
             "rel_sec": -90,
             "colour": "#16a34a"
+        },
+        {
+            "id": 5,
+            "name": "Kiro Gligorov",
+            "party": "League of Communists of Macedonia – Party for Democratic Transformation",
+            "prog_cons": 10,
+            "nat_glob": -55,
+            "env_eco": 20,
+            "soc_cap": -5,
+            "pac_mil": -35,
+            "auth_ana": 40,
+            "rel_sec": 35,
+            "colour": "#0ea5e9"
+        },
+        {
+            "id": 6,
+            "name": "Ibrahim Rugova",
+            "party": "Democratic League of Kosovo",
+            "prog_cons": -15,
+            "nat_glob": -60,
+            "env_eco": -10,
+            "soc_cap": -25,
+            "pac_mil": -20,
+            "auth_ana": 25,
+            "rel_sec": 15,
+            "colour": "#16a34a"
         }
     ],
     "ESTONIA": [
@@ -4506,7 +5712,7 @@
     "CZECHIA": [
         {
             "id": 0,
-            "name": "Petr Fiala",
+            "name": "Martin Kupka",
             "party": "Civic Democratic Party",
             "prog_cons": 45,
             "nat_glob": 40,
@@ -4532,7 +5738,7 @@
         },
         {
             "id": 2,
-            "name": "Ivan Bartoš",
+            "name": "Zdeněk Hřib",
             "party": "Pirate Party",
             "prog_cons": -80,
             "nat_glob": 75,
@@ -4568,6 +5774,45 @@
             "auth_ana": -30,
             "rel_sec": 20,
             "colour": "#ea580c"
+        },
+        {
+            "id": 5,
+            "name": "Petr Macinka",
+            "party": "Motoristé sobě",
+            "prog_cons": 65,
+            "nat_glob": -35,
+            "env_eco": 70,
+            "soc_cap": 15,
+            "pac_mil": 40,
+            "auth_ana": -10,
+            "rel_sec": 35,
+            "colour": "#f97316"
+        },
+        {
+            "id": 6,
+            "name": "Marek Výborný",
+            "party": "KDU-ČSL",
+            "prog_cons": 45,
+            "nat_glob": 25,
+            "env_eco": 10,
+            "soc_cap": 10,
+            "pac_mil": -10,
+            "auth_ana": -15,
+            "rel_sec": -55,
+            "colour": "#eab308"
+        },
+        {
+            "id": 7,
+            "name": "Markéta Pekarová Adamová",
+            "party": "TOP 09",
+            "prog_cons": 45,
+            "nat_glob": 65,
+            "env_eco": 35,
+            "soc_cap": 45,
+            "pac_mil": 5,
+            "auth_ana": 15,
+            "rel_sec": 55,
+            "colour": "#8b5cf6"
         }
     ],
     "TAIWAN": [
@@ -4586,7 +5831,7 @@
         },
         {
             "id": 1,
-            "name": "Eric Chu",
+            "name": "Cheng Li-wun",
             "party": "Kuomintang",
             "prog_cons": 45,
             "nat_glob": 50,
@@ -4599,7 +5844,7 @@
         },
         {
             "id": 2,
-            "name": "Ko Wen-je",
+            "name": "Huang Kuo-chang",
             "party": "Taiwan People's Party",
             "prog_cons": -15,
             "nat_glob": 0,
@@ -4730,6 +5975,196 @@
             "auth_ana": 55,
             "rel_sec": 90,
             "colour": "#16a34a"
+        }
+    ],
+    "SOVIET UNION 1925": [
+        {
+            "id": 0,
+            "name": "Joseph Stalin",
+            "party": "All-Union Communist Party (Bolsheviks) – Centre",
+            "prog_cons": -20,
+            "nat_glob": -10,
+            "env_eco": 75,
+            "soc_cap": -90,
+            "pac_mil": 40,
+            "auth_ana": -85,
+            "rel_sec": 95,
+            "colour": "#dc2626"
+        },
+        {
+            "id": 1,
+            "name": "Leon Trotsky",
+            "party": "Left Opposition",
+            "prog_cons": -45,
+            "nat_glob": 35,
+            "env_eco": 60,
+            "soc_cap": -95,
+            "pac_mil": 35,
+            "auth_ana": 10,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 2,
+            "name": "Nikolai Bukharin",
+            "party": "Right Opposition",
+            "prog_cons": 30,
+            "nat_glob": -20,
+            "env_eco": 55,
+            "soc_cap": -15,
+            "pac_mil": 20,
+            "auth_ana": -35,
+            "rel_sec": 40,
+            "colour": "#f97316"
+        },
+        {
+            "id": 3,
+            "name": "Joseph Stalin",
+            "party": "National Communists",
+            "prog_cons": 5,
+            "nat_glob": -60,
+            "env_eco": 70,
+            "soc_cap": -75,
+            "pac_mil": 55,
+            "auth_ana": -75,
+            "rel_sec": 80,
+            "colour": "#7c3aed"
+        }
+    ],
+    "SAUDI ARABIA": [
+        {
+            "id": 0,
+            "name": "Mohammed bin Salman",
+            "party": "Royal Court / Al Saud Loyalists",
+            "prog_cons": 80,
+            "nat_glob": -40,
+            "env_eco": 75,
+            "soc_cap": 25,
+            "pac_mil": 55,
+            "auth_ana": -95,
+            "rel_sec": -85,
+            "colour": "#15803d"
+        },
+        {
+            "id": 1,
+            "name": "Abdulaziz Al Sheikh",
+            "party": "Council of Senior Scholars",
+            "prog_cons": 90,
+            "nat_glob": -55,
+            "env_eco": 55,
+            "soc_cap": 10,
+            "pac_mil": 45,
+            "auth_ana": -85,
+            "rel_sec": -100,
+            "colour": "#166534"
+        },
+        {
+            "id": 2,
+            "name": "Abdullah Al Othaim",
+            "party": "Reformist Professionals",
+            "prog_cons": -25,
+            "nat_glob": 30,
+            "env_eco": 10,
+            "soc_cap": 40,
+            "pac_mil": -15,
+            "auth_ana": 20,
+            "rel_sec": 15,
+            "colour": "#0ea5e9"
+        },
+        {
+            "id": 3,
+            "name": "Jaafar Al-Subh",
+            "party": "Eastern Province Community",
+            "prog_cons": 25,
+            "nat_glob": -35,
+            "env_eco": 15,
+            "soc_cap": -35,
+            "pac_mil": -25,
+            "auth_ana": -35,
+            "rel_sec": -80,
+            "colour": "#7c3aed"
+        }
+    ],
+    "NORTH KOREA": [
+        {
+            "id": 0,
+            "name": "Kim Jong Un",
+            "party": "Workers' Party of Korea (Central Committee)",
+            "prog_cons": 95,
+            "nat_glob": -100,
+            "env_eco": 80,
+            "soc_cap": -100,
+            "pac_mil": 100,
+            "auth_ana": -100,
+            "rel_sec": 95,
+            "colour": "#dc2626"
+        },
+        {
+            "id": 1,
+            "name": "Ri Pyong Chol",
+            "party": "Korean People's Army Faction",
+            "prog_cons": 95,
+            "nat_glob": -100,
+            "env_eco": 75,
+            "soc_cap": -95,
+            "pac_mil": 100,
+            "auth_ana": -100,
+            "rel_sec": 85,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 2,
+            "name": "Kim Tok Hun",
+            "party": "Cabinet Technocrats",
+            "prog_cons": 75,
+            "nat_glob": -75,
+            "env_eco": 85,
+            "soc_cap": -80,
+            "pac_mil": 65,
+            "auth_ana": -85,
+            "rel_sec": 90,
+            "colour": "#f97316"
+        }
+    ],
+    "ROMAN EMPIRE 117 AD": [
+        {
+            "id": 0,
+            "name": "Emperor Trajan",
+            "party": "Imperial Court",
+            "prog_cons": 75,
+            "nat_glob": -70,
+            "env_eco": 90,
+            "soc_cap": 50,
+            "pac_mil": 80,
+            "auth_ana": -80,
+            "rel_sec": -70,
+            "colour": "#b91c1c"
+        },
+        {
+            "id": 1,
+            "name": "Lucius Licinius Sura",
+            "party": "Senatorial Party",
+            "prog_cons": 80,
+            "nat_glob": -70,
+            "env_eco": 85,
+            "soc_cap": 55,
+            "pac_mil": 35,
+            "auth_ana": -25,
+            "rel_sec": -80,
+            "colour": "#7c3aed"
+        },
+        {
+            "id": 2,
+            "name": "Quintus Marcius Turbo",
+            "party": "Legionary Command",
+            "prog_cons": 75,
+            "nat_glob": -80,
+            "env_eco": 90,
+            "soc_cap": 35,
+            "pac_mil": 85,
+            "auth_ana": -45,
+            "rel_sec": -60,
+            "colour": "#dc2626"
         }
     ]
 }

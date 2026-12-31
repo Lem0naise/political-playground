@@ -500,9 +500,10 @@ const verifyRoot = process.env.FINLAND_VERIFY_ROOT;
 const finlandCountries = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/countries.json'), 'utf8'));
 const finlandPartyCatalog = JSON.parse(readFileSync(path.join(verifyRoot, 'public/data/parties.json'), 'utf8'));
 const finlandCountry = finlandCountries.FINLAND;
-const finlandPresets = finlandPartyCatalog.FINLAND ?? [];
-assert(finlandCountry && finlandPresets.length === 4,
-  'Finland country and four-party roster should be loaded for presidential fixtures');
+const allFinlandPresets = finlandPartyCatalog.FINLAND ?? [];
+assert(finlandCountry && allFinlandPresets.length === 8,
+  'Finland country and expanded eight-party roster should be loaded for presidential fixtures');
+const finlandPresets = allFinlandPresets.slice(0, 4);
 const finlandCandidates = finlandPresets.map((party, index) => createCandidate(
   index,
   party.name,
