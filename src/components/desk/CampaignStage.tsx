@@ -3,6 +3,7 @@ import { useGame } from '@/contexts/GameContext';
 import { districtGeographicKeys, resolveDistrictRegionKey } from '@/lib/ballotContext';
 import { eligibleCampaignRegions } from '@/lib/campaignStrategy';
 import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
+import { liveDistrictBlocShares } from '@/lib/liveBlocs';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
   buildAtlasModel,
@@ -395,7 +396,7 @@ function DistrictStageContent({
     { id: 'share', label: 'Party share' },
     { id: 'lead', label: 'Lead' },
   ], [model]);
-  const modeLabel = electionModeLabel(model.country, model.mode);
+  const modeLabel = model.mode === 'presidential' ? '' : electionModeLabel(model.country, model.mode);
 
   return (
     <section
@@ -761,7 +762,9 @@ export default function CampaignStage({
 
   const model = useMemo(() => {
     if (!state.districtResults) return null;
-    return buildAtlasModel(stateRef.current);
+    return buildAtlasModel(stateRef.current, {
+      liveDistrictBlocs: liveDistrictBlocShares(stateRef.current.countryData.blocs),
+    });
     // Recompute only when fields read by buildAtlasModel change (not on news/tab updates).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [

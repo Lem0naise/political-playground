@@ -17,6 +17,7 @@ const bundle = await build({
       export { buildDistrictLocalTables } from './src/lib/ballotContext';
       export { buildPresidentialResultRows, finalizePresidentialElection, projectPresidentialBreakdownFromDistrictVotes } from './src/lib/presidentialElection';
       export { buildPresidentialAtlasModel } from './src/lib/presidentialAtlas';
+      export { liveDistrictBlocShares } from './src/lib/liveBlocs';
     `,
     resolveDir: process.cwd(),
   },
@@ -50,6 +51,7 @@ const {
   finalizePresidentialElection,
   projectPresidentialBreakdownFromDistrictVotes,
   buildPresidentialAtlasModel,
+  liveDistrictBlocShares,
 } = mod.exports;
 
 const countries = JSON.parse(fs.readFileSync('public/data/countries.json', 'utf8'));
@@ -108,6 +110,12 @@ assert.equal(usaPresConfig.districts.find(d => d.id === 'district-of-columbia')?
 
 const base = runUsaPoll(17, null);
 assert.equal(base.poll.districtVotes?.length, 436, 'US presidential poll should produce 435 district + DC tallies');
+const liveProfiles = liveDistrictBlocShares(countries.USA.blocs);
+assert.equal(Object.keys(liveProfiles ?? {}).length, 436,
+  'Live local electorate profiles should cover all 435 House districts plus DC');
+assert.ok(Object.values(liveProfiles ?? {}).every(profile =>
+  Math.abs(Object.values(profile).reduce((sum, value) => sum + value, 0) - 1) < 1e-9),
+  'Live local electorate profiles should sum to 100% per district');
 assert.equal(base.projection.states.districts?.length, 436, 'Presidential projection should persist all local district tallies');
 assert.equal(base.projection.states.districts?.find(d => d.districtId === 'ca-1')?.unitKey, 'california',
   'Local district breakdowns should carry their state unit key');
@@ -121,6 +129,59 @@ assert.ok(caUnit && caUnit.path.length > 20 && caUnit.winnerId && Object.keys(ca
   'Presidential display adapter should expose geometry, winner and local blocs');
 assert.ok(Math.abs(Object.values(caUnit.shares).reduce((sum, value) => sum + value, 0) - 100) < 1e-6,
   'Presidential display adapter unit shares should sum to 100');
+assert.equal(usaAtlas?.mode, 'presidential', 'Presidential model should declare a presidential display mode');
+assert.equal(usaAtlas?.presidential?.kind, 'electoral-college', 'USA model should carry electoral-college metadata');
+assert.equal(usaAtlas?.result, undefined, 'Presidential model must not fabricate a parliamentary result object');
+assert.equal(caUnit.method, 'presidential', 'Presidential units should use the presidential method');
+assert.equal(caUnit.seatsAtStake, 0, 'Presidential units must not claim parliamentary seats');
+assert.equal(caUnit.winnerSeats, 0, 'Presidential units must not fabricate winner seats');
+assert.deepEqual(caUnit.winnerSeatCounts, {}, 'Presidential units must not fabricate seat counts');
+assert.ok(caUnit.totalVotes > 0, 'Presidential units should carry real local vote totals when available');
+assert.equal(caUnit.metricValue, 54, 'California unit should carry its 54-vote Electoral College metric');
+assert.equal(usaAtlas?.partyMap.get('1')?.seats ?? 0, 0, 'Presidential party rows must not report parliamentary seats');
+assert.ok((usaAtlas?.partyMap.get('1')?.metricValue ?? 0) > 0, 'Presidential party rows should report their map metric');
+
+// A contingent state-delegation breakdown must expose delegation metrics, not EV semantics.
+const contingentBreakdown = { ...base.projection.states, unit: 'state-delegations' };
+const contingentAtlas = buildPresidentialAtlasModel({
+  country: 'USA', breakdown: contingentBreakdown, rows: usaRows, candidates: usaCandidates(),
+});
+assert.equal(contingentAtlas?.presidential?.kind, 'state-delegations',
+  'Contingent breakdown should switch the presidential model to state-delegation metrics');
+assert.equal(contingentAtlas?.presidential?.metric.many, 'state delegations',
+  'Contingent map metric wording should be state delegations');
+
+// Live voter-bloc profiles override curated baselines in the adapter.
+const wyomingLive = { 'wy-al': { progressive_urbanites: 0.6, rural_traditionalists: 0.4 } };
+const liveWyomingAtlas = buildPresidentialAtlasModel({
+  country: 'USA', breakdown: base.projection.states, rows: usaRows, candidates: usaCandidates(),
+  liveDistrictBlocs: wyomingLive,
+});
+const wyUnit = liveWyomingAtlas?.districtMap.get('wyoming');
+assert.ok(wyUnit && Math.abs((wyUnit.blocs.progressive_urbanites ?? 0) - 0.6) < 1e-9
+  && Math.abs((wyUnit.blocs.rural_traditionalists ?? 0) - 0.4) < 1e-9,
+  'Presidential adapter should use live local voter-bloc shares when supplied');
+
+// Maine and Nebraska split two statewide electoral votes plus one per House district.
+const maineDistricts = [
+  { districtId: 'me-1', unitKey: 'maine', votes: { '1': 70, '2': 30 }, shares: { '1': 70, '2': 30 }, totalVotes: 100, leaderId: 1 },
+  { districtId: 'me-2', unitKey: 'maine', votes: { '1': 40, '2': 60 }, shares: { '1': 40, '2': 60 }, totalVotes: 100, leaderId: 2 },
+];
+const nebraskaDistricts = [
+  { districtId: 'ne-1', unitKey: 'nebraska', votes: { '1': 60, '2': 40 }, shares: { '1': 60, '2': 40 }, totalVotes: 100, leaderId: 1 },
+  { districtId: 'ne-2', unitKey: 'nebraska', votes: { '1': 40, '2': 60 }, shares: { '1': 40, '2': 60 }, totalVotes: 100, leaderId: 2 },
+  { districtId: 'ne-3', unitKey: 'nebraska', votes: { '1': 35, '2': 65 }, shares: { '1': 35, '2': 65 }, totalVotes: 100, leaderId: 2 },
+];
+const splitProjection = projectPresidentialBreakdownFromDistrictVotes('USA', [
+  ...maineDistricts.map(district => ({ ...district, votes: Object.fromEntries(Object.entries(district.votes)) })),
+  ...nebraskaDistricts.map(district => ({ ...district, votes: Object.fromEntries(Object.entries(district.votes)) })),
+], usaPresConfig);
+assert.deepEqual(splitProjection?.states.electoralVoteAllocations?.maine, { '1': 3, '2': 1 },
+  'Maine should award 2 statewide EVs plus 1 per congressional district');
+assert.deepEqual(splitProjection?.states.electoralVoteAllocations?.nebraska, { '1': 1, '2': 4 },
+  'Nebraska should award 2 statewide EVs plus 1 per congressional district');
+assert.equal(splitProjection?.states.totals['1'], 4, 'Split-state totals should include district EV wins');
+assert.equal(splitProjection?.states.totals['2'], 5, 'Split-state totals should include district EV wins');
 assert.equal(Object.keys(base.projection.states.leaders).length, 51, 'Breakdown should cover all 50 states and DC');
 assert.equal(base.projection.states.totalUnits, 538, 'Electoral College total should be 538');
 assert.equal(base.projection.states.majorityUnits, 270, 'Electoral College majority should be 270');

@@ -28,8 +28,10 @@ export function mandateShare(mandate: Record<string, number>, parties: readonly 
 }
 
 export interface CoalitionContext {
-  /** Weeks the cabinet has been in office (or the continuing lead's tenure). */
+  /** Fallback weeks in office for callers without per-party tenure data. */
   tenureWeeks?: number;
+  /** Continuous weeks each party has held a cabinet post. */
+  partyTenureWeeks?: Readonly<Record<string, number>>;
   latestShares?: Record<string, number>;
   pollingHistory?: readonly { percentages: Record<string, number> }[];
 }
@@ -38,10 +40,10 @@ const COALITION_CONTAGION_UTILITY = 900;
 const COALITION_WALKOUT_LEAD_CRISIS_TENSION = 5;
 const COALITION_WALKOUT_LEAD_CRISIS_CHANCE = 0.30;
 const COALITION_STANDING_FLOOR = 80;
-const COALITION_STANDING_SPAN = 900;
+const COALITION_STANDING_SPAN = STANDING_CLAMP - COALITION_STANDING_FLOOR;
 const COALITION_POLL_LOOKBACK = 12;
-const COALITION_POLL_COLLAPSE_DEADBAND = 3;
-const COALITION_POLL_COLLAPSE_SPAN = 12;
+const COALITION_POLL_COLLAPSE_DEADBAND = 0.15;
+const COALITION_POLL_COLLAPSE_SPAN = 0.35;
 
 /** How acute a governing party's own crisis is (0–1), from standing, scandals and polling collapse. */
 export function partyCrisisLevel(
@@ -58,7 +60,9 @@ export function partyCrisisLevel(
       const share = row.percentages?.[candidate.party];
       if (typeof share === 'number' && share > peak) peak = share;
     }
-    const drop = peak - latest;
+    // Relative collapse, so a small party losing half its support counts as a
+    // crisis just as a large party losing half its support does.
+    const drop = peak > 0 ? (peak - latest) / peak : 0;
     if (drop > COALITION_POLL_COLLAPSE_DEADBAND) {
       level = Math.max(level, Math.min(0.9, (drop - COALITION_POLL_COLLAPSE_DEADBAND) / COALITION_POLL_COLLAPSE_SPAN));
     }
@@ -79,10 +83,11 @@ export function coalitionBallotUtility(
   const utility = new Map<number, number>();
   const cabinet = candidates.filter(candidate => government.includes(candidate.party));
   if (cabinet.length < 2) return utility;
-  const cappedTenure = Math.min(52, Math.max(0, context.tenureWeeks ?? 0));
   const distress = new Map(cabinet.map(candidate => [candidate.party, partyCrisisLevel(candidate, context)]));
   for (const candidate of cabinet) {
     const junior = government.indexOf(candidate.party) > 0;
+    const partyTenure = context.partyTenureWeeks?.[candidate.party] ?? context.tenureWeeks ?? 0;
+    const cappedTenure = Math.min(52, Math.max(0, partyTenure));
     const ownWear = junior ? 100 + 4 * cappedTenure : 40 + 2 * cappedTenure;
     const partnerCrisis = Math.max(0, ...cabinet
       .filter(partner => partner.party !== candidate.party)
@@ -91,26 +96,6 @@ export function coalitionBallotUtility(
     utility.set(candidate.id, -(ownWear + contagion));
   }
   return utility;
-}
-
-/** Apply a one-time association shock from a governing party's crisis to its cabinet partners. */
-export function applyCoalitionContagion(
-  candidates: readonly Candidate[],
-  government: readonly string[],
-  sourceParty: string,
-  magnitude: number,
-): Candidate[] {
-  if (magnitude <= 0 || government.length < 2 || !government.includes(sourceParty)) return [...candidates];
-  const partners = government.filter(party => party !== sourceParty);
-  const perPartner = magnitude / partners.length;
-  return candidates.map(candidate => {
-    if (!partners.includes(candidate.party)) return candidate;
-    const current = candidate.base_utility_modifier ?? 0;
-    return {
-      ...candidate,
-      base_utility_modifier: Math.max(-STANDING_CLAMP, Math.min(STANDING_CLAMP, current - perPartner)),
-    };
-  });
 }
 
 export function reviewCoalition(state: GameState, before: Candidate[], random = Math.random) {

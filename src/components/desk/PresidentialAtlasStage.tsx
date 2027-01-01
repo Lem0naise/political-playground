@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { campaignRegionLabel } from '@/lib/campaignStrategy';
+import { liveDistrictBlocShares } from '@/lib/liveBlocs';
 import { buildPresidentialAtlasModel, districtsForUnit, type PresidentialBreakdown } from '@/lib/presidentialAtlas';
 import { unitById, type AtlasColorMode, type AtlasDetailLevel } from '@/lib/resultsAtlas';
 import type { Candidate, Country, PollResult, PresidentialResultRow, RegionalFocusState } from '@/types/game';
@@ -110,6 +111,7 @@ export default function PresidentialAtlasStage({
     candidates,
     ...(countryData ? { countryData } : {}),
     ...(pollResults ? { pollResults } : {}),
+    ...(countryData?.blocs ? { liveDistrictBlocs: liveDistrictBlocShares(countryData.blocs) } : {}),
   }), [country, breakdown, rows, candidates, countryData, pollResults]);
 
   const activeFocusRegion = regionalFocus?.region && campaignRegions.includes(regionalFocus.region)
@@ -167,10 +169,9 @@ export default function PresidentialAtlasStage({
 
   if (!model) return null;
 
-  const hasElectoralVotes = 'electoralVotes' in breakdown;
-  const metric = hasElectoralVotes
-    ? { one: 'electoral vote', many: 'electoral votes' }
-    : { one: model.unitWords.district.one, many: model.unitWords.district.many };
+  const delegationRound = 'unit' in breakdown && breakdown.unit === 'state-delegations';
+  const metric = model.presidential?.metric
+    ?? { one: model.unitWords.district.one, many: model.unitWords.district.many };
   const partyOptions = rows.map(row => ({
     key: String(row.candidateId),
     label: row.leader,
@@ -273,6 +274,7 @@ export default function PresidentialAtlasStage({
             rows={rows}
             localDistricts={selectedDistricts}
             {...(selectedElectoralVotes !== undefined ? { electoralVotes: selectedElectoralVotes } : {})}
+            delegationRound={delegationRound}
             previousShares={selectedPreviousShares}
             tense={tense}
             unitWord={model.unitWords.district.one}

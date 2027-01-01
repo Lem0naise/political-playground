@@ -77,6 +77,7 @@ export function enterCaretaker(state: GameState, collapse: GovernmentCollapse): 
     governmentVoteShare: undefined,
     lowConfidencePolls: 0,
     weeksInGovernment: 0,
+    cabinetTenureWeeks: undefined,
     governmentCollapse: collapse,
     ...(obsoleteChallenge ? { pendingPlayerEvent: null, pendingEventContext: null } : {}),
     snapElection: scheduleCollapseElection(state, collapse, party, leader?.name),

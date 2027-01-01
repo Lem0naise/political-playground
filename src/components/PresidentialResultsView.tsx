@@ -125,7 +125,7 @@ interface PresidentialMapPanelProps {
   declaredKeys: ReadonlySet<string>;
   justDeclaredKeys: ReadonlySet<string>;
   finalKey: string | null;
-  onSelectKey: (key: string) => void;
+  onSelectKey: (key: string | null) => void;
 }
 
 function PresidentialMapPanel({
@@ -162,9 +162,7 @@ function PresidentialMapPanel({
         onPartyKeyChange={setMapPartyKey}
         tense="final"
         selectedKey={selectedKey}
-        onSelectKey={key => {
-          if (key) onSelectKey(key);
-        }}
+        onSelectKey={onSelectKey}
         previousBreakdown={previousBreakdown}
         externalReveal={{
           active: revealing,
@@ -422,8 +420,11 @@ export default function PresidentialResultsView() {
   const finishRevealRef = useRef(finishReveal);
   finishRevealRef.current = finishReveal;
 
-  const handleSelectRegion = useCallback((nextRegion: string) => {
-    if (!nextRegion) return;
+  const handleSelectRegion = useCallback((nextRegion: string | null) => {
+    if (!nextRegion) {
+      setSelectedRegion(null);
+      return;
+    }
     if (revealActiveRef.current) declareRegions([nextRegion]);
     setSelectedRegion(nextRegion);
   }, [declareRegions]);

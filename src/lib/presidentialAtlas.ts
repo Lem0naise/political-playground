@@ -2,6 +2,8 @@ import type { Candidate, GameState, PollResult, PresidentialDistrictBreakdown, P
 import type { CountryDistricts, DistrictDefinition } from '@/types/districts';
 import {
   getCountryDistricts,
+  getPresidentialDistrictConfig,
+  presidentialDistrictUnitKey,
   presidentialMapUnitKey,
   presidentialMapUnitLabel,
 } from '@/lib/districts';
@@ -12,6 +14,7 @@ import {
   type AtlasDistrictUnit,
   type AtlasModel,
   type AtlasPartyInfo,
+  type AtlasPresidentialInfo,
 } from '@/lib/resultsAtlas';
 
 export type PresidentialBreakdown = PresidentialStateBreakdown | PresidentialRegionBreakdown;
@@ -23,6 +26,8 @@ export interface PresidentialAtlasInput {
   candidates: readonly Candidate[];
   countryData?: GameState['countryData'];
   pollResults?: readonly PollResult[];
+  /** Live voter-bloc shares by local district id (overrides curated baseline profiles). */
+  liveDistrictBlocs?: Record<string, Record<string, number>>;
 }
 
 function mergeBounds(items: AtlasBounds[]): AtlasBounds {
@@ -56,19 +61,26 @@ function normalizeShares(raw: Record<string, number>): Record<string, number> {
   return clean;
 }
 
-function unitBlocs(members: readonly DistrictDefinition[]): Record<string, number> {
-  const totals = new Map<string, number>();
+function addShares(target: Record<string, number>, source: Record<string, number>, weight: number) {
+  for (const [id, share] of Object.entries(source)) {
+    if (!Number.isFinite(share) || share <= 0) continue;
+    target[id] = (target[id] ?? 0) + share * weight;
+  }
+}
+
+function weightedBlocs(
+  members: readonly DistrictDefinition[],
+  sourceFor: (member: DistrictDefinition) => Record<string, number>,
+): Record<string, number> {
+  const totals: Record<string, number> = {};
   let weightSum = 0;
   for (const member of members) {
     const weight = Number.isFinite(member.weight) && member.weight > 0 ? member.weight : 1;
     weightSum += weight;
-    for (const [id, share] of Object.entries(member.blocs ?? {})) {
-      if (!Number.isFinite(share) || share <= 0) continue;
-      totals.set(id, (totals.get(id) ?? 0) + share * weight);
-    }
+    addShares(totals, sourceFor(member), weight);
   }
   if (weightSum <= 0) return {};
-  return Object.fromEntries([...totals].map(([id, value]) => [id, value / weightSum]));
+  return Object.fromEntries(Object.entries(totals).map(([id, value]) => [id, value / weightSum]));
 }
 
 function weightedAnchor(members: readonly DistrictDefinition[]): { x: number; y: number } {
@@ -108,16 +120,58 @@ function unitLabelsFor(config: CountryDistricts): AtlasModel['unitWords'] {
   };
 }
 
+function presidentialInfoFor(
+  config: CountryDistricts,
+  breakdown: PresidentialBreakdown,
+): AtlasPresidentialInfo {
+  if ('unit' in breakdown) {
+    if (breakdown.unit === 'state-delegations') {
+      const total = breakdown.totalUnits || Object.keys(breakdown.leaders).length;
+      return {
+        kind: 'state-delegations',
+        metric: { one: 'state delegation', many: 'state delegations' },
+        metricTotal: total,
+        metricMajority: breakdown.majorityUnits || Math.floor(total / 2) + 1,
+      };
+    }
+    return {
+      kind: 'electoral-college',
+      metric: { one: 'electoral vote', many: 'electoral votes' },
+      metricTotal: breakdown.totalUnits,
+      metricMajority: breakdown.majorityUnits,
+    };
+  }
+  const labels = config.presidentialUnitLabels ?? { one: 'region', many: 'regions' };
+  return {
+    kind: 'regional',
+    metric: labels,
+  };
+}
+
 /**
  * Adapt a presidential state/region breakdown into the shared interactive
- * Atlas map model. One synthetic district unit is created per presidential
- * map unit; multi-district units combine their geometry into one selectable
- * path and aggregate their local blocs by population weight.
+ * Atlas map model. One map unit is created per presidential unit; multi-district
+ * units combine their geometry into one selectable path and aggregate local
+ * blocs by population weight (or live district voter blocs when supplied).
+ *
+ * Presidential map units are not parliamentary seats: the model is marked
+ * `presidential`, carries its own award metric (electoral votes, state
+ * delegations or map units), and leaves seat-only fields empty.
  */
 export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): AtlasModel | null {
   const { country, breakdown, rows, candidates } = input;
   const config = getCountryDistricts(country);
   if (!config?.districts?.length) return null;
+  const presidential = presidentialInfoFor(config, breakdown);
+  const localConfig = getPresidentialDistrictConfig(country) ?? config;
+  const localMembersByUnit = new Map<string, DistrictDefinition[]>();
+  for (const district of localConfig.districts) {
+    const unitKey = presidentialDistrictUnitKey(district, localConfig);
+    if (!unitKey) continue;
+    const list = localMembersByUnit.get(unitKey) ?? [];
+    list.push(district);
+    localMembersByUnit.set(unitKey, list);
+  }
   const grouped = new Map<string, { key: string; members: DistrictDefinition[] }>();
   for (const district of config.districts) {
     const key = presidentialMapUnitKey(district, breakdown, config);
@@ -134,6 +188,11 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     const key = String(leaderId);
     unitsWonByCandidate.set(key, (unitsWonByCandidate.get(key) ?? 0) + 1);
   }
+  const localDistricts = breakdown.districts ?? [];
+  const standingIds = new Set(rows.map(row => String(row.candidateId)));
+  for (const shares of Object.values(breakdown.shares)) {
+    for (const id of Object.keys(shares)) standingIds.add(id);
+  }
 
   const districts: AtlasDistrictUnit[] = [];
   for (const { key, members } of grouped.values()) {
@@ -146,43 +205,49 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     const leaderShare = leaderId ? shares[leaderId] ?? 0 : 0;
     const runnerUpShare = runnerUpId ? shares[runnerUpId] ?? 0 : 0;
     const path = members.map(member => member.path).join(' ');
-    const blocs = unitBlocs(members);
+    const localMembers = localMembersByUnit.get(key) ?? members;
+    const liveMembers = input.liveDistrictBlocs
+      ? localMembers.filter(member => input.liveDistrictBlocs?.[member.id])
+      : [];
+    const blocs = liveMembers.length
+      ? weightedBlocs(localMembers, member => input.liveDistrictBlocs?.[member.id] ?? member.blocs ?? {})
+      : weightedBlocs(members, member => member.blocs ?? {});
     const weight = members.reduce((sum, member) => sum + (Number.isFinite(member.weight) && member.weight > 0 ? member.weight : 1), 0);
-    const standing = new Set(rows.map(row => String(row.candidateId)));
-    for (const id of Object.keys(shares)) standing.add(id);
-    const sharesVotes: Record<string, number> = {};
-    for (const [id, share] of Object.entries(shares)) sharesVotes[id] = share * 100;
-    const winners = leaderId ? [leaderId] : [];
-    const winnerSeatCounts: Record<string, number> = leaderId ? { [leaderId]: 1 } : {};
+    const unitDistricts = localDistricts.filter(district => district.unitKey === key);
+    const totalVotes = unitDistricts.reduce((sum, district) => sum + district.totalVotes, 0);
+    const metricValue = 'unit' in breakdown
+      ? (breakdown.unit === 'state-delegations' ? 1 : breakdown.electoralVotes[key] ?? 0)
+      : 1;
     districts.push({
       level: 'district',
       id: key,
       name: presidentialMapUnitLabel(config, key),
-      method: 'fptp',
-      seatsAtStake: 1,
-      winnerSeats: 1,
-      winnerIds: winners,
-      winnerSeatCounts,
+      method: 'presidential',
+      seatsAtStake: 0,
+      winnerSeats: 0,
+      winnerIds: [],
+      winnerSeatCounts: {},
       weight,
       path,
       anchor: weightedAnchor(members),
       bbox: atlasPathBounds(path),
       blocs,
       hasResult: !!leaderId && leaderId !== null,
-      totalVotes: 10000,
-      rawTotalVotes: 10000,
+      totalVotes,
+      rawTotalVotes: totalVotes,
       shares,
       rawShares: shares,
       order,
       winnerId: leaderId,
-      firstVoteWinnerId: leaderId,
+      firstVoteWinnerId: null,
       leaderId,
       runnerUpId,
       lead: leaderId ? Math.max(0, leaderShare - runnerUpShare) : 0,
       squeezed: [],
       race: [],
       groupSeats: null,
-      standing,
+      standing: new Set(standingIds),
+      metricValue,
     });
   }
 
@@ -194,6 +259,9 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     const key = String(row.candidateId);
     const seeded = input.pollResults?.find(result => result.candidate.id === row.candidateId);
     const unitsWon = unitsWonByCandidate.get(key) ?? row.statesWon ?? 0;
+    const metricValue = presidential.kind === 'electoral-college'
+      ? row.electoralVotes ?? unitsWon
+      : unitsWon;
     return {
       id: row.candidateId,
       key,
@@ -201,7 +269,8 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
       short: row.leader,
       colour: row.colour || '#64748b',
       isPlayer: row.isPlayer,
-      seats: row.electoralVotes ?? unitsWon,
+      seats: 0,
+      metricValue,
       voteShare: row.percentage,
       nationalVotes: row.votes,
       displayedVotes: seeded?.votes ?? row.votes,
@@ -209,21 +278,12 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     };
   });
   const partyMap = new Map(parties.map(party => [party.key, party]));
-  const seatParties = [...parties].sort((a, b) =>
-    b.seats - a.seats || b.voteShare - a.voteShare || a.id - b.id);
+  const metricWinners = parties
+    .filter(party => (party.metricValue ?? 0) > 0)
+    .sort((a, b) => (b.metricValue ?? 0) - (a.metricValue ?? 0) || b.voteShare - a.voteShare || a.id - b.id);
+  const seatParties = metricWinners.length ? metricWinners : [...parties].sort((a, b) =>
+    b.voteShare - a.voteShare || a.id - b.id);
   const topVote = [...rows].sort((a, b) => b.percentage - a.percentage || a.candidateId - b.candidateId)[0];
-
-  const resultDistricts = districts.map(unit => ({
-    districtId: unit.id,
-    votes: Object.fromEntries(Object.entries(unit.shares).map(([id, share]) => [id, share * 100])),
-    rawVotes: Object.fromEntries(Object.entries(unit.rawShares).map(([id, share]) => [id, share * 100])),
-    squeezed: [],
-    race: [],
-    winners: unit.winnerIds.map(Number).filter(Number.isFinite),
-    seats: unit.winnerSeatCounts,
-  }));
-  const seatsByParty = Object.fromEntries(parties.map(party => [party.key, party.seats]));
-  const totalSeats = Object.values(seatsByParty).reduce((sum, count) => sum + count, 0);
   const rankedResults: PollResult[] = rows.map(row => ({
     candidate: candidates.find(candidate => candidate.id === row.candidateId) ?? fallbackCandidate(row),
     votes: row.votes,
@@ -237,15 +297,9 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     country,
     countryTitle: displayCountryName(country),
     config,
-    result: {
-      mode: 'district-fptp',
-      districts: resultDistricts,
-      groups: [],
-      seatsByParty,
-      totalSeats,
-    },
-    mode: 'district-fptp',
-    isFptp: true,
+    mode: 'presidential',
+    presidential,
+    isFptp: false,
     isBlockVote: false,
     isParallelMixed: false,
     prRegionNoun: 'PR block',
@@ -262,7 +316,7 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     nationalList: false,
     nationalListThreshold: undefined,
     seatAllocationLevel: 'district',
-    hasRawVotes: true,
+    hasRawVotes: districts.some(district => district.totalVotes > 0),
     bounds,
     districts,
     districtMap: new Map(districts.map(district => [district.id, district])),
@@ -280,8 +334,8 @@ export function buildPresidentialAtlasModel(input: PresidentialAtlasInput): Atla
     seatParties,
     playerParty: parties.find(party => party.isPlayer) ?? null,
     defaultSharePartyKey: topVote ? String(topVote.candidateId) : parties[0]?.key ?? null,
-    totalSeats,
-    majoritySeats: Math.floor(totalSeats / 2) + 1,
+    totalSeats: 0,
+    majoritySeats: 0,
     needsTalks: false,
     thresholdSummary: null,
     scale: input.countryData?.scale ?? 1,

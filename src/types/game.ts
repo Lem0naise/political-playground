@@ -618,6 +618,8 @@ export interface PresidentialStateBreakdown {
   totals: Record<string, number>;
   totalUnits: number;
   majorityUnits: number;
+  /** Candidate id -> electoral votes won in each state (Maine and Nebraska split by district). */
+  electoralVoteAllocations?: Record<string, Record<string, number>>;
   /** Optional local district tallies beneath the state units. */
   districts?: PresidentialDistrictBreakdown[];
 }
@@ -857,6 +859,8 @@ export interface GameState {
   weeksInGovernment?: number;
   /** Continuous polls the current lead party has held office across consecutive terms (for multi-term wear). */
   consecutiveLeadWeeks?: number;
+  /** Continuous weeks each current cabinet party has held office (for per-party coalition wear). */
+  cabinetTenureWeeks?: Record<string, number>;
   /** Remaining weeks (0..2) of a brief post-election bounce for a crisis-free returning lead party. */
   returningGovernmentBounce?: number;
 }

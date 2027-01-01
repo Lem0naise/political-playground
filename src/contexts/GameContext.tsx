@@ -22,7 +22,7 @@ import {
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
-import { applyCoalitionContagion, answerCoalitionUltimatum, applyPolicyCoalitionTension, coalitionBallotUtility, leaveCoalition } from '@/lib/coalitionStability';
+import { answerCoalitionUltimatum, applyPolicyCoalitionTension, coalitionBallotUtility, leaveCoalition } from '@/lib/coalitionStability';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -46,6 +46,7 @@ import {
   applyApprovalDelta,
   stanceFromBoost,
   governmentContinuity,
+  carryCabinetTenures,
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
@@ -394,6 +395,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const approvalEffects = advancePartyApproval(candidates, state);
       const coalitionUtility = coalitionBallotUtility(candidates, governmentParties, {
         tenureWeeks: Math.max(state.weeksInGovernment ?? 0, state.consecutiveLeadWeeks ?? 0),
+        partyTenureWeeks: state.cabinetTenureWeeks,
         latestShares: state.previousPollResults,
         pollingHistory: state.pollingHistory,
       });
@@ -736,9 +738,6 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
       const shock = resigned ? resignationShock(govParties, updatedPlayerCandidate.party, state.previousPollResults)
         : retainedLeadership ? leadershipSurvivalShock(govParties, updatedPlayerCandidate.party) : 0;
-      if (resigned && shock > 0) {
-        candidatesAfterEvent = applyCoalitionContagion(candidatesAfterEvent, govParties, updatedPlayerCandidate.party, shock * 55);
-      }
       const approvalAfterChoice = state.governmentApproval !== undefined || shock > 0
         ? applyApprovalDelta(state.governmentApproval, approvalTotalDelta)
         : undefined;
@@ -865,15 +864,19 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const coalition = state.coalitionState;
       const incomingParties = coalition.coalitionPartners.map(party => party.party);
       const outgoingParties = state.incumbentGovernment ?? [];
-      const continuity = governmentContinuity(outgoingParties, incomingParties);
+      const outgoingWeights = state.governmentMandate ?? state.initialPollResults ?? state.previousPollResults;
+      const incomingWeights = mandateScores(state.pollResults);
+      const continuity = governmentContinuity(outgoingParties, incomingParties, { outgoingWeights, incomingWeights });
       const sameLead = !!outgoingParties[0] && outgoingParties[0] === incomingParties[0];
       const previousApproval = state.governmentApproval ?? APPROVAL_START;
       const carryTarget = 50 + 0.65 * (previousApproval - 50);
       const baseApproval = APPROVAL_START + continuity * (carryTarget - APPROVAL_START);
       const approval = Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX,
         baseApproval - formationApprovalImpact(coalition).total));
-      const continuityTenure = Math.round(
-        Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) * continuity,
+      const priorLeadTenure = Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0);
+      const continuityTenure = sameLead ? priorLeadTenure : 0;
+      const cabinetTenureWeeks = carryCabinetTenures(
+        outgoingParties, incomingParties, state.cabinetTenureWeeks, priorLeadTenure,
       );
       const formationHeadline = coalition.headlines.at(-1);
       const resumed: GameState = {
@@ -895,6 +898,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
         consecutiveLeadWeeks: continuityTenure,
+        cabinetTenureWeeks,
         returningGovernmentBounce: sameLead ? Math.round(2 * continuity) : 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
@@ -1040,7 +1044,15 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
       const previousLead = outgoingGovernment?.[0] ?? (state.governmentCollapse ? state.snapElection?.party : undefined);
       const sameLead = !!previousLead && previousLead === governmentParties[0];
-      const continuity = governmentContinuity(outgoingGovernment, governmentParties);
+      const outgoingWeights = state.governmentMandate ?? state.initialPollResults;
+      const continuity = governmentContinuity(outgoingGovernment, governmentParties, {
+        outgoingWeights,
+        incomingWeights: initialMandate,
+      });
+      const priorLeadTenure = Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0);
+      const cabinetTenureWeeks = carryCabinetTenures(
+        outgoingGovernment, governmentParties, state.cabinetTenureWeeks, priorLeadTenure,
+      );
       const previousApproval = state.governmentApproval ?? APPROVAL_START;
       const crisisElection = state.snapElection?.reason === 'confidence-lost' || !!state.governmentCollapse;
       const carryover = crisisElection ? 0.8 : 0.65;
@@ -1131,9 +1143,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: undefined,
         lowConfidencePolls: 0,
         weeksInGovernment: 0,
-        consecutiveLeadWeeks: Math.round(
-          Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) * continuity,
-        ),
+        consecutiveLeadWeeks: sameLead ? priorLeadTenure : 0,
+        cabinetTenureWeeks,
         returningGovernmentBounce: sameLead && !crisisElection ? Math.round(2 * continuity) : 0,
       };
     }
@@ -1158,6 +1169,7 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         pendingEventContext: loaded.pendingEventContext ?? null,
         weeksInGovernment: loaded.weeksInGovernment ?? 0,
         consecutiveLeadWeeks: loaded.consecutiveLeadWeeks ?? loaded.weeksInGovernment ?? 0,
+        cabinetTenureWeeks: loaded.cabinetTenureWeeks,
         returningGovernmentBounce: loaded.returningGovernmentBounce ?? 0,
       });
       const recovered = recoverCaretaker(restored);

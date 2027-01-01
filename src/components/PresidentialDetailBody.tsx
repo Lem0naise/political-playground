@@ -6,7 +6,10 @@ export interface PresidentialDetailBodyProps {
   unit: AtlasDistrictUnit;
   rows: readonly PresidentialResultRow[];
   localDistricts?: readonly PresidentialDistrictBreakdown[];
+  /** Electoral votes at stake in the general election (also shown as context in a contingent round). */
   electoralVotes?: number;
+  /** True while displaying a contingent state-delegation round rather than the general election. */
+  delegationRound?: boolean;
   previousShares?: Record<string, number> | null;
   tense?: 'projected' | 'final';
   unitWord?: string;
@@ -18,6 +21,7 @@ export default function PresidentialDetailBody({
   rows,
   localDistricts = [],
   electoralVotes,
+  delegationRound = false,
   previousShares,
   tense = 'projected',
   unitWord = 'unit',
@@ -43,7 +47,15 @@ export default function PresidentialDetailBody({
 
   return (
     <>
-      {electoralVotes !== undefined && (
+      {delegationRound ? (
+        <p className="atlas-dc-sub">
+          State delegation
+          {winner && winnerRow ? ` · ${winnerRow.leader} (${winner.party}) won this state’s delegation` : ''}
+          {electoralVotes !== undefined
+            ? ` · ${electoralVotes} electoral ${electoralVotes === 1 ? 'vote' : 'votes'} in the general election`
+            : ''}
+        </p>
+      ) : electoralVotes !== undefined && (
         <p className="atlas-dc-sub">
           {electoralVotes} electoral {electoralVotes === 1 ? 'vote' : 'votes'}
           {localDistricts.length > 0 ? ` · ${localDistricts.length} local ${localDistricts.length === 1 ? 'district' : 'districts'}` : ''}

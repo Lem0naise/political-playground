@@ -95,7 +95,7 @@ export function DistrictDetailBody({
     : [];
   const prTotalSeats = prSeatsSorted.reduce((sum, [, seats]) => sum + seats, 0);
   const nationalListSorted = model.isCompensatoryPr
-    ? Object.entries(model.result.nationalListSeatsByParty ?? {})
+    ? Object.entries(model.result?.nationalListSeatsByParty ?? {})
         .filter(([, seats]) => seats > 0)
         .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
     : [];

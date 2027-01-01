@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import { electionModeLabel } from '@/lib/districts';
+import { liveDistrictBlocShares } from '@/lib/liveBlocs';
 import { DISCORD_INVITE, track } from '@/lib/analytics';
 import {
   buildAtlasModel,
@@ -68,7 +69,9 @@ export default function AtlasResultsView() {
   const { state, actions } = useGame();
   const isDark = useHtmlDarkTheme();
 
-  const model = useMemo(() => buildAtlasModel(state), [state]);
+  const model = useMemo(() => buildAtlasModel(state, {
+    liveDistrictBlocs: liveDistrictBlocShares(state.countryData.blocs),
+  }), [state]);
   const revealPlan = useMemo(() => (model ? buildAtlasRevealPlan(model) : null), [model]);
   const electionKey = useMemo(() => (model ? electionRevealKey(state, model) : ''), [state, model]);
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
@@ -479,7 +482,7 @@ export default function AtlasResultsView() {
             : `Declaring results · ${revealDeclared} of ${model.totalSeats} seats`
     : settledFootStatusText;
 
-  const modeLabel = electionModeLabel(model.country, model.mode);
+  const modeLabel = model.mode === 'presidential' ? '' : electionModeLabel(model.country, model.mode);
   const dateLabel = campaignDate(campaignWeekAt(state.completedCampaignWeeks, state.currentPoll));
 
   return (
