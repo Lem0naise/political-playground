@@ -5,7 +5,7 @@ import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLead
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { finalizePresidentialElection, presidentialSystemForCountry, projectPresidentialBreakdownFromDistrictVotes } from '@/lib/presidentialElection';
 import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from '@/lib/presidentialWithdrawals';
-import { applyPolicyCoalitionTension, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
+import { applyCoalitionContagion, applyPolicyCoalitionTension, coalitionBallotUtility, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD, MAX_FEED_ITEMS } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -560,12 +560,18 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ensureVoterDistricts(state.country, countryDataAfterTrend, districtConfig);
   }
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
+  const coalitionUtility = coalitionBallotUtility(candidates, governmentAtPoll, {
+    tenureWeeks: Math.max(state.weeksInGovernment ?? 0, state.consecutiveLeadWeeks ?? 0),
+    latestShares: state.previousPollResults,
+    pollingHistory: state.pollingHistory,
+  });
   const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals, districtVotes } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
     usesDistricts ? districtConfig : undefined,
     {
       government: governmentAtPoll,
+      coalitionUtility,
       agenda: agendaAxes,
       agendaFocus: activeAgendaFocus,
       outreach: state.targetedBlocId,
@@ -653,7 +659,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     leadershipNews = changes.news;
     playerCrisisEvent = changes.playerCrisisEvent || null;
     for (const resignation of changes.resignations) {
-      governmentShock += resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
+      const shock = resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
+      governmentShock += shock;
+      activeCandidates = applyCoalitionContagion(activeCandidates, governmentAtPoll, resignation.party, shock * 55);
       if (resignation.party === governmentAtPoll[0]) headResignation = resignation;
     }
     for (const party of changes.retainedLeaders) governmentShock += leadershipSurvivalShock(governmentAtPoll, party);

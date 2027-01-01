@@ -38,7 +38,7 @@ import type { AtlasColorMode } from '@/lib/resultsAtlas';
 
 export default function CampaignView() {
   const { state, actions } = useGame();
-  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw' | 'no-confidence'>();
+  const [confirmation, setConfirmation] = useState<'snap' | 'withdraw' | 'no-confidence' | 'walkout'>();
   const [graphView, setGraphView] = useState<GraphView>();
   const [showPolicyDialog, setShowPolicyDialog] = useState(false);
   const [policyAxis, setPolicyAxis] = useState<PoliticalValueKey | undefined>(undefined);
@@ -356,6 +356,7 @@ export default function CampaignView() {
             onOpenMergerDialog={() => setShowMergerDialog(true)}
             onCallSnapElection={() => setConfirmation('snap')}
             onTableNoConfidence={() => setConfirmation('no-confidence')}
+            onWalkOutOfCoalition={() => setConfirmation('walkout')}
             onInspectMap={districtMode ? handleInspectMap : undefined}
             onWithdrawPresidential={presidential ? () => setConfirmation('withdraw') : undefined}
           />
@@ -379,7 +380,9 @@ export default function CampaignView() {
               ? 'Call a snap election?'
               : confirmation === 'no-confidence'
                 ? 'Table a no-confidence motion?'
-                : 'Withdraw from the race?'}
+                : confirmation === 'walkout'
+                  ? 'Leave the coalition?'
+                  : 'Withdraw from the race?'}
             description={confirmation === 'snap'
               ? `The election will take place in ${SNAP_ELECTION_DELAY} weeks. Your government stays in office until then.`
               : confirmation === 'no-confidence'
@@ -388,18 +391,23 @@ export default function CampaignView() {
                       ? 'Passing brings down the government and triggers an early election; defeat rallies the government.'
                       : 'Passing replaces the cabinet with a caretaker administration until election day; defeat rallies the government.'
                   }`
-                : 'Your presidential campaign will end. The election will go ahead without you.'}
+                : confirmation === 'walkout'
+                  ? 'Your party will leave the cabinet and sit in opposition. The remaining government may continue with outside backing or collapse into a caretaker administration.'
+                  : 'Your presidential campaign will end. The election will go ahead without you.'}
             action={confirmation === 'snap'
               ? 'Call election'
               : confirmation === 'no-confidence'
                 ? 'Table motion'
-                : 'Withdraw'}
+                : confirmation === 'walkout'
+                  ? 'Leave coalition'
+                  : 'Withdraw'}
             onCancel={() => setConfirmation(undefined)}
             onConfirm={() => {
               const kind = confirmation;
               setConfirmation(undefined);
               if (kind === 'snap') actions.callElection();
               else if (kind === 'no-confidence') actions.tableNoConfidence();
+              else if (kind === 'walkout') actions.walkOutOfCoalition();
               else actions.withdrawPresidential();
             }}
           />

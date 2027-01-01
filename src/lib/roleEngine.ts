@@ -41,19 +41,16 @@ function previousEffect(value: number | undefined, fallback: number, min: number
 export function advancePartyApproval(candidates: Candidate[], state: ApprovalState) {
   const govList = state.incumbentGovernment ?? [];
   const government = new Set(govList);
-  const leadParty = govList[0];
-  const multiTermWear = (state.consecutiveLeadWeeks ?? 0) > 52;
   const targets = approvalTargets(state.governmentApproval ?? 50);
   const vote = new Map<number, number>();
   const turnout = new Map<number, number>();
 
   for (const party of candidates) {
     const governing = government.has(party.party);
-    // A junior coalition partner joining a multi-term PM should not absorb the
-    // full accumulated negative wear of the continuing lead party.
-    const juniorDamping = governing && multiTermWear && party.party !== leadParty && targets.vote < 0 ? 0.8 : 1;
-    const targetVote = governing ? targets.vote * juniorDamping : 0;
-    const targetTurnout = governing ? targets.turnout * juniorDamping : 0;
+    // Every cabinet member carries the same approval target: coalition
+    // partners share responsibility for the government's record.
+    const targetVote = governing ? targets.vote : 0;
+    const targetTurnout = governing ? targets.turnout : 0;
     const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
     const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
     const nextVote = oldVote + (targetVote - oldVote) * (governing ? 0.2 : OUT_OF_OFFICE_VOTE_RECOVERY);
@@ -64,6 +61,23 @@ export function advancePartyApproval(candidates: Candidate[], state: ApprovalSta
     if (party.approvalTurnoutEffect) turnout.set(party.id, party.approvalTurnoutEffect);
   }
   return { vote, turnout };
+}
+
+/**
+ * Whether the incoming administration continues the outgoing one. A cabinet
+ * that swaps which partner supplies the Prime Minister is still the same
+ * government for approval and fatigue purposes.
+ */
+export function isReturningGovernment(
+  outgoing: readonly string[] | undefined,
+  incoming: readonly string[],
+): boolean {
+  if (!outgoing?.length || !incoming.length) return false;
+  if (outgoing[0] === incoming[0]) return true;
+  const outgoingSet = new Set(outgoing);
+  const incomingSet = new Set(incoming);
+  return outgoingSet.size === incomingSet.size
+    && [...incomingSet].every(party => outgoingSet.has(party));
 }
 
 /** Older saves can reach a government change before running a poll with party effects. */

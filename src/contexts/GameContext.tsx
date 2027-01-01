@@ -22,7 +22,7 @@ import {
   pickDistinctTemplates,
 } from '@/lib/gameEngine';
 import { fillCabinet, formationApprovalImpact } from '@/lib/coalitionEngine';
-import { answerCoalitionUltimatum, applyPolicyCoalitionTension, leaveCoalition } from '@/lib/coalitionStability';
+import { applyCoalitionContagion, answerCoalitionUltimatum, applyPolicyCoalitionTension, coalitionBallotUtility, leaveCoalition } from '@/lib/coalitionStability';
 import { advanceCoalition, restoreCoalitionState, startGovernmentFormation, type CoalitionCommand } from '@/lib/coalitionFlow';
 import { loadEventVariables, EventVariables } from '@/lib/eventTemplates';
 import { getIdeologyDescriptors, calculateWeightedIdeology } from '@/lib/ideologyProfiler';
@@ -45,6 +45,7 @@ import {
   approvalFromResolution,
   applyApprovalDelta,
   stanceFromBoost,
+  isReturningGovernment,
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
@@ -132,6 +133,7 @@ interface GameContextType {
     launchContrast: (targetId: number, axis: typeof VALUES[number]) => boolean;
     setGoverningPriority: (priority: GoverningPriority) => boolean;
     tableNoConfidence: () => boolean;
+    walkOutOfCoalition: () => boolean;
     queuePolicy: (policyId: string) => boolean;
     dismissDecisionFeedback: () => void;
     negotiateMerger: (command: MergerCommand) => boolean;
@@ -162,6 +164,7 @@ type GameAction =
   | { type: 'LAUNCH_CONTRAST'; payload: { targetId: number; axis: typeof VALUES[number] } }
   | { type: 'SET_GOVERNING_PRIORITY'; payload: { priority: GoverningPriority } }
   | { type: 'TABLE_NO_CONFIDENCE' }
+  | { type: 'WALK_OUT_OF_COALITION' }
   | { type: 'QUEUE_POLICY'; payload: { policyId: string } }
   | { type: 'DISMISS_DECISION_FEEDBACK' }
   | { type: 'NEGOTIATE_MERGER'; command: MergerCommand }
@@ -387,12 +390,19 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       for (const candidate of candidates) {
         if (!candidate.is_player) advanceIdeologyEffects(candidate);
       }
+      const governmentParties = getGovernmentParties({ ...state, candidates });
       const approvalEffects = advancePartyApproval(candidates, state);
+      const coalitionUtility = coalitionBallotUtility(candidates, governmentParties, {
+        tenureWeeks: Math.max(state.weeksInGovernment ?? 0, state.consecutiveLeadWeeks ?? 0),
+        latestShares: state.previousPollResults,
+        pollingHistory: state.pollingHistory,
+      });
       const { results, blocStats, unaffiliatedVoters, districtVotes } = conductPoll(
         votingData, candidates, 1, countryData, false, approvalEffects.vote, approvalEffects.turnout,
         undefined, useDistricts ? districtConfig : undefined,
         {
-          government: getGovernmentParties({ ...state, candidates }),
+          government: governmentParties,
+          coalitionUtility,
           regionalEffects: state.regionalEffects,
         },
       );
@@ -726,6 +736,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
       const shock = resigned ? resignationShock(govParties, updatedPlayerCandidate.party, state.previousPollResults)
         : retainedLeadership ? leadershipSurvivalShock(govParties, updatedPlayerCandidate.party) : 0;
+      if (resigned && shock > 0) {
+        candidatesAfterEvent = applyCoalitionContagion(candidatesAfterEvent, govParties, updatedPlayerCandidate.party, shock * 55);
+      }
       const approvalAfterChoice = state.governmentApproval !== undefined || shock > 0
         ? applyApprovalDelta(state.governmentApproval, approvalTotalDelta)
         : undefined;
@@ -850,13 +863,20 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       if (state.campaignType === 'presidential' || state.phase !== 'coalition' || state.currentPoll >= getElectionWeek(state)
         || state.coalitionState?.negotiationPhase !== 'complete') return state;
       const coalition = state.coalitionState;
-      const approval = APPROVAL_START - formationApprovalImpact(coalition).total;
+      const incomingParties = coalition.coalitionPartners.map(party => party.party);
+      const outgoingParties = state.incumbentGovernment ?? [];
+      const returningGovernment = isReturningGovernment(outgoingParties, incomingParties);
+      const sameLead = !!outgoingParties[0] && outgoingParties[0] === incomingParties[0];
+      const previousApproval = state.governmentApproval ?? APPROVAL_START;
+      const baseApproval = returningGovernment ? 50 + 0.65 * (previousApproval - 50) : APPROVAL_START;
+      const approval = Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX,
+        baseApproval - formationApprovalImpact(coalition).total));
       const formationHeadline = coalition.headlines.at(-1);
       const resumed: GameState = {
         ...state,
         phase: 'campaign',
         candidates: seedMissingPartyApproval(state.candidates, state),
-        incumbentGovernment: coalition.coalitionPartners.map(party => party.party),
+        incumbentGovernment: incomingParties,
         incumbentCabinet: coalition.cabinetAllocations,
         governmentMandate: mandateScores(state.pollResults),
         coalitionTension: undefined, confidenceSupport: undefined,
@@ -870,9 +890,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
-        consecutiveLeadWeeks: state.incumbentGovernment?.[0] === coalition.coalitionPartners[0]?.party
-          ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
-        returningGovernmentBounce: 0,
+        consecutiveLeadWeeks: returningGovernment
+          ? Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: returningGovernment && sameLead ? 2 : 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
       };
@@ -1016,7 +1036,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       }
 
       const previousLead = outgoingGovernment?.[0] ?? (state.governmentCollapse ? state.snapElection?.party : undefined);
-      const returningGovernment = !!previousLead && previousLead === governmentParties[0];
+      const sameLead = !!previousLead && previousLead === governmentParties[0];
+      const returningGovernment = isReturningGovernment(outgoingGovernment, governmentParties);
       const previousApproval = state.governmentApproval ?? APPROVAL_START;
       const crisisElection = state.snapElection?.reason === 'confidence-lost' || !!state.governmentCollapse;
       const carryover = crisisElection ? 0.8 : 0.65;
@@ -1106,8 +1127,9 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: undefined,
         lowConfidencePolls: 0,
         weeksInGovernment: 0,
-        consecutiveLeadWeeks: returningGovernment ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
-        returningGovernmentBounce: returningGovernment && !crisisElection ? 2 : 0,
+        consecutiveLeadWeeks: returningGovernment
+          ? Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) : 0,
+        returningGovernmentBounce: returningGovernment && sameLead && !crisisElection ? 2 : 0,
       };
     }
 
@@ -1284,6 +1306,24 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         ...outcome.state,
         politicalNews: [stamped, ...outcome.state.politicalNews].slice(0, MAX_FEED_ITEMS),
         pendingNews: [...(outcome.state.pendingNews ?? []), stamped],
+      };
+    }
+
+    case 'WALK_OUT_OF_COALITION': {
+      if (state.phase !== 'campaign' || state.campaignType === 'presidential'
+        || state.governmentCollapse || state.pendingPlayerEvent) return state;
+      const player = state.playerCandidate ?? state.candidates.find(candidate => candidate.is_player);
+      if (!player) return state;
+      const government = getGovernmentParties(state);
+      if (!government.slice(1).includes(player.party)) return state;
+      const departure = leaveCoalition(state, player.party);
+      if (!departure) return state;
+      const paper = getPaperAssignment(state.eventVariables, state.country, departure.item.id);
+      const item = { ...departure.item, paperName: paper.name, paperKey: paper.style.key };
+      return {
+        ...departure.state,
+        politicalNews: [item, ...departure.state.politicalNews].slice(0, MAX_FEED_ITEMS),
+        pendingNews: [...(departure.state.pendingNews ?? []), item],
       };
     }
 
@@ -1478,6 +1518,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     tableNoConfidence: useCallback(() => {
       const before = stateRef.current;
       return apply({ type: 'TABLE_NO_CONFIDENCE' }) !== before;
+    }, [apply]),
+
+    walkOutOfCoalition: useCallback(() => {
+      const before = stateRef.current;
+      return apply({ type: 'WALK_OUT_OF_COALITION' }) !== before;
     }, [apply]),
 
     queuePolicy: useCallback((policyId: string) => {
