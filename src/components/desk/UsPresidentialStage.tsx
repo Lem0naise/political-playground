@@ -9,16 +9,6 @@ import type { GameState, RegionalFocusState } from '@/types/game';
 import type { AtlasColorMode } from '@/lib/resultsAtlas';
 import PresidentialAtlasStage from '@/components/desk/PresidentialAtlasStage';
 
-function formatDelta(change: number | undefined): { text: string; tone: '' | 'is-gain' | 'is-loss' } | null {
-  if (change === undefined || !Number.isFinite(change)) return null;
-  if (Math.abs(change) < 0.05) return { text: '0.0 pp vs last poll', tone: '' };
-  const sign = change > 0 ? '+' : '−';
-  return {
-    text: `${sign}${Math.abs(change).toFixed(1)} pp vs last poll`,
-    tone: change > 0 ? 'is-gain' : 'is-loss',
-  };
-}
-
 export default function UsPresidentialStage({
   state,
   className,
@@ -81,18 +71,15 @@ export default function UsPresidentialStage({
     );
   }
 
-  const leader = rows[0];
-  const playerResult = rows.find(row => row.isPlayer);
-  const playerPoll = state.pollResults.find(result => result.candidate.is_player);
   const totalVotes = rows.reduce((sum, row) => sum + row.votes, 0);
   const turnoutPct = state.countryData.pop > 0 ? Math.min(100, (totalVotes / state.countryData.pop) * 100) : null;
-  const playerDelta = formatDelta(playerPoll?.change);
   const totalUnits = projection.totalUnits;
   const majorityUnits = projection.majorityUnits;
   const evRows = [...rows].sort((a, b) =>
     (b.electoralVotes ?? 0) - (a.electoralVotes ?? 0)
     || b.votes - a.votes
     || a.candidateId - b.candidateId);
+  const topTwo = evRows.slice(0, 2);
   const barAria = evRows
     .map(row => `${row.leader} ${row.electoralVotes ?? 0} electoral votes`)
     .join(', ');
@@ -150,43 +137,18 @@ export default function UsPresidentialStage({
       </div>
 
       <div className="desk-stage-stats">
-        {leader && (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Electoral votes</span>
+        {topTwo.map((row, index) => (
+          <div key={row.candidateId} className="desk-stage-stat">
+            <span className="desk-stage-stat-label">{index === 0 ? 'Top candidate' : 'Runner-up'}</span>
             <span className="desk-stage-stat-value">
-              <i className="desk-stage-swatch" style={{ backgroundColor: leader.colour || '#64748b' }} aria-hidden="true" />
-              <span>{leader.electoralVotes ?? 0}</span>
+              <i className="desk-stage-swatch" style={{ backgroundColor: row.colour || '#64748b' }} aria-hidden="true" />
+              <span>{row.electoralVotes ?? 0} EV</span>
             </span>
-            <span className="desk-stage-stat-sub" title={`${leader.leader} (${leader.party})`}>
-              {leader.leader} · {leader.percentage.toFixed(1)}%
+            <span className="desk-stage-stat-sub" title={`${row.leader} (${row.party})`}>
+              {row.leader}{row.isPlayer ? ' · You' : ''} · {row.percentage.toFixed(1)}%
             </span>
           </div>
-        )}
-        {playerResult ? (
-          <div className="desk-stage-stat">
-            <span className="desk-stage-stat-label">Your candidate</span>
-            <span className="desk-stage-stat-value">
-              <i className="desk-stage-swatch" style={{ backgroundColor: playerResult.colour || '#64748b' }} aria-hidden="true" />
-              <span>{playerResult.electoralVotes ?? 0}</span>
-            </span>
-            <span className={`desk-stage-stat-sub${playerDelta?.tone ? ` ${playerDelta.tone}` : ''}`}>
-              {playerDelta ? playerDelta.text : `${playerResult.percentage.toFixed(1)}% national vote`}
-            </span>
-          </div>
-        ) : (
-          rows[1] && (
-            <div className="desk-stage-stat">
-              <span className="desk-stage-stat-label">Runner-up</span>
-              <span className="desk-stage-stat-value">
-                <i className="desk-stage-swatch" style={{ backgroundColor: rows[1].colour || '#64748b' }} aria-hidden="true" />
-                <span>{rows[1].electoralVotes ?? 0}</span>
-              </span>
-              <span className="desk-stage-stat-sub" title={`${rows[1].leader} (${rows[1].party})`}>
-                {rows[1].leader} · {rows[1].percentage.toFixed(1)}%
-              </span>
-            </div>
-          )
-        )}
+        ))}
         <div className="desk-stage-stat">
           <span className="desk-stage-stat-label">Est. turnout</span>
           <span className="desk-stage-stat-value">{turnoutPct !== null ? `${turnoutPct.toFixed(1)}%` : '—'}</span>
