@@ -57,7 +57,6 @@ export default function PresidentialDetailBody({
       ) : electoralVotes !== undefined && (
         <p className="atlas-dc-sub">
           {electoralVotes} electoral {electoralVotes === 1 ? 'vote' : 'votes'}
-          {localDistricts.length > 0 ? ` · ${localDistricts.length} local ${localDistricts.length === 1 ? 'district' : 'districts'}` : ''}
         </p>
       )}
 
