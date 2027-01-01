@@ -1005,9 +1005,11 @@ export default function PresidentialResultsView() {
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {
                     const { row, status, isAdvancing, isWinner, swing, votesLabel, comparison } = view;
-                    const statusTone = status === 'Elected'
+                    const isEliminated = status === 'Eliminated';
+                    const shownStatus = status && !isEliminated ? status : undefined;
+                    const statusTone = shownStatus === 'Elected'
                       ? ' is-elected'
-                      : status === 'Runner-up'
+                      : shownStatus === 'Runner-up'
                         ? ' is-runner-up'
                         : isAdvancing ? ' is-advancing' : ' is-eliminated';
                     const evTotal = stateBreakdown?.totalUnits ?? usInfo.total;
@@ -1020,23 +1022,22 @@ export default function PresidentialResultsView() {
                     return (
                       <li
                         key={row.candidateId}
-                        className={`presidential-standing${row.isPlayer ? ' is-player' : ''}${isWinner ? ' is-winner' : ''}${isAdvancing ? ' is-advancing' : ''}`}
+                        className={`presidential-standing${row.isPlayer ? ' is-player' : ''}${isWinner ? ' is-winner' : ''}${isAdvancing ? ' is-advancing' : ''}${isEliminated ? ' is-eliminated' : ''}`}
                       >
                         <div className="presidential-standing-main">
                           <span className="presidential-standing-rank" aria-hidden="true">{index + 1}</span>
-                          <span
-                            className="presidential-monogram"
-                            style={{ backgroundColor: row.colour, color: contrastWithPaperText(row.colour).color }}
-                            aria-hidden="true"
-                          >
-                            {initials(row.leader)}
-                          </span>
                           <span className="presidential-standing-id">
-                            <strong>{row.leader}</strong>
-                            <span className="presidential-standing-party">
-                              <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
-                              {row.party}
-                              {row.isPlayer ? ' · Your candidate' : ''}
+                            <span className="presidential-standing-name">
+                              <span
+                                className="presidential-standing-dot"
+                                style={{ backgroundColor: row.colour }}
+                                aria-hidden="true"
+                              />
+                              <strong>{row.leader}</strong>
+                              <span className="presidential-standing-party">
+                                {row.party}
+                                {row.isPlayer ? ' · Your candidate' : ''}
+                              </span>
                             </span>
                           </span>
                           <span className="presidential-standing-numbers">
@@ -1052,9 +1053,9 @@ export default function PresidentialResultsView() {
                             }}
                           />
                         </div>
-                        {(status || comparison || showSwing) && (
+                        {(shownStatus || comparison || showSwing) && (
                           <div className="presidential-standing-meta">
-                            {status && <span className={`presidential-status-badge${statusTone}`}>{status}</span>}
+                            {shownStatus && <span className={`presidential-status-badge${statusTone}`}>{shownStatus}</span>}
                             {comparison && <span>{comparison}</span>}
                             {showSwing && (
                               <span className="presidential-swing-cell">
