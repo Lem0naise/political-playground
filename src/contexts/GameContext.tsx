@@ -45,7 +45,7 @@ import {
   approvalFromResolution,
   applyApprovalDelta,
   stanceFromBoost,
-  isReturningGovernment,
+  governmentContinuity,
 } from '@/lib/roleEngine';
 
 import { calculateNextPollState, withdrawPlayerFromPresidentialRace } from '@/lib/reducerLogic';
@@ -865,12 +865,16 @@ function reduceGame(state: GameState, action: GameAction): GameState {
       const coalition = state.coalitionState;
       const incomingParties = coalition.coalitionPartners.map(party => party.party);
       const outgoingParties = state.incumbentGovernment ?? [];
-      const returningGovernment = isReturningGovernment(outgoingParties, incomingParties);
+      const continuity = governmentContinuity(outgoingParties, incomingParties);
       const sameLead = !!outgoingParties[0] && outgoingParties[0] === incomingParties[0];
       const previousApproval = state.governmentApproval ?? APPROVAL_START;
-      const baseApproval = returningGovernment ? 50 + 0.65 * (previousApproval - 50) : APPROVAL_START;
+      const carryTarget = 50 + 0.65 * (previousApproval - 50);
+      const baseApproval = APPROVAL_START + continuity * (carryTarget - APPROVAL_START);
       const approval = Math.max(APPROVAL_MIN, Math.min(APPROVAL_MAX,
         baseApproval - formationApprovalImpact(coalition).total));
+      const continuityTenure = Math.round(
+        Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) * continuity,
+      );
       const formationHeadline = coalition.headlines.at(-1);
       const resumed: GameState = {
         ...state,
@@ -890,9 +894,8 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         previousApproval: approval,
         governmentShockThisWeek: 0,
         weeksInGovernment: 0,
-        consecutiveLeadWeeks: returningGovernment
-          ? Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) : 0,
-        returningGovernmentBounce: returningGovernment && sameLead ? 2 : 0,
+        consecutiveLeadWeeks: continuityTenure,
+        returningGovernmentBounce: sameLead ? Math.round(2 * continuity) : 0,
         politicalNews: formationHeadline ? [formationHeadline, ...state.politicalNews].slice(0, MAX_FEED_ITEMS) : state.politicalNews,
         coalitionState: undefined,
       };
@@ -1037,11 +1040,12 @@ function reduceGame(state: GameState, action: GameAction): GameState {
 
       const previousLead = outgoingGovernment?.[0] ?? (state.governmentCollapse ? state.snapElection?.party : undefined);
       const sameLead = !!previousLead && previousLead === governmentParties[0];
-      const returningGovernment = isReturningGovernment(outgoingGovernment, governmentParties);
+      const continuity = governmentContinuity(outgoingGovernment, governmentParties);
       const previousApproval = state.governmentApproval ?? APPROVAL_START;
       const crisisElection = state.snapElection?.reason === 'confidence-lost' || !!state.governmentCollapse;
       const carryover = crisisElection ? 0.8 : 0.65;
-      const baseApproval = returningGovernment ? 50 + carryover * (previousApproval - 50) : 52;
+      const carryTarget = 50 + carryover * (previousApproval - 50);
+      const baseApproval = 52 + continuity * (carryTarget - 52);
       const formationPenalty = state.coalitionState && isCoalition
         ? formationApprovalImpact(state.coalitionState).total : 0;
       const seededApproval = baseApproval - formationPenalty;
@@ -1127,9 +1131,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         governmentVoteShare: undefined,
         lowConfidencePolls: 0,
         weeksInGovernment: 0,
-        consecutiveLeadWeeks: returningGovernment
-          ? Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) : 0,
-        returningGovernmentBounce: returningGovernment && sameLead && !crisisElection ? 2 : 0,
+        consecutiveLeadWeeks: Math.round(
+          Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0) * continuity,
+        ),
+        returningGovernmentBounce: sameLead && !crisisElection ? Math.round(2 * continuity) : 0,
       };
     }
 

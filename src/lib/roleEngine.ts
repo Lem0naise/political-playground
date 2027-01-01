@@ -64,20 +64,29 @@ export function advancePartyApproval(candidates: Candidate[], state: ApprovalSta
 }
 
 /**
- * Whether the incoming administration continues the outgoing one. A cabinet
- * that swaps which partner supplies the Prime Minister is still the same
- * government for approval and fatigue purposes.
+ * How much of the outgoing government continues in the incoming one (0–1).
+ * Combines how much of the old cabinet is retained and how much of the new
+ * cabinet is familiar, then discounts a change of lead party. Exact cabinet
+ * continuity (even with a swapped PM) stays high; expanding or reshuffling a
+ * coalition carries over partially; a genuinely new government scores 0.
  */
-export function isReturningGovernment(
+export function governmentContinuity(
   outgoing: readonly string[] | undefined,
   incoming: readonly string[],
-): boolean {
-  if (!outgoing?.length || !incoming.length) return false;
-  if (outgoing[0] === incoming[0]) return true;
+): number {
+  if (!outgoing?.length || !incoming.length) return 0;
   const outgoingSet = new Set(outgoing);
   const incomingSet = new Set(incoming);
-  return outgoingSet.size === incomingSet.size
-    && [...incomingSet].every(party => outgoingSet.has(party));
+  let shared = 0;
+  for (const party of incomingSet) {
+    if (outgoingSet.has(party)) shared += 1;
+  }
+  if (shared === 0) return 0;
+  const retained = shared / outgoingSet.size;
+  const familiar = shared / incomingSet.size;
+  const overlap = (retained + familiar) / 2;
+  const leadFactor = outgoing[0] === incoming[0] ? 1 : 0.9;
+  return Math.max(0, Math.min(1, overlap * leadFactor));
 }
 
 /** Older saves can reach a government change before running a poll with party effects. */

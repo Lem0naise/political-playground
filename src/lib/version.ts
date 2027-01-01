@@ -9,7 +9,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '9.4.0',
     date: '2027-01-01',
     changes: [
-      'Coalition dynamics: a government that returns with the same cabinet parties (even after swapping which partner supplies the Prime Minister) now carries over its approval, fatigue and wear instead of receiving a fresh honeymoon; cabinet partners share equal approval pressure, dynamic junior wear and coalition contagion when a partner collapses or its leader resigns; junior partners have a Party-tab “Leave the coalition” action with confirmation, and AI juniors are more likely to walk out when the lead party is collapsing.',
+      'Coalition dynamics: returning governments are scored by a continuity blend across cabinet overlap and lead-party continuity, so the same cabinet (even after swapping which partner supplies the Prime Minister), an expanded coalition or a reshuffled cabinet carry over proportional approval, fatigue and wear instead of a binary reset; cabinet partners share equal approval pressure, dynamic junior wear and coalition contagion when a partner collapses or its leader resigns; junior partners have a Party-tab “Leave the coalition” action with confirmation, and AI juniors are more likely to walk out when the lead party is collapsing.',
       'Portugal calibration: the five-bloc weights, national mood baseline and CDU platform were retuned to match late-2026 Portuguese polling (PS ~29%, Chega ~27%, PSD ~26%, IL ~7%, LIVRE ~5%, CDU ~3%, BE ~2%) after the previous liberal-reformist weight inflated Liberal Initiative to ~15%.',
     ],
   },

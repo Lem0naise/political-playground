@@ -21,7 +21,7 @@ const bundle = await build({
       export * from './src/lib/campaignStrategy';
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
-      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift, isReturningGovernment } from './src/lib/roleEngine';
+      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift, governmentContinuity } from './src/lib/roleEngine';
       export { reviewCoalition, applyPolicyCoalitionTension, coalitionBallotUtility, applyCoalitionContagion } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
@@ -101,7 +101,7 @@ const {
   governingFatiguePerWeek,
   advancePartyApproval,
   pollingApprovalTargetShift,
-  isReturningGovernment,
+  governmentContinuity,
   reviewCoalition,
   applyPolicyCoalitionTension,
   coalitionBallotUtility,
@@ -682,12 +682,20 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   });
   assert.equal(appEffects.vote.get(18) ?? 0, appEffects.vote.get(17) ?? 0,
     'Coalition partners should carry the same approval effect; junior wear belongs in the ballot association cost');
-  assert.equal(isReturningGovernment(['Chega!', 'PSD'], ['PSD', 'Chega!']), true,
-    'Swapping which coalition partner supplies the PM is still a returning government');
-  assert.equal(isReturningGovernment(['PSD', 'Chega!'], ['PSD', 'IL']), true,
-    'Same lead party remains a returning government');
-  assert.equal(isReturningGovernment(['PSD', 'Chega!'], ['PS', 'Chega!']), false,
-    'A new lead party and changed cabinet is not a returning government');
+  const swappedCoalition = governmentContinuity(['Chega!', 'PSD'], ['PSD', 'Chega!']);
+  assert.ok(swappedCoalition > 0.85 && swappedCoalition <= 1,
+    'Swapping which coalition partner supplies the PM should keep high continuity, got ' + swappedCoalition);
+  const expandedCoalition = governmentContinuity(['Chega!', 'PSD'], ['Chega!', 'PSD', 'IL']);
+  assert.ok(expandedCoalition > 0.8 && expandedCoalition < 1,
+    'Expanding a continuing coalition should retain most continuity, got ' + expandedCoalition);
+  const reshuffled = governmentContinuity(['Chega!', 'PSD'], ['PSD', 'Chega!', 'IL']);
+  assert.ok(reshuffled > expandedCoalition * 0.8 && reshuffled < expandedCoalition,
+    'Adding a partner and changing PM should score slightly below expansion with the same PM, got ' + reshuffled);
+  const replacement = governmentContinuity(['Chega!', 'PSD'], ['PSD', 'IL']);
+  assert.ok(replacement > 0 && replacement < 0.6,
+    'Replacing one coalition partner should leave partial continuity, got ' + replacement);
+  assert.equal(governmentContinuity(['Chega!', 'PSD'], ['PS', 'IL']), 0,
+    'A completely new cabinet should have zero continuity');
   const leadWithCrisis = { ...pmCand, base_utility_modifier: -900 };
   const partner = { ...jrCand };
   const coalitionUtility = coalitionBallotUtility([leadWithCrisis, partner], ['Lead Party', 'Junior Party'], {
