@@ -1,4 +1,5 @@
 import { recordLegacy } from '@/lib/recordLegacy';
+import { archiveElection } from '@/lib/archiveElection';
 import { UNAFFILIATED_ANALYSIS_ID } from '@/types/game';
 import { campaignWeekAt } from '@/lib/campaignCalendar';
 import { advanceAiLeadershipPolicies, scheduleAiLeadershipPolicies } from '@/lib/aiLeadershipPolicies';
@@ -516,6 +517,23 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         fundamentals: continuingTerm ? (state.fundamentals ?? createDefaultFundamentals()) : createDefaultFundamentals(),
         previousFundamentals: continuingTerm ? (state.previousFundamentals ?? state.fundamentals) : undefined,
       };
+      // The Week 0 opening election is a real archived election: it sits
+      // before Term 1 as Term 0 and remains available in Parliament,
+      // Governments, Elections, Records and Evolution history.
+      const openingElection = !presidential && !continuingTerm
+        ? archiveElection({ ...nextState, incumbentGovernment: [] }, {
+            term: 0, week: 0, early: false, incumbents: [],
+          })
+        : undefined;
+      const openingState: GameState = openingElection
+        ? {
+            ...nextState,
+            elections: [
+              openingElection,
+              ...(state.elections ?? []).filter(election => election.term !== 0),
+            ],
+          }
+        : nextState;
       // Snapshot voter choices at poll 1 for transfer analysis (side-effect: safe in reducer)
       snapshotInitialChoices(candidates);
       const attachOpeningLocalElection = (target: GameState): GameState => {
@@ -532,10 +550,10 @@ function reduceGame(state: GameState, action: GameAction): GameState {
         };
       };
       if (!presidential && !continuingTerm) {
-        const formed = startGovernmentFormation(nextState, { openingElection: true });
+        const formed = startGovernmentFormation(openingState, { openingElection: true });
         return formed.phase === 'coalition' ? formed : attachOpeningLocalElection(formed);
       }
-      return attachOpeningLocalElection(nextState);
+      return attachOpeningLocalElection(openingState);
 
     case 'CALL_SNAP_ELECTION': {
       const player = state.candidates.find(party => party.is_player);

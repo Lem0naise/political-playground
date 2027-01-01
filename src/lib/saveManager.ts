@@ -121,8 +121,10 @@ function normalizeLegacy(base: Record<string, unknown>, country: string, preside
         isRecord(poll) && positiveInteger(poll.week) && numbers(poll.percentages)
         && (poll.approval == null || Number.isFinite(poll.approval))) : [];
     const elections: NonNullable<GameState['elections']> = [];
+    const nonNegativeInteger = (value: unknown): value is number =>
+        typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
     for (const item of Array.isArray(base.elections) ? base.elections : []) {
-        if (!isRecord(item) || item.country !== country || !positiveInteger(item.term) || !positiveInteger(item.week)
+        if (!isRecord(item) || item.country !== country || !nonNegativeInteger(item.term) || !nonNegativeInteger(item.week)
             || elections.some(entry => entry.term === item.term) || typeof item.mode !== 'string'
             || ![item.turnout, item.scale, item.electorate].every(Number.isFinite)
             || !strings(item.incumbents) || !axes(item.mood) || !numbers(item.holders ?? {})

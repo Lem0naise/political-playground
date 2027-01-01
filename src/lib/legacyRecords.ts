@@ -512,11 +512,11 @@ function buildElectionSummary(election: ArchivedElection, index: number): Electi
   const playerWin = Boolean(winner && (winner.isPlayer
     || (playerRow && winner.party === playerRow.party && winner.leader === playerRow.leader)));
 
-  const week = finite(election.week) && election.week >= 1 ? election.week : 1;
+  const week = finite(election.week) && election.week >= 0 ? election.week : 1;
   return {
     election,
     index,
-    term: finite(election.term) && election.term > 0 ? election.term : index + 1,
+    term: finite(election.term) && election.term >= 0 ? election.term : index + 1,
     week,
     date: campaignDate(week),
     kind,
