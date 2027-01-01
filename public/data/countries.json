@@ -3425,13 +3425,13 @@
   "PORTUGAL": {
     "pop": 10120,
     "vals": {
-      "prog_cons": 1,
-      "nat_glob": 14.8,
-      "env_eco": 5.5,
-      "soc_cap": 2.2,
-      "pac_mil": 9.3,
-      "auth_ana": -7.4,
-      "rel_sec": 17.3
+      "prog_cons": 10,
+      "nat_glob": 6,
+      "env_eco": 14,
+      "soc_cap": -1,
+      "pac_mil": 16,
+      "auth_ana": -18,
+      "rel_sec": 10
     },
     "scale": 1000,
     "hos": "António José Seguro",
@@ -3439,7 +3439,7 @@
     "blocs": [
       {
         "id": "urban_socialists",
-        "weight": 0.3,
+        "weight": 0.365,
         "variance": 28,
         "center": {
           "prog_cons": -55,
@@ -3458,7 +3458,7 @@
       },
       {
         "id": "conservative_traditionalists",
-        "weight": 0.25,
+        "weight": 0.27,
         "variance": 25,
         "center": {
           "prog_cons": 45,
@@ -3477,7 +3477,7 @@
       },
       {
         "id": "anti_establishment_nationalists",
-        "weight": 0.22,
+        "weight": 0.27,
         "variance": 30,
         "center": {
           "prog_cons": 85,
@@ -3497,7 +3497,7 @@
       },
       {
         "id": "liberal_reformists",
-        "weight": 0.15,
+        "weight": 0.07,
         "variance": 22,
         "center": {
           "prog_cons": -35,
@@ -3516,7 +3516,7 @@
       },
       {
         "id": "radical_progressives",
-        "weight": 0.08,
+        "weight": 0.025,
         "variance": 35,
         "center": {
           "prog_cons": -90,

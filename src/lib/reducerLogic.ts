@@ -5,7 +5,7 @@ import { advanceAiLeadershipPolicies, retainAiLeadershipPolicies, scheduleAiLead
 import { planLeaderRetirement } from '@/lib/leaderRetirement';
 import { finalizePresidentialElection, presidentialSystemForCountry, projectPresidentialBreakdownFromDistrictVotes } from '@/lib/presidentialElection';
 import { checkForPresidentialWithdrawals, presidentialWithdrawalOptionsForSystem } from '@/lib/presidentialWithdrawals';
-import { applyPolicyCoalitionTension, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
+import { applyPolicyCoalitionTension, coalitionBallotUtility, coalitionExitEvent, coalitionMandate, collapseAfterWalkout, leaveCoalition, mandateShare, remapCoalitionScores, reviewCoalition } from '@/lib/coalitionStability';
 import type { BlocStatistics } from '@/types/game';
 import { GameState, PoliticalValues, PostElectionStats, BlocSwingData, PartyBlocSupport, PresidentialWithdrawal, NewsItem, PendingEventContext, Event, RunningStory, MAX_ACTIVE_STORIES, STORY_INTERVAL_MIN, STORY_INTERVAL_MAX, STORY_FIRST_WEEK, STANDALONE_EVENT_INTERVAL, STANDALONE_EVENT_CHANCE, AMBIENT_EVENT_CHANCE, EVENT_TITLE_MEMORY, APPROVAL_START, TREND_UTILITY_SCALE, STANDING_CLAMP, ADAPTATION_MISMATCH_DIVISOR, MAJORITY_THRESHOLD, MAX_FEED_ITEMS } from '@/types/game';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -100,6 +100,9 @@ import {
   applyGovernmentShock,
   evolveApproval,
   eventEligibleForRole,
+  advanceCabinetTenures,
+  cabinetTenureForParty,
+  remapCabinetTenures,
 } from '@/lib/roleEngine';
 import {
   getStoryDeck,
@@ -367,10 +370,20 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
   let governmentMandate = coalitionMandate(state);
   let coalitionTension = state.coalitionTension ?? {};
   let confidenceSupport = state.confidenceSupport ?? [];
+  const fallbackTenure = Math.max(state.weeksInGovernment ?? 0, state.consecutiveLeadWeeks ?? 0);
+  let cabinetTenuresAtPoll = Object.fromEntries(governmentAtPoll.map((party, index) => [
+    party,
+    cabinetTenureForParty(
+      party,
+      state.cabinetTenureWeeks,
+      index === 0 ? fallbackTenure : state.weeksInGovernment ?? 0,
+    ),
+  ]));
   const remapCoalition = (names: ReadonlyMap<string, string>) => {
     governmentMandate = remapCoalitionScores(governmentMandate, names, 'sum');
     coalitionTension = remapCoalitionScores(coalitionTension, names, 'max');
     confidenceSupport = successorGovernment(confidenceSupport, names);
+    cabinetTenuresAtPoll = remapCabinetTenures(cabinetTenuresAtPoll, names);
   };
   if (partyChange) remapCoalition(partyChange.names);
   let incumbentCabinet = partyChange ? successorCabinet(state.incumbentCabinet, partyChange.names, governmentAtPoll)
@@ -560,12 +573,19 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     ensureVoterDistricts(state.country, countryDataAfterTrend, districtConfig);
   }
   const approvalEffects = advancePartyApproval(candidates, { ...state, incumbentGovernment: governmentAtPoll });
+  const coalitionUtility = coalitionBallotUtility(candidates, governmentAtPoll, {
+    tenureWeeks: fallbackTenure,
+    partyTenureWeeks: cabinetTenuresAtPoll,
+    latestShares: state.previousPollResults,
+    pollingHistory: state.pollingHistory,
+  });
   const { results: newResults, blocStats: newBlocStats, unaffiliatedVoters, signals, districtVotes } = conductPoll(
     votingDataRef, candidates, nextPollNum, countryDataAfterTrend, false,
     approvalEffects.vote, approvalEffects.turnout, partyChange?.loyalty,
     usesDistricts ? districtConfig : undefined,
     {
       government: governmentAtPoll,
+      coalitionUtility,
       agenda: agendaAxes,
       agendaFocus: activeAgendaFocus,
       outreach: state.targetedBlocId,
@@ -653,7 +673,8 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     leadershipNews = changes.news;
     playerCrisisEvent = changes.playerCrisisEvent || null;
     for (const resignation of changes.resignations) {
-      governmentShock += resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
+      const shock = resignationShock(governmentAtPoll, resignation.party, state.previousPollResults);
+      governmentShock += shock;
       if (resignation.party === governmentAtPoll[0]) headResignation = resignation;
     }
     for (const party of changes.retainedLeaders) governmentShock += leadershipSurvivalShock(governmentAtPoll, party);
@@ -1388,6 +1409,9 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     playerCrisisEvent = null;
     roleItems.length = 0;
   }
+  const nextCabinetTenures = govPartiesLive.length
+    ? advanceCabinetTenures(govPartiesLive, cabinetTenuresAtPoll, 0)
+    : undefined;
   const head = freshCandidates.find(party => party.party === govPartiesLive[0]);
   const seatResultsTotal = resultsWithChange.find(result => typeof result.seatTotal === 'number' && result.seatTotal > 0)?.seatTotal
     ?? resultsWithChange.reduce((sum, result) => sum + (result.seats ?? 0), 0);
@@ -1801,6 +1825,7 @@ export function calculateNextPollState(state: GameState, partyOverride?: ReturnT
     lastMandateCallWeek,
     weeksInGovernment,
     consecutiveLeadWeeks,
+    cabinetTenureWeeks: nextCabinetTenures,
     returningGovernmentBounce,
     activeStories,
     recentPartySplit,

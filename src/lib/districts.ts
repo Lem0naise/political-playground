@@ -165,17 +165,59 @@ export function presidentialUnitCount(
 
 const presidentialConfigCache = new WeakMap<CountryDistricts, CountryDistricts>();
 
+function normalizePlaceName(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 /**
  * Base map layer with each district's `region` set to its presidential unit
  * key. This makes the standard district polling pipeline (voter assignment,
  * local utility/turnout tables, regional reconciliation and breakdowns) treat
  * states/regions as first-class geographic units in presidential elections.
+ *
+ * For the USA the base layer is the 50-state + DC Electoral College map, but
+ * the local polling layer uses the 435 congressional districts plus DC so
+ * presidential results have the same district-level fidelity as a House
+ * election. Every House district carries its state in `region`, so the
+ * projection still rolls up to the 51 state/federal-district units.
  */
 export function getPresidentialDistrictConfig(country: string): CountryDistricts | undefined {
   const base = getCountryDistricts(country);
   if (!base?.districts?.length) return undefined;
   const cached = presidentialConfigCache.get(base);
   if (cached) return cached;
+  if (country === 'USA') {
+    const house = base.modeLayers?.['district-fptp'];
+    if (house?.districts?.length) {
+      const stateIdByName = new Map(base.districts.map(district => [normalizePlaceName(district.name), district.id]));
+      const districtIds = new Set<string>();
+      const districts = house.districts.map(district => {
+        const stateId = (district.region ? stateIdByName.get(normalizePlaceName(district.region)) : undefined)
+          ?? (district.name ? stateIdByName.get(normalizePlaceName(district.name.replace(/\s+at[- ]large$/i, ''))) : undefined)
+          ?? (district.id.split('-')[0] ?? district.id);
+        districtIds.add(district.id);
+        return district.region === stateId ? district : { ...district, region: stateId };
+      });
+      const dc = base.districts.find(district =>
+        !districtIds.has(district.id)
+        && normalizePlaceName(district.name) === 'district of columbia');
+      if (dc) {
+        districts.push({ ...dc, region: dc.id });
+        districtIds.add(dc.id);
+      }
+      const derived: CountryDistricts = {
+        ...base,
+        presidentialUnit: 'region',
+        districts,
+        groups: [
+          ...house.groups,
+          ...(dc ? [{ id: dc.id, name: dc.name, districtIds: [dc.id], seats: 1 }] : []),
+        ],
+      };
+      presidentialConfigCache.set(base, derived);
+      return derived;
+    }
+  }
   const districts = base.districts.map(district => {
     const unit = presidentialDistrictUnitKey(district, base);
     if (!unit || district.region === unit) return district;

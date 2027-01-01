@@ -32,6 +32,8 @@ export interface PollOptions {
   regionalEffects?: Record<string, Record<string, RegionalEffect>>;
   /** Temporary ballot-only national opportunity cost while player focuses a region (no durable standing injury). */
   regionalFocusPenalty?: number;
+  /** Coalition association wear and contagion, keyed by candidate id (utility units). */
+  coalitionUtility?: ReadonlyMap<number, number>;
   /** Active electoral mode, used to pace regime-dependent lifecycle dynamics (e.g. nascent penalty decay). */
   electoralMode?: ElectionMode;
 }
@@ -117,7 +119,6 @@ export function ballotContexts(
     const normalizedWeights = weights.map(w => w * norm);
     const targeted = options.outreach === (bloc?.id ?? UNAFFILIATED_ANALYSIS_ID);
     const parties: BallotPartyContext[] = candidates.map((candidate, i) => {
-      const junior = (options.government?.indexOf(candidate.party) ?? -1) > 0;
       const trait = resolveLeaderTrait(candidate);
       const outreach = targeted && candidate.is_player
         ? (0.025 * trait.outreachBoost) / (1 + (options.outreachWeeks ?? 0) / 8)
@@ -128,8 +129,9 @@ export function ballotContexts(
       const focusCost = candidate.is_player && options.regionalFocusPenalty
         ? bounded(options.regionalFocusPenalty, 120)
         : 0;
+      const coalitionCost = bounded(options.coalitionUtility?.get(candidate.id), 1400);
       return {
-        utility: national[i] + local + (junior ? -65 : 0) + focusCost,
+        utility: national[i] + local + focusCost + coalitionCost,
         credibility,
         ownership,
         mobilization: outreach + bounded(candidate.momentum, 2) * 0.004,

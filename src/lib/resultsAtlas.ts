@@ -51,6 +51,8 @@ export interface AtlasPartyInfo {
   seatChange?: number;
   /** True when the party did not contest the previous election. */
   isNewParty: boolean;
+  /** Presidential map metric won (electoral votes or map units); 0 or undefined when seats are used. */
+  metricValue?: number;
   /** Seat split for mixed/parallel/semi-linked/compensatory systems (first and second tier). */
   tierSeats?: { first: number; second: number };
 }
@@ -62,8 +64,8 @@ export interface AtlasDistrictUnit {
   nation?: string;
   region?: string;
   kind?: string;
-  /** Intra-district seat rule: FPTP (default), SNTV multi-member, block vote (winner-take-all), or PR (district-PR local snapshot or a PR district-block canton). */
-  method: 'fptp' | 'sntv' | 'block' | 'pr';
+  /** Intra-district rule: FPTP (default), SNTV multi-member, block vote (winner-take-all), PR, or a presidential map unit. */
+  method: 'fptp' | 'sntv' | 'block' | 'pr' | 'presidential';
   /** Total winner-take-all seats at stake in this district (1 for SMCs/FPTP). */
   seatsAtStake: number;
   /** Seats awarded to winnerId in this district (1 for FPTP; district.seats in block mode). */
@@ -109,6 +111,8 @@ export interface AtlasDistrictUnit {
   groupQuotientThreshold?: QuotientThreshold;
   /** Whether candidate id is on the ballot in this district. */
   standing: Set<string>;
+  /** Presidential units: metric at stake in this unit (electoral votes or 1 unit). */
+  metricValue?: number;
 }
 
 export interface AtlasAggregateUnit {
@@ -171,12 +175,24 @@ export interface AtlasSearchItem {
   meta: string;
 }
 
+export interface AtlasPresidentialInfo {
+  kind: 'electoral-college' | 'state-delegations' | 'regional';
+  /** Metric awarded to the winning candidate in each map unit. */
+  metric: { one: string; many: string };
+  /** Total metric available across the map and the winning threshold, when fixed. */
+  metricTotal?: number;
+  metricMajority?: number;
+}
+
 export interface AtlasModel {
   country: string;
   countryTitle: string;
   config: CountryDistricts;
-  result: DistrictElectionResult;
-  mode: DistrictElectionResult['mode'];
+  /** Parliamentary result data; omitted for presidential display models. */
+  result?: DistrictElectionResult;
+  mode: DistrictElectionResult['mode'] | 'presidential';
+  /** Present when the map is a presidential display model rather than a parliamentary allocation. */
+  presidential?: AtlasPresidentialInfo;
   isFptp: boolean;
   /** Multi-member winner-take-all block voting (SMC/GRC model). */
   isBlockVote: boolean;
@@ -498,6 +514,9 @@ export function displayCountryName(country: string): string {
 }
 
 export function partyHighlightDistricts(model: AtlasModel, partyKey: string) {
+  if (model.presidential) {
+    return model.districts.filter(unit => unit.hasResult && unit.winnerId === partyKey);
+  }
   // PR seats are allocated to groups. Match the map colour, including local
   // vote leaders on national lists. Multi-winner ballots keep every seat won.
   const byLeader = model.mode === 'district-pr' || model.mode === 'compensatory-pr';
@@ -506,7 +525,8 @@ export function partyHighlightDistricts(model: AtlasModel, partyKey: string) {
     : (unit.winnerSeatCounts[partyKey] ?? 0) > 0));
 }
 
-export function winnerModeNoun(model: Pick<AtlasModel, 'country' | 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember' | 'isSemiLinked' | 'isCompensatoryPr' | 'hasSntv'>): string {
+export function winnerModeNoun(model: Pick<AtlasModel, 'country' | 'isFptp' | 'isParallelMixed' | 'nationalList' | 'mixedMember' | 'isSemiLinked' | 'isCompensatoryPr' | 'hasSntv' | 'presidential'>): string {
+  if (model.presidential) return 'winner';
   if (model.hasSntv) return 'elected member';
   if (model.isParallelMixed) return 'district winner';
   if (model.isSemiLinked) return 'constituency winner';
@@ -610,6 +630,10 @@ function bboxFromPath(d: string): AtlasBounds {
   return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
 }
 
+export function atlasPathBounds(path: string): AtlasBounds {
+  return bboxFromPath(path);
+}
+
 function mergeBounds(items: AtlasBounds[]): AtlasBounds {
   let minX = Infinity;
   let minY = Infinity;
@@ -657,6 +681,7 @@ function buildDistrictUnit(
   nationalList: boolean,
   config: CountryDistricts,
   mixedMember: boolean,
+  liveDistrictBlocs?: Record<string, Record<string, number>>,
 ): AtlasDistrictUnit {
   const res = resultById.get(def.id);
   const group = groupByDistrict.get(def.id);
@@ -759,7 +784,7 @@ function buildDistrictUnit(
     path: def.path,
     anchor: { x: def.label[0], y: def.label[1] },
     bbox: bboxFromPath(def.path),
-    blocs: def.blocs ?? {},
+    blocs: liveDistrictBlocs?.[def.id] ?? def.blocs ?? {},
     hasResult,
     totalVotes,
     rawTotalVotes,
@@ -923,7 +948,10 @@ function buildAggregateUnit(
   };
 }
 
-export function buildAtlasModel(state: GameState): AtlasModel | null {
+export function buildAtlasModel(
+  state: GameState,
+  options?: { liveDistrictBlocs?: Record<string, Record<string, number>> },
+): AtlasModel | null {
   const result = state.districtResults;
   if (!result) return null;
   const config = getCountryDistrictsForMode(state.country, result.mode);
@@ -961,7 +989,7 @@ export function buildAtlasModel(state: GameState): AtlasModel | null {
   }
 
   const districts = config.districts.map(def =>
-    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList, config, mixedMember),
+    buildDistrictUnit(def, result, resultById, groupByDistrict, groupResultById, state.candidates, nationalList, config, mixedMember, options?.liveDistrictBlocs),
   );
   const districtMap = new Map(districts.map(d => [d.id, d]));
   const bounds = mergeBounds(districts.map(d => d.bbox));

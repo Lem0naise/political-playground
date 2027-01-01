@@ -1693,6 +1693,16 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
   line-height: 1.45;
 }
 
+.atlas-dc-result-meta {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.atlas-dc-result .atlas-you {
+  margin-left: 8px;
+}
+
 .atlas-dc-dot {
   display: inline-block;
   width: 10px;
@@ -1761,6 +1771,11 @@ html[data-theme='dark'] .atlas-overlay .ov-focus-wash {
   gap: 2px 8px;
   align-items: center;
   padding: 5px 0 6px;
+}
+
+.atlas-vote.is-winner .atlas-vote-name {
+  font-weight: 750;
+  color: var(--ink);
 }
 
 .atlas-vote-name {

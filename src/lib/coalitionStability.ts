@@ -3,7 +3,7 @@ import { priorityCoalitionDelta } from '@/lib/governingPriority';
 import { enterCaretaker, governmentShareAtPoll } from '@/lib/governmentConfidence';
 import { newsItem } from '@/lib/newsroom';
 import { applyGovernmentShock, getGovernmentParties } from '@/lib/roleEngine';
-import { APPROVAL_START, MAJORITY_THRESHOLD, VALUES, type Candidate, type Event, type GameState, type PoliticalValues } from '@/types/game';
+import { APPROVAL_START, MAJORITY_THRESHOLD, STANDING_CLAMP, VALUES, type Candidate, type Event, type GameState, type PoliticalValues } from '@/types/game';
 
 export const COALITION_TENSION_LIMIT = 36;
 const WALKOUT_TENSION = 14;
@@ -27,6 +27,77 @@ export function mandateShare(mandate: Record<string, number>, parties: readonly 
   return [...new Set(parties)].reduce((sum, party) => sum + (Object.hasOwn(mandate, party) ? mandate[party] : 0), 0);
 }
 
+export interface CoalitionContext {
+  /** Fallback weeks in office for callers without per-party tenure data. */
+  tenureWeeks?: number;
+  /** Continuous weeks each party has held a cabinet post. */
+  partyTenureWeeks?: Readonly<Record<string, number>>;
+  latestShares?: Record<string, number>;
+  pollingHistory?: readonly { percentages: Record<string, number> }[];
+}
+
+const COALITION_CONTAGION_UTILITY = 900;
+const COALITION_WALKOUT_LEAD_CRISIS_TENSION = 5;
+const COALITION_WALKOUT_LEAD_CRISIS_CHANCE = 0.30;
+const COALITION_STANDING_FLOOR = 80;
+const COALITION_STANDING_SPAN = STANDING_CLAMP - COALITION_STANDING_FLOOR;
+const COALITION_POLL_LOOKBACK = 12;
+const COALITION_POLL_COLLAPSE_DEADBAND = 0.15;
+const COALITION_POLL_COLLAPSE_SPAN = 0.35;
+
+/** How acute a governing party's own crisis is (0–1), from standing, scandals and polling collapse. */
+export function partyCrisisLevel(
+  candidate: Pick<Candidate, 'party' | 'base_utility_modifier' | 'trend' | 'poll_percentage'>,
+  context: CoalitionContext = {},
+): number {
+  const standing = Math.max(0, -(candidate.base_utility_modifier ?? 0));
+  let level = Math.max(0, (standing - COALITION_STANDING_FLOOR) / COALITION_STANDING_SPAN);
+  if (candidate.trend?.type === 'scandal') level = Math.max(level, 0.45);
+  const latest = context.latestShares?.[candidate.party] ?? candidate.poll_percentage ?? 0;
+  if (latest > 0 && context.pollingHistory?.length) {
+    let peak = latest;
+    for (const row of context.pollingHistory.slice(-COALITION_POLL_LOOKBACK)) {
+      const share = row.percentages?.[candidate.party];
+      if (typeof share === 'number' && share > peak) peak = share;
+    }
+    // Relative collapse, so a small party losing half its support counts as a
+    // crisis just as a large party losing half its support does.
+    const drop = peak > 0 ? (peak - latest) / peak : 0;
+    if (drop > COALITION_POLL_COLLAPSE_DEADBAND) {
+      level = Math.max(level, Math.min(0.9, (drop - COALITION_POLL_COLLAPSE_DEADBAND) / COALITION_POLL_COLLAPSE_SPAN));
+    }
+  }
+  return Math.max(0, Math.min(1, level));
+}
+
+/**
+ * Per-ballot utility penalties for sitting in cabinet: dynamic junior wear plus
+ * contagion from any partner's crisis. Returned keyed by candidate id so the
+ * ballot can apply it without knowing coalition internals.
+ */
+export function coalitionBallotUtility(
+  candidates: readonly Candidate[],
+  government: readonly string[],
+  context: CoalitionContext = {},
+): Map<number, number> {
+  const utility = new Map<number, number>();
+  const cabinet = candidates.filter(candidate => government.includes(candidate.party));
+  if (cabinet.length < 2) return utility;
+  const distress = new Map(cabinet.map(candidate => [candidate.party, partyCrisisLevel(candidate, context)]));
+  for (const candidate of cabinet) {
+    const junior = government.indexOf(candidate.party) > 0;
+    const partyTenure = context.partyTenureWeeks?.[candidate.party] ?? context.tenureWeeks ?? 0;
+    const cappedTenure = Math.min(52, Math.max(0, partyTenure));
+    const ownWear = junior ? 100 + 4 * cappedTenure : 40 + 2 * cappedTenure;
+    const partnerCrisis = Math.max(0, ...cabinet
+      .filter(partner => partner.party !== candidate.party)
+      .map(partner => distress.get(partner.party) ?? 0));
+    const contagion = COALITION_CONTAGION_UTILITY * partnerCrisis;
+    utility.set(candidate.id, -(ownWear + contagion));
+  }
+  return utility;
+}
+
 export function reviewCoalition(state: GameState, before: Candidate[], random = Math.random) {
   const government = getGovernmentParties(state);
   const cabinet = state.candidates.filter(party => government.includes(party.party));
@@ -34,6 +105,11 @@ export function reviewCoalition(state: GameState, before: Candidate[], random = 
   const approval = state.governmentApproval ?? APPROVAL_START;
   // Unpopular governments place steady strain on junior partners fearing voter backlash.
   const approvalStress = Math.min(0.85, Math.max(0, (48 - approval) / 40));
+  const latestShares = Object.fromEntries((state.pollResults ?? []).map(result => [result.candidate.party, result.percentage]));
+  const leadCandidate = cabinet.find(party => party.party === government[0]);
+  const leadCrisis = leadCandidate
+    ? partyCrisisLevel(leadCandidate, { latestShares, pollingHistory: state.pollingHistory ?? [] })
+    : 0;
   let largestWidening = 0;
   const tension = Object.fromEntries(government.slice(1).map(name => {
     const party = cabinet.find(party => party.party === name);
@@ -50,16 +126,19 @@ export function reviewCoalition(state: GameState, before: Candidate[], random = 
       ? liveCounterparts.reduce((sum, other) => sum + coalitionPolicyGap(party, other).compatibility, 0) / liveCounterparts.length
       : 100;
     // Chronic friction from sitting in government with ideologically distant partners
-    // plus alignment/friction from the active governing priority.
+    // plus alignment/friction from the active governing priority and lead-party crisis.
     const incompatibilityPressure = Math.max(0, 62 - avgCompatibility) * 0.025;
     const priorityDelta = priorityCoalitionDelta(state.governingPriority, party);
     largestWidening = Math.max(largestWidening, change);
     const nextTension = (state.coalitionTension?.[name] ?? 0)
-      - 0.75 + incompatibilityPressure + approvalStress + priorityDelta + change * 0.6;
+      - 0.75 + incompatibilityPressure + approvalStress + priorityDelta + change * 0.6
+      + leadCrisis * COALITION_WALKOUT_LEAD_CRISIS_TENSION;
     return [name, Math.max(0, Math.min(COALITION_TENSION_LIMIT, nextTension))];
   }));
   const strained = Object.entries(tension).sort((a, b) => b[1] - a[1])[0];
-  const brink = strained && strained[1] >= WALKOUT_TENSION && random() < Math.min(0.35, (strained[1] - 10) / 110)
+  const brinkThreshold = Math.max(8, WALKOUT_TENSION - leadCrisis * 6);
+  const brink = strained && strained[1] >= brinkThreshold
+    && random() < Math.min(0.65, Math.max(0, (strained[1] - 10) / 110) + leadCrisis * COALITION_WALKOUT_LEAD_CRISIS_CHANCE)
     ? strained[0] : undefined;
   const shock = largestWidening >= 5 ? Math.min(4, Math.floor(largestWidening / 2)) : 0;
   return { tension, shock, brink };

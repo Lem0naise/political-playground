@@ -1829,7 +1829,6 @@ function voteForCandidate(
 export function applyPoliticalDynamics(
   candidates: Candidate[],
   pollIteration: number,
-  governmentParties?: readonly string[],
   electoralMode?: ElectionMode,
 ): void {
   const nascentDecay = LIFECYCLE_REGIME_TUNING[lifecycleRegime(electoralMode)].nascentDecayPerWeek;
@@ -1855,7 +1854,6 @@ export function applyPoliticalDynamics(
   // Calculate current standings for bandwagon effects
   const currentStandings = [...candidates].sort((a, b) => (b.poll_percentage || 0) - (a.poll_percentage || 0));
   const leader = currentStandings[0];
-  const govSet = governmentParties && governmentParties.length > 0 ? new Set(governmentParties) : null;
 
   // Market volatility - occasional larger political shifts
   const isVolatileMarket = Math.random() < 0.15;
@@ -1881,15 +1879,9 @@ export function applyPoliticalDynamics(
     const momentumChange = pop - oldPop;
     candidate.momentum = (candidate.momentum || 0) * 0.7 + momentumChange * 0.3;
 
-    // Incumbency fatigue only applies to actual governing parties (or largest party if no government list)
-    let incumbencyEffect = 0;
-    const isIncumbent = govSet ? govSet.has(candidate.party) : pop > 10;
-    if (isIncumbent && pop > 10) {
-      incumbencyEffect = -0.08 * Math.pow(pop / 20, 2);
-    } else if (pop < 2) {
-      incumbencyEffect = 0.05 + Math.abs(pop - 2) * 0.01;
-    }
-
+    // Governing costs are deliberately left to the voter-level approval,
+    // governing-fatigue and coalition-association terms; this aggregate pass
+    // only provides small media/bandwagon and momentum nudges.
     // Bandwagon effect - dominant leaders get a modest boost
     let bandwagonEffect = 0;
     if (candidate === leader && pop > 15) {
@@ -1909,7 +1901,7 @@ export function applyPoliticalDynamics(
       marketVolatility = (Math.random() - 0.5) * 3; // -1.5 to 1.5
     }
 
-    const totalChange = (incumbencyEffect + bandwagonEffect + momentumEffect + naturalVariation + marketVolatility)
+    const totalChange = (bandwagonEffect + momentumEffect + naturalVariation + marketVolatility)
       * POLITICAL_DYNAMICS_UTILITY_SCALE;
 
     candidate.base_utility_modifier = Math.max(
@@ -2004,7 +1996,7 @@ export function conductPoll(
   const nextChoices = isMock ? undefined : new Array<number>(voterCount);
 
   // Apply political dynamics to parties
-  if (!isMock) applyPoliticalDynamics(candidates, pollIteration, options?.government, options?.electoralMode);
+  if (!isMock) applyPoliticalDynamics(candidates, pollIteration, options?.electoralMode);
 
   // Apply voter opinion evolution
   const voterDynamics = isMock

@@ -159,6 +159,7 @@ function AtlasTabsContent({
   onSelectUnit,
   onOpenGraph,
 }: AtlasTabsContentProps) {
+  const result = model.result;
   const [placesQuery, setPlacesQuery] = useState('');
   const [placesSort, setPlacesSort] = useState<SeatSort>('az');
   const [changedSort, setChangedSort] = useState<ChangedSeatSort>('az');
@@ -678,7 +679,7 @@ function AtlasTabsContent({
           </>
         )}
 
-        {(!model.isFptp || model.isParallelMixed || model.isSemiLinked) && model.result.groups.length > 0 && (
+        {(!model.isFptp || model.isParallelMixed || model.isSemiLinked) && (result?.groups.length ?? 0) > 0 && (
           <InitiallyOpenDetails className="atlas-disclosure atlas-region-allocation" initialOpen>
             <summary>
               {model.mixedMember
@@ -717,7 +718,7 @@ function AtlasTabsContent({
                     </tr>
                   </thead>
                   <tbody>
-                    {model.result.groups.map(group => {
+                    {(result?.groups ?? []).map(group => {
                       const definition = model.config.groups.find(entry => entry.id === group.groupId);
                       const nationalMixed = model.config.mixedMember?.regionalLists === false;
                       const direct = group.constituencySeats ?? {};
@@ -763,7 +764,7 @@ function AtlasTabsContent({
                     </tr>
                   </thead>
                   <tbody>
-                    {model.result.groups.map(group => {
+                    {(result?.groups ?? []).map(group => {
                       const definition = model.config.groups.find(entry => entry.id === group.groupId);
                       const total = Object.values(group.seats).reduce((sum, seats) => sum + seats, 0);
                       const breakdown = Object.entries(group.seats)
@@ -780,7 +781,7 @@ function AtlasTabsContent({
                       );
                     })}
                     {(() => {
-                      const compensation = model.result.compensationSeatsByParty ?? {};
+                      const compensation = result?.compensationSeatsByParty ?? {};
                       const total = Object.values(compensation).reduce((sum, seats) => sum + seats, 0);
                       const breakdown = Object.entries(compensation)
                         .filter(([, seats]) => seats > 0)
@@ -812,7 +813,7 @@ function AtlasTabsContent({
                     </tr>
                   </thead>
                   <tbody>
-                    {model.result.groups.map(group => {
+                    {(result?.groups ?? []).map(group => {
                       const definition = model.config.groups.find(entry => entry.id === group.groupId);
                       const total = Object.values(group.seats).reduce((sum, seats) => sum + seats, 0);
                       const fixed = definition?.seats ?? 0;
@@ -856,7 +857,7 @@ function AtlasTabsContent({
                     </tr>
                   </thead>
                   <tbody>
-                    {model.result.groups.map(group => {
+                    {(result?.groups ?? []).map(group => {
                       const definition = model.config.groups.find(entry => entry.id === group.groupId);
                       const winners = Object.entries(group.seats)
                         .filter(([, seats]) => seats > 0)
@@ -903,7 +904,7 @@ function AtlasTabsContent({
                   </thead>
                   <tbody>
                     {(() => {
-                      const nationalSeats = model.result.nationalListSeatsByParty ?? {};
+                      const nationalSeats = result?.nationalListSeatsByParty ?? {};
                       const total = Object.values(nationalSeats).reduce((sum, seats) => sum + seats, 0);
                       const breakdown = Object.entries(nationalSeats)
                         .filter(([, seats]) => seats > 0)

@@ -237,11 +237,22 @@ function archivedMood(state: GameState): number[] | undefined {
   return mood.every(value => typeof value === 'number' && Number.isFinite(value)) ? mood : undefined;
 }
 
+export interface ArchiveElectionOptions {
+  /** Override the term number (opening elections are Term 0). */
+  term?: number;
+  /** Override the campaign-wide week (opening elections are Week 0). */
+  week?: number;
+  /** Override the early-election flag (opening elections are scheduled, not early). */
+  early?: boolean;
+  /** Override the incumbent parties recorded with the result. */
+  incumbents?: string[];
+}
+
 /**
  * Snapshot a completed election for the political history archive. The result is
  * independent of the live GameState and omits electorate rows and map geometry.
  */
-export function archiveElection(state: GameState): ArchivedElection {
+export function archiveElection(state: GameState, options: ArchiveElectionOptions = {}): ArchivedElection {
   const presidentialState = state.campaignType !== 'parliamentary' && state.presidential
     ? structuredClone(state.presidential)
     : undefined;
@@ -266,7 +277,7 @@ export function archiveElection(state: GameState): ArchivedElection {
   const electorate = nonNegative(state.countryData?.pop);
   const turnout = electorate > 0 ? (votesCast / electorate) * 100 : 0;
   const scale = finite(state.countryData?.scale, 1);
-  const week = campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
+  const week = options.week ?? campaignWeekAt(state.completedCampaignWeeks, state.currentPoll);
 
   // Preserve only reported geography. Never invent a district result for national PR.
   const mapFields: Pick<ArchivedElection, 'holders' | 'closest' | 'regions'> = districtResult
@@ -297,10 +308,10 @@ export function archiveElection(state: GameState): ArchivedElection {
     name: stat.blocName,
     percentages: { ...stat.percentages },
   }));
-  const early = Boolean(state.snapElection) || (state.totalPolls > 0 && state.currentPoll < state.totalPolls);
+  const early = options.early ?? (Boolean(state.snapElection) || (state.totalPolls > 0 && state.currentPoll < state.totalPolls));
 
   return {
-    term: state.campaignTerm ?? 1,
+    term: options.term ?? state.campaignTerm ?? 1,
     week,
     country: state.country,
     mode,
@@ -315,6 +326,6 @@ export function archiveElection(state: GameState): ArchivedElection {
     ...(transfers ? { transfers } : {}),
     ...(blocs?.length ? { blocs } : {}),
     ...(mood ? { mood } : {}),
-    incumbents: incumbentParties(state),
+    incumbents: options.incumbents ?? incumbentParties(state),
   };
 }

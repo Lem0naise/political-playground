@@ -21,8 +21,8 @@ const bundle = await build({
       export * from './src/lib/campaignStrategy';
       export * from './src/lib/governingStrategy';
       export * from './src/lib/gameEngine';
-      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift } from './src/lib/roleEngine';
-      export { reviewCoalition, applyPolicyCoalitionTension } from './src/lib/coalitionStability';
+      export { evolveApproval, governingFatiguePerWeek, advancePartyApproval, pollingApprovalTargetShift, governmentContinuity } from './src/lib/roleEngine';
+      export { reviewCoalition, applyPolicyCoalitionTension, coalitionBallotUtility } from './src/lib/coalitionStability';
       export { allocateDistrictSeats } from './src/lib/electoralSystems';
       export { loadCountryMap, getCountryDistrictsForMode } from './src/lib/districts';
       export { valenceSignals, fundamentalsIndicators, issueOwnershipSignals, buildDecisionFeedback } from './src/lib/campaignClarity';
@@ -101,8 +101,10 @@ const {
   governingFatiguePerWeek,
   advancePartyApproval,
   pollingApprovalTargetShift,
+  governmentContinuity,
   reviewCoalition,
   applyPolicyCoalitionTension,
+  coalitionBallotUtility,
   allocateDistrictSeats,
   loadCountryMap,
   getCountryDistrictsForMode,
@@ -225,6 +227,15 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     coalitionTension: { 'Party B': 5 },
   }, [c1, c2], () => 0.99);
   assert.ok(rev.tension['Party B'] > 5);
+  const crisisLead = { ...c1, base_utility_modifier: -900 };
+  const crisisRev = reviewCoalition({
+    candidates: [crisisLead, c2],
+    incumbentGovernment: ['Party A', 'Party B'],
+    governmentApproval: 45,
+    coalitionTension: { 'Party B': 12 },
+  }, [crisisLead, c2], () => 0.2);
+  assert.equal(crisisRev.brink, 'Party B',
+    'A collapsing lead party should make its junior partner more likely to walk out');
 }
 
 // 4. UK stratified district voters, SAME-SCOPE regional isolation (North West vs South East England),
@@ -655,7 +666,7 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
   ], { prog_cons: 0, nat_glob: 0, env_eco: 0, soc_cap: 0, pac_mil: 0, auth_ana: 0, rel_sec: 0 });
   assert.ok((weightedMom.prog_cons ?? 0) > 0, 'Big Left PM must outweigh tiny Right junior partner in thermostat');
 
-  // Multi-term fatigue curve & junior-partner wear damping
+  // Multi-term fatigue curve & equal cabinet co-responsibility
   assert.ok(governingFatiguePerWeek(104) < governingFatiguePerWeek(52));
   assert.ok(governingFatiguePerWeek(156) < governingFatiguePerWeek(104));
   const term1Bounce = evolveApproval(50, 1, 0, () => 0.5, undefined, { consecutiveLeadWeeks: 1, returningBounce: 0 });
@@ -668,7 +679,52 @@ const parties = JSON.parse(fs.readFileSync('public/data/parties.json', 'utf8'));
     governmentApproval: 35,
     consecutiveLeadWeeks: 100,
   });
-  assert.ok((appEffects.vote.get(18) ?? 0) > (appEffects.vote.get(17) ?? 0), 'Junior partner should bear slightly less negative multi-term wear than lead party');
+  assert.equal(appEffects.vote.get(18) ?? 0, appEffects.vote.get(17) ?? 0,
+    'Coalition partners should carry the same approval effect; junior wear belongs in the ballot association cost');
+  const coalitionWeights = { outgoingWeights: { 'Chega!': 30, PSD: 25 }, incomingWeights: { 'Chega!': 30, PSD: 25 } };
+  const swappedCoalition = governmentContinuity(['Chega!', 'PSD'], ['PSD', 'Chega!'], coalitionWeights);
+  assert.equal(swappedCoalition, 1,
+    'Weighted overlap should stay at 1 when the same parties and weights continue with a changed PM');
+  const expandedCoalition = governmentContinuity(['Chega!', 'PSD'], ['Chega!', 'PSD', 'IL'], {
+    outgoingWeights: { 'Chega!': 30, PSD: 25 },
+    incomingWeights: { 'Chega!': 30, PSD: 25, IL: 5 },
+  });
+  assert.ok(expandedCoalition > 0.9 && expandedCoalition < 1,
+    'Adding a small partner should retain continuity in proportion to its lower weight, got ' + expandedCoalition);
+  const replacement = governmentContinuity(['Chega!', 'PSD'], ['PSD', 'IL'], {
+    outgoingWeights: { 'Chega!': 30, PSD: 25 },
+    incomingWeights: { PSD: 25, IL: 25 },
+  });
+  assert.ok(replacement > 0 && replacement < 0.5,
+    'Replacing the larger coalition partner should leave only the genuinely shared weight, got ' + replacement);
+  assert.equal(governmentContinuity(['Chega!', 'PSD'], ['PS', 'IL']), 0,
+    'A completely new cabinet should have zero continuity');
+  const mergedContinuity = governmentContinuity(['Old A', 'Old B'], ['Merged'], {
+    outgoingWeights: { 'Old A': 20, 'Old B': 20 },
+    incomingWeights: { Merged: 40 },
+    successorNames: new Map([['Old A', 'Merged'], ['Old B', 'Merged']]),
+  });
+  assert.equal(mergedContinuity, 1,
+    'A merger of both governing parties into their successor should count as full continuity');
+  const freshJunior = coalitionBallotUtility([pmCand, jrCand], ['Lead Party', 'Junior Party'], {
+    tenureWeeks: 40,
+    partyTenureWeeks: { 'Lead Party': 40, 'Junior Party': 0 },
+  });
+  assert.ok((freshJunior.get(18) ?? 0) > (freshJunior.get(17) ?? 0),
+    'A newly joined junior partner should not inherit the lead party’s full tenure wear');
+  const leadWithCrisis = { ...pmCand, base_utility_modifier: -900 };
+  const crisisUtility = coalitionBallotUtility([leadWithCrisis, jrCand], ['Lead Party', 'Junior Party'], {
+    tenureWeeks: 40,
+    partyTenureWeeks: { 'Lead Party': 40, 'Junior Party': 0 },
+  });
+  assert.ok(Math.abs(crisisUtility.get(18) ?? 0) > 200,
+    'A collapsing lead should impose measurable contagion on its cabinet partner');
+  const veteranJunior = coalitionBallotUtility([pmCand, jrCand], ['Lead Party', 'Junior Party'], {
+    tenureWeeks: 40,
+    partyTenureWeeks: { 'Lead Party': 40, 'Junior Party': 40 },
+  });
+  assert.ok((veteranJunior.get(18) ?? 0) < (freshJunior.get(18) ?? 0),
+    'A long-serving junior partner should accumulate more wear than a newly joined one');
 
   // Bounded polling-gap pull on approval (collapsing gov should lose approval, not rebound toward 50%)
   assert.equal(pollingApprovalTargetShift({ currentShare: 25, baselineShare: 27 }), 0, 'Small polling wobble inside 3pp deadband should not shift approval target');

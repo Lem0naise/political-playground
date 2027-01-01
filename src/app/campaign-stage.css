@@ -23,6 +23,9 @@
   --canvas-glow: rgba(255, 255, 255, 0.52);
   --seam: rgba(255, 255, 255, 0.64);
   --seam-agg: rgba(28, 32, 37, 0.17);
+  --undeclared-fill: #eae7e0;
+  --undeclared-seam: rgba(28, 32, 37, 0.10);
+  --reveal-flash: rgba(255, 255, 255, 0.9);
   --hover-stroke: rgba(20, 24, 28, 0.78);
   --halo: #ffffff;
   --sel-stroke: #14181c;
@@ -68,6 +71,9 @@ html[data-theme='dark'] .desk-stage {
   --canvas-glow: rgba(110, 148, 190, 0.12);
   --seam: rgba(14, 20, 27, 0.65);
   --seam-agg: rgba(235, 242, 250, 0.16);
+  --undeclared-fill: #18202a;
+  --undeclared-seam: rgba(226, 234, 244, 0.08);
+  --reveal-flash: rgba(248, 250, 252, 0.7);
   --hover-stroke: rgba(248, 250, 252, 0.88);
   --halo: #0b0f15;
   --sel-stroke: #f8fafc;
@@ -87,6 +93,19 @@ html[data-theme='dark'] .desk-stage {
   color-scheme: dark;
 }
 
+
+/* Embedded copy of the desk map scope (e.g. presidential results card). */
+.desk-stage.desk-stage-embedded {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.desk-stage.desk-stage-embedded .desk-stage-map-wrap {
+  margin-top: 0;
+}
 .desk-stage *,
 .desk-stage *::before,
 .desk-stage *::after {

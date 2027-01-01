@@ -7,6 +7,10 @@ export default function CampaignSummary({ state, onParliament }: { state: GameSt
   if (!player || !state.currentPoll) return null;
 
   const presidential = state.campaignType === 'presidential';
+  const electoralProjection = presidential ? state.presidentialProjection?.states : undefined;
+  const projectedEv = electoralProjection?.totals[String(player.candidate.id)] ?? 0;
+  const majorityEv = electoralProjection?.majorityUnits ?? 0;
+  const evGap = majorityEv - projectedEv;
   const total = presidential ? 0 : rows.reduce((sum, row) => sum + (row.seats ?? 0), 0);
   const seats = player.seats ?? 0;
   const gap = Math.floor(total / 2) + 1 - seats;
@@ -26,6 +30,16 @@ export default function CampaignSummary({ state, onParliament }: { state: GameSt
       {opening
         ? <div><strong>{turnout.toFixed(1)}%</strong>Est. turnout</div>
         : <div><strong className={tone}>{movement}</strong>Since last poll</div>}
+      {electoralProjection && (
+        <div title={`Projected electoral votes if the election were held today · ${majorityEv} needed to win`}>
+          <strong>{projectedEv} EV</strong>
+          {evGap === 0
+            ? `Projected · ${majorityEv} for majority`
+            : evGap > 0
+              ? `Projected · ${evGap} short of ${majorityEv}`
+              : `Projected · ${Math.abs(evGap)} above ${majorityEv}`}
+        </div>
+      )}
       {total > 0 && <button type="button" className="desk-seats-link" title="View parliament"
         onClick={onParliament}>
         <strong>{seats} / {total} seats</strong>

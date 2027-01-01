@@ -220,10 +220,12 @@ function prDistrictEntity(district: AtlasDistrictUnit): RevealEntity | null {
  * attributed to districts as if they were separate FPTP constituencies.
  */
 export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null {
+  const result = model.result;
+  if (!result) return null;
   if (model.nationalList) {
     // One nationwide allocation: fill kieskringen by local vote lead, then
     // award the national seat totals when the final kieskring is counted.
-    const national = cleanSeats(model.result.groups[0]?.seats ?? {});
+    const national = cleanSeats(result.groups[0]?.seats ?? {});
     const local = model.districts
       .filter(district => district.hasResult && district.leaderId)
       .map(district => ({
@@ -264,7 +266,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
   if (model.isCompensatoryPr) {
     // Two-tier compensatory PR: declare each province's regional list seats,
     // then award the national compensatory list seats as a final national wave.
-    const groupById = new Map(model.result.groups.map(group => [group.groupId, group]));
+    const groupById = new Map(result.groups.map(group => [group.groupId, group]));
     const provincial: RevealEntity[] = [];
     for (const district of model.districts) {
       const groupResult = district.groupId ? groupById.get(district.groupId) : undefined;
@@ -285,7 +287,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
       || a.name.localeCompare(b.name)
       || a.id.localeCompare(b.id));
     const entities: RevealEntity[] = [...provincial];
-    const national = cleanSeats(model.result.nationalListSeatsByParty ?? {});
+    const national = cleanSeats(result.nationalListSeatsByParty ?? {});
     if (national.total > 0) {
       entities.push({
         id: 'national-list',
@@ -318,7 +320,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
   if (model.isEstonian) {
     // Estonian quota districts: declare each district's district mandates,
     // then award the nationwide compensation mandates as a final national wave.
-    const groupById = new Map(model.result.groups.map(group => [group.groupId, group]));
+    const groupById = new Map(result.groups.map(group => [group.groupId, group]));
     const districtEntities: RevealEntity[] = [];
     for (const district of model.districts) {
       const groupResult = district.groupId ? groupById.get(district.groupId) : undefined;
@@ -339,7 +341,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
       || a.name.localeCompare(b.name)
       || a.id.localeCompare(b.id));
     const entities: RevealEntity[] = [...districtEntities];
-    const compensation = cleanSeats(model.result.compensationSeatsByParty ?? {});
+    const compensation = cleanSeats(result.compensationSeatsByParty ?? {});
     if (compensation.total > 0) {
       entities.push({
         id: 'national-compensation',
@@ -383,7 +385,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
         || a.id.localeCompare(b.id));
     const groupDefinitions = new Map(model.config.groups.map(group => [group.id, group]));
     const prEntities: RevealEntity[] = [];
-    for (const groupResult of model.result.groups) {
+    for (const groupResult of result.groups) {
       const definition = groupDefinitions.get(groupResult.groupId);
       if (!definition) continue;
       const { seats, total } = cleanSeats(groupResult.seats);
@@ -430,7 +432,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
         || a.name.localeCompare(b.name)
         || a.id.localeCompare(b.id));
     const prEntities: RevealEntity[] = [];
-    const prGroup = model.result.groups[0];
+    const prGroup = result.groups[0];
     if (prGroup) {
       const { seats, total } = cleanSeats(prGroup.seats);
       if (total > 0) {
@@ -477,7 +479,7 @@ export function buildAtlasRevealPlan(model: AtlasModel): AtlasRevealPlan | null 
         || a.name.localeCompare(b.name)
         || a.id.localeCompare(b.id));
     const listEntities: RevealEntity[] = [];
-    const nationalGroup = model.result.groups.find(group => group.groupId === 'national');
+    const nationalGroup = result.groups.find(group => group.groupId === 'national');
     if (nationalGroup) {
       const { seats, total } = cleanSeats(nationalGroup.listSeats ?? {});
       if (total > 0) {

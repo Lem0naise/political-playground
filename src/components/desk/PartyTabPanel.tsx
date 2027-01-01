@@ -74,6 +74,8 @@ export interface PartyTabPanelProps {
   onCallSnapElection?: () => void;
   /** The parent shows its confirmation and calls actions.tableNoConfidence(). */
   onTableNoConfidence?: () => void;
+  /** The parent shows its confirmation and calls actions.walkOutOfCoalition(). */
+  onWalkOutOfCoalition?: () => void;
   /** The parent shows its confirmation and ends the presidential campaign. */
   onWithdrawPresidential?: () => void;
   /** Opens the shared polling graph modal on a specific view. */
@@ -94,6 +96,7 @@ export default function PartyTabPanel({
   onOpenMergerDialog,
   onCallSnapElection,
   onTableNoConfidence,
+  onWalkOutOfCoalition,
   onWithdrawPresidential,
   onOpenGraph,
   onInspectMap,
@@ -606,6 +609,23 @@ export default function PartyTabPanel({
             )}
             {noConfidence.visible && !noConfidence.canTable && noConfidence.reason && (
               <p className="desk-sidebar-hint">{noConfidence.reason}</p>
+            )}
+            {isJuniorPartner && (
+              <button
+                type="button"
+                className="desk-sidebar-action-btn is-danger"
+                disabled={deciding || !onWalkOutOfCoalition}
+                title={deciding
+                  ? 'Resolve this week’s decision before leaving the coalition.'
+                  : !onWalkOutOfCoalition
+                    ? 'Leaving the coalition is unavailable here.'
+                    : 'Leave the cabinet and sit in opposition.'}
+                onClick={() => {
+                  if (!deciding && onWalkOutOfCoalition) onWalkOutOfCoalition();
+                }}
+              >
+                Leave the coalition
+              </button>
             )}
             {showMergerAction && (
               <button

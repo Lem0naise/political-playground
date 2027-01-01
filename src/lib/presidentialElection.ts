@@ -4,6 +4,7 @@ import type {
   Country,
   GameState,
   PollResult,
+  PresidentialDistrictBreakdown,
   PresidentialElectionState,
   PresidentialProjection,
   PresidentialRegionBreakdown,
@@ -446,7 +447,7 @@ export function presidentialSystemLabel(systemOrCountry: string): string {
 export function presidentialCampaignCardDescription(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
-    return `Each party’s leader stands in the general election. States award their electoral votes to the state winner; ${majority} of ${total} win the presidency.`;
+    return `Each party’s leader stands in the general election. States award their electoral votes to the state winner, with Maine and Nebraska splitting one vote per congressional district and two statewide; ${majority} of ${total} win the presidency.`;
   }
   if (country === 'SORDLAND') {
     return 'Fictional lore-based model: each party’s leader stands in a single nationwide vote; the candidate with the most votes becomes president for a four-year term.';
@@ -510,7 +511,7 @@ export function presidentialCampaignCardDescription(country: string): string {
 export function presidentialCampaignExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
-    return `Voters in all 50 states and the District of Columbia choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, and DC awards its three electoral votes (one House seat plus two Senators), giving ${total} electoral votes in total; the territories sit outside the map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
+    return `Voters in all 50 states and the District of Columbia choose one candidate. Each state awards its electoral votes — its 2020 House seats plus two Senators — to the state’s top candidate, except Maine and Nebraska, which award two votes statewide and one to the winner of each congressional district; DC awards its three electoral votes (one House seat plus two Senators), giving ${total} electoral votes in total. The territories sit outside the map. A candidate who wins ${majority} electoral votes becomes president. If no candidate reaches ${majority}, the top two by electoral votes go to a contingent election decided by the 50 state delegations. Parliamentary seats are not used in this campaign.`;
   }
   if (country === 'SORDLAND') {
     return 'This is a fictional, lore-based model of the Republic of Sordland from Suzerain (Torpor Games). All voters across Sordland choose one candidate in a single nationwide round; the candidate with the most votes becomes President for a four-year term, with no runoff. The 250-seat Grand National Assembly and its seat linkage are not used in this campaign. Each party’s leader stands as its presidential candidate; the real-game Vice-President/running mate, constitutional amendment mechanics, party nomination rules and the 10% Assembly threshold are not modelled. The seven regions on the map show local projections only and do not elect the President. Suzerain lore checked 27 December 2026.';
@@ -581,7 +582,7 @@ export function presidentialCampaignExplainer(country: string): string {
 export function presidentialCandidateExplainer(country: string): string {
   if (presidentialSystemForCountry(country) === 'electoral-college') {
     const { total, majority } = usElectoralCollegeSummary();
-    return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
+    return `Each party’s leader stands in the general election. Each state awards its electoral votes to its top candidate, with Maine and Nebraska splitting one vote per congressional district and two statewide; ${majority} of ${total} electoral votes win the presidency, otherwise a contingent election is decided by state delegations.`;
   }
   if (country === 'SORDLAND') {
     return 'Each party’s leader stands as its presidential candidate in this fictional Sordland lore-based model. The candidate with the most votes nationwide wins the presidency in a single round for a four-year term. The Vice-President/running mate, constitutional amendment mechanics and Grand National Assembly seat linkage are not modelled.';
@@ -1049,6 +1050,59 @@ export function projectElectoralCollegeStates(
  * This is the live rather than post-hoc path: shares, leaders, Electoral
  * College votes and spread-rule regions all come from the same voter tallies.
  */
+/**
+ * Preserve the local district tallies that feed a presidential map unit. The
+ * state/region projection is derived from these; keeping them on the
+ * breakdown makes every presidential map unit inspectable at local level and
+ * gives the display adapter a single source of truth.
+ */
+export function buildPresidentialDistrictBreakdowns(
+  country: string,
+  districtVotes: readonly DistrictTally[] | undefined,
+  configOverride?: CountryDistricts,
+): PresidentialDistrictBreakdown[] | undefined {
+  if (!districtVotes?.length) return undefined;
+  const config = configOverride ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
+  if (!config?.districts?.length) return undefined;
+  const tallyById = new Map(districtVotes.map(tally => [tally.districtId, tally]));
+  const districts: PresidentialDistrictBreakdown[] = [];
+  for (const district of config.districts) {
+    const tally = tallyById.get(district.id);
+    if (!tally) continue;
+    const unitKey = presidentialDistrictUnitKey(district, config);
+    if (!unitKey) continue;
+    const votes: Record<string, number> = {};
+    let totalVotes = 0;
+    for (const [rawId, rawVotes] of Object.entries(tally.votes)) {
+      const candidateId = Number(rawId);
+      if (!Number.isFinite(candidateId) || !Number.isFinite(rawVotes) || rawVotes <= 0) continue;
+      votes[rawId] = rawVotes;
+      totalVotes += rawVotes;
+    }
+    if (totalVotes <= 0) continue;
+    const shares: Record<string, number> = {};
+    for (const [id, rawVotes] of Object.entries(votes)) {
+      shares[id] = (rawVotes / totalVotes) * 100;
+    }
+    const order = Object.entries(votes)
+      .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+      .map(([id]) => id);
+    const leaderId = order[0] !== undefined ? Number(order[0]) : null;
+    const runnerUpId = order[1] !== undefined ? Number(order[1]) : null;
+    districts.push({
+      districtId: district.id,
+      districtName: district.name,
+      unitKey,
+      votes,
+      shares,
+      totalVotes,
+      leaderId,
+      ...(runnerUpId !== null ? { runnerUpId } : {}),
+    });
+  }
+  return districts.length ? districts : undefined;
+}
+
 export function projectPresidentialBreakdownFromDistrictVotes(
   country: string,
   districtVotes: readonly DistrictTally[] | undefined,
@@ -1057,6 +1111,7 @@ export function projectPresidentialBreakdownFromDistrictVotes(
   if (!districtVotes?.length) return undefined;
   const config = configOverride ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
   if (!config?.districts?.length) return undefined;
+  const localDistricts = buildPresidentialDistrictBreakdowns(country, districtVotes, config);
   const tallyById = new Map(districtVotes.map(tally => [tally.districtId, tally]));
   const unitVotes = new Map<string, Map<number, number>>();
   for (const district of config.districts) {
@@ -1103,13 +1158,37 @@ export function projectPresidentialBreakdownFromDistrictVotes(
     const baseConfig = getCountryDistricts(country) ?? config;
     const info = usaElectoralVoteInfo(baseConfig);
     const electoralVotes: Record<string, number> = {};
+    const electoralVoteAllocations: Record<string, Record<string, number>> = {};
     const totals: Record<string, number> = {};
     let totalUnits = 0;
+    // Maine and Nebraska award two electoral votes to the statewide winner and
+    // one to the winner of each congressional district; every other state and
+    // DC remains winner-take-all.
+    const districtMethodStates = new Set(['maine', 'nebraska']);
     for (const [unit, leaderId] of Object.entries(leaders)) {
       const ev = info.byDistrict.get(unit) ?? 0;
       electoralVotes[unit] = ev;
       totalUnits += ev;
-      totals[String(leaderId)] = (totals[String(leaderId)] ?? 0) + ev;
+      const allocation = new Map<number, number>();
+      const unitDistricts = localDistricts?.filter(district => district.unitKey === unit) ?? [];
+      const splitByDistrict = districtMethodStates.has(unit)
+        && unitDistricts.length > 0
+        && unitDistricts.length === ev - 2;
+      if (splitByDistrict) {
+        allocation.set(leaderId, 2);
+        for (const district of unitDistricts) {
+          if (district.leaderId === null) continue;
+          allocation.set(district.leaderId, (allocation.get(district.leaderId) ?? 0) + 1);
+        }
+      } else {
+        allocation.set(leaderId, ev);
+      }
+      const allocationRecord: Record<string, number> = {};
+      for (const [candidateId, votes] of allocation) {
+        allocationRecord[String(candidateId)] = votes;
+        totals[String(candidateId)] = (totals[String(candidateId)] ?? 0) + votes;
+      }
+      electoralVoteAllocations[unit] = allocationRecord;
     }
     if (totalUnits <= 0) return undefined;
     return {
@@ -1118,13 +1197,15 @@ export function projectPresidentialBreakdownFromDistrictVotes(
         leaders,
         shares,
         electoralVotes,
+        electoralVoteAllocations,
         totals,
         totalUnits,
         majorityUnits: Math.floor(totalUnits / 2) + 1,
+        ...(localDistricts ? { districts: localDistricts } : {}),
       },
     };
   }
-  return { regions: { leaders, shares } };
+  return { regions: { leaders, shares, ...(localDistricts ? { districts: localDistricts } : {}) } };
 }
 
 function attachElectoralTotals(
@@ -1192,7 +1273,8 @@ function roundResult(
   districtVotes?: DistrictTally[],
 ): { snapshot: PresidentialRoundResult; rows: PresidentialResultRow[] } {
   const rows = buildPresidentialResultRows(results);
-  const regions = projectPresidentialBreakdownFromDistrictVotes(country, districtVotes, districtConfig)?.regions
+  const projection = projectPresidentialBreakdownFromDistrictVotes(country, districtVotes, districtConfig);
+  const regions = projection?.regions
     ?? projectPresidentialRegions(country, blocStats, rows, districtConfig);
   return {
     snapshot: { round, results: rows, ...(regions ? { regions } : {}) },

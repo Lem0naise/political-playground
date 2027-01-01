@@ -53,6 +53,13 @@ const saved = JSON.parse(JSON.stringify(result));
 saved.elections.push(null, saved.elections[0], { term: 2, parties: [{}] });
 const restored = normalizeGameState(saved);
 assert.deepEqual(JSON.parse(JSON.stringify(restored.elections)), [saved.elections[0]]);
+const openingRoundTrip = normalizeGameState({
+  ...state,
+  elections: [{ ...saved.elections[0], term: 0, week: 0, early: false }],
+});
+assert.equal(openingRoundTrip.elections.length, 1, 'Term 0 opening election must survive save normalization');
+assert.equal(openingRoundTrip.elections[0].term, 0);
+assert.equal(openingRoundTrip.elections[0].week, 0);
 assert.equal(recordLegacy(final, final, true).elections.length, 1);
 // A national vote cannot establish local winners. A presidential runoff can
 // change the map without changing the first-round standings.

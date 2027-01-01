@@ -3,7 +3,7 @@ import { fundamentalsApprovalFeedback } from '@/lib/fundamentals';
 
 const APPROVAL_UTILITY_PER_POINT = 45;
 const LOW_APPROVAL_THRESHOLD = 40;
-const LOW_APPROVAL_PENALTY_PER_POINT = 40;
+const LOW_APPROVAL_CURVATURE = 2;
 const MAX_APPROVAL_BONUS = 1350;
 const MAX_APPROVAL_PENALTY = 2250;
 const MAX_INCUMBENT_ABSTENTION = 0.12;
@@ -26,7 +26,11 @@ type ApprovalState = Pick<GameState, 'governmentApproval' | 'incumbentGovernment
 
 function approvalTargets(approval: number) {
   const shortfall = Math.max(0, LOW_APPROVAL_THRESHOLD - approval);
-  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT - shortfall * LOW_APPROVAL_PENALTY_PER_POINT;
+  // A smooth quadratic penalty below the low-approval threshold avoids a kink
+  // in marginal effect while still assembling roughly the same penalty at the
+  // bottom of the scale.
+  const utility = (approval - 50) * APPROVAL_UTILITY_PER_POINT
+    - shortfall * shortfall * LOW_APPROVAL_CURVATURE;
   return {
     vote: Math.max(-MAX_APPROVAL_PENALTY, Math.min(MAX_APPROVAL_BONUS, utility)),
     turnout: Math.min(MAX_INCUMBENT_ABSTENTION, shortfall * 0.005),
@@ -41,19 +45,16 @@ function previousEffect(value: number | undefined, fallback: number, min: number
 export function advancePartyApproval(candidates: Candidate[], state: ApprovalState) {
   const govList = state.incumbentGovernment ?? [];
   const government = new Set(govList);
-  const leadParty = govList[0];
-  const multiTermWear = (state.consecutiveLeadWeeks ?? 0) > 52;
   const targets = approvalTargets(state.governmentApproval ?? 50);
   const vote = new Map<number, number>();
   const turnout = new Map<number, number>();
 
   for (const party of candidates) {
     const governing = government.has(party.party);
-    // A junior coalition partner joining a multi-term PM should not absorb the
-    // full accumulated negative wear of the continuing lead party.
-    const juniorDamping = governing && multiTermWear && party.party !== leadParty && targets.vote < 0 ? 0.8 : 1;
-    const targetVote = governing ? targets.vote * juniorDamping : 0;
-    const targetTurnout = governing ? targets.turnout * juniorDamping : 0;
+    // Every cabinet member carries the same approval target: coalition
+    // partners share responsibility for the government's record.
+    const targetVote = governing ? targets.vote : 0;
+    const targetTurnout = governing ? targets.turnout : 0;
     const oldVote = previousEffect(party.approvalVoteEffect, targetVote, -MAX_APPROVAL_PENALTY, MAX_APPROVAL_BONUS);
     const oldTurnout = previousEffect(party.approvalTurnoutEffect, targetTurnout, 0, MAX_INCUMBENT_ABSTENTION);
     const nextVote = oldVote + (targetVote - oldVote) * (governing ? 0.2 : OUT_OF_OFFICE_VOTE_RECOVERY);
@@ -64,6 +65,114 @@ export function advancePartyApproval(candidates: Candidate[], state: ApprovalSta
     if (party.approvalTurnoutEffect) turnout.set(party.id, party.approvalTurnoutEffect);
   }
   return { vote, turnout };
+}
+
+export interface GovernmentContinuityOptions {
+  /** Outgoing parties' weights (usually their governing mandate vote shares). */
+  outgoingWeights?: Record<string, number>;
+  /** Incoming parties' weights (usually the new election's vote shares). */
+  incomingWeights?: Record<string, number>;
+  /** Map outgoing party names to successor names after mergers or renames. */
+  successorNames?: ReadonlyMap<string, string>;
+}
+
+function normalizeContinuityWeights(
+  parties: readonly string[],
+  weights: Record<string, number> | undefined,
+  successorNames?: ReadonlyMap<string, string>,
+): Map<string, number> {
+  const result = new Map<string, number>();
+  for (const party of parties) {
+    const key = successorNames?.get(party) ?? party;
+    const raw = weights?.[party];
+    const weight = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? raw : 1;
+    result.set(key, (result.get(key) ?? 0) + weight);
+  }
+  return result;
+}
+
+/**
+ * How much of the outgoing government continues in the incoming one (0–1).
+ * Uses a weighted overlap (weighted Jaccard) over the governing parties, where
+ * each party's weight is its mandate or vote share. That makes a small junior
+ * partner count less than the lead party, keeps a coalition with the same
+ * parties and weights at 1 even if the premiership changes, and treats a party
+ * merger through successor names as continuous. A genuinely disjoint
+ * government scores 0.
+ */
+export function governmentContinuity(
+  outgoing: readonly string[] | undefined,
+  incoming: readonly string[],
+  options: GovernmentContinuityOptions = {},
+): number {
+  if (!outgoing?.length || !incoming.length) return 0;
+  const outgoingWeights = normalizeContinuityWeights(outgoing, options.outgoingWeights, options.successorNames);
+  const incomingWeights = normalizeContinuityWeights(incoming, options.incomingWeights);
+  const parties = new Set([...outgoingWeights.keys(), ...incomingWeights.keys()]);
+  let overlap = 0;
+  let total = 0;
+  for (const party of parties) {
+    const before = outgoingWeights.get(party) ?? 0;
+    const after = incomingWeights.get(party) ?? 0;
+    overlap += Math.min(before, after);
+    total += Math.max(before, after);
+  }
+  if (total <= 0) return 0;
+  return Math.max(0, Math.min(1, overlap / total));
+}
+
+/** Per-party cabinet tenure helper: existing map entries win, otherwise fall back. */
+export function cabinetTenureForParty(
+  party: string,
+  tenures: Readonly<Record<string, number>> | undefined,
+  fallbackWeeks: number,
+): number {
+  const raw = tenures?.[party];
+  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : fallbackWeeks;
+}
+
+/** Start a new cabinet: continuing parties keep their own tenure, new partners start at week 0. */
+export function carryCabinetTenures(
+  outgoing: readonly string[] | undefined,
+  incoming: readonly string[],
+  previous: Readonly<Record<string, number>> | undefined,
+  fallbackWeeks: number,
+): Record<string, number> {
+  const outgoingSet = new Set(outgoing ?? []);
+  const next: Record<string, number> = {};
+  for (const party of new Set(incoming)) {
+    next[party] = outgoingSet.has(party) ? cabinetTenureForParty(party, previous, fallbackWeeks) : 0;
+  }
+  return next;
+}
+
+/** Remap per-party tenure across a rename, merger or split (merged parties keep the longest tenure). */
+export function remapCabinetTenures(
+  tenures: Readonly<Record<string, number>>,
+  names: ReadonlyMap<string, string>,
+): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const [party, weeks] of Object.entries(tenures)) {
+    const successor = names.get(party) ?? party;
+    if (!Number.isFinite(weeks)) continue;
+    next[successor] = Math.max(next[successor] ?? 0, weeks);
+  }
+  return next;
+}
+
+/** Advance cabinet tenure after one completed poll; a newly seated partner starts from 0. */
+export function advanceCabinetTenures(
+  government: readonly string[],
+  previous: Readonly<Record<string, number>> | undefined,
+  fallbackWeeks: number,
+): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const party of new Set(government)) {
+    next[party] = Object.hasOwn(previous ?? {}, party)
+      ? cabinetTenureForParty(party, previous, fallbackWeeks) + 1
+      : 0;
+  }
+  return next;
 }
 
 /** Older saves can reach a government change before running a poll with party effects. */
@@ -163,14 +272,12 @@ export function stanceFromBoost(boost: number): 'strong' | 'moderate' | 'soft' {
   return 'soft';
 }
 
-/** Multi-term governing fatigue curve: Term 1 matches the classic -0.32/wk plateau,
- * while 2nd- and 3rd-term lead parties accumulate gentle "time for a change" headwinds. */
+/** Smooth diminishing-returns governing-fatigue curve: no penalty for the
+ * opening eight weeks, then a gradual approach to a -0.50/wk multi-term cap. */
 export function governingFatiguePerWeek(tenureWeeks: number): number {
   if (tenureWeeks <= 8) return 0;
-  if (tenureWeeks <= 52) return -(0.16 + 0.008 * Math.min(tenureWeeks, 20));
-  if (tenureWeeks <= 104) return -(0.32 + 0.08 * ((tenureWeeks - 52) / 52));
-  if (tenureWeeks <= 156) return -(0.40 + 0.08 * ((tenureWeeks - 104) / 52));
-  return -0.50;
+  const weeks = tenureWeeks - 8;
+  return -0.5 * (1 - Math.exp(-weeks / 55));
 }
 
 export interface ApprovalEvolutionOptions {

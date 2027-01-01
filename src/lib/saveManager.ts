@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialProjection, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialDistrictBreakdown, type PresidentialElectionState, type PresidentialProjection, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -121,8 +121,10 @@ function normalizeLegacy(base: Record<string, unknown>, country: string, preside
         isRecord(poll) && positiveInteger(poll.week) && numbers(poll.percentages)
         && (poll.approval == null || Number.isFinite(poll.approval))) : [];
     const elections: NonNullable<GameState['elections']> = [];
+    const nonNegativeInteger = (value: unknown): value is number =>
+        typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
     for (const item of Array.isArray(base.elections) ? base.elections : []) {
-        if (!isRecord(item) || item.country !== country || !positiveInteger(item.term) || !positiveInteger(item.week)
+        if (!isRecord(item) || item.country !== country || !nonNegativeInteger(item.term) || !nonNegativeInteger(item.week)
             || elections.some(entry => entry.term === item.term) || typeof item.mode !== 'string'
             || ![item.turnout, item.scale, item.electorate].every(Number.isFinite)
             || !strings(item.incumbents) || !axes(item.mood) || !numbers(item.holders ?? {})
@@ -943,6 +945,40 @@ function normalizeSittingParliament(raw: unknown, country: string): SittingParli
     };
 }
 
+function normalizePresidentialDistricts(raw: unknown): PresidentialDistrictBreakdown[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const districts: PresidentialDistrictBreakdown[] = [];
+    for (const entry of raw) {
+        if (!isRecord(entry) || typeof entry.districtId !== 'string' || !entry.districtId
+            || typeof entry.unitKey !== 'string' || !entry.unitKey
+            || !isRecord(entry.votes) || !isRecord(entry.shares)
+            || typeof entry.totalVotes !== 'number' || !Number.isFinite(entry.totalVotes) || entry.totalVotes <= 0) continue;
+        const votes: Record<string, number> = {};
+        for (const [id, value] of Object.entries(entry.votes)) {
+            if (typeof value === 'number' && Number.isFinite(value) && value >= 0) votes[id] = value;
+        }
+        if (!Object.keys(votes).length) continue;
+        const shares: Record<string, number> = {};
+        for (const [id, value] of Object.entries(entry.shares)) {
+            if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100.000001) shares[id] = value;
+        }
+        if (!Object.keys(shares).length) continue;
+        const leaderId = typeof entry.leaderId === 'number' && Number.isFinite(entry.leaderId) ? entry.leaderId : null;
+        const runnerUpId = typeof entry.runnerUpId === 'number' && Number.isFinite(entry.runnerUpId) ? entry.runnerUpId : undefined;
+        districts.push({
+            districtId: entry.districtId,
+            ...(typeof entry.districtName === 'string' && entry.districtName ? { districtName: entry.districtName } : {}),
+            unitKey: entry.unitKey,
+            votes,
+            shares,
+            totalVotes: entry.totalVotes,
+            leaderId,
+            ...(runnerUpId !== undefined ? { runnerUpId } : {}),
+        });
+    }
+    return districts.length ? districts : undefined;
+}
+
 function normalizePresidentialRegions(raw: unknown): PresidentialRegionBreakdown | undefined {
     if (!isRecord(raw) || !isRecord(raw.leaders) || !isRecord(raw.shares)) return undefined;
     const leaders: Record<string, number> = {};
@@ -958,7 +994,10 @@ function normalizePresidentialRegions(raw: unknown): PresidentialRegionBreakdown
         }
         shares[region] = clean;
     }
-    return Object.keys(leaders).length ? { leaders, shares } : undefined;
+    const districts = normalizePresidentialDistricts(raw.districts);
+    return Object.keys(leaders).length
+        ? { leaders, shares, ...(districts ? { districts } : {}) }
+        : undefined;
 }
 
 function normalizePresidentialStates(raw: unknown): PresidentialStateBreakdown | undefined {
@@ -990,8 +1029,26 @@ function normalizePresidentialStates(raw: unknown): PresidentialStateBreakdown |
     for (const [candidateId, total] of Object.entries(raw.totals)) {
         if (candidateId && typeof total === 'number' && Number.isFinite(total) && total >= 0) totals[candidateId] = total;
     }
+    const electoralVoteAllocations: Record<string, Record<string, number>> = {};
+    if (isRecord(raw.electoralVoteAllocations)) {
+        for (const [state, allocation] of Object.entries(raw.electoralVoteAllocations)) {
+            if (!state || !isRecord(allocation)) continue;
+            const clean: Record<string, number> = {};
+            for (const [candidateId, votes] of Object.entries(allocation)) {
+                if (candidateId && typeof votes === 'number' && Number.isFinite(votes) && votes >= 0 && Number.isInteger(votes)) {
+                    clean[candidateId] = votes;
+                }
+            }
+            if (Object.keys(clean).length) electoralVoteAllocations[state] = clean;
+        }
+    }
     if (!Object.keys(leaders).length || !Object.keys(totals).length) return undefined;
-    return { unit, leaders, shares, electoralVotes, totals, totalUnits, majorityUnits };
+    const districts = normalizePresidentialDistricts(raw.districts);
+    return {
+        unit, leaders, shares, electoralVotes, totals, totalUnits, majorityUnits,
+        ...(Object.keys(electoralVoteAllocations).length ? { electoralVoteAllocations } : {}),
+        ...(districts ? { districts } : {}),
+    };
 }
 
 function normalizePresidentialTransfers(raw: unknown): PresidentialTransferEntry[] | undefined {
@@ -1460,10 +1517,21 @@ export function normalizeGameState(raw: unknown): GameState | null {
             : 0,
         weeksInGovernment: typeof base.weeksInGovernment === 'number' ? base.weeksInGovernment : 0,
         consecutiveLeadWeeks: typeof base.consecutiveLeadWeeks === 'number' && Number.isFinite(base.consecutiveLeadWeeks) && base.consecutiveLeadWeeks >= 0
-            ? Math.floor(base.consecutiveLeadWeeks)
+            ? base.consecutiveLeadWeeks
             : (typeof base.weeksInGovernment === 'number' && Number.isFinite(base.weeksInGovernment) && base.weeksInGovernment >= 0
-                ? Math.floor(base.weeksInGovernment) : 0),
-        returningGovernmentBounce: typeof base.returningGovernmentBounce === 'number' && Number.isSafeInteger(base.returningGovernmentBounce)
+                ? base.weeksInGovernment : 0),
+        cabinetTenureWeeks: (() => {
+            const normalizedWeeks = typeof base.weeksInGovernment === 'number' && Number.isFinite(base.weeksInGovernment) && base.weeksInGovernment >= 0
+                ? base.weeksInGovernment : 0;
+            const rawTenures = isRecord(base.cabinetTenureWeeks) ? base.cabinetTenureWeeks : undefined;
+            const tenures: Record<string, number> = {};
+            for (const party of incumbentGovernment ?? []) {
+                const raw = rawTenures?.[party];
+                tenures[party] = typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : normalizedWeeks;
+            }
+            return Object.keys(tenures).length ? tenures : undefined;
+        })(),
+        returningGovernmentBounce: typeof base.returningGovernmentBounce === 'number' && Number.isFinite(base.returningGovernmentBounce)
             ? Math.max(0, Math.min(2, base.returningGovernmentBounce)) : 0,
         fundamentals: base.fundamentals ? normalizeFundamentals(base.fundamentals) : undefined,
         previousFundamentals: base.previousFundamentals ? normalizeFundamentals(base.previousFundamentals) : undefined,

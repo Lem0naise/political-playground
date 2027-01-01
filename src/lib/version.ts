@@ -6,6 +6,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '9.4.0',
+    date: '2027-01-01',
+    changes: [
+      'Coalition dynamics: returning governments are scored by a weighted overlap of the outgoing and incoming governing parties by mandate/vote share (with successor-name handling for mergers/renames), so the same cabinet (even after swapping which partner supplies the Prime Minister), an expanded coalition or a reshuffled cabinet carry over proportional approval and fatigue instead of a binary reset; each cabinet party keeps its own continuous tenure for coalition wear, junior partners no longer inherit the lead party’s full tenure on entry, and partner contagion is applied once at the voter level rather than also as a duplicate standing hit; junior partners have a Party-tab “Leave the coalition” action with confirmation, and AI juniors are more likely to walk out when the lead party is collapsing. Approval penalties and governing fatigue now use smooth curves, and the duplicate top-down incumbency penalty was removed.',
+      'Portugal calibration: the five-bloc weights, national mood baseline and CDU platform were retuned to match late-2026 Portuguese polling (PS ~29%, Chega ~27%, PSD ~26%, IL ~7%, LIVRE ~5%, CDU ~3%, BE ~2%) after the previous liberal-reformist weight inflated Liberal Initiative to ~15%.',
+      'Presidential district results & map: presidential elections now keep the local district tallies beneath every state/region projection (the USA polls its 435 congressional districts plus DC at-large and splits Maine and Nebraska by congressional district), and every presidential campaign/result map uses the shared Atlas stage via a first-class presidential model with its own electoral-vote, state-delegation or regional metric rather than fabricated parliamentary seats; maps have zoom/pan, state labels, search, clickable legend, state/region detail, live local electorate blocs, local district breakdowns and a fixed detail-close control, with contingent-election wording and metrics now shown as state delegations rather than electoral votes.',
+      'US presidential projection clarity: the campaign stage stat cards now show the top two candidates by projected electoral votes (instead of duplicating the player candidate), and the top campaign summary bar shows the player’s projected electoral votes and distance to the 270-vote majority.',
+      'US presidential results clean-up: the Electoral College results view now leads with an electoral-vote race-to-270 bar and EV-primary standings (with national vote share secondary), the results map uses the shared desk map scope so its map height, compact legend, search/controls and Declaration Night undeclared-state colours render correctly, the state detail panel consolidates the repeated winner, share, margin, party and “your candidate” lines into one compact outcome line plus a single candidate-share list (without repeating the local-district count already shown in the Local districts disclosure), narrow-screen result standings now use compact flat rows matching the live-count rhythm (party dots, inline name/party, thinner bars, no per-row card chrome and no repeated Eliminated badges), and Declaration Night live-count candidates now re-order by current vote/electoral-vote share as states and regions report.',
+      'History integrity: the week 0 opening election is now archived as a real Term 0 election at Week 0, so Parliament over time, Governments, Elections, Records, Timeline and Evolution include its votes, seats, turnout, geography, blocs and mood from the start of the campaign, and Term 0 survives save round-trips.',
+    ],
+  },
+  {
     version: '9.3.0',
     date: '2026-12-31',
     changes: [

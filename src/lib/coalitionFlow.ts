@@ -8,6 +8,7 @@ import { getPaperAssignment } from '@/lib/newsPaperStyles';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
 import { getElectionWeek } from '@/lib/snapElection';
 import { isDistrictMode } from '@/lib/districts';
+import { carryCabinetTenures, governmentContinuity } from '@/lib/roleEngine';
 import { APPROVAL_START, MAJORITY_THRESHOLD, MAX_FEED_ITEMS, type Candidate, type CoalitionOffer, type CoalitionReview, type CoalitionState, type GameState } from '@/types/game';
 import { mandateScores, mandateShareForCandidate, mandateShareForParties, sortResultsByMandate } from '@/lib/electoralSystems';
 
@@ -97,17 +98,28 @@ export function startGovernmentFormation(state: GameState, options?: { openingEl
     });
     const paper = getPaperAssignment(state.eventVariables, state.country, baseAnnouncement.id);
     const announcement = { ...baseAnnouncement, paperName: paper.name, paperKey: paper.style.key };
+    const outgoing = state.incumbentGovernment ?? [];
+    const incoming = [winner.candidate.party];
+    const continuity = governmentContinuity(outgoing, incoming, {
+      outgoingWeights: state.governmentMandate ?? state.initialPollResults,
+      incomingWeights: mandateScores(state.pollResults),
+    });
+    const sameLead = outgoing[0] === winner.candidate.party;
+    const priorLeadTenure = Math.max(state.consecutiveLeadWeeks ?? 0, state.weeksInGovernment ?? 0);
+    const previousApproval = state.governmentApproval ?? APPROVAL_START;
+    const carryTarget = 50 + 0.65 * (previousApproval - 50);
+    const approval = APPROVAL_START + continuity * (carryTarget - APPROVAL_START);
     return {
-      ...state, incumbentGovernment: [winner.candidate.party],
+      ...state, incumbentGovernment: incoming,
       incumbentCabinet: fillCabinet({}, winner.candidate.party),
       governmentMandate: mandateScores(state.pollResults),
       coalitionTension: undefined, confidenceSupport: undefined,
-      governmentApproval: APPROVAL_START, previousApproval: APPROVAL_START,
+      governmentApproval: approval, previousApproval: approval,
       governmentVoteShare: mandateShareForCandidate(state.pollResults, winner.candidate.party), lowConfidencePolls: 0, governmentCollapse: undefined,
       governmentShockThisWeek: 0, weeksInGovernment: 0,
-      consecutiveLeadWeeks: state.incumbentGovernment?.[0] === winner.candidate.party
-        ? (state.consecutiveLeadWeeks ?? state.weeksInGovernment ?? 0) : 0,
-      returningGovernmentBounce: 0,
+      consecutiveLeadWeeks: sameLead ? priorLeadTenure : 0,
+      cabinetTenureWeeks: carryCabinetTenures(outgoing, incoming, state.cabinetTenureWeeks, priorLeadTenure),
+      returningGovernmentBounce: sameLead ? Math.round(2 * continuity) : 0,
       politicalNews: [announcement, ...state.politicalNews].slice(0, MAX_FEED_ITEMS),
     };
   }
