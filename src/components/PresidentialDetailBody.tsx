@@ -50,7 +50,6 @@ export default function PresidentialDetailBody({
       {delegationRound ? (
         <p className="atlas-dc-sub">
           State delegation
-          {winner && winnerRow ? ` · ${winnerRow.leader} (${winner.party}) won this state’s delegation` : ''}
           {electoralVotes !== undefined
             ? ` · ${electoralVotes} electoral ${electoralVotes === 1 ? 'vote' : 'votes'} in the general election`
             : ''}
@@ -63,37 +62,29 @@ export default function PresidentialDetailBody({
       )}
 
       {winner && winnerRow ? (
-        <>
-          <p className="atlas-dc-result">
-            <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
-            {isProjected ? `${winnerRow.leader} (${winner.party}) leads` : `${winnerRow.leader} (${winner.party}) wins`}
-            {winner.isPlayer && (
-              <>
-                {' '}
-                <span className="atlas-you">Your candidate</span>
-              </>
-            )}
-          </p>
-          <div className="atlas-dc-stats">
-            <div className="atlas-dc-stat">
-              <b>{(unit.shares[winner.key] ?? 0).toFixed(1)}%</b>
-              <span>{isProjected ? 'projected share' : 'winning share'}</span>
-            </div>
-            <div className="atlas-dc-stat">
-              <b>+{unit.lead < 0.1 ? '<0.1' : unit.lead.toFixed(1)}</b>
-              <span>{runnerUp ? `pts over ${runnerUp.leader}` : 'unopposed'}</span>
-            </div>
-          </div>
-        </>
+        <p className="atlas-dc-result">
+          <i className="atlas-dc-dot" style={{ backgroundColor: winner.colour }} aria-hidden="true" />
+          <strong>
+            {isProjected
+              ? `${winnerRow.leader} leads`
+              : delegationRound
+                ? `${winnerRow.leader} wins the delegation`
+                : `${winnerRow.leader} wins`}
+          </strong>
+          <span className="atlas-dc-result-meta">
+            {runnerUp
+              ? `+${unit.lead < 0.1 ? '<0.1' : unit.lead.toFixed(1)} over ${runnerUp.leader}`
+              : 'unopposed'}
+          </span>
+          {winner.isPlayer && <span className="atlas-you">You</span>}
+        </p>
       ) : (
         <p className="atlas-dc-result">No result recorded for this {unitWord}.</p>
       )}
 
       {order.length > 0 && (
         <>
-          <h3 className="atlas-dc-list-title">
-            {isProjected ? `Projected result in this ${unitWord}` : `Full result in this ${unitWord}`}
-          </h3>
+          <h3 className="atlas-dc-list-title">Candidate shares</h3>
           <ul className="atlas-dc-votes">
             {order.map(id => {
               const party = partyMap.get(id);
@@ -102,14 +93,14 @@ export default function PresidentialDetailBody({
               const share = unit.shares[id] ?? 0;
               const won = unit.winnerId === id;
               return (
-                <li key={id} className="atlas-vote">
+                <li key={id} className={`atlas-vote${won ? ' is-winner' : ''}`}>
                   <span className="atlas-vote-name">
                     <i style={{ backgroundColor: party.colour }} aria-hidden="true" />
                     <span>
                       {row?.leader ?? party.party}
                       {row && row.party !== row.leader ? ` · ${row.party}` : ''}
-                      {party.isPlayer ? ' · You' : ''}
-                      {won ? (isProjected ? ` · projected ${unitWord} winner` : ` · ${unitWord} winner`) : ''}
+                      {party.isPlayer && !(won && winner?.isPlayer) ? ' · You' : ''}
+                      {won ? <span className="sr-only"> (winner)</span> : null}
                     </span>
                   </span>
                   <span className="atlas-vote-pct">{share.toFixed(1)}%</span>

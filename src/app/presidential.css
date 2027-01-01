@@ -365,6 +365,50 @@
   min-width: 0;
 }
 
+.presidential-ev-race {
+  margin: 0 0 0.55rem;
+}
+
+.presidential-ev-bar {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--pres-muted-bg);
+  box-shadow: inset 0 0 0 1px var(--pres-border);
+}
+
+.presidential-ev-segment {
+  height: 100%;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.presidential-ev-marker {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  transform: translateX(-1px);
+  background: var(--pres-ink);
+  box-shadow: 0 0 0 1px var(--pres-surface);
+  opacity: 0.9;
+}
+
+.presidential-ev-caption {
+  margin: 0.3rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--pres-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.presidential-ev-caption strong {
+  color: var(--pres-ink);
+  font-weight: 750;
+}
+
 .presidential-standings {
   list-style: none;
   display: grid;

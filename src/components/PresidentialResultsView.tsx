@@ -164,6 +164,7 @@ function PresidentialMapPanel({
         selectedKey={selectedKey}
         onSelectKey={onSelectKey}
         previousBreakdown={previousBreakdown}
+        embedded
         externalReveal={{
           active: revealing,
           declaredIds: declaredKeys,
@@ -362,6 +363,38 @@ export default function PresidentialResultsView() {
         mid: totalUnits > 0 ? (majorityUnits / totalUnits) * 100 : 50,
         headline: `Racing to ${majorityUnits} state delegations as the states report…`,
         shareLabel: 'state delegations',
+      };
+    }
+    if (isElectoralCollege && activeRound === 1) {
+      const states = roundResult.states;
+      if (!states) return null;
+      const counts: Record<number, number> = {};
+      for (const row of roundRows) counts[row.candidateId] = 0;
+      for (const state of marks.declared) {
+        const allocation = states.electoralVoteAllocations?.[state];
+        if (allocation) {
+          for (const [candidateId, votes] of Object.entries(allocation)) {
+            if (counts[Number(candidateId)] !== undefined) counts[Number(candidateId)] += votes;
+          }
+        } else {
+          const leaderId = states.leaders[state];
+          if (leaderId !== undefined && counts[leaderId] !== undefined) {
+            counts[leaderId] += states.electoralVotes[state] ?? 0;
+          }
+        }
+      }
+      const totalUnits = states.totalUnits;
+      const majorityUnits = states.majorityUnits;
+      return {
+        candidates: [...roundRows].sort((a, b) => a.candidateId - b.candidateId),
+        shares: Object.fromEntries(roundRows.map(row => [
+          row.candidateId,
+          totalUnits > 0 ? (counts[row.candidateId] / totalUnits) * 100 : 0,
+        ])) as Record<number, number>,
+        counts,
+        mid: totalUnits > 0 ? (majorityUnits / totalUnits) * 100 : 50,
+        headline: `Racing to ${majorityUnits} electoral votes as the states report…`,
+        shareLabel: 'electoral votes',
       };
     }
     const shareBreakdown = isElectoralCollege ? roundResult.states : roundResult.regions;
@@ -583,6 +616,7 @@ export default function PresidentialResultsView() {
   const showingLaterStage = showingSecondStage || showingThirdStage;
   const isFinalStage = activeRound === finalStageRound;
   const isContingent = isElectoralCollege && activeRound === 2;
+  const isElectoralGeneral = isElectoralCollege && activeRound === 1;
   const firstRound = presidential.firstRound;
   const previousRoundBreakdown = activeRound === 3 && presidential.secondRound
     ? (isElectoralCollege ? presidential.secondRound.states : presidential.secondRound.regions)
@@ -695,10 +729,7 @@ export default function PresidentialResultsView() {
     } else if (showingLaterStage) {
       comparison = previousRow ? `${previousStageLabel}: ${previousRow.percentage.toFixed(1)}%` : undefined;
     }
-    const evLabel = isElectoralCollege && activeRound === 1
-      ? `${row.electoralVotes ?? 0} EV${row.statesWon !== undefined ? ` · ${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'}` : ''}`
-      : undefined;
-    return { row, status, isAdvancing, isWinner, firstRow, previousRow, swing, votesLabel, comparison, evLabel };
+    return { row, status, isAdvancing, isWinner, firstRow, previousRow, swing, votesLabel, comparison };
   });
   const nationalShareLabel = isContingent ? 'State delegation share by candidate' : 'National vote share by candidate';
   const nationalShareSummary = rows
@@ -829,8 +860,12 @@ export default function PresidentialResultsView() {
                       <strong>{declaredCount}</strong> of {plan?.steps.length ?? 0} {unitWord.many} declared
                     </p>
                   </div>
-                  <div className="presidential-race-list" role="group" aria-label="Live national vote shares">
-                    {liveRace.candidates.map(row => {
+                  <div className="presidential-race-list" role="group" aria-label={`Live ${liveRace.shareLabel}`}>
+                    {[...liveRace.candidates]
+                      .sort((a, b) =>
+                        (liveRace.shares[b.candidateId] ?? 0) - (liveRace.shares[a.candidateId] ?? 0)
+                        || a.candidateId - b.candidateId)
+                      .map(row => {
                       const share = Math.max(0, Math.min(100, liveRace.shares[row.candidateId] ?? 0));
                       const count = liveRace.counts?.[row.candidateId];
                       return (
@@ -894,23 +929,58 @@ export default function PresidentialResultsView() {
                     <ReportButton />
                   </div>
                 )}
-                <div
-                  className="presidential-nation-bar"
-                  role="img"
-                  aria-label={`${nationalShareLabel}: ${nationalShareSummary}`}
-                >
-                  {rows.map(row => (
-                    <span
-                      key={row.candidateId}
-                      className="presidential-nation-segment"
-                      style={{
-                        width: `${Math.max(0, Math.min(100, row.percentage))}%`,
-                        backgroundColor: row.colour,
-                      }}
-                      aria-hidden="true"
-                    />
-                  ))}
-                </div>
+                {isElectoralGeneral && stateBreakdown ? (
+                  <div className="presidential-ev-race">
+                    <div
+                      className="presidential-ev-bar"
+                      role="img"
+                      aria-label={`Electoral votes by candidate: ${rows.map(row => `${row.leader} ${row.electoralVotes ?? 0}`).join(', ')}. ${stateBreakdown.majorityUnits} of ${stateBreakdown.totalUnits} to win.`}
+                    >
+                      {rows.map(row => {
+                        const ev = Math.max(0, row.electoralVotes ?? 0);
+                        if (ev <= 0) return null;
+                        return (
+                          <span
+                            key={row.candidateId}
+                            className="presidential-ev-segment"
+                            style={{
+                              width: `${(ev / Math.max(1, stateBreakdown.totalUnits)) * 100}%`,
+                              backgroundColor: row.colour,
+                            }}
+                            title={`${row.leader}: ${ev} electoral votes`}
+                            aria-hidden="true"
+                          />
+                        );
+                      })}
+                      <span
+                        className="presidential-ev-marker"
+                        style={{ left: `${(stateBreakdown.majorityUnits / Math.max(1, stateBreakdown.totalUnits)) * 100}%` }}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="presidential-ev-caption">
+                      <strong>{stateBreakdown.majorityUnits}</strong> of {stateBreakdown.totalUnits} electoral votes to win
+                    </p>
+                  </div>
+                ) : (
+                  <div
+                    className="presidential-nation-bar"
+                    role="img"
+                    aria-label={`${nationalShareLabel}: ${nationalShareSummary}`}
+                  >
+                    {rows.map(row => (
+                      <span
+                        key={row.candidateId}
+                        className="presidential-nation-segment"
+                        style={{
+                          width: `${Math.max(0, Math.min(100, row.percentage))}%`,
+                          backgroundColor: row.colour,
+                        }}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                )}
                 <dl className="presidential-summary-stats" aria-label="Result summary">
                   <div>
                     <dt>Turnout</dt>
@@ -934,12 +1004,19 @@ export default function PresidentialResultsView() {
                 />
                 <ol className="presidential-standings" aria-label={`${roundLabel} results by candidate`}>
                   {rowViews.map((view, index) => {
-                    const { row, status, isAdvancing, isWinner, swing, votesLabel, comparison, evLabel } = view;
+                    const { row, status, isAdvancing, isWinner, swing, votesLabel, comparison } = view;
                     const statusTone = status === 'Elected'
                       ? ' is-elected'
                       : status === 'Runner-up'
                         ? ' is-runner-up'
                         : isAdvancing ? ' is-advancing' : ' is-eliminated';
+                    const evTotal = stateBreakdown?.totalUnits ?? usInfo.total;
+                    const standingWidth = isElectoralGeneral
+                      ? ((row.electoralVotes ?? 0) / Math.max(1, evTotal)) * 100
+                      : row.percentage;
+                    const standingSecondary = isElectoralGeneral
+                      ? `${row.statesWon !== undefined ? `${row.statesWon} ${row.statesWon === 1 ? 'state' : 'states'} · ` : ''}${row.percentage.toFixed(1)}%`
+                      : votesLabel;
                     return (
                       <li
                         key={row.candidateId}
@@ -963,23 +1040,22 @@ export default function PresidentialResultsView() {
                             </span>
                           </span>
                           <span className="presidential-standing-numbers">
-                            <strong>{row.percentage.toFixed(1)}%</strong>
-                            <small>{votesLabel}</small>
+                            <strong>{isElectoralGeneral ? `${row.electoralVotes ?? 0} EV` : `${row.percentage.toFixed(1)}%`}</strong>
+                            <small>{standingSecondary}</small>
                           </span>
                         </div>
                         <div className="presidential-standing-track" aria-hidden="true">
                           <span
                             style={{
-                              width: `${Math.max(0, Math.min(100, row.percentage))}%`,
+                              width: `${Math.max(0, Math.min(100, standingWidth))}%`,
                               backgroundColor: row.colour,
                             }}
                           />
                         </div>
-                        {(status || comparison || evLabel || showSwing) && (
+                        {(status || comparison || showSwing) && (
                           <div className="presidential-standing-meta">
                             {status && <span className={`presidential-status-badge${statusTone}`}>{status}</span>}
                             {comparison && <span>{comparison}</span>}
-                            {evLabel && <span>{evLabel}</span>}
                             {showSwing && (
                               <span className="presidential-swing-cell">
                                 Swing{' '}

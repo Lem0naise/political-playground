@@ -54,6 +54,8 @@ export interface PresidentialAtlasStageProps {
     finalId?: string | null;
   } | null;
   showControls?: boolean;
+  /** Embed inside another card (results view): inherit desk map styling without its outer card box. */
+  embedded?: boolean;
 }
 
 /**
@@ -84,6 +86,7 @@ export default function PresidentialAtlasStage({
   onSelectKey,
   externalReveal = null,
   showControls = true,
+  embedded = false,
 }: PresidentialAtlasStageProps) {
   const isDark = useHtmlDarkTheme();
   const [internalSelectedKey, setInternalSelectedKey] = useState<string | null>(initialSelectedKey);
@@ -179,7 +182,7 @@ export default function PresidentialAtlasStage({
   }));
 
   return (
-    <div className={`presidential-atlas-stage${className ? ` ${className}` : ''}`}>
+    <div className={`presidential-atlas-stage${embedded ? ' desk-stage desk-stage-embedded' : ''}${className ? ` ${className}` : ''}`}>
       {showControls && partyOptions.length > 0 && (
         <PresidentialMapControls
           mode={mode}
