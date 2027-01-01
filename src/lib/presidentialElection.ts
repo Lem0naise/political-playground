@@ -4,6 +4,7 @@ import type {
   Country,
   GameState,
   PollResult,
+  PresidentialDistrictBreakdown,
   PresidentialElectionState,
   PresidentialProjection,
   PresidentialRegionBreakdown,
@@ -1049,6 +1050,59 @@ export function projectElectoralCollegeStates(
  * This is the live rather than post-hoc path: shares, leaders, Electoral
  * College votes and spread-rule regions all come from the same voter tallies.
  */
+/**
+ * Preserve the local district tallies that feed a presidential map unit. The
+ * state/region projection is derived from these; keeping them on the
+ * breakdown makes every presidential map unit inspectable at local level and
+ * gives the display adapter a single source of truth.
+ */
+export function buildPresidentialDistrictBreakdowns(
+  country: string,
+  districtVotes: readonly DistrictTally[] | undefined,
+  configOverride?: CountryDistricts,
+): PresidentialDistrictBreakdown[] | undefined {
+  if (!districtVotes?.length) return undefined;
+  const config = configOverride ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
+  if (!config?.districts?.length) return undefined;
+  const tallyById = new Map(districtVotes.map(tally => [tally.districtId, tally]));
+  const districts: PresidentialDistrictBreakdown[] = [];
+  for (const district of config.districts) {
+    const tally = tallyById.get(district.id);
+    if (!tally) continue;
+    const unitKey = presidentialDistrictUnitKey(district, config);
+    if (!unitKey) continue;
+    const votes: Record<string, number> = {};
+    let totalVotes = 0;
+    for (const [rawId, rawVotes] of Object.entries(tally.votes)) {
+      const candidateId = Number(rawId);
+      if (!Number.isFinite(candidateId) || !Number.isFinite(rawVotes) || rawVotes <= 0) continue;
+      votes[rawId] = rawVotes;
+      totalVotes += rawVotes;
+    }
+    if (totalVotes <= 0) continue;
+    const shares: Record<string, number> = {};
+    for (const [id, rawVotes] of Object.entries(votes)) {
+      shares[id] = (rawVotes / totalVotes) * 100;
+    }
+    const order = Object.entries(votes)
+      .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
+      .map(([id]) => id);
+    const leaderId = order[0] !== undefined ? Number(order[0]) : null;
+    const runnerUpId = order[1] !== undefined ? Number(order[1]) : null;
+    districts.push({
+      districtId: district.id,
+      districtName: district.name,
+      unitKey,
+      votes,
+      shares,
+      totalVotes,
+      leaderId,
+      ...(runnerUpId !== null ? { runnerUpId } : {}),
+    });
+  }
+  return districts.length ? districts : undefined;
+}
+
 export function projectPresidentialBreakdownFromDistrictVotes(
   country: string,
   districtVotes: readonly DistrictTally[] | undefined,
@@ -1057,6 +1111,7 @@ export function projectPresidentialBreakdownFromDistrictVotes(
   if (!districtVotes?.length) return undefined;
   const config = configOverride ?? getPresidentialDistrictConfig(country) ?? getCountryDistricts(country);
   if (!config?.districts?.length) return undefined;
+  const localDistricts = buildPresidentialDistrictBreakdowns(country, districtVotes, config);
   const tallyById = new Map(districtVotes.map(tally => [tally.districtId, tally]));
   const unitVotes = new Map<string, Map<number, number>>();
   for (const district of config.districts) {
@@ -1121,10 +1176,11 @@ export function projectPresidentialBreakdownFromDistrictVotes(
         totals,
         totalUnits,
         majorityUnits: Math.floor(totalUnits / 2) + 1,
+        ...(localDistricts ? { districts: localDistricts } : {}),
       },
     };
   }
-  return { regions: { leaders, shares } };
+  return { regions: { leaders, shares, ...(localDistricts ? { districts: localDistricts } : {}) } };
 }
 
 function attachElectoralTotals(
@@ -1192,7 +1248,8 @@ function roundResult(
   districtVotes?: DistrictTally[],
 ): { snapshot: PresidentialRoundResult; rows: PresidentialResultRow[] } {
   const rows = buildPresidentialResultRows(results);
-  const regions = projectPresidentialBreakdownFromDistrictVotes(country, districtVotes, districtConfig)?.regions
+  const projection = projectPresidentialBreakdownFromDistrictVotes(country, districtVotes, districtConfig);
+  const regions = projection?.regions
     ?? projectPresidentialRegions(country, blocStats, rows, districtConfig);
   return {
     snapshot: { round, results: rows, ...(regions ? { regions } : {}) },

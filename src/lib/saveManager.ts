@@ -1,7 +1,7 @@
 import { localCities } from '@/lib/localElections';
 import { campaignDate, campaignWeekAt } from '@/lib/campaignCalendar';
 import type { LocalElectionsState, LocalNominee, LocalRace, LocalResult } from '@/types/localElections';
-import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialElectionState, type PresidentialProjection, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
+import { GameState, NewsItem, APPROVAL_MAX, APPROVAL_MIN, STORY_FIRST_WEEK, TREND_MOMENTUM_MAX, EVENT_TITLE_MEMORY, VALUES, CABINET_POSITIONS, PARTY_NAME_MAX_LENGTH, NEW_PARTY_NASCENT_PENALTY, type PoliticalValues, type SnapElection, type PlayerPartyPolitics, type PartyFactionDispute, type PreviousElection, type SittingParliament, type CampaignType, type PresidentialDistrictBreakdown, type PresidentialElectionState, type PresidentialProjection, type PresidentialRegionBreakdown, type PresidentialResultRow, type PresidentialRoundResult, type PresidentialStateBreakdown, type PresidentialSystem, type PresidentialTransferEntry, type PresidentialWithdrawal } from '@/types/game';
 import { getEngineState, setEngineState, resetEngineState, EngineState } from '@/lib/gameEngine';
 import { track } from '@/lib/analytics';
 import { getHeadOfGovernmentTitle } from '@/lib/officeTitles';
@@ -943,6 +943,40 @@ function normalizeSittingParliament(raw: unknown, country: string): SittingParli
     };
 }
 
+function normalizePresidentialDistricts(raw: unknown): PresidentialDistrictBreakdown[] | undefined {
+    if (!Array.isArray(raw)) return undefined;
+    const districts: PresidentialDistrictBreakdown[] = [];
+    for (const entry of raw) {
+        if (!isRecord(entry) || typeof entry.districtId !== 'string' || !entry.districtId
+            || typeof entry.unitKey !== 'string' || !entry.unitKey
+            || !isRecord(entry.votes) || !isRecord(entry.shares)
+            || typeof entry.totalVotes !== 'number' || !Number.isFinite(entry.totalVotes) || entry.totalVotes <= 0) continue;
+        const votes: Record<string, number> = {};
+        for (const [id, value] of Object.entries(entry.votes)) {
+            if (typeof value === 'number' && Number.isFinite(value) && value >= 0) votes[id] = value;
+        }
+        if (!Object.keys(votes).length) continue;
+        const shares: Record<string, number> = {};
+        for (const [id, value] of Object.entries(entry.shares)) {
+            if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100.000001) shares[id] = value;
+        }
+        if (!Object.keys(shares).length) continue;
+        const leaderId = typeof entry.leaderId === 'number' && Number.isFinite(entry.leaderId) ? entry.leaderId : null;
+        const runnerUpId = typeof entry.runnerUpId === 'number' && Number.isFinite(entry.runnerUpId) ? entry.runnerUpId : undefined;
+        districts.push({
+            districtId: entry.districtId,
+            ...(typeof entry.districtName === 'string' && entry.districtName ? { districtName: entry.districtName } : {}),
+            unitKey: entry.unitKey,
+            votes,
+            shares,
+            totalVotes: entry.totalVotes,
+            leaderId,
+            ...(runnerUpId !== undefined ? { runnerUpId } : {}),
+        });
+    }
+    return districts.length ? districts : undefined;
+}
+
 function normalizePresidentialRegions(raw: unknown): PresidentialRegionBreakdown | undefined {
     if (!isRecord(raw) || !isRecord(raw.leaders) || !isRecord(raw.shares)) return undefined;
     const leaders: Record<string, number> = {};
@@ -958,7 +992,10 @@ function normalizePresidentialRegions(raw: unknown): PresidentialRegionBreakdown
         }
         shares[region] = clean;
     }
-    return Object.keys(leaders).length ? { leaders, shares } : undefined;
+    const districts = normalizePresidentialDistricts(raw.districts);
+    return Object.keys(leaders).length
+        ? { leaders, shares, ...(districts ? { districts } : {}) }
+        : undefined;
 }
 
 function normalizePresidentialStates(raw: unknown): PresidentialStateBreakdown | undefined {
@@ -991,7 +1028,11 @@ function normalizePresidentialStates(raw: unknown): PresidentialStateBreakdown |
         if (candidateId && typeof total === 'number' && Number.isFinite(total) && total >= 0) totals[candidateId] = total;
     }
     if (!Object.keys(leaders).length || !Object.keys(totals).length) return undefined;
-    return { unit, leaders, shares, electoralVotes, totals, totalUnits, majorityUnits };
+    const districts = normalizePresidentialDistricts(raw.districts);
+    return {
+        unit, leaders, shares, electoralVotes, totals, totalUnits, majorityUnits,
+        ...(districts ? { districts } : {}),
+    };
 }
 
 function normalizePresidentialTransfers(raw: unknown): PresidentialTransferEntry[] | undefined {

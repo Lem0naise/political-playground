@@ -14,7 +14,6 @@ import {
   presidentialDeclaredShares,
   presidentialFirstRoundInfo,
   presidentialMapUnitLabel,
-  presidentialMapUnits,
   presidentialRegionWeights,
   presidentialSpreadInfo,
   presidentialSpreadStatus,
@@ -23,13 +22,15 @@ import {
   usElectoralCollegeSummary,
 } from '@/lib/presidentialElection';
 import type {
+  Candidate,
+  Country,
+  PollResult,
   PresidentialRegionBreakdown,
   PresidentialResultRow,
   PresidentialStateBreakdown,
   PresidentialSystem,
 } from '@/types/game';
-import PresidentialMap from './PresidentialMap';
-import PresidentialMapControls from './PresidentialMapControls';
+import PresidentialAtlasStage from './desk/PresidentialAtlasStage';
 import ThemeToggle from './ThemeToggle';
 import PresidentialRunoffSankey from './PresidentialRunoffSankey';
 import PollingGraphModal, { type GraphView } from './PollingGraphModal';
@@ -112,154 +113,67 @@ function winnerBadge(
 }
 
 interface PresidentialMapPanelProps {
-  config: NonNullable<ReturnType<typeof getCountryDistricts>>;
+  country: string;
+  candidates: Candidate[];
+  countryData: Country;
+  pollResults: PollResult[];
   breakdown: PresidentialBreakdown;
   rows: PresidentialResultRow[];
   selectedKey: string | null;
+  previousBreakdown?: PresidentialBreakdown | null;
   revealing: boolean;
   declaredKeys: ReadonlySet<string>;
   justDeclaredKeys: ReadonlySet<string>;
   finalKey: string | null;
-  isElectoralCollege: boolean;
   onSelectKey: (key: string) => void;
 }
 
 function PresidentialMapPanel({
-  config,
+  country,
+  candidates,
+  countryData,
+  pollResults,
   breakdown,
   rows,
   selectedKey,
+  previousBreakdown = null,
   revealing,
   declaredKeys,
   justDeclaredKeys,
   finalKey,
-  isElectoralCollege,
   onSelectKey,
 }: PresidentialMapPanelProps) {
-  const units = useMemo(() => presidentialMapUnits(config, breakdown), [config, breakdown]);
-  const unitByKey = useMemo(() => new Map(units.map(unit => [unit.key, unit])), [units]);
-  const defaultKey = units[0]?.key ?? null;
-  const displayedKey = selectedKey ?? defaultKey;
-  const showPanel = !!displayedKey && (!revealing || (!!selectedKey && declaredKeys.has(selectedKey)));
-  const showPending = revealing && !showPanel;
-  const selectValue = revealing && !selectedKey ? '' : displayedKey ?? '';
-  const unitWord = isElectoralCollege
-    ? { one: 'state', many: 'states', label: 'State' }
-    : config.presidentialUnitLabels
-      ? {
-          one: config.presidentialUnitLabels.one,
-          many: config.presidentialUnitLabels.many,
-          label: `${config.presidentialUnitLabels.one[0].toUpperCase()}${config.presidentialUnitLabels.one.slice(1)}`,
-        }
-      : { one: 'region', many: 'regions', label: 'Region' };
-  const unitLabel = unitWord.one[0].toUpperCase() + unitWord.one.slice(1);
-  const displayedUnit = displayedKey ? unitByKey.get(displayedKey) : undefined;
-  const displayedName = displayedUnit?.name ?? displayedKey ?? '';
-  const stateBreakdown = isStateBreakdown(breakdown) ? breakdown : undefined;
-  const delegationRound = stateBreakdown?.unit === 'state-delegations';
-  const leaderId = displayedKey ? breakdown.leaders[displayedKey] : undefined;
-  const selectedLeader = leaderId !== undefined ? rows.find(row => row.candidateId === leaderId) : undefined;
-  const selectedEv = displayedKey && stateBreakdown ? stateBreakdown.electoralVotes[displayedKey] : undefined;
-  const sortedUnitRows = displayedKey
-    ? rows
-        .map(row => ({ row, share: breakdown.shares[displayedKey]?.[String(row.candidateId)] ?? 0 }))
-        .sort((a, b) => b.share - a.share || a.row.candidateId - b.row.candidateId)
-    : [];
-  const unitLeader = sortedUnitRows[0];
-  const unitRunnerUp = sortedUnitRows[1];
-  const unitMargin = unitLeader && unitRunnerUp ? Math.max(0, unitLeader.share - unitRunnerUp.share) : undefined;
   const [mapMode, setMapMode] = useState<AtlasColorMode>('winner');
   const [mapPartyKey, setMapPartyKey] = useState<string | null>(null);
   const topPartyKey = rows[0] ? String(rows[0].candidateId) : null;
   const activePartyKey = mapPartyKey ?? topPartyKey;
-  const partyOptions = rows.map(row => ({
-    key: String(row.candidateId),
-    label: row.party,
-    colour: row.colour || '#64748b',
-  }));
-
   return (
-    <>
-    {partyOptions.length > 0 && (
-      <PresidentialMapControls
-        mode={mapMode}
-        onModeChange={setMapMode}
-        parties={partyOptions}
-        partyKey={activePartyKey}
-        onPartyKeyChange={setMapPartyKey}
-      />
-    )}
-    <div className="presidential-map-layout">
-      <PresidentialMap
-        config={config}
+    <div className="presidential-atlas-layout">
+      <PresidentialAtlasStage
+        country={country}
         breakdown={breakdown}
         rows={rows}
-        selectedKey={selectedKey}
-        onSelectKey={onSelectKey}
-        revealing={revealing}
-        declaredKeys={declaredKeys}
-        justDeclaredKeys={justDeclaredKeys}
-        finalKey={finalKey}
+        candidates={candidates}
+        countryData={countryData}
+        pollResults={pollResults}
         mode={mapMode}
+        onModeChange={setMapMode}
         partyKey={activePartyKey}
-        svgClassName="presidential-map-svg"
-        unitClassName="presidential-map-region"
-        ariaLabel={`${unitLabel} presidential results map for ${units.length} ${unitWord.many}.${revealing ? ` Some ${unitWord.many} are awaiting declaration.` : ''} Use the ${unitWord.one} selector to inspect a ${unitWord.one}.`}
+        onPartyKeyChange={setMapPartyKey}
+        tense="final"
+        selectedKey={selectedKey}
+        onSelectKey={key => {
+          if (key) onSelectKey(key);
+        }}
+        previousBreakdown={previousBreakdown}
+        externalReveal={{
+          active: revealing,
+          declaredIds: declaredKeys,
+          justDeclaredIds: justDeclaredKeys,
+          finalId: finalKey,
+        }}
       />
-      <div className="presidential-region-panel">
-        <label className="presidential-region-select">
-          <span>{unitWord.label}</span>
-          <select
-            value={selectValue}
-            onChange={event => {
-              if (event.target.value) onSelectKey(event.target.value);
-            }}
-          >
-            {selectValue === '' && <option value="" disabled>Choose a {unitWord.one}</option>}
-            {units.map(unit => <option key={unit.key} value={unit.key}>{unit.name}</option>)}
-          </select>
-        </label>
-        {showPending ? (
-          <div className="presidential-region-pending">
-            <p>Declaring {unitWord.many}…</p>
-            <span>Results appear as each {unitWord.one} is declared.</span>
-          </div>
-        ) : displayedKey && showPanel ? (
-          <>
-            <h3 className="presidential-region-title">{displayedName}</h3>
-            {(selectedEv !== undefined || unitLeader) && (
-              <p className="presidential-region-meta">
-                {selectedEv !== undefined && (
-                  <>
-                    {selectedEv} electoral votes
-                    {delegationRound && selectedLeader ? ` · ${selectedLeader.leader} won the state delegation` : ''}
-                  </>
-                )}
-                {selectedEv !== undefined && unitLeader ? ' · ' : ''}
-                {unitLeader && unitRunnerUp
-                  ? `${unitLeader.row.leader} leads by ${unitMargin?.toFixed(1)} pts over ${unitRunnerUp.row.leader}`
-                  : unitLeader ? `${unitLeader.row.leader} leads` : ''}
-              </p>
-            )}
-            <ul className="presidential-region-list">
-              {sortedUnitRows.map(({ row, share }) => (
-                  <li key={row.candidateId} className="presidential-region-row">
-                    <span className="presidential-region-candidate" title={`${row.leader} — ${row.party}`}>
-                      <i style={{ backgroundColor: row.colour }} aria-hidden="true" />
-                      <span>{row.leader}</span>
-                    </span>
-                    <span className="presidential-region-track" aria-hidden="true">
-                      <i style={{ width: `${share}%`, backgroundColor: row.colour }} />
-                    </span>
-                    <span className="presidential-region-pct">{share.toFixed(1)}%</span>
-                  </li>
-                ))}
-            </ul>
-          </>
-        ) : null}
-      </div>
     </div>
-    </>
   );
 }
 
@@ -558,7 +472,7 @@ export default function PresidentialResultsView() {
   const handleRevealClick = useCallback((event: React.MouseEvent<HTMLDivElement>) => {
     if (!revealActiveRef.current || event.button !== 0) return;
     const target = event.target as Element | null;
-    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .presidential-map-region')) return;
+    if (target?.closest('button, a, input, select, textarea, label, [role="tab"], .atlas-shape, .atlas-controls, .atlas-legend')) return;
     setRevealSpeed(speed => Math.min(8, speed * 2));
   }, []);
 
@@ -669,6 +583,11 @@ export default function PresidentialResultsView() {
   const isFinalStage = activeRound === finalStageRound;
   const isContingent = isElectoralCollege && activeRound === 2;
   const firstRound = presidential.firstRound;
+  const previousRoundBreakdown = activeRound === 3 && presidential.secondRound
+    ? (isElectoralCollege ? presidential.secondRound.states : presidential.secondRound.regions)
+    : activeRound === 2
+      ? (isElectoralCollege ? firstRound.states : firstRound.regions)
+      : undefined;
   const firstRows = firstRound.results;
   const firstById = new Map(firstRows.map(row => [row.candidateId, row]));
   const previousStageRows = activeRound === 3 && presidential.secondRound
@@ -1309,15 +1228,18 @@ export default function PresidentialResultsView() {
             </div>
             {breakdown && config ? (
               <PresidentialMapPanel
-                config={config}
+                country={state.country}
+                candidates={state.candidates}
+                countryData={state.countryData}
+                pollResults={state.pollResults}
                 breakdown={breakdown}
                 rows={rows}
                 selectedKey={selectedRegion}
+                previousBreakdown={previousRoundBreakdown}
                 revealing={revealActive}
                 declaredKeys={marks.declared}
                 justDeclaredKeys={marks.justDeclared}
                 finalKey={revealActive ? plan?.lastRegion ?? null : null}
-                isElectoralCollege={isElectoralCollege}
                 onSelectKey={handleSelectRegion}
               />
             ) : (

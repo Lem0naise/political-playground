@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useGame } from '@/contexts/GameContext';
 import { districtGeographicKeys, resolveDistrictRegionKey } from '@/lib/ballotContext';
-import { campaignRegionLabel, eligibleCampaignRegions } from '@/lib/campaignStrategy';
+import { eligibleCampaignRegions } from '@/lib/campaignStrategy';
 import { electionModeLabel, getCountryDistricts } from '@/lib/districts';
 import { comparePollResults } from '@/lib/electoralSystems';
 import {
@@ -14,8 +14,7 @@ import {
   type AtlasModel,
   type AtlasUnit,
 } from '@/lib/resultsAtlas';
-import PresidentialRegionalProjection from '@/components/desk/PresidentialRegionalProjection';
-import PresidentialMapControls from '@/components/PresidentialMapControls';
+import PresidentialAtlasStage from '@/components/desk/PresidentialAtlasStage';
 import {
   presidentialFirstRoundInfo,
   presidentialFirstRoundStatus,
@@ -584,14 +583,6 @@ function PresidentialStage({
     if (onMapPartyKeyChange) onMapPartyKeyChange(next);
     else setInternalMapPartyKey(next);
   };
-  const partyOptions = rankedResults.map(r => ({
-    key: String(r.candidate.id),
-    label: r.candidate.party,
-    colour: r.candidate.colour || '#64748b',
-  }));
-  const activeFocusRegion = regionalFocus?.region && campaignRegions.includes(regionalFocus.region)
-    ? regionalFocus.region
-    : null;
   const barAria = rankedResults
     .map(r => `${r.candidate.name} ${r.percentage.toFixed(1)}%`)
     .join(', ');
@@ -701,37 +692,19 @@ function PresidentialStage({
         )}
       </div>
 
-      {partyOptions.length > 0 && (
-        <PresidentialMapControls
-          mode={activeMapMode}
-          onModeChange={setMapMode}
-          parties={partyOptions}
-          partyKey={activeMapPartyKey}
-          onPartyKeyChange={setMapPartyKey}
-        />
-      )}
-      {activeFocusRegion && (
-        <div className="desk-stage-focus-bar" role="status">
-          <span className="desk-stage-focus-dot" aria-hidden="true" />
-          <span className="desk-stage-focus-text">
-            Ground game: <strong>{campaignRegionLabel(state.country, state.campaignType, activeFocusRegion)}</strong> ({regionalFocus?.weeksActive ?? 0}w)
-          </span>
-          <button
-            type="button"
-            className="desk-stage-focus-clear"
-            onClick={() => onSetRegionalFocus(null)}
-          >
-            Clear
-          </button>
-        </div>
-      )}
       {regionalProjection ? (
-        <PresidentialRegionalProjection
+        <PresidentialAtlasStage
           country={state.country}
           breakdown={regionalProjection.breakdown}
           rows={regionalProjection.rows}
+          candidates={state.candidates}
+          countryData={state.countryData}
+          pollResults={state.pollResults}
           mode={activeMapMode}
+          onModeChange={setMapMode}
           partyKey={activeMapPartyKey}
+          onPartyKeyChange={setMapPartyKey}
+          tense="projected"
           campaignRegions={campaignRegions}
           regionalFocus={regionalFocus}
           onSetRegionalFocus={onSetRegionalFocus}

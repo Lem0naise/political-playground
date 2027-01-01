@@ -610,6 +610,10 @@ function bboxFromPath(d: string): AtlasBounds {
   return { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY };
 }
 
+export function atlasPathBounds(path: string): AtlasBounds {
+  return bboxFromPath(path);
+}
+
 function mergeBounds(items: AtlasBounds[]): AtlasBounds {
   let minX = Infinity;
   let minY = Infinity;

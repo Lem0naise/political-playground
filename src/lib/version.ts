@@ -11,6 +11,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       'Coalition dynamics: returning governments are scored by a continuity blend across cabinet overlap and lead-party continuity, so the same cabinet (even after swapping which partner supplies the Prime Minister), an expanded coalition or a reshuffled cabinet carry over proportional approval, fatigue and wear instead of a binary reset; cabinet partners share equal approval pressure, dynamic junior wear and coalition contagion when a partner collapses or its leader resigns; junior partners have a Party-tab “Leave the coalition” action with confirmation, and AI juniors are more likely to walk out when the lead party is collapsing.',
       'Portugal calibration: the five-bloc weights, national mood baseline and CDU platform were retuned to match late-2026 Portuguese polling (PS ~29%, Chega ~27%, PSD ~26%, IL ~7%, LIVRE ~5%, CDU ~3%, BE ~2%) after the previous liberal-reformist weight inflated Liberal Initiative to ~15%.',
+      'Presidential district results & map: presidential elections now keep the local district tallies beneath every state/region projection (the USA polls its 435 congressional districts plus DC at-large while still rolling up to the 50-state + DC Electoral College), and every presidential campaign/result map uses the shared Atlas stage via a reusable presidential display adapter with zoom/pan, state labels, search, clickable legend, state/region detail, local electorate blocs and local district breakdowns.',
     ],
   },
   {

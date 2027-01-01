@@ -15,7 +15,8 @@ const bundle = await build({
       export { campaignRegionLabel, eligibleCampaignRegions, mergeRegionalFocusIntoEffects } from './src/lib/campaignStrategy';
       export { assignVoterDistricts, conductPoll, createCandidate, initElectorate, resetEngineState } from './src/lib/gameEngine';
       export { buildDistrictLocalTables } from './src/lib/ballotContext';
-      export { finalizePresidentialElection, projectPresidentialBreakdownFromDistrictVotes } from './src/lib/presidentialElection';
+      export { buildPresidentialResultRows, finalizePresidentialElection, projectPresidentialBreakdownFromDistrictVotes } from './src/lib/presidentialElection';
+      export { buildPresidentialAtlasModel } from './src/lib/presidentialAtlas';
     `,
     resolveDir: process.cwd(),
   },
@@ -45,8 +46,10 @@ const {
   initElectorate,
   resetEngineState,
   buildDistrictLocalTables,
+  buildPresidentialResultRows,
   finalizePresidentialElection,
   projectPresidentialBreakdownFromDistrictVotes,
+  buildPresidentialAtlasModel,
 } = mod.exports;
 
 const countries = JSON.parse(fs.readFileSync('public/data/countries.json', 'utf8'));
@@ -92,15 +95,32 @@ function runUsaPoll(seed, focusRegion) {
   }
 }
 
-// USA: 50 states + DC, 538 EV, district voter tallies drive the map and Electoral College
+// USA: 435 congressional districts + DC at-large beneath the 51 state/DC units,
+// 538 EV, district voter tallies drive the map and Electoral College.
 const usaConfig = getCountryDistricts('USA');
 const usaPresConfig = getPresidentialDistrictConfig('USA');
-assert.equal(usaPresConfig.districts.length, 51, 'USA presidential config should use the 50-state + DC base layer');
-assert.equal(usaPresConfig.districts.find(d => d.id === 'california').region, 'california',
-  'Presidential config should tag districts with their state unit key for local polling');
+assert.equal(usaPresConfig.districts.length, 436,
+  'USA presidential polling config should use 435 House districts plus DC at-large');
+assert.equal(usaPresConfig.districts.filter(d => d.region === 'california').length, 52,
+  'Presidential config should tag all 52 California congressional districts with the california state unit key');
+assert.equal(usaPresConfig.districts.find(d => d.id === 'district-of-columbia')?.region, 'district-of-columbia',
+  'DC should remain its own at-large state-equivalent presidential unit');
 
 const base = runUsaPoll(17, null);
-assert.equal(base.poll.districtVotes?.length, 51, 'US presidential poll should produce 51 state/DC tallies');
+assert.equal(base.poll.districtVotes?.length, 436, 'US presidential poll should produce 435 district + DC tallies');
+assert.equal(base.projection.states.districts?.length, 436, 'Presidential projection should persist all local district tallies');
+assert.equal(base.projection.states.districts?.find(d => d.districtId === 'ca-1')?.unitKey, 'california',
+  'Local district breakdowns should carry their state unit key');
+const usaRows = buildPresidentialResultRows(base.poll.results);
+const usaAtlas = buildPresidentialAtlasModel({
+  country: 'USA', breakdown: base.projection.states, rows: usaRows, candidates: usaCandidates(),
+});
+assert.equal(usaAtlas?.districts.length, 51, 'Presidential display adapter should render one unit per state/DC');
+const caUnit = usaAtlas?.districtMap.get('california');
+assert.ok(caUnit && caUnit.path.length > 20 && caUnit.winnerId && Object.keys(caUnit.blocs).length > 0,
+  'Presidential display adapter should expose geometry, winner and local blocs');
+assert.ok(Math.abs(Object.values(caUnit.shares).reduce((sum, value) => sum + value, 0) - 100) < 1e-6,
+  'Presidential display adapter unit shares should sum to 100');
 assert.equal(Object.keys(base.projection.states.leaders).length, 51, 'Breakdown should cover all 50 states and DC');
 assert.equal(base.projection.states.totalUnits, 538, 'Electoral College total should be 538');
 assert.equal(base.projection.states.majorityUnits, 270, 'Electoral College majority should be 270');
@@ -134,6 +154,8 @@ assert.ok(finalized?.firstRound.states, 'Finalized US election should include st
 assert.deepEqual(finalized.firstRound.states.leaders, base.projection.states.leaders,
   'Election-night state winners should match live district projections');
 assert.equal(finalized.firstRound.states.totalUnits, 538);
+assert.equal(finalized.firstRound.states.districts?.length, 436,
+  'Finalized US election should retain local district results beneath state totals');
 assert.ok(finalized.winnerId === 1 || finalized.winnerId === 2 || finalized.winnerId === 3 || !!finalized.finalistIds,
   'Electoral College finalization should resolve a winner or contingent election');
 
@@ -154,8 +176,8 @@ const candidates = usaCandidates();
 const focusedEffects = mergeRegionalFocusIntoEffects(undefined, { region: 'california', weeksActive: 4 }, candidates[0]);
 const focusedTable = buildDistrictLocalTables(usaPresConfig, candidates, focusedEffects, true);
 const plainTable = buildDistrictLocalTables(usaPresConfig, candidates, undefined, true);
-const caIndex = usaPresConfig.districts.findIndex(d => d.id === 'california');
-const txIndex = usaPresConfig.districts.findIndex(d => d.id === 'texas');
+const caIndex = usaPresConfig.districts.findIndex(d => d.region === 'california');
+const txIndex = usaPresConfig.districts.findIndex(d => d.region === 'texas');
 assert.ok(focusedTable.utility[caIndex * candidates.length] > plainTable.utility[caIndex * candidates.length],
   'Focused state should receive a utility boost');
 assert.ok(focusedTable.turnout[caIndex * candidates.length] > plainTable.turnout[caIndex * candidates.length],
@@ -210,9 +232,13 @@ for (const id of Object.keys(base.projection.states.shares.texas)) {
     });
     assert.deepEqual(finalKenya.firstRound.regions.leaders, projection.regions.leaders,
       'Kenya election-night county breakdown should match the live district projection');
+    const kenyaAtlas = buildPresidentialAtlasModel({
+      country: 'KENYA', breakdown: projection.regions, rows: buildPresidentialResultRows(poll.results), candidates,
+    });
+    assert.equal(kenyaAtlas?.districts.length, 47, 'Presidential display adapter should work for non-US regional maps');
   } finally {
     Math.random = oldRandom;
   }
 }
 
-console.log('Presidential simulated districts verified · 50-state + DC voter tallies, Electoral College, focus isolation, election-night consistency');
+console.log('Presidential simulated districts verified · 435+DC local district tallies, 50-state + DC Electoral College, focus isolation, election-night consistency');
